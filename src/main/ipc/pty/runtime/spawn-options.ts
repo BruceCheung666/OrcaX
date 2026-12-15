@@ -170,7 +170,11 @@ export async function buildRuntimePtySpawnOptions(
     throw new Error('terminal_pane_identity_changed')
   }
   ctx.paneSpawnReservationKey = resolvedPaneSpawnReservationKey
-  ctx.finishTerminalInstall = beginPtySpawnForWorktree(args.worktreeId, ctx.cwd, args.connectionId)
+  ctx.finishTerminalInstall = beginPtySpawnForWorktree(
+    args,
+    ctx.cwd,
+    ctx.deps.resolvePtySpawnStartupCwd
+  )
   ctx.stablePaneOwner = null
   ctx.stablePaneBindingPersisted = false
   ctx.rejectedRegistrationCandidate = null
