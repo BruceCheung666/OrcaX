@@ -56,7 +56,8 @@ export async function resolveWorkspaceMemberGitTarget(
   const localGitOptions = repo ? getLocalProjectWorktreeGitOptions(store, repo) : {}
   await assertWslUncPathRunning(member.checkoutPath, localGitOptions.wslDistro)
   await assertMemberIdentity(member)
-  if (!currentMember()) {
+  const current = currentMember()
+  if (!current || current.repoId !== member.repoId || current.sourcePath !== member.sourcePath) {
     throw unavailable
   }
   const row = projectWorkspaceGitMember(parent, member)
@@ -73,5 +74,36 @@ export async function resolveWorkspaceMemberGitTarget(
     childWorktreeIds: [],
     lineage: null
   }
-  return { worktree, repo, executionHostId: LOCAL_EXECUTION_HOST_ID, localGitOptions } as const
+  return {
+    worktree,
+    parentRepoId: parent.repoId,
+    member,
+    repo,
+    executionHostId: LOCAL_EXECUTION_HOST_ID,
+    localGitOptions
+  } as const
+}
+
+export async function resolveWorkspaceMemberReviewTarget(
+  store: RuntimeStore,
+  { repoSelector, worktreeSelector }: { repoSelector: string; worktreeSelector?: string },
+  resolveLocalParent: (parentId: string) => Promise<ResolvedWorktree>
+) {
+  if (worktreeSelector !== undefined) {
+    throw new Error('Access denied: conflicting workspace checkout')
+  }
+  const { worktree, member, parentRepoId } = await resolveWorkspaceMemberGitTarget(
+    store,
+    repoSelector,
+    resolveLocalParent
+  )
+  const owner = store.getRepoForHost?.(parentRepoId, LOCAL_EXECUTION_HOST_ID)
+  if (!owner || member.repoId || getRepoExecutionHostId(owner) !== LOCAL_EXECUTION_HOST_ID) {
+    throw new Error('Access denied: workspace repository owner changed')
+  }
+  // Only the project runtime belongs to the parent. A disk member uses its own remote's account.
+  return {
+    repo: { ...owner, path: worktree.path, ghAccount: undefined, codeCommit: undefined },
+    repoPath: worktree.path
+  }
 }

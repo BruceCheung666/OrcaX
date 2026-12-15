@@ -3,6 +3,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { readMemberCreationBase } from '../source-control/member-creation-base'
 import {
   materializeCompanionMembersForWorktree,
   type ResolvedWorktreeMember
@@ -81,11 +82,12 @@ describe('materializeCompanionMembersForWorktree', () => {
     git(upstreamPath, 'commit', '--allow-empty', '-m', 'feature')
     git(upstreamPath, 'checkout', 'main')
     git(root, 'clone', upstreamPath, webPath)
+    git(webPath, 'config', 'core.logAllRefUpdates', 'true')
     const taskRoot = path.join(root, 'task')
     const anchorCheckout = path.join(taskRoot, 'api')
     git(apiPath, 'worktree', 'add', '-b', 'feat/x', anchorCheckout)
 
-    await materializeCompanionMembersForWorktree({
+    const { members } = await materializeCompanionMembersForWorktree({
       plan: {
         projectId: 'proj',
         anchor: member('api', apiPath),
@@ -102,6 +104,9 @@ describe('materializeCompanionMembersForWorktree', () => {
     expect(revParse(path.join(taskRoot, 'web'), 'HEAD')).toBe(
       revParse(webPath, 'origin/feature/foo')
     )
+    expect(members[1].baseRef).toBe('refs/remotes/origin/feature/foo')
+    const legacy = { ...members[1], baseRef: undefined }
+    await expect(readMemberCreationBase(legacy)).resolves.toBe('refs/remotes/origin/feature/foo')
   })
 
   it('rejects an unresolvable member base override and rolls back created companions', async () => {

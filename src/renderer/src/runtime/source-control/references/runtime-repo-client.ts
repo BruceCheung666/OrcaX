@@ -1,5 +1,8 @@
 import { isWorkspaceGitMemberId } from '../../../../../shared/workspace/workspace-git-member'
-import type { BaseRefSearchResult } from '../../../../../shared/repository/repo-types'
+import type {
+  BaseRefDefaultResult,
+  BaseRefSearchResult
+} from '../../../../../shared/repository/repo-types'
 import { legacyBaseRefSearchResult } from '../../../../../shared/worktree/base-refs/base-ref-search-result'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '../../rpc/targets/runtime-client-target'
@@ -17,11 +20,7 @@ function repoHostTarget(hostId: ExecutionHostId): RuntimeClientTarget {
   return target
 }
 
-export type RuntimeRepoBaseRefDefault = {
-  defaultBaseRef: string | null
-  remoteCount: number
-  refusedWslDistro?: string
-}
+export type RuntimeRepoBaseRefDefault = BaseRefDefaultResult
 
 export async function getRuntimeRepoBaseRefDefault(
   hostId: ExecutionHostId,

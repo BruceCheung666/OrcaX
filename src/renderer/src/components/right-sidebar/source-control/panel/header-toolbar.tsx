@@ -69,7 +69,8 @@ export function SourceControlHeaderToolbar({
   graphControl,
   toolsInFileListHeader
 }: SourceControlHeaderToolbarProps): React.JSX.Element | null {
-  const embedded = isEmbeddedSourceControlScope(useSourceControlScope())
+  const scope = useSourceControlScope()
+  const embedded = isEmbeddedSourceControlScope(scope)
   const actionsSlot = useSourceControlHeaderActionsSlot()
   const { toggleRef, onCollapsed } = useSourceControlFilterToggleFocus()
   const filterProps = { filterQuery, filterExpanded, onFilterQueryChange, onFilterExpandedChange }
@@ -98,6 +99,7 @@ export function SourceControlHeaderToolbar({
       reviewControl={reviewControl}
       operationRow={operationRow}
       onRetry={onRefreshBranchCompare}
+      onChangeMemberBaseRef={scope && !embedded ? panelActions.onChangeBaseRef : undefined}
     />
   )
 

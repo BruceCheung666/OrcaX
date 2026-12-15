@@ -4,6 +4,7 @@ import { translate } from '@/i18n/i18n'
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { findRepoForHost } from '@/store/repos/repo-host-identity'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
 import {
   getRuntimeRepoBaseRefDefault,
   searchRuntimeRepoBaseRefDetails
@@ -23,7 +24,7 @@ type CreatePullRequestBaseRefDiscoveryOptions = {
 
 export function useCreatePullRequestBaseRefDiscovery({
   open,
-  repoId,
+  repoId: ownerId,
   base,
   baseQuery,
   setBase,
@@ -33,11 +34,16 @@ export function useCreatePullRequestBaseRefDiscovery({
 }: CreatePullRequestBaseRefDiscoveryOptions): string | null {
   const viewActive = useAppStateViewActive()
   const scope = useSourceControlScope()
+  const member = scope?.repoId === ownerId && isWorkspaceGitMemberId(ownerId) ? scope : null
+  const repoId = member?.worktreeId ?? ownerId
   // Stamp the repo so an old default cannot suppress stacked-PR lookup after navigation.
   const [repoDefault, setRepoDefault] = useState<{ repoId: string; baseRef: string } | null>(null)
   const repoDefaultBaseRef = repoDefault?.repoId === repoId ? repoDefault.baseRef : null
   // Refs belong to the repo owner, which may differ from the focused host.
   const repoHostId = useAppStateValue((s) => {
+    if (member) {
+      return member.executionHostId
+    }
     const repo = findRepoForHost(s.repos, repoId, {
       settings: s.settings,
       hostId: scope?.executionHostId

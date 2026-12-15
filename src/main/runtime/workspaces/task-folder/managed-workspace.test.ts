@@ -2,6 +2,7 @@ import { mkdtemp, mkdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { it, expect } from 'vitest'
+import { projectWorkspaceGitMember } from '../../../../shared/workspace/workspace-git-member'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { createFolderWorkspace } from '../../../ipc/worktrees/create/folder-workspace-creation'
 import {
@@ -11,6 +12,7 @@ import {
   testState
 } from '../../../persistence/persistence-test-harness'
 import { workspaceCatalogRows } from '../../../workspaces/catalog/managed-workspace-rows'
+import { resolveWorkspaceMemberReviewTarget } from '../source-control/workspace-member-git-target'
 import { changeWorkspaceMember } from './change-workspace-member'
 import { resolveManagedWorkspacePlan } from './workspace-plan'
 
@@ -40,8 +42,16 @@ it('retains the workspace and its exact checkouts after restart without checking
   testState.dir = join(root, 'profile')
   try {
     const store = createStore()
-    store.updateSettings({ workspaceDir: join(root, 'tasks'), nestWorkspaces: true })
-    const repo = makeRepo({ id: 'source', path: join(root, 'source') })
+    store.updateSettings({
+      workspaceDir: join(root, 'tasks'),
+      nestWorkspaces: true,
+      refreshLocalBaseRefOnWorktreeCreate: false
+    })
+    const repo = makeRepo({
+      id: 'source',
+      path: join(root, 'source'),
+      codeCommit: { profile: 'parent-only', region: 'us-east-1' }
+    })
     await mkdir(repo.path)
     store.addRepo(repo)
     const projectId = store
@@ -52,11 +62,17 @@ it('retains the workspace and its exact checkouts after restart without checking
       kind: 'git' as const,
       displayName: id,
       sourcePath: join(root, id),
-      sourceHostId: 'local' as const
+      sourceHostId: 'local' as const,
+      defaultBaseBranch: 'stable'
     }))
     for (const { sourcePath: cwd } of members) {
       await initRepo(cwd)
+      await gitExecFileAsync(['remote', 'add', 'origin', cwd], { cwd })
+      await gitExecFileAsync(['update-ref', 'refs/remotes/origin/stable', 'HEAD'], { cwd })
     }
+    await gitExecFileAsync(['update-ref', 'refs/remotes/origin/release/en', 'HEAD'], {
+      cwd: members[1].sourcePath
+    })
     store.updateProject(projectId, {
       members: [{ id: 'source', repoId: 'source', displayName: 'source', kind: 'git' }, ...members]
     })
@@ -68,7 +84,10 @@ it('retains the workspace and its exact checkouts after restart without checking
         projectId,
         directory: 'order-integration',
         branch: 'billing/client',
-        resources: [{ resourceId: 'api', branch: 'billing/server' }, { resourceId: 'web' }]
+        resources: [
+          { resourceId: 'api', branch: 'billing/server' },
+          { resourceId: 'web', baseRef: 'release/en' }
+        ]
       }
     }
     const plan = resolveManagedWorkspacePlan(store, repo, request)
@@ -88,6 +107,24 @@ it('retains the workspace and its exact checkouts after restart without checking
     expect(rows.map((row) => row.path)).toEqual([join(root, 'tasks', 'order-integration')])
     const checkouts = meta.taskFolderMembers!
     expect(checkouts.map((member) => member.memberId)).toEqual(['api', 'web'])
+    const views = checkouts.map((member) =>
+      projectWorkspaceGitMember({ ...meta, id: worktree.id }, member)
+    )
+    expect(views.map((view) => view.baseRef)).toEqual([
+      'refs/remotes/origin/stable',
+      'refs/remotes/origin/release/en'
+    ])
+    const webReview = () =>
+      resolveWorkspaceMemberReviewTarget(reopened, { repoSelector: views[1].id }, async () => ({
+        ...worktree,
+        git: rows[0],
+        parentWorktreeId: null,
+        childWorktreeIds: [],
+        lineage: null
+      }))
+    const target = await webReview()
+    expect(target.repoPath).toBe(checkouts[1].checkoutPath)
+    expect(target.repo.codeCommit).toBeUndefined()
     const listedByGit = [{ ...rows[0], path: checkouts[1].checkoutPath }]
     const webRepo = makeRepo({ id: 'web', path: members[1].sourcePath })
     expect(workspaceCatalogRows(reopened, webRepo, listedByGit)).toEqual([])
@@ -102,6 +139,7 @@ it('retains the workspace and its exact checkouts after restart without checking
     await expect(changeWorkspaceMember(reopened, repo, worktree.id, change)).rejects.toThrow(/web/)
     await rm(join(checkouts[1].checkoutPath, 'changes.txt'))
     await changeWorkspaceMember(reopened, repo, worktree.id, change)
+    await expect(webReview()).rejects.toThrow(/no longer attached/)
     expect(workspaceCatalogRows(reopened, webRepo, listedByGit)).toEqual(listedByGit)
     expect(
       reopened.getWorktreeMeta(worktree.id)?.taskFolderMembers?.map((entry) => entry.memberId)

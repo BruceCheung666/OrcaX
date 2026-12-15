@@ -144,7 +144,7 @@ export async function provisionWorkspaceMember(args: {
           prefix.branchPrefix === 'git-username' ? await resolveLocalGitUsername(sourcePath) : null
         )
       : args.branchName)
-  await addTaskFolderGitMember({
+  const creationBase = await addTaskFolderGitMember({
     repoPath: sourcePath,
     memberDisplayName: displayName,
     memberOverrideBase: baseRef,
@@ -174,7 +174,7 @@ export async function provisionWorkspaceMember(args: {
         mode: 'worktree',
         checkoutPath,
         branch,
-        ...(baseRef ? { baseRef } : {}),
+        ...(creationBase ? { baseRef: creationBase } : {}),
         gitdirPath,
         gitMarkerInode: `${marker.dev}:${marker.ino}`,
         gitMarkerIdentityOrigin: 'creation',

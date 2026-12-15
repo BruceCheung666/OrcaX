@@ -1,8 +1,9 @@
 import React from 'react'
-import { Loader2, RefreshCw } from 'lucide-react'
+import { ChevronsUpDown, Loader2, RefreshCw } from 'lucide-react'
 import type { GitBranchCompareSummary } from '../../../../../../shared/git/diff/git-diff-compare-types'
 import type { GitBranchLineTotal } from '../../../../../../shared/git/status/git-status-types'
 import { useTranslate } from '@/i18n/use-translate'
+import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { HeadIdentity } from './head-identity'
 import type { WorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
@@ -48,11 +49,6 @@ function resolveHeadFlowLabel(
   return null
 }
 
-/**
- * Two rows: HEAD with the review action, then a quiet status line (commits vs base, line totals).
- * The base ref name is not shown; Change Base Ref lives in the overflow and scope menus, and the
- * group's accessible name still says which base the counts measure.
- */
 export function SourceControlBranchContextRow({
   summary,
   compareBaseRef,
@@ -61,6 +57,7 @@ export function SourceControlBranchContextRow({
   branchLineTotal,
   reviewControl,
   operationRow = null,
+  onChangeMemberBaseRef,
   onRetry
 }: {
   summary: GitBranchCompareSummary | null
@@ -71,6 +68,7 @@ export function SourceControlBranchContextRow({
   reviewControl?: React.ReactNode
   /** A paused rebase, merge, cherry-pick or revert; it replaces the HEAD row and status line. */
   operationRow?: React.ReactNode
+  onChangeMemberBaseRef?: () => void
   onRetry: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -114,6 +112,27 @@ export function SourceControlBranchContextRow({
     </div>
   ) : ready ? (
     <ReadyStatusLine
+      baseControl={
+        onChangeMemberBaseRef && (
+          <Button
+            type="button"
+            variant="ghost-muted-inset"
+            size="xs-tight"
+            className="-ms-1 h-auto min-h-5 max-w-full min-w-0 shrink"
+            aria-haspopup="dialog"
+            onClick={onChangeMemberBaseRef}
+          >
+            <span className="text-start text-balance wrap-anywhere whitespace-normal">
+              {t(
+                'auto.components.right.sidebar.SourceControl.scopeCompareTo',
+                'Compare to {{ref}}',
+                { ref: baseLabel }
+              )}
+            </span>
+            <ChevronsUpDown className="size-3" aria-hidden="true" />
+          </Button>
+        )
+      }
       stats={buildSourceControlCompareBaseStats(summary, displayedBaseRef ?? '', t)}
       branchLineTotal={branchLineTotal}
     />
@@ -124,7 +143,7 @@ export function SourceControlBranchContextRow({
   if (operationRow) {
     return (
       <div
-        className="flex min-w-0 flex-col text-[11px] text-muted-foreground"
+        className="flex min-w-0 flex-col text-2xs text-muted-foreground"
         data-testid="source-control-branch-context"
       >
         {operationRow}
@@ -137,7 +156,7 @@ export function SourceControlBranchContextRow({
   }
   return (
     <div
-      className="flex min-w-0 flex-col text-[11px] text-muted-foreground"
+      className="flex min-w-0 flex-col text-2xs text-muted-foreground"
       role={flowLabel != null ? 'group' : undefined}
       aria-label={flowLabel}
       data-testid="source-control-branch-context"
@@ -157,25 +176,31 @@ export function SourceControlBranchContextRow({
 }
 
 function ReadyStatusLine({
+  baseControl,
   stats,
   branchLineTotal
 }: {
+  baseControl?: React.ReactNode
   stats: SourceControlBranchContextStat[]
   branchLineTotal: GitBranchLineTotal | null | undefined
 }): React.JSX.Element | null {
   const hasLineTotal = (branchLineTotal?.added ?? 0) > 0 || (branchLineTotal?.removed ?? 0) > 0
-  // Up to date with nothing changed: hide the line rather than say so.
-  if (stats.length === 0 && !hasLineTotal) {
+  if (!baseControl && stats.length === 0 && !hasLineTotal) {
     return null
   }
   return (
     <div
-      className="flex h-5 min-w-0 items-center gap-1.5"
+      className="flex min-h-5 min-w-0 flex-wrap items-center gap-x-1.5"
       data-testid="source-control-branch-status-line"
     >
-      {stats.map((stat) => (
-        <ContextStat key={stat.key} stat={stat} />
-      ))}
+      {baseControl}
+      {stats.length > 0 && (
+        <span className="inline-flex min-h-5 items-center gap-1.5">
+          {stats.map((stat) => (
+            <ContextStat key={stat.key} stat={stat} />
+          ))}
+        </span>
+      )}
       <span className="min-w-0 flex-1" aria-hidden="true" />
       <SourceControlBranchLineTotalChip branchLineTotal={branchLineTotal} />
     </div>

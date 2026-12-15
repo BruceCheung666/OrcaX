@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
-import { watchRuntimeRepoBaseRefDefault } from '@/runtime/source-control/references/runtime-repo-client'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  watchRuntimeRepoBaseRefDefault,
+  type RuntimeRepoBaseRefDefault
+} from '@/runtime/source-control/references/runtime-repo-client'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 
 export function useSourceControlBaseRefDefault({
@@ -14,31 +17,31 @@ export function useSourceControlBaseRefDefault({
   activeRepoId: string | null
   isBranchVisible: boolean
   isFolder: boolean
-}): string | null {
-  // Unknown bases must not trigger comparison against a fabricated origin/main.
-  const [defaultBaseRef, setDefaultBaseRef] = useState<string | null>(null)
+}): RuntimeRepoBaseRefDefault | null {
+  const owner = useMemo(
+    () => ({
+      repoId: activeRepoId,
+      hostId: activeRepoExecutionHostId,
+      connectionId: activeRepoConnectionId
+    }),
+    [activeRepoId, activeRepoExecutionHostId, activeRepoConnectionId]
+  )
+  const [resolved, setResolved] = useState<{
+    owner: typeof owner
+    result: RuntimeRepoBaseRefDefault
+  } | null>(null)
   useEffect(() => {
-    if (!isBranchVisible || !activeRepoId || !activeRepoExecutionHostId || isFolder) {
+    if (!isBranchVisible || !owner.repoId || !owner.hostId || isFolder) {
       return
     }
-    // Drop the previous repo’s default while loading to prevent transient invalid-base comparisons.
-    setDefaultBaseRef(null)
-    // Resolve on the repo owner, which may differ from the focused host.
-    return watchRuntimeRepoBaseRefDefault(activeRepoExecutionHostId, activeRepoId, {
-      onResult: (result) => setDefaultBaseRef(result.defaultBaseRef),
+    return watchRuntimeRepoBaseRefDefault(owner.hostId, owner.repoId, {
+      onResult: (result) => setResolved({ owner, result }),
       onError: (err) => {
         console.error('[SourceControl] getBaseRefDefault failed', err)
-        // Keep failures unknown so comparison/review fetches cannot use a fabricated ref.
-        setDefaultBaseRef(null)
+        setResolved({ owner, result: { defaultBaseRef: null, remoteCount: 0 } })
       }
     })
-  }, [
-    // Only owner changes reset the base; metadata churn must not restart eligibility’s timeout.
-    activeRepoConnectionId,
-    activeRepoExecutionHostId,
-    activeRepoId,
-    isBranchVisible,
-    isFolder
-  ])
-  return defaultBaseRef
+  }, [owner, isBranchVisible, isFolder])
+  // An old response must never start a comparison in a different checkout.
+  return resolved?.owner === owner ? resolved.result : null
 }

@@ -7,7 +7,11 @@ import { workspaceGitMemberRow } from '@/lib/workspace/ownership/workspace-git-m
 import { useSourceControlWatchConsumer } from '@/components/editor/external-changes/watching/source-control-watch-consumers'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { WorkspaceMember } from '../../../../../../shared/workspace/workspace'
-import { workspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
+import {
+  needsMemberCreationBaseLookup,
+  workspaceGitMemberId
+} from '../../../../../../shared/workspace/workspace-git-member'
+import { memberReviewKey } from '../../../../../../shared/workspace/workspace-git-review'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import { useWorktreeGitStatusObservation } from '../sync/use-worktree-git-status-observation'
 import { sourceControlFileWatchRuntimeEnvironmentId } from '../sync/worktree-git-owner-target'
@@ -32,6 +36,9 @@ export function WorkspaceGitMemberPanel({
   const placementWorkspaceId = useSourceControlScope()?.placementWorkspaceId ?? workspace.id
   const executionHostId = workspace.hostId ?? LOCAL_EXECUTION_HOST_ID
   const worktreeId = workspaceGitMemberId(workspace, member)
+  const recoverMemberBase =
+    needsMemberCreationBaseLookup(member) &&
+    workspace.workspaceGitReviews?.[memberReviewKey(member)]?.baseRef === undefined
   const worktree = useAppStoreFields(['worktreesByRepo', 'gitMemberViews'], (s) =>
     workspaceGitMemberRow(s, worktreeId, executionHostId)
   )
@@ -57,10 +64,19 @@ export function WorkspaceGitMemberPanel({
       repo,
       repoId: repo.id,
       placementWorkspaceId,
+      recoverMemberBase,
       executionHostId,
       attachedAt: 0
     }
-  }, [worktreeId, worktree, registered, member, placementWorkspaceId, executionHostId])
+  }, [
+    worktreeId,
+    worktree,
+    registered,
+    member,
+    placementWorkspaceId,
+    recoverMemberBase,
+    executionHostId
+  ])
 
   if (!owner) {
     return (

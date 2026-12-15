@@ -16,6 +16,7 @@ import type { AttachedWorktreeOwner } from '../../folder-workspaces/folder-works
 export type SourceControlScope = AttachedWorktreeOwner & {
   repo: Repo
   placementWorkspaceId: string
+  recoverMemberBase?: boolean
 }
 /** Routing fields only, so worktree record churn (activity, unread, metadata) cannot refire scoped Git work. */
 export type SourceControlScopeRouting = Pick<

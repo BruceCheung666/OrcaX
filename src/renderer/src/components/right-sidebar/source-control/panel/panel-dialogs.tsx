@@ -33,7 +33,7 @@ export function SourceControlPanelDialogs({
     pendingDiscard,
     pickerBaseRef,
     pullRequestGenerationDialogOpen,
-    refreshBranchCompare,
+    refreshBranchCompareRef,
     resolveConflictsEditor,
     resolveConflictsComposerOpen,
     resolveConflictsPrompt,
@@ -64,7 +64,7 @@ export function SourceControlPanelDialogs({
       await updateRepo(activeRepo.id, { worktreeBaseRef: baseRef })
     }
     setBaseRefDialogOpen(false)
-    window.setTimeout(() => void refreshBranchCompare(), 0)
+    window.setTimeout(() => void refreshBranchCompareRef.current(), 0)
   }
   return (
     <SourceControlDialogLayer

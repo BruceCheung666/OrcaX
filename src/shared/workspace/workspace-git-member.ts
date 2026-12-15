@@ -94,6 +94,18 @@ export function findWorkspaceGitMember(
   return matches?.length === 1 ? matches[0] : undefined
 }
 
+// Older workspaces recorded the typed short name, or nothing for project defaults.
+export function needsMemberCreationBaseLookup(member: WorkspaceMember): boolean {
+  return (
+    member.kind === 'git' &&
+    member.mode !== 'existing' &&
+    member.mode !== 'shared' &&
+    member.branchCreatedByOrca === true &&
+    !!member.branch &&
+    !member.baseRef?.startsWith('refs/')
+  )
+}
+
 export function projectWorkspaceGitMember(
   owner: WorkspaceOwner,
   member: WorkspaceMember,
