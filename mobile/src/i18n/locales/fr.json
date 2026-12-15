@@ -1984,6 +1984,8 @@
       "addProject": "Ajouter un projet…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "Ressources",
+      "shared": "Les modifications affectent les fichiers d’origine.",
       "project": "Projet",
       "runOn": "Exécuter sur",
       "selectProject": "Choisir un projet",
@@ -3343,6 +3345,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "Répertoire de l’espace de travail",
+      "branch": "Nouvelle branche par défaut",
+      "invalid": "Saisissez un seul nom de dossier valide sans chemin.",
+      "invalidBranch": "Saisissez un nom de branche Git valide.",
+      "forMember": "Nouvelle branche pour {{name}}"
+    },
     "hostPicker": {
       "newWorkspaceOn": "Créer un espace de travail sur"
     },
@@ -10148,5 +10157,11 @@
     "claudeUnrenderableContent": "Claude a envoyé du contenu qu’Orca ne peut pas encore afficher",
     "commandNotStarted": "La commande n’a pas encore démarré.",
     "piDialogTooLarge": "Pi a demandé une boîte de dialogue trop grande ou dépassant la limite de boîtes de dialogue ouvertes ; Orca l’a donc annulée."
+  },
+  "codeCommit": {
+    "profile": "Profil AWS",
+    "region": "Région AWS",
+    "unresolved": "Indéterminé",
+    "targetChanged": "La cible CodeCommit a changé. Rouvrez le formulaire de pull request pour vérifier le profil et la région."
   }
 }

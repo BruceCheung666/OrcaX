@@ -1,3 +1,4 @@
+import { assertNoManagedWorkspaces } from '../../workspaces/catalog/managed-workspace-rows'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { isRepoHidden } from '../../../shared/project/catalog/hidden-projects'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -63,6 +64,7 @@ type RepositoryUpdates = Partial<
   hiddenAt?: Repo['hiddenAt'] | null
   /** Only `null` clears; `omitUndefined` drops a stripped (undefined) field so it never unbinds. */
   ghAccount?: GhAccountBinding | null
+  codeCommit?: Repo['codeCommit'] | null
   browserProfileId?: string | null
   /** Changes this one hook setting, keeping the rest of the saved row's. */
   setupAgentStartupPolicy?: SetupAgentStartupPolicy
@@ -198,6 +200,7 @@ export class RuntimeRepositorySettingsController {
     const repo = typeof target === 'string' ? await this.deps.resolveRepo(target) : target
     assertWslMoveRepoWritable(store, repo)
     assertNoProjectWorktreeCreate(repo)
+    assertNoManagedWorkspaces(repo, store.getAllWorktreeMeta?.() ?? {})
     // Host owns all shells; clients may stop only loaded workspaces or none. Bound teardown inside repo.rm timeout.
     const deadline = Date.now() + PROJECT_TERMINAL_STOP_BUDGET_MS
     const stopProjectTerminals = async (closeStructuredSessions: boolean): Promise<void> => {
@@ -211,6 +214,7 @@ export class RuntimeRepositorySettingsController {
     // Recheck both fences after stop awaits.
     assertWslMoveRepoWritable(store, repo)
     assertNoProjectWorktreeCreate(repo)
+    assertNoManagedWorkspaces(repo, store.getAllWorktreeMeta?.() ?? {})
     releaseWorktreeCreatePreparationsForRepo(store, repo)
     // A re-add of this project during the teardown below waits for it before taking its chats.
     const removalSettled = beginProjectRemoval(repo)

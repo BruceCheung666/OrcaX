@@ -1,3 +1,4 @@
+import { isWorkspaceGitMemberId } from '../../../../../shared/workspace/workspace-git-member'
 import type { BaseRefSearchResult } from '../../../../../shared/repository/repo-types'
 import { legacyBaseRefSearchResult } from '../../../../../shared/worktree/base-refs/base-ref-search-result'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
@@ -27,7 +28,7 @@ export async function getRuntimeRepoBaseRefDefault(
   repoId: string
 ): Promise<RuntimeRepoBaseRefDefault> {
   const target = repoHostTarget(hostId)
-  if (target.kind !== 'environment') {
+  if (target.kind !== 'environment' && !isWorkspaceGitMemberId(repoId)) {
     return window.api.repos.getBaseRefDefault({ repoId, hostId })
   }
   return callRuntimeRpc<RuntimeRepoBaseRefDefault>(
@@ -67,7 +68,7 @@ export async function searchRuntimeRepoBaseRefs(
     return []
   }
   const target = repoHostTarget(hostId)
-  if (target.kind !== 'environment') {
+  if (target.kind !== 'environment' && !isWorkspaceGitMemberId(repoId)) {
     return window.api.repos.searchBaseRefs({ repoId, query, limit, hostId })
   }
   const result = await callRuntimeRpc<{ refs: string[]; truncated: boolean }>(
@@ -89,7 +90,7 @@ export async function searchRuntimeRepoBaseRefDetails(
     return []
   }
   const target = repoHostTarget(hostId)
-  if (target.kind !== 'environment') {
+  if (target.kind !== 'environment' && !isWorkspaceGitMemberId(repoId)) {
     return window.api.repos.searchBaseRefDetails({
       repoId,
       query,

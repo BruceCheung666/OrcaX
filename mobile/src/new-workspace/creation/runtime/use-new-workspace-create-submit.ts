@@ -1,5 +1,6 @@
 import type { RepoChoices } from '../workspace-create-params'
-import { settingsRead } from '../../../settings/mobile-settings-read-operations'
+import type { WorkspacePlan } from '../../../../../src/shared/workspace/workspace'
+import { refreshCreateSettings } from './use-new-workspace-runtime-context'
 import { createdWorkspaceWarning } from '../../../host-new-worktree-session-route'
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { PersistedTrustedOrcaHooks } from '../../../../../src/shared/workspace-setup/orca-yaml-hook-types'
@@ -7,7 +8,6 @@ import type { RetiredNameRegistry } from '../../../../../src/shared/worktree/nam
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import * as createCopy from './new-workspace-create-copy'
 import { triggerError, triggerSuccess } from '../../../platform/haptics/haptics'
-import type { WorktreeCreateParent } from '../worktree-create-retry'
 import { createBlankWorkspace } from '../blank-workspace-create'
 import { isMobileTuiAgentEnabled } from '../../../agents/mobile-tui-agents'
 import { createSetupNeedsTrustCheck, resolveCreateSetupApproval } from '../setup-hook-trust'
@@ -38,14 +38,10 @@ import {
 import type {
   MobileWorkspaceRepo,
   NewWorktreeFolderSubmission,
-  NewWorktreeFolderSubmit,
   NewWorktreeModalProps,
   SetupRunPolicy
 } from '../forms/new-worktree-modal-types'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../src/shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '../../../../../src/shared/execution-host/execution-host'
 import { isRpcDeliveryUnknown } from '../../../transport/rpc/rpc-delivery-ambiguity'
 import type { NewWorktreeDrawerView } from '../modal/use-new-worktree-drawer-navigation'
 import { suggestCreatureNameForPaths as getSuggestedCreatureName } from '../../../../../src/shared/worktree/naming/worktree-name-suggestion'
@@ -58,6 +54,8 @@ export function useNewWorkspaceCreateSubmit(args: {
   hostId?: string
   repos: readonly MobileWorkspaceRepo[]
   selectedRepo: MobileWorkspaceRepo | null
+  workspacePlan?: WorkspacePlan
+  getResourceSupport?: (plan: WorkspacePlan) => Promise<boolean>
   selectedAgent: NewWorktreeAgentOption
   setSelectedAgent: (agent: NewWorktreeAgentOption) => void
   setAgentOverridden: (overridden: boolean) => void
@@ -84,10 +82,7 @@ export function useNewWorkspaceCreateSubmit(args: {
   onCreated: NewWorktreeModalProps['onCreated']
   onClose: () => void
   /** Opened from a folder: creates on that folder's host, attached to it, owned by the folder screen. */
-  folderLaunch?: NewWorktreeFolderSubmit & {
-    executionHostId: ExecutionHostId
-    parent: WorktreeCreateParent
-  }
+  folderLaunch?: NewWorktreeModalProps['folderLaunch']
 }): {
   creating: boolean
   setupTrustPrompt: SheetSetupTrustPrompt | null
@@ -121,10 +116,10 @@ export function useNewWorkspaceCreateSubmit(args: {
     // Admitted for the repo actually picked, before anything is sent; the folder screen owns it until it settles.
     const admission = folder
       ? getRepoExecutionHostId(selectedRepo) === folder.executionHostId
-        ? folder.begin(selectedRepo)
+        ? folder.submit.begin(selectedRepo)
         : null
       : undefined
-    const presenting = (): boolean => folder?.presenting() ?? true
+    const presenting = (): boolean => folder?.submit.presenting() ?? true
     let outcome: Parameters<NewWorktreeFolderSubmission['settle']>[0] = 'cancelled'
     try {
       if (admission === null) {
@@ -135,18 +130,11 @@ export function useNewWorkspaceCreateSubmit(args: {
         args.setError(createCopy.connectBeforeCreateMessage(selectedRepo.displayName))
         return
       }
-      let latestRuntimeSettings = args.runtimeSettings
-      try {
-        const settingsReply = await settingsRead.request(client)
-        const settings = settingsRead.interpret(settingsReply)
-        if (settings.accepted) {
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
-          latestRuntimeSettings = settings.value as NewWorktreeRuntimeSettings
-          args.setRuntimeSettings(latestRuntimeSettings)
-        }
-      } catch {
-        // The runtime validates the same setting before spawning.
+      if (args.workspacePlan && !(await args.getResourceSupport?.(args.workspacePlan))) {
+        args.setError(createCopy.projectUnavailableOnHostMessage())
+        return
       }
+      const latestRuntimeSettings = await refreshCreateSettings(client, args)
       if (
         args.selectedAgent.id !== '__blank__' &&
         !isMobileTuiAgentEnabled(args.selectedAgent.id, latestRuntimeSettings?.disabledTuiAgents)
@@ -229,7 +217,10 @@ export function useNewWorkspaceCreateSubmit(args: {
         worktreeCreateIdempotency: args.getWorktreeCreateCutoverSupport(),
         agentLaunchSupported: args.getAgentLaunchSupport(),
         repoChoices: createRepoId === selectedRepo.id ? args.repoChoices : undefined,
-        parent: folder?.parent
+        parent: folder && {
+          parentWorkspace: folder.parentWorkspace,
+          parentWorkspaceOrigin: 'manual' as const
+        }
       }
       const result = selection
         ? await createWorkspaceFromComposerSource({
@@ -247,6 +238,7 @@ export function useNewWorkspaceCreateSubmit(args: {
           })
         : await createBlankWorkspace({
             ...common,
+            workspacePlan: args.workspacePlan,
             repoId: selectedRepo.id,
             baseName,
             nameWasGenerated: !trimmedName,

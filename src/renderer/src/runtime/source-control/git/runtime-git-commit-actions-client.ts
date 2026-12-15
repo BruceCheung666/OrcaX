@@ -4,7 +4,11 @@ import type {
   GitCommitActionResult
 } from '../../../../../shared/git/commands/git-commit-action'
 import { GIT_WRITE_RPC_RESPONSE_TIMEOUT_MS } from '../../../../../shared/git/commands/git-write-rpc-timeout'
-import { resolveLocalWorktreePath, type RuntimeGitContext } from './runtime-git-client-context'
+import {
+  canUsePathBasedGitIpc,
+  resolveLocalWorktreePath,
+  type RuntimeGitContext
+} from './runtime-git-client-context'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '../../rpc/targets/runtime-worktree-selector'
 
@@ -14,7 +18,7 @@ export async function createRuntimeGitBranch(
   startPoint: string,
   beforeSend?: () => void
 ): Promise<GitCommitActionResult> {
-  if (context.target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     beforeSend?.()
     return window.api.git.createBranch({
       worktreePath: resolveLocalWorktreePath(context),
@@ -40,7 +44,7 @@ export async function cherryPickRuntimeGit(
   commitId: string,
   beforeSend?: () => void
 ): Promise<GitCommitActionResult> {
-  if (context.target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     beforeSend?.()
     return window.api.git.cherryPick({
       worktreePath: resolveLocalWorktreePath(context),
@@ -61,7 +65,7 @@ export async function revertRuntimeGit(
   commitId: string,
   beforeSend?: () => void
 ): Promise<GitCommitActionResult> {
-  if (context.target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     beforeSend?.()
     return window.api.git.revert({
       worktreePath: resolveLocalWorktreePath(context),
@@ -85,7 +89,7 @@ export async function sequencerAbortRuntimeGit(
   const expected = request.expectedRunIdentity
     ? { expectedRunIdentity: request.expectedRunIdentity }
     : {}
-  if (context.target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     return window.api.git.sequencerAbort({
       worktreePath: resolveLocalWorktreePath(context),
       connectionId: context.connectionId,
@@ -106,7 +110,7 @@ export async function sequencerContinueRuntimeGit(
   context: RuntimeGitContext,
   operation: GitCommitAction
 ): Promise<GitCommitActionResult | void> {
-  if (context.target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     return window.api.git.sequencerContinue({
       worktreePath: resolveLocalWorktreePath(context),
       connectionId: context.connectionId,

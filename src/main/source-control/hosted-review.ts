@@ -35,6 +35,8 @@ function reviewLinkForProvider(
       return { linkedReviewNumber: input.linkedBitbucketPR ?? null }
     case 'azure-devops':
       return { linkedReviewNumber: input.linkedAzureDevOpsPR ?? null }
+    case 'codecommit':
+      return { linkedReviewNumber: input.linkedCodeCommitPR ?? null }
     case 'gitea':
       return { linkedReviewNumber: input.linkedGiteaPR ?? null }
   }
@@ -58,6 +60,7 @@ export async function readHostedReviewForBranch(
     linkedBitbucketPR?: number | null
     linkedAzureDevOpsPR?: number | null
     linkedGiteaPR?: number | null
+    linkedCodeCommitPR?: number | null
     currentHeadOid?: string | null
     /** Selected-worktree surfaces earn per-minute pacing (#11532). */
     active?: boolean
@@ -75,7 +78,8 @@ export async function readHostedReviewForBranch(
     input.linkedGitLabMR == null &&
     input.linkedBitbucketPR == null &&
     input.linkedAzureDevOpsPR == null &&
-    input.linkedGiteaPR == null
+    input.linkedGiteaPR == null &&
+    input.linkedCodeCommitPR == null
   ) {
     return cachedHostedReviewOutcome(null)
   }
@@ -105,7 +109,11 @@ export async function readHostedReviewForBranch(
     const headOid = input.currentHeadOid?.trim() || null
     // Cache review API results by the resolved account and execution identity (#11532).
     return readHostedReviewBranchCache(
-      { ...resolvedInput, branch: branchName },
+      {
+        ...resolvedInput,
+        branch: branchName,
+        codeCommitTargetKey: input.preparedCodeCommit?.preview.key
+      },
       {
         headOid,
         ...(input.active === true ? { active: true } : {}),
@@ -141,6 +149,8 @@ export async function readHostedReviewForBranch(
           repoPath: input.repoPath,
           executionHostId: input.executionHostId,
           branch: branchName,
+          ...(provider.id === 'codecommit' &&
+            input.preparedCodeCommit && { preparedCodeCommit: input.preparedCodeCommit }),
           ...(input.creationBaseBranch ? { creationBaseBranch: input.creationBaseBranch } : {}),
           ...(providerOptions.localGitExecOptions
             ? { localGitExecOptions: providerOptions.localGitExecOptions }

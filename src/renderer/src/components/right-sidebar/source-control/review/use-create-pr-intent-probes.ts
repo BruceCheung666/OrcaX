@@ -1,3 +1,4 @@
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useCallback } from 'react'
 import { useAppStore } from '@/store/index'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
@@ -27,6 +28,7 @@ export function useSourceControlCreatePrIntentProbes({
   linkedGitHubPR,
   linkedGitLabMR,
   linkedGiteaPR,
+  linkedCodeCommitPR,
   setGitBranchCompareResult,
   setGitStatus,
   setHostedReviewCreationState,
@@ -44,6 +46,7 @@ export function useSourceControlCreatePrIntentProbes({
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
+  linkedCodeCommitPR: SourceControlLinkedReviews['linkedCodeCommitPR']
   setGitBranchCompareResult: SourceControlStoreActions['setGitBranchCompareResult']
   setGitStatus: SourceControlStoreActions['setGitStatus']
   setHostedReviewCreationState: SourceControlHostedReviewState['setHostedReviewCreationState']
@@ -88,6 +91,7 @@ export function useSourceControlCreatePrIntentProbes({
         result = await getHostedReviewCreationEligibility({
           wakeWslDistro: true,
           repoPath: activeRepo.path,
+          repoOwnerExecutionHostId: getRepoExecutionHostId(activeRepo),
           repoId: activeRepo.id,
           worktreePath: token.worktreePath,
           branch: token.branch,
@@ -102,6 +106,7 @@ export function useSourceControlCreatePrIntentProbes({
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
           linkedGiteaPR,
+          linkedCodeCommitPR,
           // Read after the run's git refresh so a merged review from before the new commits cannot block.
           currentHeadOid:
             findWorktreeById(
@@ -141,6 +146,7 @@ export function useSourceControlCreatePrIntentProbes({
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       linkedGitHubPR,
       linkedGitLabMR,
       setHostedReviewCreationState

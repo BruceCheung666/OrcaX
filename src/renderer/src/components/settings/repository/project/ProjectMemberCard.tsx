@@ -5,15 +5,12 @@ import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
 import { SettingsBadge } from '../../form-controls/SettingsFormControls'
 
 type ProjectMemberCardProps = {
   member: ProjectMember
   displayPath?: string
   remoteCanonicalKey?: string
-  isAnchor: boolean
-  cannotRemove: boolean
   saving: boolean
   onRemove: () => void
   onUpdateDefaults?: (updates: { defaultRemote?: string; defaultBaseBranch?: string }) => void
@@ -75,8 +72,6 @@ export function ProjectMemberCard({
   member,
   displayPath,
   remoteCanonicalKey,
-  isAnchor,
-  cannotRemove,
   saving,
   onRemove,
   onUpdateDefaults
@@ -106,16 +101,6 @@ export function ProjectMemberCard({
     }
     onUpdateDefaults({ defaultRemote: nextRemote, defaultBaseBranch: nextBase })
   }
-  const removeDisabledReason = isAnchor
-    ? t(
-        'settings.project.members.anchorRemoveDisabled',
-        'The initial repository anchors this project and cannot be removed.'
-      )
-    : t(
-        'settings.project.members.lastMemberRemoveDisabled',
-        'A project must include at least one repository or folder.'
-      )
-
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card/60 px-4 py-3.5 transition-colors hover:border-border/80">
       <div className="flex min-w-0 items-center gap-3.5">
@@ -142,11 +127,6 @@ export function ProjectMemberCard({
                 ? t('settings.project.members.badgeFolder', 'Folder')
                 : t('settings.project.members.badgeGit', 'Git')}
             </SettingsBadge>
-            {isAnchor ? (
-              <SettingsBadge tone="muted">
-                {t('settings.project.members.badgeInitial', 'Initial')}
-              </SettingsBadge>
-            ) : null}
           </div>
 
           {remote ? (
@@ -233,37 +213,16 @@ export function ProjectMemberCard({
       </div>
 
       <div className="flex shrink-0 items-center">
-        {cannotRemove ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span tabIndex={0} className="inline-flex">
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  variant="ghost-muted-destructive"
-                  disabled
-                  aria-label={removeDisabledReason}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="left" sideOffset={6}>
-              {removeDisabledReason}
-            </TooltipContent>
-          </Tooltip>
-        ) : (
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost-muted-destructive"
-            disabled={saving}
-            onClick={onRemove}
-            aria-label={t('settings.project.members.remove', 'Remove member')}
-          >
-            <Trash2 className="size-3.5" />
-          </Button>
-        )}
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost-muted-destructive"
+          disabled={saving}
+          onClick={onRemove}
+          aria-label={t('settings.project.members.remove', 'Remove member')}
+        >
+          <Trash2 className="size-3.5" />
+        </Button>
       </div>
     </div>
   )

@@ -1,10 +1,9 @@
+import { CODECOMMIT_TARGET_CHANGED } from '../codecommit/repository-ref'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult,
-  HostedReviewCreationEligibility,
-  HostedReviewCreationEligibilityArgs,
-  HostedReviewLookupOutcome
+  HostedReviewCreationEligibility
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import { supportsHostedReviewCreation } from '../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import { normalizeHostedReviewBaseRef } from '../../shared/source-control/hosted-review/hosted-review-refs'
@@ -15,7 +14,10 @@ import {
   getForgeProviderForRepository
 } from './forge-provider-detection'
 import { invalidateHostedReviewBranchCache } from './hosted-review-branch-cache'
-import { getHostedReviewForBranch } from './hosted-review'
+import {
+  lookupReviewForCreation,
+  type HostedReviewCreationEligibilityInput
+} from './hosted-review-creation-lookup'
 import { blockedEligibilityToCreateResult } from './hosted-review-creation-blocking'
 import {
   getCurrentBranchAndHead,
@@ -33,16 +35,6 @@ import {
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
-
-// Ignore legacy wire connectionId; only the resolved execution host authorizes routing.
-type HostedReviewCreationEligibilityInput = Omit<
-  HostedReviewCreationEligibilityArgs,
-  'connectionId'
-> & {
-  executionHostId: ExecutionHostId
-  // Create enforces submitted base; renderer preview may correct a local-only parent.
-  enforceBaseOnRemote?: boolean
-} & HostedReviewExecutionOptions
 
 async function prepareHostedReviewBase(
   repoPath: string,
@@ -86,10 +78,18 @@ async function prepareHostedReviewBase(
         executionHostId,
         // Providers use submitted base verbatim; recheck remote resolvability at creation.
         enforceBaseOnRemote: true,
+        expectedCodeCommitTarget: input.expectedCodeCommitTarget,
         ...options
       },
       baseProbe
     )
+    if (
+      input.expectedCodeCommitTarget &&
+      eligibility.codeCommitTarget &&
+      input.expectedCodeCommitTarget !== eligibility.codeCommitTarget.key
+    ) {
+      return CODECOMMIT_TARGET_CHANGED
+    }
     // Recheck stale renderer eligibility in main before submission.
     const blocked = blockedEligibilityToCreateResult(eligibility, submittedBase)
     // Missing auth is the actionable root cause; retrying an unauthenticated lookup never succeeds.
@@ -143,38 +143,8 @@ export async function getHostedReviewCreationEligibility(
     defaultBaseRef = repoDefaultBaseRef ?? candidateBase
   }
   const baseBranch = defaultBaseRef ? normalizeHostedReviewBaseRef(defaultBaseRef) : null
-  let review: Awaited<ReturnType<typeof getHostedReviewForBranch>> = null
-  // Preserve lookup uncertainty separately from authoritative absence.
-  let lookupFailed = false
-  try {
-    review = await getHostedReviewForBranch({
-      repoPath: args.repoPath,
-      branch,
-      ...(provider === 'gitea' && baseBranch ? { creationBaseBranch: baseBranch } : {}),
-      linkedGitHubPR: args.linkedGitHubPR ?? null,
-      fallbackGitHubPR: args.linkedGitHubPR == null ? (args.fallbackGitHubPR ?? null) : null,
-      linkedGitLabMR: args.linkedGitLabMR ?? null,
-      linkedBitbucketPR: args.linkedBitbucketPR ?? null,
-      linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
-      linkedGiteaPR: args.linkedGiteaPR ?? null,
-      currentHeadOid: args.currentHeadOid ?? null,
-      executionHostId: args.executionHostId,
-      // The acted-on worktree earns active pacing so external review creation promptly blocks duplicates (#11532).
-      active: true,
-      requireFreshAbsence: true,
-      ...hostedReviewExecutionContext(args)
-    })
-  } catch (error) {
-    // Record unavailable and continue eligibility; do not turn failed lookup into no review.
-    lookupFailed = true
-    console.warn('Hosted review lookup failed; treating existing-review as unavailable:', error)
-  }
-
-  const reviewLookupOutcome: HostedReviewLookupOutcome = review
-    ? 'found'
-    : lookupFailed
-      ? 'unavailable'
-      : 'not_found'
+  const { review, reviewLookupOutcome, lookupError, codeCommitTarget } =
+    await lookupReviewForCreation(provider, args, branch, baseBranch)
   const githubRepository =
     provider === 'github'
       ? await getRepoSlug(
@@ -185,6 +155,7 @@ export async function getHostedReviewCreationEligibility(
       : null
   const baseResult = {
     provider,
+    ...(codeCommitTarget && { codeCommitTarget }),
     review: review ? { number: review.number, url: review.url } : null,
     reviewLookupOutcome,
     defaultBaseRef,
@@ -232,7 +203,8 @@ export async function getHostedReviewCreationEligibility(
     provider,
     args.repoPath,
     args.executionHostId,
-    args
+    args,
+    lookupError
   )
   if (!authenticated) {
     return {
@@ -257,7 +229,7 @@ export async function getHostedReviewCreationEligibility(
   // Unknown review existence cannot authorize Create.
   return {
     ...baseResult,
-    canCreate: lookupFailed ? false : Boolean(baseBranch),
+    canCreate: reviewLookupOutcome !== 'unavailable' && Boolean(baseBranch),
     blockedReason: null,
     nextAction: null
   }

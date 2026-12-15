@@ -28,9 +28,11 @@ import { RepositoryAgentTrustSection } from '../RepositoryAgentTrustSection'
 import { RepositoryBrowserProfileSection } from '../RepositoryBrowserProfileSection'
 import { RepositoryMcpSection } from '../mcp/RepositoryMcpSection'
 import { RepositoryForkSyncSection } from '../source-control/RepositoryForkSyncSection'
+import { RepositoryCodeCommitSection } from '../source-control/RepositoryCodeCommitSection'
 import { RepositoryGitHubAccountSection } from '../source-control/RepositoryGitHubAccountSection'
 import { RepositorySourceControlAiSection } from '../source-control/RepositorySourceControlAiSection'
 import type { ProjectRuntimeSessionSummary } from '../runtime/repository-runtime-session-summary'
+import { ProjectWorkspaceDirectorySetting } from './ProjectWorkspaceDirectorySetting'
 import { ProjectMembersSection } from './ProjectMembersSection'
 import { ProjectEnvVarsSection } from './ProjectEnvVarsSection'
 import {
@@ -100,6 +102,14 @@ export function ProjectSettingsSubpageView(
                 className="h-9 text-sm"
               />
             </div>
+            {repo.workspaceProjectId && (
+              <ProjectWorkspaceDirectorySetting
+                key={`project-directory:${selectedHostId}:${repo.id}`}
+                repo={repo}
+                hostId={selectedHostId}
+                forceVisible
+              />
+            )}
             <div
               data-settings-row=""
               className="space-y-2 py-3.5"
@@ -235,23 +245,39 @@ export function ProjectSettingsSubpageView(
       content = <RepositoryMcpSection repo={repo} />
       break
     case 'source-control':
-      content = !isFolder ? (
+      content = (
         <>
-          <SettingsGroup title={t('settings.project.hub.sourceControl', 'Source Control & GitHub')}>
-            <RepositoryForkSyncSection repo={repo} updateRepo={updateSelectedRepo} forceVisible />
-            <RepositoryGitHubAccountSection
+          <SettingsGroup>
+            <RepositoryCodeCommitSection
               repo={repo}
+              project={project}
               updateRepo={updateSelectedRepo}
               forceVisible
             />
+            {!isFolder ? (
+              <>
+                <RepositoryForkSyncSection
+                  repo={repo}
+                  updateRepo={updateSelectedRepo}
+                  forceVisible
+                />
+                <RepositoryGitHubAccountSection
+                  repo={repo}
+                  updateRepo={updateSelectedRepo}
+                  forceVisible
+                />
+              </>
+            ) : null}
           </SettingsGroup>
-          <RepositorySourceControlAiSection
-            repo={repo}
-            updateRepo={updateSelectedRepo}
-            writeSourceControlAiSettings={props.writeSourceControlAiSettings}
-          />
+          {!isFolder ? (
+            <RepositorySourceControlAiSection
+              repo={repo}
+              updateRepo={updateSelectedRepo}
+              writeSourceControlAiSettings={props.writeSourceControlAiSettings}
+            />
+          ) : null}
         </>
-      ) : null
+      )
       break
   }
 

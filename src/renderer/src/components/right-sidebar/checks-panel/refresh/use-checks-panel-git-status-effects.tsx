@@ -62,6 +62,7 @@ type ChecksPanelGitStatusEffectsInput = Pick<
     | 'linkedAzureDevOpsPR'
     | 'linkedBitbucketPR'
     | 'linkedGiteaPR'
+    | 'linkedCodeCommitPR'
     | 'linkedGitLabMR'
     | 'linkedPR'
     | 'fallbackGitHubPRNumber'
@@ -97,12 +98,6 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     hostedReviewCreationRequestKey,
     isFolder,
     isPanelVisible,
-    linkedAzureDevOpsPR,
-    linkedBitbucketPR,
-    linkedGiteaPR,
-    linkedGitLabMR,
-    linkedPR,
-    fallbackGitHubPRNumber,
     localExecutionScope,
     ownerTarget,
     panelContextKey,
@@ -360,12 +355,13 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
       hasUpstream: remoteStatus?.hasUpstream,
       ahead: remoteStatus?.ahead,
       behind: remoteStatus?.behind,
-      linkedGitHubPR: linkedPR,
-      fallbackGitHubPR: fallbackGitHubPRNumber,
-      linkedGitLabMR,
-      linkedBitbucketPR,
-      linkedAzureDevOpsPR,
-      linkedGiteaPR,
+      linkedGitHubPR: model.linkedPR,
+      fallbackGitHubPR: model.fallbackGitHubPRNumber,
+      linkedGitLabMR: model.linkedGitLabMR,
+      linkedBitbucketPR: model.linkedBitbucketPR,
+      linkedAzureDevOpsPR: model.linkedAzureDevOpsPR,
+      linkedGiteaPR: model.linkedGiteaPR,
+      linkedCodeCommitPR: model.linkedCodeCommitPR,
       currentHeadOid: eligibilityHeadOidRef.current
     })
       .then((result) => {
@@ -404,12 +400,13 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     localExecutionScope,
     isFolder,
     isPanelVisible,
-    linkedPR,
-    fallbackGitHubPRNumber,
-    linkedGitLabMR,
-    linkedBitbucketPR,
-    linkedAzureDevOpsPR,
-    linkedGiteaPR,
+    model.linkedPR,
+    model.fallbackGitHubPRNumber,
+    model.linkedGitLabMR,
+    model.linkedBitbucketPR,
+    model.linkedAzureDevOpsPR,
+    model.linkedGiteaPR,
+    model.linkedCodeCommitPR,
     remoteStatus?.ahead,
     remoteStatus?.behind,
     remoteStatus?.hasUpstream,

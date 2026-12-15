@@ -38,7 +38,8 @@ export async function prepareFolderWorktreeSetup(args: {
     wslUserAct?: true
   }
   repo: Repo
-  worktree: Pick<Worktree, 'id' | 'path' | 'displayName'>
+  worktree: Pick<Worktree, 'id' | 'path' | 'displayName' | 'workspaceId' | 'taskFolderMembers'>
+  getRegisteredMemberRepo?: (id: string) => Repo | undefined
   settings: ReturnType<RuntimeStore['getSettings']>
   runtimeTarget: () => { wslDistro?: string } | undefined
   shouldUseSetupRunner: boolean
@@ -57,6 +58,15 @@ export async function prepareFolderWorktreeSetup(args: {
       request: args.request,
       repo,
       worktreePath: worktree.path,
+      ...(worktree.workspaceId
+        ? {
+            workspace: {
+              workspaceId: worktree.workspaceId,
+              members: worktree.taskFolderMembers ?? [],
+              getRegisteredMemberRepo: args.getRegisteredMemberRepo ?? (() => undefined)
+            }
+          }
+        : {}),
       settings: args.settings,
       runtimeTarget: args.runtimeTarget(),
       shouldUseSetupRunner: args.shouldUseSetupRunner,

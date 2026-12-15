@@ -5,6 +5,7 @@ import type {
   CreateHostedReviewResult,
   CreateStackedHostedReviewResult
 } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentCapabilityProof } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -55,6 +56,16 @@ export function createHostedReviewCreation(
         input.repoId,
         input.repoOwnerExecutionHostId
       )
+      if (!repo && input.repoOwnerExecutionHostId) {
+        return {
+          ok: false,
+          code: 'validation',
+          error: translate(
+            'auto.hooks.useGlobalFileDrop.ownerChanged',
+            "Couldn't verify which host owns this workspace. Try again after it reconnects."
+          )
+        }
+      }
       const target = hostedReviewRepoOwnerTarget(repo)
       const {
         repoId: inputRepoId,
@@ -75,6 +86,9 @@ export function createHostedReviewCreation(
         )
       }
       return window.api.hostedReview.create({
+        ...(input.repoOwnerExecutionHostId && {
+          repoOwnerExecutionHostId: input.repoOwnerExecutionHostId
+        }),
         repoPath,
         repoId: repo?.id ?? inputRepoId ?? undefined,
         connectionId: repo?.connectionId ?? null,

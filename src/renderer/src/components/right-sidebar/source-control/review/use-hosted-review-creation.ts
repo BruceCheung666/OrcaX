@@ -1,3 +1,5 @@
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { hostedReviewProviderSupportsDraft } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { useAppStore } from '@/store'
 import { resolveSourceControlAiPrCreationDefaults } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { useCallback } from 'react'
@@ -16,7 +18,7 @@ import {
 import type { SourceControlStoreActions } from '../listing/use-store-actions'
 import type { SourceControlWorktreeContext } from '../listing/use-worktree-context'
 import type { SourceControlWorktreeOperationState } from '../panel/use-worktree-operation-state'
-import { setCreatePrIntentNotice } from '../panel/worktree-operation-store'
+import { clearCodeCommitDraft, setCreatePrIntentNotice } from '../panel/worktree-operation-store'
 import type { SourceControlCreateReviewComposer } from './use-create-review-composer'
 import type { SourceControlHostedReviewCreated } from './use-hosted-review-created'
 import type { HostedReviewCreatedContext } from './hosted-review-creation-state'
@@ -103,10 +105,7 @@ export function useSourceControlHostedReviewCreation({
           remoteStatus
         )
         if (message) {
-          setCreatePrIntentNotice(operationStore, {
-            tone: 'destructive',
-            message
-          })
+          setCreatePrIntentNotice(operationStore, { tone: 'destructive', message })
         }
         return
       }
@@ -117,7 +116,6 @@ export function useSourceControlHostedReviewCreation({
       })
       const fields = generated ?? { base: prBase, title: prTitle, body: prBody, draft: prDraft }
       const base = fields.base.trim()
-      const baseBranch = stripBaseRef(base)
       const title = fields.title.trim()
 
       if (!title) {
@@ -132,7 +130,7 @@ export function useSourceControlHostedReviewCreation({
         return
       }
 
-      if (!baseBranch || hostedReviewBaseMatchesHead(base, branchName)) {
+      if (!stripBaseRef(base) || hostedReviewBaseMatchesHead(base, branchName)) {
         setCreatePrIntentNotice(operationStore, {
           tone: 'destructive',
           message: translate(
@@ -154,13 +152,17 @@ export function useSourceControlHostedReviewCreation({
       })
       try {
         const createInput = {
+          repoOwnerExecutionHostId: getRepoExecutionHostId(activeRepo),
           repoId: activeRepo.id,
           provider: hostedReviewCreateProvider,
+          ...(hostedReviewCreation.codeCommitTarget && {
+            expectedCodeCommitTarget: hostedReviewCreation.codeCommitTarget.key
+          }),
           base,
           head: normalizeHostedReviewHeadRef(branchName),
           title,
           body: fields.body,
-          draft: fields.draft,
+          draft: fields.draft && hostedReviewProviderSupportsDraft(hostedReviewCreateProvider),
           worktreePath,
           useTemplate: currentDefaults.useTemplate
         }
@@ -169,6 +171,9 @@ export function useSourceControlHostedReviewCreation({
           : await createHostedReview(activeRepo.path, createInput)
 
         if (result.ok) {
+          if (hostedReviewCreateProvider === 'codecommit') {
+            clearCodeCommitDraft(operationStore, branchName)
+          }
           setCreatePrIntentNotice(operationStore, null)
           const context = createdContext()
           await handlePullRequestCreated(

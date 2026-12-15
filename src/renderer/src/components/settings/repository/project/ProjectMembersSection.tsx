@@ -19,6 +19,11 @@ import type {
   ProjectMember,
   ProjectUpdateArgs
 } from '../../../../../../shared/project/project-types'
+import {
+  projectResources,
+  registeredProjectResource,
+  projectMembershipUpdate
+} from '../../../../../../shared/workspace/workspace'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -48,17 +53,6 @@ type ProjectMembersSectionProps = {
   forceVisible?: boolean
 }
 
-function defaultMemberForRepo(repo: Repo): ProjectMember {
-  return {
-    id: `member_${repo.id}`,
-    displayName: repo.displayName,
-    kind: isFolderRepo(repo) ? 'folder' : 'git',
-    repoId: repo.id,
-    sourcePath: repo.path,
-    ...(repo.gitRemoteIdentity ? { gitRemoteIdentity: repo.gitRemoteIdentity } : {})
-  }
-}
-
 export function ProjectMembersSection({
   repo,
   project,
@@ -70,14 +64,13 @@ export function ProjectMembersSection({
   const [saving, setSaving] = useState(false)
   const [errorText, setErrorText] = useState<string | null>(null)
 
-  const members = useMemo<ProjectMember[]>(() => {
-    if (project?.members && project.members.length > 0) {
-      return project.members
-    }
-    return [defaultMemberForRepo(repo)]
-  }, [project?.members, repo])
-
-  const repoById = useMemo(() => new Map(repos.map((r) => [r.id, r])), [repos])
+  const members = useMemo(() => (project ? projectResources(project, repo) : []), [project, repo])
+  const repoHostId = getRepoExecutionHostId(repo)
+  const hostRepos = useMemo(
+    () => repos.filter((candidate) => getRepoExecutionHostId(candidate) === repoHostId),
+    [repos, repoHostId]
+  )
+  const repoById = useMemo(() => new Map(hostRepos.map((r) => [r.id, r])), [hostRepos])
 
   const linkedRepoIds = useMemo(
     () => new Set(members.map((m) => m.repoId).filter((id): id is string => Boolean(id))),
@@ -94,18 +87,18 @@ export function ProjectMembersSection({
     [members, repoById]
   )
 
-  const repoHostId = getRepoExecutionHostId(repo)
   const isLocalHost = repoHostId === LOCAL_EXECUTION_HOST_ID
 
   const availableRepos = useMemo(
     () =>
-      repos.filter(
+      hostRepos.filter(
         (candidate) =>
-          getRepoExecutionHostId(candidate) === repoHostId &&
+          !candidate.workspaceProjectId &&
+          !(candidate.id === repo.id && isFolderRepo(repo)) &&
           !linkedRepoIds.has(candidate.id) &&
           !linkedPaths.has(candidate.path)
       ),
-    [repos, repoHostId, linkedRepoIds, linkedPaths]
+    [hostRepos, repo, linkedRepoIds, linkedPaths]
   )
 
   if (!project || !updateProject) {
@@ -115,7 +108,9 @@ export function ProjectMembersSection({
   const persistMembers = (nextMembers: ProjectMember[]): Promise<boolean> => {
     setSaving(true)
     setErrorText(null)
-    return Promise.resolve(updateProject(project.id, { members: nextMembers })).then(
+    return Promise.resolve(
+      updateProject(project.id, projectMembershipUpdate(project, repo, nextMembers))
+    ).then(
       (result) => {
         setSaving(false)
         if (result === false) {
@@ -143,12 +138,15 @@ export function ProjectMembersSection({
           return
         }
         const probed = await window.api.projects.probeMemberPath({ path: pickedPath })
-        const matchingRepo = repos.find(
-          (r) => getRepoExecutionHostId(r) === repoHostId && r.path === probed.path
-        )
+        const matchingRepo = hostRepos.find((r) => r.path === probed.path)
+        if (matchingRepo?.workspaceProjectId || (isFolderRepo(repo) && probed.path === repo.path)) {
+          return
+        }
         const resolvedRemote = matchingRepo?.gitRemoteIdentity ?? probed.gitRemoteIdentity
         const nextMember: ProjectMember = {
-          id: `member_${Date.now()}`,
+          id: matchingRepo
+            ? registeredProjectResource(matchingRepo, project.isStandalone).id
+            : `member_${Date.now()}`,
           displayName: matchingRepo?.displayName ?? probed.displayName,
           kind: probed.kind,
           ...(matchingRepo
@@ -188,9 +186,7 @@ export function ProjectMembersSection({
         }
         const addedMembers: ProjectMember[] = []
         for (const entry of discovered) {
-          const matchingRepo = repos.find(
-            (r) => getRepoExecutionHostId(r) === repoHostId && r.path === entry.path
-          )
+          const matchingRepo = hostRepos.find((r) => r.path === entry.path)
           const probed = matchingRepo
             ? null
             : await window.api.projects.probeMemberPath({ path: entry.path }).catch(() => null)
@@ -205,7 +201,9 @@ export function ProjectMembersSection({
             ...(resolvedRemote ? { gitRemoteIdentity: resolvedRemote } : {})
           })
         }
-        await persistMembers([...members, ...addedMembers])
+        if (!(await persistMembers([...members, ...addedMembers]))) {
+          return
+        }
         toast.success(
           t('settings.project.members.refreshAdded', 'Added {{count}} repositories from folder', {
             count: addedMembers.length,
@@ -220,20 +218,10 @@ export function ProjectMembersSection({
   }
 
   const handleLinkExistingRepo = (candidate: Repo): void => {
-    const nextMember: ProjectMember = {
-      id: `member_${candidate.id}`,
-      displayName: candidate.displayName,
-      kind: isFolderRepo(candidate) ? 'folder' : 'git',
-      repoId: candidate.id,
-      ...(candidate.gitRemoteIdentity ? { gitRemoteIdentity: candidate.gitRemoteIdentity } : {})
-    }
-    void persistMembers([...members, nextMember])
+    void persistMembers([...members, registeredProjectResource(candidate, project.isStandalone)])
   }
 
   const handleRemoveMember = (memberId: string): void => {
-    if (members.length <= 1) {
-      return
-    }
     void persistMembers(members.filter((member) => member.id !== memberId))
   }
 
@@ -283,7 +271,7 @@ export function ProjectMembersSection({
                   )}
                 </DropdownMenuItem>
               ) : null}
-              {isLocalHost && isFolderRepo(repo) ? (
+              {isLocalHost && isFolderRepo(repo) && !repo.workspaceProjectId ? (
                 <DropdownMenuItem onSelect={() => handleRefreshFolderRepositories()}>
                   <RefreshCw className="size-4" />
                   {t(
@@ -349,7 +337,6 @@ export function ProjectMembersSection({
               member.gitRemoteIdentity?.canonicalKey ??
               linkedRepo?.gitRemoteIdentity?.canonicalKey ??
               undefined
-            const isAnchor = member.repoId === repo.id
 
             return (
               <ProjectMemberCard
@@ -357,8 +344,6 @@ export function ProjectMembersSection({
                 member={member}
                 displayPath={displayPath}
                 remoteCanonicalKey={remoteCanonicalKey}
-                isAnchor={isAnchor}
-                cannotRemove={isAnchor || members.length <= 1}
                 saving={saving}
                 onRemove={() => handleRemoveMember(member.id)}
                 onUpdateDefaults={(updates) => {

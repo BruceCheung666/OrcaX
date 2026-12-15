@@ -20,6 +20,7 @@ import {
 } from '../profile-writing/write-scheduling'
 import { resolveAliasIdentityKey } from './worktree-identity-alias'
 import { mergeWorktreeMetaForWrite } from './worktree-meta-write-normalization'
+import { invalidateWorktreeMetaStructureIndex } from './worktree-meta-structure-index'
 import {
   migrateLegacyWorktreeMetadata,
   notifyWorktreeMetaListeners,
@@ -97,6 +98,15 @@ function applyWorktreeMetaUpdateForHost(
   // Only the first known host owns the legacy locator projection.
   if (!legacy || legacy.hostId === executionHostId) {
     state.worktreeMeta[worktreeId] = updated
+    if (
+      legacy?.workspaceId !== updated.workspaceId ||
+      (updated.workspaceId &&
+        (legacy?.taskFolderRoot !== updated.taskFolderRoot ||
+          legacy?.taskFolderMembers !== updated.taskFolderMembers ||
+          legacy?.hostId !== updated.hostId))
+    ) {
+      invalidateWorktreeMetaStructureIndex(state.worktreeMeta)
+    }
   }
   const preservesWorktreeMetaKeys =
     hadLegacyKey || Boolean(legacy && legacy.hostId !== executionHostId)

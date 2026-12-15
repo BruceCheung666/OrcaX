@@ -1,3 +1,4 @@
+import type { WorkspacePlan } from '../../../../../../shared/workspace/workspace'
 import type { WorktreeStartupLaunch } from '../../../../../../shared/worktree/creation/launch-types'
 import type { agentPickerLaunchInputs } from '../../../../../../shared/agent-launch/picker/agent-launch-picker'
 import { toAgentLaunchPreferences } from '../../../../../../shared/agent-launch/choices/agent-launch-preferences'
@@ -19,9 +20,11 @@ import type { WorkspaceLinkedItem } from '../../../../../../shared/worktree/type
 
 /** Trailing bag for `createWorktree` args that outgrew its positional list. */
 export type CreateWorktreeCallOptions = {
+  linkedCodeCommitPR?: number | null
   branchIntent?: CreateWorktreeArgs['branchIntent']
   /** Optional per-member base branch overrides for multi-repo TaskFolders, keyed by ProjectMember.id. */
   memberBaseBranches?: Record<string, string>
+  workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
   /** Captured before background preparation so navigation cannot retarget creation. */
   executionHostId?: ExecutionHostId
@@ -96,6 +99,7 @@ function sharedCreateFields(
     name: attempt.name,
     ...(options?.nameWasGenerated ? { nameWasGenerated: true } : {}),
     baseBranch: request.baseBranch,
+    ...(options?.workspacePlan ? { workspacePlan: options.workspacePlan } : {}),
     ...(options?.selectedGitMemberIds
       ? { selectedGitMemberIds: options.selectedGitMemberIds }
       : {}),
@@ -148,6 +152,9 @@ function sharedCreateFields(
       ? { linkedAzureDevOpsPR: request.linkedAzureDevOpsPR }
       : {}),
     ...(request.linkedGiteaPR !== undefined ? { linkedGiteaPR: request.linkedGiteaPR } : {}),
+    ...(request.linkedCodeCommitPR !== undefined
+      ? { linkedCodeCommitPR: request.linkedCodeCommitPR }
+      : {}),
     ...(options?.linkedWorkItem !== undefined ? { linkedWorkItem: options.linkedWorkItem } : {}),
     ...(options?.linkedTaskSourceContext !== undefined
       ? { linkedTaskSourceContext: options.linkedTaskSourceContext }

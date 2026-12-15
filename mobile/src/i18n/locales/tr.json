@@ -1931,6 +1931,8 @@
       "addProject": "Proje ekle…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "Kaynaklar",
+      "shared": "Değişiklikler özgün dosyaları etkiler.",
       "project": "Proje",
       "runOn": "Çalıştırma yeri",
       "selectProject": "Bir proje seçin",
@@ -3265,6 +3267,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "Çalışma alanı dizini",
+      "branch": "Varsayılan yeni dal",
+      "invalid": "Yol içermeyen tek bir geçerli klasör adı girin.",
+      "invalidBranch": "Geçerli bir Git dalı adı girin.",
+      "forMember": "{{name}} için yeni dal"
+    },
     "hostPicker": {
       "newWorkspaceOn": "Çalışma Alanı İçin Sunucu"
     },
@@ -9940,5 +9949,11 @@
     "claudeUnrenderableContent": "Claude, Orca’nın henüz görüntüleyemediği içerik gönderdi",
     "commandNotStarted": "Komut henüz başlamadı.",
     "piDialogTooLarge": "Pi çok büyük veya açık iletişim kutusu sınırını aşan bir iletişim kutusu istedi, bu nedenle Orca bunu iptal etti."
+  },
+  "codeCommit": {
+    "profile": "AWS Profili",
+    "region": "AWS Bölgesi",
+    "unresolved": "Belirlenemedi",
+    "targetChanged": "CodeCommit hedefi değişti. Profili ve bölgeyi kontrol etmek için çekme isteği formunu yeniden açın."
   }
 }

@@ -1,19 +1,17 @@
+import type { ManagedWorkspacePlan } from '../task-folder/workspace-plan'
 import { formatTerminalStartFailure } from '../../../../shared/terminal/pty/lifecycle/terminal-start-failure'
 import { readableWslDistroHoldText } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import { RuntimeLineageError } from '../lineage/runtime-lineage-error'
 import { paneIdentity } from '../../terminal/identity/runtime-terminal-pane-identity'
 import { shouldSeedWorktreePrimaryTerminal } from '../../../../shared/worktree/creation/worktree-first-surface'
-import { randomUUID } from 'node:crypto'
-import { getProjectHostSetupWorktreeMeta } from '../../../../shared/project/host-setup/project-host-setup-lookup'
-import { resolveWorktreeCreateDisplayNameRequest } from '../../../ipc/worktrees/creation/worktree-display-name'
 import type { CreateWorktreeResult } from '../../../../shared/worktree/create-types'
+import type { Worktree } from '../../../../shared/worktree/types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import type { AgentLaunchRuntime } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
 import {
   folderCreateResultWorktree,
-  getRuntimeFolderWorkspaceInstanceId,
   mergeRuntimeFolderWorkspace
 } from '../catalog/runtime-folder-workspace'
 import type { RuntimeManagedWorktreeCreateArgs } from './runtime-managed-worktree-create-types'
@@ -22,7 +20,7 @@ import type {
   WorktreeStartupDraftPaste,
   WorktreeStartupFollowup
 } from '../startup/runtime-worktree-agent-startup'
-import { hostWorktreeTargetForRepo } from '../../../persistence/host-qualified-worktree-meta'
+
 import type { RuntimeLocalWorktreeTerminalPorts } from '../startup/runtime-local-worktree-terminal-startup'
 import {
   isPreparedFolderSetup,
@@ -32,14 +30,11 @@ import {
 } from './runtime-folder-worktree-setup'
 import { buildRuntimeSetupReceipt } from './runtime-local-worktree-setup'
 import { createdWorktreeLifecycleIdentity } from '../lifecycle/worktree-lifecycle-event'
-import {
-  maybeMaterializePlainFolderTaskFolder,
-  persistWithTaskFolderRollback,
-  taskFolderMetaFields
-} from '../task-folder/plain-folder-task-folder-plan'
+import { registerWorkspace } from './register-workspace'
 
 type RuntimeFolderWorktreeCreateDeps = {
   store: RuntimeStore
+  onPersisted?: (worktree: Worktree) => Promise<void>
   /** The same terminal operations a worktree create uses; folder startup and setup share them. */
   terminals: RuntimeLocalWorktreeTerminalPorts
   invalidateResolvedWorktrees: () => void
@@ -62,6 +57,7 @@ type RuntimeFolderWorktreeCreateDeps = {
 }
 
 export async function createRuntimeFolderWorktree(args: {
+  plan?: ManagedWorkspacePlan
   request: RuntimeManagedWorktreeCreateArgs
   repo: Repo
   startup?: WorktreeStartupLaunch
@@ -75,94 +71,27 @@ export async function createRuntimeFolderWorktree(args: {
   deps: RuntimeFolderWorktreeCreateDeps
 }): Promise<CreateWorktreeResult> {
   const { request, repo, deps } = args
-  if (request.lineage?.crossStoreParent && !request.lineage.crossStoreParentInferredFrom) {
+  if (
+    !args.plan &&
+    request.lineage?.crossStoreParent &&
+    !request.lineage.crossStoreParentInferredFrom
+  ) {
     throw new RuntimeLineageError(
       'LINEAGE_PARENT_CONTEXT_CONFLICT',
       "A folder workspace can't have a parent on another machine yet."
     )
   }
-  const now = Date.now()
   const settings = deps.store.getSettings()
-  const instanceId = randomUUID()
-  const worktreeId = getRuntimeFolderWorkspaceInstanceId(repo, instanceId)
-  const displayNameRequest = resolveWorktreeCreateDisplayNameRequest(
-    request.displayName,
-    request.displayNameKind,
-    request.name,
-    request.cliProvenance?.kind === 'created-by-cli',
-    request.nameWasGenerated === true
-  )
-  const resolvedFolderDisplayName = displayNameRequest.value
-  const materializedTaskFolder = await maybeMaterializePlainFolderTaskFolder({
-    store: deps.store,
+  const { worktreeId, meta, materializedTaskFolder } = await registerWorkspace({
+    request: { ...request, createdWithAgent: args.createdWithAgent },
     repo,
-    settings: {
-      ...settings,
-      refreshLocalBaseRefOnWorktreeCreate:
-        request.refreshLocalBaseRefOnWorktreeCreate ?? settings.refreshLocalBaseRefOnWorktreeCreate
-    },
-    requestedName: request.branchNameOverride || resolvedFolderDisplayName || request.name,
-    baseBranch: request.baseBranch,
-    memberBaseBranches: request.memberBaseBranches,
-    selectedGitMemberIds: request.selectedGitMemberIds,
-    fallbackId: instanceId
+    store: deps.store,
+    plan: args.plan,
+    source: 'runtime'
   })
-  const meta = await persistWithTaskFolderRollback(materializedTaskFolder, () =>
-    deps.store.setWorktreeMeta(hostWorktreeTargetForRepo(worktreeId, repo), {
-      instanceId,
-      ...getProjectHostSetupWorktreeMeta(deps.store.getProjectHostSetups?.() ?? [], repo),
-      ...taskFolderMetaFields(materializedTaskFolder, resolvedFolderDisplayName || request.name),
-      ...(displayNameRequest.kind === 'user' && resolvedFolderDisplayName
-        ? { displayNameIsPinned: true }
-        : {}),
-      lastActivityAt: now,
-      createdAt: now,
-      orcaCreatedAt: now,
-      orcaCreationSource: 'runtime',
-      orcaCreationWorkspaceLayout: {
-        path: settings.workspaceDir,
-        nestWorkspaces: settings.nestWorkspaces
-      },
-      automationProvenance: request.automationProvenance,
-      cliProvenance: request.cliProvenance,
-      orchestrationProvenance: request.orchestrationProvenance,
-      botOwner: request.botOwner,
-      creatorProvenance: request.creatorProvenance ?? { kind: 'host' },
-      ...(request.linkedIssue !== undefined ? { linkedIssue: request.linkedIssue } : {}),
-      ...(request.linkedPR !== undefined ? { linkedPR: request.linkedPR } : {}),
-      ...(request.linkedLinearIssue !== undefined
-        ? { linkedLinearIssue: request.linkedLinearIssue }
-        : {}),
-      ...(request.linkedLinearIssueWorkspaceId !== undefined
-        ? { linkedLinearIssueWorkspaceId: request.linkedLinearIssueWorkspaceId }
-        : {}),
-      ...(request.linkedLinearIssueOrganizationUrlKey !== undefined
-        ? { linkedLinearIssueOrganizationUrlKey: request.linkedLinearIssueOrganizationUrlKey }
-        : {}),
-      ...(request.linkedGitLabIssue !== undefined
-        ? { linkedGitLabIssue: request.linkedGitLabIssue }
-        : {}),
-      ...(request.linkedGitLabMR !== undefined ? { linkedGitLabMR: request.linkedGitLabMR } : {}),
-      ...(request.linkedBitbucketPR !== undefined
-        ? { linkedBitbucketPR: request.linkedBitbucketPR }
-        : {}),
-      ...(request.linkedAzureDevOpsPR !== undefined
-        ? { linkedAzureDevOpsPR: request.linkedAzureDevOpsPR }
-        : {}),
-      ...(request.linkedGiteaPR !== undefined ? { linkedGiteaPR: request.linkedGiteaPR } : {}),
-      ...(request.linkedWorkItem !== undefined ? { linkedWorkItem: request.linkedWorkItem } : {}),
-      ...(request.linkedItems !== undefined ? { linkedItems: request.linkedItems } : {}),
-      ...(request.linkedTaskSourceContext !== undefined
-        ? { linkedTaskSourceContext: request.linkedTaskSourceContext }
-        : {}),
-      ...(args.createdWithAgent ? { createdWithAgent: args.createdWithAgent } : {}),
-      ...(request.comment !== undefined ? { comment: request.comment } : {}),
-      ...(request.manualOrder !== undefined ? { manualOrder: request.manualOrder } : {}),
-      ...(request.workspaceStatus !== undefined ? { workspaceStatus: request.workspaceStatus } : {})
-    })
-  )
   args.onWorkspaceCreated?.(worktreeId)
   const worktree = mergeRuntimeFolderWorkspace(repo, worktreeId, meta)
+  await deps.onPersisted?.(worktree)
   deps.invalidateResolvedWorktrees()
   deps.notifyWorktreesChanged(repo.id)
   deps.emitCreated({
@@ -174,6 +103,7 @@ export async function createRuntimeFolderWorktree(args: {
   })
   const setupResult = deps.setup
     ? await prepareFolderWorktreeSetup({
+        getRegisteredMemberRepo: (id) => deps.store.getRepo(id),
         request,
         repo,
         worktree,

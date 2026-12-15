@@ -329,7 +329,9 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
   })
 
   protected readonly repositoryRefQueries = new Lazy.LazyRuntimeRepositoryRefQueries({
-    resolveRepo: (selector) => this.resolveRepoSelector(selector)
+    resolveRepo: (selector) => this.resolveRepoSelector(selector),
+    getStore: () => this.requireStore(),
+    resolveWorktree: (id, host) => this.resolveGitWorktreeSelector(id, host)
   })
 
   protected readonly serverEnvironment = new Lazy.LazyRuntimeServerEnvironmentCommands()

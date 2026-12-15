@@ -7,7 +7,11 @@ import type { AgentGenerationFailureOutput } from '../../text-generation/failure
 import type { GenerationTargetDeps } from './first-work-generation-target'
 import type { FirstWorkAttemptDeps } from './first-work-rename-attempts'
 
-export type FirstWorkTaskFolder = { root: string; members: readonly TaskFolderMemberCheckout[] }
+export type FirstWorkTaskFolder = {
+  root: string
+  workspaceId?: string
+  members: readonly TaskFolderMemberCheckout[]
+}
 
 export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps &
   GenerationTargetDeps & {

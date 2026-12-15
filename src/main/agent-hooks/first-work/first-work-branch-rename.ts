@@ -128,8 +128,8 @@ async function runAutoRename(
   if (!repo || !parsed) {
     return stop('unavailable', 'unresolved repo or worktree id')
   }
-  if (isFolderRepo(repo)) {
-    return stop('unavailable', 'folder project has no branch to rename', true)
+  if (isFolderRepo(repo) || deps.getTaskFolder(worktreeId)?.workspaceId) {
+    return stop('unavailable', 'workspace root has no branch to rename', true)
   }
   const worktreePath = parsed.worktreePath
   // Defer Git work while a WSL move holds the project.

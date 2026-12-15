@@ -5,7 +5,7 @@ import {
   type LocalGitExecOptions
 } from './github-repository-identity'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../shared/github/repositories/repository-identity'
-import { shouldProbeGitRemote } from '../../git/remotes/remote-name-listing'
+import { isRemoteListedAbsent, shouldProbeGitRemote } from '../../git/remotes/remote-name-listing'
 import { resolveOriginWithStandIn } from '../../git/remotes/origin-stand-in-remote'
 
 import {
@@ -54,10 +54,12 @@ export async function getGitHubApiRepositoryForRemote(
   probeOptions: GitHubRemoteIdentityProbeOptions = {}
 ): Promise<GitHubApiRepository | null> {
   return withGitHubRepoExecution(repoPath, connectionId, localGitOptions, async () => {
-    // Why: skip remotes the listing says are absent; origin stays unconditional so its absence is definitive.
+    // A stale negative listing could silently route a member's issue references to its fork.
     if (
       remoteName !== 'origin' &&
-      !(await shouldProbeGitRemote(repoPath, remoteName, connectionId, localGitOptions))
+      (probeOptions.requireVerifiedProbe
+        ? await isRemoteListedAbsent(repoPath, remoteName, connectionId, localGitOptions)
+        : !(await shouldProbeGitRemote(repoPath, remoteName, connectionId, localGitOptions)))
     ) {
       return null
     }

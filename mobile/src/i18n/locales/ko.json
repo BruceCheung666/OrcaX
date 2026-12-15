@@ -1922,6 +1922,8 @@
       "addProject": "프로젝트 추가…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "리소스",
+      "shared": "편집 내용이 원본 파일에 적용됩니다.",
       "project": "프로젝트",
       "runOn": "실행 위치",
       "selectProject": "프로젝트 선택",
@@ -3267,6 +3269,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "작업 공간 디렉터리",
+      "branch": "기본 새 브랜치",
+      "invalid": "경로 없이 유효한 폴더 이름 하나를 입력하세요.",
+      "invalidBranch": "올바른 Git 브랜치 이름을 입력하세요.",
+      "forMember": "{{name}}의 새 브랜치"
+    },
     "hostPicker": {
       "newWorkspaceOn": "워크스페이스 생성 호스트"
     },
@@ -9936,5 +9945,11 @@
     "claudeUnrenderableContent": "Claude가 Orca에서 아직 표시할 수 없는 콘텐츠를 보냈습니다",
     "commandNotStarted": "명령이 아직 시작되지 않았습니다.",
     "piDialogTooLarge": "Pi가 너무 크거나 열 수 있는 대화상자 제한을 초과하는 대화상자를 요청해 Orca가 취소했습니다."
+  },
+  "codeCommit": {
+    "profile": "AWS 프로필",
+    "region": "AWS 리전",
+    "unresolved": "확인 불가",
+    "targetChanged": "CodeCommit 대상이 변경되었습니다. 풀 요청 양식을 다시 열어 프로필과 리전을 확인하세요."
   }
 }

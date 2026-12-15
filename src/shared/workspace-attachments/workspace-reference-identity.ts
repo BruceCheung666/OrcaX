@@ -1,3 +1,7 @@
+import {
+  codeCommitConsoleUrl,
+  parseCodeCommitPullRequestUrl
+} from '../source-control/hosted-review/codecommit-console'
 import { parseJiraIssueUrl, JIRA_ISSUE_KEY_PATTERN } from '../jira/jira-issue-url'
 import { parseLinearIssueInput, parseLinearIssueUrlIntent } from '../linear/links'
 import { getTaskSourceCacheScope } from '../work-items/task-source-context'
@@ -90,6 +94,15 @@ function parseReferenceRoute(
   providerHint: WorkspaceAttachment['provider'] | undefined,
   input: string
 ): WorkspaceAttachment {
+  const codeCommit = parseCodeCommitPullRequestUrl(input)
+  if (codeCommit) {
+    return {
+      provider: 'codecommit',
+      type: 'pr',
+      number: codeCommit.number,
+      url: codeCommitConsoleUrl(codeCommit, codeCommit)
+    }
+  }
   const linear = parseLinearIssueUrlIntent(url.href)
   if (linear) {
     url.pathname = `/${linear.organizationUrlKey.toLowerCase()}/issue/${linear.identifier}`

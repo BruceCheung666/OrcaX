@@ -147,7 +147,7 @@ export function useMobileSourceControlLoaders(params: Params): MobileSourceContr
   const { data: statusRead, error: statusError, isFetching: statusFetching } = statusQuery
   const compareInput = useMemo(
     (): ChangesCompareInput | null =>
-      statusRead?.kind === 'ready'
+      statusRead?.kind === 'ready' && !statusRead.status.managedWorkspaceId
         ? {
             read: statusQuery.dataUpdatedAt,
             upstream: compareAgainstUpstream,

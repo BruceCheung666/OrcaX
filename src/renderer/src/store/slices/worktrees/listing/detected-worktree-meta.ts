@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
+import { workspaceGitMemberRow } from '@/lib/workspace/ownership/workspace-git-member-row'
 import type { WorkspaceAttachmentMutation } from '../../../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import type { AppState } from '../../../types'
 import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
@@ -95,6 +97,9 @@ export function findKnownWorktreeById(
   worktreeId: string,
   executionHostId?: ExecutionHostId
 ): Worktree | DetectedWorktreeListResult['worktrees'][number] | undefined {
+  if (isWorkspaceGitMemberId(worktreeId)) {
+    return workspaceGitMemberRow(state, worktreeId, executionHostId)
+  }
   if (isFloatingWorkspaceId(worktreeId)) {
     // The floating workspace has no repo/folder row; mint the same synthetic row the host resolves
     // with, from the host-resolved directory. Before resolution there is no path to answer with.

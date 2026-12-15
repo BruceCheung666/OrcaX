@@ -26,6 +26,7 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   | 'linkedAzureDevOpsPR'
   | 'linkedBitbucketPR'
   | 'linkedGiteaPR'
+  | 'linkedCodeCommitPR'
   | 'linkedGitLabMR'
   | 'linkedPR'
   | 'pr'
@@ -84,6 +85,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     linkedGitLabMR,
     linkedPR,
     mountedRef,
@@ -120,7 +122,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
-          linkedGiteaPR
+          linkedGiteaPR,
+          linkedCodeCommitPR
         })
         // Entering the tab is a user act: it may start a stopped WSL distro (E9).
         if (activeGitLabReview) {
@@ -151,6 +154,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       linkedGitLabMR,
       linkedPR,
       repo
@@ -228,7 +232,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         linkedGitLabMR,
         linkedBitbucketPR,
         linkedAzureDevOpsPR,
-        linkedGiteaPR
+        linkedGiteaPR,
+        linkedCodeCommitPR
       }).catch(() => null)
       const refreshedGitLabReview =
         refreshedReview?.provider === 'gitlab' ? refreshedReview : activeGitLabReview
@@ -265,7 +270,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
-      linkedGiteaPR
+      linkedGiteaPR,
+      linkedCodeCommitPR
     }).catch(() => null)
   }, [
     activeGitLabReview,
@@ -280,6 +286,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     linkedGitLabMR,
     linkedPR,
     panelContextKey,
@@ -304,7 +311,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     setEditingTitle,
     titleInputFocusTimerRef,
     setTitleDraft,
-    titleInputRef.current
+    titleInputRef
   ])
 
   const handleCancelEdit = useCallback(() => {

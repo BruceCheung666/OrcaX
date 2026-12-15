@@ -1,3 +1,4 @@
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
 import { captureAgentStatusView } from '@/store/slices/agent-status/status-ownership/agent-status-transaction-owner'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { create, type StoreApi } from 'zustand'
@@ -100,6 +101,9 @@ export function SourceControlScopeProvider({
       </WorktreeScope.Provider>
     </WorktreeScopeOwner.Provider>
   )
+}
+export function isEmbeddedSourceControlScope(scope: SourceControlScopeRouting | null): boolean {
+  return !!scope && !isWorkspaceGitMemberId(scope.worktreeId)
 }
 export function useSourceControlScope(): SourceControlScopeRouting | null {
   return useContext(WorktreeScope)

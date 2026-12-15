@@ -61,6 +61,7 @@ export const gitUpstreamStatusSchema = z.looseObject({
 // Only entries is read unguarded; salvage malformed rows and optional fields instead of failing the screen.
 export const gitStatusHostPayloadSchema = z.looseObject({
   entries: salvagingArray(gitStatusEntrySchema),
+  managedWorkspaceId: salvagedOptional('managedWorkspaceId', z.string().uuid()),
   conflictOperation: salvagedOptional('conflictOperation', gitConflictOperationSchema),
   branch: salvagedOptional('branch', z.string()),
   head: salvagedOptional('head', z.string()),

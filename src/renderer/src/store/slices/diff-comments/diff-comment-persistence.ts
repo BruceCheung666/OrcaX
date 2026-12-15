@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '../../../../../shared/workspace/workspace-git-member'
+import { updateMemberReviewState } from '../worktrees/metadata/workspace-member-view'
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
 import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
@@ -230,6 +232,22 @@ export function enqueueDiffCommentPersist(
   return enqueueDiffCommentWrite(queueKey, run)
 }
 
+function replaceCopyNotes(
+  state: AppState,
+  id: string,
+  rows: Worktree[],
+  diffComments: DiffComment[] | undefined
+) {
+  if (isWorkspaceGitMemberId(id)) {
+    return updateMemberReviewState(state, id, (review) => ({ ...review, diffComments }))
+  }
+  const repoId = getRepoIdFromWorktreeId(id)
+  const next = state.worktreesByRepo[repoId].map((row) =>
+    rows.includes(row) ? { ...row, diffComments } : row
+  )
+  return { worktreesByRepo: replaceRecordEntries(state.worktreesByRepo, [[repoId, next]]) }
+}
+
 // Why: derive the next list inside the `set` updater so concurrent writes can't clobber each other via a stale closure.
 export function mutateDiffComments(
   set: Parameters<StateCreator<AppState>>[0],
@@ -237,7 +255,6 @@ export function mutateDiffComments(
   mutate: (existing: DiffComment[]) => DiffComment[] | null
 ): DiffCommentMutation | null {
   const worktreeId = owner.worktreeId
-  const repoId = getRepoIdFromWorktreeId(worktreeId)
   let previous: DiffComment[] | undefined
   let next: DiffComment[] | null = null
   set((s) => {
@@ -265,9 +282,8 @@ export function mutateDiffComments(
     if (owner.kind !== 'worktree') {
       return s
     }
-    const repoList = s.worktreesByRepo[repoId]
     const rows = findCopyRows(s, worktreeId, owner.authority)
-    if (!repoList || rows.length === 0) {
+    if (!rows.length) {
       return s
     }
     previous = rows.at(-1)?.diffComments
@@ -276,10 +292,7 @@ export function mutateDiffComments(
       return s
     }
     next = computed
-    const nextList: Worktree[] = repoList.map((w) =>
-      rows.includes(w) ? { ...w, diffComments: computed } : w
-    )
-    return { worktreesByRepo: replaceRecordEntries(s.worktreesByRepo, [[repoId, nextList]]) }
+    return replaceCopyNotes(s, worktreeId, rows, computed)
   })
   if (next === null) {
     return null
@@ -295,7 +308,6 @@ function rollback(
   { next, owner }: DiffCommentMutation
 ): void {
   const expectedCurrent = latestReconciled(next)
-  const repoId = getRepoIdFromWorktreeId(worktreeId)
   set((s) => {
     const scope = parseWorkspaceKey(worktreeId)
     if (scope?.type === 'folder') {
@@ -312,10 +324,6 @@ function rollback(
         )
       }
     }
-    const repoList = s.worktreesByRepo[repoId]
-    if (!repoList) {
-      return s
-    }
     // Rollback only rows still holding this mutation’s array; later mutations and untouched twins must survive.
     const targets =
       owner.kind === 'worktree'
@@ -323,13 +331,6 @@ function rollback(
             (w) => w.diffComments === expectedCurrent
           )
         : []
-    // Removed worktrees return before remapping to avoid pointless identity churn/notifications.
-    if (targets.length === 0) {
-      return s
-    }
-    const nextList: Worktree[] = repoList.map((w) =>
-      targets.includes(w) ? { ...w, diffComments: previous } : w
-    )
-    return { worktreesByRepo: replaceRecordEntries(s.worktreesByRepo, [[repoId, nextList]]) }
+    return targets.length ? replaceCopyNotes(s, worktreeId, targets, previous) : s
   })
 }

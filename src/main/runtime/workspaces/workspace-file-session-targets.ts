@@ -1,5 +1,7 @@
 import { isMobileFileCall } from '../rpc/callers/active-call'
 import { mobileTaskFileRoot } from '../files/mobile-task-file-root'
+import { isWorkspaceGitMemberId } from '../../../shared/workspace/workspace-git-member'
+import { resolveWorkspaceMemberGitTarget } from './source-control/workspace-member-git-target'
 import type { OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktree } from '../terminal/launch/terminal-workspace-scope'
 import type { OrcaRuntimeWithTransitionGraphReloadToTerminalState } from '../session-graph/session-graph-authority'
 import type { ResolvedWorktree } from './catalog/runtime-worktree-path-identity'
@@ -46,6 +48,11 @@ export abstract class RuntimeWorkspaceFileTargets extends RuntimeMarkdownTabOper
     localGitOptions?: { wslDistro?: string }
   }> {
     const store = this.requireStore()
+    if (worktreeSelector.startsWith('id:') && isWorkspaceGitMemberId(worktreeSelector.slice(3))) {
+      return resolveWorkspaceMemberGitTarget(store, worktreeSelector.slice(3), (parentId) =>
+        this.resolveGitWorktreeSelector(`id:${parentId}`, LOCAL_EXECUTION_HOST_ID)
+      )
+    }
     // A folder workspace is its own folder, as its files are (a shared agent's Home is one).
     const folderScope = await this.resolveFolderWorkspaceLaunchScope(worktreeSelector)
     if (folderScope?.folderWorkspace) {
@@ -76,6 +83,10 @@ export abstract class RuntimeWorkspaceFileTargets extends RuntimeMarkdownTabOper
     worktree: ResolvedWorktree
     executionHostId: ExecutionHostId
   }> {
+    if (worktreeSelector.startsWith('id:') && isWorkspaceGitMemberId(worktreeSelector.slice(3))) {
+      const { worktree, executionHostId } = await this.resolveRuntimeGitTarget(worktreeSelector)
+      return { worktree, executionHostId }
+    }
     // Floating workspaces have no row; resolve their authority centrally.
     if (isFloatingWorkspaceSelector(worktreeSelector)) {
       return {

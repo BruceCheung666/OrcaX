@@ -1,4 +1,4 @@
-import { Check, ChevronDown, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, RefreshCw } from 'lucide-react'
 import type { MultiRepoRepositoryStatus } from '../../../../../../shared/project/source-control/multi-repo-source-control-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -16,6 +16,7 @@ type TaskFolderRepoFilterBarProps = {
   totalChanges: number
   selectedRepoRoot: string
   onSelectRepoRoot: (root: string) => void
+  disabled?: boolean
   refreshing?: boolean
   onRefresh: () => void
   rightSlot?: React.ReactNode
@@ -27,6 +28,7 @@ export function TaskFolderRepoFilterBar({
   selectedRepoRoot,
   onSelectRepoRoot,
   refreshing,
+  disabled,
   onRefresh,
   rightSlot
 }: TaskFolderRepoFilterBarProps): React.JSX.Element {
@@ -39,7 +41,20 @@ export function TaskFolderRepoFilterBar({
   const selectedLabel = selectedRepo ? selectedRepo.displayName : allReposLabel
 
   return (
-    <div className="flex items-center gap-1.5 border-b border-border/60 px-3 py-1.5">
+    <div className="flex shrink-0 items-center gap-1.5 border-b border-border/60 px-3 py-1.5">
+      {selectedRepo && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          disabled={disabled}
+          onClick={() => onSelectRepoRoot('all')}
+          aria-label={allReposLabel}
+          title={allReposLabel}
+        >
+          <ArrowLeft className="size-3.5" />
+        </Button>
+      )}
       <div className="flex min-w-0 flex-1 items-center">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -48,6 +63,7 @@ export function TaskFolderRepoFilterBar({
               variant="secondary"
               size="xs"
               className="min-w-0 max-w-full shrink"
+              disabled={disabled}
               title={selectedLabel}
             >
               <span className="min-w-0 truncate">{selectedLabel}</span>

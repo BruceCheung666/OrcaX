@@ -70,7 +70,10 @@ export function useMobileSourceControlPrTab({
       ? {
           kind: 'blocked',
           message:
-            provider === 'bitbucket' || provider === 'azure-devops' || provider === 'gitea'
+            provider === 'bitbucket' ||
+            provider === 'azure-devops' ||
+            provider === 'gitea' ||
+            provider === 'codecommit'
               ? t(
                   'pullRequest.prViewPanel.hostUnsupportedPanel',
                   'In-app review details are currently supported for GitHub and GitLab remotes. Create a review from Changes and open it in your browser.'

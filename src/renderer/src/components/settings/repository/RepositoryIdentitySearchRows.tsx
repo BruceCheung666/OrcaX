@@ -12,11 +12,14 @@ import type { RepositoryPaneRepoUpdate } from './repository-pane-repo-update'
 import { getRepositoryIconSectionId } from './repository-settings-targets'
 import { RepositoryIconPicker } from './identity/RepositoryIconPicker'
 import { RepoSettingsDraftInput } from './RepositorySettingsDraftInput'
+import { ProjectWorkspaceDirectorySetting } from './project/ProjectWorkspaceDirectorySetting'
 import { RepositoryJiraProjectSection } from './RepositoryJiraProjectSection'
 import { RepositoryAgentTrustSection } from './RepositoryAgentTrustSection'
 import { RepositoryBrowserProfileSection } from './RepositoryBrowserProfileSection'
 import { RepositoryWindowsRuntimeSection } from './runtime/RepositoryWindowsRuntimeSection'
+import { hasCodeCommitRepositories } from './source-control/repository-forge-search'
 import { RepositoryForkSyncSection } from './source-control/RepositoryForkSyncSection'
+import { RepositoryCodeCommitSection } from './source-control/RepositoryCodeCommitSection'
 import { RepositoryGitHubAccountSection } from './source-control/RepositoryGitHubAccountSection'
 import { RepositoryWorktreeDefaultsSection } from './worktrees/RepositoryWorktreeDefaultsSection'
 import type { ProjectRuntimeSessionSummary } from './runtime/repository-runtime-session-summary'
@@ -87,6 +90,15 @@ export function RepositoryIdentitySearchRows(
         />
       </SearchableSetting>
 
+      {repo.workspaceProjectId && (
+        <ProjectWorkspaceDirectorySetting
+          key={`project-directory:${selectedHostId}:${repo.id}`}
+          repo={repo}
+          hostId={selectedHostId}
+          forceVisible={forceVisible}
+        />
+      )}
+
       <SearchableSetting
         title={t('auto.components.settings.RepositoryPane.e856e61455', 'Project icon')}
         description={t(
@@ -151,6 +163,14 @@ export function RepositoryIdentitySearchRows(
         searchQuery={props.searchQuery}
         searchEntries={props.projectRuntimeEntries}
       />
+      {hasCodeCommitRepositories(repo, props.project) ? (
+        <RepositoryCodeCommitSection
+          repo={repo}
+          project={props.project}
+          updateRepo={updateSelectedRepo}
+          forceVisible={forceVisible}
+        />
+      ) : null}
       {!isFolder ? (
         <>
           <RepositoryForkSyncSection

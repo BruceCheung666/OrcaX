@@ -77,6 +77,7 @@ export default function NewWorkspaceComposerCard(
     onAddProjectEntryRequest,
     onNestedDialogOpenChange
   } = props
+  const [invalidWorkspaceNaming, setInvalidWorkspaceNaming] = React.useState(false)
   const projectOptions = props.projectOptions ?? EMPTY_PROJECT_OPTIONS
   const projectHostSetupOptions = props.projectHostSetupOptions ?? EMPTY_PROJECT_HOST_SETUP_OPTIONS
   const ephemeralVmRecipes = props.ephemeralVmRecipes ?? EMPTY_EPHEMERAL_VM_RECIPES
@@ -315,6 +316,9 @@ export default function NewWorkspaceComposerCard(
             selectedRepoExecutionHostId,
             props.selectedEphemeralVmRecipeId
           ])}
+          name={props.name}
+          branchNameOverride={props.branchNameOverride}
+          onInvalidChange={setInvalidWorkspaceNaming}
           isVm={Boolean(props.selectedEphemeralVmRecipeId)}
           projectId={selectedProjectId ?? selectedRepoProjectId}
           repoId={repoId}
@@ -322,7 +326,7 @@ export default function NewWorkspaceComposerCard(
         />
         <NewWorkspaceComposerAgentSection
           {...props}
-          createDisabled={props.createDisabled || sparseHasUnsavedChanges}
+          createDisabled={props.createDisabled || sparseHasUnsavedChanges || invalidWorkspaceNaming}
           setupFailed={Boolean(
             import.meta.env.DEV && setupControlsEnabled && setupConfig && props.setupFailure
           )}
@@ -343,7 +347,7 @@ export default function NewWorkspaceComposerCard(
       <div className="shrink-0 space-y-1 pt-2.5">
         <NewWorkspaceComposerFooter
           {...props}
-          createDisabled={props.createDisabled || sparseHasUnsavedChanges}
+          createDisabled={props.createDisabled || sparseHasUnsavedChanges || invalidWorkspaceNaming}
           createDisabledReason={
             sparseHasUnsavedChanges
               ? t(

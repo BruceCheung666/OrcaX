@@ -55,7 +55,7 @@ export function listFolderWorkspaces(store: Store, repo: Repo): Worktree[] {
   const writeMeta = folderMetaWriter(store, repo)
   const rootId = getFolderWorkspaceRootId(repo)
   const allMeta = store.getAllWorktreeMeta()
-  const ids: string[] = [rootId]
+  const ids: string[] = repo.workspaceProjectId ? [] : [rootId]
   const indexed = getIndexedFolderWorkspaceInstanceIds(allMeta, rootId)
   if (indexed) {
     for (let i = 0; i < indexed.length; i += 1) {

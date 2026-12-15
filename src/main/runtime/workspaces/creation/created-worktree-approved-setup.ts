@@ -1,3 +1,4 @@
+import { resolveManagedWorkspaceSetup } from '../task-folder/managed-workspace-setup'
 import { projectGroupIdFromRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { projectGroupHookOwner } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
@@ -28,7 +29,9 @@ type ApprovedSetupRuntime = {
     selector: string,
     requiredHostId?: undefined,
     options?: { matchFolders?: boolean }
-  ) => Promise<Pick<Worktree, 'id' | 'repoId' | 'path' | 'displayName'>>
+  ) => Promise<
+    Pick<Worktree, 'id' | 'repoId' | 'path' | 'displayName' | 'workspaceId' | 'taskFolderMembers'>
+  >
   requireStore: () => Pick<RuntimeStore, 'getRepo' | 'getSettings' | 'getProjectGroups'>
   provisionManagedWorktreeTerminals: (
     args: WorktreeTerminalProvisioningArgs
@@ -59,12 +62,28 @@ export async function runApprovedCreatedWorktreeSetup(
   if (!repo || !hooksRoot || (isFolderRepo(repo) && !isRepoOnCatalogHost(repo))) {
     return { status: 'not_configured' }
   }
-  const yamlHooks = scopeHooksToRepoKind(repo, await loadHooksAsync(hooksRoot))
-  const mismatch = checkCreatedWorktreeSetupTrust(repo, yamlHooks, 'run', { approvedSetupHash })
+  const managed = worktree.workspaceId
+    ? await resolveManagedWorkspaceSetup(
+        hooksRoot,
+        {
+          workspaceId: worktree.workspaceId,
+          members: worktree.taskFolderMembers ?? [],
+          getRegisteredMemberRepo: (id) => store.getRepo(id)
+        },
+        'run',
+        { approvedSetupHash }
+      )
+    : undefined
+  const yamlHooks = managed ? null : scopeHooksToRepoKind(repo, await loadHooksAsync(hooksRoot))
+  const mismatch =
+    managed?.mismatch ??
+    checkCreatedWorktreeSetupTrust(repo, yamlHooks, 'run', { approvedSetupHash })
   if (mismatch) {
     return { status: 'mismatch', setupTrustMismatch: mismatch }
   }
-  const setupScript = getEffectiveHooksFromConfig(repo, yamlHooks)?.scripts.setup
+  const setupScript = managed
+    ? managed.script
+    : getEffectiveHooksFromConfig(repo, yamlHooks)?.scripts.setup
   const setup = setupScript
     ? await createSetupRunnerScript(
         repo,

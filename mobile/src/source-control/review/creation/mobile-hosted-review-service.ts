@@ -59,6 +59,7 @@ export async function fetchMobileHostedReviewEligibility(
 }
 
 export type MobileHostedReviewPrefill = {
+  codeCommitTarget?: MobileHostedReviewEligibilityReply['codeCommitTarget']
   // Round-trip the host’s provider token without narrowing.
   provider: string
   base: string
@@ -114,6 +115,7 @@ export async function resolveMobileHostedReviewPrefill(
     }
     return {
       provider: eligibility.provider,
+      ...(eligibility.codeCommitTarget && { codeCommitTarget: eligibility.codeCommitTarget }),
       base: eligibility.defaultBaseRef || 'main',
       title: eligibility.title || args.title,
       body: eligibility.body || '',
@@ -146,6 +148,7 @@ export type MobileHostedReviewCreateInput = {
   body: string
   draft: boolean
   useTemplate?: boolean
+  expectedCodeCommitTarget?: string
   pushBeforeCreate?: boolean
 }
 
@@ -157,6 +160,9 @@ export function buildMobileHostedReviewCreateParams(
     repo: mobileRepoSelectorFromWorktreeId(worktreeId),
     worktree: `id:${worktreeId}`,
     provider: input.provider,
+    ...(input.expectedCodeCommitTarget && {
+      expectedCodeCommitTarget: input.expectedCodeCommitTarget
+    }),
     base: input.base.trim(),
     ...(input.head && input.head.trim().length > 0 ? { head: input.head.trim() } : {}),
     title: input.title.trim(),

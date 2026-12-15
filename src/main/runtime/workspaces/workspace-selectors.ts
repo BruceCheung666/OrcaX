@@ -1,3 +1,4 @@
+import { managedWorkspaceLocator } from '../../workspaces/catalog/managed-workspace-rows'
 import { splitWorktreeIdForFilesystem, worktreeIdentityKey } from '../../../shared/worktree/id'
 import {
   type ResolvedWorktree,
@@ -15,13 +16,12 @@ import {
   type RuntimeRepoSelector
 } from './catalog/runtime-repo-selector'
 import type { Repo } from '../../../shared/repository/repo-types'
-import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import type { RuntimeWorkspaceCatalog } from './catalog/workspace-catalog'
 import type { ScopedWorktreeReads } from './catalog/scoped-worktree-row-resolution'
 import { resolveWorktreeMetaOwner } from '../../persistence/host-qualified-worktree-meta'
 import { resolvedWorktreeForHost, resolvedWorktreeRow } from './catalog/resolved-worktree-row'
-import { resolveWorktreeHostRouting } from './catalog/worktree-launch-host-repo'
+import { matchWorkspacePath, workspaceOwnsPath } from './catalog/workspace-path-matching'
 import {
   createRepoRowExecutionHostLookup,
   type RepoRowExecutionHostLookup
@@ -61,15 +61,17 @@ export abstract class RuntimeWorkspaceSelectors extends RuntimeProjectLaunchCont
     /** One batch's owner-repo reads, shared by its lookups. */
     reads?: ScopedWorktreeReads
   ): Promise<ResolvedWorktree> {
-    const explicitWorktreeId = this.getValidatedExplicitWorktreeIdSelector(selector)
-    // Only id selectors name a repo; scoping other selectors would hide fleet-wide ambiguity.
+    const managedId = selector.startsWith('workspace:') ? selector.slice('workspace:'.length) : null
+    const explicitWorktreeId = managedId
+      ? managedWorkspaceLocator(this.store?.getAllWorktreeMeta?.(), managedId)
+      : this.getValidatedExplicitWorktreeIdSelector(selector)
     if (explicitWorktreeId && !this.hasFreshResolvedWorktreeCache()) {
       const scoped = await (reads
         ? this.resolveExplicitWorktreeIdScoped(explicitWorktreeId, requiredHostId, reads)
         : requiredHostId === undefined
           ? this.resolveExplicitWorktreeIdScoped(explicitWorktreeId)
           : this.resolveExplicitWorktreeIdScoped(explicitWorktreeId, requiredHostId))
-      if (scoped) {
+      if (scoped && (!managedId || scoped.workspaceId === managedId)) {
         return scoped
       }
     }
@@ -126,7 +128,12 @@ export abstract class RuntimeWorkspaceSelectors extends RuntimeProjectLaunchCont
       return []
     }
 
-    if (selector.startsWith('identity:')) {
+    if (selector.startsWith('workspace:')) {
+      const id = selector.slice('workspace:'.length)
+      candidates = worktrees.filter(
+        (row) => (row.workspaceId ?? row.taskFolderId ?? row.instanceId ?? row.id) === id
+      )
+    } else if (selector.startsWith('identity:')) {
       const identityKey = selector.slice('identity:'.length)
       // Folder rows, and rows whose metadata lacked a stamped host, carry no identity; derive it as the reference catalog does
       candidates = worktrees.filter(
@@ -144,29 +151,11 @@ export abstract class RuntimeWorkspaceSelectors extends RuntimeProjectLaunchCont
         candidates = this.sshIdFallback(worktreeId, requiredHostId)
       }
     } else if (selector.startsWith('path:')) {
-      candidates = worktrees.filter((worktree) =>
-        runtimePathsEqual(worktree.path, selector.slice(5))
+      candidates = matchWorkspacePath(
+        worktrees,
+        selector.slice(5),
+        () => this.store?.getRepos() ?? []
       )
-      if (candidates.length > 1) {
-        const repos = this.store?.getRepos() ?? []
-        const lookup = createRepoRowExecutionHostLookup(repos)
-        const routes = candidates.map((worktree) =>
-          resolveWorktreeHostRouting(repos, worktree, lookup)
-        )
-        const hostIds = new Set(
-          routes.flatMap((route) => (route.kind === 'resolved' ? [route.hostId] : []))
-        )
-        // Why: duplicate registrations on one host describe one checkout; identical paths on different
-        // hosts, or separate folder-project sessions at one path, do not.
-        if (
-          routes.every(
-            (route) => route.kind === 'resolved' && !(route.repo && isFolderRepo(route.repo))
-          ) &&
-          hostIds.size === 1
-        ) {
-          candidates = [candidates[0]]
-        }
-      }
     } else if (selector.startsWith('branch:')) {
       const branchSelector = selector.slice(7)
       candidates = worktrees.filter((worktree) =>
@@ -185,7 +174,7 @@ export abstract class RuntimeWorkspaceSelectors extends RuntimeProjectLaunchCont
       candidates = worktrees.filter(
         (worktree) =>
           worktree.id === selector ||
-          runtimePathsEqual(worktree.path, selector) ||
+          workspaceOwnsPath(worktree, selector) ||
           branchSelectorMatches(worktree.branch, selector)
       )
     }

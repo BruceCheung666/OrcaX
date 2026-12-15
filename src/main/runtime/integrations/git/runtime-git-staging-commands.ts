@@ -1,8 +1,19 @@
+import { isWorkspaceGitMemberId } from '../../../../shared/workspace/workspace-git-member'
+import {
+  applyGitIndexHunk,
+  reviewGitIndexHunks
+} from '../../../git/source-control/mutations/index-hunks'
+import type {
+  GitIndexHunkFile,
+  GitIndexHunkSelection
+} from '../../../../shared/git/diff/git-index-hunks'
 import type {
   GitStageWorktreeScope,
   GitStageWorktreeScopeReceipt
 } from '../../../../shared/git/paths/git-stage-worktree-scope'
 import {
+  requireLocalRuntimeGitRoute,
+  localGitOptionsForTarget,
   normalizeRuntimeGitRelativePath,
   requireRuntimeGitProvider,
   type RuntimeGitCommandHost
@@ -13,9 +24,43 @@ import type { DiscardStagedReceipt } from '../../../../shared/source-control/lis
 export class RuntimeGitStagingCommands {
   constructor(private readonly host: RuntimeGitCommandHost) {}
 
+  private async indexHunkTarget(worktreeSelector: string, filePath: string) {
+    const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
+    requireLocalRuntimeGitRoute(target)
+    if (
+      target.repo?.kind === 'folder' ||
+      (!target.repo && !isWorkspaceGitMemberId(target.worktree.id))
+    ) {
+      throw new Error('Choose a Git repository to stage hunks.')
+    }
+    const cwd = target.worktree.path
+    return {
+      cwd,
+      filePath: normalizeRuntimeGitRelativePath(filePath, cwd),
+      options: { ...localGitOptionsForTarget(target), admissionTier: 'interactive' as const }
+    }
+  }
+
+  async getRuntimeGitIndexHunks(worktreeSelector: string, request: GitIndexHunkFile) {
+    const { cwd, filePath, options } = await this.indexHunkTarget(
+      worktreeSelector,
+      request.filePath
+    )
+    return reviewGitIndexHunks(cwd, { ...request, filePath }, options)
+  }
+
+  async applyRuntimeGitIndexHunk(worktreeSelector: string, request: GitIndexHunkSelection) {
+    const { cwd, filePath, options } = await this.indexHunkTarget(
+      worktreeSelector,
+      request.filePath
+    )
+    await applyGitIndexHunk(cwd, { ...request, filePath }, options)
+    return { ok: true }
+  }
+
   async stageRuntimeGitPath(worktreeSelector: string, filePath: string): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePath = normalizeRuntimeGitRelativePath(filePath)
+    const relativePath = normalizeRuntimeGitRelativePath(filePath, target.worktree.path)
     await requireRuntimeGitProvider(target).stageFile(target.worktree.path, relativePath)
     return { ok: true }
   }
@@ -26,7 +71,7 @@ export class RuntimeGitStagingCommands {
     resolution: ConflictResolution
   ): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePath = normalizeRuntimeGitRelativePath(filePath)
+    const relativePath = normalizeRuntimeGitRelativePath(filePath, target.worktree.path)
     await requireRuntimeGitProvider(target).resolveConflict(
       target.worktree.path,
       relativePath,
@@ -37,7 +82,7 @@ export class RuntimeGitStagingCommands {
 
   async unstageRuntimeGitPath(worktreeSelector: string, filePath: string): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePath = normalizeRuntimeGitRelativePath(filePath)
+    const relativePath = normalizeRuntimeGitRelativePath(filePath, target.worktree.path)
     await requireRuntimeGitProvider(target).unstageFile(target.worktree.path, relativePath)
     return { ok: true }
   }
@@ -48,7 +93,9 @@ export class RuntimeGitStagingCommands {
     scope?: GitStageWorktreeScope
   ): Promise<{ ok: true } & Partial<GitStageWorktreeScopeReceipt>> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path))
+    const relativePaths = filePaths.map((path) =>
+      normalizeRuntimeGitRelativePath(path, target.worktree.path)
+    )
     // Why: every provider throws when its host did not run the scoped stage, so success is a receipt.
     await requireRuntimeGitProvider(target).bulkStageFiles(
       target.worktree.path,
@@ -63,7 +110,9 @@ export class RuntimeGitStagingCommands {
     filePaths: string[]
   ): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path))
+    const relativePaths = filePaths.map((path) =>
+      normalizeRuntimeGitRelativePath(path, target.worktree.path)
+    )
     await requireRuntimeGitProvider(target).bulkUnstageFiles(target.worktree.path, relativePaths)
     return { ok: true }
   }
@@ -76,18 +125,22 @@ export class RuntimeGitStagingCommands {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
     const provider = requireRuntimeGitProvider(target)
     if (stagedPaths) {
-      const relativeStagedPaths = stagedPaths.map((path) => normalizeRuntimeGitRelativePath(path))
+      const relativeStagedPaths = stagedPaths.map((path) =>
+        normalizeRuntimeGitRelativePath(path, target.worktree.path)
+      )
       const result = await provider.discardStagedChanges(target.worktree.path, relativeStagedPaths)
       return { ok: true, discardedStaged: true, ...result }
     }
-    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path))
+    const relativePaths = filePaths.map((path) =>
+      normalizeRuntimeGitRelativePath(path, target.worktree.path)
+    )
     await provider.bulkDiscardChanges(target.worktree.path, relativePaths)
     return { ok: true }
   }
 
   async discardRuntimeGitPath(worktreeSelector: string, filePath: string): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePath = normalizeRuntimeGitRelativePath(filePath)
+    const relativePath = normalizeRuntimeGitRelativePath(filePath, target.worktree.path)
     await requireRuntimeGitProvider(target).discardChanges(target.worktree.path, relativePath)
     return { ok: true }
   }

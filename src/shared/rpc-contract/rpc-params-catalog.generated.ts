@@ -962,6 +962,7 @@ import {
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
   GitAbortOperation,
+  GitApplyIndexHunk,
   GitBlame,
   GitBranchCompare,
   GitBranchDiff,
@@ -974,6 +975,7 @@ import {
   GitDiff,
   GitFilePath,
   GitHistory,
+  GitIndexHunks,
   GitRefs,
   GitResolveConflict,
   GitSequencer,
@@ -1002,6 +1004,7 @@ import {
   GitUpstreamStatusParams
 } from './source-control/git-params'
 import {
+  GitSetMemberReview,
   GitTaskFolderCommitMember,
   GitTaskFolderMember,
   GitTaskFolderMemberDiff
@@ -1222,6 +1225,18 @@ import {
   FolderWorkspaceSelector,
   FolderWorkspaceUpdate
 } from './workspaces/folder-workspace-params'
+import {
+  ProjectResourceChangeParams,
+  ProjectResourcesParams,
+  ProjectSetDirectoryParams,
+  WorkspaceCreateParams,
+  WorkspaceListParams,
+  WorkspaceMemberChangeParams,
+  WorkspacePreviewParams,
+  WorkspaceProjectCreateParams,
+  WorkspaceSetArchivedParams,
+  WorkspaceShowParams
+} from './workspaces/workspace-params'
 import {
   WorkspacePortKillHostParams,
   WorkspacePortKillParams,
@@ -1907,6 +1922,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'folderWorkspace.update': FolderWorkspaceUpdate,
   'git.abortMerge': GitAbortOperation,
   'git.abortRebase': GitAbortOperation,
+  'git.applyIndexHunk': GitApplyIndexHunk,
   'git.atRiskLocalFiles': WorktreeSelectorOfGitCoreParams,
   'git.blame': GitBlame,
   'git.branchCompare': GitBranchCompare,
@@ -1935,6 +1951,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.generateCommitMessage': GitGenerateCommitMessage,
   'git.generatePullRequestFields': GitGeneratePullRequestFields,
   'git.history': GitHistory,
+  'git.indexHunks': GitIndexHunks,
   'git.localBaseBranchSyncStatus': GitLocalBaseBranchSyncOperation,
   'git.localBranches': WorktreeSelectorOfGitCoreParams,
   'git.mutationInFlight': WorktreeSelectorOfGitCoreParams,
@@ -1949,6 +1966,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.revert': GitCommitAction,
   'git.sequencerAbort': GitSequencer,
   'git.sequencerContinue': GitSequencer,
+  'git.setMemberReview': GitSetMemberReview,
   'git.stage': GitFilePath,
   'git.status': GitStatusParams,
   'git.submoduleStatus': GitSubmoduleStatus,
@@ -1958,6 +1976,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.taskFolderMemberDiff': GitTaskFolderMemberDiff,
   'git.taskFolderPushMember': GitTaskFolderMember,
   'git.taskFolderStatus': WorktreeSelectorOfGitCoreParams,
+  'git.taskFolderSyncMember': GitTaskFolderMember,
   'git.undoLocalBaseBranchSync': GitLocalBaseBranchSyncOperation,
   'git.unstage': GitFilePath,
   'git.upstreamStatus': GitUpstreamStatusParams,
@@ -2364,11 +2383,15 @@ export const RPC_PARAMS_BY_METHOD = {
     PreflightDetectRemoteWindowsTerminalCapabilities,
   'preflight.installedAgents': PreflightAgentDetection,
   'preflight.refreshAgents': PreflightAgentRefresh,
+  'project.changeResource': ProjectResourceChangeParams,
   'project.checkSecretsReadiness': ProjectSecretsReadinessCheck,
+  'project.create': WorkspaceProjectCreateParams,
   'project.deleteSecretBinding': ProjectSecretBindingDelete,
   'project.list': ProjectList,
   'project.listSecretBindings': ProjectSecretBindingsList,
   'project.readInlineIcons': ProjectReadInlineIcons,
+  'project.resources': ProjectResourcesParams,
+  'project.setDirectory': ProjectSetDirectoryParams,
   'project.setSecretBinding': ProjectSecretBindingSet,
   'project.update': ProjectUpdate,
   'projectGroup.checkHooks': ProjectGroupHooksCheck,
@@ -2586,6 +2609,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'window.list': null,
   'window.moveTabs': WindowMoveTabsParams,
   'window.release': WindowReleaseParams,
+  'workspace.changeMember': WorkspaceMemberChangeParams,
+  'workspace.create': WorkspaceCreateParams,
+  'workspace.list': WorkspaceListParams,
+  'workspace.preview': WorkspacePreviewParams,
+  'workspace.setArchived': WorkspaceSetArchivedParams,
+  'workspace.show': WorkspaceShowParams,
   'workspaceCleanup.applyRules': WorkspaceCleanupApplyRulesParams,
   'workspaceCleanup.codexHistoryDiskUsage': WorkspaceCleanupCodexHistoryDiskUsageParams,
   'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldOrcaChatsParams,

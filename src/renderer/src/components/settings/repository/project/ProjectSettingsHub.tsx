@@ -12,7 +12,7 @@ import {
 import type { Project } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { hasCodeCommitRepositories } from '../source-control/repository-forge-search'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { SettingsNavigationRow } from '../../form-controls/SettingsNavigationRow'
@@ -71,7 +71,7 @@ export function getProjectSubPageTitle(subpage: ProjectSettingsSubpage, t: Trans
     case 'mcp':
       return t('settings.project.hub.mcp', 'MCP servers')
     case 'source-control':
-      return t('settings.project.hub.sourceControl', 'Source Control & GitHub')
+      return t('settings.project.hub.sourceControl', 'Source Control')
   }
 }
 
@@ -95,8 +95,9 @@ export function ProjectSettingsHub({
   removeSection
 }: ProjectSettingsHubProps): React.JSX.Element {
   const t = useTranslate()
-  const isFolder = isFolderRepo(repo)
-  const memberCount = project?.members && project.members.length > 0 ? project.members.length : 1
+  const memberCount = project?.isStandalone
+    ? (project.members?.length ?? 0)
+    : project?.members?.length || 1
   const envCount = Object.keys(project?.config?.envVars ?? {}).length
   const secretCount = new Set([
     ...(yamlHooks?.secrets ?? []).map((s) => s.name),
@@ -130,10 +131,17 @@ export function ProjectSettingsHub({
         <SettingsNavigationRow
           icon={<Settings2 className="size-4" />}
           title={t('settings.project.hub.general', 'General')}
-          description={t(
-            'settings.project.hub.generalDesc',
-            'Display name, icon, Jira project, and sidebar visibility'
-          )}
+          description={
+            repo.workspaceProjectId
+              ? t(
+                  'newWorkspace.naming.general',
+                  'Display name, project directory, icon, Jira project, and sidebar visibility'
+                )
+              : t(
+                  'settings.project.hub.generalDesc',
+                  'Display name, icon, Jira project, and sidebar visibility'
+                )
+          }
           onClick={() => onOpenSubpage('general')}
         />
       </SettingsGroup>
@@ -229,13 +237,13 @@ export function ProjectSettingsHub({
           )}
           onClick={() => onOpenSubpage('agents')}
         />
-        {!isFolder ? (
+        {hasCodeCommitRepositories(repo, project) ? (
           <SettingsNavigationRow
             icon={<GitBranch className="size-4" />}
-            title={t('settings.project.hub.sourceControl', 'Source Control & GitHub')}
+            title={t('settings.project.hub.sourceControl', 'Source Control')}
             description={t(
               'settings.project.hub.sourceControlDesc',
-              'Fork sync, GitHub account, and AI commit settings'
+              'GitHub, AWS CodeCommit and AI commit settings'
             )}
             onClick={() => onOpenSubpage('source-control')}
           />

@@ -96,6 +96,7 @@ export function createCreateWorktree(
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
       linkedGiteaPR,
+      linkedCodeCommitPR: options?.linkedCodeCommitPR,
       compareBaseRef,
       options
     }

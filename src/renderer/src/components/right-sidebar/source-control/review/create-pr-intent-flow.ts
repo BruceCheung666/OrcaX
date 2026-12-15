@@ -195,6 +195,7 @@ export type CreatePrIntentReviewOptions = Pick<
   operationStore: SourceControlWorktreeOperationState['operationStore']
   getCreatePrIntentOperationTarget: SourceControlCreatePrIntentTarget['getCreatePrIntentOperationTarget']
   handlePullRequestCreated: SourceControlHostedReviewCreated['handlePullRequestCreated']
+  expectedCodeCommitTarget?: string
   hostedReviewCreateCopy: SourceControlHostedReviewState['hostedReviewCreateCopy']
   prImageUploadPendingRef?: React.RefObject<boolean>
 }

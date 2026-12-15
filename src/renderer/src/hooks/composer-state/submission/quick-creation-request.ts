@@ -1,3 +1,4 @@
+import type { WorkspacePlan } from '../../../../../shared/workspace/workspace'
 import type { AgentStartedTelemetry } from '@/lib/workspace/creation/worktree-startup-payload'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import type { AgentStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-startup'
@@ -24,6 +25,7 @@ export type QuickCreationRequestInput = {
   selectedRepoIsGit: boolean
   baseBranch: string | undefined
   memberBaseBranches?: Record<string, string>
+  workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
   compareBaseRef: string | undefined
   setupDecision: SetupDecision
@@ -93,6 +95,7 @@ export function buildQuickCreationRequest(
     ...(input.displayName ? { displayName: input.displayName } : {}),
     ...(input.displayNameKind ? { displayNameKind: input.displayNameKind } : {}),
     ...(input.selectedRepoIsGit && input.baseBranch ? { baseBranch: input.baseBranch } : {}),
+    ...(input.workspacePlan ? { workspacePlan: input.workspacePlan } : {}),
     ...(input.selectedGitMemberIds ? { selectedGitMemberIds: input.selectedGitMemberIds } : {}),
     ...(memberBaseBranches && Object.keys(memberBaseBranches).length > 0
       ? { memberBaseBranches }

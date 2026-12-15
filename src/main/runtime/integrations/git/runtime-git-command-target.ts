@@ -65,6 +65,9 @@ export type RuntimeGitRoute =
   | { kind: 'ssh'; connectionId: string }
 
 export function runtimeGitRouteForTarget(target: RuntimeGitTarget): RuntimeGitRoute {
+  if (target.worktree.workspaceId) {
+    throw new Error('Choose a repository in the workspace for this Git operation.')
+  }
   const route = resolveGitRouteForHost(target.executionHostId)
   switch (route.kind) {
     case 'local':
@@ -104,8 +107,8 @@ export function localGitOptionsForTarget(target: RuntimeGitTarget): GitRuntimeOp
   return target.executionHostId === LOCAL_EXECUTION_HOST_ID ? (target.localGitOptions ?? {}) : {}
 }
 
-export function normalizeRuntimeGitRelativePath(filePath: string): string {
-  const relativePath = normalizeRuntimeRelativePath(filePath)
+export function normalizeRuntimeGitRelativePath(filePath: string, worktreePath: string): string {
+  const relativePath = normalizeRuntimeRelativePath(filePath, worktreePath)
   if (relativePath === '') {
     // Why: an empty Git pathspec can mutate the whole worktree.
     throw new Error('invalid_relative_path')

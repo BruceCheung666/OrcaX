@@ -1,113 +1,62 @@
-import fs from 'node:fs/promises'
+import type { BranchPrefixSettings } from '../../../../shared/git/branches/branch-prefix'
+import type { WorkspaceFailure } from '../../../../shared/workspace/workspace'
 import path from 'node:path'
 import type { TaskFolderMemberCheckout } from '../../../../shared/project/task-folder/task-folder-types'
-import {
-  getRepoExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID
-} from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import type { getWorktreePathSettings } from '../../../ipc/worktrees/paths/worktree-logic'
 import {
-  computeWorkspaceRoot,
-  getWorktreePathSettings
-} from '../../../ipc/worktrees/paths/worktree-logic'
-import {
-  finishWorktreeBranchSegment,
-  finishWorktreeNameSegment,
-  sanitizeWorktreeBranchSegments
-} from '../../../ipc/worktrees/paths/worktree-name-sanitization'
-import { foldLatinAccents } from '../../../../shared/text/latin-accent-folding'
-import { clampUtf8TextPrefix } from '../../../../shared/text/utf8-byte-limits'
-import { resolveProjectPrimaryMembersForWorktree } from './project-worktree-companion-members'
+  managedWorkspaceRoot,
+  defaultWorkspaceNames,
+  resolveManagedDirectory
+} from '../creation/managed-workspace-directory'
+import type { ManagedWorkspacePlan } from './workspace-plan'
 import { materializePlainFolderTaskFolder } from './plain-folder-task-folder'
 import { cleanupCompanionMembersForWorktree } from './project-worktree-companion-cleanup'
 
 type WorktreePathSettingsInput = Parameters<typeof getWorktreePathSettings>[1] & {
   refreshLocalBaseRefOnWorktreeCreate?: boolean
+  branchPrefix?: string
+  branchPrefixCustom?: string
 }
 
-// Why: ext4 caps a folder or ref file name at 255 UTF-8 bytes; this leaves room for a `-N` suffix and Git's `.lock`.
-const MAX_TASK_NAME_SEGMENT_BYTES = 240
-
-function clampTaskNameSegment(segment: string): string {
-  const prefix = clampUtf8TextPrefix(segment, MAX_TASK_NAME_SEGMENT_BYTES)
-  // Why: a cut before a combining mark would keep its base letter without the mark.
-  return /^\p{M}/u.test(segment.slice(prefix.length)) ? prefix.replace(/\P{M}\p{M}*$/u, '') : prefix
-}
-
-/** Computes a unique TaskFolder root path under the configured workspace root for a plain-folder project. */
 export async function resolvePlainFolderTaskRootPath(args: {
   repo: Repo
   settings: WorktreePathSettingsInput
   requestedName?: string
+  directory?: string
   fallbackId: string
+  isReserved?: (path: string) => boolean
 }): Promise<{ taskRootPath: string; branchName: string }> {
-  const pathSettings = getWorktreePathSettings(args.repo, args.settings)
-  const workspaceRoot = computeWorkspaceRoot(args.repo.path, pathSettings)
   const shortId = args.fallbackId.replaceAll(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'task'
-  const fallbackName = `workspace-${shortId}`
-  const baseBranchName =
-    sanitizeWorktreeBranchSegments(foldLatinAccents(args.requestedName ?? ''), process.platform)
-      .split('/')
-      .map((segment) =>
-        finishWorktreeBranchSegment(clampTaskNameSegment(segment), process.platform)
-      )
-      .filter(Boolean)
-      .join('/') || fallbackName
-  // Why: deriving the folder from the branch means two names that share a branch also share a folder,
-  // so the EEXIST suffix below keeps the branch unique in every Git member too.
-  const baseSegment =
-    finishWorktreeNameSegment(
-      clampTaskNameSegment(baseBranchName.replaceAll('/', '-').toLowerCase()),
-      process.platform
-    ) || fallbackName
-
-  await fs.mkdir(workspaceRoot, { recursive: true })
-  let candidate = path.join(workspaceRoot, baseSegment)
-  let branchName = baseBranchName
-  let suffix = 2
-  while (true) {
-    try {
-      // Exclusive mkdir atomically claims the directory so concurrent creates cannot share a root.
-      await fs.mkdir(candidate)
-      return { taskRootPath: candidate, branchName }
-    } catch (error) {
-      if (
-        error &&
-        typeof error === 'object' &&
-        'code' in error &&
-        error.code === 'EEXIST' &&
-        suffix < 10_000
-      ) {
-        candidate = path.join(workspaceRoot, `${baseSegment}-${suffix}`)
-        branchName = `${baseBranchName}-${suffix}`
-        suffix += 1
-        continue
-      }
-      throw error
-    }
-  }
+  const names = defaultWorkspaceNames(args.requestedName ?? '', `workspace-${shortId}`)
+  const { root, suffix } = await resolveManagedDirectory({
+    parent: managedWorkspaceRoot(args.repo, args.settings),
+    preferred: names.directory,
+    exact: args.directory,
+    isReserved: args.isReserved
+  })
+  return { taskRootPath: root, branchName: names.branch + suffix }
 }
 
-/** Materializes a plain-folder multi-repo TaskFolder when the folder repo belongs to a local multi-repo Project; returns null otherwise. */
-export async function maybeMaterializePlainFolderTaskFolder(args: {
-  store: Parameters<typeof resolveProjectPrimaryMembersForWorktree>[0]
+export async function materializeManagedWorkspace(args: {
+  plan?: ManagedWorkspacePlan
   repo: Repo
   settings: WorktreePathSettingsInput
   requestedName?: string
   baseBranch?: string
-  memberBaseBranches?: Record<string, string>
-  selectedGitMemberIds?: string[]
+  branchNameOverride?: string
   fallbackId: string
+  isReserved?: (path: string) => boolean
 }): Promise<{
   taskFolderId: string
   staleBaseWarning?: string
+  workspaceBranch?: string
+  workspaceBranchPrefix?: BranchPrefixSettings
+  failures?: WorkspaceFailure[]
   taskFolderRoot: string
   members: TaskFolderMemberCheckout[]
 } | null> {
-  if (getRepoExecutionHostId(args.repo) !== LOCAL_EXECUTION_HOST_ID) {
-    return null
-  }
-  const plan = resolveProjectPrimaryMembersForWorktree(args.store, args.repo, args)
+  const plan = args.plan
   if (!plan) {
     return null
   }
@@ -115,26 +64,44 @@ export async function maybeMaterializePlainFolderTaskFolder(args: {
     repo: args.repo,
     settings: args.settings,
     requestedName: args.requestedName,
-    fallbackId: args.fallbackId
+    directory: plan.directory,
+    fallbackId: args.fallbackId,
+    isReserved: args.isReserved
   })
+  const override = plan.branch ?? args.branchNameOverride
   return materializePlainFolderTaskFolder({
     plan,
     taskRootPath,
-    branchName,
-    baseBranch: args.baseBranch,
+    branchName: override ?? branchName,
+    prefixSettings:
+      !override &&
+      (args.settings.branchPrefix === 'custom' || args.settings.branchPrefix === 'git-username')
+        ? {
+            branchPrefix: args.settings.branchPrefix,
+            branchPrefixCustom: args.settings.branchPrefixCustom
+          }
+        : undefined,
+    baseBranch: plan.folderRoot ? args.baseBranch : undefined,
     refreshRemoteBase: args.settings.refreshLocalBaseRefOnWorktreeCreate,
-    memberBaseBranches: args.memberBaseBranches
+    workspaceId: args.fallbackId
   })
 }
 
 export function taskFolderMetaFields(
   materialized: {
     taskFolderId: string
+    workspaceBranch?: string
+    workspaceBranchPrefix?: BranchPrefixSettings
+    failures?: WorkspaceFailure[]
     taskFolderRoot: string
     members: TaskFolderMemberCheckout[]
   } | null,
   preferredDisplayName?: string
 ): Partial<{
+  workspaceId: string
+  workspaceBranch: string
+  workspaceBranchPrefix: BranchPrefixSettings
+  workspaceFailures: WorkspaceFailure[]
   taskFolderId: string
   taskFolderRoot: string
   taskFolderMembers: TaskFolderMemberCheckout[]
@@ -146,6 +113,12 @@ export function taskFolderMetaFields(
     ...(preferredDisplayName !== undefined ? { displayName } : {}),
     ...(materialized
       ? {
+          workspaceId: materialized.taskFolderId,
+          workspaceBranch: materialized.workspaceBranch,
+          ...(materialized.workspaceBranchPrefix
+            ? { workspaceBranchPrefix: materialized.workspaceBranchPrefix }
+            : {}),
+          ...(materialized.failures ? { workspaceFailures: materialized.failures } : {}),
           taskFolderId: materialized.taskFolderId,
           taskFolderRoot: materialized.taskFolderRoot,
           taskFolderMembers: materialized.members

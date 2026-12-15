@@ -1,3 +1,4 @@
+import { resolveManagedWorkspacePlan } from '../task-folder/workspace-plan'
 import {
   withLineageProvenance,
   type WorktreeLineageInput,
@@ -5,10 +6,9 @@ import {
 } from '../lineage/runtime-worktree-lineage-resolution'
 import { RuntimeLineageError, LINEAGE_PARENT_AMBIGUOUS } from '../lineage/runtime-lineage-error'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { OrcaRuntimeWithGroupFolderSetup } from './runtime-group-folder-setup-host'
+import { RuntimeResourceWorkspaceCreation } from './runtime-resource-workspace-creation'
 import type { RuntimeManagedWorktreeCreateArgs } from './runtime-managed-worktree-create-types'
 import type { CreateWorktreeResult } from '../../../../shared/worktree/create-types'
-import type { Worktree } from '../../../../shared/worktree/types'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import { ExecutionHostNotDispatchableError } from '../../../providers/execution-host-provider-dispatch'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
@@ -23,14 +23,11 @@ import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree
 import { extendOrcaWorktreeSettle } from '../../../ipc/worktrees/listing/orca-worktree-mutation-echo'
 import { createdWorktreeLifecycleIdentity } from '../lifecycle/worktree-lifecycle-event'
 
-export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWithGroupFolderSetup {
+export abstract class OrcaRuntimeWithCreateManagedWorktree extends RuntimeResourceWorkspaceCreation {
   abstract resolveLineageForWorktreeCreate(
     input?: WorktreeLineageInput,
     childRepo?: Repo
   ): Promise<WorktreeLineageResolution>
-
-  /** Overridden by OrcaRuntimeWithWindowOwnership to place newly created/re-created worktrees before terminals bind. */
-  protected async noteWorkspaceCreated(_worktree: Worktree): Promise<void> {}
 
   async createManagedWorktree(
     args: RuntimeManagedWorktreeCreateArgs
@@ -122,39 +119,12 @@ export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWi
       args.lineage || args.comment ? { ...args.lineage, comment: args.comment } : undefined
     // Match IPC routing: executionHostId-only SSH repos must not create locally.
     const createRoute = resolveWorktreeCreateRoute(repo)
-    if (isFolderRepo(repo)) {
-      const folderLineage =
-        !args.botOwner || (!args.orchestrationProvenance && lineageInput?.orchestrationContext)
-          ? await this.resolveLineageForWorktreeCreate(lineageInput, repo).catch(() => undefined)
-          : undefined
-      events.begin(repo.path, { isFolder: true })
-      // A folder workspace is a registration, not a filesystem create, so it is host-agnostic.
-      return (await import('./runtime-folder-worktree-create')).createRuntimeFolderWorktree({
-        request: withLineageProvenance(args, folderLineage),
-        repo,
-        startup: startup.effectiveStartup,
-        startupFollowup: startup.effectiveStartupFollowup,
-        startupLaunchRuntime: startup.startupLaunchRuntime,
-        createdWithAgent: startup.effectiveCreatedWithAgent,
-        promisedAgentChat: args.promisedAgentChat,
-        onWorkspaceCreated,
-        draftPaste: startup.effectiveDraftPaste,
-        deps: {
-          store,
-          terminals: this.localWorktreeTerminalPorts(args, activationCallbacks.local),
-          invalidateResolvedWorktrees: () => this.invalidateResolvedWorktreeCache(),
-          notifyWorktreesChanged: (repoId) => this.notifyWorktreesChanged(repoId),
-          emitCreated: (event) => this.emitWorktreeLifecycle(event),
-          activate: activationCallbacks.folder,
-          setup: {
-            runtimeTarget: () => this.getLocalGitExecutionOptionArgs(repo)[0],
-            shouldUseSetupRunner: this.canUseSetupRunner(startup.effectiveStartup)
-          }
-        }
-      })
-    }
+    const plan = resolveManagedWorkspacePlan(store, repo, args)
     const lineageResolution = await this.resolveLineageForWorktreeCreate(lineageInput, repo).catch(
       async (error: unknown) => {
+        if (!plan && isFolderRepo(repo)) {
+          return undefined
+        }
         if (error instanceof RuntimeLineageError && error.code === LINEAGE_PARENT_AMBIGUOUS) {
           const { formatAmbiguousCwdParentMessage } =
             await import('../lineage/runtime-worktree-lineage-resolution')
@@ -167,6 +137,21 @@ export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWi
       }
     )
     const stampedArgs = withLineageProvenance(args, lineageResolution)
+    if (isFolderRepo(repo) || plan) {
+      return this.createResourceWorkspace({
+        args: stampedArgs,
+        repo,
+        plan,
+        startup,
+        activationCallbacks,
+        events,
+        onWorkspaceCreated,
+        lineageResolution
+      })
+    }
+    if (!lineageResolution) {
+      throw new Error('Missing workspace lineage resolution')
+    }
     if (createRoute.kind === 'runtime') {
       throw new ExecutionHostNotDispatchableError(createRoute.hostId)
     }
@@ -309,12 +294,5 @@ export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWi
           }
         : {})
     }
-  }
-
-  // A window, an agent or a PTY host can show setup in a terminal; otherwise it runs in-process.
-  private canUseSetupRunner(startup: unknown): boolean {
-    return (
-      this.authoritativeWindowId !== null || Boolean(startup) || Boolean(this.ptyController?.spawn)
-    )
   }
 }

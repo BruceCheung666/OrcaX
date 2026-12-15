@@ -94,11 +94,14 @@ function withoutCompanionTaskFolderWorktrees(rows: readonly Worktree[]): readonl
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i]
     const members = row.taskFolderMembers
-    if (!members || members.length <= 1) {
+    if (!members || members.length === 0) {
       continue
     }
     const anchorKey = normalizeWorktreePathKey(row.hostId, row.path)
     for (let j = 0; j < members.length; j += 1) {
+      if (members[j].kind !== 'git' || members[j].mode === 'existing') {
+        continue
+      }
       const checkoutPath = members[j].checkoutPath
       if (!checkoutPath) {
         continue

@@ -7,12 +7,14 @@ export type RepositoryPaneRepoUpdate = Omit<
   | 'sourceControlAi'
   | 'externalWorktreeVisibility'
   | 'ghAccount'
+  | 'codeCommit'
   | 'workspaceCleanupPolicy'
   | 'browserProfileId'
 > & {
   sourceControlAi?: Repo['sourceControlAi'] | null
   externalWorktreeVisibility?: Repo['externalWorktreeVisibility'] | null
   ghAccount?: GhAccountBinding | null
+  codeCommit?: Repo['codeCommit'] | null
   workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
   browserProfileId?: string | null
 }

@@ -2093,11 +2093,8 @@
         "edit": "编辑"
       },
       "members": {
-        "anchorRemoveDisabled": "初始仓库是此项目的锚点，无法移除。",
-        "lastMemberRemoveDisabled": "项目至少需要包含一个仓库或文件夹。",
         "badgeFolder": "文件夹",
         "badgeGit": "Git",
-        "badgeInitial": "初始",
         "localOnlyRemote": "本地 Git 仓库（无远程仓库）",
         "defaultRemoteLabel": "远程仓库",
         "defaultRemoteAria": "默认 Git 远程仓库",
@@ -2184,7 +2181,7 @@
         "hosts": "主机与运行时",
         "agents": "智能体信任与浏览器",
         "mcp": "MCP 服务器",
-        "sourceControl": "源代码管理与 GitHub",
+        "sourceControl": "源代码管理",
         "memberCount_one": "{{count}} 项",
         "memberCount_other": "{{count}} 项",
         "envCount": "{{count}} 个环境变量",
@@ -2203,7 +2200,7 @@
         "worktreesDesc": "共享路径、稀疏检出预设与格式化工具",
         "hostsDesc": "各主机的环境准备与本地运行时偏好",
         "agentsDesc": "文件夹信任策略与共享浏览器配置",
-        "sourceControlDesc": "Fork 同步、GitHub 账户与 AI 提交设置"
+        "sourceControlDesc": "GitHub、AWS CodeCommit 和 AI 提交设置"
       },
       "general": {
         "identityDesc": "名称、图标以及项目级默认值。"
@@ -17266,7 +17263,7 @@
             "525259fa17": "堆栈详细信息暂时不可用"
           },
           "CreateHostedReviewBasePicker": {
-            "205ef284fa": "基地支部",
+            "205ef284fa": "目标分支",
             "bb4b41d563": "来自 {{value0}}",
             "5a9315b61a": "没有分支匹配“{{value0}}”，无论如何，按 Enter 键即可使用它",
             "da4d57c9c2": "留空以使用 {{value0}}"
@@ -27040,6 +27037,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "打开 {{name}} 的源代码管理",
+      "batchSync": "同步（{{count}}）",
+      "batchPush": "推送（{{count}}）",
+      "batchSynced": "已同步 {{repos}}",
+      "syncHint": "所选仓库需没有未提交的更改，并跟踪同名远程分支。批量同步仅允许快进拉取和普通推送。",
+      "stageByHunk": "按代码块暂存",
+      "unstageByHunk": "按代码块取消暂存",
+      "stageHunk": "暂存此代码块",
+      "unstageHunk": "取消暂存此代码块",
+      "noHunks": "没有可单独操作的文本块。请刷新或对整个文件操作。",
       "otherReposUnreadable": "无法读取此任务文件夹中的其他仓库：{{reason}}",
       "statusReadFailed": "无法读取此任务文件夹中的仓库。刷新成功后才能提交和推送。",
       "updateHost": "请在 {{host}} 和用于访问该主机的中转电脑上更新 Orca，以在此处查看此任务文件夹中的所有仓库。",
@@ -27048,7 +27055,7 @@
       "emptyDiff": "无可用文本差异",
       "includeRepo": "在批处理中包含 {{name}}",
       "excluded": "已排除",
-      "pushPr": "推送与 PR",
+      "pushPr": "推送并打开 PR 页面",
       "loadingDiff": "正在加载差异…",
       "allRepos": "所有仓库",
       "refresh": "刷新仓库",
@@ -27063,7 +27070,7 @@
       "commit": "提交",
       "batchCommit": "提交（{{count}}）",
       "commitPlaceholder": "提交消息",
-      "batchPushPr": "推送与 PR ({{count}})",
+      "batchPushPr": "推送并打开 PR 页面（{{count}}）",
       "includedSummary": "已包含 {{included}} / {{total}} 个仓库",
       "includeAll": "全部包含",
       "unavailable": "不可用",
@@ -27082,11 +27089,12 @@
       "unavailableWarning": "请刷新或排除不可用的仓库以继续。",
       "detached": "请在提交或推送前检出一个分支。",
       "hasConflicts": "请在提交或推送前解决合并冲突。",
+      "changedMemberBranch": "有仓库切换了分支。请单独选择该仓库，或切回创建工作区时选定的分支。",
       "mixedBranches": "分支不一致。请选择单个仓库或对齐分支以继续。",
       "missingCheckout": "请先在 {{path}} 恢复原始检出，然后刷新。",
-      "stagedCount": "{{count}} 项仅暂存",
-      "stagedCount_one": "{{count}} 项仅暂存",
-      "stagedCount_other": "{{count}} 项仅暂存",
+      "stagedCount": "仅提交已暂存的内容（{{count}} 个文件）",
+      "stagedCount_one": "仅提交已暂存的内容（{{count}} 个文件）",
+      "stagedCount_other": "仅提交已暂存的内容（{{count}} 个文件）",
       "unavailableDiff": "文件或检出不可用。请恢复它们或刷新仓库列表。",
       "retryDiff": "重试差异"
     },
@@ -27162,7 +27170,11 @@
         "stackRegistrationFailed": "PR 已创建，但 GitHub 无法将其添加到堆栈。请重试以完成堆栈注册"
       },
       "baseHeadTitleRequired": "必须提供基础分支、源分支和标题",
-      "baseAndTitleRequired": "必须提供基础分支和标题。"
+      "baseAndTitleRequired": "必须提供基础分支和标题。",
+      "authRequiredCodeCommit": "请检查此主机上的 AWS CLI v2、当前 AWS 配置和 CodeCommit 权限。",
+      "signInHintCodeCommit": "在此主机上为 CodeCommit 配置 AWS CLI v2",
+      "codeCommitBranchMismatch": "CodeCommit 分支和本地提交不一致。请核对 AWS 配置，推送分支后刷新。",
+      "codeCommitTextLimit": "CodeCommit 的标题最多 150 个字符，描述最多 10,240 个字符。"
     },
     "model": {
       "auto": "自动",
@@ -28554,7 +28566,8 @@
         "jira_task_url": "Jira 任务（URL）",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -35228,12 +35241,51 @@
     "incomplete": "必须加载完整队列才能发送全部消息。"
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "工作区目录",
+      "branch": "默认新分支",
+      "invalid": "请填写有效的单个文件夹名称，不含路径。",
+      "invalidBranch": "请输入有效的 Git 分支名。",
+      "taken": "此目录已被占用，请换一个名称。",
+      "auto": "留空时根据工作区名称自动生成。",
+      "projectDirectory": "项目目录",
+      "projectInvalid": "请输入文件夹名或新目录的绝对路径。",
+      "projectHint": "填写工作区根目录下的文件夹名，或这台主机上的绝对路径。",
+      "futureOnly": "新工作区会建在此目录下，已有工作区保留在原处。",
+      "standalone": "独立项目",
+      "general": "显示名称、项目目录、图标、Jira 项目和侧边栏可见性"
+    },
     "memberBaseBranches": {
+      "templates": "模板",
+      "saveTemplate": "存为模板",
+      "templateName": "模板名称",
+      "all": "全部资源",
+      "none": "空工作区",
+      "templateHint": "保存资源、挂载方式和基线分支。每次创建时单独设置新分支名。",
+      "projectTitle": "新建独立项目",
+      "projectName": "项目名称",
+      "projectDescription": "选择当前主机上的仓库和文件夹，也可以先留空。每个工作区都能单独选择资源。",
+      "projectSubmit": "创建项目",
+      "mode": "{{name}} 的检出方式",
+      "isolated": "新建工作树",
+      "existing": "复用现有目录",
+      "sharedWrites": "编辑会直接修改原仓库目录。",
+      "base": "基线分支",
+      "attach": "添加",
+      "detach": "移除",
+      "retry": "重试",
+      "removeCheckout": "将移除此工作树并保留分支。有未提交的修改时无法移除。",
+      "removeLink": "从工作区移除此资源。原始文件会保留。",
+      "addTo": "将此资源添加到「{{name}}」。",
+      "resources": "资源",
+      "shared": "共享文件夹",
+      "newBranch": "新分支",
+      "branchAria": "{{name}} 的新分支",
+      "empty": "未选择仓库或共享文件夹。",
       "title": "成员基准分支（{{count}}）",
       "overrideCount": "已覆盖 {{count}} 项",
       "usingDefaults": "项目默认",
       "memberInputAria": "{{name}} 的基准分支",
-      "choose": "仓库",
       "include": "包含 {{name}}",
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
@@ -35499,5 +35551,19 @@
       "hostAsleep": "{{host}} 已休眠。唤醒后，这些转发将恢复正常：在其上打开终端即可唤醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，这些转发才能正常工作。"
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "仅用于此仓库的 CodeCommit 拉取请求。留空的字段依次从 origin、运行环境和 AWS CLI 配置中读取。",
+    "repository": "仓库",
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "automatic": "自动选择",
+    "useAutomatic": "恢复自动选择",
+    "invalidProfile": "请输入 AWS CLI 配置名称，例如 team-dev。",
+    "invalidRegion": "请输入区域代码，例如 us-west-2。",
+    "saveFailed": "无法保存 CodeCommit 设置，请检查运行端版本后重试。",
+    "unresolved": "未能确定",
+    "targetChanged": "CodeCommit 仓库、AWS Profile 或 Region 已更改。请刷新并核对目标后再创建 PR。"
   }
 }

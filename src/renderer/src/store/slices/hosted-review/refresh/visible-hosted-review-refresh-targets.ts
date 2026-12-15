@@ -154,13 +154,15 @@ export function getVisibleHostedReviewRefreshTargets(
       linkedGitLabMR: worktree.linkedGitLabMR,
       linkedBitbucketPR: worktree.linkedBitbucketPR,
       linkedAzureDevOpsPR: worktree.linkedAzureDevOpsPR,
-      linkedGiteaPR: worktree.linkedGiteaPR
+      linkedGiteaPR: worktree.linkedGiteaPR,
+      linkedCodeCommitPR: worktree.linkedCodeCommitPR
     }
     const nonGitHub =
       hints.linkedGitLabMR != null ||
       hints.linkedBitbucketPR != null ||
       hints.linkedAzureDevOpsPR != null ||
       hints.linkedGiteaPR != null ||
+      hints.linkedCodeCommitPR != null ||
       (hostedEntry?.data != null && hostedEntry.data.provider !== 'github')
     if (
       !exactRequest &&

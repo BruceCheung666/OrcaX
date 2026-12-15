@@ -74,7 +74,11 @@ export async function resolveTrustedCompanionSetupSteps(args: {
   const steps: CompanionSetupStep[] = []
 
   for (const member of args.members) {
-    if (member.kind !== 'git' || path.resolve(member.checkoutPath) === normalizedAnchor) {
+    if (
+      member.kind !== 'git' ||
+      member.mode === 'existing' ||
+      path.resolve(member.checkoutPath) === normalizedAnchor
+    ) {
       continue
     }
     const registeredRepo = member.repoId ? args.getRegisteredMemberRepo?.(member.repoId) : undefined

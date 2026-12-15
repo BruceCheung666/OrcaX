@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '../../../../../shared/workspace/workspace-git-member'
+import { workspaceGitMemberRow } from '@/lib/workspace/ownership/workspace-git-member-row'
 import { selectWorktreesByRepo } from '../catalog/workspace-record-fields'
 import type { QualifiedFolderHostState } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import type { Worktree } from '../../../../../shared/worktree/types'
@@ -19,6 +21,9 @@ export function selectWorkspaceByHostTarget(
   state: WorkspaceRecordState,
   target: HostWorktreeTarget
 ): Worktree | undefined {
+  if (isWorkspaceGitMemberId(target.id)) {
+    return workspaceGitMemberRow(state, target.id, target.hostId)
+  }
   const scope = parseWorkspaceKey(target.id)
   if (scope?.type === 'folder') {
     const result = resolveQualifiedIndexedFolderWorkspace(

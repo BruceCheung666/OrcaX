@@ -16,6 +16,12 @@ export function authRequiredDetail(
   copy: LocalizedHostedReviewCopy,
   t: Translate = translate
 ): string {
+  if (provider === 'codecommit') {
+    return t(
+      'sourceControl.createReviewFailure.authRequiredCodeCommit',
+      'Check AWS CLI v2, the active AWS profile and CodeCommit permissions on this host.'
+    )
+  }
   if (provider === 'bitbucket') {
     return t(
       'sourceControl.createReviewFailure.authRequiredBitbucket',
@@ -49,6 +55,12 @@ export function hostedReviewSignInHint(
   t: Translate = translate
 ): string {
   const supported = resolveSupportedHostedReviewCopyProvider(provider)
+  if (supported === 'codecommit') {
+    return t(
+      'sourceControl.createReviewFailure.signInHintCodeCommit',
+      'Configure AWS CLI v2 for CodeCommit on this host'
+    )
+  }
   if (supported === 'bitbucket') {
     return t(
       'sourceControl.createReviewFailure.signInHintBitbucket',

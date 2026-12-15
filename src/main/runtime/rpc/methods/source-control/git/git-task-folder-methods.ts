@@ -4,6 +4,7 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import { WorktreeSelector } from '../../../../../../shared/rpc-contract/source-control/git-core-params'
 import {
+  GitSetMemberReview,
   GitTaskFolderCommitMember,
   GitTaskFolderMember,
   GitTaskFolderMemberDiff
@@ -15,6 +16,7 @@ import {
   getCompanionFileDiff,
   pushCompanionMember
 } from '../../../../workspaces/task-folder/project-worktree-companion-actions'
+import { syncWorkspaceMember } from '../../../../workspaces/task-folder/sync-workspace-member'
 import { defineMethod } from '../../../core'
 
 /** The Task Folder this host runs itself; members of an SSH workspace it relays are not on this disk. */
@@ -31,6 +33,13 @@ async function resolveLocalTaskFolderWorktreeId(
 }
 
 export const GIT_TASK_FOLDER_METHODS = [
+  defineMethod({
+    name: 'git.setMemberReview',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: GitSetMemberReview,
+    handler: (params, { runtime }) => runtime.setMemberReview(params)
+  }),
   defineMethod({
     name: 'git.taskFolderStatus',
     permission: 'workspace',
@@ -76,6 +85,18 @@ export const GIT_TASK_FOLDER_METHODS = [
         memberRootPath: params.memberRootPath,
         expectedStatus: params.expectedStatus
       })
+  }),
+  defineMethod({
+    name: 'git.taskFolderSyncMember',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: GitTaskFolderMember,
+    handler: async (params, { runtime }) =>
+      syncWorkspaceMember(
+        runtime.requireStore(),
+        await resolveLocalTaskFolderWorktreeId(runtime, params.worktree),
+        params
+      )
   }),
   defineMethod({
     name: 'git.taskFolderMemberDiff',

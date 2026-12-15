@@ -2,26 +2,13 @@ import { inlineDiffText } from './task-folder-inline-diff-text'
 import { memo, useCallback, useEffect, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
+import { DiffLines } from './DiffLines'
 import { Button } from '@/components/ui/button'
 import {
   getTaskFolderMemberDiff,
   type TaskFolderSourceControlRoute
 } from '@/runtime/source-control/git/runtime-task-folder-client'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-
-function diffLineClass(line: string): string {
-  if (line.startsWith('@@') || line.startsWith('=== ')) {
-    return 'bg-muted/60 text-muted-foreground'
-  }
-  if (line.startsWith('+')) {
-    return 'bg-(--diff-added-background) text-(--diff-added)'
-  }
-  if (line.startsWith('-')) {
-    return 'bg-(--diff-removed-background) text-(--diff-removed)'
-  }
-  return 'text-muted-foreground'
-}
 
 export const TaskFolderInlineDiff = memo(function TaskFolderInlineDiff({
   route,
@@ -94,15 +81,9 @@ export const TaskFolderInlineDiff = memo(function TaskFolderInlineDiff({
           {t('sourceControl.multiRepo.loadingDiff', 'Loading diff...')}
         </div>
       ) : (
-        <pre className="font-mono text-2xs leading-4 whitespace-pre-wrap break-all">
-          {(text || t('sourceControl.multiRepo.emptyDiff', 'No textual diff available'))
-            .split('\n')
-            .map((line, idx) => (
-              <div key={idx} className={cn('px-2.5', diffLineClass(line))}>
-                {line || ' '}
-              </div>
-            ))}
-        </pre>
+        <DiffLines
+          text={text || t('sourceControl.multiRepo.emptyDiff', 'No textual diff available')}
+        />
       )}
     </div>
   )

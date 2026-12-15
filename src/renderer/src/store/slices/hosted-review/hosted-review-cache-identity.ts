@@ -1,3 +1,4 @@
+import type { LinkedReviewHints } from '../../../../../shared/source-control/hosted-review/hosted-review-link-hints'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { composeRepoCacheKey } from '../../../../../shared/github/cache/github-cache-key'
 import {
@@ -6,14 +7,7 @@ import {
   toSshExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 
-export type LinkedReviewHints = {
-  linkedGitHubPR?: number | null
-  fallbackGitHubPR?: number | null
-  linkedGitLabMR?: number | null
-  linkedBitbucketPR?: number | null
-  linkedAzureDevOpsPR?: number | null
-  linkedGiteaPR?: number | null
-}
+export type { LinkedReviewHints } from '../../../../../shared/source-control/hosted-review/hosted-review-link-hints'
 
 export function getHostedReviewCacheKey(
   repoPath: string,
@@ -56,7 +50,8 @@ export function linkedReviewHintKey(options?: LinkedReviewHints): string {
     ['gitlab', options?.linkedGitLabMR ?? null],
     ['bitbucket', options?.linkedBitbucketPR ?? null],
     ['azure-devops', options?.linkedAzureDevOpsPR ?? null],
-    ['gitea', options?.linkedGiteaPR ?? null]
+    ['gitea', options?.linkedGiteaPR ?? null],
+    ['codecommit', options?.linkedCodeCommitPR ?? null]
   ] as const
   return hints
     .filter(([, number]) => number !== null)

@@ -1,3 +1,4 @@
+import { workspaceCatalogRows } from '../../../workspaces/catalog/managed-workspace-rows'
 import { readRuntimeListingMetadata, readRuntimeWorktreeMetadata } from './runtime-listing-metadata'
 import type { RuntimeManagedWorktreeQueryDependencies } from './runtime-managed-worktree-query-dependencies'
 import { resolveWorktreeHostRouting } from './worktree-launch-host-repo'
@@ -160,15 +161,16 @@ export class RuntimeManagedWorktreeQueries {
         pruneLineageForMissingRepoWorktrees(store, repo, scan.worktrees, scan.lineagePrune)
       }
     }
+    const workspaceRows = workspaceCatalogRows(store, repo, scan.worktrees)
     const matcher = createWorktreeVisibilitySourceMatcher(
-      [repo.path, ...scan.worktrees.map((worktree) => worktree.path)],
+      [repo.path, ...workspaceRows.map((worktree) => worktree.path)],
       resolveCustomWorktreeVisibilitySources(repo, visibilityDefaults),
       resolveConfiguredWorktreeBasePaths(repo)
     )
     const expectedHostId = getRepoExecutionHostId(repo)
     const listed = readRuntimeListingMetadata(store, repo, scan)
     const repoOwnerCount = listed.repoOwnerCount
-    const detected = scan.worktrees.map((gitWorktree) => {
+    const detected = workspaceRows.map((gitWorktree) => {
       const id = `${repo.id}::${gitWorktree.path}`
       const meta = readWorktreeMetaForHost(store, id, expectedHostId) ?? listed.ownedMeta(id)
       const worktree = {

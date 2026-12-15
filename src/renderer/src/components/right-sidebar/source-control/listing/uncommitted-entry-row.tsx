@@ -1,5 +1,6 @@
+import { useOpenIndexHunks } from '../panel/IndexHunks'
 import React from 'react'
-import { ChevronDown, MessageSquare, Minus, Plus, Trash, Undo2 } from 'lucide-react'
+import { ChevronDown, ListFilter, MessageSquare, Minus, Plus, Trash, Undo2 } from 'lucide-react'
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon'
 import { basename, dirname, joinGitFilePath } from '@/lib/path'
 import { cn } from '@/lib/class-names'
@@ -99,6 +100,24 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
   // Parent Git cannot unstage submodule-internal files; match bulk gating.
   const canUnstage = canUnstageStatusEntry(entry)
   const conflictResolutions = getConflictResolutions(entry)
+  const openHunks = useOpenIndexHunks()
+  const area = entry.area
+  const hunkAction =
+    openHunks &&
+    area !== 'untracked' &&
+    entry.status === 'modified' &&
+    !entry.conflictStatus &&
+    !entry.submodule &&
+    !entry.submoduleRoot &&
+    (canStage || canUnstage)
+      ? {
+          label:
+            area === 'staged'
+              ? t('sourceControl.multiRepo.unstageByHunk', 'Unstage by hunk')
+              : t('sourceControl.multiRepo.stageByHunk', 'Stage by hunk'),
+          open: () => openHunks({ filePath: entry.path, area })
+        }
+      : undefined
 
   return (
     <SourceControlEntryContextMenu
@@ -107,6 +126,7 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
       relativePath={entry.path}
       hasWorkingTreeFile={entry.status !== 'deleted' && !workingFileAbsent}
       connectionId={connectionId}
+      hunkAction={hunkAction}
       onView={() => onOpen(entry)}
       conflictResolutions={conflictResolutions}
       onResolveConflict={(resolution) => void onResolveConflict(entry, resolution)}
@@ -231,6 +251,16 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
               }}
             />
           ))}
+          {hunkAction && (
+            <ActionButton
+              icon={ListFilter}
+              title={hunkAction.label}
+              onClick={(event) => {
+                event.stopPropagation()
+                hunkAction.open()
+              }}
+            />
+          )}
           {canDiscard && (
             <ActionButton
               icon={entry.area === 'untracked' ? Trash : Undo2}

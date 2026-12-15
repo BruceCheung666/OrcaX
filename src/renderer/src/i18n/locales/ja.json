@@ -2093,11 +2093,8 @@
         "edit": "編集"
       },
       "members": {
-        "anchorRemoveDisabled": "初期リポジトリはこのプロジェクトの基準となるため削除できません。",
-        "lastMemberRemoveDisabled": "プロジェクトには少なくとも 1 つのリポジトリまたはフォルダーが必要です。",
         "badgeFolder": "フォルダー",
         "badgeGit": "Git",
-        "badgeInitial": "初期",
         "localOnlyRemote": "ローカル Git リポジトリ（リモートなし）",
         "defaultRemoteLabel": "リモート",
         "defaultRemoteAria": "デフォルトの Git リモート",
@@ -2184,7 +2181,7 @@
         "hosts": "ホストとランタイム",
         "agents": "Agent の信頼とブラウザー",
         "mcp": "MCP サーバー",
-        "sourceControl": "ソース管理と GitHub",
+        "sourceControl": "ソース管理",
         "memberCount_one": "{{count}} 件のメンバー",
         "memberCount_other": "{{count}} 件のメンバー",
         "envCount": "{{count}} 個の環境変数",
@@ -2203,7 +2200,7 @@
         "worktreesDesc": "共有パス、スパースチェックアウトのプリセット、フォーマッタ",
         "hostsDesc": "ホストのセットアップとローカルランタイムの設定",
         "agentsDesc": "フォルダーの信頼ポリシーと共有ブラウザープロファイル",
-        "sourceControlDesc": "フォーク同期、GitHub アカウント、AI コミット設定"
+        "sourceControlDesc": "GitHub、AWS CodeCommit、AI コミットの設定"
       },
       "general": {
         "identityDesc": "名前、アイコン、プロジェクト全体のデフォルト設定。"
@@ -27040,6 +27037,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "{{name}} のソース管理を開く",
+      "batchSync": "同期（{{count}}）",
+      "batchPush": "プッシュ（{{count}}）",
+      "batchSynced": "{{repos}} を同期しました",
+      "syncHint": "未コミットの変更がなく、同名のリモートブランチを追跡するリポジトリを同期します。早送りプルと通常のプッシュのみ実行できます。",
+      "stageByHunk": "ハンクごとにステージ",
+      "unstageByHunk": "ハンクごとにステージ解除",
+      "stageHunk": "このハンクをステージ",
+      "unstageHunk": "このハンクをステージ解除",
+      "noHunks": "対象のテキストハンクがありません。更新するか、ファイル全体を操作してください。",
       "otherReposUnreadable": "このタスクフォルダー内の他のリポジトリを読み込めませんでした: {{reason}}",
       "statusReadFailed": "このタスクフォルダー内のリポジトリを読み込めませんでした。再読み込みに成功するまで、コミットとプッシュは無効です。",
       "updateHost": "ここにこのタスクフォルダーの全リポジトリを表示するには、{{host}} と、そのホストへの接続に使うコンピューターの両方で Orca を更新してください。",
@@ -27082,6 +27089,7 @@
       "unavailableWarning": "続行するには、利用できないリポジトリを更新するか除外してください。",
       "detached": "コミットまたはプッシュする前にブランチをチェックアウトしてください。",
       "hasConflicts": "コミットまたはプッシュする前にマージの競合を解決してください。",
+      "changedMemberBranch": "ブランチが変更されました。そのリポジトリを選択するか、作成時に指定したブランチに戻してください。",
       "mixedBranches": "ブランチが異なります。続行するには、リポジトリを 1 つ選択するかブランチを揃えてください。",
       "missingCheckout": "{{path}} の元のチェックアウトを復元してから更新してください。",
       "stagedCount": "{{count}} 件（ステージのみ）",
@@ -27162,7 +27170,11 @@
         "stackRegistrationFailed": "PR は作成されましたが、GitHub がスタックに追加できませんでした。再試行してスタックへの登録を完了してください。"
       },
       "baseHeadTitleRequired": "ベースブランチ、ヘッドブランチ、タイトルは必須です。",
-      "baseAndTitleRequired": "ベースブランチとタイトルは必須です。"
+      "baseAndTitleRequired": "ベースブランチとタイトルは必須です。",
+      "authRequiredCodeCommit": "このホストの AWS CLI v2、使用中の AWS プロファイル、CodeCommit の権限を確認してください。",
+      "signInHintCodeCommit": "このホストで CodeCommit 用に AWS CLI v2 を設定してください",
+      "codeCommitBranchMismatch": "CodeCommit のブランチがローカルのコミットと一致しません。AWS プロファイルを確認し、ブランチをプッシュしてから更新してください。",
+      "codeCommitTextLimit": "CodeCommit ではタイトルは 150 文字、説明は 10,240 文字までです。"
     },
     "model": {
       "auto": "自動",
@@ -28554,7 +28566,8 @@
         "jira_task_url": "Jira タスク (URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -35228,12 +35241,51 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "ワークスペースのディレクトリ",
+      "branch": "既定の新規ブランチ",
+      "invalid": "パスを含まない有効なフォルダー名を 1 つ入力してください。",
+      "invalidBranch": "有効な Git ブランチ名を入力してください。",
+      "taken": "このディレクトリは使用中です。別の名前を選択してください。",
+      "auto": "空欄の場合はワークスペース名から生成されます。",
+      "projectDirectory": "プロジェクトのディレクトリ",
+      "projectInvalid": "フォルダー名または新しいフォルダーの絶対パスを入力してください。",
+      "projectHint": "ワークスペースのルート直下のフォルダー名、またはこのホスト上の絶対パスを指定します。",
+      "futureOnly": "新しいワークスペースはこのディレクトリに作成されます。既存のワークスペースは移動しません。",
+      "standalone": "独立したプロジェクト",
+      "general": "表示名、プロジェクトディレクトリ、アイコン、Jira プロジェクト、サイドバーの表示設定"
+    },
     "memberBaseBranches": {
+      "templates": "テンプレート",
+      "saveTemplate": "テンプレートとして保存",
+      "templateName": "テンプレート名",
+      "all": "すべてのリソース",
+      "none": "空のワークスペース",
+      "templateHint": "リソース、モード、ベースブランチを保存します。新しいブランチ名は毎回設定します。",
+      "projectTitle": "独立したプロジェクトを作成",
+      "projectName": "プロジェクト名",
+      "projectDescription": "このホストのリポジトリとフォルダーを選択するか、空の状態で始めます。ワークスペースごとに異なるリソースを選べます。",
+      "projectSubmit": "プロジェクトを作成",
+      "mode": "{{name}} のチェックアウト方法",
+      "isolated": "新規ワークツリー",
+      "existing": "既存の作業ディレクトリ",
+      "sharedWrites": "元の作業ディレクトリも変更されます。",
+      "base": "ベースブランチ",
+      "attach": "追加",
+      "detach": "削除",
+      "retry": "再試行",
+      "removeCheckout": "ブランチを残してワークツリーを削除します。未コミットの変更がある場合は削除できません。",
+      "removeLink": "ワークスペースからリソースを削除します。元のファイルは保持されます。",
+      "addTo": "このリソースを「{{name}}」に追加します。",
+      "resources": "リソース",
+      "shared": "共有フォルダー",
+      "newBranch": "新しいブランチ",
+      "branchAria": "{{name}} の新しいブランチ",
+      "empty": "リポジトリまたは共有フォルダーが選択されていません。",
       "title": "メンバーのベースブランチ（{{count}}）",
       "overrideCount": "{{count}} 件を上書き",
       "usingDefaults": "プロジェクトのデフォルト",
       "memberInputAria": "{{name}} のベースブランチ",
-      "choose": "リポジトリ",
       "include": "{{name}} を含める",
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
@@ -35499,5 +35551,19 @@
       "hostAsleep": "{{host}} はスリープ中です。スリープを解除すると、これらの転送は再び機能します。解除するには、そのホストでターミナルを開いてください。",
       "hostNeedsUpdate": "これらの転送を機能させるには、{{machine}} で {{host}} を更新する必要があります。"
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "このリポジトリの CodeCommit プルリクエストに使用します。空欄の項目は origin、実行環境、AWS CLI の設定の順に参照します。",
+    "repository": "リポジトリ",
+    "profile": "AWS プロファイル",
+    "region": "AWS リージョン",
+    "automatic": "自動",
+    "useAutomatic": "自動設定に戻す",
+    "invalidProfile": "AWS CLI のプロファイル名を入力してください（例：team-dev）。",
+    "invalidRegion": "リージョンコードを入力してください（例：us-west-2）。",
+    "saveFailed": "CodeCommit の設定を保存できません。ランタイムのバージョンを確認して再試行してください。",
+    "unresolved": "未解決",
+    "targetChanged": "CodeCommit リポジトリ、AWS プロファイル、またはリージョンが変更されました。更新して対象を確認してからプルリクエストを作成してください。"
   }
 }

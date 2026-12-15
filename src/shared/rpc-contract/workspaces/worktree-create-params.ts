@@ -25,6 +25,8 @@ import {
   assertLinkedWorkItemSourceContextMatch
 } from './worktree-params'
 
+import { workspacePlanSchema } from './workspace-params'
+
 export const WorktreeCreate = lazyZodSchema(() =>
   z
     .object({
@@ -38,6 +40,7 @@ export const WorktreeCreate = lazyZodSchema(() =>
       /** Generated names may skip/retire candidates; absent means user-typed and bypasses that policy. */
       nameWasGenerated: z.boolean().optional(),
       baseBranch: OptionalString,
+      workspacePlan: workspacePlanSchema().optional(),
       selectedGitMemberIds: z.array(z.string().min(1).max(256)).min(1).max(128).optional(),
       memberBaseBranches: z
         .record(
@@ -66,6 +69,7 @@ export const WorktreeCreate = lazyZodSchema(() =>
       linkedBitbucketPR: TriStateLinkedIssue,
       linkedAzureDevOpsPR: TriStateLinkedIssue,
       linkedGiteaPR: TriStateLinkedIssue,
+      linkedCodeCommitPR: TriStateLinkedIssue,
       linkedWorkItem: WorkspaceLinkedItemSchema.nullable().optional(),
       linkedItems: WorkspaceAttachmentsSchema.optional(),
       linkedTaskSourceContext: TaskSourceContextSchema.nullable().optional(),

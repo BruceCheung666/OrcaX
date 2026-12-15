@@ -14,7 +14,8 @@ import { translate } from '@/i18n/i18n'
 import { prepareQuickComposerStartup } from './quick-startup-plan'
 import {
   clearComposerMemberBaseBranches,
-  getComposerMemberDraft
+  getComposerMemberDraft,
+  type MemberDraft
 } from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
 import { buildQuickCreationRequest, type QuickSubmitOptions } from './quick-creation-request'
 import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
@@ -63,14 +64,14 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       repoId: string,
       options?: QuickSubmitOptions,
       handoff?: ComposerCreateHandoff,
-      memberDraft?: Pick<WorktreeCreationRequest, 'memberBaseBranches' | 'selectedGitMemberIds'>
+      memberDraft?: MemberDraft
     ): Promise<void> => {
       const activeProjectId =
         workspaceRunContext?.projectId ??
         (selectedWorkspaceTarget.status === 'ready'
           ? selectedWorkspaceTarget.target.projectId
           : null)
-      const { memberBaseBranches, selectedGitMemberIds } =
+      const { memberBaseBranches, selectedGitMemberIds, workspacePlan } =
         memberDraft ?? getComposerMemberDraft(activeProjectId)
       const prepared = await prepareQuickSubmit(
         smartGitHubResolution,
@@ -203,6 +204,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         baseBranch: submitBaseBranch,
         memberBaseBranches,
         selectedGitMemberIds,
+        workspacePlan,
         compareBaseRef: submitCompareBaseRef,
         setupDecision: effectiveSetupDecision,
         sparseDirectories: selectedRepoIsGit && sparseEnabled ? normalizedSparseDirectories : null,

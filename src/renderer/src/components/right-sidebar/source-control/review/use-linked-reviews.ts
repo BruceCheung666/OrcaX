@@ -30,13 +30,15 @@ export function useSourceControlLinkedReviews({
   const linkedBitbucketPR = activeWorktree?.linkedBitbucketPR ?? null
   const linkedAzureDevOpsPR = activeWorktree?.linkedAzureDevOpsPR ?? null
   const linkedGiteaPR = activeWorktree?.linkedGiteaPR ?? null
+  const linkedCodeCommitPR = activeWorktree?.linkedCodeCommitPR ?? null
   const hasHostedReviewLink = hasPositiveHostedReviewNumberLink({
     linkedGitHubPR,
     fallbackGitHubPR: fallbackGitHubPRNumber,
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
-    linkedGiteaPR
+    linkedGiteaPR,
+    linkedCodeCommitPR
   })
   // SSH repos never fetch live reviews; treating them as loading would permanently block Publish Branch.
   const isHostedReviewStateLoading =
@@ -84,6 +86,7 @@ export function useSourceControlLinkedReviews({
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     remoteStatusForActions
   }
 }

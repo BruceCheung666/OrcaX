@@ -3140,11 +3140,8 @@
         "edit": "Bearbeiten"
       },
       "members": {
-        "anchorRemoveDisabled": "Das ursprüngliche Repository verankert dieses Projekt und kann nicht entfernt werden.",
-        "lastMemberRemoveDisabled": "Ein Projekt muss mindestens ein Repository oder einen Ordner enthalten.",
         "badgeFolder": "Ordner",
         "badgeGit": "Git",
-        "badgeInitial": "Ursprünglich",
         "localOnlyRemote": "Lokales Git-Repository (kein Remote)",
         "defaultRemoteLabel": "Remote",
         "defaultRemoteAria": "Standard-Git-Remote",
@@ -3231,7 +3228,7 @@
         "hosts": "Hosts & Laufzeit",
         "agents": "Agenten-Vertrauen & Browser",
         "mcp": "MCP-Server",
-        "sourceControl": "Quellcodeverwaltung & GitHub",
+        "sourceControl": "Quellcodeverwaltung",
         "memberCount_one": "{{count}} Mitglied",
         "memberCount_other": "{{count}} Mitglieder",
         "envCount": "{{count}} Env",
@@ -3250,7 +3247,7 @@
         "worktreesDesc": "Gemeinsame Pfade, Sparse-Checkout-Vorlagen und Formatierer",
         "hostsDesc": "Host-Einrichtungen und lokale Laufzeiteinstellungen",
         "agentsDesc": "Ordner-Vertrauensrichtlinie und gemeinsames Browser-Profil",
-        "sourceControlDesc": "Fork-Synchronisierung, GitHub-Konto und KI-Commit-Einstellungen"
+        "sourceControlDesc": "GitHub, AWS CodeCommit und KI-Commit-Einstellungen"
       },
       "general": {
         "identityDesc": "Name, Symbol und projektweite Standards."
@@ -27053,6 +27050,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "Quellcodeverwaltung für {{name}} öffnen",
+      "batchSync": "Synchronisieren ({{count}})",
+      "batchPush": "Push ({{count}})",
+      "batchSynced": "{{repos}} synchronisiert",
+      "syncHint": "Die Repositories müssen sauber sein und einem gleichnamigen Remote-Branch folgen. Nur Fast-Forward-Pulls und normale Pushes sind erlaubt.",
+      "stageByHunk": "Blockweise stagen",
+      "unstageByHunk": "Blockweise aus Staging entfernen",
+      "stageHunk": "Block stagen",
+      "unstageHunk": "Block aus Staging entfernen",
+      "noHunks": "Keine Textblöcke verfügbar. Aktualisieren oder die ganze Datei bearbeiten.",
       "otherReposUnreadable": "Die anderen Repositorys dieses Aufgabenordners konnten nicht gelesen werden: {{reason}}",
       "statusReadFailed": "Die Repositorys dieses Aufgabenordners konnten nicht gelesen werden. Committen und Pushen sind erst nach erfolgreicher Aktualisierung wieder möglich.",
       "updateHost": "Aktualisiere Orca auf {{host}} und auf dem Computer, über den du diesen Host erreichst, damit hier alle Repositorys dieses Aufgabenordners angezeigt werden.",
@@ -27095,6 +27102,7 @@
       "unavailableWarning": "Aktualisiere oder schließe nicht verfügbare Repositorys aus, um fortzufahren.",
       "detached": "Wechsle vor dem Committen oder Pushen auf einen Branch.",
       "hasConflicts": "Löse Merge-Konflikte vor dem Committen oder Pushen.",
+      "changedMemberBranch": "Ein Branch wurde gewechselt. Wähle das Repository einzeln aus oder wechsle zurück zum geplanten Branch.",
       "mixedBranches": "Branches weichen ab. Wähle ein Repository aus oder gleiche die Branches an, um fortzufahren.",
       "missingCheckout": "Stelle den ursprünglichen Checkout unter {{path}} wieder her und aktualisiere dann.",
       "stagedCount": "{{count}} nur gestaged",
@@ -27175,7 +27183,11 @@
         "stackRegistrationFailed": "Der Pull Request wurde erstellt, aber GitHub konnte ihn nicht zum Stack hinzufügen. Erneut versuchen, um die Stack-Registrierung abzuschließen."
       },
       "baseHeadTitleRequired": "Basis-Branch, Quell-Branch und Titel sind erforderlich.",
-      "baseAndTitleRequired": "Basis-Branch und Titel sind erforderlich."
+      "baseAndTitleRequired": "Basis-Branch und Titel sind erforderlich.",
+      "authRequiredCodeCommit": "Prüfe AWS CLI v2, das aktive AWS-Profil und die CodeCommit-Berechtigungen auf diesem Host.",
+      "signInHintCodeCommit": "AWS CLI v2 für CodeCommit auf diesem Host einrichten",
+      "codeCommitBranchMismatch": "der CodeCommit-Branch weicht vom lokalen Commit ab. Prüfe das AWS-Profil, pushe den Branch und aktualisiere die Ansicht.",
+      "codeCommitTextLimit": "CodeCommit erlaubt bis zu 150 Zeichen im Titel und 10.240 in der Beschreibung."
     },
     "model": {
       "auto": "Automatisch",
@@ -28551,7 +28563,8 @@
         "jira_task_url": "Jira-Aufgabe (URL)",
         "bitbucket_pr": "Bitbucket-PR",
         "azure_devops_pr": "Azure DevOps-PR",
-        "gitea_pr": "Gitea-PR"
+        "gitea_pr": "Gitea-PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -35225,12 +35238,51 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "Arbeitsbereichsordner",
+      "branch": "Standard für neue Branches",
+      "invalid": "Gib einen gültigen Ordnernamen ohne Pfad ein.",
+      "invalidBranch": "Gib einen gültigen Git-Branch-Namen ein.",
+      "taken": "Dieser Ordner ist belegt. Wähle einen anderen Namen.",
+      "auto": "Leere Felder werden aus dem Namen des Arbeitsbereichs abgeleitet.",
+      "projectDirectory": "Projektordner",
+      "projectInvalid": "Gib einen Ordnernamen oder einen absoluten Pfad zu einem neuen Ordner ein.",
+      "projectHint": "Verwende einen Ordnernamen im Stammverzeichnis der Arbeitsbereiche oder einen absoluten Pfad auf diesem Host.",
+      "futureOnly": "Neue Arbeitsbereiche werden in diesem Verzeichnis erstellt. Bestehende Arbeitsbereiche bleiben an ihrem bisherigen Ort.",
+      "standalone": "Eigenständiges Projekt",
+      "general": "Anzeigename, Projektverzeichnis, Symbol, Jira-Projekt und Sichtbarkeit in der Seitenleiste"
+    },
     "memberBaseBranches": {
+      "templates": "Vorlagen",
+      "saveTemplate": "Als Vorlage speichern",
+      "templateName": "Vorlagenname",
+      "all": "Alle Ressourcen",
+      "none": "Leerer Arbeitsbereich",
+      "templateHint": "Speichert Ressourcen, Modi und Basis-Branches. Neue Branch-Namen werden bei jeder Erstellung festgelegt.",
+      "projectTitle": "Eigenständiges Projekt erstellen",
+      "projectName": "Projektname",
+      "projectDescription": "Wähle Repositories und Ordner auf diesem Host oder beginne leer. Die Auswahl kann je Arbeitsbereich variieren.",
+      "projectSubmit": "Projekt erstellen",
+      "mode": "Checkout für {{name}}",
+      "isolated": "Neuer Worktree",
+      "existing": "Bestehender Checkout",
+      "sharedWrites": "Änderungen betreffen auch den ursprünglichen Checkout.",
+      "base": "Basisbranch",
+      "attach": "Hinzufügen",
+      "detach": "Entfernen",
+      "retry": "Erneut versuchen",
+      "removeCheckout": "Worktree entfernen und Branch behalten. Bei nicht committeten Änderungen ist das Entfernen nicht möglich.",
+      "removeLink": "Ressource aus dem Arbeitsbereich entfernen. Die Originaldateien bleiben erhalten.",
+      "addTo": "Diese Ressource zu „{{name}}“ hinzufügen.",
+      "resources": "Ressourcen",
+      "shared": "Freigegebener Ordner",
+      "newBranch": "Neuer Branch",
+      "branchAria": "Neuer Branch für {{name}}",
+      "empty": "Keine Repositorys oder freigegebenen Ordner ausgewählt.",
       "title": "Basis-Branches der Mitglieder ({{count}})",
       "overrideCount": "{{count}} überschrieben",
       "usingDefaults": "Projektstandards",
       "memberInputAria": "Basis-Branch für {{name}}",
-      "choose": "Repos",
       "include": "{{name}} einschließen",
       "selected": "{{count}} von {{total}}",
       "selected_one": "{{count}} von {{total}}",
@@ -35496,5 +35548,19 @@
       "hostAsleep": "{{host}} befindet sich im Ruhezustand. Diese Weiterleitungen funktionieren wieder, sobald er aufgeweckt wird: Öffne ein Terminal darauf, um ihn aufzuwecken.",
       "hostNeedsUpdate": "{{host}} benötigt ein Update auf {{machine}}, bevor diese Weiterleitungen funktionieren."
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "Diese Einstellungen gelten für CodeCommit-Pull-Requests in diesem Repository. Leere Felder werden der Reihe nach aus origin, der Laufzeitumgebung und den AWS CLI-Einstellungen übernommen.",
+    "repository": "Repository",
+    "profile": "AWS-Profil",
+    "region": "AWS-Region",
+    "automatic": "Automatisch",
+    "useAutomatic": "Automatische Einstellungen verwenden",
+    "invalidProfile": "Gib einen AWS CLI-Profilnamen wie team-dev ein.",
+    "invalidRegion": "Gib einen Regionscode wie us-west-2 ein.",
+    "saveFailed": "CodeCommit-Einstellungen konnten nicht gespeichert werden. Prüfe die Laufzeitversion und versuche es erneut.",
+    "unresolved": "Nicht ermittelt",
+    "targetChanged": "CodeCommit-Repository, AWS-Profil oder Region wurden geändert. Aktualisiere die Ansicht und prüfe das Ziel vor dem Erstellen des Pull Requests."
   }
 }

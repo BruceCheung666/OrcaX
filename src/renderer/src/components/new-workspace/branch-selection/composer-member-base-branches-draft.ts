@@ -1,5 +1,9 @@
-type MemberDraft = {
+import type { WorkspaceNaming, WorkspacePlan } from '../../../../../shared/workspace/workspace'
+import { editWorkspacePlan } from '../../../../../shared/workspace/naming/workspace-directory'
+
+export type MemberDraft = {
   memberBaseBranches?: Record<string, string>
+  workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
 }
 
@@ -40,9 +44,15 @@ export function setComposerMemberBaseBranch(
   emitChange()
 }
 
-export function setComposerGitMembers(projectId: string, selectedGitMemberIds: string[]): void {
+export function setComposerWorkspacePlan(
+  projectId: string,
+  resources: WorkspacePlan['resources'],
+  naming?: WorkspaceNaming
+): void {
   const current = getComposerMemberDraft(projectId)
-  drafts.set(projectId, { ...current, selectedGitMemberIds })
+  drafts.set(projectId, {
+    workspacePlan: editWorkspacePlan(current.workspacePlan, projectId, resources, naming)
+  })
   emitChange()
 }
 

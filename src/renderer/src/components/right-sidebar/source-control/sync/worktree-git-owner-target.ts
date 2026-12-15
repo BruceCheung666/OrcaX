@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
 import {
   resolveOwner,
   runtimeTargetForWorkspaceOwner
@@ -12,7 +13,7 @@ import type { AttachedWorktreeOwner } from '../../folder-workspaces/folder-works
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 
 export function sourceControlFileWatchRuntimeEnvironmentId(
-  state: AppState,
+  state: WorktreeOperationRouteState,
   owner: AttachedWorktreeOwner
 ): string | null | undefined {
   const match = resolveOwner(state, {

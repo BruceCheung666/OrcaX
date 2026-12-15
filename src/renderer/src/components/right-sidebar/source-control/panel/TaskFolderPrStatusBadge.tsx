@@ -5,17 +5,23 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  GitMerge,
   GitPullRequest,
   Loader2,
   RefreshCw,
   XCircle
 } from 'lucide-react'
 import type { TaskFolderSourceControlRoute } from '@/runtime/source-control/git/runtime-task-folder-client'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../../../../shared/execution-host/execution-host'
 import type { TaskFolderMemberCheckout } from '../../../../../../shared/project/task-folder/task-folder-types'
 import type { MultiRepoRepositoryStatus } from '../../../../../../shared/project/source-control/multi-repo-source-control-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { CheckStatus } from '../../../../../../shared/github/pull-requests/pull-request-types'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
@@ -81,6 +87,7 @@ export function TaskFolderPrStatusBadge({
     return map
   }, [members])
 
+  const repos = useAppStoreKey('repos')
   const targets = useMemo(
     () =>
       repositories
@@ -105,7 +112,17 @@ export function TaskFolderPrStatusBadge({
       key={JSON.stringify([
         route.hostId,
         route.worktreeId,
-        targets.map(({ rootPath, sourcePath, branch }) => [rootPath, sourcePath, branch])
+        targets.map(({ rootPath, sourcePath, branch }) => {
+          const id = memberByCheckoutPath.get(rootPath)?.repoId
+          const repo = id
+            ? repos.find(
+                (entry) =>
+                  entry.id === id &&
+                  getRepoExecutionHostId(entry) === (route.hostId ?? LOCAL_EXECUTION_HOST_ID)
+              )
+            : undefined
+          return [rootPath, sourcePath, branch, repo?.codeCommit]
+        })
       ])}
       route={route}
       targets={targets}
@@ -127,7 +144,7 @@ function ReviewSummary({
   const [refreshing, setRefreshing] = useState(false)
   const [generation, refresh] = useState(0)
   const loadReviews = useEffectEvent(async (force: boolean) => {
-    const fetchHostedReview = useAppStore.getState().fetchHostedReviewForBranch
+    const fetchHostedReview = appStoreActions.fetchHostedReviewForBranch
     return Promise.all(
       targets.map(async (entry) => {
         try {
@@ -203,12 +220,14 @@ function ReviewSummary({
           ) : (
             <CheckStatusIcon status={rollupStatus} />
           )}
-          {failed || !results
-            ? summary
-            : t('sourceControl.multiRepo.prCountSummary', '{{open}}/{{total}} PRs', {
-                open: presentReviews.length,
-                total: entries.length
-              })}
+          <span className="@max-[260px]:sr-only">
+            {failed || !results
+              ? summary
+              : t('sourceControl.multiRepo.prCountSummary', '{{open}}/{{total}} PRs', {
+                  open: presentReviews.length,
+                  total: entries.length
+                })}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" tone="panel" className="w-72 max-w-[calc(100vw-1rem)]">
@@ -275,6 +294,11 @@ function ReviewSummary({
                     <AlertCircle
                       className="size-3 text-status-warning-text"
                       aria-label={unavailable}
+                    />
+                  ) : entry.review.state === 'merged' ? (
+                    <GitMerge
+                      className="size-3 shrink-0 text-muted-foreground"
+                      aria-label={t('browser.newTab.state.merged', 'Merged')}
                     />
                   ) : (
                     <CheckStatusIcon status={entry.review.status} />

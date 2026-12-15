@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '../../../shared/workspace/workspace-git-member'
+import { recordMemberPushRemote } from '../workspaces/source-control/workspace-member-review'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { Worktree } from '../../../shared/worktree/types'
 import {
@@ -78,6 +80,10 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
     // #17828/#17842: materialized git-sync has no store; persist remoteCreated here for orphan cleanup.
     persistMaterializedPushTarget: (worktree, pushTarget) => {
       const store = this.store
+      if (store && isWorkspaceGitMemberId(worktree.id)) {
+        recordMemberPushRemote(store, worktree.id, pushTarget)
+        return
+      }
       const target = store ? worktreeRowTarget(store, worktree) : undefined
       if (!store || !target || isWslMoveWorktreeBlocked(target.id, target.hostId)) {
         return

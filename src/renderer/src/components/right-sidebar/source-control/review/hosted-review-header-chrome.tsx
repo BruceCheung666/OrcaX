@@ -60,7 +60,9 @@ export function HostedReviewHeaderLink({
   const t = useTranslate()
   const scope = useSourceControlScope()
   const label = hostedReviewLabel(review)
-  const accessibleLabel = formatHostedReviewHeaderLabel(review, t)
+  const stateLabel = formatHostedReviewHeaderLabel(review, t)
+  const accessibleLabel =
+    review.provider === 'codecommit' ? `AWS CodeCommit ${stateLabel}` : stateLabel
   const content = (
     <>
       <ReviewIcon review={review} className="size-3 shrink-0" aria-hidden="true" />

@@ -77,6 +77,38 @@ describe('resolvePlainFolderTaskRootPath', () => {
     })
   })
 
+  it('keeps explicit directory names inside the workspace root and never reuses a claimed path', async () => {
+    const workspaceDir = await createWorkspaceDir()
+    const resolve = (directory: string) =>
+      resolvePlainFolderTaskRootPath({
+        repo: { id: 'local', path: workspaceDir, addedAt: 0, displayName: 'store', badgeColor: '' },
+        settings: { workspaceDir, nestWorkspaces: false },
+        requestedName: '订单联调',
+        fallbackId: 'abc123',
+        directory
+      })
+    for (const invalid of [
+      '../outside',
+      'C:\\outside',
+      'a/b',
+      '.git',
+      'aux.txt',
+      'name.',
+      'a:b',
+      'x'.repeat(256)
+    ]) {
+      await expect(resolve(invalid)).rejects.toThrow(/directory name/)
+    }
+    const results = await Promise.allSettled([resolve('order-UI'), resolve('order-UI')])
+    expect(results.filter((entry) => entry.status === 'fulfilled')).toEqual([
+      {
+        status: 'fulfilled',
+        value: { taskRootPath: path.join(workspaceDir, 'order-UI'), branchName: '订单联调' }
+      }
+    ])
+    expect(await fs.readdir(workspaceDir)).toEqual(['order-UI'])
+  })
+
   it('gives a repeated name the same -N suffix on its folder and its branch', async () => {
     const workspaceDir = await createWorkspaceDir()
     await expect(resolveTaskNames('搜索', workspaceDir)).resolves.toEqual({

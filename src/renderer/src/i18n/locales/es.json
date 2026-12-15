@@ -2143,11 +2143,8 @@
         "edit": "Editar"
       },
       "members": {
-        "anchorRemoveDisabled": "El repositorio inicial sirve de ancla para este proyecto y no se puede quitar.",
-        "lastMemberRemoveDisabled": "Un proyecto debe incluir al menos un repositorio o una carpeta.",
         "badgeFolder": "Carpeta",
         "badgeGit": "Git",
-        "badgeInitial": "Inicial",
         "localOnlyRemote": "Repositorio Git local (sin remoto)",
         "defaultRemoteLabel": "Remoto",
         "defaultRemoteAria": "Remoto de git predeterminado",
@@ -2235,7 +2232,7 @@
         "hosts": "Hosts y entorno de ejecución",
         "agents": "Confianza de agentes y navegador",
         "mcp": "Servidores MCP",
-        "sourceControl": "Control de código fuente y GitHub",
+        "sourceControl": "Control de código fuente",
         "memberCount_one": "{{count}} miembro",
         "memberCount_other": "{{count}} miembros",
         "envCount": "{{count}} env",
@@ -2254,7 +2251,7 @@
         "worktreesDesc": "Rutas compartidas, ajustes preestablecidos de sparse checkout y formateador",
         "hostsDesc": "Configuración de hosts y preferencias locales del entorno de ejecución",
         "agentsDesc": "Política de confianza de carpetas y perfil compartido del navegador",
-        "sourceControlDesc": "Sincronización de forks, cuenta de GitHub y configuración de commits con IA",
+        "sourceControlDesc": "Configuración de GitHub, AWS CodeCommit y commits con IA",
         "memberCount_many": "{{count}} miembros",
         "secretCount_many": "{{count}} secretos"
       },
@@ -28304,6 +28301,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "Abrir el control de código fuente de {{name}}",
+      "batchSync": "Sincronizar ({{count}})",
+      "batchPush": "Enviar ({{count}})",
+      "batchSynced": "Sincronizados {{repos}}",
+      "syncHint": "Los repositorios deben estar limpios y seguir una rama remota del mismo nombre. Solo se permiten avances rápidos y envíos normales.",
+      "stageByHunk": "Preparar por bloques",
+      "unstageByHunk": "Quitar de preparación por bloques",
+      "stageHunk": "Preparar bloque",
+      "unstageHunk": "Quitar bloque de preparación",
+      "noHunks": "No hay bloques de texto disponibles. Actualiza o actúa sobre todo el archivo.",
       "otherReposUnreadable": "No se pudieron leer los demás repositorios de esta carpeta de tareas: {{reason}}",
       "statusReadFailed": "No se pudieron leer los repositorios de esta carpeta de tareas. El commit y el push quedan deshabilitados hasta que se puedan actualizar los datos.",
       "updateHost": "Actualiza Orca en {{host}} y en el equipo a través del que te conectas al host para ver aquí todos los repositorios de esta carpeta de tareas.",
@@ -28347,6 +28354,7 @@
       "unavailableWarning": "Actualiza o excluye los repositorios no disponibles para continuar.",
       "detached": "Cambia a una rama antes de hacer commit o push.",
       "hasConflicts": "Resuelve los conflictos de fusión antes de hacer commit o push.",
+      "changedMemberBranch": "Una rama ha cambiado. Selecciona ese repositorio o vuelve a la rama prevista.",
       "mixedBranches": "Las ramas difieren. Selecciona un repositorio o alinea las ramas para continuar.",
       "missingCheckout": "Restaura el checkout original en {{path}} y luego actualiza.",
       "stagedCount": "{{count}} solo preparados",
@@ -28430,7 +28438,11 @@
         "stackRegistrationFailed": "El pull request se creó, pero GitHub no pudo añadirlo a la pila. Vuelve a intentarlo para completar el registro en la pila."
       },
       "baseHeadTitleRequired": "se requieren la rama base, la rama head y el título.",
-      "baseAndTitleRequired": "la rama base y el título son obligatorios."
+      "baseAndTitleRequired": "la rama base y el título son obligatorios.",
+      "authRequiredCodeCommit": "Comprueba AWS CLI v2, el perfil de AWS activo y los permisos de CodeCommit en este equipo.",
+      "signInHintCodeCommit": "Configura AWS CLI v2 para CodeCommit en este equipo",
+      "codeCommitBranchMismatch": "la rama de CodeCommit difiere del commit local. Revisa el perfil de AWS, sube la rama y actualiza.",
+      "codeCommitTextLimit": "CodeCommit admite hasta 150 caracteres en el título y 10,240 en la descripción."
     },
     "model": {
       "auto": "Automático",
@@ -29209,7 +29221,8 @@
         "jira_task_url": "Tarea de Jira (URL)",
         "bitbucket_pr": "PR de Bitbucket",
         "azure_devops_pr": "PR de Azure DevOps",
-        "gitea_pr": "PR de Gitea"
+        "gitea_pr": "PR de Gitea",
+        "codecommit_pr": "PR de AWS CodeCommit"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -35863,12 +35876,51 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "Directorio del espacio de trabajo",
+      "branch": "Rama nueva predeterminada",
+      "invalid": "Introduce un solo nombre de carpeta válido sin ruta.",
+      "invalidBranch": "Introduce un nombre de rama de Git válido.",
+      "taken": "Este directorio está en uso. Elige otro nombre.",
+      "auto": "Deja los campos en blanco para usar el nombre del espacio de trabajo.",
+      "projectDirectory": "Directorio del proyecto",
+      "projectInvalid": "Introduce un nombre de carpeta o una ruta absoluta a una carpeta nueva.",
+      "projectHint": "Usa un nombre de carpeta en la raíz de los espacios de trabajo o una ruta absoluta en este host.",
+      "futureOnly": "Los espacios de trabajo nuevos se crean en este directorio. Los existentes conservan su ubicación.",
+      "standalone": "Proyecto independiente",
+      "general": "Nombre para mostrar, directorio del proyecto, icono, proyecto de Jira y visibilidad en la barra lateral"
+    },
     "memberBaseBranches": {
+      "templates": "Plantillas",
+      "saveTemplate": "Guardar como plantilla",
+      "templateName": "Nombre de la plantilla",
+      "all": "Todos los recursos",
+      "none": "Espacio de trabajo vacío",
+      "templateHint": "Guarda recursos, modos y ramas base. Los nombres de las ramas nuevas se definen cada vez.",
+      "projectTitle": "Crear proyecto independiente",
+      "projectName": "Nombre del proyecto",
+      "projectDescription": "Elige repositorios y carpetas de este equipo o empieza con un proyecto vacío. Cada espacio de trabajo puede usar una selección distinta.",
+      "projectSubmit": "Crear proyecto",
+      "mode": "Copia de trabajo de {{name}}",
+      "isolated": "Nuevo árbol de trabajo",
+      "existing": "Copia existente",
+      "sharedWrites": "Las ediciones afectan a la copia original.",
+      "base": "Rama base",
+      "attach": "Añadir",
+      "detach": "Quitar",
+      "retry": "Reintentar",
+      "removeCheckout": "Quitar el árbol de trabajo y conservar la rama. No se puede quitar si hay cambios sin confirmar.",
+      "removeLink": "Quitar este recurso del espacio de trabajo. Se conservarán los archivos originales.",
+      "addTo": "Añadir este recurso a {{name}}.",
+      "resources": "Recursos",
+      "shared": "Carpeta compartida",
+      "newBranch": "Nueva rama",
+      "branchAria": "Nueva rama para {{name}}",
+      "empty": "No se han seleccionado repositorios ni carpetas compartidas.",
       "title": "Ramas base de los miembros ({{count}})",
       "overrideCount": "{{count}} anuladas",
       "usingDefaults": "Valores predeterminados del proyecto",
       "memberInputAria": "Rama base para {{name}}",
-      "choose": "Repos",
       "include": "Incluir {{name}}",
       "selected": "{{count}} de {{total}}",
       "selected_one": "{{count}} de {{total}}",
@@ -36136,5 +36188,19 @@
       "hostAsleep": "{{host}} está en reposo. Estos reenvíos volverán a funcionar cuando se reactive: abre una terminal en él para reactivarlo.",
       "hostNeedsUpdate": "{{host}} necesita una actualización en {{machine}} antes de que estos reenvíos funcionen."
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "Estos ajustes se aplican a las solicitudes de extracción de CodeCommit de este repositorio. Los campos vacíos se resuelven según origin, el entorno de ejecución y la configuración de AWS CLI, en ese orden.",
+    "repository": "Repositorio",
+    "profile": "Perfil de AWS",
+    "region": "Región de AWS",
+    "automatic": "Automático",
+    "useAutomatic": "Usar configuración automática",
+    "invalidProfile": "Escribe un nombre de perfil de AWS CLI, como team-dev.",
+    "invalidRegion": "Escribe un código de región, como us-west-2.",
+    "saveFailed": "No se pudo guardar la configuración de CodeCommit. Comprueba la versión del entorno de ejecución y vuelve a intentarlo.",
+    "unresolved": "Sin determinar",
+    "targetChanged": "cambió el repositorio de CodeCommit, el perfil de AWS o la región. Actualiza y comprueba el destino antes de crear la solicitud."
   }
 }

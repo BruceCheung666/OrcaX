@@ -21,7 +21,10 @@ import {
 } from '../process-capture/wsl-process-group-termination'
 import { translateUncArgForWsl } from './wsl-path-translation'
 import { wslGuestShellPaths } from '../../../wsl/filesystem/wsl-guest-drive-path'
-import { resolveWslInteropSpawnCwd } from '../../../wsl/execution/wsl-interop-spawn-directory'
+import {
+  resolveWslInteropSpawnCwd,
+  resolveWslInteropSpawnCwdAsync
+} from '../../../wsl/execution/wsl-interop-spawn-directory'
 import { noteWslDistroLaunched } from '../../../wsl/discovery/wsl-background-distro-gate'
 import { OFFLINE_GIT_ENV, PATHSPEC_MODE_RESET_GIT_ENV } from '../git-environment/git-process-env'
 
@@ -138,8 +141,21 @@ export async function defaultWslCliDistroAsync(): Promise<string | null> {
   return defaultWslDistroOverride ?? (await listWslDistrosAsync())[0] ?? null
 }
 
+// Never inherit a deletable UNC cwd when starting wsl.exe.
+export function resolveCommand(...args: Parameters<typeof planCommand>): ResolvedCommand {
+  const command = planCommand(...args)
+  return command.wsl ? { ...command, cwd: resolveWslInteropSpawnCwd() } : command
+}
+
+export async function resolveCommandAsync(
+  ...args: Parameters<typeof planCommand>
+): Promise<ResolvedCommand> {
+  const command = planCommand(...args)
+  return command.wsl ? { ...command, cwd: await resolveWslInteropSpawnCwdAsync() } : command
+}
+
 /** Use shell cd for WSL cwd: wsl.exe --cd can fail with ERROR_PATH_NOT_FOUND under Node spawning. */
-export function resolveCommand(
+function planCommand(
   command: string,
   args: string[],
   cwd: string | undefined,
@@ -258,7 +274,7 @@ export function resolveCommand(
       {
         binary: wslExe,
         args: ['-d', wsl.distro, '--exec', ...guestArgv],
-        cwd: resolveWslInteropSpawnCwd(),
+        cwd: undefined,
         wsl,
         wslMode: 'direct-git'
       },
@@ -266,36 +282,23 @@ export function resolveCommand(
     )
   }
 
-  const base = { binary: wslExe, cwd: resolveWslInteropSpawnCwd(), wsl }
-  if (options.useWslLoginShell) {
-    // Fence only buffered reads: login rc output contaminates stdout, but markers would corrupt streaming records.
-    if (options.captureLoginShellOutput) {
-      const captured = buildWslCapturedLoginShellCommand(shellCmd)
-      return withWslProcessGroupTermination(
-        {
-          ...base,
-          args: buildWslExecArgs(wsl.distro, ['sh', '-lc', captured.command]),
-          wslMode: 'login-shell',
-          captured
-        },
-        options.terminationBarrier
-      )
-    }
-    return withWslProcessGroupTermination(
-      {
-        ...base,
-        args: buildWslExecArgs(wsl.distro, ['sh', '-lc', buildWslLoginShellCommand(shellCmd)]),
-        wslMode: 'login-shell'
-      },
-      options.terminationBarrier
-    )
-  }
-
+  // Fence buffered reads only, since markers would corrupt streaming records.
+  const login = options.useWslLoginShell
+  const captured =
+    login && options.captureLoginShellOutput
+      ? buildWslCapturedLoginShellCommand(shellCmd)
+      : undefined
+  const shellArgs = login
+    ? ['sh', '-lc', captured?.command ?? buildWslLoginShellCommand(shellCmd)]
+    : ['bash', '-c', shellCmd]
   return withWslProcessGroupTermination(
     {
-      ...base,
-      args: buildWslExecArgs(wsl.distro, ['bash', '-c', shellCmd]),
-      wslMode: 'non-login-shell'
+      binary: wslExe,
+      args: buildWslExecArgs(wsl.distro, shellArgs),
+      cwd: undefined,
+      wsl,
+      wslMode: login ? 'login-shell' : 'non-login-shell',
+      ...(captured && { captured })
     },
     options.terminationBarrier
   )

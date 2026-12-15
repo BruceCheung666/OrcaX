@@ -44,9 +44,14 @@ export function mergeWorktree(
     ...(meta?.projectHostSetupId !== undefined
       ? { projectHostSetupId: meta.projectHostSetupId }
       : {}),
+    ...(meta?.workspaceId ? { workspaceId: meta.workspaceId } : {}),
+    ...(meta?.workspaceFailures?.length ? { workspaceFailures: meta.workspaceFailures } : {}),
     ...(meta?.taskFolderId !== undefined ? { taskFolderId: meta.taskFolderId } : {}),
     ...(meta?.taskFolderRoot !== undefined ? { taskFolderRoot: meta.taskFolderRoot } : {}),
     ...(meta?.taskFolderMembers !== undefined ? { taskFolderMembers: meta.taskFolderMembers } : {}),
+    ...(meta?.workspaceGitReviews !== undefined
+      ? { workspaceGitReviews: meta.workspaceGitReviews }
+      : {}),
     ...(meta?.ephemeralVmCheckoutMode !== undefined
       ? { ephemeralVmCheckoutMode: meta.ephemeralVmCheckoutMode }
       : {}),

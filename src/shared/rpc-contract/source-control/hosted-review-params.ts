@@ -26,7 +26,8 @@ export const HostedReviewForBranch = lazyZodSchema(() =>
     linkedGitLabMR: z.number().int().positive().nullable().optional(),
     linkedBitbucketPR: z.number().int().positive().nullable().optional(),
     linkedAzureDevOpsPR: z.number().int().positive().nullable().optional(),
-    linkedGiteaPR: z.number().int().positive().nullable().optional()
+    linkedGiteaPR: z.number().int().positive().nullable().optional(),
+    linkedCodeCommitPR: z.number().int().positive().nullable().optional()
   })
 )
 
@@ -46,6 +47,7 @@ export const HostedReviewCreationEligibility = lazyZodSchema(() =>
     linkedBitbucketPR: z.number().int().positive().nullable().optional(),
     linkedAzureDevOpsPR: z.number().int().positive().nullable().optional(),
     linkedGiteaPR: z.number().int().positive().nullable().optional(),
+    linkedCodeCommitPR: z.number().int().positive().nullable().optional(),
     currentHeadOid: z.string().nullable().optional(),
     /** The user's Create PR; older hosts drop it. */
     wakeWslDistro: OptionalBoolean
@@ -63,6 +65,10 @@ export const HostedReviewCreate = lazyZodSchema(() =>
     title: requiredString('Missing title'),
     body: z.string().optional(),
     draft: z.boolean().optional(),
-    useTemplate: z.boolean().optional()
+    useTemplate: z.boolean().optional(),
+    expectedCodeCommitTarget: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional()
   })
 )

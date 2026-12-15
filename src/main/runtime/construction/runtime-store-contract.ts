@@ -15,6 +15,8 @@ export type RuntimeStore = {
   getRetiredWorktreeNameRegistry?: Store['getRetiredWorktreeNameRegistry']
   getRetiredWorktreeNameRegistryForNamespace?: Store['getRetiredWorktreeNameRegistryForNamespace']
   getProjects?: Store['getProjects']
+  createProject?: Store['createProject']
+  deleteStandaloneProject?: Store['deleteStandaloneProject']
   updateProject?: Store['updateProject']
   getProjectHostSetups?: Store['getProjectHostSetups']
   createProjectHostSetup?: Store['createProjectHostSetup']

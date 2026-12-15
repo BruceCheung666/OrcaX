@@ -108,8 +108,14 @@ const HOST_LOCAL_PROJECT_ID_PREFIX = 'repo:'
 export const GIT_REMOTE_PROJECT_ID_PREFIX = 'git:'
 
 export function getProjectIdentityKey(
-  repo: Pick<Repo, 'id' | 'upstream' | 'repoIcon' | 'gitRemoteIdentity'>
+  repo: Pick<
+    Repo,
+    'id' | 'upstream' | 'repoIcon' | 'gitRemoteIdentity' | 'workspaceProjectId' | 'kind'
+  >
 ): string {
+  if (repo.kind === 'folder' && repo.workspaceProjectId) {
+    return repo.workspaceProjectId
+  }
   const identity = getProjectProviderIdentity(repo)
   if (identity) {
     return getProjectIdForProviderIdentity(identity)
@@ -259,7 +265,7 @@ function createProjectFromRepo(repo: Repo, projectId: string): Project {
     ...(repo.kind ? { kind: repo.kind } : {}),
     ...(identity ? { providerIdentity: identity } : {}),
     ...(gitRemoteIdentity ? { gitRemoteIdentity } : {}),
-    sourceRepoIds: [repo.id],
+    sourceRepoIds: repo.workspaceProjectId ? [] : [repo.id],
     createdAt: addedAt,
     updatedAt: addedAt
   }

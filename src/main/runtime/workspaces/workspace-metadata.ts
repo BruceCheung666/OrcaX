@@ -1,3 +1,11 @@
+import type { GitSetMemberReviewRequest } from '../../../shared/rpc-contract/source-control/git-task-folder-params'
+import { setWorkspaceMemberReview } from './source-control/workspace-member-review'
+import { invalidateAuthorizedRootsCacheForRepo } from '../../ipc/worktrees/removal/registered-worktree-roots-scoped-invalidation'
+import type { WorkspaceMemberChange } from '../../../shared/workspace/workspace'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../shared/execution-host/execution-host'
 import type {
   RemoteFetchResult,
   RemoteTrackingBase
@@ -28,6 +36,66 @@ function writesWorkspaceRecords(domains: readonly string[] | undefined): boolean
 }
 
 export abstract class RuntimeWorkspaceMetadata extends RuntimeWorktreeReviewBase {
+  async setWorkspaceArchived(workspaceId: string, archived: boolean, writer?: RpcCallerScope) {
+    const { withWorkspaceMutation } = await import('./task-folder/workspace-mutation')
+    return withWorkspaceMutation(workspaceId, async () => {
+      const selector = `workspace:${workspaceId}`
+      const current = await this.showManagedWorktree(selector, LOCAL_EXECUTION_HOST_ID)
+      if (current.workspaceId !== workspaceId || !current.workspace) {
+        throw new Error('Workspace is not managed by this host.')
+      }
+      await this.updateManagedWorktreeMeta(selector, { isArchived: archived }, writer)
+      const { workspace } = await this.showManagedWorktree(selector, LOCAL_EXECUTION_HOST_ID)
+      if (!workspace || (workspace.status === 'archived') !== archived) {
+        throw new Error('The workspace archive state changed. Refresh and try again.')
+      }
+      return { workspace }
+    })
+  }
+
+  async setMemberReview(request: GitSetMemberReviewRequest) {
+    const result = await setWorkspaceMemberReview(this.requireStore(), request, (id) =>
+      this.showManagedWorktree(`id:${id}`, LOCAL_EXECUTION_HOST_ID)
+    )
+    this.invalidateResolvedWorktreeCache()
+    this.notifyWorktreesChanged(getRepoIdFromWorktreeId(result.parentId), {
+      invalidateGitScans: false
+    })
+    return result
+  }
+
+  async changeWorkspaceMember(change: WorkspaceMemberChange) {
+    const store = this.requireStore()
+    const row = await this.showManagedWorktree(
+      `workspace:${change.workspaceId}`,
+      LOCAL_EXECUTION_HOST_ID
+    )
+    const repo = store
+      .getRepos()
+      .find(
+        (entry) =>
+          entry.id === row.repoId && getRepoExecutionHostId(entry) === LOCAL_EXECUTION_HOST_ID
+      )
+    if (!repo || row.workspaceId !== change.workspaceId) {
+      throw new Error('Workspace is not managed by this host.')
+    }
+    const { changeWorkspaceMember } = await import('./task-folder/change-workspace-member')
+    const result = await changeWorkspaceMember(store, repo, row.id, change)
+    invalidateAuthorizedRootsCacheForRepo(store, repo)
+    this.invalidateResolvedWorktreeCache()
+    const affected = new Set([repo.id])
+    for (const member of [...(row.taskFolderMembers ?? []), ...result.members]) {
+      if (member.repoId) {
+        affected.add(member.repoId)
+      }
+    }
+    for (const id of affected) {
+      this.invalidateWorktreeScanCacheForRepo(id)
+      this.notifyWorktreesChanged(id)
+    }
+    return result
+  }
+
   countUnreadWorkspaces(): number {
     return countUnreadWorkspaces(this.store)
   }

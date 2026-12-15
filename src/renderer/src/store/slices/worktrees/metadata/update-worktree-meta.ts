@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
+import { persistMemberReview } from './workspace-member-view'
 import {
   hasExplicitWorkspaceReviewSelection,
   getWorkspaceReviewPersistenceUpdates,
@@ -171,6 +173,7 @@ export function createUpdateWorktreeMeta(
         ? { ...renameCleared, lastActivityAt: Date.now() }
         : renameCleared
 
+    const member = isWorkspaceGitMemberId(worktreeId)
     // A failed save must leave the error visible even when the recovery fetch also fails.
     const deferUpdate =
       mutationUpdates.firstAgentMessageRenameError === null &&
@@ -192,10 +195,10 @@ export function createUpdateWorktreeMeta(
         reviewBranch
       })
     }
-    if (!deferUpdate) {
+    if (!deferUpdate && !member) {
       set(buildUpdate)
     }
-    if (!deferUpdate && shouldApplyUpdate && !didApply) {
+    if (!member && !deferUpdate && shouldApplyUpdate && !didApply) {
       return { ok: true }
     }
     if (hasHostedReviewLinkUpdates(enriched)) {
@@ -203,15 +206,19 @@ export function createUpdateWorktreeMeta(
     }
 
     try {
-      await persistWorktreeMeta(
-        runtimeTargetForWorktreeOwner(get(), worktreeId, executionHostId),
-        worktreeId,
-        getWorkspaceReviewPersistenceUpdates(mutationUpdates, enriched),
-        executionHostId ?? existingWorktree?.hostId,
-        worktreeForUpdate?.identity?.key
-      )
-      if (deferUpdate) {
-        set(buildUpdate)
+      if (member) {
+        await persistMemberReview(get, set, worktreeId, executionHostId, enriched)
+      } else {
+        await persistWorktreeMeta(
+          runtimeTargetForWorktreeOwner(get(), worktreeId, executionHostId),
+          worktreeId,
+          getWorkspaceReviewPersistenceUpdates(mutationUpdates, enriched),
+          executionHostId ?? existingWorktree?.hostId,
+          worktreeForUpdate?.identity?.key
+        )
+        if (deferUpdate) {
+          set(buildUpdate)
+        }
       }
       if (
         !options?.suppressHostedReviewRefresh &&
@@ -234,6 +241,9 @@ export function createUpdateWorktreeMeta(
         })
       }
     } catch (err) {
+      if (member) {
+        return { ok: false, error: err instanceof Error ? err.message : String(err) }
+      }
       if (isRuntimeSelectorNotFoundError(err)) {
         void get().fetchWorktrees(getRepoIdFromWorktreeId(worktreeId))
         return {
@@ -253,7 +263,7 @@ export function createUpdateWorktreeMeta(
   }
   // A conditional write may not apply, so only an unconditional one shows ahead of main.
   return (worktreeId, updates, options) =>
-    options?.shouldApply
+    options?.shouldApply || isWorkspaceGitMemberId(worktreeId)
       ? update(worktreeId, updates, options)
       : withPendingSidebarRowWrites(
           () => [

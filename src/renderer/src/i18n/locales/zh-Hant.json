@@ -3140,11 +3140,8 @@
         "edit": "編輯"
       },
       "members": {
-        "anchorRemoveDisabled": "初始存放庫是此專案的基礎，無法移除。",
-        "lastMemberRemoveDisabled": "專案必須至少包含一個存放庫或資料夾。",
         "badgeFolder": "資料夾",
         "badgeGit": "Git",
-        "badgeInitial": "初始",
         "localOnlyRemote": "本機 Git 存放庫（無遠端）",
         "defaultRemoteLabel": "遠端",
         "defaultRemoteAria": "預設 Git 遠端",
@@ -3231,7 +3228,7 @@
         "hosts": "主機與執行環境",
         "agents": "代理程式信任與瀏覽器",
         "mcp": "MCP 伺服器",
-        "sourceControl": "原始碼控制與 GitHub",
+        "sourceControl": "原始碼管理",
         "memberCount_one": "{{count}} 項",
         "memberCount_other": "{{count}} 項",
         "envCount": "{{count}} 個環境變數",
@@ -3250,7 +3247,7 @@
         "worktreesDesc": "共用路徑、稀疏檢出預設與格式化工具",
         "hostsDesc": "主機設定與本機執行環境偏好設定",
         "agentsDesc": "資料夾信任原則與共用瀏覽器設定檔",
-        "sourceControlDesc": "Fork 同步、GitHub 帳戶與 AI 提交設定"
+        "sourceControlDesc": "GitHub、AWS CodeCommit 與 AI 提交設定"
       },
       "general": {
         "identityDesc": "名稱、圖示與全專案預設值。"
@@ -27056,6 +27053,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "開啟 {{name}} 的原始檔控制",
+      "batchSync": "同步（{{count}}）",
+      "batchPush": "推送（{{count}}）",
+      "batchSynced": "已同步 {{repos}}",
+      "syncHint": "選取的儲存庫須無未提交的變更，且追蹤同名的遠端分支。批次同步僅允許快進拉取與一般推送。",
+      "stageByHunk": "按區塊暫存",
+      "unstageByHunk": "按區塊取消暫存",
+      "stageHunk": "暫存此區塊",
+      "unstageHunk": "取消暫存此區塊",
+      "noHunks": "沒有可用的文字區塊。請重新整理或對整個檔案操作。",
       "otherReposUnreadable": "無法讀取此任務資料夾中的其他儲存庫：{{reason}}",
       "statusReadFailed": "無法讀取此任務資料夾中的儲存庫。重新整理成功後才能提交和推送。",
       "updateHost": "請在 {{host}} 和用來連線至該主機的中繼電腦上更新 Orca，才能在此看到此任務資料夾中的所有儲存庫。",
@@ -27064,7 +27071,7 @@
       "emptyDiff": "沒有可用的文字差異",
       "includeRepo": "將 {{name}} 納入批次操作",
       "excluded": "已排除",
-      "pushPr": "推送與 PR",
+      "pushPr": "推送並開啟 PR 頁面",
       "loadingDiff": "正在載入差異...",
       "allRepos": "所有存放庫",
       "refresh": "重新整理存放庫",
@@ -27079,7 +27086,7 @@
       "commit": "提交",
       "batchCommit": "提交（{{count}}）",
       "commitPlaceholder": "提交訊息",
-      "batchPushPr": "推送與 PR ({{count}})",
+      "batchPushPr": "推送並開啟 PR 頁面（{{count}}）",
       "includedSummary": "已納入 {{included}} / {{total}} 個存放庫",
       "includeAll": "全部納入",
       "unavailable": "無法使用",
@@ -27098,11 +27105,12 @@
       "unavailableWarning": "請重新整理或排除無法使用的存放庫以繼續。",
       "detached": "請在提交或推送前檢出一個分支。",
       "hasConflicts": "請在提交或推送前解決合併衝突。",
+      "changedMemberBranch": "有儲存庫切換了分支。請單獨選取該儲存庫，或切回建立工作區時選定的分支。",
       "mixedBranches": "分支不一致。請選取單一存放庫或對齊分支以繼續。",
       "missingCheckout": "請先在 {{path}} 還原原始檢出，然後重新整理。",
-      "stagedCount": "{{count}} 項僅暫存",
-      "stagedCount_one": "{{count}} 項僅暫存",
-      "stagedCount_other": "{{count}} 項僅暫存",
+      "stagedCount": "僅提交已暫存的內容（{{count}} 個檔案）",
+      "stagedCount_one": "僅提交已暫存的內容（{{count}} 個檔案）",
+      "stagedCount_other": "僅提交已暫存的內容（{{count}} 個檔案）",
       "unavailableDiff": "檔案或檢出無法使用。請還原或重新整理存放庫清單。",
       "retryDiff": "重試差異"
     },
@@ -27178,7 +27186,11 @@
       "baseHeadTitleRequired": "必須提供基底分支、來源分支和標題。",
       "authRequiredGitea": "Gitea 尚未通過身分驗證。下一步：在此環境中，於「設定 > 整合」設定 ORCA_GITEA_TOKEN 和你的 Gitea 伺服器 URL（或 ORCA_GITEA_API_BASE_URL）。",
       "signInHintGitea": "在「設定 > 整合」中設定 ORCA_GITEA_TOKEN 和你的 Gitea 伺服器 URL",
-      "baseAndTitleRequired": "必須提供基底分支和標題。"
+      "baseAndTitleRequired": "必須提供基底分支和標題。",
+      "authRequiredCodeCommit": "請檢查此主機上的 AWS CLI v2、目前的 AWS 設定檔與 CodeCommit 權限。",
+      "signInHintCodeCommit": "在此主機上為 CodeCommit 設定 AWS CLI v2",
+      "codeCommitBranchMismatch": "CodeCommit 分支與本機提交不一致。請檢查 AWS 設定檔，推送分支後重新整理。",
+      "codeCommitTextLimit": "CodeCommit 的標題最多 150 個字元，描述最多 10,240 個字元。"
     },
     "model": {
       "auto": "自動",
@@ -28554,7 +28566,8 @@
         "jira_task_url": "Jira 任務（URL）",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -35298,12 +35311,51 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "工作區目錄",
+      "branch": "預設新分支",
+      "invalid": "請輸入有效的單一資料夾名稱，不含路徑。",
+      "invalidBranch": "請輸入有效的 Git 分支名稱。",
+      "taken": "此目錄已被使用，請選擇其他名稱。",
+      "auto": "留空時依工作區名稱自動產生。",
+      "projectDirectory": "專案目錄",
+      "projectInvalid": "請輸入資料夾名稱或新目錄的絕對路徑。",
+      "projectHint": "填寫工作區根目錄下的資料夾名稱，或此主機上的絕對路徑。",
+      "futureOnly": "新工作區會建立在此目錄下，現有工作區保留在原處。",
+      "standalone": "獨立專案",
+      "general": "顯示名稱、專案目錄、圖示、Jira 專案和側邊欄可見性"
+    },
     "memberBaseBranches": {
+      "templates": "範本",
+      "saveTemplate": "儲存為範本",
+      "templateName": "範本名稱",
+      "all": "所有資源",
+      "none": "空白工作區",
+      "templateHint": "儲存資源、掛載方式和基底分支。每次建立時再設定新分支名稱。",
+      "projectTitle": "新增獨立專案",
+      "projectName": "專案名稱",
+      "projectDescription": "選取目前主機上的儲存庫和資料夾，也可以先留空。每個工作區都能單獨選擇資源。",
+      "projectSubmit": "建立專案",
+      "mode": "{{name}} 的簽出方式",
+      "isolated": "新增工作樹",
+      "existing": "使用現有目錄",
+      "sharedWrites": "編輯會直接修改原儲存庫目錄。",
+      "base": "基底分支",
+      "attach": "新增",
+      "detach": "移除",
+      "retry": "重試",
+      "removeCheckout": "移除此工作樹並保留分支。有未提交的變更時無法移除。",
+      "removeLink": "從工作區移除此資源。原始檔案會保留。",
+      "addTo": "將此資源新增至「{{name}}」。",
+      "resources": "資源",
+      "shared": "共用資料夾",
+      "newBranch": "新分支",
+      "branchAria": "{{name}} 的新分支",
+      "empty": "未選取儲存庫或共用資料夾。",
       "title": "成員基礎分支（{{count}}）",
       "overrideCount": "已覆寫 {{count}} 個",
       "usingDefaults": "專案預設值",
       "memberInputAria": "{{name}} 的基礎分支",
-      "choose": "存放庫",
       "include": "納入 {{name}}",
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
@@ -35499,5 +35551,19 @@
       "hostAsleep": "{{host}} 已休眠。喚醒後，這些轉送將恢復正常：在其上開啟終端機即可喚醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，這些轉送才能正常運作。"
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "僅用於此儲存庫的 CodeCommit 提取要求。留空的欄位會依序從 origin、執行環境和 AWS CLI 設定讀取。",
+    "repository": "儲存庫",
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "automatic": "自動選擇",
+    "useAutomatic": "恢復自動選擇",
+    "invalidProfile": "請輸入 AWS CLI 設定檔名稱，例如 team-dev。",
+    "invalidRegion": "請輸入區域代碼，例如 us-west-2。",
+    "saveFailed": "無法儲存 CodeCommit 設定，請檢查執行環境版本後再試。",
+    "unresolved": "無法判定",
+    "targetChanged": "CodeCommit 儲存庫、AWS Profile 或 Region 已變更。請重新整理並確認目標後再建立 PR。"
   }
 }

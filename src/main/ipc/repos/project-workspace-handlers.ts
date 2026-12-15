@@ -1,3 +1,4 @@
+import { createWorkspaceProject } from '../../runtime/workspaces/creation/project-workspace-host'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { ipcMain, type BrowserWindow } from 'electron'
@@ -30,8 +31,8 @@ import { notifyReposChanged } from './repos-changed-notification'
 export function registerProjectWorkspaceHandlers(mainWindow: BrowserWindow, store: Store): void {
   const secretStore = getHostProjectSecretBindingStore()
 
-  ipcMain.handle('projects:create', (_event, args: ProjectCreateArgs): Project => {
-    const project = store.createProject(args)
+  ipcMain.handle('projects:create', async (_event, args: ProjectCreateArgs): Promise<Project> => {
+    const project = await createWorkspaceProject(store, args)
     notifyReposChanged(mainWindow)
     return project
   })

@@ -92,8 +92,10 @@ export async function executeWorktreeCreation(
         preparedRequest.compareBaseRef,
         {
           ...setupCreateArgs(preparedRequest),
+          linkedCodeCommitPR: preparedRequest.linkedCodeCommitPR,
           ...(preparedRequest.branchIntent ? { branchIntent: preparedRequest.branchIntent } : {}),
           memberBaseBranches: preparedRequest.memberBaseBranches,
+          workspacePlan: preparedRequest.workspacePlan,
           selectedGitMemberIds: preparedRequest.selectedGitMemberIds,
           ...(hostAgentLaunch ? { hostAgentLaunch } : {}),
           ...worktreeCreationAgentLaunchOptions(preparedRequest),

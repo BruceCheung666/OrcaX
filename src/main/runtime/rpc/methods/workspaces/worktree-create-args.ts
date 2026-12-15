@@ -48,6 +48,7 @@ export function buildManagedWorktreeCreateArgs(
     // Absent means the user typed the name, which must never be retired.
     ...(params.nameWasGenerated === true ? { nameWasGenerated: true } : {}),
     baseBranch: params.baseBranch,
+    ...(params.workspacePlan ? { workspacePlan: params.workspacePlan } : {}),
     ...(params.selectedGitMemberIds ? { selectedGitMemberIds: params.selectedGitMemberIds } : {}),
     ...(params.memberBaseBranches ? { memberBaseBranches: params.memberBaseBranches } : {}),
     compareBaseRef: params.compareBaseRef,
@@ -63,6 +64,7 @@ export function buildManagedWorktreeCreateArgs(
     linkedBitbucketPR: params.linkedBitbucketPR,
     linkedAzureDevOpsPR: params.linkedAzureDevOpsPR,
     linkedGiteaPR: params.linkedGiteaPR,
+    linkedCodeCommitPR: params.linkedCodeCommitPR,
     linkedWorkItem: params.linkedWorkItem,
     linkedItems: params.linkedItems,
     linkedTaskSourceContext: params.linkedTaskSourceContext,

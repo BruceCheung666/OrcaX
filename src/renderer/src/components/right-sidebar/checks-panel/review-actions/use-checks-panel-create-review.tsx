@@ -1,5 +1,7 @@
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
+import { clearCodeCommitDraft } from '../../source-control/panel/worktree-operation-store'
 import { formatCreateError } from '../../hosted-review/creation/create-pull-request-review-copy'
 import {
   hostedReviewBaseMatchesHead,
@@ -54,7 +56,10 @@ type ChecksPanelCreateReviewInput = ChecksPanelCreatedReviewInput &
   Pick<ChecksPanelComposerState, 'handleGeneratePullRequestFields' | 'prAiGenerationEnabled'> &
   Pick<
     ChecksPanelComposerState,
-    'prFieldRevisions' | 'prFieldsAreSeedPlaceholders' | 'pullRequestFieldsInitialized'
+    | 'codeCommitStore'
+    | 'prFieldRevisions'
+    | 'prFieldsAreSeedPlaceholders'
+    | 'pullRequestFieldsInitialized'
   > &
   Pick<ChecksPanelBranchActionsState, 'pushBeforeCreatePullRequest'>
 
@@ -64,6 +69,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
     activeWorktreeId,
     activeWorktreePath,
     branch,
+    codeCommitStore,
     createComposerOpen,
     createHostedReview,
     createPrInFlightRef,
@@ -170,8 +176,12 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
           pushed = true
         }
         const createInput = {
+          repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
           repoId: repo.id,
           provider: hostedReviewCreateProvider,
+          ...(hostedReviewCreation?.codeCommitTarget && {
+            expectedCodeCommitTarget: hostedReviewCreation.codeCommitTarget.key
+          }),
           base,
           head: normalizeHostedReviewHeadRef(branch),
           title,
@@ -189,6 +199,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
         // Read before linking changes the panel context key.
         const panelShowsReview = model.mountedRef.current && isCurrentCreateRequest()
         if (result.ok) {
+          clearCodeCommitDraft(codeCommitStore, branch)
           const foreground = createdReviewIsForeground(activeWorktreeId, panelShowsReview)
           await handlePullRequestCreated(
             { provider: hostedReviewCreateProvider, number: result.number, url: result.url },
@@ -279,6 +290,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
       activeWorktreeId,
       activePullRequestGenerationKey,
       branch,
+      codeCommitStore,
       createComposerOpen,
       createHostedReview,
       createStackedHostedReview,
@@ -289,6 +301,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
       hostedReviewCreateCopy.titleLabel,
       hostedReviewCreateProvider,
       hostedReviewCreation?.blockedReason,
+      hostedReviewCreation?.codeCommitTarget,
       model.mountedRef,
       panelContextKey,
       prBase,

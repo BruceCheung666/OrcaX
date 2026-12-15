@@ -1,3 +1,6 @@
+import { memberReviewKey } from '../../shared/workspace/workspace-git-review'
+import { canonicalHostedReviewBranchIdentity } from '../../shared/worktree/hosted-review/hosted-review-links'
+import { getLinkedReviewHints } from '../../shared/source-control/hosted-review/hosted-review-link-hints'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../shared/worktree/id'
 import {
@@ -6,7 +9,7 @@ import {
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import { readWorktreeMetaForHost } from '../persistence/host-qualified-worktree-meta'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { getLocalProjectGhExecOptions } from '../workspaces/execution-host/project-runtime-git-options'
+import { getProjectHostedReviewGitOptions } from '../workspaces/execution-host/project-runtime-git-options'
 import { guardWslUncPathAccess } from '../wsl/filesystem/wsl-unc-access-gate'
 import { readHostedReviewForBranch } from './hosted-review'
 
@@ -34,10 +37,15 @@ export async function readTaskFolderReview(
     throw new Error('Access denied: repository registration changed')
   }
   // Disk members share the workspace runtime, but never borrow the anchor's account.
-  const localGitExecOptions = getLocalProjectGhExecOptions(
+  const localGitExecOptions = getProjectHostedReviewGitOptions(
     store,
-    repo ?? { ...owner, path: member.sourcePath, ghAccount: undefined }
+    repo ?? { ...owner, path: member.sourcePath, ghAccount: undefined, codeCommit: undefined }
   )
+  const saved = meta.workspaceGitReviews?.[memberReviewKey(member)]
+  const linked =
+    saved?.reviewBranch === canonicalHostedReviewBranchIdentity(args.branch)
+      ? getLinkedReviewHints(saved)
+      : undefined
   const read = await guardWslUncPathAccess(
     member.sourcePath,
     () =>
@@ -45,6 +53,7 @@ export async function readTaskFolderReview(
         repoPath: member.sourcePath,
         executionHostId: LOCAL_EXECUTION_HOST_ID,
         branch: args.branch,
+        ...linked,
         force: args.force === true,
         userRefresh: args.userRefresh === true,
         localGitExecOptions: { ...localGitExecOptions, admissionTier: 'status' }

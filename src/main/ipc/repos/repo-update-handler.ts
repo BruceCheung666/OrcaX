@@ -78,6 +78,7 @@ export function registerRepoUpdateHandler(
             | null
           hiddenAt?: Repo['hiddenAt'] | null
           ghAccount?: GhAccountBinding | null
+          codeCommit?: Repo['codeCommit'] | null
           browserProfileId?: string | null
         }
       }
