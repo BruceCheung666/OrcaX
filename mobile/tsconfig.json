@@ -18,6 +18,7 @@
     "node_modules",
     "android",
     "ios",
+    "rnoh",
     "**/*.test.ts",
     "**/*.test.tsx",
     "**/*.test-fixture.ts"

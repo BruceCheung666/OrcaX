@@ -1,0 +1,165 @@
+import { useEffect, useLayoutEffect, useReducer, useState } from 'react'
+import { Animated, Easing, ScrollView, View, processColor } from 'react-native'
+
+export { Easing }
+export const ReduceMotion = { Never: 'never' }
+export const runOnJS = (fn) => fn
+export const cubicBezier = Easing.bezier
+export const useAnimatedScrollHandler = (handle) => (event) => handle(event.nativeEvent)
+export const withTiming = (toValue, options, complete) => ({
+  animate: Animated.timing,
+  toValue,
+  options,
+  complete
+})
+export const withSpring = (toValue, options, complete) => ({
+  animate: Animated.spring,
+  toValue,
+  options,
+  complete
+})
+export const cancelAnimation = (shared) => shared.stop()
+export const interpolate = (value, [a, b], [start, end]) =>
+  start + ((end - start) * (value - a)) / (b - a)
+export function interpolateColor(value, range, [from, to]) {
+  const progress = Math.min(1, Math.max(0, interpolate(value, range, [0, 1])))
+  if (progress === 0 || progress === 1) {
+    return progress === 0 ? from : to
+  }
+  const start = processColor(from)
+  const end = processColor(to)
+  const channel = (shift) =>
+    Math.round(interpolate(progress, [0, 1], [(start >>> shift) & 255, (end >>> shift) & 255]))
+  return `rgba(${channel(16)}, ${channel(8)}, ${channel(0)}, ${channel(24) / 255})`
+}
+
+// Home uses numeric shared values for its sheets, swipe rows, meters and badges.
+let observing
+function sharedValue(initial) {
+  let current = initial
+  let driver
+  const listeners = new Set()
+  function publish(value) {
+    if (Object.is(current, value)) {
+      return
+    }
+    current = value
+    for (const notify of listeners) {
+      notify()
+    }
+  }
+  function stop() {
+    driver?.stopAnimation()
+    driver?.removeAllListeners()
+    driver = undefined
+  }
+  function set(next) {
+    stop()
+    if (!next?.animate) {
+      publish(next)
+      return
+    }
+    const { animate, options, toValue, complete } = next
+    const value = new Animated.Value(current)
+    driver = value
+    value.addListener((event) => publish(event.value))
+    animate(value, { ...options, toValue, useNativeDriver: false }).start(({ finished }) => {
+      if (driver === value) {
+        driver = undefined
+        value.removeAllListeners()
+        if (finished) {
+          publish(toValue)
+        }
+      }
+      complete?.(finished)
+    })
+  }
+  function get() {
+    observing?.add(listeners)
+    return current
+  }
+  return {
+    get value() {
+      return get()
+    },
+    set value(next) {
+      set(next)
+    },
+    get,
+    set,
+    stop
+  }
+}
+
+export function useSharedValue(initial) {
+  const [shared] = useState(() => sharedValue(initial))
+  useEffect(() => shared.stop, [shared])
+  return shared
+}
+
+export const useAnimatedStyle = (read) => read
+
+// Subscribe the animated view only, so an animation never rerenders the list that owns it.
+function readStyles(style, dependencies) {
+  if (Array.isArray(style)) {
+    return style.map((part) => readStyles(part, dependencies))
+  }
+  if (typeof style !== 'function') {
+    return style
+  }
+  const previous = observing
+  observing = dependencies
+  try {
+    return style()
+  } finally {
+    observing = previous
+  }
+}
+
+export const FadeIn = {
+  duration(duration) {
+    return {
+      config: { duration },
+      easing(easing) {
+        this.config.easing = easing
+        return this
+      },
+      reduceMotion() {
+        return this
+      }
+    }
+  }
+}
+
+function MotionView({ style, entering, layout: _layout, ...props }) {
+  const [entry] = useState(() => entering)
+  const [fade] = useState(() => entry && new Animated.Value(0))
+  useEffect(() => {
+    if (!fade) {
+      return undefined
+    }
+    const animation = Animated.timing(fade, { ...entry.config, toValue: 1, useNativeDriver: false })
+    animation.start()
+    return () => animation.stop()
+  }, [entry, fade])
+  const [, notify] = useReducer((n) => n + 1, 0)
+  const dependencies = new Set()
+  const resolved = readStyles(style, dependencies)
+  useLayoutEffect(() => {
+    for (const listeners of dependencies) {
+      listeners.add(notify)
+    }
+    return () => {
+      for (const listeners of dependencies) {
+        listeners.delete(notify)
+      }
+    }
+  })
+  return fade ? (
+    <Animated.View {...props} style={[resolved, { opacity: fade }]} />
+  ) : (
+    <View {...props} style={resolved} />
+  )
+}
+
+export default { View: MotionView, ScrollView }
