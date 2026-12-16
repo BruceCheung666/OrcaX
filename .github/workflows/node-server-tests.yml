@@ -61,6 +61,10 @@ on:
   # Release and dev builds qualify every platform for the template they ship.
   workflow_call:
     inputs:
+      use_fork_tag:
+        description: Build the server template with the calling fork release's version
+        type: boolean
+        default: false
       ref:
         description: Git ref every lane checks out, e.g. the release tag
         type: string
@@ -97,7 +101,7 @@ concurrency:
 jobs:
   changes:
     if: >-
-      github.event_name == 'push' ||
+      (github.event_name == 'push' && !inputs.use_fork_tag) ||
       (github.event_name == 'pull_request' && github.event.pull_request.draft != true)
     runs-on: ubuntu-slim
     timeout-minutes: 5
@@ -540,6 +544,8 @@ jobs:
           persist-credentials: false
       # Uncached: mobile/** and src/shared/** change several times an hour, so a keyed bundle never hits (#67606).
       - uses: ./.github/actions/install-node-dependencies
+      - if: inputs.use_fork_tag
+        run: node config/scripts/release/fork/fork-version.mjs
       - uses: ./.github/actions/build-mobile-web-bundle
       - uses: actions/upload-artifact@v7
         with:
@@ -902,6 +908,8 @@ jobs:
           ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: ./.github/actions/install-node-dependencies
+      - if: inputs.use_fork_tag
+        run: node config/scripts/release/fork/fork-version.mjs
       - name: Collect every lane's slot
         uses: actions/download-artifact@v8
         with:
