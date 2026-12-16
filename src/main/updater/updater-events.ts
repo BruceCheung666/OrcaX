@@ -1,5 +1,8 @@
 import { app } from 'electron'
-import { hasOnlyReleaseAssets } from '../../shared/updater/release-repository'
+import {
+  hasOnlyReleaseAssets,
+  isManualInstallManifest
+} from '../../shared/updater/release-repository'
 import { updaterCodedMessage } from '../../shared/updater/updater-failure-copy'
 import {
   isMacInstallerReady,
@@ -119,13 +122,7 @@ export function registerAutoUpdaterHandlers({
       return
     }
 
-    // Explicit local or pinned builds may downgrade; release checks remain newer-only and never lower the daemon protocol.
-    const isRelease = !isLocalBuildCheck() && !isPinnedBuildCheck()
-    if (
-      isRelease &&
-      (compareVersions(info.version, app.getVersion()) <= 0 || daemonProtocolError)
-    ) {
-      clearAvailableUpdateContext()
+    const finishReleaseCheck = (): void => {
       if (missingManifestFallback || publishingWindowLastGoodCheck) {
         // A missing primary manifest is transient; retain the short retry cadence.
         scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
@@ -135,6 +132,16 @@ export function registerAutoUpdaterHandlers({
           scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
         }
       }
+    }
+
+    // Explicit local or pinned builds may downgrade; release checks remain newer-only and never lower the daemon protocol.
+    const isRelease = !isLocalBuildCheck() && !isPinnedBuildCheck()
+    if (
+      isRelease &&
+      (compareVersions(info.version, app.getVersion()) <= 0 || daemonProtocolError)
+    ) {
+      clearAvailableUpdateContext()
+      finishReleaseCheck()
       sendStatus(
         getRetainedLinuxPackageManualInstallStatus() ?? {
           state: 'not-available',
@@ -147,12 +154,14 @@ export function registerAutoUpdaterHandlers({
     // A transiently older offer must not discard the retained recovery package.
     linuxPackageRecovery.clearTrackedLinuxPackageArtifactForOtherVersion(info.version)
 
+    const manualInstall = !isLocalBuildCheck() && isManualInstallManifest(info)
     markUpdateAvailableEventPending(attemptId)
     void (async () => {
       try {
-        const changelog = isRelease
-          ? await fetchChangelog(info.version, app.getVersion()).catch(() => null)
-          : null
+        const changelog =
+          isRelease && !manualInstall
+            ? await fetchChangelog(info.version, app.getVersion()).catch(() => null)
+            : null
 
         if (!isActiveUpdateCheckAttempt(attemptId)) {
           return
@@ -166,15 +175,7 @@ export function registerAutoUpdaterHandlers({
         setAvailableReleaseUrl(null)
         // Dev jumps must not suppress real background checks by persisting lastUpdateCheckAt.
         if (isRelease) {
-          if (missingManifestFallback || publishingWindowLastGoodCheck) {
-            // Keep probing until the newest release finishes publishing.
-            scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
-          } else {
-            recordCompletedUpdateCheck()
-            if (!wasUserInitiated) {
-              scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
-            }
-          }
+          finishReleaseCheck()
         }
 
         publishUpdateOffer(
@@ -182,6 +183,7 @@ export function registerAutoUpdaterHandlers({
             state: 'available',
             version: info.version,
             changelog,
+            ...(manualInstall ? { manualInstall } : {}),
             // Tell clients this host cannot self-update before offering a download.
             ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
           },

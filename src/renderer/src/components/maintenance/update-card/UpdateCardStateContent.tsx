@@ -162,7 +162,7 @@ export function UpdateCardStateContent({
   const releaseUrl = isLocalBuild
     ? undefined
     : (status.releaseUrl ?? getReleaseNotesUrlForVersion(status.version))
-  return changelog?.release ? (
+  return !status.manualInstall && changelog?.release ? (
     <UpdateAvailableRichContent
       release={changelog.release}
       releasesBehind={changelog.releasesBehind}
@@ -178,6 +178,7 @@ export function UpdateCardStateContent({
   ) : (
     <UpdateAvailableSimpleContent
       version={status.version}
+      manualInstall={status.manualInstall}
       releaseUrl={releaseUrl}
       onUpdate={onUpdate}
       onClose={onDismiss}

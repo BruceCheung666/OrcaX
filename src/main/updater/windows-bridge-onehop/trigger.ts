@@ -9,7 +9,10 @@ import {
   readManifestDaemonProtocolVersion
 } from '../../../shared/updater/daemon-protocol-downgrade'
 import { getVersionChannel, isDevReleaseChannel } from '../../../shared/updater/release-channel'
-import { hasOnlyReleaseAssets } from '../../../shared/updater/release-repository'
+import {
+  hasOnlyReleaseAssets,
+  isManualInstallManifest
+} from '../../../shared/updater/release-repository'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import type { ElectronAutoUpdater } from '../electron-updater-loader'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
@@ -238,6 +241,9 @@ export function validateOneHopUpdateInfo(
   }
   if (!hasOnlyReleaseAssets(info)) {
     return 'invalid-target-asset'
+  }
+  if (isManualInstallManifest(info)) {
+    return 'manual-install-required'
   }
   if (compareVersions(info.version, currentVersion) <= 0) {
     return 'not-newer'

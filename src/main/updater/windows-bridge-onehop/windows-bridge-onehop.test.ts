@@ -301,6 +301,13 @@ describe('one-hop persisted loop guard state', () => {
 })
 
 describe('validateOneHopUpdateInfo', () => {
+  it('never downloads a manual release through the Windows bridge', () => {
+    const info = { ...makeUpdateInfo('1.4.308'), vendor: { manualInstall: true } }
+    expect(validateOneHopUpdateInfo(info, '1.4.307', undefined, ['v1.4.308'])).toBe(
+      'manual-install-required'
+    )
+  })
+
   it('enforces newer version and team approval tags', () => {
     expect(
       validateOneHopUpdateInfo(makeUpdateInfo('1.4.308'), '1.4.307', undefined, ['v1.4.308'])

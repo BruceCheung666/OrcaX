@@ -52,6 +52,7 @@ export abstract class UpdaterRemoteStatus extends UpdaterNudge {
     }
     const linuxPackageType = this.selfInstallablePackageType()
     if (
+      (this.currentStatus.state === 'available' && this.currentStatus.manualInstall) ||
       linuxPackageType === null ||
       // Without $APPIMAGE (e.g. a distro package of the extracted tree) the native updater is
       // inactive: its checks resolve with no result, which clients would read as "up to date".

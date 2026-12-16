@@ -13,6 +13,19 @@ export function getReleaseTagUrl(tag: string): string {
   return `${RELEASES_URL}/tag/${encodeURIComponent(tag)}`
 }
 
+export function isManualInstallManifest(manifest: unknown): boolean {
+  if (!manifest || typeof manifest !== 'object' || !('vendor' in manifest)) {
+    return false
+  }
+  const { vendor } = manifest
+  return (
+    !!vendor &&
+    typeof vendor === 'object' &&
+    'manualInstall' in vendor &&
+    vendor.manualInstall === true
+  )
+}
+
 /** Electron resolves manifest paths against the feed, including absolute URLs. */
 export function isReleaseAssetPath(value: unknown): boolean {
   if (typeof value !== 'string' || !value.trim()) {

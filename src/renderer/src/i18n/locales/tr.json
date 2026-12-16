@@ -28696,6 +28696,8 @@
     }
   },
   "updates": {
+    "installManually": "Elle yükle",
+    "manualInstallHint": "Cihazınıza uygun yükleyiciyi GitHub Releases sayfasından indirin.",
     "releaseNotReady": {
       "title": "Henüz güncelleme yok"
     },
