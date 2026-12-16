@@ -82,7 +82,7 @@ export function ProjectWorktreeFiles({
     }
     setSaving(true)
     setError(undefined)
-    try {
+    const saveMember = async (): Promise<void> => {
       const current = project.members ?? []
       const changed = { ...selected, ...patch }
       const next = current.some((member) => member.id === selected.id)
@@ -93,9 +93,8 @@ export function ProjectWorktreeFiles({
           t('settings.project.members.saveFailed', 'Could not save project members. Try again.')
         )
       }
-    } finally {
-      setSaving(false)
     }
+    await saveMember().finally(() => setSaving(false))
   }
   return (
     <>
