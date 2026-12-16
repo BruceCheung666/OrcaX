@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as z from 'zod'
+import { MAIN_RELEASE_REPO } from '../../../src/shared/updater/release-repository'
 
-const LAST_CHECKED_AT_KEY = 'orca:appUpdate:lastCheckedAt'
-const LATEST_KEY = 'orca:appUpdate:latest'
-const DISMISSED_VERSION_KEY = 'orca:appUpdate:dismissedVersion'
+const UPDATE_KEY = `orca:appUpdate:${MAIN_RELEASE_REPO}`
+const LAST_CHECKED_AT_KEY = `${UPDATE_KEY}:lastCheckedAt`
+const LATEST_KEY = `${UPDATE_KEY}:latest`
+const DISMISSED_VERSION_KEY = `${UPDATE_KEY}:dismissedVersion`
 
 export type KnownAppUpdate = { readonly version: string; readonly url: string }
 

@@ -1,4 +1,6 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
+import { getReleaseNotesUrlForVersion } from '../../../shared/updater/release-channel'
+import { RELEASES_URL } from '../../../shared/updater/release-repository'
 import type { ChangelogData } from '../../../shared/updater/update-status-types'
 import { compareVersions } from './updater-fallback'
 
@@ -9,8 +11,6 @@ type ChangelogEntry = {
   mediaUrl?: string
   releaseNotesUrl: string
 }
-
-const CHANGELOG_URL = 'https://orca.dev/changelog'
 
 function isValidEntry(entry: ChangelogEntry): boolean {
   return (
@@ -28,7 +28,7 @@ export async function fetchChangelog(
   incomingVersion: string,
   localVersion: string
 ): Promise<ChangelogData | null> {
-  const res = await mainSessionFetch('https://orca.dev/whats-new/changelog.json', {
+  const res = await mainSessionFetch(`${RELEASES_URL}/latest/download/changelog.json`, {
     signal: AbortSignal.timeout(5000)
   })
   if (!res.ok) {
@@ -54,7 +54,10 @@ export async function fetchChangelog(
             ? localIndex - incomingIndex
             : null
       const { version: _, ...release } = entry
-      return { release, releasesBehind }
+      return {
+        release: { ...release, releaseNotesUrl: getReleaseNotesUrlForVersion(incomingVersion) },
+        releasesBehind
+      }
     }
   }
 
@@ -85,7 +88,7 @@ export async function fetchChangelog(
           : null
     const { version: _, ...release } = candidate
     // Fallback content may not match the incoming version; link to the full changelog.
-    return { release: { ...release, releaseNotesUrl: CHANGELOG_URL }, releasesBehind }
+    return { release: { ...release, releaseNotesUrl: RELEASES_URL }, releasesBehind }
   }
 
   return null

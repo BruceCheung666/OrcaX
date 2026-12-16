@@ -1,4 +1,6 @@
 import { app } from 'electron'
+import { hasOnlyReleaseAssets } from '../../shared/updater/release-repository'
+import { updaterCodedMessage } from '../../shared/updater/updater-failure-copy'
 import {
   isMacInstallerReady,
   registerMacUpdaterEvents,
@@ -106,19 +108,21 @@ export function registerAutoUpdaterHandlers({
     const wasUserInitiated = missingManifestFallback?.userInitiated ?? getUserInitiatedCheck()
     setUserInitiatedCheck(false)
 
-    // Local builds check live daemon protocols before their feed starts.
+    // Recheck the final manifest even when a pinned build skipped the readiness probe.
+    const invalidAsset = !isLocalBuildCheck() && !hasOnlyReleaseAssets(info)
     const daemonProtocolError = isLocalBuildCheck() ? null : updateInfoDaemonProtocolError(info)
-    if (daemonProtocolError && isPinnedBuildCheck()) {
+    if (invalidAsset || (daemonProtocolError && isPinnedBuildCheck())) {
       clearAvailableUpdateContext()
-      sendErrorStatus(daemonProtocolError, true)
+      const error = daemonProtocolError ?? updaterCodedMessage('releaseNotReady')
+      sendErrorStatus(error, wasUserInitiated || isPinnedBuildCheck())
       restoreReleaseUpdateSource()
       return
     }
 
     // Explicit local or pinned builds may downgrade; release checks remain newer-only and never lower the daemon protocol.
+    const isRelease = !isLocalBuildCheck() && !isPinnedBuildCheck()
     if (
-      !isLocalBuildCheck() &&
-      !isPinnedBuildCheck() &&
+      isRelease &&
       (compareVersions(info.version, app.getVersion()) <= 0 || daemonProtocolError)
     ) {
       clearAvailableUpdateContext()
@@ -146,10 +150,9 @@ export function registerAutoUpdaterHandlers({
     markUpdateAvailableEventPending(attemptId)
     void (async () => {
       try {
-        const changelog =
-          isLocalBuildCheck() || isPinnedBuildCheck()
-            ? null
-            : await fetchChangelog(info.version, app.getVersion()).catch(() => null)
+        const changelog = isRelease
+          ? await fetchChangelog(info.version, app.getVersion()).catch(() => null)
+          : null
 
         if (!isActiveUpdateCheckAttempt(attemptId)) {
           return
@@ -162,7 +165,7 @@ export function registerAutoUpdaterHandlers({
         setAvailableVersion(info.version)
         setAvailableReleaseUrl(null)
         // Dev jumps must not suppress real background checks by persisting lastUpdateCheckAt.
-        if (!isLocalBuildCheck() && !isPinnedBuildCheck()) {
+        if (isRelease) {
           if (missingManifestFallback || publishingWindowLastGoodCheck) {
             // Keep probing until the newest release finishes publishing.
             scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
@@ -183,11 +186,7 @@ export function registerAutoUpdaterHandlers({
             ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
           },
           {
-            eligible:
-              !isLocalBuildCheck() &&
-              !isPinnedBuildCheck() &&
-              !missingManifestFallback &&
-              !publishingWindowLastGoodCheck,
+            eligible: isRelease && !missingManifestFallback && !publishingWindowLastGoodCheck,
             backgroundCheck: !wasUserInitiated && !getUserInitiatedCheck()
           }
         )

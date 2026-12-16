@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  MAIN_RELEASE_REPO,
   WINDOWS_ARM64_UPDATE_CHANNEL,
   WINDOWS_X64_UPDATE_CHANNEL,
-  getReleaseRepoForChannel,
   getUpdateManifestNamesForPlatform,
   getVersionChannel,
-  hasDedicatedReleaseRepo,
+  isDevReleaseChannel,
   hasInstallableArtifactForPlatform,
   isReleaseChannel,
   parseDevBuildStamp
@@ -24,9 +22,8 @@ describe('retired daily release channel', () => {
   it('routes an installed daily build to the main repo as a prerelease', () => {
     const channel = getVersionChannel(legacyDailyVersion)
     expect(channel).toBe('rc')
-    expect(channel && hasDedicatedReleaseRepo(channel)).toBe(false)
+    expect(channel && isDevReleaseChannel(channel)).toBe(false)
     expect(parseDevBuildStamp(legacyDailyVersion)).toBeNull()
-    expect(getReleaseRepoForChannel(channel ?? 'stable')).toBe(MAIN_RELEASE_REPO)
   })
 
   it('still classifies the remaining dev channels', () => {
@@ -36,7 +33,7 @@ describe('retired daily release channel', () => {
 })
 
 describe('Windows bridge update manifests', () => {
-  it('routes Windows main-repo channels to stable*.yml while preserving dev channels, macOS, and Linux', () => {
+  it('routes Windows stable and RC channels to stable*.yml while preserving dev channels, macOS, and Linux', () => {
     expect(WINDOWS_X64_UPDATE_CHANNEL).toBe('stable')
     expect(WINDOWS_ARM64_UPDATE_CHANNEL).toBe('stable-arm64')
 
@@ -47,7 +44,7 @@ describe('Windows bridge update manifests', () => {
     expect(getUpdateManifestNamesForPlatform('win32', 'arm64', 'rc')).toEqual(['stable-arm64.yml'])
     expect(getUpdateManifestNamesForPlatform('win32')).toEqual(['stable.yml', 'stable-arm64.yml'])
 
-    // Unsigned dev repos (orca-hourly / orca-adhoc) continue publishing latest.yml.
+    // Unsigned dev builds continue publishing latest.yml.
     expect(getUpdateManifestNamesForPlatform('win32', 'x64', 'hourly')).toEqual(['latest.yml'])
     expect(getUpdateManifestNamesForPlatform('win32', 'x64', 'adhoc')).toEqual(['latest.yml'])
 

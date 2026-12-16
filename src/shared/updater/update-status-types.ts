@@ -1,4 +1,4 @@
-import type { DedicatedRepoChannel, ReleaseBuild, ReleaseChannel } from './release-channel'
+import type { DevReleaseChannel, ReleaseBuild, ReleaseChannel } from './release-channel'
 
 // Keep version only on UpdateStatus so release payloads cannot disagree.
 export type ChangelogRelease = {
@@ -32,8 +32,7 @@ export type DelayedUpdate = {
   delayDays: number
 }
 
-/** Derive nonrelease origins from dev channels so new dedicated repos cannot be mislabeled ordinary releases. */
-export type UpdateSource = 'local' | DedicatedRepoChannel
+export type UpdateSource = 'local' | DevReleaseChannel
 
 /** Root-package Linux install formats whose update installs need privilege escalation. */
 export type LinuxRootPackageType = 'deb' | 'rpm'

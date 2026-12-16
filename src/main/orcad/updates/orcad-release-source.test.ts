@@ -36,7 +36,7 @@ import { streamAndHashDownload } from './orcad-release-stream'
 const digest = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
 const asset = 'orca-server-linux-x64.tar.gz'
 const manifest = 'orca-server-sha256sums.txt'
-const publishedReleaseUrl = 'https://github.com/stablyai/orca/releases'
+const publishedReleaseUrl = 'https://github.com/BruceCheung666/orca/releases'
 const servers: Server[] = []
 const tempDirs: string[] = []
 
@@ -420,11 +420,11 @@ describe('orcad release source', () => {
           String(url) === `${publishedReleaseUrl}/latest`
             ? new Response(null, {
                 status: 302,
-                headers: { location: 'https://github.com/other/repo/releases/tag/v1.4.300' }
+                headers: { location: 'https://github.com/stablyai/orca/releases/tag/v1.4.300' }
               })
             : new Response()
       })
-    ).rejects.toThrow(/did not name a tag/)
+    ).rejects.toThrow(/trusted GitHub/)
   })
 
   it.each([

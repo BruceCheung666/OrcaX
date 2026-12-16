@@ -1,4 +1,7 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import { getReleaseTagUrl, RELEASES_URL } from './release-repository'
+
+export { MAIN_RELEASE_REPO } from './release-repository'
 
 export type ReleaseChannel = 'stable' | 'rc' | 'hourly' | 'adhoc'
 
@@ -11,35 +14,21 @@ export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = 
   adhoc: 'Adhoc'
 }
 
-/** Keep dev tags out of the 10-entry main releases feed, where hourlies would evict stable/RC updates. */
-export const HOURLY_RELEASE_REPO = 'stablyai/orca-hourly'
-export const ADHOC_RELEASE_REPO = 'stablyai/orca-adhoc'
-export const MAIN_RELEASE_REPO = 'stablyai/orca'
+const DEV_RELEASE_CHANNELS = ['hourly', 'adhoc'] as const
 
-/** The dev channels, each published to its own repo rather than the main one. */
-const DEDICATED_REPO_CHANNELS = ['hourly', 'adhoc'] as const
-
-export type DedicatedRepoChannel = (typeof DEDICATED_REPO_CHANNELS)[number]
-
-const CHANNEL_RELEASE_REPOS: Record<ReleaseChannel, string> = {
-  stable: MAIN_RELEASE_REPO,
-  rc: MAIN_RELEASE_REPO,
-  hourly: HOURLY_RELEASE_REPO,
-  adhoc: ADHOC_RELEASE_REPO
-}
+export type DevReleaseChannel = (typeof DEV_RELEASE_CHANNELS)[number]
 
 export function isReleaseChannel(value: unknown): value is ReleaseChannel {
-  return typeof value === 'string' && RELEASE_CHANNELS.includes(value as ReleaseChannel)
+  return RELEASE_CHANNELS.some((channel) => channel === value)
 }
 
-/** True for channels published outside the main repo. The updater reports these
- *  as a distinct source so a pinned dev build is never mistaken for a release. */
-export function hasDedicatedReleaseRepo(channel: ReleaseChannel): channel is DedicatedRepoChannel {
-  return (DEDICATED_REPO_CHANNELS as readonly ReleaseChannel[]).includes(channel)
+/** Dev builds use different manifests and signing rules even when hosted alongside stable releases. */
+export function isDevReleaseChannel(channel: ReleaseChannel): channel is DevReleaseChannel {
+  return DEV_RELEASE_CHANNELS.some((devChannel) => devChannel === channel)
 }
 
-/** Repository separation does not imply platform availability; dev workflows publish macOS, Windows x64, and Linux. */
-const DEV_CHANNEL_PLATFORMS: Readonly<Record<DedicatedRepoChannel, readonly NodeJS.Platform[]>> = {
+/** Dev workflows publish macOS, Windows x64, and Linux. */
+const DEV_CHANNEL_PLATFORMS: Readonly<Record<DevReleaseChannel, readonly NodeJS.Platform[]>> = {
   hourly: ['darwin', 'win32', 'linux'],
   adhoc: ['darwin', 'win32', 'linux']
 }
@@ -63,7 +52,7 @@ export function isChannelSupportedOnPlatform(
   platform: NodeJS.Platform,
   arch?: string
 ): boolean {
-  if (!hasDedicatedReleaseRepo(channel)) {
+  if (!isDevReleaseChannel(channel)) {
     return true
   }
   // Dev workflows build Windows x64 only.
@@ -82,14 +71,10 @@ export function requiresManualDevChannelInstall(options: {
   targetChannel: ReleaseChannel
 }): boolean {
   const { platform, runningChannel, targetChannel } = options
-  if (platform !== 'win32' || !hasDedicatedReleaseRepo(targetChannel)) {
+  if (platform !== 'win32' || !isDevReleaseChannel(targetChannel)) {
     return false
   }
-  return runningChannel === null || !hasDedicatedReleaseRepo(runningChannel)
-}
-
-export function getReleaseRepoForChannel(channel: ReleaseChannel): string {
-  return CHANNEL_RELEASE_REPOS[channel]
+  return runningChannel === null || !isDevReleaseChannel(runningChannel)
 }
 
 export function normalizeTagToVersion(tag: string): string {
@@ -161,13 +146,8 @@ export function getVersionChannel(version: string): ReleaseChannel | null {
   return normalized.includes('-') ? 'rc' : 'stable'
 }
 
-/** Dev tags need their publishing repo or links 404. Missing versions use the releases list; latest can fail during GitHub API degradation. */
 export function getReleaseNotesUrlForVersion(version: string | null): string {
-  const channel = version ? getVersionChannel(version) : null
-  const repo = channel ? getReleaseRepoForChannel(channel) : MAIN_RELEASE_REPO
-  return version
-    ? `https://github.com/${repo}/releases/tag/v${normalizeTagToVersion(version)}`
-    : `https://github.com/${repo}/releases`
+  return version ? getReleaseTagUrl(`v${normalizeTagToVersion(version)}`) : RELEASES_URL
 }
 
 /** Require each platform’s updater manifest: missing/in-progress platform legs must not offer picker entries whose downloads 404. */
@@ -184,8 +164,8 @@ export function getUpdateManifestNamesForPlatform(
   channel?: ReleaseChannel
 ): readonly string[] {
   if (platform === 'win32') {
-    // Unsigned dev channels (hourly/adhoc) live in dedicated repos and remain on latest.yml.
-    if (channel && hasDedicatedReleaseRepo(channel)) {
+    // Unsigned dev channels remain on latest.yml.
+    if (channel && isDevReleaseChannel(channel)) {
       return [`${LEGACY_WINDOWS_X64_UPDATE_CHANNEL}.yml`]
     }
     if (isWindowsArm64Build(platform, arch)) {
@@ -203,7 +183,7 @@ export function getUpdateManifestNamesForPlatform(
 }
 
 /** True when the release carries an artifact this platform's updater can install.
- *  Windows main-repo releases accept legacy `latest*.yml` alongside `stable*.yml` so compatible
+ *  Windows stable and RC releases accept legacy `latest*.yml` alongside `stable*.yml` so compatible
  *  pre-bridge historical builds remain selectable in the release picker (pinned switching falls back
  *  to `latest*.yml` only when `stable*.yml` is 404). */
 export function hasInstallableArtifactForPlatform(
@@ -213,7 +193,7 @@ export function hasInstallableArtifactForPlatform(
   channel?: ReleaseChannel
 ): boolean {
   const manifests = [...getUpdateManifestNamesForPlatform(platform, arch, channel)]
-  if (platform === 'win32' && !(channel && hasDedicatedReleaseRepo(channel))) {
+  if (platform === 'win32' && !(channel && isDevReleaseChannel(channel))) {
     if (isWindowsArm64Build(platform, arch)) {
       manifests.push(`${LEGACY_WINDOWS_ARM64_UPDATE_CHANNEL}.yml`)
     } else if (arch) {
@@ -284,7 +264,7 @@ export function sortReleaseBuildsNewestFirst(builds: ReleaseBuild[]): ReleaseBui
       return rightStamp - leftStamp
     }
 
-    if (hasDedicatedReleaseRepo(left.channel) && hasDedicatedReleaseRepo(right.channel)) {
+    if (isDevReleaseChannel(left.channel) && isDevReleaseChannel(right.channel)) {
       const leftPublished = left.publishedAt ? Date.parse(left.publishedAt) : Number.NaN
       const rightPublished = right.publishedAt ? Date.parse(right.publishedAt) : Number.NaN
       if (

@@ -1,24 +1,13 @@
 #!/usr/bin/env node
-// Why this exists: the dev-channel workflows run from main, but they build (and
-// therefore read `config/electron-builder.config.cjs` from) whatever ref was
-// asked for. A branch cut before Windows dev builds landed has a config that
-// ignores ORCA_WIN_*, which would resolve `publish.repo` to the *main* repo and
-// leave the release identity signed-looking. Publishing would then fail deep
-// inside electron-builder with a 404 from a token scoped to the dev repo — or,
-// worse, succeed against a repo it was never meant to touch.
-//
-// So: load the config exactly as electron-builder will, and assert the identity
-// it produced matches the channel and platform the workflow believes it is
-// building. Runs before packaging, fails with a sentence someone can act on.
+// Verify the checked-out ref embeds the same release source the workflow targets.
 
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const CHANNEL_REPOS = {
-  hourly: 'orca-hourly',
-  adhoc: 'orca-adhoc'
-}
+const require = createRequire(import.meta.url)
+const { owner, repo } = require('../../../../src/shared/updater/release-target.json')
+const releaseRepo = `${owner}/${repo}`
 
 const CHANNEL_VERSION_ENV = {
   hourly: 'ORCA_HOURLY_BUILD_VERSION',
@@ -27,17 +16,20 @@ const CHANNEL_VERSION_ENV = {
 
 export function collectDevChannelPackagingProblems({ channel, platform, config, env }) {
   const problems = []
-  const expectedRepo = CHANNEL_REPOS[channel]
-  if (!expectedRepo) {
+  if (!Object.hasOwn(CHANNEL_VERSION_ENV, channel)) {
     return [
-      `Unknown dev channel "${channel}"; expected one of ${Object.keys(CHANNEL_REPOS).join(', ')}.`
+      `Unknown dev channel "${channel}"; expected one of ${Object.keys(CHANNEL_VERSION_ENV).join(', ')}.`
     ]
   }
 
-  if (config.publish?.repo !== expectedRepo) {
+  const target = `${config.publish?.owner}/${config.publish?.repo}`
+  if (config.publish?.provider !== 'github' || target !== releaseRepo) {
+    problems.push(`Expected GitHub release target "${releaseRepo}", got "${target}".`)
+  }
+  const workflowRepo = env[`${channel.toUpperCase()}_REPO`]
+  if (workflowRepo && workflowRepo !== releaseRepo) {
     problems.push(
-      `publish.repo is "${config.publish?.repo}" but this ${channel} build must publish to "${expectedRepo}". ` +
-        `The checked-out ref's electron-builder config does not understand this channel on ${platform} — rebase it onto a main that does.`
+      `Workflow target "${workflowRepo}" differs from the updater target "${releaseRepo}".`
     )
   }
 
@@ -109,7 +101,6 @@ function main() {
     )
     process.exit(1)
   }
-  const require = createRequire(import.meta.url)
   const config = require(resolve(import.meta.dirname, '../../../electron-builder.config.cjs'))
   const problems = collectDevChannelPackagingProblems({
     channel,
@@ -124,7 +115,7 @@ function main() {
     process.exit(1)
   }
   console.log(
-    `Dev-channel packaging verified: ${channel} on ${platform} → stablyai/${CHANNEL_REPOS[channel]} @ ${config.extraMetadata?.version}`
+    `Dev-channel packaging verified: ${channel} on ${platform} → ${releaseRepo} @ ${config.extraMetadata?.version}`
   )
 }
 

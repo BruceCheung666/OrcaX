@@ -1,5 +1,5 @@
 import {
-  hasDedicatedReleaseRepo,
+  isDevReleaseChannel,
   LEGACY_WINDOWS_ARM64_UPDATE_CHANNEL,
   WINDOWS_ARM64_UPDATE_CHANNEL,
   WINDOWS_X64_UPDATE_CHANNEL,
@@ -15,7 +15,7 @@ type GenericUpdateFeedOptions = {
 }
 
 export type GenericUpdateFeedConfigOptions = {
-  /** Dev channels (hourly/adhoc) live in dedicated unsigned repos that publish `latest.yml`. */
+  /** Unsigned dev channels publish `latest.yml`. */
   releaseChannel?: ReleaseChannel
   /** Explicit pinned downgrade to a pre-bridge Windows tag whose release predates `stable*.yml`. */
   useLegacyWindowsChannel?: boolean
@@ -23,17 +23,17 @@ export type GenericUpdateFeedConfigOptions = {
   arch?: string
 }
 
-/** Bridge Windows builds read `stable.yml` / `stable-arm64.yml` on main-repo channels so `latest*.yml` can later freeze at the bridge release. */
+/** Bridge Windows builds read `stable.yml` / `stable-arm64.yml` on stable and RC channels so `latest*.yml` can later freeze at the bridge release. */
 export function getGenericUpdateFeedOptions(
   url: string,
   options?: GenericUpdateFeedConfigOptions
 ): GenericUpdateFeedOptions {
   const platform = options?.platform ?? process.platform
   const arch = options?.arch ?? process.arch
-  const isDedicatedDevRepo =
-    options?.releaseChannel !== undefined && hasDedicatedReleaseRepo(options.releaseChannel)
+  const isDevChannel =
+    options?.releaseChannel !== undefined && isDevReleaseChannel(options.releaseChannel)
   let channel: string | undefined
-  if (platform === 'win32' && !isDedicatedDevRepo) {
+  if (platform === 'win32' && !isDevChannel) {
     if (options?.useLegacyWindowsChannel) {
       channel = isWindowsArm64(platform, arch) ? LEGACY_WINDOWS_ARM64_UPDATE_CHANNEL : undefined
     } else {
