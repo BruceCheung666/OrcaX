@@ -125,6 +125,14 @@ export function projectWorkspaceGitMember(
     hostId: owner.hostId ?? LOCAL_EXECUTION_HOST_ID,
     runtimeOwnerEnvironmentId: owner.runtimeOwnerEnvironmentId,
     path: member.checkoutPath,
+    ...(member.sparseDirectories
+      ? {
+          isSparse: true,
+          sparseDirectories: member.sparseDirectories,
+          sparsePresetId: member.sparsePresetId,
+          sparseBaseRef: member.baseRef
+        }
+      : {}),
     displayName: member.displayName,
     branch: live?.branch ?? (member.branch ? `refs/heads/${member.branch}` : ''),
     head: live?.head ?? '',

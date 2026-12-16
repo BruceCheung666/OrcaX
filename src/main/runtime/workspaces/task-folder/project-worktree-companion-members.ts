@@ -177,7 +177,11 @@ export async function materializeCompanionMembersForWorktree(args: {
         createdBranch: branchName
       })
 
-      await copyCompanionIncludedFiles(companion.sourcePath, checkoutPath)
+      await copyCompanionIncludedFiles(
+        companion.sourcePath,
+        checkoutPath,
+        companion.worktreeSharedPaths
+      )
       await linkNestedCompanion(
         plan.anchor.sourcePath,
         anchorCheckoutPath,

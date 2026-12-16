@@ -88,7 +88,16 @@ export function WorkspaceResources({ worktree, repo, route }: Props): React.JSX.
             route.target,
             'workspace.changeMember',
             change.action === 'retry'
-              ? { ...change, branch: change.branch ?? null, baseRef: change.baseRef ?? null }
+              ? {
+                  ...change,
+                  branch: change.branch ?? null,
+                  baseRef: change.baseRef ?? null,
+                  ...(failures.some(
+                    (failure) => failure.resourceId === change.resourceId && failure.sparsePresetId
+                  )
+                    ? { sparsePresetId: change.sparsePresetId ?? null }
+                    : {})
+                }
               : change,
             { timeoutMs: 120_000 }
           )
@@ -181,6 +190,7 @@ export function WorkspaceResources({ worktree, repo, route }: Props): React.JSX.
                             resourceId: resource.id,
                             action,
                             mode: failure?.mode,
+                            sparsePresetId: failure?.sparsePresetId,
                             baseRef: failure?.baseRef,
                             branch: failure?.branch
                           }

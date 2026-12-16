@@ -1,8 +1,10 @@
-import { mkdtemp, mkdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { it, expect } from 'vitest'
 import { projectWorkspaceGitMember } from '../../../../shared/workspace/workspace-git-member'
+import { ProjectUpdate } from '../../../../shared/rpc-contract/projects/project-runtime-params'
+import { WorkspaceCreateParams } from '../../../../shared/rpc-contract/workspaces/workspace-params'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { createFolderWorkspace } from '../../../ipc/worktrees/create/folder-workspace-creation'
 import {
@@ -16,11 +18,16 @@ import { resolveWorkspaceMemberReviewTarget } from '../source-control/workspace-
 import { changeWorkspaceMember } from './change-workspace-member'
 import { resolveManagedWorkspacePlan } from './workspace-plan'
 
-async function initRepo(cwd: string): Promise<void> {
+async function initRepo(cwd: string, directories: readonly string[] = []): Promise<void> {
   await mkdir(cwd)
   const git = async (...args: string[]) => gitExecFileAsync(args, { cwd })
   await git('init', '--quiet')
   await git('symbolic-ref', 'HEAD', 'refs/heads/main')
+  for (const dir of directories) {
+    await mkdir(join(cwd, dir))
+    await writeFile(join(cwd, dir, 'config'), dir)
+    await git('add', '--', dir)
+  }
   await git(
     '-c',
     'user.email=test@example.org',
@@ -240,6 +247,66 @@ it('never removes an existing checkout or a replacement workspace directory on c
     expect(await readFile(join(repo.path, 'keep.txt'), 'utf8')).toBe('keep')
     expect(await readFile(join(docs, 'keep.txt'), 'utf8')).toBe('keep')
     expect((await git('symbolic-ref', '--short', 'HEAD')).stdout.trim()).toBe('main')
+  } finally {
+    await closeTestStores()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+it('keeps shared files and same-ID sparse presets scoped to disk members across reload', async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-member-paths-')))
+  testState.dir = join(root, 'profile')
+  try {
+    const { OrcaRuntimeService } = await import('../../orca-runtime')
+    const store = createStore()
+    store.updateSettings({
+      workspaceDir: join(root, 'tasks'),
+      refreshLocalBaseRefOnWorktreeCreate: false
+    })
+    const project = await new OrcaRuntimeService(store).createWorkspaceProject('App')
+    const members = ['api', 'web'].map((id) => ({
+      id,
+      displayName: id,
+      sourcePath: join(root, id),
+      sourceHostId: 'local',
+      kind: 'git',
+      worktreeSharedPaths: id === 'api' ? ['local/config'] : [],
+      sparsePresets: [{ id: 'small', name: 'Small', directories: [id], createdAt: 1, updatedAt: 1 }]
+    }))
+    for (const { sourcePath: cwd, id } of members) {
+      await initRepo(cwd, ['api', 'web'])
+      await mkdir(join(cwd, 'local'))
+      await writeFile(join(cwd, 'local/config'), id)
+    }
+    const projectId = project.id
+    const { updates } = ProjectUpdate.parse({ projectId, updates: { members } })
+    store.updateProject(projectId, updates)
+    await store.flushAsync()
+    await closeTestStores()
+    const runtime = new OrcaRuntimeService(createStore())
+    const { workspace } = await runtime.createProjectWorkspace(
+      WorkspaceCreateParams.parse({
+        projectId,
+        name: 'integration',
+        resources: [
+          { resourceId: 'api', sparsePresetId: 'small' },
+          { resourceId: 'web', sparsePresetId: 'small' }
+        ]
+      })
+    )
+    const [api, web] = workspace.members
+    expect(await readFile(join(api.checkoutPath, 'api/config'), 'utf8')).toBe('api')
+    expect(await readFile(join(api.checkoutPath, 'local/config'), 'utf8')).toBe('api')
+    await expect(readFile(join(api.checkoutPath, 'web/config'))).rejects.toMatchObject({
+      code: 'ENOENT'
+    })
+    expect(await readFile(join(web.checkoutPath, 'web/config'), 'utf8')).toBe('web')
+    await expect(readFile(join(web.checkoutPath, 'api/config'))).rejects.toMatchObject({
+      code: 'ENOENT'
+    })
+    await expect(readFile(join(web.checkoutPath, 'local/config'))).rejects.toMatchObject({
+      code: 'ENOENT'
+    })
   } finally {
     await closeTestStores()
     await rm(root, { recursive: true, force: true })

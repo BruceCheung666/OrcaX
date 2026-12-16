@@ -19,6 +19,15 @@ const catalogSchema = z.object({
       id: z.string(),
       displayName: z.string(),
       kind: z.enum(['git', 'folder']),
+      sparsePresets: z
+        .array(
+          z.object({
+            id: z.string(),
+            name: z.string(),
+            directories: z.array(z.string())
+          })
+        )
+        .optional(),
       repoId: z.string().optional()
     })
   ),
@@ -28,6 +37,7 @@ const catalogSchema = z.object({
       resources: z.array(
         z.object({
           resourceId: z.string(),
+          sparsePresetId: z.string().optional(),
           mode: z.enum(['worktree', 'existing', 'shared']).optional(),
           baseRef: z.string().optional()
         })

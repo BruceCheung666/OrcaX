@@ -6,6 +6,7 @@ import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { resolveRemoteTrackingBase } from '../../repositories/remote-tracking-base-resolution'
 import { runRemoteTrackingBaseFetch } from '../../repositories/runtime-remote-tracking-base-fetch'
 import { trackSameNameRemoteBase } from '../../../git/worktrees/creation/worktree-add'
+import { checkoutSparseWorktree } from '../../../git/worktrees/creation/worktree-sparse-add'
 import { removeSymlinkOrJunction } from './task-folder-symlink'
 import { refuseWslHostWindowsDrivePath } from '../../terminal/launch/wsl-host-windows-drive-guard'
 
@@ -251,6 +252,7 @@ export async function addTaskFolderGitMember(
   args: MemberBase & {
     branchName: string
     checkoutPath: string
+    sparseDirectories?: string[]
   }
 ): Promise<string | undefined> {
   const branch = assertSafeGitArg(args.branchName, 'branch')
@@ -264,15 +266,37 @@ export async function addTaskFolderGitMember(
     'worktree',
     'add',
     '--no-track',
+    ...(args.sparseDirectories?.length ? ['--no-checkout'] : []),
     '-b',
     branch,
     '--end-of-options',
     args.checkoutPath,
     ...(base ? [base] : [])
   ])
+  const wslDistro = parseWslUncPath(args.checkoutPath)?.distro
+  const options = wslDistro ? { wslDistro } : {}
+  if (args.sparseDirectories?.length) {
+    try {
+      await checkoutSparseWorktree(
+        args.repoPath,
+        args.checkoutPath,
+        branch,
+        args.sparseDirectories,
+        options
+      )
+    } catch (error) {
+      await rollbackTaskFolderItems([
+        {
+          kind: 'git',
+          sourcePath: args.repoPath,
+          checkoutPath: args.checkoutPath,
+          createdBranch: branch
+        }
+      ])
+      throw error
+    }
+  }
   if (base?.startsWith('refs/remotes/')) {
-    const wslDistro = parseWslUncPath(args.checkoutPath)?.distro
-    const options = wslDistro ? { wslDistro } : {}
     const remoteTrackingBase = await resolveRemoteTrackingBase(args.repoPath, base, options)
     await trackSameNameRemoteBase(
       args.checkoutPath,

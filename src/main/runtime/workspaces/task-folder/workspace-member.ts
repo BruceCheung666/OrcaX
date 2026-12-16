@@ -154,11 +154,12 @@ export async function provisionWorkspaceMember(args: {
     refreshRemoteBase: args.refreshRemoteBase,
     onWarning: args.onWarning,
     checkoutPath,
+    sparseDirectories: resource.sparseDirectories,
     branchName: branch
   })
   const rollback = { kind: 'git' as const, sourcePath, checkoutPath, createdBranch: branch }
   try {
-    await copyCompanionIncludedFiles(sourcePath, checkoutPath)
+    await copyCompanionIncludedFiles(sourcePath, checkoutPath, resource.worktreeSharedPaths)
     const gitdirPath = path.resolve(
       checkoutPath,
       await runTaskFolderGit(checkoutPath, ['rev-parse', '--git-dir'])
@@ -174,6 +175,12 @@ export async function provisionWorkspaceMember(args: {
         mode: 'worktree',
         checkoutPath,
         branch,
+        ...(resource.sparseDirectories
+          ? {
+              sparsePresetId: resource.sparsePresetId,
+              sparseDirectories: resource.sparseDirectories
+            }
+          : {}),
         ...(creationBase ? { baseRef: creationBase } : {}),
         gitdirPath,
         gitMarkerInode: `${marker.dev}:${marker.ino}`,

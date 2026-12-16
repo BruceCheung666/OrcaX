@@ -51,6 +51,9 @@ export function WorkspaceResourceFields({
   const branchLabel = t('newWorkspace.memberBaseBranches.branchAria', 'New branch for {{name}}', {
     name
   })
+  const presets = member.sparsePresets ?? []
+  const missingPreset =
+    choice?.sparsePresetId && !presets.some((preset) => preset.id === choice.sparsePresetId)
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
       {member.repoId && !baseOnly && (
@@ -86,6 +89,49 @@ export function WorkspaceResourceFields({
           </SelectContent>
         </Select>
       )}
+      {!baseOnly &&
+        choice &&
+        choice.mode !== 'existing' &&
+        (presets.length > 0 || missingPreset) && (
+          <Select
+            value={choice.sparsePresetId ? `preset:${choice.sparsePresetId}` : 'full'}
+            onValueChange={(value) =>
+              onChange({
+                ...choice,
+                sparsePresetId: value === 'full' ? undefined : value.slice('preset:'.length)
+              })
+            }
+          >
+            <SelectTrigger
+              density="compact"
+              size="xs"
+              className="min-w-0 max-w-full"
+              aria-invalid={!!missingPreset}
+              aria-label={t(
+                'newWorkspace.memberBaseBranches.checkoutPreset',
+                'Checkout preset for {{name}}',
+                { name }
+              )}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="full">
+                {t('sparsePreset.fullCheckout', 'Full checkout')}
+              </SelectItem>
+              {missingPreset && (
+                <SelectItem value={`preset:${choice.sparsePresetId}`} disabled>
+                  {t('newWorkspace.memberBaseBranches.missingPreset', 'Preset unavailable')}
+                </SelectItem>
+              )}
+              {presets.map((preset) => (
+                <SelectItem key={preset.id} value={`preset:${preset.id}`}>
+                  {preset.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       {choice?.mode === 'existing' ? (
         <span className="min-w-0 flex-1 basis-28 text-2xs text-muted-foreground">
           {t(

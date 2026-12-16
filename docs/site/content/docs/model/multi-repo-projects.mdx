@@ -35,9 +35,18 @@ Open **New workspace → Resources**. Select the members you need, including or 
 
 For each new worktree, set the base ref on the left and the new branch on the right. Leave the base ref blank to use the project defaults. A repository's default remote helps resolve its base ref. Git push settings still determine where to publish.
 
-Choose **Save as template** to reuse the selection, checkout modes, and base refs. New branch names are chosen at creation time. **Templates** also offers **All resources** and **Empty workspace**. A saved template that refers to a removed member becomes unavailable until that resource returns.
+Choose **Save as template** to reuse the selection, checkout modes, base refs, and sparse checkout presets. New branch names are chosen at creation time. **Templates** also offers **All resources** and **Empty workspace**. A template that refers to a missing member or preset is unavailable. Save a new template with the current selection.
 
 Agents and terminals start at the workspace root. Each checkout or link lives underneath it. The workspace keeps its identity when you add or remove members.
+
+## Configure files for each repository
+
+Open **Project Settings → Worktrees & files → Member repository**. Choose a Git repository, including one added directly from disk. Paths are relative to that repository. Settings apply to new worktrees in this project and leave existing checkouts and shared folders unchanged.
+
+- **Worktree shared paths** brings files such as `.env.local` into each new worktree before setup. Orca uses a private APFS clone on macOS when possible and otherwise creates a symbolic link to the source. Editing through a link changes the original file. Missing sources and existing destinations are skipped.
+- **Sparse checkout presets** saves named sets of directories. In **New workspace → Resources**, choose a preset for each repository you want to limit. The default is **Full checkout**. Git also includes files at the root and in parent directories. You can make the same choice when adding a repository to an existing workspace.
+
+For example, check out only `apps/store` and `packages/ui` in a web repository while keeping the full API repository. Use project setup for links between the two checkouts.
 
 ## Run setup across repositories
 

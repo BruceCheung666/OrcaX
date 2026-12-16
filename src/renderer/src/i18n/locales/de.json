@@ -3253,6 +3253,10 @@
         "identityDesc": "Name, Symbol und projektweite Standards."
       },
       "worktrees": {
+        "member": "Projekt-Repository",
+        "scope": "Gilt für neue Worktrees in diesem Projekt.",
+        "single": "Einzelnes Repository auschecken",
+        "invalidPath": "Gib einen relativen Pfad innerhalb dieses Repositorys ein.",
         "defaultsTitle": "Worktree-Standards",
         "defaultsDesc": "Standard-Branch, Verzeichnis und Sichtbarkeit für neue Worktrees."
       },
@@ -35253,12 +35257,14 @@
       "general": "Anzeigename, Projektverzeichnis, Symbol, Jira-Projekt und Sichtbarkeit in der Seitenleiste"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "Checkout-Voreinstellung für {{name}}",
+      "missingPreset": "Voreinstellung nicht verfügbar",
       "templates": "Vorlagen",
       "saveTemplate": "Als Vorlage speichern",
       "templateName": "Vorlagenname",
       "all": "Alle Ressourcen",
       "none": "Leerer Arbeitsbereich",
-      "templateHint": "Speichert Ressourcen, Modi und Basis-Branches. Neue Branch-Namen werden bei jeder Erstellung festgelegt.",
+      "templateHint": "Speichert Ressourcen, Modi, Basis-Branches und Sparse-Checkout-Voreinstellungen. Neue Branch-Namen werden bei jeder Erstellung festgelegt.",
       "projectTitle": "Eigenständiges Projekt erstellen",
       "projectName": "Projektname",
       "projectDescription": "Wähle Repositories und Ordner auf diesem Host oder beginne leer. Die Auswahl kann je Arbeitsbereich variieren.",

@@ -1,10 +1,35 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { memberWorktreePath } from '../../workspace/member-worktree-path'
+
+const sparsePresetId = () => z.string().trim().min(1).max(256)
+
+export function projectMemberWorktreeFields() {
+  const path = z.string().refine((value) => memberWorktreePath(value) === value)
+  return {
+    worktreeSharedPaths: z.array(path).max(256).optional(),
+    sparsePresets: z
+      .array(
+        z.object({
+          id: sparsePresetId(),
+          name: z.string().trim().min(1).max(80),
+          directories: z.array(path).min(1).max(1024),
+          createdAt: z.number(),
+          updatedAt: z.number()
+        })
+      )
+      .max(128)
+      .refine((presets) => new Set(presets.map((preset) => preset.id)).size === presets.length)
+      .optional()
+  }
+}
+
 function resourceSchema() {
   return z
     .object({
       mode: z.enum(['worktree', 'shared', 'existing']).optional(),
       resourceId: z.string().trim().min(1).max(256),
+      sparsePresetId: sparsePresetId().optional(),
       branch: z.string().trim().min(1).max(256).optional(),
       baseRef: z.string().trim().min(1).max(256).optional()
     })
@@ -105,6 +130,7 @@ export const WorkspaceMemberChangeParams = lazyZodSchema(() =>
       workspaceId: z.string().uuid(),
       resourceId: z.string().trim().min(1).max(256),
       action: z.enum(['attach', 'detach', 'retry']),
+      sparsePresetId: sparsePresetId().nullish(),
       branch: z.string().trim().min(1).max(256).nullish(),
       baseRef: z.string().trim().min(1).max(256).nullish(),
       mode: z.enum(['worktree', 'shared', 'existing']).optional()

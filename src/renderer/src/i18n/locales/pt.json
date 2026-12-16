@@ -4353,6 +4353,10 @@
         "identityDesc": "Nome, ícone e padrões para todo o projeto."
       },
       "worktrees": {
+        "member": "Repositório do projeto",
+        "scope": "Aplica-se às novas árvores de trabalho neste projeto.",
+        "single": "Checkout de um único repositório",
+        "invalidPath": "Digite um caminho relativo dentro deste repositório.",
         "defaultsTitle": "Padrões de worktree",
         "defaultsDesc": "Branch padrão, diretório e visibilidade para novas worktrees."
       },
@@ -35896,12 +35900,14 @@
       "general": "Nome de exibição, diretório do projeto, ícone, projeto do Jira e visibilidade na barra lateral"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "Predefinição de checkout para {{name}}",
+      "missingPreset": "Predefinição indisponível",
       "templates": "Modelos",
       "saveTemplate": "Salvar como modelo",
       "templateName": "Nome do modelo",
       "all": "Todos os recursos",
       "none": "Espaço de trabalho vazio",
-      "templateHint": "Salva recursos, modos e branches base. Os nomes das novas branches são definidos a cada criação.",
+      "templateHint": "Salva recursos, modos, branches base e predefinições de checkout esparso. Os nomes das novas branches são definidos a cada criação.",
       "projectTitle": "Criar projeto independente",
       "projectName": "Nome do projeto",
       "projectDescription": "Escolha repositórios e pastas neste host ou comece com um projeto vazio. Cada espaço de trabalho pode ter uma seleção diferente.",

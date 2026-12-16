@@ -35,15 +35,42 @@ export function WorktreeSymlinksSection({
   repo,
   updateRepo
 }: WorktreeSymlinksSectionProps): React.JSX.Element {
+  return (
+    <SharedPathsSettings
+      repo={repo}
+      paths={repo.symlinkPaths}
+      onChange={(symlinkPaths) => updateRepo(repo.id, { symlinkPaths })}
+      suggestionRoot={
+        getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID ? repo.path : undefined
+      }
+      connectionId={repo.connectionId ?? undefined}
+    />
+  )
+}
+
+export function SharedPathsSettings({
+  repo,
+  paths = EMPTY_WORKTREE_SYMLINK_PATHS,
+  onChange,
+  suggestionRoot,
+  connectionId,
+  disabled,
+  normalizePath
+}: {
+  repo: Repo
+  paths?: readonly string[]
+  onChange: (paths: string[]) => void
+  suggestionRoot?: string
+  connectionId?: string
+  disabled?: boolean
+  normalizePath?: (path: string) => string | null
+}): React.JSX.Element {
   const t = useTranslate()
   const [sharedPathsSearch] = getRepositoryGitWorktreeSearchMetadata(repo, t).sharedPaths
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
 
-  const paths = repo.symlinkPaths ?? EMPTY_WORKTREE_SYMLINK_PATHS
-  // Only local selected repos may inspect this filesystem; focused host is not ownership evidence.
-  const useLocalDirectorySuggestions = getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
-  const directorySuggestionKey = `${repo.path}\n${repo.connectionId ?? ''}`
+  const directorySuggestionKey = `${suggestionRoot ?? ''}\n${connectionId ?? ''}`
   const [directorySuggestions, setDirectorySuggestions] = useState<DirectorySuggestionState>(
     () => ({
       requestKey: directorySuggestionKey,
@@ -52,12 +79,12 @@ export function WorktreeSymlinksSection({
   )
 
   useEffect(() => {
-    if (!useLocalDirectorySuggestions) {
+    if (!suggestionRoot) {
       return
     }
     let cancelled = false
     void window.api.fs
-      .readDir({ dirPath: repo.path, connectionId: repo.connectionId ?? undefined })
+      .readDir({ dirPath: suggestionRoot, connectionId })
       .then((list) => {
         if (cancelled) {
           return
@@ -73,11 +100,11 @@ export function WorktreeSymlinksSection({
     return () => {
       cancelled = true
     }
-  }, [useLocalDirectorySuggestions, repo.path, repo.connectionId, directorySuggestionKey])
+  }, [suggestionRoot, connectionId, directorySuggestionKey])
 
   const { queryTrimmed, filtered, showLiteralItem } = useMemo(() => {
     const suggestionEntries =
-      useLocalDirectorySuggestions && directorySuggestions.requestKey === directorySuggestionKey
+      suggestionRoot && directorySuggestions.requestKey === directorySuggestionKey
         ? directorySuggestions.entries
         : []
     return getWorktreeSymlinkPathFilterState({
@@ -85,21 +112,22 @@ export function WorktreeSymlinksSection({
       suggestions: suggestionEntries,
       existingPaths: paths
     })
-  }, [query, paths, directorySuggestionKey, directorySuggestions, useLocalDirectorySuggestions])
+  }, [query, paths, directorySuggestionKey, directorySuggestions, suggestionRoot])
 
+  const invalidPath = !!(query.trim() && normalizePath && !normalizePath(query))
   const commit = (rawName: string): void => {
-    const trimmed = rawName.trim().replace(/^\/+/, '')
+    const trimmed = normalizePath ? normalizePath(rawName) : rawName.trim().replace(/^\/+/, '')
     if (!trimmed || paths.includes(trimmed)) {
       setQuery('')
       return
     }
-    updateRepo(repo.id, { symlinkPaths: [...paths, trimmed] })
+    onChange([...paths, trimmed])
     setQuery('')
     setOpen(false)
   }
 
   const handleRemove = (path: string): void => {
-    updateRepo(repo.id, { symlinkPaths: paths.filter((p) => p !== path) })
+    onChange(paths.filter((p) => p !== path))
   }
 
   return (
@@ -127,7 +155,7 @@ export function WorktreeSymlinksSection({
         action={
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-              <Button type="button" variant="outline" size="sm">
+              <Button type="button" variant="outline" size="sm" disabled={disabled}>
                 <Plus className="size-3.5" />
                 {t('auto.components.settings.WorktreeSymlinksSection.9a7cd44772', 'Add path')}
               </Button>
@@ -143,6 +171,14 @@ export function WorktreeSymlinksSection({
                   onValueChange={setQuery}
                 />
                 <CommandList>
+                  {invalidPath ? (
+                    <p role="alert" className="p-2 text-xs text-destructive">
+                      {t(
+                        'settings.project.worktrees.invalidPath',
+                        'Enter a relative path inside this repository.'
+                      )}
+                    </p>
+                  ) : null}
                   <CommandEmpty>
                     {t(
                       'auto.components.settings.WorktreeSymlinksSection.ab40b8a5f1',
@@ -152,7 +188,8 @@ export function WorktreeSymlinksSection({
                   {showLiteralItem ? (
                     <CommandItem
                       value={`__literal__:${queryTrimmed}`}
-                      onSelect={() => commit(queryTrimmed)}
+                      disabled={invalidPath}
+                      onSelect={() => commit(normalizePath ? query : queryTrimmed)}
                       className="items-center gap-2 px-3 py-2"
                     >
                       <Plus className="size-3.5 text-muted-foreground" />
@@ -170,7 +207,9 @@ export function WorktreeSymlinksSection({
                       <CommandItem
                         key={entry.name}
                         value={entry.name}
-                        disabled={alreadyAdded}
+                        disabled={
+                          alreadyAdded || (normalizePath ? !normalizePath(entry.name) : false)
+                        }
                         onSelect={() => commit(entry.name)}
                         className={cn('items-center gap-2 px-3 py-2', alreadyAdded && 'opacity-50')}
                       >
@@ -246,6 +285,7 @@ export function WorktreeSymlinksSection({
                       <Button
                         size="icon-xs"
                         variant="ghost"
+                        disabled={disabled}
                         onClick={() => handleRemove(path)}
                         aria-label={t(
                           'auto.components.settings.WorktreeSymlinksSection.1c1e35b219',

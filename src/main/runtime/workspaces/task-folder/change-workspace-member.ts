@@ -92,6 +92,7 @@ export async function changeWorkspaceMember(
         const inheritRefs = mode !== 'existing' && mode !== 'shared'
         const {
           branch = inheritRefs ? previous?.branch : undefined,
+          sparsePresetId = inheritRefs ? previous?.sparsePresetId : undefined,
           baseRef = inheritRefs ? previous?.baseRef : undefined
         } = change
         const plan = resolveManagedWorkspacePlan(store, repo, {
@@ -102,6 +103,7 @@ export async function changeWorkspaceMember(
                 resourceId,
                 mode,
                 branch: branch ?? undefined,
+                sparsePresetId: sparsePresetId ?? undefined,
                 baseRef: baseRef ?? undefined
               }
             ]

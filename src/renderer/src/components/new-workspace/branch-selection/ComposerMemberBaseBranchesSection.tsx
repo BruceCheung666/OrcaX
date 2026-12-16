@@ -125,7 +125,11 @@ export function ComposerMemberBaseBranchesSection({
   const selected = new Map(choices.map((choice) => [choice.resourceId, choice]))
   const count = resources.filter((entry) => selected.has(entry.id)).length
   const overrideCount = choices.filter(
-    (entry) => entry.branch || entry.baseRef || drafts.memberBaseBranches?.[entry.resourceId]
+    (entry) =>
+      entry.sparsePresetId ||
+      entry.branch ||
+      entry.baseRef ||
+      drafts.memberBaseBranches?.[entry.resourceId]
   ).length
   const update = (resourceId: string, choice?: WorkspaceResourceChoice): void => {
     const next = new Map(selected)

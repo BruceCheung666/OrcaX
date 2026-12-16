@@ -2882,6 +2882,10 @@
         "identityDesc": "Nom, icône et valeurs par défaut du projet."
       },
       "worktrees": {
+        "member": "Dépôt membre",
+        "scope": "S’applique aux nouvelles copies de travail de ce projet.",
+        "single": "Extraction d’un seul dépôt",
+        "invalidPath": "Saisissez un chemin relatif dans ce dépôt.",
         "defaultsTitle": "Valeurs par défaut des worktrees",
         "defaultsDesc": "Branche, répertoire et visibilité par défaut pour les nouveaux worktrees."
       },
@@ -35891,12 +35895,14 @@
       "general": "Nom affiché, répertoire du projet, icône, projet Jira et visibilité dans la barre latérale"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "Préréglage d’extraction pour {{name}}",
+      "missingPreset": "Préréglage indisponible",
       "templates": "Modèles",
       "saveTemplate": "Enregistrer comme modèle",
       "templateName": "Nom du modèle",
       "all": "Toutes les ressources",
       "none": "Espace de travail vide",
-      "templateHint": "Enregistre les ressources, les modes et les branches de base. Le nom des nouvelles branches est défini à chaque création.",
+      "templateHint": "Enregistre les ressources, les modes, les branches de base et les préréglages d’extraction partielle. Le nom des nouvelles branches est défini à chaque création.",
       "projectTitle": "Créer un projet autonome",
       "projectName": "Nom du projet",
       "projectDescription": "Sélectionnez des dépôts et dossiers sur cet hôte ou commencez avec un projet vide. La sélection peut varier selon l’espace de travail.",

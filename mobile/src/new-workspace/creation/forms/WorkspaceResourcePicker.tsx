@@ -5,9 +5,13 @@ import { useThemedStyles } from '../../../theme/themed-styles'
 import { newWorktreeFormStylesSheet } from './new-worktree-form-styles'
 import { workspaceNamingIssue } from '../../../../../src/shared/workspace/naming/workspace-directory'
 import { SectionHeader, ListGroup, ListRow } from '../../../components/list/ListGroup'
+import { PickerModal } from '../../../components/sheets/PickerModal'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import type { useWorkspaceResources } from '../runtime/use-workspace-resources'
-import type { WorkspaceResourceChoice } from '../../../../../src/shared/workspace/workspace'
+import {
+  workspaceTemplateIssue,
+  type WorkspaceResourceChoice
+} from '../../../../../src/shared/workspace/workspace'
 
 type Picker = NonNullable<ReturnType<typeof useWorkspaceResources>>
 
@@ -20,6 +24,7 @@ export function WorkspaceResourcePicker({
 }) {
   const t = useMobileTranslation()
   const [expanded, setExpanded] = useState(false)
+  const [presetMemberId, setPresetMemberId] = useState<string>()
   const { resources, templates, plan, choose } = picker
   const choices = new Map<string, WorkspaceResourceChoice>(
     (plan?.resources ?? resources.map((entry) => ({ resourceId: entry.id }))).map((entry) => [
@@ -30,7 +35,11 @@ export function WorkspaceResourcePicker({
   const issue = workspaceNamingIssue(plan)
   const styles = useThemedStyles(newWorktreeFormStylesSheet)
   const auto = t('workspace.branchChoice.automaticName', 'Automatic name')
-  const available = new Set(resources.map((entry) => entry.id))
+  const available = new Map(resources.map((entry) => [entry.id, entry]))
+  const presetMember = presetMemberId ? available.get(presetMemberId) : undefined
+  const fullCheckout = t('tasks.workspaceOptionPickers.fullCheckout', 'Full checkout')
+  const unavailable = t('sourceControl.folder.statusUnavailable', 'Unavailable')
+  const sparseTitle = t('tasks.workspaceOptionPickers.sparseCheckoutTitle', 'Sparse Checkout')
   const toggle = (id: string) => {
     const next = new Map(choices)
     if (!next.delete(id)) {
@@ -89,17 +98,18 @@ export function WorkspaceResourcePicker({
           )}
           {templates.length > 0 && (
             <ListGroup>
-              {templates.map((template) => (
-                <ListRow
-                  key={template.name}
-                  title={template.name}
-                  subtitle={t('chat.botCards.offer.template', 'Template')}
-                  disabled={
-                    disabled || template.resources.some((entry) => !available.has(entry.resourceId))
-                  }
-                  onPress={() => choose(template.resources)}
-                />
-              ))}
+              {templates.map((template) => {
+                const issue = workspaceTemplateIssue(available, template.resources)
+                return (
+                  <ListRow
+                    key={template.name}
+                    title={template.name}
+                    subtitle={issue ? unavailable : t('chat.botCards.offer.template', 'Template')}
+                    disabled={disabled || !!issue}
+                    onPress={() => choose(template.resources)}
+                  />
+                )
+              })}
             </ListGroup>
           )}
           {resources.length > 0 && (
@@ -107,6 +117,7 @@ export function WorkspaceResourcePicker({
               {resources.map((resource) => {
                 const choice = choices.get(resource.id)
                 const shared = resource.kind === 'folder' || choice?.mode === 'existing'
+                const presets = resource.sparsePresets ?? []
                 return (
                   <Fragment key={resource.id}>
                     <ListRow
@@ -150,10 +161,50 @@ export function WorkspaceResourcePicker({
                         }
                       />
                     )}
+                    {choice && !shared && (presets.length > 0 || choice.sparsePresetId) && (
+                      <ListRow
+                        title={sparseTitle}
+                        value={
+                          choice.sparsePresetId
+                            ? (presets.find((preset) => preset.id === choice.sparsePresetId)
+                                ?.name ?? unavailable)
+                            : fullCheckout
+                        }
+                        disabled={disabled}
+                        picker
+                        onPress={() => setPresetMemberId(resource.id)}
+                      />
+                    )}
                   </Fragment>
                 )
               })}
             </ListGroup>
+          )}
+          {presetMember && (
+            <PickerModal
+              visible
+              title={sparseTitle}
+              subtitle={presetMember.displayName}
+              options={[
+                { value: '', label: fullCheckout },
+                ...(presetMember.sparsePresets ?? []).map((preset) => ({
+                  value: preset.id,
+                  label: preset.name,
+                  subtitle: preset.directories.join(', ')
+                }))
+              ]}
+              selected={choices.get(presetMember.id)?.sparsePresetId ?? ''}
+              onClose={() => setPresetMemberId(undefined)}
+              onSelect={(value) =>
+                choose(
+                  [...choices.values()].map((item) =>
+                    item.resourceId === presetMember.id
+                      ? { ...item, sparsePresetId: value || undefined }
+                      : item
+                  )
+                )
+              }
+            />
           )}
         </>
       )}

@@ -36,6 +36,8 @@ type BrowseState =
   | { status: 'ready'; directories: string[] }
   | { status: 'error' }
 
+const UNAVAILABLE: BrowseState = { status: 'error' }
+
 export function SparseDirectoryPicker({
   rootPath,
   connectionId,
@@ -48,24 +50,25 @@ export function SparseDirectoryPicker({
   const [open, setOpen] = useState(false)
   const [relativePath, setRelativePath] = useState('')
   const [query, setQuery] = useState('')
-  const [state, setState] = useState<BrowseState>({ status: 'loading' })
+  const [browse, setBrowse] = useState<BrowseState>({ status: 'loading' })
+  const state = rootPath ? browse : UNAVAILABLE
 
   useEffect(() => {
     if (!open || !rootPath) {
       return
     }
     let cancelled = false
-    setState({ status: 'loading' })
+    setBrowse({ status: 'loading' })
     void window.api.fs
       .readDir({ dirPath: joinPath(rootPath, relativePath), connectionId })
       .then((entries) => {
         if (!cancelled) {
-          setState({ status: 'ready', directories: listBrowsableDirectories(entries) })
+          setBrowse({ status: 'ready', directories: listBrowsableDirectories(entries) })
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setState({ status: 'error' })
+          setBrowse({ status: 'error' })
         }
       })
     return () => {
@@ -122,7 +125,7 @@ export function SparseDirectoryPicker({
           aria-label={t('sparsePreset.addPath', 'Add a folder')}
           aria-expanded={open}
           aria-describedby={describedById}
-          disabled={disabled || !rootPath}
+          disabled={disabled}
           className="w-full justify-between"
         >
           <span className="truncate">{t('sparsePreset.addPath', 'Add a folder')}</span>

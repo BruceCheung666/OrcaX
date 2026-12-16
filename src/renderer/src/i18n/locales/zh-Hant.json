@@ -3253,6 +3253,10 @@
         "identityDesc": "名稱、圖示與全專案預設值。"
       },
       "worktrees": {
+        "member": "成員儲存庫",
+        "scope": "下列設定僅套用於此專案中新建的工作樹。",
+        "single": "單一儲存庫簽出",
+        "invalidPath": "請輸入儲存庫內的相對路徑。",
         "defaultsTitle": "工作樹預設值",
         "defaultsDesc": "新工作樹的預設分支、目錄與顯示狀態。"
       },
@@ -35326,12 +35330,14 @@
       "general": "顯示名稱、專案目錄、圖示、Jira 專案和側邊欄可見性"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "{{name}} 的簽出預設",
+      "missingPreset": "預設無法使用",
       "templates": "範本",
       "saveTemplate": "儲存為範本",
       "templateName": "範本名稱",
       "all": "所有資源",
       "none": "空白工作區",
-      "templateHint": "儲存資源、掛載方式和基底分支。每次建立時再設定新分支名稱。",
+      "templateHint": "儲存資源、掛載方式、基底分支和稀疏檢出預設。每次建立時再設定新分支名稱。",
       "projectTitle": "新增獨立專案",
       "projectName": "專案名稱",
       "projectDescription": "選取目前主機上的儲存庫和資料夾，也可以先留空。每個工作區都能單獨選擇資源。",

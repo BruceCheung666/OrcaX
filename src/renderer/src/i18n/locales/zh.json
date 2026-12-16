@@ -2206,6 +2206,10 @@
         "identityDesc": "名称、图标以及项目级默认值。"
       },
       "worktrees": {
+        "member": "成员仓库",
+        "scope": "以下设置仅应用于本项目中新建的工作树。",
+        "single": "单仓库检出",
+        "invalidPath": "请输入仓库内的相对路径。",
         "defaultsTitle": "工作树默认值",
         "defaultsDesc": "新工作树的默认分支、目录和可见性。"
       },
@@ -35256,12 +35260,14 @@
       "general": "显示名称、项目目录、图标、Jira 项目和侧边栏可见性"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "{{name}} 的检出预设",
+      "missingPreset": "预设不可用",
       "templates": "模板",
       "saveTemplate": "存为模板",
       "templateName": "模板名称",
       "all": "全部资源",
       "none": "空工作区",
-      "templateHint": "保存资源、挂载方式和基线分支。每次创建时单独设置新分支名。",
+      "templateHint": "保存资源、挂载方式、基线分支和稀疏检出预设。每次创建时单独设置新分支名。",
       "projectTitle": "新建独立项目",
       "projectName": "项目名称",
       "projectDescription": "选择当前主机上的仓库和文件夹，也可以先留空。每个工作区都能单独选择资源。",

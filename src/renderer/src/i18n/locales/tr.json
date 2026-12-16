@@ -3253,6 +3253,10 @@
         "identityDesc": "Ad, simge ve proje genelindeki varsayılanlar."
       },
       "worktrees": {
+        "member": "Üye depo",
+        "scope": "Bu projedeki yeni çalışma ağaçlarına uygulanır.",
+        "single": "Tek depo için checkout",
+        "invalidPath": "Bu depo içinde göreli bir yol girin.",
         "defaultsTitle": "Worktree varsayılanları",
         "defaultsDesc": "Yeni worktree'ler için varsayılan branch, dizin ve görünürlük."
       },
@@ -35256,12 +35260,14 @@
       "general": "Görünen ad, proje dizini, simge, Jira projesi ve kenar çubuğu görünürlüğü"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "{{name}} için checkout ön ayarı",
+      "missingPreset": "Ön ayar kullanılamıyor",
       "templates": "Şablonlar",
       "saveTemplate": "Şablon olarak kaydet",
       "templateName": "Şablon adı",
       "all": "Tüm kaynaklar",
       "none": "Boş çalışma alanı",
-      "templateHint": "Kaynakları, modları ve temel dalları kaydeder. Yeni dal adları her seferinde belirlenir.",
+      "templateHint": "Kaynakları, modları, temel dalları ve seyrek checkout ön ayarlarını kaydeder. Yeni dal adları her seferinde belirlenir.",
       "projectTitle": "Bağımsız proje oluştur",
       "projectName": "Proje adı",
       "projectDescription": "Bu makinedeki depoları ve klasörleri seçin veya boş başlayın. Her çalışma alanında farklı kaynaklar seçebilirsiniz.",
