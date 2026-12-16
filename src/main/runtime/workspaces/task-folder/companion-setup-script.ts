@@ -1,5 +1,8 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { nativeWindowsPathToPosixShellPath } from '../../../../shared/agent-launch/startup/setup-runner-command'
+import { toLinuxPath } from '../../../../shared/file-access/wsl-paths'
+import { scriptDeclaresPosixShell } from '../../../../shared/workspace-setup/setup-script-shebang'
 import type { TaskFolderMemberCheckout } from '../../../../shared/project/task-folder/task-folder-types'
 import type { WorkspaceHookOwner } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { SetupDecision, SetupTrustMismatch } from '../../../../shared/worktree/create-types'
@@ -7,6 +10,7 @@ import type { ApprovedSetupHashes } from '../../../../shared/worktree/creation/a
 import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { parseOrcaYaml } from '../../../../shared/workspace-setup/orca-yaml'
 import { hashOrcaHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
+import { buildPosixRunnerScript } from '../../../workspace-hooks/setup-runner-script-text'
 
 export type CompanionSetupStep = {
   memberId: string
@@ -124,19 +128,40 @@ export function buildChainedTaskFolderSetupScript(args: {
   anchorScript: string | undefined
   companionSteps: readonly CompanionSetupStep[]
   platform?: NodeJS.Platform
+  wsl?: boolean
 }): string | undefined {
-  const { anchorScript, companionSteps, platform = process.platform } = args
+  const { anchorScript, companionSteps, platform = process.platform, wsl } = args
   if (companionSteps.length === 0) {
     return anchorScript
   }
 
+  const windows = platform === 'win32' && !wsl
+  const scripts = windows ? companionSteps.map((step) => step.script) : []
+  if (windows && anchorScript?.trim()) {
+    scripts.push(anchorScript)
+  }
+  const gitBash = scripts.some(scriptDeclaresPosixShell)
   const blocks: string[] = []
+  const subroutines: string[] = []
+  if (gitBash) {
+    if (!scripts.every(scriptDeclaresPosixShell)) {
+      throw new Error('Cannot combine Windows cmd and Bash setup scripts in one workspace.')
+    }
+    blocks.push('#!/usr/bin/env bash')
+  }
   if (anchorScript?.trim()) {
     blocks.push(anchorScript)
   }
 
+  const shellPath = (value: string) =>
+    shellSingleQuote(
+      wsl ? toLinuxPath(value) : gitBash ? nativeWindowsPathToPosixShellPath(value) : value
+    )
   for (const step of companionSteps) {
-    if (platform === 'win32') {
+    if (windows && !gitBash) {
+      // An explicit exit /b in a successful step must return to the next step.
+      const label = `orca_setup_step_${subroutines.length}`
+      subroutines.push(`:${label}\r\n${step.script}\r\ngoto :eof`)
       blocks.push(
         [
           `echo ==^> [${escapeWindowsCmdEchoText(step.displayName)}] Running setup script`,
@@ -144,25 +169,28 @@ export function buildChainedTaskFolderSetupScript(args: {
           `pushd ${windowsCmdQuote(step.checkoutPath)} || exit /b 1`,
           `set "ORCA_ROOT_PATH=${sanitizeWindowsCmdEnvValue(step.sourcePath)}"`,
           `set "ORCA_WORKTREE_PATH=${sanitizeWindowsCmdEnvValue(step.checkoutPath)}"`,
-          step.script,
+          `call :${label}`,
           'popd',
           'endlocal'
         ].join('\r\n')
       )
     } else {
+      const checkout = shellPath(step.checkoutPath)
       blocks.push(
         [
           `printf '\\n==> [%s] Running setup script\\n' ${shellSingleQuote(step.displayName)}`,
           '(',
-          `  cd ${shellSingleQuote(step.checkoutPath)} || exit 1`,
-          `  export ORCA_ROOT_PATH=${shellSingleQuote(step.sourcePath)}`,
-          `  export ORCA_WORKTREE_PATH=${shellSingleQuote(step.checkoutPath)}`,
-          step.script,
+          `  cd ${checkout} || exit 1`,
+          `  export ORCA_ROOT_PATH=${shellPath(step.sourcePath)}`,
+          `  export ORCA_WORKTREE_PATH=${checkout}`,
+          scriptDeclaresPosixShell(step.script) ? buildPosixRunnerScript(step.script) : step.script,
           ')'
         ].join('\n')
       )
     }
   }
 
-  return blocks.join(platform === 'win32' ? '\r\n' : '\n\n')
+  return subroutines.length
+    ? [...blocks, 'goto :eof', ...subroutines].join('\r\n')
+    : blocks.join('\n\n')
 }

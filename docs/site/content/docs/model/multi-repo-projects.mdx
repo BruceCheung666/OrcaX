@@ -39,6 +39,19 @@ Choose **Save as template** to reuse the selection, checkout modes, and base ref
 
 Agents and terminals start at the workspace root. Each checkout or link lives underneath it. The workspace keeps its identity when you add or remove members.
 
+## Run setup across repositories
+
+For a standalone project or an imported parent folder, put commands that need multiple checkouts in the project's **Setup** script. When setup is enabled, Orca creates the selected resources first, runs the project script once at the workspace root, then runs setup in each new Git worktree in workspace order. Existing checkouts and shared folders get no separate setup step. If the project started from a Git repository, its own script runs only in its new checkout.
+
+| Setup step | Working directory and `ORCA_WORKTREE_PATH` | `ORCA_ROOT_PATH`           |
+| ---------- | ------------------------------------------ | -------------------------- |
+| Project    | Workspace root                             | Project directory          |
+| Git member | New checkout                               | Member's source repository |
+
+Use `ORCA_WORKSPACE_ROOT` in either step to find sibling checkouts. Check that the directories you need exist, since a workspace can contain a subset of the project. Changes to the shell environment stay within a step. Files and links are available to later steps. A failed step stops the remaining scripts.
+
+Orca applies each owner's [setup settings](/docs/model/orca-yaml) and checks shared scripts before starting the first step. If the combined script changes while you're reviewing it, Orca asks for approval again.
+
 ## Change a running workspace
 
 Open **Source Control → Resources**. **Add** attaches another project resource to this workspace. **Remove** detaches one. Commit or stash changes, including untracked files, before removing an isolated worktree. Detaching a clean worktree keeps its branch.
