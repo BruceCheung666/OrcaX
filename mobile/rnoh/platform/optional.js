@@ -14,8 +14,6 @@ export const mobileOnboardingDestination = () => '/'
 export const subscribeToDesktopNotifications = () => none
 export const attachPushRegistration = () => none
 export const unregisterPushForRemovedHost = async () => none
-// No persistent per-desktop document store or update history on Harmony.
-export const wipeHostStore = async () => {}
 export const deleteHostPageCache = async () => {}
 export const forgetHostUpdateFailures = async () => {}
 export const readMobileRelayCredentialBundle = async () => null

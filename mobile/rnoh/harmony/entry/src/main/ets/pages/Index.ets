@@ -3,12 +3,13 @@ import { webview } from '@kit.ArkWeb'
 import { fileIo as fs } from '@kit.CoreFileKit'
 import { getRNOHPackages } from '../PackageProvider'
 import { DocumentSession, OrcaShell } from '../OrcaShell'
+import { ClipboardReader } from '../Clipboard'
 
 function documentOrigin(key: string): string {
   return 'https://' + key + '.orca.invalid/'
 }
 
-const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 // ArkWeb can report a healthy WebGL context while the terminal canvas stays blank.
 const installer = "globalThis.__orcaTerminalWebgl=false;globalThis.orcaBridge={postMessage:json=>OrcaPage.postMessage(json),onmessage:null}"
 const types: Record<string, string> = {
@@ -63,6 +64,7 @@ struct Workspace {
       response.setResponseEncoding('utf-8')
       response.setResponseHeader([
         { headerKey: 'Content-Security-Policy', headerValue: policy },
+        { headerKey: 'Referrer-Policy', headerValue: 'no-referrer' },
         { headerKey: 'Cache-Control', headerValue: 'no-store' },
         { headerKey: 'X-Content-Type-Options', headerValue: 'nosniff' }
       ])
@@ -89,9 +91,23 @@ struct Workspace {
       .onLoadIntercept(event => {
         const origin = documentOrigin(this.session.key)
         const url = event.data.getRequestUrl()
-        return event.data.isMainFrame() ? url !== origin : !url.startsWith(origin)
+        if (!event.data.isMainFrame()) return !url.startsWith(origin)
+        if (url === origin) return false
+        if (event.data.isRequestGesture() && !event.data.isRedirect() && !url.startsWith(origin)) {
+          this.session.shell.emit(this.session.key, 'navigation', url)
+        }
+        return true
       })
-      .onInterceptRequest(event => this.serve(event.request.getRequestUrl()))
+      .onInterceptRequest(event => {
+        const request = event.request
+        const url = request.getRequestUrl()
+        // Only CSP-authorized passive images may leave the synthetic origin.
+        if (!request.isMainFrame() && request.getRequestMethod() === 'GET' &&
+          url.startsWith('https://') && !url.startsWith(documentOrigin(this.session.key))) {
+          return null
+        }
+        return this.serve(url)
+      })
       .opacity(this.paintedKey === this.session.key ? 1 : 0)
       .hitTestBehavior(this.paintedKey === this.session.key ? HitTestMode.Default : HitTestMode.None)
       .width('100%').height('100%')
@@ -103,9 +119,15 @@ struct Workspace {
 struct Index {
   @StorageLink('RNOHCoreContext') private ctx: RNOHCoreContext | undefined = undefined
   @StorageLink('orcaDocument') private documentKey: string = ''
+  @StorageLink('orcaCoveredDocument') private coveredKey: string = ''
+  @StorageLink('orcaPaste') private pasteRequest: number = 0
 
   onBackPress(): boolean {
-    if (!this.documentKey) {
+    if (this.pasteRequest) {
+      ClipboardReader.cancel()
+      return true
+    }
+    if (!this.documentKey || this.documentKey === this.coveredKey) {
       if (!this.ctx) return false
       this.ctx.dispatchBackPress()
       return true
@@ -130,6 +152,23 @@ struct Index {
       }
       if (this.documentKey && OrcaShell.active?.current(this.documentKey)) {
         Workspace({ session: OrcaShell.active!.current(this.documentKey)! })
+          .visibility(this.documentKey === this.coveredKey ? Visibility.Hidden : Visibility.Visible)
+      }
+      if (this.pasteRequest) {
+        Stack() {
+          Column({ space: 16 }) {
+            PasteButton().onClick((_, result) => {
+              if (result === PasteButtonOnClickResult.SUCCESS) {
+                ClipboardReader.approve(this.pasteRequest)
+              } else {
+                ClipboardReader.cancel()
+              }
+            })
+            Button($r('app.string.action_cancel')).buttonStyle(ButtonStyleMode.TEXTUAL)
+              .onClick(() => ClipboardReader.cancel())
+          }.padding(24).backgroundColor($r('sys.color.background_primary')).borderRadius(16)
+        }.width('100%').height('100%').backgroundColor($r('sys.color.mask_primary'))
+          .hitTestBehavior(HitTestMode.Default)
       }
     }.width('100%').height('100%')
   }

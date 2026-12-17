@@ -13,6 +13,7 @@ import { directPathForEndpoint } from '../../src/transport/relay/mobile-direct-e
 import { prepareMobileDeviceKeyAuthSession } from '../../src/transport/encryption/mobile-device-key-auth-session'
 import { connect } from '../../src/transport/rpc/direct-rpc-connect'
 import { forgetNativeHostQueries } from './services'
+import { setWorkspaceCacheRevoked } from './workspace-store'
 
 export const queryClient = createOrcaQueryClient()
 
@@ -32,6 +33,7 @@ export function openHostLogicalClient(host, onLog, options) {
   const client = createStableLogicalRpcClient(direct, path)
   setHostReachesOffLan(host.id, path === 'tailscale')
   const stopRevocation = watchHostRevocation(client, (revoked) => {
+    setWorkspaceCacheRevoked(host.id, revoked)
     setHostPairingRefused(host.id, revoked)
     setKeptBotsRevoked(host.id, revoked)
     if (revoked) {

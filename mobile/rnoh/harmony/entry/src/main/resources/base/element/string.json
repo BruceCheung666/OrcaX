@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "open_mail",
+      "value": "Open in an email app?"
+    },
+    {
+      "name": "open_link",
+      "value": "Open this link?"
+    },
+    {
+      "name": "action_open",
+      "value": "Open"
+    },
+    {
+      "name": "action_cancel",
+      "value": "Cancel"
+    }
+  ]
+}

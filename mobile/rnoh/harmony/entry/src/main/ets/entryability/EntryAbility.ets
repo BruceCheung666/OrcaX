@@ -6,8 +6,20 @@
  */
 
 import {RNAbility} from '@rnoh/react-native-openharmony';
+import { OrcaShell } from '../OrcaShell'
 
 export default class EntryAbility extends RNAbility {
+  override onForeground(): void {
+    OrcaShell.foreground = true
+    super.onForeground()
+  }
+
+  override onBackground(): void {
+    OrcaShell.foreground = false
+    OrcaShell.active?.pause()
+    super.onBackground()
+  }
+
   override getPagePath() {
     return 'pages/Index';
   }

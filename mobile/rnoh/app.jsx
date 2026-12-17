@@ -37,10 +37,12 @@ import { queryClient } from './platform/connection'
 import { homeRoute, RouteContext, RouterContext } from './platform/navigation'
 import { loadHosts, rememberComputer } from './computers'
 import { ConnectionError, openSession } from './session'
-import { HarmonySettings, PairComputer } from './screens'
+import { HarmonySettings, PairComputer, TemporaryConnectionLog, temporaryEditNote } from './screens'
 
 const safeArea = TurboModuleRegistry.getEnforcing('SafeAreaTurboModule')
 const defaultHome = { pathname: '/', params: {} }
+const isWorkspace = (route) =>
+  route && !route.edit && (route.pathname.startsWith('/h/') || route.pathname === '/connect')
 
 export function App() {
   const scheme = useMobileColorScheme()
@@ -92,6 +94,13 @@ export function App() {
 function Screens({ presentation }) {
   const [screen, setScreen] = useState(defaultHome)
   const back = useCallback(() => setScreen((current) => current.previous ?? defaultHome), [])
+  const dismissTo = useCallback(() => setScreen(defaultHome), [])
+  const openHostRoute = useCallback((source, route, temporary) => {
+    Keyboard.dismiss()
+    setScreen((current) =>
+      current === source ? { ...route, temporary, previous: source } : current
+    )
+  }, [])
   const push = useCallback((href) => {
     Keyboard.dismiss()
     const route = homeRoute(href)
@@ -124,8 +133,28 @@ function Screens({ presentation }) {
       current.pathname === '/settings' ? { ...route, previous: current } : route
     )
   }, [])
-  const router = useMemo(() => ({ push, replace: push, back, dismissTo: back }), [push, back])
+  const router = useMemo(() => ({ push, replace: push, back, dismissTo }), [push, back, dismissTo])
   const { pathname, params } = screen
+  const workspace = isWorkspace(screen)
+    ? screen
+    : isWorkspace(screen.previous)
+      ? screen.previous
+      : null
+  function reopenAfterEdit(edit) {
+    if (screen.temporary) {
+      const { pairing } = screen.temporary
+      setScreen({
+        pathname: '/connect',
+        params: {},
+        editReturn: screen.editReturn,
+        workspaceStorage: screen.temporary.workspaceStorage,
+        resume: { ...pairing, offer: { ...pairing.offer, ...edit } }
+      })
+    } else {
+      // Re-read the saved host without replaying the workspace's original one-shot open request.
+      setScreen(screen.editReturn ?? { pathname: '/h/' + params.hostId, params: {} })
+    }
+  }
   const home = pathname === '/'
   const picking = pathname === '/new-workspace'
   const currentRoute = useMemo(() => ({ focused: true, pathname, params }), [pathname, params])
@@ -149,19 +178,40 @@ function Screens({ presentation }) {
           </RouteContext>
           {pathname === '/settings' && <HarmonySettings />}
           {pathname === '/appearance-settings' && <AppearanceSettingsScreen />}
-          {screen.edit && (
-            <HostProtocolGate hostId={params.hostId}>
-              <EditHostScreen />
-            </HostProtocolGate>
-          )}
-          {pathname === '/connection-log' && <ConnectionLogScreen />}
-          {pathname === '/pair-scan' && (
+          {screen.edit &&
+            (screen.temporary ? (
+              <EditHostScreen
+                temporary={{
+                  host: screen.temporary.profile,
+                  note: temporaryEditNote(presentation.uiLocale),
+                  save: reopenAfterEdit
+                }}
+              />
+            ) : (
+              <HostProtocolGate hostId={params.hostId}>
+                <EditHostScreen onSaved={workspace ? reopenAfterEdit : undefined} />
+              </HostProtocolGate>
+            ))}
+          {pathname === '/connection-log' &&
+            (screen.temporary ? (
+              <TemporaryConnectionLog session={screen.temporary} />
+            ) : (
+              <ConnectionLogScreen />
+            ))}
+          {(pathname === '/pair-scan' || pathname === '/pair-confirm') && (
             <PairComputer
               code={screen.code}
+              server={params.server}
               onBack={back}
-              onConnect={(offer, remember) =>
-                setScreen({ pathname: '/connect', params: {}, offer, remember })
-              }
+              onConnect={(offer, remember) => {
+                const connect = () =>
+                  setScreen({ pathname: '/connect', params: {}, offer, remember })
+                if (screen.temporary) {
+                  screen.temporary.confirmLeave(connect)
+                } else {
+                  connect()
+                }
+              }}
             />
           )}
           {picking && (
@@ -170,8 +220,14 @@ function Screens({ presentation }) {
               onPick={(id) => push('/h/' + id + '/new-workspace')}
             />
           )}
-          {!screen.edit && (pathname.startsWith('/h/') || pathname === '/connect') && (
-            <Workspace screen={screen} presentation={presentation} back={back} />
+          {workspace && (
+            <Workspace
+              screen={workspace}
+              covered={workspace !== screen}
+              presentation={presentation}
+              back={dismissTo}
+              openHostRoute={openHostRoute}
+            />
           )}
         </NativeScreenErrorBoundary>
       </RouteContext>
@@ -179,15 +235,23 @@ function Screens({ presentation }) {
   )
 }
 
-function Workspace({ screen, presentation, back }) {
+function Workspace({ screen, covered, presentation, back, openHostRoute }) {
   const t = useMobileTranslation()
   const [progress, report] = useState(() => t('app.pairConfirm.connecting', 'Connecting…'))
   const [error, setError] = useState('')
-  const id = screen.offer ? undefined : screen.pathname.split('/')[2]
+  const id = screen.pathname === '/connect' ? undefined : screen.pathname.split('/')[2]
   const { client, state } = useHostClient(id)
   const rpc = useRpcClientContext()
+  const workspaceStorage = useMemo(() => screen.workspaceStorage ?? new Map(), [screen])
   const latest = useRef(presentation)
   const workspace = useRef(null)
+  const coveredRef = useRef(covered)
+  useLayoutEffect(() => {
+    coveredRef.current = covered
+    if (workspace.current?.screen === screen) {
+      workspace.current.cover(covered)
+    }
+  }, [covered, screen])
   useLayoutEffect(() => {
     latest.current = presentation
     workspace.current?.updatePresentation(presentation)
@@ -221,14 +285,14 @@ function Workspace({ screen, presentation, back }) {
           const hostId = deriveHostCacheKey(item.offer.publicKeyB64)
           clearMobileDeviceKeyBearerFallback(hostId)
           rpc.refreshHostClient(hostId)
-        } else {
-          Alert.alert(
-            translate('host.edit.couldNotSave', 'Couldn’t save this computer.'),
-            getMobileUiLocale().startsWith('zh')
-              ? '最多保存 8 台电脑。此次连接仍可使用。'
-              : 'You can save up to 8 computers. This connection will stay open.'
-          )
+          return true
         }
+        Alert.alert(
+          translate('host.edit.couldNotSave', 'Couldn’t save this computer.'),
+          getMobileUiLocale().startsWith('zh')
+            ? '最多保存 8 台电脑。此次连接仍可使用。'
+            : 'You can save up to 8 computers. This connection will stay open.'
+        )
       } catch {
         Alert.alert(
           translate('host.edit.couldNotSave', 'Couldn’t save this computer.'),
@@ -239,7 +303,8 @@ function Workspace({ screen, presentation, back }) {
       }
     }
     async function open() {
-      const offer = screen.offer ?? (await loadHosts()).find((host) => host.id === id)
+      const offer =
+        screen.resume?.offer ?? screen.offer ?? (await loadHosts()).find((host) => host.id === id)
       if (signal.aborted) {
         return
       }
@@ -253,8 +318,10 @@ function Workspace({ screen, presentation, back }) {
       }
       const session = await openSession({
         offer,
+        resume: screen.resume,
         sharedClient: client,
-        route: id ? screen : undefined,
+        route: id ? { pathname: screen.pathname, params: screen.params } : screen.editReturn,
+        workspaceStorage,
         readPresentation: () => latest.current,
         signal,
         report: (message) => {
@@ -263,20 +330,17 @@ function Workspace({ screen, presentation, back }) {
           }
         },
         exit,
+        openHostRoute: (route, temporary) => openHostRoute(screen, route, temporary),
         listen: (handler) => DeviceEventEmitter.addListener('orcaShell', handler),
         remember: screen.remember ? remember : undefined
       })
       if (!session || signal.aborted) {
         return
       }
-      workspace.current = session
-      let foreground = true
+      workspace.current = { ...session, screen }
+      session.cover(coveredRef.current)
       appState = AppState.addEventListener('change', (value) => {
-        if (foreground === (value === 'active')) {
-          return
-        }
-        foreground = !foreground
-        session.presence(foreground)
+        session.presence(value === 'active')
       })
     }
     void open().catch((reason) =>
@@ -287,7 +351,10 @@ function Workspace({ screen, presentation, back }) {
       )
     )
     return dispose
-  }, [screen, id, client, back, rpc])
+  }, [screen, id, client, back, rpc, openHostRoute, workspaceStorage])
+  if (covered) {
+    return null
+  }
   const message =
     error ||
     (id && !client && state === 'disconnected'

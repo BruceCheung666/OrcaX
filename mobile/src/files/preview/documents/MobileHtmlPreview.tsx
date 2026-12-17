@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import type { MobilePreviewMode } from './MobilePreviewSourceTabs'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
-import { htmlPreviewWithInertLinks } from './html-preview-inert-links'
+import { htmlPreviewWithLinkPolicy } from './html-preview-inert-links'
 import { useHtmlPreviewLinkGrant } from './use-html-preview-link-grant'
 
 export type MobileHtmlPreviewProps = {
@@ -18,7 +18,7 @@ export type MobileHtmlPreviewProps = {
 
 // Deny scripts/same-origin: artifact gets opaque origin without storage/cookies or shell bridge; native also rejects non-main-frame messages.
 // Grant user-activated top navigation only after externalNavigation negotiation (C8.1/ruling 37.2): shell cancels tapped links and opens them externally.
-// Chromium/WebKit probes allow human tap only; meta refresh/forms/_blank produce no top request and script navigation throws. Older shells render inert links as text.
+// Older shells render inert links as text. Scripts, forms, popups and automatic navigation stay blocked.
 export const MOBILE_HTML_PREVIEW_SANDBOX = 'allow-top-navigation-by-user-activation'
 
 // Without externalNavigation, omit navigation sandbox token too: older shell cancels/drops taps. Keep this fence and html-preview-inert-links rewrite; neither replaces other.
@@ -34,7 +34,7 @@ export function MobileHtmlPreview({ html, renderSource, mode, notice }: MobileHt
   // Keep the rewrite across mode switches, but defer parsing until Preview is shown.
   const getPreviewHtml = useMemo(() => {
     let rendered: string | undefined
-    return () => (rendered ??= linksOpen ? html : htmlPreviewWithInertLinks(html))
+    return () => (rendered ??= htmlPreviewWithLinkPolicy(html, linksOpen))
   }, [html, linksOpen])
 
   return (

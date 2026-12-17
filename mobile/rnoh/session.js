@@ -1,4 +1,4 @@
-import { Dimensions, Platform } from 'react-native'
+import { Alert, Dimensions, Platform } from 'react-native'
 import { getResponsiveLayoutMetrics } from '../src/layout/responsive-layout-metrics'
 import { readvertiseOnPageChange } from '../src/transport/connection/mobile-runtime-capability-negotiation'
 import { exchangePairingTicket } from '../src/pairing/pairing-ticket-exchange'
@@ -8,6 +8,8 @@ import {
 } from '../src/pairing/mobile-device-key-registration'
 import { prepareMobileDeviceKeyAuthSession } from '../src/transport/encryption/mobile-device-key-auth-session'
 import { connect } from '../src/transport/rpc/direct-rpc-connect'
+import { createConnectionLogStore } from '../src/diagnostics/connection/connection-log-buffer'
+import { openConnectionClientLog } from '../src/diagnostics/connection/persisted-connection-log-store'
 import { runRpcOperation } from '../src/transport/rpc/rpc-operation'
 import { hostStatusSchema } from '../src/transport/hosts/host-status-reply-schema'
 import { evaluateCompat } from '../src/transport/connection/protocol-compat'
@@ -19,7 +21,13 @@ import { fetchMobileWebBundle } from '../src/transport/web-bundle/mobile-web-bun
 import { shellDownloadedAssets } from '../src/transport/web-bundle/mobile-web-bundle-reply-schemas'
 import { deriveHostCacheKey } from '../src/mobile-web-shell/generations/host-cache-key'
 import { createBridgeHost } from '../src/mobile-web-shell/host-bridge/bridge-host'
-import { isHostWorkspaceStorageKey } from '../src/mobile-web-shell/page-storage/page-storage-keys'
+import {
+  isHostWorkspaceStorageKey,
+  pageRouteWorkspace
+} from '../src/mobile-web-shell/page-storage/page-storage-keys'
+import { BRIDGE_OPEN_ROUTE_PARAM } from '../src/mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
+import { shellScreenRoute } from '../src/mobile-web-shell/routing/shell-screen-route'
+import { cancelledShellNavigationTarget } from '../src/mobile-web-shell/routing/cancelled-navigation-target'
 import {
   clientIdForStoredToken,
   migratedDeviceTokenFor
@@ -29,6 +37,12 @@ import { writeMirroredStorage } from '../src/storage/mirrored-storage-keys'
 import { translate } from '../src/i18n/mobile-i18n'
 import preferences, { chatTextKey, pagePreferences } from './platform/preferences'
 import { triggerSelection } from './platform/services'
+import { workspaceHostRoute } from './platform/navigation'
+import {
+  createWorkspaceDevice,
+  harmonyRouteView,
+  harmonyWorkspaceClient
+} from './platform/workspace'
 import { recordHostOpened } from './computers'
 import { shell, getRandomValues } from './crypto'
 
@@ -37,14 +51,6 @@ export class ConnectionError extends Error {}
 const noop = () => {}
 // The page multiplies 17px chat prose by size / 14. Keep the phone scale on Harmony tablets.
 const tabletChatText = JSON.stringify({ size: 14, lineSpacing: 'default', v: 2 })
-const grants = [
-  'navigate',
-  'haptics',
-  'storage',
-  'native.storage.read',
-  'native.clipboard.write',
-  'externalLink'
-]
 const sessionId = () =>
   Array.from(getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 
@@ -112,18 +118,22 @@ async function install(client, status, signal, report) {
 
 export async function openSession({
   offer,
+  resume,
   sharedClient,
   route,
+  workspaceStorage,
   readPresentation,
   signal,
   report,
   exit,
+  openHostRoute,
   listen,
   remember
 }) {
   const fresh = !sharedClient
   const id = deriveHostCacheKey(offer.publicKeyB64)
-  const screen = route ?? { pathname: '/h/' + id, params: {} }
+  const hostPath = '/h/' + id
+  let screen = route ?? { pathname: hostPath, params: {} }
   if (screen.pathname.split('/')[2] !== id) {
     throw new ConnectionError(
       translate(
@@ -133,13 +143,22 @@ export async function openSession({
     )
   }
   const key = sessionId()
-  let client, host, timer, subscription, unwatch, unsubscribe
+  // A new pairing may share a public key with a saved computer, but never its diagnostics.
+  const logs = fresh ? createConnectionLogStore() : undefined
+  let client, host, timer, subscription, unwatch, unsubscribe, device
+  let covered = false
+  let detail, editReturn
+  function publishRoute(next) {
+    screen = next
+    host.publishRoute(screen)
+  }
   const close = () => {
     clearTimeout(timer)
     subscription?.remove()
     unwatch?.()
     unsubscribe?.()
     host?.dispose()
+    device?.dispose()
     if (fresh) {
       client?.close()
     }
@@ -154,6 +173,7 @@ export async function openSession({
       sharedClient ??
       connect(offer.endpoint, token, offer.publicKeyB64, {
         hostId: id,
+        onLog: openConnectionClientLog(id, logs),
         prepareDeviceKeyAuth: sessionKey
           ? (allowDeviceKey) =>
               prepareMobileDeviceKeyAuthSession({ allowDeviceKey, deviceToken: token, sessionKey })
@@ -179,9 +199,10 @@ export async function openSession({
     return status
   }
   try {
-    let status = await authenticate(offer.deviceToken)
+    let status = await authenticate(offer.deviceToken, resume?.registeredKey)
     let token = offer.deviceToken
-    if (fresh && !signal.aborted) {
+    let temporary = resume
+    if (fresh && !resume && !signal.aborted) {
       const { v, endpoint, publicKeyB64, deviceToken: ticket } = offer
       const { deviceToken, registeredKey } = await finalizeMobilePairingCredential({
         platform: Platform.OS,
@@ -196,12 +217,13 @@ export async function openSession({
         client.close()
         status = await authenticate(token, registeredKey)
       }
-      if (remember && !signal.aborted) {
-        await remember({
-          name: status.machineName || 'OrcaX',
-          offer: { v, endpoint, publicKeyB64, scope: 'mobile', deviceToken: token },
-          registeredKey
-        })
+      const pairing = {
+        name: status.machineName || 'OrcaX',
+        offer: { v, endpoint, publicKeyB64, scope: 'mobile', deviceToken: token },
+        registeredKey
+      }
+      if (!signal.aborted && !(await remember?.(pairing))) {
+        temporary = pairing
       }
     }
     if (signal.aborted) {
@@ -215,7 +237,11 @@ export async function openSession({
     if (signal.aborted) {
       return
     }
-    if (!manifest.routes.some((entry) => matchesRoutePattern(screen.pathname, entry.pathname))) {
+    const view = harmonyRouteView(manifest.routes, hostPath, !temporary)
+    if (
+      !view.ownsHostArea ||
+      !view.pageRoutes.some((pattern) => matchesRoutePattern(screen.pathname, pattern))
+    ) {
       throw new ConnectionError(
         translate(
           'host.edit.updateStepsDesktop',
@@ -258,35 +284,72 @@ export async function openSession({
       )
     // Rotation can change the window while the desktop bundle is downloading.
     const { colorScheme, safeAreaInsets, uiLocale } = readPresentation()
-    host = createBridgeHost({
+    let foreground = true
+    const isFocused = () => foreground && !covered && !signal.aborted
+    device = createWorkspaceDevice({
+      shell,
+      key,
+      id,
       client,
+      grants: view.routeGrants,
+      workspaceStorage,
+      isFocused
+    })
+    function leave() {
+      confirmLeave(() => exit())
+    }
+    function confirmLeave(onLeave) {
+      const unsaved =
+        temporary &&
+        [...workspaceStorage.keys()].some((name) => name.startsWith('orca:terminalDrafts:'))
+      if (!unsaved) {
+        onLeave()
+        return
+      }
+      const zh = uiLocale.startsWith('zh')
+      Alert.alert(
+        zh ? '要退出临时连接吗？' : 'Leave this temporary connection?',
+        zh
+          ? '退出后，这次连接中未发送的聊天草稿会丢失。'
+          : 'Leaving will discard unsent chat drafts from this connection.',
+        [
+          { text: translate('common.cancel', 'Cancel'), style: 'cancel' },
+          { text: zh ? '舍弃并退出' : 'Discard and leave', style: 'destructive', onPress: onLeave }
+        ]
+      )
+    }
+    const profile = {
+      id,
+      name: offer.personalName ?? (status.machineName || offer.name || 'OrcaX'),
+      personalName: offer.personalName,
+      lastKnownMachineName: status.machineName || offer.lastKnownMachineName,
+      endpoint: offer.endpoint,
+      lastConnected: Date.now()
+    }
+    host = createBridgeHost({
+      client: harmonyWorkspaceClient(client),
       sessionId: key,
       buildId: manifest.buildId,
       sessionEstablished: false,
       route: screen,
-      pageRoutes: manifest.routes.map((r) => r.pathname),
-      pageRouteGrants: manifest.routes.map(
-        ({ pathname, grants: required, optionalGrants = [] }) => ({
-          pathname,
-          grants: grants.filter((g) => required.includes(g) || optionalGrants.includes(g))
-        })
-      ),
-      routeGrants: grants,
-      ownsHostArea: true,
+      ...view,
       uiLocale,
       colorScheme,
       safeAreaInsets,
-      host: {
-        id,
-        name: status.machineName || 'OrcaX',
-        endpoint: offer.endpoint,
-        lastConnected: Date.now()
-      },
+      host: profile,
       readHostStatus: () => status,
       readClientIdentity: () =>
         client.getAuthenticatedDeviceKeyId?.() ?? clientIdForStoredToken(token),
       readStorage: () => ({ storage, storageOversize: [] }),
       onStorageWrite: (name, raw) => {
+        if (isHostWorkspaceStorageKey(name, id)) {
+          if (raw === null) {
+            workspaceStorage.delete(name)
+          } else {
+            workspaceStorage.set(name, raw)
+          }
+          return
+        }
         const normalize = pagePreferences.get(name)
         const value = normalize ? normalize(raw) : raw
         if (normalize) {
@@ -304,23 +367,44 @@ export async function openSession({
         }
       },
       post: async (json) => shell.post(key, json),
-      // The workspace header dismisses to Home ("/") even when the page has its own history.
-      onNavigate: (href) => (href === '/' ? exit() : shell.unsupported()),
+      onNavigate: (href) => {
+        if (covered || signal.aborted) {
+          return
+        }
+        if (href === '/') {
+          return leave()
+        }
+        const target = workspaceHostRoute(href, id)
+        if (!target) {
+          return shell.unsupported()
+        }
+        // In split view the page may pop its session when it hands the editor to the shell.
+        editReturn = target.edit ? detail : null
+        openHostRoute(
+          { ...target, editReturn },
+          temporary && {
+            profile,
+            client,
+            logs,
+            version: status.appVersion,
+            workspaceStorage,
+            confirmLeave,
+            pairing: temporary
+          }
+        )
+      },
       onNavigateBack: () => {
-        exit()
+        if (!covered) {
+          leave()
+        }
         return 'popped'
       },
-      serveNativeVerb: async (verb, params) => {
-        if (verb === 'native.storage.read' && isHostWorkspaceStorageKey(params.key, id)) {
-          return { value: storage[params.key] ?? null }
+      serveNativeVerb: device.serve,
+      onExternalLink: (url) => {
+        if (isFocused()) {
+          void shell.link(key, url)
         }
-        if (verb === 'native.clipboard.write' && params.mime === 'text') {
-          await shell.copy(params.value)
-          return { written: true }
-        }
-        throw new Error('Unsupported capability')
       },
-      onExternalLink: (url) => shell.link(url),
       onHaptic: triggerSelection,
       onPageReady: noop,
       onPagePainted: () => {
@@ -335,8 +419,19 @@ export async function openSession({
         }
       },
       onPageBackClaim: noop,
-      onPageLocation: noop,
-      onRouteParamClear: noop,
+      onPageLocation: (href) => {
+        detail =
+          pageRouteWorkspace(href.split('?')[0])?.hostId === id
+            ? shellScreenRoute({ pathname: hostPath, params: { [BRIDGE_OPEN_ROUTE_PARAM]: href } })
+            : null
+      },
+      onRouteParamClear: (param, value) => {
+        if (param === BRIDGE_OPEN_ROUTE_PARAM && screen.params?.[param] === value) {
+          const params = { ...screen.params }
+          delete params[param]
+          publishRoute({ pathname: screen.pathname, params })
+        }
+      },
       onPageFault: failed,
       onRouteRefused: failed
     })
@@ -347,8 +442,14 @@ export async function openSession({
       if (event.type === 'message') {
         host.receive(event.json)
       }
-      if (event.type === 'back' && !host.sendBack()) {
-        exit()
+      if (event.type === 'navigation' && isFocused()) {
+        const target = cancelledShellNavigationTarget(event.json)
+        if (target) {
+          void shell.link(key, target)
+        }
+      }
+      if (event.type === 'back' && !covered && !host.sendBack()) {
+        leave()
       }
       if (event.type === 'fault') {
         failed()
@@ -357,17 +458,45 @@ export async function openSession({
     timer = setTimeout(failed, 30000)
     shell.open(key, JSON.stringify(Object.fromEntries(files)))
     let round = 0
+    function publishPresence(active) {
+      if (!active) {
+        device.pause()
+      }
+      if (active && fresh) {
+        client.notifyForeground('app-resume')
+      }
+      host.sendAppFrame(active ? { type: 'appResumed', round: ++round } : { type: 'appInactive' })
+    }
     return {
       updatePresentation(next) {
         host.publishSafeAreaInsets(next.safeAreaInsets)
         host.publishColorScheme(next.colorScheme)
         host.publishUiLocale(next.uiLocale)
       },
-      presence(active) {
-        if (active && fresh) {
-          client.notifyForeground('app-resume')
+      cover(next) {
+        if (covered === next) {
+          return
         }
-        host.sendAppFrame(active ? { type: 'appResumed', round: ++round } : { type: 'appInactive' })
+        covered = next
+        shell.cover(key, covered)
+        if (foreground) {
+          publishPresence(!covered)
+        }
+        if (!covered && editReturn && !detail && screen.pathname === hostPath) {
+          publishRoute(editReturn)
+        }
+        if (!covered) {
+          editReturn = null
+        }
+      },
+      presence(active) {
+        if (foreground === active) {
+          return
+        }
+        foreground = active
+        if (!covered) {
+          publishPresence(active)
+        }
       }
     }
   } catch (error) {

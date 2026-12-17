@@ -1,11 +1,15 @@
 import { credential } from './PairedComputers'
+import { PickedMedia } from './PickedMedia'
+import { OutgoingFiles } from './OutgoingFiles'
+import { WorkspaceStore } from './WorkspaceStore'
+import { ClipboardReader } from './Clipboard'
 import { UITurboModule } from '@rnoh/react-native-openharmony'
 import { cryptoFramework } from '@kit.CryptoArchitectureKit'
 import { util } from '@kit.ArkTS'
 import { fileIo as fs } from '@kit.CoreFileKit'
 import { deviceInfo, pasteboard } from '@kit.BasicServicesKit'
 import { scanBarcode, scanCore } from '@kit.ScanKit'
-import { promptAction } from '@kit.ArkUI'
+import { promptAction, window } from '@kit.ArkUI'
 import { preferences } from '@kit.ArkData'
 import { i18n } from '@kit.LocalizationKit'
 import { image } from '@kit.ImageKit'
@@ -16,18 +20,37 @@ export class DocumentSession {
   key: string
   paths: Map<string, string>
   shell: OrcaShell
+  media: PickedMedia
+  outgoing: OutgoingFiles
 
-  constructor(key: string, paths: Map<string, string>, shell: OrcaShell) {
+  constructor(key: string, paths: Map<string, string>, shell: OrcaShell, media: PickedMedia, outgoing: OutgoingFiles) {
     this.key = key
     this.paths = paths
     this.shell = shell
+    this.media = media
+    this.outgoing = outgoing
   }
   deliver: (json: string) => void = () => {}
 }
 
 export class OrcaShell extends UITurboModule {
   static active?: OrcaShell
+  static foreground: boolean = true
   private document?: DocumentSession
+  private store: WorkspaceStore = new WorkspaceStore()
+
+  private focused(key: string): boolean {
+    return OrcaShell.foreground && !!this.current(key) && AppStorage.get<string>('orcaCoveredDocument') !== key
+  }
+
+  pause(): void {
+    ClipboardReader.cancel()
+    this.document?.outgoing.suspend()
+  }
+
+  workspaceStore(host: string, table: string, action: string, data: string): Promise<string> {
+    return this.store.run(this.ctx.uiAbilityContext, host, table, action, data)
+  }
 
   private path(hash: string): string {
     if (!/^[a-f0-9]{64}$/.test(hash)) throw new Error('Invalid asset')
@@ -89,7 +112,10 @@ export class OrcaShell extends UITurboModule {
     const paths = new Map<string, string>()
     for (const name of Object.keys(files)) paths.set(name, this.path(files[name]))
     OrcaShell.active = this
-    this.document = new DocumentSession(key, paths, this)
+    this.pause()
+    this.document?.media.close()
+    const context = this.ctx.uiAbilityContext
+    this.document = new DocumentSession(key, paths, this, new PickedMedia(context, key), new OutgoingFiles(context, key))
     AppStorage.setOrCreate('orcaDocument', key)
     this.prune(this.document).catch(() => {})
   }
@@ -101,7 +127,10 @@ export class OrcaShell extends UITurboModule {
     for (const name of await fs.listFile(directory)) {
       if (this.document !== document) return
       const path = directory + '/' + name
-      if (/^orca-[a-f0-9]{64}(\.part)?$/.test(name) && !keep.has(path)) {
+      const abandoned = /^orca-media-[a-f0-9]{32}-\d+$/.test(name) && !name.startsWith(document.media.prefix)
+      if (/^orca-out-[a-f0-9]{32}-\d+$/.test(name) && !name.startsWith(document.outgoing.prefix)) {
+        await fs.rmdir(path)
+      } else if (abandoned || (/^orca-[a-f0-9]{64}(\.part)?$/.test(name) && !keep.has(path))) {
         await fs.unlink(path)
       }
     }
@@ -115,16 +144,62 @@ export class OrcaShell extends UITurboModule {
     if (this.current(key)) AppStorage.setOrCreate('orcaPaintedDocument', key)
   }
 
+  cover(key: string, covered: boolean): void {
+    if (covered && this.current(key)) this.pause()
+    if (this.current(key)) AppStorage.setOrCreate('orcaCoveredDocument', covered ? key : '')
+  }
+
   close(key: string): void {
     if (!this.current(key)) return
+    this.pause()
+    this.document?.media.close()
     this.document = undefined
     OrcaShell.active = undefined
     AppStorage.setOrCreate('orcaDocument', '')
     AppStorage.setOrCreate('orcaPaintedDocument', '')
+    AppStorage.setOrCreate('orcaCoveredDocument', '')
   }
 
   post(key: string, json: string): void {
     this.current(key)?.deliver(json)
+  }
+
+  private outgoing(key: string): OutgoingFiles {
+    const document = this.current(key)
+    if (!document || !this.focused(key)) throw new Error('Inactive document')
+    return document.outgoing
+  }
+
+  async beginTransfer(key: string, id: number, name: string, limit: number): Promise<void> {
+    return this.outgoing(key).begin(id, name, limit)
+  }
+
+  async writeTransfer(key: string, id: number, offset: number, data: string): Promise<void> {
+    return this.outgoing(key).write(id, offset, data)
+  }
+
+  async presentTransfer(key: string, id: number, action: string, detail: string): Promise<boolean> {
+    return this.outgoing(key).present(id, action, detail)
+  }
+
+  discardTransfer(key: string, id: number): void {
+    this.current(key)?.outgoing.discard(id)
+  }
+
+  async pickMedia(key: string, source: string, limit: number, maxBytes: number): Promise<string> {
+    const document = this.current(key)
+    if (!document) throw new Error('Closed document')
+    return document.media.pick(source, limit, maxBytes)
+  }
+
+  async readMedia(key: string, id: string, offset: number, length: number): Promise<string> {
+    const document = this.current(key)
+    if (!document) throw new Error('Closed document')
+    return document.media.read(id, offset, length)
+  }
+
+  releaseMedia(key: string, id: string): void {
+    this.current(key)?.media.release(id)
   }
 
   emit(key: string, type: string, json: string = ''): void {
@@ -147,7 +222,7 @@ export class OrcaShell extends UITurboModule {
   }
 
   async paste(): Promise<string> {
-    return (await pasteboard.getSystemPasteboard().getData()).getPrimaryText()
+    return ClipboardReader.text()
   }
 
   timeZone(): string {
@@ -188,16 +263,42 @@ export class OrcaShell extends UITurboModule {
     return ''
   }
 
-  link(url: string): void {
-    if (!/^https:\/\/[^\s/@?#]+(?:\/[^\s]*)?$/.test(url)) return
-    const document = this.document
-    promptAction.showDialog({ title: '在浏览器中打开？', message: url,
-      buttons: [{ text: '取消', color: '' }, { text: '打开', color: '' }]
-    }).then(result => {
-      if (result.index === 1 && document && this.document === document) {
-        this.ctx.uiAbilityContext.openLink(url).catch(() => this.unsupported())
+  private openingLink: boolean = false
+
+  async link(key: string, url: string): Promise<boolean> {
+    if (this.openingLink || !this.focused(key)) return false
+    const mail = /^mailto:[^\s?#]+(?:\?[^\s]*)?$/i.test(url)
+    if ((!mail && !/^https?:\/\/[^\s/@?#]+(?:\/[^\s]*)?$/i.test(url)) ||
+      /[\u0000-\u001f\u007f]/.test(url) || url.length > 16384) {
+      this.unsupported()
+      return false
+    }
+    this.openingLink = true
+    try {
+      const context = this.ctx.uiAbilityContext
+      const ui = (await window.getLastWindow(context)).getUIContext()
+      if (!this.focused(key)) return false
+      const choice = await ui.getPromptAction().showDialog({
+        title: mail ? $r('app.string.open_mail') : $r('app.string.open_link'),
+        message: url,
+        buttons: [
+          { text: $r('app.string.action_cancel'), color: $r('sys.color.font_primary') },
+          { text: $r('app.string.action_open'), color: $r('sys.color.font_primary') }
+        ]
+      })
+      if (choice.index !== 1 || !this.focused(key)) return false
+      if (mail) {
+        await context.startAbility({ action: 'ohos.want.action.sendToData', uri: url })
+      } else {
+        await context.openLink(url)
       }
-    }).catch(() => {})
+      return true
+    } catch (error) {
+      if (this.current(key) && (error as Error).message !== 'cancel') this.unsupported()
+      return false
+    } finally {
+      this.openingLink = false
+    }
   }
 
   unsupported(): void {

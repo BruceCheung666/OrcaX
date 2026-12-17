@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Activity, Clipboard, Laptop, ScanQrCode, SunMoon } from 'lucide-react-native'
 import { View } from 'react-native'
 import { SettingsScreen, SettingsSection } from '../src/settings/settings-screen-frame'
@@ -13,6 +13,9 @@ import { MobileSwitch } from '../src/components/controls/MobileSwitch'
 import { MobileStateView } from '../src/components/feedback/MobileStateView'
 import { useMobileTranslation, useMobileUiLocale } from '../src/i18n/use-mobile-translation'
 import { hostEndpointLabel } from '../src/transport/hosts/host-endpoint-label'
+import { directPathForEndpoint } from '../src/transport/relay/mobile-direct-endpoint-probe'
+import { ConnectionDiagnosticsScreen } from '../src/diagnostics/connection-diagnostics-screen'
+import { createNativeDiagnosticsOperations } from '../src/diagnostics/native-diagnostics-operations'
 import { formatHostKeyFingerprint } from '../src/pairing/pairing-peer-identity'
 import { useMobileColors } from '../src/theme/use-mobile-color-scheme'
 import { spacing } from '../src/theme/mobile-theme'
@@ -35,6 +38,24 @@ const rememberLabels = {
   'zh-Hant': '記住這台電腦'
 }
 
+const temporaryEditNotes = {
+  de: 'Dieser Computer ist nicht gespeichert. Änderungen gelten nur für diese Verbindung.',
+  en: 'This computer is not saved. Changes apply only to this connection.',
+  es: 'Este equipo no está guardado. Los cambios solo se aplican a esta conexión.',
+  fr: 'Cet ordinateur n’est pas enregistré. Les modifications s’appliquent uniquement à cette connexion.',
+  ja: 'このコンピュータは保存されていません。変更は今回の接続にのみ適用されます。',
+  ko: '이 컴퓨터는 저장되지 않았습니다. 변경 사항은 이번 연결에만 적용됩니다.',
+  pt: 'Este computador não está salvo. As alterações valem apenas para esta conexão.',
+  ru: 'Этот компьютер не сохранён. Изменения действуют только для текущего подключения.',
+  tr: 'Bu bilgisayar kaydedilmedi. Değişiklikler yalnızca bu bağlantı için geçerlidir.',
+  zh: '未保存这台电脑。修改仅在本次连接中生效。',
+  'zh-Hant': '未儲存這台電腦。修改僅在本次連線中生效。'
+}
+
+export function temporaryEditNote(locale) {
+  return temporaryEditNotes[locale] ?? temporaryEditNotes.en
+}
+
 export function ProtocolBlockScreen({ verdict }) {
   const router = useRouter()
   const t = useMobileTranslation()
@@ -50,7 +71,7 @@ export function ProtocolBlockScreen({ verdict }) {
   )
 }
 
-export function PairComputer({ code, onBack, onConnect }) {
+export function PairComputer({ code, server, onBack, onConnect }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const [input, setInput] = useState(code)
@@ -104,7 +125,14 @@ export function PairComputer({ code, onBack, onConnect }) {
     }
   }, [scanning])
   return (
-    <SettingsScreen title={t('home.computers.pairComputer', 'Pair a computer')} onBack={onBack}>
+    <SettingsScreen
+      title={
+        server && offer
+          ? t('app.pairConfirm.pairNamedServer', 'Pair with {{server}}?', { server })
+          : t('home.computers.pairComputer', 'Pair a computer')
+      }
+      onBack={onBack}
+    >
       {offer ? (
         <>
           <SettingsSection
@@ -195,6 +223,49 @@ export function PairComputer({ code, onBack, onConnect }) {
         onCancel={() => setPasting(false)}
       />
     </SettingsScreen>
+  )
+}
+
+// A temporary pairing has no catalog entry. Read its own socket without opening a saved host.
+export function TemporaryConnectionLog({ session }) {
+  const { profile, client, logs, version } = session
+  const router = useRouter()
+  const activePath = directPathForEndpoint(profile.endpoint)
+  const state = useSyncExternalStore(
+    (notify) => client.onStateChange(notify),
+    () => client.getState()
+  )
+  const entries = useSyncExternalStore(
+    (notify) => logs.subscribe(profile.id, notify),
+    () => logs.get(profile.id)
+  )
+  const device = useMemo(
+    () =>
+      createNativeDiagnosticsOperations(
+        profile,
+        {
+          getState: () => client.getState(),
+          getReconnectAttempt: () => client.getReconnectAttempt(),
+          getLastConnectedAt: () => client.getLastConnectedAt(),
+          getActivePath: () => activePath,
+          getPendingPath: () => null
+        },
+        version,
+        logs
+      ),
+    [profile, logs, client, activePath, version]
+  )
+  return (
+    <ConnectionDiagnosticsScreen
+      device={device}
+      host={profile}
+      state={state}
+      reconnectAttempts={client.getReconnectAttempt()}
+      activePath={activePath}
+      entries={entries}
+      writeClipboard={(report) => shell.copy(report)}
+      onBack={router.back}
+    />
   )
 }
 

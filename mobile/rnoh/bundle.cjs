@@ -26,6 +26,7 @@ const platformModules = {
   'react-native-reanimated': 'platform/motion.jsx'
 }
 const replacements = {
+  'device-store/device-store': 'platform/workspace-store.js',
   'transport/encryption/direct-e2ee-framing-policy': 'framing.js',
   'host-catalog/host-store': 'computers.js',
   'host-catalog/scrub-migrated-host-token': 'computers.js',
@@ -49,7 +50,6 @@ const optional = [
   'host-credentials/mobile-relay-credential-bundle',
   'notifications/mobile-notifications',
   'notifications/push-registration',
-  'device-store/device-store',
   'mobile-web-shell/generations/removed-host-shell-cache',
   '../modules/orca-mobile-web-shell/src/index',
   '../modules/orca-reserved-regions/src'

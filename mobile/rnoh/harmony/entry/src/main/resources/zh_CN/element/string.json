@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "open_mail",
+      "value": "在邮件应用中打开？"
+    },
+    {
+      "name": "open_link",
+      "value": "打开此链接？"
+    },
+    {
+      "name": "action_open",
+      "value": "打开"
+    },
+    {
+      "name": "action_cancel",
+      "value": "取消"
+    }
+  ]
+}
