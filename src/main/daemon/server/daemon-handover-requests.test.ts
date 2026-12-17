@@ -437,10 +437,12 @@ it
               replaceDaemonProvider(restarted)
               router = restarted
             }
-            const relay = await checkRetainedRelay('after', 'before\nafter')
+            // Lookup subscribes to relay events, so check PTY cleanup before that subscription.
+            const [relay] = retained
             expect(relay['eventListeners']['listeners']).toHaveLength(0)
             expect(relay['disconnectedListeners']['listeners']).toHaveLength(1)
             expect(relay.legacyReleaseListeners.size).toBe(0)
+            expect(await checkRetainedRelay('after', 'before\nafter')).toBe(relay)
             await closeRelay(relay, idle.relayId)
             await closeRelay(relay, active.relayId)
           }
