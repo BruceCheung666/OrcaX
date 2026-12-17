@@ -1,10 +1,10 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="../../resources/build/icon.png" alt="OrcaX" width="64" valign="middle" /></a> OrcaX
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub yıldızları" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Tüm sürümlerdeki toplam indirme sayısı" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="https://img.shields.io/github/stars/BruceCheung666/OrcaX?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub yıldızları" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX/releases"><img src="https://img.shields.io/github/downloads/BruceCheung666/OrcaX/total" alt="Tüm sürümlerdeki toplam indirme sayısı" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Lisans: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Orca Discord'una katılın" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Orca'yı X'te takip edin" /></a>
@@ -20,7 +20,7 @@
   Codex, Claude Code, OpenCode veya Pi'yi yan yana çalıştırın - her biri kendi worktree'sinde, hepsi tek yerden takip edilir.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Orca'yı indirin</ins></a></h3>
+<h3 align="center"><a href="https://github.com/BruceCheung666/OrcaX/releases/latest"><ins>OrcaX’i indirin</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Paralel worktree'lerde ajan çalıştıran Orca masaüstü uygulaması, köşede Orca mobil yardımcı uygulaması" width="960" />
@@ -36,7 +36,7 @@
 
 Ajanlarınızı telefonunuzdan izleyin ve yönlendirin - bir ajan işini bitirdiğinde bildirim alın, nerede olursanız olun takip talimatı gönderin.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK](https://orca.dev/download/android) · [Dokümanlar →](https://orca.dev/docs/mobile)
+[OrcaX · iOS](../../mobile/README.md#ios) · [Android](../../mobile/README.md#android) · [HarmonyOS](../../mobile/README.md#harmonyos)
 
 </td>
 <td width="50%">
@@ -164,7 +164,7 @@ Orca'yı ajanlar da kullanır - her akışı `orca worktree create`, `snapshot`,
 - **[Zengin repo önizlemeleri](https://orca.dev/docs/editing/markdown)** - Çalışma alanında Markdown, görsel, PDF ve repo dokümanlarını önizleyin.
 - **[Bilgisayar Kullanımı](https://orca.dev/docs/cli/computer-use)** - Bir akış gerçek etkileşim gerektirdiğinde ajanların masaüstü uygulamalarını ve görünür arayüzü kullanmasına izin verin.
 - **[Bildirimler ve okunmadı durumu](https://orca.dev/docs/notifications)** - Bir ajan bittiğinde ya da ilginizi istediğinde haberiniz olsun; sonra dönmek için konuşmaları okunmadı olarak işaretleyin.
-- **Ve çok daha fazlası** - her gün sürüm çıkarıyoruz, bu liste sürekli geride kalıyor. Asıl özellik listesi [changelog](https://github.com/stablyai/orca/releases).
+- **Ve çok daha fazlası** - her gün sürüm çıkarıyoruz, bu liste sürekli geride kalıyor. Asıl özellik listesi [changelog](https://github.com/BruceCheung666/OrcaX/releases).
 
 ---
 
@@ -216,25 +216,16 @@ Orca'yı ajanlar da kullanır - her akışı `orca worktree create`, `snapshot`,
 
 ### Masaüstü - macOS, Windows, Linux
 
-- **[orca.dev üzerinden indirin](https://orca.dev/download)**
-- Ya da derlemeyi doğrudan alın: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Tüm derlemeler](https://github.com/stablyai/orca/releases/latest)
-
-_Ya da bir paket yöneticisiyle:_
-
-```bash
-# macOS (Homebrew)
-brew install --cask stablyai/orca/orca
-
-# Arch Linux (AUR) - kaynaktan derlemek için stably-orca-git
-yay -S stably-orca-bin
-```
+- **[GitHub üzerinden indirin](https://github.com/BruceCheung666/OrcaX/releases/latest)**
+- Ya da derlemeyi doğrudan alın: [macOS Apple Silicon](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-arm64.dmg) · [macOS Intel](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-x64.dmg) · [Windows x64 (.exe)](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-windows-setup.exe) · [Linux x64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux.AppImage) · [Linux ARM64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux-arm64.AppImage) · [Tüm derlemeler](https://github.com/BruceCheung666/OrcaX/releases/latest)
+- [Homebrew · orcax.rb](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax.rb) · [SHA256SUMS.txt](https://github.com/BruceCheung666/OrcaX/releases/latest/download/SHA256SUMS.txt)
 
 ### Mobil Yardımcı - iOS, Android
 
 Ajanlarınızı telefonunuzdan izlemek ve yönlendirmek için masaüstü uygulamanızla eşleştirin.
 
-- **iOS:** [App Store'dan indirin](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [APK'yı indirin](https://orca.dev/download/android) · [Kurulum rehberi](https://orca.dev/docs/android-apk)
+- **iOS:** [OrcaX](../../mobile/README.md#ios)
+- **Android:** [OrcaX](../../mobile/README.md#android)
 
 ---
 

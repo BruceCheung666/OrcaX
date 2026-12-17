@@ -1,10 +1,10 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="../../resources/build/icon.png" alt="OrcaX" width="64" valign="middle" /></a> OrcaX
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub スター数" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="全リリースの合計ダウンロード数" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="https://img.shields.io/github/stars/BruceCheung666/OrcaX?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub スター数" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX/releases"><img src="https://img.shields.io/github/downloads/BruceCheung666/OrcaX/total" alt="全リリースの合計ダウンロード数" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="ライセンス: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Orca の Discord に参加" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="X で Orca をフォロー" /></a>
@@ -20,7 +20,7 @@
   Codex、Claude Code、OpenCode、Pi を並べて実行 — それぞれを専用のワークツリーで動かし、1 か所で追跡できます。
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Orca をダウンロード</ins></a></h3>
+<h3 align="center"><a href="https://github.com/BruceCheung666/OrcaX/releases/latest"><ins>OrcaX をダウンロード</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="並列ワークツリーでエージェントを実行する Orca デスクトップアプリと、隅に表示された Orca モバイル companion アプリ" width="960" />
@@ -36,7 +36,7 @@
 
 スマートフォンからエージェントを監視・操作 — エージェントの完了を通知で受け取り、どこからでもフォローアップを送信できます。
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK](https://orca.dev/download/android) · [ドキュメント →](https://orca.dev/docs/mobile)
+[OrcaX · iOS](../../mobile/README.md#ios) · [Android](../../mobile/README.md#android) · [HarmonyOS](../../mobile/README.md#harmonyos)
 
 </td>
 <td width="50%">
@@ -164,7 +164,7 @@ PR、Issue、プロジェクトボードをアプリ内で閲覧 — 任意の�
 - **[リッチなリポジトリプレビュー](https://orca.dev/docs/editing/markdown)** — Markdown、画像、PDF、リポジトリ文書をワークスペース内でプレビューできます。
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — 実際の操作が必要なワークフローでは、エージェントにデスクトップアプリや画面上の UI を操作させられます。
 - **[通知と未読ステータス](https://orca.dev/docs/notifications)** — エージェントの完了や要対応をすぐに把握し、スレッドを未読に戻して後で確認できます。
-- **その他、まだまだたくさん** — 毎日リリースしているので、このリストは常に追いついていません。本当の機能一覧は[チェンジログ](https://github.com/stablyai/orca/releases)です。
+- **その他、まだまだたくさん** — 毎日リリースしているので、このリストは常に追いついていません。本当の機能一覧は[チェンジログ](https://github.com/BruceCheung666/OrcaX/releases)です。
 
 ---
 
@@ -213,28 +213,16 @@ PR、Issue、プロジェクトボードをアプリ内で閲覧 — 任意の�
 
 ### デスクトップ — macOS, Windows, Linux
 
-- **[orca.dev からダウンロード](https://orca.dev/download)**
-- またはビルドを直接入手: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [すべてのビルド](https://github.com/stablyai/orca/releases/latest)
-
-_パッケージマネージャーからもインストールできます:_
-
-```bash
-# macOS (Homebrew)
-# 必ず完全な名前を使ってください。単なる `orca` は無関係な Plotly の cask です。
-brew install --cask stablyai/orca/orca
-# 既存のインストールをアップグレード
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
-```
+- **[GitHub からダウンロード](https://github.com/BruceCheung666/OrcaX/releases/latest)**
+- またはビルドを直接入手: [macOS Apple Silicon](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-arm64.dmg) · [macOS Intel](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-x64.dmg) · [Windows x64 (.exe)](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-windows-setup.exe) · [Linux x64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux.AppImage) · [Linux ARM64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux-arm64.AppImage) · [すべてのビルド](https://github.com/BruceCheung666/OrcaX/releases/latest)
+- [Homebrew · orcax.rb](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax.rb) · [SHA256SUMS.txt](https://github.com/BruceCheung666/OrcaX/releases/latest/download/SHA256SUMS.txt)
 
 ### モバイル Companion — iOS, Android
 
 デスクトップアプリとペアリングして、スマートフォンからエージェントを監視・操作できます。
 
-- **iOS:** [App Store からダウンロード](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [APK をダウンロード](https://orca.dev/download/android)
+- **iOS:** [OrcaX](../../mobile/README.md#ios)
+- **Android:** [OrcaX](../../mobile/README.md#android)
 
 ---
 

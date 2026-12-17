@@ -1,10 +1,10 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="../../resources/build/icon.png" alt="OrcaX" width="64" valign="middle" /></a> OrcaX
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://badgen.net/github/stars/stablyai/orca?label=%E2%98%85" alt="Étoiles GitHub" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Téléchargements totaux sur toutes les versions" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="https://badgen.net/github/stars/BruceCheung666/OrcaX?label=%E2%98%85" alt="Étoiles GitHub" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX/releases"><img src="https://img.shields.io/github/downloads/BruceCheung666/OrcaX/total" alt="Téléchargements totaux sur toutes les versions" /></a>
   <img src="https://badgen.net/github/license/stablyai/orca" alt="Licence" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Rejoindre le Discord Orca" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Suivre Orca sur X" /></a>
@@ -20,7 +20,7 @@
   Lancez Codex, Claude Code, OpenCode ou Pi côte à côte — chacun dans son propre worktree, le tout suivi au même endroit.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Télécharger Orca</ins></a></h3>
+<h3 align="center"><a href="https://github.com/BruceCheung666/OrcaX/releases/latest"><ins>Télécharger OrcaX</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Application de bureau Orca exécutant des agents dans des worktrees parallèles, avec l'app companion mobile Orca dans le coin" width="960" />
@@ -36,7 +36,7 @@
 
 Surveillez et pilotez vos agents depuis votre téléphone — soyez notifié quand un agent termine, et envoyez des instructions de suivi où que vous soyez.
 
-[App Store iOS](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [APK Android](https://orca.dev/download/android) · [Docs →](https://orca.dev/docs/mobile)
+[OrcaX · iOS](../../mobile/README.md#ios) · [Android](../../mobile/README.md#android) · [HarmonyOS](../../mobile/README.md#harmonyos)
 
 </td>
 <td width="50%">
@@ -164,7 +164,7 @@ Les agents pilotent aussi Orca — scriptez n'importe quel workflow avec `orca w
 - **[Aperçus riches du repo](https://orca.dev/docs/editing/markdown)** — Prévisualisez Markdown, images, PDF et docs du repo dans le workspace.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — Laissez les agents piloter des apps desktop et l'UI visible quand un workflow demande une vraie interaction.
 - **[Notifications et non-lus](https://orca.dev/docs/notifications)** — Sachez quand un agent termine ou a besoin d'attention, puis marquez des fils comme non lus pour y revenir plus tard.
-- **Et bien plus encore** — on ship tous les jours, donc cette liste est toujours en retard. Le [changelog](https://github.com/stablyai/orca/releases) est la vraie liste des features.
+- **Et bien plus encore** — on ship tous les jours, donc cette liste est toujours en retard. Le [changelog](https://github.com/BruceCheung666/OrcaX/releases) est la vraie liste des features.
 
 ---
 
@@ -215,28 +215,16 @@ Fonctionne avec **n'importe quel agent CLI** — s'il tourne dans un terminal, i
 
 ### Desktop — macOS, Windows, Linux
 
-- **[Télécharger depuis orca.dev](https://orca.dev/download)**
-- Ou récupérez un build directement : [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Tous les builds](https://github.com/stablyai/orca/releases/latest)
-
-_Ou via un gestionnaire de paquets :_
-
-```bash
-# macOS (Homebrew)
-# Utilisez toujours le nom complet ; `orca` seul est un cask Plotly sans rapport.
-brew install --cask stablyai/orca/orca
-# Mettre à jour une installation existante
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — ou stably-orca-git pour compiler depuis les sources
-yay -S stably-orca-bin
-```
+- **[Télécharger depuis GitHub](https://github.com/BruceCheung666/OrcaX/releases/latest)**
+- Ou récupérez un build directement : [macOS Apple Silicon](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-arm64.dmg) · [macOS Intel](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-x64.dmg) · [Windows x64 (.exe)](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-windows-setup.exe) · [Linux x64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux.AppImage) · [Linux ARM64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux-arm64.AppImage) · [Tous les builds](https://github.com/BruceCheung666/OrcaX/releases/latest)
+- [Homebrew · orcax.rb](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax.rb) · [SHA256SUMS.txt](https://github.com/BruceCheung666/OrcaX/releases/latest/download/SHA256SUMS.txt)
 
 ### Companion mobile — iOS, Android
 
 Associez-la à l'app de bureau pour surveiller et piloter vos agents depuis votre téléphone.
 
-- **iOS :** [Télécharger sur l'App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android :** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Télécharger l'APK](https://orca.dev/download/android)
+- **iOS:** [OrcaX](../../mobile/README.md#ios)
+- **Android:** [OrcaX](../../mobile/README.md#android)
 
 ---
 

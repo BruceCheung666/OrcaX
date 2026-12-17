@@ -1,10 +1,10 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="../../resources/build/icon.png" alt="OrcaX" width="64" valign="middle" /></a> OrcaX
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Estrellas en GitHub" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Descargas totales en todas las versiones" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="https://img.shields.io/github/stars/BruceCheung666/OrcaX?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Estrellas en GitHub" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX/releases"><img src="https://img.shields.io/github/downloads/BruceCheung666/OrcaX/total" alt="Descargas totales en todas las versiones" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Licencia: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Únete al Discord de Orca" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Sigue a Orca en X" /></a>
@@ -20,7 +20,7 @@
   Ejecuta Codex, Claude Code, OpenCode u Pi en paralelo — cada uno en su propio worktree, supervisados desde un solo lugar.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Descargar Orca</ins></a></h3>
+<h3 align="center"><a href="https://github.com/BruceCheung666/OrcaX/releases/latest"><ins>Descargar OrcaX</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="La app de escritorio de Orca ejecutando agentes en worktrees paralelos, con la app companion móvil de Orca en la esquina" width="960" />
@@ -36,7 +36,7 @@
 
 Supervisa y dirige a tus agentes desde el teléfono — recibe una notificación cuando un agente termine y envía instrucciones de seguimiento desde cualquier lugar.
 
-[App Store de iOS](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [APK para Android](https://orca.dev/download/android) · [Docs →](https://orca.dev/docs/mobile)
+[OrcaX · iOS](../../mobile/README.md#ios) · [Android](../../mobile/README.md#android) · [HarmonyOS](../../mobile/README.md#harmonyos)
 
 </td>
 <td width="50%">
@@ -164,7 +164,7 @@ Los agentes también manejan Orca — automatiza cualquier flujo de trabajo con 
 - **[Previews ricos del repo](https://orca.dev/docs/editing/markdown)** — Previsualiza Markdown, imágenes, PDFs y documentos del repo en el workspace.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — Deja que los agentes manejen apps de escritorio y UI visible cuando un flujo de trabajo necesita interacción real.
 - **[Notificaciones y estado de no leído](https://orca.dev/docs/notifications)** — Entérate cuando un agente termine o necesite tu atención, y marca hilos como no leídos para retomarlos después.
-- **Y muchas, muchas más** — lanzamos a diario, así que esta lista siempre va atrasada. El [changelog](https://github.com/stablyai/orca/releases) es la verdadera lista de funciones.
+- **Y muchas, muchas más** — lanzamos a diario, así que esta lista siempre va atrasada. El [changelog](https://github.com/BruceCheung666/OrcaX/releases) es la verdadera lista de funciones.
 
 ---
 
@@ -213,28 +213,16 @@ Funciona con **cualquier agente CLI** — si corre en una terminal, corre en Orc
 
 ### Escritorio — macOS, Windows, Linux
 
-- **[Descarga desde orca.dev](https://orca.dev/download)**
-- O descarga un build directamente: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Todos los builds](https://github.com/stablyai/orca/releases/latest)
-
-_O mediante un gestor de paquetes:_
-
-```bash
-# macOS (Homebrew)
-# Usa siempre el nombre completo; `orca` a secas es un cask de Plotly no relacionado.
-brew install --cask stablyai/orca/orca
-# Actualizar una instalación existente
-brew upgrade --cask stablyai/orca/orca
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
-```
+- **[Descarga desde GitHub](https://github.com/BruceCheung666/OrcaX/releases/latest)**
+- O descarga un build directamente: [macOS Apple Silicon](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-arm64.dmg) · [macOS Intel](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-x64.dmg) · [Windows x64 (.exe)](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-windows-setup.exe) · [Linux x64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux.AppImage) · [Linux ARM64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux-arm64.AppImage) · [Todos los builds](https://github.com/BruceCheung666/OrcaX/releases/latest)
+- [Homebrew · orcax.rb](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax.rb) · [SHA256SUMS.txt](https://github.com/BruceCheung666/OrcaX/releases/latest/download/SHA256SUMS.txt)
 
 ### App companion móvil — iOS, Android
 
 Vincúlala con tu app de escritorio para supervisar y dirigir a tus agentes desde el teléfono.
 
-- **iOS:** [Descargar desde App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Descargar el APK](https://orca.dev/download/android)
+- **iOS:** [OrcaX](../../mobile/README.md#ios)
+- **Android:** [OrcaX](../../mobile/README.md#android)
 
 ---
 

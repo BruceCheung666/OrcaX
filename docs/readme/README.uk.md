@@ -1,10 +1,10 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="../../resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="../../resources/build/icon.png" alt="OrcaX" width="64" valign="middle" /></a> OrcaX
 </h1>
 
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Зірки на GitHub" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="../assets/readme-downloads.svg" alt="Загальна кількість завантажень усіх випусків" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX"><img src="https://img.shields.io/github/stars/BruceCheung666/OrcaX?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="Зірки на GitHub" /></a>
+  <a href="https://github.com/BruceCheung666/OrcaX/releases"><img src="https://img.shields.io/github/downloads/BruceCheung666/OrcaX/total" alt="Загальна кількість завантажень усіх випусків" /></a>
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="Ліцензія: MIT" />
   <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Приєднатися до спільноти Orca в Discord" /></a>
   <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Підписатися на Orca в X" /></a>
@@ -21,7 +21,7 @@
   Відкритий код. Користуйтеся власними Claude Code чи Codex, локальними чи віддаленими машинами та звичними інструментами. Давайте завдання зі Slack або з телефона. Коли боту потрібна ваша участь, достатньо відкрити його вкладку.
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Завантажити Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Дізнатися про ботів →</ins></a></h3>
+<h3 align="center"><a href="https://github.com/BruceCheung666/OrcaX/releases/latest"><ins>Завантажити OrcaX</ins></a> &nbsp;·&nbsp; <a href="https://GitHub/bots"><ins>Дізнатися про ботів →</ins></a></h3>
 
 <p align="center">
   <img src="../assets/readme-hero.jpg" alt="Настільний застосунок Orca: агент-координатор запускає агентів-виконавців у паралельних робочих просторах; у куті — мобільний застосунок Orca" width="960" />
@@ -93,7 +93,7 @@
 
 З’єднайте Orca з мобільним застосунком, щоб отримувати сповіщення, коли агент потребує вашої участі, відповідати в чаті й продовжувати роботу на будь-якій зі своїх машин, навіть коли ви не за комп’ютером.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.78](https://github.com/stablyai/orca/releases/download/android-v0.0.78/app-release.apk) · [Документація →](https://orca.dev/docs/mobile)
+[OrcaX · iOS](../../mobile/README.md#ios) · [Android](../../mobile/README.md#android) · [HarmonyOS](../../mobile/README.md#harmonyos)
 
 </td>
 <td width="50%">
@@ -226,7 +226,7 @@
 - **[Використання й облікові записи](https://orca.dev/docs/agents/usage-tracking)**: дізнавайтеся, яку частину лімітів використали агенти й коли ліміти оновляться, та перемикайте облікові записи без виходу з них.
 - **[Автоматизації](https://orca.dev/docs/cli/automations)**: плануйте виконання запитів у будь-якому репозиторії: нічне оновлення залежностей, щотижневе сортування завдань, пошук нестабільних тестів.
 - **[Керування комп’ютером](https://orca.dev/docs/cli/computer-use)**: якщо немає CLI чи API, агенти можуть бачити й керувати настільними застосунками та зовнішніми браузерами.
-- **І багато іншого**: ми випускаємо оновлення щодня, тож цей список не встигає за змінами. Актуальний перелік можливостей — у [журналі змін](https://github.com/stablyai/orca/releases).
+- **І багато іншого**: ми випускаємо оновлення щодня, тож цей список не встигає за змінами. Актуальний перелік можливостей — у [журналі змін](https://github.com/BruceCheung666/OrcaX/releases).
 
 ---
 
@@ -278,30 +278,16 @@
 
 ### Настільний застосунок — macOS, Windows, Linux
 
-- **[Завантажити з orca.dev](https://orca.dev/download)**
-- Або завантажте збірку напряму: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [Усі збірки](https://github.com/stablyai/orca/releases/latest)
-
-_Або скористайтеся менеджером пакунків:_
-
-```bash
-# macOS (Homebrew)
-# Завжди вказуйте повну назву: `orca` без префікса — інший пакет від Plotly.
-brew install --cask stablyai/orca/orca
-# Оновлення встановленого пакета
-brew upgrade --cask stablyai/orca/orca
-# Кандидат на випуск (RC): спочатку видаліть стабільний пакет, бо вони конфліктують.
-brew install --cask stablyai/orca/orca@rc
-
-# Arch Linux (AUR) — для збирання з вихідного коду скористайтеся stably-orca-git
-yay -S stably-orca-bin
-```
+- **[Завантажити з GitHub](https://github.com/BruceCheung666/OrcaX/releases/latest)**
+- Або завантажте збірку напряму: [macOS Apple Silicon](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-arm64.dmg) · [macOS Intel](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-macos-x64.dmg) · [Windows x64 (.exe)](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-windows-setup.exe) · [Linux x64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux.AppImage) · [Linux ARM64 AppImage](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax-linux-arm64.AppImage) · [Усі збірки](https://github.com/BruceCheung666/OrcaX/releases/latest)
+- [Homebrew · orcax.rb](https://github.com/BruceCheung666/OrcaX/releases/latest/download/orcax.rb) · [SHA256SUMS.txt](https://github.com/BruceCheung666/OrcaX/releases/latest/download/SHA256SUMS.txt)
 
 ### Мобільний застосунок — iOS, Android
 
 З’єднайте мобільний застосунок із настільним, щоб стежити за агентами й керувати ними з телефона.
 
-- **iOS:** [Завантажити в App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Завантажити APK 0.0.78](https://github.com/stablyai/orca/releases/download/android-v0.0.78/app-release.apk) · [Посібник зі встановлення](https://orca.dev/docs/android-apk)
+- **iOS:** [OrcaX](../../mobile/README.md#ios)
+- **Android:** [OrcaX](../../mobile/README.md#android)
 
 ---
 
