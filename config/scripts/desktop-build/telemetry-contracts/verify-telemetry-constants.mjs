@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliDecompressSync } from 'node:zlib'
-import { extractFile, listPackage } from '@electron/asar'
+import { extractFile, listPackage, statFile } from '@electron/asar'
 
 // The optional PostHog MCP integration is unrelated to product analytics.
 const forbidden = [
@@ -67,6 +67,15 @@ for (const archive of asarMatches) {
       throw new Error(`Unexpected telemetry dependency in ${archive}: ${normalized}`)
     }
     if (!/^out\/.*\.[cm]?js(?:\.br)?$/.test(normalized)) {
+      continue
+    }
+    // afterPack prunes unused unpacked shared modules without rewriting the ASAR index.
+    if (
+      normalized.startsWith('out/shared/') &&
+      normalized.endsWith('.js') &&
+      statFile(archive, file).unpacked &&
+      !statSync(join(`${archive}.unpacked`, file), { throwIfNoEntry: false })
+    ) {
       continue
     }
     if (normalized.startsWith('out/main/')) {
