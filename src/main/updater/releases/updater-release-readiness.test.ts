@@ -23,7 +23,7 @@ import { setElectronProxyCredentialsForSession } from '../../network/electron-pr
 import { requestReleaseHead } from './updater-release-readiness'
 
 const MANIFEST_URL =
-  'https://github.com/BruceCheung666/orca/releases/download/v1.4.300/latest-linux.yml'
+  'https://github.com/BruceCheung666/OrcaX/releases/download/v1.4.300/latest-linux.yml'
 
 describe('updater release HEAD probe proxy login', () => {
   beforeEach(() => {

@@ -2,7 +2,7 @@
   "name": "orcax",
   "version": "1.0.0",
   "description": "OrcaX, an enhanced version of Orca for parallel agentic development",
-  "homepage": "https://github.com/BruceCheung666/orca",
+  "homepage": "https://github.com/BruceCheung666/OrcaX",
   "author": "BruceCheung666",
   "bin": {
     "orcax": "./out/cli/index.js",

@@ -1,6 +1,6 @@
-# 发布 OrcaX（BruceCheung666/orca）
+# 发布 OrcaX（BruceCheung666/OrcaX）
 
-[Release OrcaX](https://github.com/BruceCheung666/orca/actions/workflows/fork-release.yml) 仅在这个仓库收到新的稳定版标签 `vX.Y.Z` 时运行。推送 `main`、预发布标签、移动端标签或删除标签都不会发布桌面版。流程使用 GitHub Actions 自带的 `GITHUB_TOKEN`，只有最后的发布任务可以写入 Release。
+[Release OrcaX](https://github.com/BruceCheung666/OrcaX/actions/workflows/fork-release.yml) 仅在这个仓库收到新的稳定版标签 `vX.Y.Z` 时运行。推送 `main`、预发布标签、移动端标签或删除标签都不会发布桌面版。流程使用 GitHub Actions 自带的 `GITHUB_TOKEN`，只有最后的发布任务可以写入 Release。
 
 ## 版本管理
 
@@ -16,7 +16,7 @@
 
 发布流程会将两个 macOS DMG 的 SHA-256 写入 `orcax.rb`，随安装包发布。Homebrew 安装使用独立的 `orcax` 命令，保留原有的 `orca` 命令和配置目录。
 
-先确认 [Actions](https://github.com/BruceCheung666/orca/actions) 里目标提交的检查结果，再检查 [已有版本](https://github.com/BruceCheung666/orca/releases)。版本号必须高于已发布的稳定版，且不能低于目标提交的 `package.json`。三个数字都不能带前导零或超过 65535。
+先确认 [Actions](https://github.com/BruceCheung666/OrcaX/actions) 里目标提交的检查结果，再检查 [已有版本](https://github.com/BruceCheung666/OrcaX/releases)。版本号必须高于已发布的稳定版，且不能低于目标提交的 `package.json`。三个数字都不能带前导零或超过 65535。
 
 以下命令以首版 `v1.0.0` 为例。最后一行会触发公开发布，请先确认 `origin` 指向自己的仓库，并核对目标提交。
 
@@ -43,7 +43,7 @@ git push origin refs/tags/v1.0.0
 | Linux x64 / ARM64            | AppImage、DEB、RPM                                                  | 沿用客户端现有的 Linux 更新方式                     |
 | Ubuntu Server 等无桌面 Linux | `orcax-server-linux-x64.tar.gz` / `orcax-server-linux-arm64.tar.gz` | 按架构选择，使用 `orcax-server-sha256sums.txt` 校验 |
 
-从 `1.4.311` 等旧版本切换时，请从[本仓库的发布页](https://github.com/BruceCheung666/orca/releases)手动下载安装独立版本。旧客户端会把 `1.0.0` 视为更低的版本，不会提示升级。
+从 `1.4.311` 等旧版本切换时，请从[本仓库的发布页](https://github.com/BruceCheung666/OrcaX/releases)手动下载安装独立版本。旧客户端会把 `1.0.0` 视为更低的版本，不会提示升级。
 
 之后，macOS 和 Windows 客户端检测到清单中的 `vendor.manualInstall` 标记时会提示手动安装，并打开该版本的 GitHub 发布页。原有签名校验保持启用。系统可能提示未验证的开发者，请核对下载来源和校验值。
 

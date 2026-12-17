@@ -8,7 +8,7 @@
 
 ## Android
 
-在[本仓库的发布页](https://github.com/BruceCheung666/orca/releases)查找带有 `app-release.apk` 的 Android 版本。在配置独立的 Google Play 签名和发布渠道之前，请使用本地开发构建。在 GitHub Actions 变量 `ORCAX_PLAY_SIGNING_CERT_SHA256` 中配置 OrcaX 的 Play 应用签名证书指纹。需要 FCM 时，将为新包名生成的 `google-services.json` 放到 `mobile/`，无需提交该文件。
+在[本仓库的发布页](https://github.com/BruceCheung666/OrcaX/releases)查找带有 `app-release.apk` 的 Android 版本。在配置独立的 Google Play 签名和发布渠道之前，请使用本地开发构建。在 GitHub Actions 变量 `ORCAX_PLAY_SIGNING_CERT_SHA256` 中配置 OrcaX 的 Play 应用签名证书指纹。需要 FCM 时，将为新包名生成的 `google-services.json` 放到 `mobile/`，无需提交该文件。
 
 ## HarmonyOS
 

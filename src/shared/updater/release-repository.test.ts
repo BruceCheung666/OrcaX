@@ -6,7 +6,7 @@ it('keeps release tags and all installer paths inside the fork, even on the same
   const foreignAsset = `${upstream}/download/v1.4.311/Orca.exe`
   const files = [{ url: 'Orca.exe' }]
 
-  expect(releaseTagFromUrl('https://github.com/brucecheung666/orca/releases/tag/v1.4.311')).toBe(
+  expect(releaseTagFromUrl('https://github.com/brucecheung666/orcax/releases/tag/v1.4.311')).toBe(
     'v1.4.311'
   )
   expect(releaseTagFromUrl(`${upstream}/tag/v1.4.311`)).toBeNull()
