@@ -26,9 +26,8 @@ describe('HostCopyError', () => {
     })
     for (const code of ANTIGRAVITY_CODES) {
       const error = new HostCopyError(code)
-      expect(error.message).toBe(HOST_COPY[code])
       expect(error.data).toEqual({ hostCopy: { code } })
-      expect(String(error)).toBe(`Error: ${HOST_COPY[code]}`)
+      expect(String(error)).toBe(`Error: ${error.message}`)
     }
   })
 

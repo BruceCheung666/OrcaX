@@ -1,32 +1,32 @@
 ---
 name: orchestration
 description: >-
-  Run work in separate Orca worker agents and get their results back. Use when
-  the user invokes /orchestration, asks for Orca workers or supervision
+  Run work in separate OrcaX worker agents and get their results back. Use when
+  the user invokes /orchestration, asks for OrcaX workers or supervision
   (monitor, task DAGs, ask/reply, decision gates), or asks to split,
   parallelize or fan out code changes across agents, worktrees or branches;
-  use Orca workers for those. Also use when the work needs a different agent
-  (such as Codex from Claude) or its own Orca workspace: "Have Codex (or
-  Claude) review this and report back" means an Orca worker of that agent.
+  use OrcaX workers for those. Also use when the work needs a different agent
+  (such as Codex from Claude) or its own OrcaX workspace: "Have Codex (or
+  Claude) review this and report back" means an OrcaX worker of that agent.
   Also use when you are a dispatched worker (a prompt with Task and Dispatch
-  IDs: ask, worker_done). Unless the user asks for Orca workers or a named
+  IDs: ask, worker_done). Unless the user asks for OrcaX workers or a named
   agent, searches, reads and research in your workspace stay with your own
-  subagents, even in parallel. Use `orca-cli` to hand work off
+  subagents, even in parallel. Use `orcax-cli` to hand work off
   with nothing expected back ("hand off", "handover", "give this to another
   agent", "another worktree"), and for terminal control, shell commands,
   worktree management, and reading or waiting on terminals.
 ---
 
-# Orca orchestration
+# OrcaX orchestration
 
 If your prompt has a preamble with Task and Dispatch IDs, you are a worker:
 follow the preamble. To ask your coordinator, run `ask`, then end your turn;
-Orca wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
+OrcaX wakes you with the answer. To hand work off with nothing back, use `orcax-cli`.
 If asked, quote the settings line or report unknown. Never infer effort from numeric `reasoning_effort`.
 
 ## Recipe
 
-`ORCA` stands for the executable you used to run `skills get`; type it in its
+`ORCAX` stands for the executable you used to run `skills get`; type it in its
 place and use it for every command.
 
 Write multiline text to a file with your file tool, then pass that file: --body-file, --spec-file, git commit -F, gh ... --body-file.
@@ -34,17 +34,17 @@ Never use heredocs (<<) or here-strings (<<<); they can hang the shell.
 If send, reply or worker-start fails, do only what the CLI prints and keep that file unchanged. Never retry on your own or with a new ID.
 
 ```text
-ORCA orchestration worker-start --environment local --spec "<task>" --worktree current --agent <agent>
+ORCAX orchestration worker-start --environment local --spec "<task>" --worktree current --agent <agent>
 ```
 
-`--environment local` keeps a command on this machine's Orca whatever
-`ORCA_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
+`--environment local` keeps a command on this machine's OrcaX whatever
+`ORCAX_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
 start you mean to run here, and on the commands that create or list that
 Run's Tasks and workers (`run-create`, `task-create`, `task-list`,
-`worker-list`) so they reach the same Orca; a start on a paired server takes
+`worker-list`) so they reach the same OrcaX; a start on a paired server takes
 `--on <server>` instead.
 
-`<agent>` is an Orca agent id: one the user named, else the agent you are
+`<agent>` is an OrcaX agent id: one the user named, else the agent you are
 running as when the worker shares your execution host. Otherwise, such as a
 different SSH/WSL host or `--on`, ask the user. `worker-start` does not check
 that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
@@ -54,15 +54,15 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   another, so start each group from one shell command: load
   `references/parallel-start.md` for the POSIX and PowerShell forms.
   Then **end your turn**. "Report back" and
-  "tell me when it's done" still mean end your turn; Orca wakes you and you
+  "tell me when it's done" still mean end your turn; OrcaX wakes you and you
   report then.
-- If a receipt has `next`, follow it. When Orca has nothing for you, end your
+- If a receipt has `next`, follow it. When OrcaX has nothing for you, end your
   turn.
 - `--worktree current` uses your workspace (folder projects stay in `current` or
   an existing workspace selector; `new-child` and `new-top-level` create Git
   worktrees only). For another existing workspace—when the user names or passes
   one, when work is expected to continue on an existing workspace already in
-  progress (such as a branch, PR or lane from `ORCA worktree ps` with no live
+  progress (such as a branch, PR or lane from `ORCAX worktree ps` with no live
   worker to message), or when `SOUL.md` says to—pass `--worktree <selector>`
   and omit `--repo` (add `--on <server>` on a paired server); message a live
   worker already running there rather than starting a second one, and never
@@ -72,9 +72,9 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   yours (bots and multi-repo folder workspaces add `--repo <git-repo>`). For
   one with no parent, use
   `--worktree new-top-level --repo id:<repoId> --name <short-name>`
-  (`ORCA repo list --json` gives the id). If nothing needs to come back to you
+  (`ORCAX repo list --json` gives the id). If nothing needs to come back to you
   (the user will work in those chats), don't start workers; per workspace run
-  `ORCA worktree create --name <name> --no-parent --agent <agent> --prompt "<brief>" --json`
+  `ORCAX worktree create --name <name> --no-parent --agent <agent> --prompt "<brief>" --json`
   and end your turn.
 - Pick the machine before you start when the user named another machine for
   this project, now or earlier in this Run, when the work is for another
@@ -85,7 +85,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
 - If `worker-start` fails, do not rerun it; read `failedStage` and load
   `references/recovery-and-cleanup.md`.
 - To talk to a worker, use
-  `ORCA orchestration send --to dispatch:<dispatch_id> --subject "<topic>" --body "<message>"`
+  `ORCAX orchestration send --to dispatch:<dispatch_id> --subject "<topic>" --body "<message>"`
   in any state. A finished or closed worker gets it as a follow-up Task and
   reports with `worker_done` (do not pass `--on` for a Dispatch follow-up).
   Add --interrupt to stop a busy worker's current turn so the message is its next input; if that worker can't be interrupted it arrives as normal mail, and the receipt says which.
@@ -94,7 +94,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   (load `references/placement-and-remote.md` first).
 - Bots: status never wakes. A bot's `--type status` to another bot or to its
   own other chat goes on an item, and the other bot reads it there. To answer a
-  bot waiting on you, use `ORCA orchestration reply --id <message_id>`; to make
+  bot waiting on you, use `ORCAX orchestration reply --id <message_id>`; to make
   one act, send `--type question` or `--type handoff`. While that bot waits on
   your answer to its question or handoff (24 hours, or until its item closes),
   a status to it is refused: reply to it instead. A reply can follow an earlier
@@ -103,22 +103,22 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
 Never:
 
 - Poll or run watch scripts: a script's plain `check` takes your mail, so it is
-  hidden from you and Orca has nothing to wake you with. Orca wakes you.
+  hidden from you and OrcaX has nothing to wake you with. OrcaX wakes you.
 - Steer or read through a worker's terminal: a worker may be a chat with none.
   Use `send` to steer and
-  `ORCA orchestration worker-read --dispatch <dispatch_id>` to read its recent
+  `ORCAX orchestration worker-read --dispatch <dispatch_id>` to read its recent
   output; both work for every worker.
 - Make checkouts yourself; let `worker-start` create a worker's workspace.
 
-## When Orca wakes you
+## When OrcaX wakes you
 
 - In a chat, each message arrives whole as its own message: act on it. A wake
   that names a `check` command (a terminal, or one message too large for a chat
   message) means run that command. Answer a `question` with
-  `ORCA orchestration reply --id <message_id> --body "<answer>"` when the answer
+  `ORCAX orchestration reply --id <message_id> --body "<answer>"` when the answer
   follows from the task or the user's instructions; otherwise ask the user first.
   While you ask the user, keep the worker (the question's `from`) waiting with
-  `ORCA orchestration send --to dispatch:<dispatch_id> --thread-id <message_id> --subject "Asking the user" --body "<what you asked>"`.
+  `ORCAX orchestration send --to dispatch:<dispatch_id> --thread-id <message_id> --subject "Asking the user" --body "<what you asked>"`.
 - An `escalation` with `stopReason` means the worker stopped without
   `worker_done`: for `lost`, inspect `worker-show` first — the original agent
   may still be running, and `unverifiable` liveness does not authorize sending
@@ -128,7 +128,7 @@ Never:
 - A `worker_done` settles its Task; never mark a reported failure completed.
 - When every worker has settled, report to the user per Task: outcome,
   evidence, open blockers.
-- Lost track? `ORCA orchestration inbox --terminal run:<run_id> --limit 50`
+- Lost track? `ORCAX orchestration inbox --terminal run:<run_id> --limit 50`
   shows mail `check` already handled.
 
 Finished workers close on their own unless `worker-list` gives one a `next`; follow
@@ -140,7 +140,7 @@ or on a legacy paired host, have none); a failed setup stays open.
 Start a worker in your workspace with `--keep-open` when the user will keep using
 its chat after it reports: they want to watch it or talk to it. To keep one already
 started, run
-`ORCA orchestration worker-keep-open --dispatch <dispatch_id>`.
+`ORCAX orchestration worker-keep-open --dispatch <dispatch_id>`.
 
 ## Task spec
 
@@ -176,7 +176,7 @@ assignment does not prove its agent stopped.
 
 ## References
 
-`ORCA skills get orchestration --reference references/<file>.md`
+`ORCAX skills get orchestration --reference references/<file>.md`
 
 | Situation                                                                 | Reference                            |
 | ------------------------------------------------------------------------- | ------------------------------------ |

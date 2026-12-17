@@ -24,42 +24,21 @@ Object.assign(
     .updates.failure
 )
 
-// The English hosts sent before these sentences had codes; older clients still show it.
-const SENT_ENGLISH: [UpdaterFailureCode, string][] = [
-  [
-    'restartToInstallFailedMac',
-    'Could not restart to install the update. Quit and reopen Orca, then try again.'
-  ],
-  ['installerStartFailed', 'Could not start the update installer. Orca remains open.'],
-  [
-    'runningInstancesCheckFailed',
-    'Could not check for other running Orca instances. Orca remains open. Try again. If the check keeps failing, close the other Orca instances and background orca serve servers, then quit Orca to let the update install on exit. Reopen Orca afterwards.'
-  ],
-  [
-    'serveRestartPrepareFailed',
-    'Could not prepare the supervised server restart. Orca remains running.'
-  ],
-  [
-    'serveNotSupervised',
-    'This orca serve process was not started by an update-capable supervisor. Keep it running and update Orca through its service manager.'
-  ],
-  [
-    'serveUpdateIncomplete',
-    'The server update did not complete: Could not invoke the native updater.'
-  ]
+const FAILURE_CODES: UpdaterFailureCode[] = [
+  'restartToInstallFailedMac',
+  'installerStartFailed',
+  'runningInstancesCheckFailed',
+  'serveRestartPrepareFailed',
+  'serveNotSupervised',
+  'serveUpdateIncomplete'
 ]
 
 const REASON = { reason: 'Could not invoke the native updater.' }
 
 describe('updater install and serve failure codes', () => {
-  it.each(SENT_ENGLISH)('%s keeps the English hosts sent', (code, english) => {
+  it.each(FAILURE_CODES)('translates %s on the desktop', (code) => {
     const coded = updaterCodedMessage(code, REASON)
-    expect(coded.message).toBe(english)
     expect(coded.messageCode).toBe(code)
-  })
-
-  it.each(SENT_ENGLISH.map(([code]) => code))('translates %s on the desktop', (code) => {
-    const coded = updaterCodedMessage(code, REASON)
     const text = updaterMessageText(coded)
     expect(text).toBe(zhHant[code]?.replace('{{reason}}', REASON.reason))
     expect(text).not.toBe(coded.message)

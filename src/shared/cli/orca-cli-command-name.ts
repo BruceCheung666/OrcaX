@@ -1,13 +1,15 @@
+import { APP_CLI_NAME } from '../app-lifecycle/identity/app-identity'
 import { getAppEnvironment, hasAppEnvironment } from '../app-lifecycle/app-environment'
 
 export function getOrcaCliCommandNameForPlatform(platform: NodeJS.Platform): string {
-  if (platform === 'linux') {
-    return 'orca-ide'
-  }
-  if (platform === 'win32') {
-    return 'orca.cmd'
-  }
-  return 'orca'
+  return platform === 'win32' ? `${APP_CLI_NAME}.exe` : APP_CLI_NAME
+}
+
+/** Session messages still carry the original enum on the wire. */
+export function publicCliCommand(command?: string): string {
+  return command === 'orca-dev' || command === `${APP_CLI_NAME}-dev`
+    ? `${APP_CLI_NAME}-dev`
+    : APP_CLI_NAME
 }
 
 /** The GNOME-conflict `orca-ide` rename is desktop-only: SSH relays and headless Orca servers put plain `orca` on PATH. */
@@ -17,5 +19,5 @@ export function skipsLinuxOrcaCliRename(isRemote: boolean | undefined): boolean 
   }
   // Only a headless server publishes its own launcher; Windows ones (WSL launches) keep the rename.
   const launcher = hasAppEnvironment() ? getAppEnvironment().getCliLauncherPath?.() : null
-  return launcher?.endsWith('/orca') ?? false
+  return !!launcher && (launcher.endsWith('/orcax') || launcher.endsWith('/orca'))
 }

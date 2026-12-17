@@ -38,7 +38,7 @@ function resolveProfileStatePaths(userDataPath?: string): ProfileStatePaths {
   }
 }
 
-/** `~/.orca` for every profile a real setup runs on (desktop, shared dev, orcad's defaults,
+/** `~/.orca` for legacy Orca profiles and orcad defaults (including
  *  shared-home servers), `<userData>` for any other data folder so isolated runs stay self-contained. */
 export function profileStateRoot(paths: ProfileStatePaths = resolveProfileStatePaths()): string {
   // Case-folded: app.setName can recase a default profile's path on case-insensitive disks.

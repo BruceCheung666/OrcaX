@@ -276,7 +276,7 @@ export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
       `No Linear issue comment ${commentId} was found.`,
       {
         nextSteps: [
-          'Run `orca linear issue <id> --comments --json` and pass a comment `id` from it.'
+          'Run `orcax linear issue <id> --comments --json` and pass a comment `id` from it.'
         ]
       }
     )
@@ -289,7 +289,7 @@ export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
     cause?: string
   ): LinearAgentAccessError {
     const issue = comment.issue.identifier
-    const readBack = `orca linear issue ${issue} --comments --workspace ${workspaceId} --json`
+    const readBack = `orcax linear issue ${issue} --comments --workspace ${workspaceId} --json`
     return linearError(
       'linear_write_unconfirmed',
       `Linear may have applied the comment ${verb}, but Orca could not confirm it.`,

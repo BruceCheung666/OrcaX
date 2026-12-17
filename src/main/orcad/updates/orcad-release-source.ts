@@ -8,7 +8,7 @@ import { RELEASES_URL } from '../../../shared/updater/release-repository'
 
 export const ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV = 'ORCA_TEST_ORCAD_UPDATE_RELEASE_BASE_URL'
 
-const CHECKSUMS_FILENAME = 'orca-server-sha256sums.txt'
+const CHECKSUMS_FILENAME = 'orcax-server-sha256sums.txt'
 const MAX_CHECKSUMS_BYTES = 64 * 1024
 const MAX_REDIRECT_HOPS = 10
 const FETCH_TIMEOUT_MS = 60_000
@@ -62,7 +62,7 @@ export type OrcadReleaseResolution =
   | { available: false; reason: 'not-published' | 'asset-missing' | 'non-stable-latest' }
 
 export function orcadLinuxServerAssetName(arch: LinuxServerArch): string {
-  return `orca-server-linux-${arch}.tar.gz`
+  return `orcax-server-linux-${arch}.tar.gz`
 }
 
 function hasIsolatedProfile(): boolean {

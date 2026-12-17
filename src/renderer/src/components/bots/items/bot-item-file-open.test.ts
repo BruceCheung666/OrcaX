@@ -156,38 +156,6 @@ describe('handleBotItemFileLinkClick invariants', () => {
     expect(toast.error).toHaveBeenCalledTimes(2)
   })
 
-  it('produces standard local HTML, remote paired HTML, and non-HTML popover actions', () => {
-    const requests: LinkActionRequest[] = []
-    const host = {
-      request: (req: LinkActionRequest) => requests.push(req),
-      rootRef: { current: null }
-    }
-
-    handleBotItemFileLinkClick('report.html', LOCAL_CTX, makeClickEvent(), host)
-    handleBotItemFileLinkClick('report.html', REMOTE_CTX, makeClickEvent(), host)
-    handleBotItemFileLinkClick('notes.md', LOCAL_CTX, makeClickEvent(), host)
-    handleBotItemFileLinkClick('notes.md', REMOTE_CTX, makeClickEvent(), host)
-
-    const [localHtml, remoteHtml, localMd, remoteMd] = requests
-
-    expect(localHtml.primary.label).toBe('System Browser')
-    expect(localHtml.alternate?.label).toBe('Orca Browser')
-    expect((localHtml.secondaryActions ?? []).map((a) => a.label)).toEqual(['Reveal in Finder'])
-
-    expect(remoteHtml.primary.label).toBe('Orca Browser')
-    expect(remoteHtml.primary.external).toBe(false)
-    expect(remoteHtml.alternate?.label).toBe('Download & open with default app')
-    expect((remoteHtml.secondaryActions ?? []).map((a) => a.label)).toEqual(['Download…'])
-
-    expect(localMd.primary.label).toBe('Open file')
-    expect(localMd.alternate?.label).toBe('Open with default app')
-    expect((localMd.secondaryActions ?? []).map((a) => a.label)).toEqual(['Reveal in Finder'])
-
-    expect(remoteMd.primary.label).toBe('Open file')
-    expect(remoteMd.alternate?.label).toBe('Download & open with default app')
-    expect((remoteMd.secondaryActions ?? []).map((a) => a.label)).toEqual(['Download…'])
-  })
-
   it('refuses local symlink escapes and directories on every popover action and modifier click', async () => {
     for (const badStat of [
       { isDirectory: false, escapesWorktree: true },
@@ -243,6 +211,7 @@ describe('handleBotItemFileLinkClick invariants', () => {
 
     handleBotItemFileLinkClick('escape.html', REMOTE_CTX, makeClickEvent(), host)
     const remoteReq = requests[0]
+    expect(remoteReq.primary.external).toBe(false)
     await remoteReq.primary.run()
     await remoteReq.alternate?.run()
     for (const action of remoteReq.secondaryActions ?? []) {

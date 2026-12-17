@@ -6,9 +6,9 @@ import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { WEB_CLIENT_INDEX_FILENAME } from '../../../shared/web-client/bundled-web-client-root'
 
-export const ORCAD_USAGE = `orcad — the Orca runtime served without Electron.
+export const ORCAD_USAGE = `OrcaX Server — headless runtime.
 
-Usage: orcad [options]
+Usage: orcax serve [options]
 
 Options:
   --port <n>               WebSocket port, 0-65535; 0 picks a free port.
@@ -35,7 +35,7 @@ Options:
   --help, -h               Print this text and exit without starting the server.
   --reclaim-stale-lock [--yes]
                            Without starting the server, check whether this data root's
-                           instance lock belongs to an orcad that stopped (same host,
+                           instance lock belongs to a server that stopped (same host,
                            an earlier boot, nothing answering) and, with --yes, clear it.
 
 Environment:

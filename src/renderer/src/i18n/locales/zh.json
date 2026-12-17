@@ -1,6 +1,8 @@
 {
   "distribution": {
-    "githubIssues": "前往 GitHub 反馈"
+    "githubReleases": "GitHub 发布页",
+    "githubIssues": "前往 GitHub 反馈",
+    "harmonyos": "鸿蒙"
   },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
@@ -1092,9 +1094,9 @@
         "description": "Orca 自带的终端已内置该命令",
         "windowsUserPathRegistry": {
           "windowsOnly": "Windows 用户 PATH 注册表仅在 Windows 上可用。",
-          "readKeyFailed": "Orca 无法读取 Windows 用户 PATH 注册表项。",
+          "readKeyFailed": "OrcaX 无法读取 Windows 用户 PATH 注册表项。",
           "unsupportedFormat": "Windows 用户 PATH 注册表值的格式不受支持。",
-          "readValueFailed": "Orca 无法读取 Windows 用户 PATH 注册表值。"
+          "readValueFailed": "OrcaX 无法读取 Windows 用户 PATH 注册表值。"
         }
       },
       "previewTabs": {
@@ -1979,7 +1981,7 @@
         "descriptionSignOutFailed": "请手动退出登录以清除此设备上的登录状态。"
       },
       "dialogTitle": "删除你的 Orca 账户？",
-      "dialogDescription": "此操作将永久删除你的 Orca 账户（<email>{{email}}</email>）及其云端数据。此操作无法撤销。",
+      "dialogDescription": "此操作将永久删除你的 OrcaX 账户（<email>{{email}}</email>）及其云端数据。此操作无法撤销。",
       "teamBlockedDescription": "自助删除仅适用于不在任何团队中的账户。",
       "catchAllBlockedDescription": "我们无法自动删除此账户。",
       "dialogDescriptionNoEmail": "此操作将永久删除你的 Orca 账户及其云端数据。此操作无法撤销。",
@@ -2137,7 +2139,7 @@
         "notSet": "未设置",
         "savedOnThisDevice": "已保存在此设备上",
         "hostEnvPrefix": "主机环境变量",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "YAML",
         "statusReady": "就绪",
         "statusFailed": "失败",
         "setValue": "设置值",
@@ -2148,7 +2150,7 @@
         "removePartialHosts": "已移除 {{name}}，但无法清除以下主机上保存的值：{{hosts}}",
         "saveFailed": "无法保存密钥 {{name}}。请重试。",
         "providerDisconnected": "已断开连接",
-        "declaredInYaml": "在 orca.yaml 中声明",
+        "declaredInYaml": "在 YAML 中声明",
         "secretsTitle": "密钥",
         "descriptionShort": "在终端或智能体启动时于各主机上解析。",
         "readySummary": "已就绪 {{ready}} / {{total}}",
@@ -2283,7 +2285,7 @@
     },
     "localDiagnostics": {
       "title": "隐私与诊断",
-      "description": "日志仅保存在本机。Orca 不会上传使用统计或诊断报告。",
+      "description": "日志仅保存在本机。OrcaX 不会上传使用统计或诊断报告。",
       "log": "本地诊断日志",
       "details": "可导出最近 30 分钟内的脱敏日志。如有卡顿报告，还会包含最近一份。",
       "export": "导出诊断日志",
@@ -2509,7 +2511,7 @@
         "sessionNoEd25519": "此配对仅在此标签页打开期间有效，因为此浏览器无法创建安全的登录密钥（Ed25519），请使用最新版浏览器以获得此浏览器能记住的配对"
       },
       "runtimeAuth": {
-        "insecureOrigin": "Orca 拒绝从此页面配对：它是另一台机器上的纯 http 页面，因此网络路径上的任何人都可以替换它并取走配对码，请通过 https、本机的 localhost 或 SSH 隧道打开 Web 客户端，如需仍然允许，服务器操作员可以使用 ORCA_ALLOW_INSECURE_WEB_PAIRING=1 重新启动 Orca",
+        "insecureOrigin": "请通过 HTTPS、本机 localhost 或 SSH 隧道打开 Web 客户端。远程主机上的明文 HTTP 页面可能泄露配对码。",
         "deviceDowngraded": "此 Orca 服务器不再支持此浏览器的登录密钥（可能已被降级），请更新服务器，或重新配对此浏览器",
         "unauthorized": "未授权，请重新配对此 Web 客户端",
         "unauthorizedLinkUsedOrExpired": "未授权。此配对链接可能已过期或已被使用。请在 Orca 中创建新的配对链接并打开"
@@ -3298,7 +3300,7 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "请在“设置 → 智能体”中启用 Claude CLI 子智能体导航，然后在 Orca 中启动 Claude 2.1.300+。检查 keybindings.json 是否仍将 Ctrl+Alt+G、H 或 V 绑定到 command:orca-agent-view。",
+        "subagentNavigationSetup": "在「设置 → 智能体」中启用 Claude CLI 子智能体导航，再启动 Claude 2.1.300 或更高版本。请检查 keybindings.json 中 Ctrl+Alt+G、H 和 V 的快捷键绑定。",
         "permissionPrompt": "请先回应 Claude 的权限提示，再切换智能体",
         "openParentConversation": "打开父级对话",
         "parentViewFailed": "Claude 无法打开父级对话，请在 Claude 窗格中重试",
@@ -7024,7 +7026,7 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
+              "19f4b4dc75": "cld.pub",
               "d864fc5f98": "输出",
               "5d66fdd7c2": "输入",
               "7080aeaebb": "推理",
@@ -7396,7 +7398,7 @@
           "66270286ac": "· 可以安全重试",
           "157de228b4": "查看技能",
           "69236de8d6": "正在检查…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Orca 技能链接",
           "releaseNotes": "发行说明：",
           "targetHeader": "安装目标",
@@ -9614,10 +9616,10 @@
           "installFailureConflictRemedy": "如果不再需要 {{value0}}，请将其移除后重新注册",
           "71e5d9feae": "在文件管理器中显示",
           "installDescription": {
-            "darwin": "在 /usr/local/bin 中注册 `orca`。",
-            "linux": "在 ~/.local/bin 中注册 `orca-ide`。",
+            "darwin": "在 /usr/local/bin 中注册 `orcax`。",
+            "linux": "在 ~/.local/bin 中注册 `orcax`。",
             "unsupported": "此平台暂不支持 CLI 注册。",
-            "win32": "在用户 PATH 中注册 `orca`。"
+            "win32": "在用户 PATH 中注册 `orcax`。"
           }
         },
         "CliSkillRuntimeSetup": {
@@ -10120,14 +10122,12 @@
           "5f539ff331": "配对设备"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "Apple Store",
           "e7a3ae8c4e": "移动端",
           "174f4a3c6d": "用手机控制终端和智能体",
           "682293cadf": "在左侧边栏顶部显示 Orca 手机端按钮",
           "d4f2b65f30": "在边栏中显示 Orca 手机端 快捷入口",
           "installIntro": "从",
           "installOutro": " 安装 Orca Mobile，然后在下方配对",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "显示 Orca 手机端按钮"
         },
         "NotificationsPane": {
@@ -10164,7 +10164,7 @@
           "05f5c5ab50": "智能体需要输入"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "本地运行时密钥使用 Electron 加密存储(如果可用)存储在 ~/.orca 中",
+          "d246b2bdb3": "运行时密钥保存在本机，支持时使用 Electron 加密存储。",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API 密钥已配置",
           "07ed3e512e": "仅当选择 OpenAI 语音模型时，音频才会发送到 OpenAI",
@@ -10718,7 +10718,7 @@
           "25b0004fbf": "终端活跃",
           "781cb74d22": "从终端窗口运行",
           "cb02e00202": "终端",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.orcax/keybindings.json",
           "shortcutUnavailable": "此快捷键已不再可用",
           "9a3a3ca03d": "键盘快捷键",
           "errors": {
@@ -11212,7 +11212,7 @@
           "d8216eb22e": "这会删除 WSL shell 命令，Orca 本身仍安装在 Windows 上",
           "e49688f67f": "在 WSL 中注册 `{{value0}}`？",
           "61ac55278e": "从 WSL 中删除“{{value0}}”？",
-          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `orca-ide`",
+          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `orcax`",
           "0307677bb9": "正在检查 WSL CLI 注册..."
         },
         "accounts": {
@@ -11766,7 +11766,7 @@
               "2fb24d17db": "从 Chrome、Edge 或其他浏览器导入 cookie，以便智能体可以重复使用你的登录信息",
               "cee44fb442": "自动化",
               "a57c2172dc": "智能体浏览器",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "orcax-cli",
               "e5a784bc54": "安装",
               "9d97446873": "智能体",
               "a2d489263e": "技能",
@@ -12487,7 +12487,7 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
+            "bc7e504b8e": "issue-command",
             "603c68b68c": "orca.yaml",
             "9dc60d7f6d": "GitHub",
             "ec70364df2": "工作流程",
@@ -13272,11 +13272,11 @@
                   "0b5242f8a2": "{{value0}} · 拉取请求和提交状态",
                   "40f678df73": "Azure DevOps 凭据已配置但无法通过身份验证，请检查 token、API 基础 URL 和仓库权限，如果环境变量已更改，请重启 Orca",
                   "7bd345e3f6": "仅在 Orca 无法从 Git 远程地址推导出 API 基础 URL 时才需要设置",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "ORCAX_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": "，并设置",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "ORCAX_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": "，或设置",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "ORCAX_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "设置",
                   "f3f47dc7de": "此运行时暂不支持 Azure DevOps 状态",
                   "0eb50d5593": "通过 Azure DevOps REST API 令牌获取拉取请求和构建状态",
@@ -13313,7 +13313,7 @@
           "3c4d5e6f7a": "覆盖客户端默认值",
           "4d5e6f7a8b": "继承客户端默认值",
           "5e6f7a8b9c": "重置",
-          "6f7a8b9cad": "使用相对路径(例如 .orca/worktrees)可让每个项目使用各自的位置，使用绝对路径则所有项目共用一个文件夹"
+          "6f7a8b9cad": "使用相对路径(例如 .orcax/worktrees)可让每个项目使用各自的位置，使用绝对路径则所有项目共用一个文件夹"
         },
         "ProviderHostScopeControl": {
           "scope_label": "{{value0}}：{{value1}}",
@@ -13687,7 +13687,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "在 Orca 中浏览 Linear 议题、启动工作区，并用 /orca-linear 更新议题",
+          "description": "在 Orca 中浏览 Linear 议题、启动工作区，并用 /orcax-linear 更新议题",
           "howToUse": "提示词示例",
           "howToUseDescription": "点击卡片即可复制提示词，安装技能后，请在关联 Linear 的工作区中使用",
           "manageConnectionHint": "可在此查看已连接的 Linear 工作区和 API 密钥：",
@@ -13842,9 +13842,9 @@
           "gitTab": "Git URL",
           "localLabel": "插件文件夹路径",
           "localPlaceholder": "插件文件夹路径",
-          "localHelp": "包含 orca-plugin.json 的文件夹",
+          "localHelp": "选择包含插件清单的文件夹",
           "gitLabel": "仓库 URL",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/orcax-notes",
           "gitHelp": "粘贴仓库、发行版或标签链接。未指定 #tag 或 #commit 时，Orca 使用最新的版本标签",
           "cancel": "取消",
           "installing": "正在安装…",
@@ -13894,7 +13894,7 @@
           "title": "目录来源",
           "description": "列出插件的 Git 仓库",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS 或 SSH，需包含 orca-catalog.json",
+          "urlDescription": "填写含有目录清单的仓库地址，支持 HTTPS 和 SSH",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git 引用",
           "refDescription": "分支、标签或提交",
@@ -14023,19 +14023,19 @@
           "switchBack": "切换回去"
         },
         "pluginError": {
-          "installManifestMissing": "未找到可读的 orca-plugin.json，请选择插件的根文件夹",
-          "installManifestInvalid": "orca-plugin.json 无效，请要求插件作者修复清单",
+          "installManifestMissing": "无法读取插件清单，请选择插件的根目录。",
+          "installManifestInvalid": "插件清单无效，请联系插件作者修复。",
           "incompatible": "此插件需要不同版本的 Orca",
           "installUnsafePath": "插件包含不安全的文件路径或符号链接，未安装",
           "installLimit": "插件超过 Orca 的安装大小或文件数量限制",
           "installGit": "无法获取此 Git 版本。请检查 URL、#ref 和访问权限",
-          "invalidManifestMissing": "插件根目录缺少 orca-plugin.json，请添加它，然后刷新插件",
-          "invalidManifest": "orca-plugin.json 无效，请修复它，然后刷新插件",
+          "invalidManifestMissing": "请在插件根目录补上清单文件，然后刷新插件。",
+          "invalidManifest": "请修复插件清单，然后刷新插件。",
           "installedManifestUnloadable": "此版本无法在当前 Orca 中加载。请更新或重新安装",
           "invalidArtifact": "工作进程或面板文件缺失或不安全。修复后请刷新",
           "consentChanged": "你审查期间此插件发生了变化。请重新审查",
           "installGitMoved": "Orca 检查后仓库发生了变化。请重试",
-          "installReservedIdentity": "此插件使用了为 Orca 官方插件保留的名称，而官方插件只能从 Orca 的目录安装；如果这是你自己的副本或复刻版本，请修改 orca-plugin.json 中的“id”，使其不以“orca-”开头，并将“publisher”设为你自己的名字"
+          "installReservedIdentity": "此插件 ID 已保留。请在清单中换用唯一的 ID，并将 publisher 设为你自己的名字。"
         },
         "plugins": {
           "search": {
@@ -14054,7 +14054,7 @@
           "manageKeys": "管理密钥",
           "addAccess": "添加访问权限",
           "setupSkillTitle": "2. 安装智能体技能",
-          "setupSkillBody": "智能体使用 /orca-linear 对议题进行分类、发布更新并关联拉取或合并请求。",
+          "setupSkillBody": "智能体使用 /orcax-linear 对议题进行分类、发布更新并关联拉取或合并请求。",
           "setupVisibleTitle": "3. 在任务中显示 Linear",
           "setupVisibleBody": "在任务来源选择器和侧边栏快捷键中保留 Linear",
           "setupTitle": "设置清单",
@@ -14065,8 +14065,8 @@
           "notesIntro": "连接 Linear 并安装技能后的一些快速提示",
           "noteLinkedTitle": "从 Linear 议题开始",
           "noteLinkedBody": "从任务创建的工作区会将议题保留为关联上下文，因此议题操作最顺畅",
-          "noteSlashTitle": "提及 /orca-linear",
-          "noteSlashBody": "在聊天中使用 /orca-linear(或用自然语言提出请求)，智能体会在该轮加载此技能",
+          "noteSlashTitle": "提及 /orcax-linear",
+          "noteSlashBody": "在聊天中使用 /orcax-linear(或用自然语言提出请求)，智能体会在该轮加载此技能",
           "noteKeysTitle": "密钥按运行环境保存",
           "noteKeysBody": "API 密钥和工作区存储在当前运行环境中",
           "noteVisibilityTitle": "隐藏不等于断开连接",
@@ -14083,7 +14083,7 @@
           "connectedHint": "工作区和密钥存储在当前运行环境中，你可以随时添加更多访问权限",
           "recheck": "重新检查连接",
           "skillTitle": "安装 Linear 智能体技能",
-          "skillDescription": "让智能体使用 /orca-linear 读取议题、发布更新、更改状态并附加拉取或合并请求",
+          "skillDescription": "让智能体使用 /orcax-linear 读取议题、发布更新、更改状态并附加拉取或合并请求",
           "skillBlocked": "请先连接 Linear，然后为智能体安装技能",
           "skillPanelTitle": "Linear 技能",
           "showDescription": "在任务来源选择器和侧边栏快捷键中显示 Linear"
@@ -14612,8 +14612,8 @@
             "unverifiable": "未完成：Orca 无法确认此服务器上正在运行什么，请在主机可访问时重试",
             "migration": "未完成：迁移到此服务器的操作尚未完成，请先继续该操作",
             "deferred": "尚未完成：服务器尚未准备好执行此操作，请稍后重试",
-            "stopIncomplete": "未完成：Orca 无法确认当前服务器已退出，因此未开始更新，请先查看主机上 ~/.orca-remote 中服务器安装文件夹内的 orcad.log 再重试",
-            "rollbackStopIncomplete": "未完成：Orca 无法确认当前服务器已退出，因此未回滚，请先查看主机上 ~/.orca-remote 中服务器安装文件夹内的 orcad.log 再重试",
+            "stopIncomplete": "无法确认服务器已退出，更新已暂停。请先查看主机上服务器安装目录中的日志，再重试。",
+            "rollbackStopIncomplete": "无法确认服务器已退出，回滚已暂停。请先查看主机上服务器安装目录中的日志，再重试。",
             "failed": "Orca 无法在服务器上完成此操作，请重试",
             "wslMoveRunning": "未完成：有项目正在移到此服务器上。移动完成后，Orca 会更新它",
             "recoveryRequired": "未完成：中断的更新或停止操作正占用此主机，如果 Orca 提供“恢复”或“取消停止”，请使用后重试",
@@ -14677,7 +14677,7 @@
           "refusedLeaveBehindUnnamed": "此主机的部分已保存内容无法移到其 Orca 服务器。“仍要迁移”会连接此主机，并将这些内容保留在这台电脑上",
           "windowsBuildUnsupported": "此主机运行的 Windows 版本低于 Windows 10 和 Windows Server 2016，无法运行 Orca 的服务器。请使用 Windows 版本较新的主机，或 Linux、macOS 主机",
           "windowsNoExtractor": "此 Windows 主机上既没有 tar.exe 也没有 PowerShell 的 Expand-Archive，Orca 无法在其中解包服务器。请先在主机上安装 Windows PowerShell 5.1，然后重新连接",
-          "runtimeNoexec": "此主机不允许从 ~/.orca-remote 运行程序，Orca 无法在那里启动服务器，这通常意味着主目录以 noexec 方式挂载，请联系主机管理员允许在该目录运行程序，然后重新连接",
+          "runtimeNoexec": "主机禁止在服务器安装目录中运行程序。请联系管理员检查主目录的 noexec 挂载选项。",
           "setupContactLost": "Orca 在设置服务器时与此主机失去联系，主机上的任何内容都未被停止，请重新连接以继续",
           "linkedProjects": "此主机的 Orca 服务器已有 {{paths}}，因此此桌面现在使用服务器的副本，此桌面在那里的标签页和 {{count}} 个自动化未被迁移，它在那里创建的工作树会显示为外部工作树",
           "olderTerminals": "由旧版本 Orca 启动的 {{count}} 个终端仍在此主机上运行，且不会自行停止，请在该版本的 Orca 中关闭它们，或在主机上结束它们，然后重新连接",
@@ -17621,14 +17621,6 @@
           "93217b41c1": "工作树列表",
           "89c7713645": "Orca 手机主屏幕"
         },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "下载 APK",
-              "openAppStore": "打开 App Store"
-            }
-          }
-        },
         "slides": {
           "HomeSlide": {
             "a4c3f7b7aa": "任务",
@@ -17678,7 +17670,7 @@
           "title": "自定义网络地址",
           "description": "公布一个手机可访问的地址，例如 Tailscale 主机名、IP 地址或反向代理 URL",
           "label": "地址",
-          "placeholder": "home.example.com:8443 或 https://example.com/orca",
+          "placeholder": "home.example.com:8443 或 https://example.com/orcax",
           "hint": "请输入 IPv4/IPv6 地址、主机名或完整的 HTTP(S)/WebSocket URL，端口可选",
           "cancel": "取消",
           "use": "使用地址",
@@ -18233,7 +18225,7 @@
             "4795ac2d4a": "尝试询问：",
             "53905bd076": "开发预览：打开技能设置终端",
             "1da82af45b": "Orca CLI 需要注意",
-            "ce13a742d0": "在 PATH 中注册了 `orca`",
+            "ce13a742d0": "在 PATH 中注册了 `{{value0}}`",
             "d1a86c7eb5": "打开“设置”以完成 CLI 设置",
             "cliInstallFailed": "无法安装 Orca CLI",
             "splitPrPrompt": "“将此 PR 拆分到两个<term>工作树</term>，并分别创建 PR”"
@@ -18260,7 +18252,7 @@
                 "f98e9d1bad": "搜索所有智能体会话",
                 "990cc29865": "按对话内容查找任意过往会话，然后从智能体停止的位置继续",
                 "91e2719807": "启用会话搜索",
-                "3eacedec93": "用 Orca CLI 让智能体驱动 Orca",
+                "3eacedec93": "用 orcax 协调智能体",
                 "8d54d0ff53": "让智能体协调子工作树，并在工作树之间通信",
                 "0080bc86eb": "安装 CLI 与技能",
                 "9b58bc5d7a": "使用 <shortcut> 跳转到工作树",
@@ -26215,9 +26207,9 @@
     "startupFailure": {
       "unknownCause": "没有其他错误详情可用",
       "continueButton": "不使用 CLI 继续",
-      "title": "Orca CLI 不可用",
-      "message": "Orca 无法启动其本地命令传输通道",
-      "detail": "Orca 仍可正常工作，但本会话中 orca status、orca terminal 和编排等命令不可用，\n\n{{guidance}}\n\n原因：{{cause}}",
+      "title": "orcax 不可用",
+      "message": "OrcaX 无法启动其本地命令传输通道",
+      "detail": "OrcaX 仍可正常工作，但本会话中 {{statusCommand}}、{{terminalCommand}} 和编排等命令不可用，\n\n{{guidance}}\n\n原因：{{cause}}",
       "guidance": {
         "permissionDenied": "Orca 无法写入其运行时文件，请检查 Orca 数据文件夹的权限，然后重启",
         "storageUnavailable": "磁盘可能已满或为只读，请释放空间，然后重启 Orca",
@@ -26715,7 +26707,7 @@
     "eyebrowNew": "新功能",
     "eyebrowTip": "提示",
     "orcaCli": {
-      "title": "让智能体通过 Orca CLI 操控 Orca",
+      "title": "用 orcax 协调智能体",
       "description": "让智能体协调子工作树，并在工作树之间通信",
       "cta": "安装 CLI 与技能"
     },
@@ -26955,11 +26947,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} 未通过身份验证。下一步：在此环境中运行 {{command}}",
       "authRequiredVariable": "{{providerName}} 未通过身份验证。下一步：在此环境中设置 {{variable}}",
-      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中设置 ORCA_GITEA_TOKEN，并在「设置 > 集成」中设置你的 Gitea 服务器 URL（或设置 ORCA_GITEA_API_BASE_URL）。",
-      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 ORCA_BITBUCKET_*",
+      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中设置 ORCAX_GITEA_TOKEN，并在「设置 > 集成」中设置你的 Gitea 服务器 URL（或设置 ORCAX_GITEA_API_BASE_URL）。",
+      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 ORCAX_BITBUCKET_*",
       "signInHintCommand": "在此环境中运行 {{command}}",
       "signInHintVariable": "在此环境中设置 {{variable}}",
-      "signInHintGitea": "在「设置 > 集成」中设置 ORCA_GITEA_TOKEN 和你的 Gitea 服务器 URL",
+      "signInHintGitea": "在「设置 > 集成」中设置 ORCAX_GITEA_TOKEN 和你的 Gitea 服务器 URL",
       "signInHintBitbucket": "在“设置 > 集成”中连接 Bitbucket",
       "dirty": "请在创建 {{reviewLabel}} 之前提交或放弃本地更改",
       "detachedHead": "请在创建 {{reviewLabel}} 之前切换到某个分支",
@@ -29247,7 +29239,7 @@
       "writerUnavailable": "Orca 无法启动配置文件保存功能。请重新启动 Orca；如果问题仍然存在，请修复或重新安装此版本",
       "publicationUnavailable": "Orca 无法将配置文件状态安全地保存到 {{directory}}",
       "publicationNeedsHardLinks": "此位置必须支持硬链接，且 Orca 需要创建硬链接的权限",
-      "publicationMoveData": "在检查文件夹权限，或将整个 Orca 数据目录移动到支持硬链接的可写本地文件系统（如 APFS、NTFS 或 ext4）之前，请关闭 Orca 和 orcad",
+      "publicationMoveData": "请先关闭 OrcaX 和服务器，再检查文件夹权限，或将完整数据目录移动到支持硬链接的可写本地文件系统，如 APFS、NTFS 或 ext4。",
       "publicationKeepFiles": "请保留原始目录和所有恢复文件"
     }
   },
@@ -31072,7 +31064,7 @@
       "wslSetup": {
         "waiting": "正在等待 {{distro}}…",
         "starting": "正在启动 {{distro}}",
-        "installing": "正在 ~/.orca-remote 中安装 Orca 服务器",
+        "installing": "正在主机上安装 OrcaX 服务器",
         "connecting": "正在连接",
         "findingAgents": "正在 {{distro}} 中查找智能体",
         "installingHint": "首次设置还会下载 Linux 版 Node 运行时",
@@ -32353,7 +32345,7 @@
         "origin": "来自 {{who}} 的链接",
         "originAnonymous": "来自分享链接",
         "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "review": {
         "reviewAgain": "重新检查",
@@ -33683,7 +33675,7 @@
         "viaOrca": "{{name}}（通过 Orca）",
         "app": "应用",
         "sample": "那之后就发布吧",
-        "line": "你从 Orca 回复 Slack 话题时，会以 <picker>{{name}}</picker> 的身份发布",
+        "line": "你从 OrcaX 回复 Slack 话题时，会以 <picker>{{name}}</picker> 的身份发布",
         "waitingOn": "切换为 {{name}} 需要 {{installer}} 在 Slack 中批准",
         "waiting": "切换为 {{name}} 需要在 Slack 中获得批准"
       },
@@ -34685,7 +34677,7 @@
     "suggestionInstall": "安装",
     "suggestionUse": "使用",
     "browseOnline": "浏览",
-    "browseOnlineLabel": "在 orca.dev 上浏览社区翻译（在浏览器中打开）",
+    "browseOnlineLabel": "浏览社区翻译（在浏览器中打开）",
     "pluginsDisabledCount_one": "{{count}} 个社区翻译需要启用插件。"
   },
   "agentCliUpdate": {

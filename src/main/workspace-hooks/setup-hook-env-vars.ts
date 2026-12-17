@@ -14,6 +14,9 @@ export type HookWorkspaceIdentity = {
 
 // Path-valued keys only, so WSL and posix-shell launches translate them; names are not paths.
 export const SETUP_RUNNER_PATH_ENV_KEYS = [
+  'ORCAX_ROOT_PATH',
+  'ORCAX_WORKTREE_PATH',
+  'ORCAX_WORKSPACE_ROOT',
   'ORCA_ROOT_PATH',
   'ORCA_WORKTREE_PATH',
   'ORCA_WORKSPACE_ROOT',
@@ -33,13 +36,22 @@ export function getSetupEnvVars(
       ? identity.displayName
       : getRuntimePathBasename(worktreePath)
   return {
+    ORCAX_ROOT_PATH: repo.path,
+    ORCAX_WORKTREE_PATH: worktreePath,
+    ORCAX_WORKSPACE_ROOT: worktreePath,
+    ORCAX_WORKSPACE_NAME: workspaceName,
     ORCA_ROOT_PATH: repo.path,
     ORCA_WORKTREE_PATH: worktreePath,
     ORCA_WORKSPACE_ROOT: worktreePath,
     ORCA_WORKSPACE_NAME: workspaceName,
     // Same values a pane sets, so `orca worktree create` in the hook attaches to this workspace.
     ...(identity
-      ? { ORCA_WORKSPACE_ID: identity.worktreeId, ORCA_WORKTREE_ID: identity.worktreeId }
+      ? {
+          ORCAX_WORKSPACE_ID: identity.worktreeId,
+          ORCAX_WORKTREE_ID: identity.worktreeId,
+          ORCA_WORKSPACE_ID: identity.worktreeId,
+          ORCA_WORKTREE_ID: identity.worktreeId
+        }
       : {}),
     // Imported Conductor scripts read these names.
     CONDUCTOR_ROOT_PATH: repo.path,

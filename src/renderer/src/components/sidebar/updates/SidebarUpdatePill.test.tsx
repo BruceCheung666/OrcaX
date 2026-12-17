@@ -34,7 +34,7 @@ const err = (o: Partial<Extract<UpdateStatus, { state: 'error' }>>): UpdateStatu
   message: 'e',
   ...o
 })
-const btn = (name: string) => screen.getByRole('button', { name })
+const btn = (name: string | RegExp) => screen.getByRole('button', { name })
 const fBtn = (name: string) => screen.findByRole('button', { name })
 
 function chk(
@@ -63,7 +63,7 @@ describe('SidebarUpdatePill', () => {
     vi.restoreAllMocks()
   })
 
-  it('derives app update labels, dismissal, edge cases, and paired web', () => {
+  it('derives update state, dismissal, restart guards and paired web availability', () => {
     const dl = (percent: number, automaticDownload = false): UpdateStatus => ({
       state: 'downloading',
       version: '1.5.0',
@@ -71,16 +71,16 @@ describe('SidebarUpdatePill', () => {
       automaticDownload
     })
     chk(null, IDLE)
-    chk({ label: 'Orca ready', title: 'Orca v1.5.0 ready' }, READY)
-    chk({ label: 'Downloading 43%' }, dl(42.6))
-    chk({ label: 'Preparing…' }, { ...READY, installing: true })
-    chk({ phase: 'failed', label: 'Orca failed' }, err({ userInitiated: true }))
+    chk({ appKind: 'ready', dismissAppVer: '1.5.0' }, READY)
+    chk({ appKind: 'dl', phase: 'updating', label: expect.stringContaining('43%') }, dl(42.6))
+    chk({ appKind: 'prep', phase: 'updating' }, { ...READY, installing: true })
+    chk({ phase: 'failed', appKind: 'fail' }, err({ userInitiated: true }))
     chk(
       { canDismiss: false, dismissAppVer: null },
       { ...READY, requiredByTeam: true },
       { dis: '1.5.0' }
     )
-    chk({ label: 'Orca update', action: null }, { ...AVAIL, externallyManaged: true })
+    chk({ appKind: 'avail-man', action: null }, { ...AVAIL, externallyManaged: true })
     chk({ appKind: 'ready-man', action: null }, err({ version: '1.5.0', installOnQuit: true }))
     const block = { reason: 'running-instances' as const, instances: [] }
     chk({ appKind: 'wait', action: null }, err({ installBlock: block }))
@@ -88,7 +88,7 @@ describe('SidebarUpdatePill', () => {
     chk(null, dl(33, true))
     chk(null, READY, { web: true })
     chk(
-      { label: 'Orca ready', action: { kind: 'restart', label: 'Restart', disabled: true } },
+      { appKind: 'ready', action: expect.objectContaining({ kind: 'restart', disabled: true }) },
       READY,
       { localCliBusy: true }
     )
@@ -138,7 +138,7 @@ describe('SidebarUpdatePill', () => {
     expect(quitAndInstall).toHaveBeenCalledTimes(1)
 
     setSt({ updateStatus: AVAIL, agentCliUpdates: new Map() })
-    fireEvent.click(btn('Orca update'))
+    fireEvent.click(btn(/ update$/))
     fireEvent.click(await fBtn('Later'))
     expect(useAppStore.getState().dismissedUpdateVersion).toBe('1.5.0')
     unmount()

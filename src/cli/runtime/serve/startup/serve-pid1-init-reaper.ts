@@ -28,7 +28,7 @@ export type ServeInitReaperDeps = {
 export type ServeInitReaperOutcome = 'not-pid1' | 'reexec' | 'unavailable'
 
 const NO_REAPER_WARNING =
-  '[serve] Orca is PID 1 and cannot reap orphaned processes, so they stay zombies. Run it under an init (docker run --init, tini, or bash).'
+  '[serve] OrcaX is PID 1 and cannot reap orphaned processes, so they stay zombies. Run it under an init (docker run --init, tini, or bash).'
 
 const EVAL_FLAGS = new Set(['-e', '--eval', '-p', '--print'])
 
@@ -80,7 +80,7 @@ export function reexecServeUnderInitReaper(deps: ServeInitReaperDeps): ServeInit
   try {
     deps.execve(
       bash,
-      ['bash', '-c', SERVE_INIT_REAPER_SCRIPT, 'orca-serve-init', ...command.args],
+      ['bash', '-c', SERVE_INIT_REAPER_SCRIPT, 'orcax-serve-init', ...command.args],
       command.env
     )
   } catch (error) {

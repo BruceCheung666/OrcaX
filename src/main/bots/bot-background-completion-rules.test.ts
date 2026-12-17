@@ -3,12 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { botRulesSections } from './bot-preamble'
 import { withTeamSharingOn } from './team-share/team-sharing-switch.test-fixture'
 
-const LATER_TURN =
-  'If background work you started finishes after this turn, Orca starts a later turn to report it.'
-
 describe('bot rules on a later turn after background work', () => {
   it('state it for a known agent and say nothing about it for Codex or an unproven agent', () => {
-    expect(botRulesSections('claude').rules).toContain(LATER_TURN)
+    expect(botRulesSections('claude').rules).toContain('starts a later turn to report it')
     for (const agent of ['codex', 'cursor'] as const) {
       const { rules } = botRulesSections(agent)
       expect(rules).not.toContain('background work you started')

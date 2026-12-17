@@ -9,6 +9,12 @@ import {
 import { runtimeAccessDeniedError } from '../connection/runtime-access-denied'
 import { RuntimeClientError } from '../connection/types'
 
+export class RuntimeMetadataReadError extends RuntimeClientError {
+  constructor(userDataPath: string) {
+    super('runtime_unavailable', `Could not read OrcaX runtime metadata in ${userDataPath}.`)
+  }
+}
+
 export function readMetadata(userDataPath: string): RuntimeMetadata {
   const metadataPath = getRuntimeMetadataPath(userDataPath)
   try {
@@ -16,7 +22,7 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
     if (!metadata || !findTransport(metadata, 'unix', 'named-pipe') || !metadata.authToken) {
       throw new RuntimeClientError(
         'runtime_unavailable',
-        `Orca runtime metadata is incomplete at ${metadataPath}`
+        `OrcaX runtime metadata is incomplete in ${userDataPath}`
       )
     }
     return metadata
@@ -25,13 +31,7 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
       throw error
     }
     const denied = error instanceof Error ? runtimeAccessDeniedError(error, metadataPath) : null
-    throw (
-      denied ??
-      new RuntimeClientError(
-        'runtime_unavailable',
-        `Could not read Orca runtime metadata at ${metadataPath}.`
-      )
-    )
+    throw denied ?? new RuntimeMetadataReadError(userDataPath)
   }
 }
 
@@ -85,18 +85,18 @@ export function getPlatformUserDataPath(
   homeDir = homedir()
 ): string {
   if (platform === 'darwin') {
-    return join(homeDir, 'Library', 'Application Support', 'orca')
+    return join(homeDir, 'Library', 'Application Support', 'orcax')
   }
   if (platform === 'win32') {
     const appData = process.env.APPDATA
     if (!appData) {
       throw new RuntimeClientError(
         'runtime_unavailable',
-        'APPDATA is not set, so the Orca runtime metadata path cannot be resolved.'
+        'APPDATA is not set, so the OrcaX runtime metadata path cannot be resolved.'
       )
     }
-    return join(appData, 'orca')
+    return join(appData, 'orcax')
   }
   // Match Electron’s packaged userData path.
-  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'orca')
+  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'orcax')
 }

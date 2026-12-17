@@ -67,10 +67,10 @@ export function worktreeSelectorRecovery(
     validSelectorForms: WORKTREE_SELECTOR_FORMS,
     suggestions,
     nextSteps: [
-      `No Orca workspace matched the worktree selector "${selector}".`,
+      `No OrcaX workspace matched the worktree selector "${selector}".`,
       ...(suggestions.length > 0 ? [`Did you mean: ${suggestions.join(', ')}`] : []),
       `Valid selector forms: ${WORKTREE_SELECTOR_FORMS.join(', ')}.`,
-      'List the exact values, folder workspaces included, with `orca worktree ps --json` (add `--environment <id>` for a workspace in another environment); a bare repository id is not a worktree id.'
+      'List the exact values, folder workspaces included, with `orcax worktree ps --json` (add `--environment <id>` for a workspace in another environment); a bare repository id is not a worktree id.'
     ]
   }
 }

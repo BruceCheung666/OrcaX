@@ -1,3 +1,4 @@
+import { projectYamlPath } from '../../../../shared/workspace-setup/project-yaml-path'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { nativeWindowsPathToPosixShellPath } from '../../../../shared/agent-launch/startup/setup-runner-command'
@@ -43,7 +44,7 @@ function windowsCmdQuote(value: string): string {
 
 async function readCompanionSetupScript(checkoutPath: string): Promise<string | null> {
   try {
-    const raw = await fs.readFile(path.join(checkoutPath, 'orca.yaml'), 'utf8')
+    const raw = await fs.readFile(await projectYamlPath(checkoutPath), 'utf8')
     const script = parseOrcaYaml(raw)?.scripts?.setup?.trim()
     return script || null
   } catch {
@@ -167,7 +168,9 @@ export function buildChainedTaskFolderSetupScript(args: {
           `echo ==^> [${escapeWindowsCmdEchoText(step.displayName)}] Running setup script`,
           'setlocal',
           `pushd ${windowsCmdQuote(step.checkoutPath)} || exit /b 1`,
+          `set "ORCAX_ROOT_PATH=${sanitizeWindowsCmdEnvValue(step.sourcePath)}"`,
           `set "ORCA_ROOT_PATH=${sanitizeWindowsCmdEnvValue(step.sourcePath)}"`,
+          `set "ORCAX_WORKTREE_PATH=${sanitizeWindowsCmdEnvValue(step.checkoutPath)}"`,
           `set "ORCA_WORKTREE_PATH=${sanitizeWindowsCmdEnvValue(step.checkoutPath)}"`,
           `call :${label}`,
           'popd',
@@ -181,7 +184,9 @@ export function buildChainedTaskFolderSetupScript(args: {
           `printf '\\n==> [%s] Running setup script\\n' ${shellSingleQuote(step.displayName)}`,
           '(',
           `  cd ${checkout} || exit 1`,
+          `  export ORCAX_ROOT_PATH=${shellPath(step.sourcePath)}`,
           `  export ORCA_ROOT_PATH=${shellPath(step.sourcePath)}`,
+          `  export ORCAX_WORKTREE_PATH=${checkout}`,
           `  export ORCA_WORKTREE_PATH=${checkout}`,
           scriptDeclaresPosixShell(step.script) ? buildPosixRunnerScript(step.script) : step.script,
           ')'

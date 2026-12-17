@@ -1,5 +1,7 @@
-/** Files the standalone server and its `orca serve --supervise` parent exchange across a cutover. */
+/** Files the standalone server and its `serve --supervise` parent exchange across a cutover. */
+import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { SERVER_CLI_NAME } from '../orcad-distribution/server-package'
 import type { OrcadHealth } from '../orcad-distribution/orcad-health-types'
 
 export const ORCAD_REMOTE_DIRNAME = '.orca-remote'
@@ -76,8 +78,8 @@ export function parseOrcadServerTarballManifest(raw: string): OrcadServerTarball
       fields.set(match[1], match[2].trim())
     }
   }
-  const appVersion = fields.get('orca')
-  const orcadVersion = fields.get('orcad')
+  const appVersion = fields.get(SERVER_CLI_NAME)
+  const orcadVersion = fields.get('server')
   const target = fields.get('target')
   const nodeVersion = fields.get('node')
   const runtime = fields.get('runtime')
@@ -90,6 +92,17 @@ export function parseOrcadServerTarballManifest(raw: string): OrcadServerTarball
   return runtime === 'standalone-bun' && nodeVersion === undefined
     ? { runtime, appVersion, orcadVersion, target }
     : null
+}
+
+export async function readBaseTarballManifest(
+  appRoot: string
+): Promise<OrcadServerTarballManifest | null> {
+  try {
+    await stat(join(appRoot, 'bin', SERVER_CLI_NAME))
+    return parseOrcadServerTarballManifest(await readFile(join(appRoot, 'VERSION'), 'utf8'))
+  } catch {
+    return null
+  }
 }
 
 function parseRecord(raw: string): Map<string, unknown> | null {

@@ -198,7 +198,7 @@ export async function openSession({
       }
       if (remember && !signal.aborted) {
         await remember({
-          name: status.machineName || 'Orca',
+          name: status.machineName || 'OrcaX',
           offer: { v, endpoint, publicKeyB64, scope: 'mobile', deviceToken: token },
           registeredKey
         })
@@ -278,7 +278,7 @@ export async function openSession({
       safeAreaInsets,
       host: {
         id,
-        name: status.machineName || 'Orca',
+        name: status.machineName || 'OrcaX',
         endpoint: offer.endpoint,
         lastConnected: Date.now()
       },

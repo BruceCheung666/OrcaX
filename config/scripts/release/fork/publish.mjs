@@ -79,12 +79,12 @@ async function publish() {
   if (!draft) {
     const notes = [
       marker,
-      `Orca ${tag} · ${commit.slice(0, 12)}`,
+      `OrcaX ${tag} · ${commit.slice(0, 12)}`,
       '',
       `本版本由 ${repository} 构建。`,
       '- macOS 临时签名，未经公证。请按芯片架构下载 DMG 手动安装。',
-      '- Windows x64 安装包未签名。请下载 orca-windows-setup.exe 手动安装。',
-      '- Linux 桌面版提供 AppImage、DEB 和 RPM。无桌面服务器请使用 orca-server-linux-*.tar.gz。',
+      '- Windows x64 安装包未签名。请下载 orcax-windows-setup.exe 手动安装。',
+      '- Linux 桌面版提供 AppImage、DEB 和 RPM。无桌面服务器请使用 orcax-server-linux-*.tar.gz。',
       '',
       '下载后可使用 SHA256SUMS.txt 校验文件。'
     ].join('\n')
@@ -97,7 +97,7 @@ async function publish() {
       '--verify-tag',
       '--draft',
       '--title',
-      `Orca ${tag}`,
+      `OrcaX ${tag}`,
       '--notes',
       notes
     )

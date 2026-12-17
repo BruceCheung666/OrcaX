@@ -1,3 +1,9 @@
+import { APP_DISPLAY_NAME } from '../../../src/shared/app-lifecycle/identity/app-identity'
+import {
+  MAIN_RELEASE_REPO,
+  RELEASES_URL,
+  REPOSITORY_URL
+} from '../../../src/shared/updater/release-repository'
 import { useState, type ReactNode } from 'react'
 import { View, Text } from 'react-native'
 import { Globe } from 'lucide-react-native'
@@ -19,15 +25,6 @@ function GithubIcon({ size = 16, color }: { size?: number; color?: string }) {
   )
 }
 
-function XIcon({ size = 16, color }: { size?: number; color?: string }) {
-  const colors = useMobileColors()
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color ?? colors.textSecondary}>
-      <Path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </Svg>
-  )
-}
-
 export default function AboutScreen({
   onBack,
   openExternal,
@@ -44,6 +41,10 @@ export default function AboutScreen({
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const [error, setError] = useState(false)
+  const releasesLabel = t(
+    'components.protocolBlockScreen.openGitHubReleases',
+    'Open GitHub Releases'
+  )
   const openLink = (url: string) => {
     setError(false)
     void openExternal(url).catch(() => setError(true))
@@ -53,7 +54,7 @@ export default function AboutScreen({
     <SettingsScreen title={t('settings.aboutScreen.title', 'About')} onBack={onBack}>
       <View style={styles.brand}>
         <OrcaLogo size={28} />
-        <Text style={styles.brandName}>Orca</Text>
+        <Text style={styles.brandName}>{APP_DISPLAY_NAME}</Text>
         <Text style={styles.brandSub}>
           {t('settings.aboutScreen.tagline', 'Open-source agent IDE for 100x builders')}
         </Text>
@@ -62,24 +63,17 @@ export default function AboutScreen({
       <SettingsSection first separatorInset={LIST_LEADING_INSET}>
         <ListRow
           key="website"
-          title="orca.dev"
+          title={releasesLabel}
           leading={<Globe size={18} color={colors.textSecondary} />}
-          accessibilityLabel={t('settings.aboutScreen.website', 'Orca website')}
-          onPress={() => openLink('https://orca.dev')}
+          accessibilityLabel={releasesLabel}
+          onPress={() => openLink(RELEASES_URL)}
         />
         <ListRow
           key="source"
-          title="stablyai/orca"
+          title={MAIN_RELEASE_REPO}
           leading={<GithubIcon size={18} />}
           accessibilityLabel={t('settings.aboutScreen.sourceCode', 'Orca source code')}
-          onPress={() => openLink('https://github.com/stablyai/orca')}
-        />
-        <ListRow
-          key="social"
-          title="@orca_build"
-          leading={<XIcon size={18} />}
-          accessibilityLabel={t('settings.aboutScreen.socialProfile', 'Orca on X')}
-          onPress={() => openLink('https://x.com/orca_build')}
+          onPress={() => openLink(REPOSITORY_URL)}
         />
       </SettingsSection>
 

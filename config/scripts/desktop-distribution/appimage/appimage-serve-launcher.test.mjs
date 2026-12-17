@@ -22,9 +22,9 @@ describe.skipIf(process.platform === 'win32')('packaged AppImage serve entrypoin
         mkdirSync(dir, { recursive: true })
       }
       mkdirSync(join(appOutDir, 'resources/bin'), { recursive: true })
-      cpSync('resources/linux/bin/orca-ide', join(appOutDir, 'resources/bin/orca-ide'))
+      cpSync('resources/linux/bin/orca-ide', join(appOutDir, 'resources/bin/orcax'))
       writeFileSync(
-        join(appOutDir, 'orca-ide'),
+        join(appOutDir, 'orcax'),
         `#!/usr/bin/env node
 console.log(JSON.stringify({args:process.argv.slice(2),node:process.env.ELECTRON_RUN_AS_NODE,
   options:process.env.NODE_OPTIONS,saved:process.env.ORCA_NODE_OPTIONS,appimage:process.env.APPIMAGE}));
@@ -42,8 +42,8 @@ process.exit(17);
       writeAppImageServeLauncher({
         appOutDir,
         packager: {
-          executableName: 'orca-ide',
-          appInfo: { productName: 'Orca', productFilename: 'Orca' },
+          executableName: 'orcax',
+          appInfo: { productName: 'OrcaX', productFilename: 'OrcaX' },
           config: { appImage: {} }
         }
       })
@@ -51,12 +51,12 @@ process.exit(17);
         appDir: appOutDir,
         stageDir,
         arch: Arch.x64,
-        output: join(root, 'orca.AppImage'),
+        output: join(root, 'orcax.AppImage'),
         options: {
-          executableName: 'orca-ide',
-          productName: 'Orca',
-          productFilename: 'Orca',
-          desktopEntry: '[Desktop Entry]\nType=Application\nName=Orca\nExec=AppRun\n',
+          executableName: 'orcax',
+          productName: 'OrcaX',
+          productFilename: 'OrcaX',
+          desktopEntry: '[Desktop Entry]\nType=Application\nName=OrcaX\nExec=AppRun\n',
           icons: [{ file: icon, size: 128 }]
         }
       })
@@ -67,7 +67,7 @@ process.exit(17);
         ...process.env,
         APPDIR: stageDir,
         APPIMAGE: appImage,
-        ORCA_CLI_COMMAND: foreignCli
+        ORCAX_CLI_COMMAND: foreignCli
       }
       delete env.ELECTRON_RUN_AS_NODE
       delete env.NODE_OPTIONS

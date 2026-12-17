@@ -28,7 +28,7 @@ export async function createWorktreeOnRuntimeHost(
   if (request.options?.workspacePlan) {
     for (const capability of workspacePlanCapabilities(request.options.workspacePlan)) {
       if (!(await hostSupportsCapability(environmentId, capability))) {
-        throw new Error('Update Orca on the workspace host to use these workspace options.')
+        throw new Error('Update OrcaX on the workspace host to use these workspace options.')
       }
     }
   }

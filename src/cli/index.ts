@@ -1,6 +1,27 @@
 #!/usr/bin/env node
 import './runtime/app-launch/packaged-cli-interpreter'
 
+// Accept the public CLI variables without leaking duplicate credentials to child processes.
+for (const key of [
+  'USER_DATA_PATH',
+  'APP_EXECUTABLE',
+  'SERVE_RUNTIME',
+  'TERMINAL_HANDLE',
+  'ENVIRONMENT',
+  'PAIRING_CODE',
+  'INSTANCE_ID',
+  'TERMINAL_PROCESS_CEILING',
+  'TERMINAL_MEMORY_MAX',
+  'TERMINAL_MEMORY_SWAP_MAX'
+]) {
+  const name = `ORCAX_${key}`
+  const value = process.env[name]
+  if (value !== undefined) {
+    process.env[`ORCA_${key}`] = key === 'SERVE_RUNTIME' && value === 'server' ? 'orcad' : value
+    delete process.env[name]
+  }
+}
+
 // The SSH bridge runs here, but ORCA_CLI_CWD carries the remote caller's directory.
 function resolveInvocationCwd(): string {
   const override = process.env.ORCA_CLI_CWD

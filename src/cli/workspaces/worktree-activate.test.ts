@@ -4,10 +4,10 @@ import { WORKTREE_ACTIVATE_HANDLERS } from './worktree-activate'
 
 // The clause that tells each host window outcome apart in the printed line.
 const OUTCOME_CLAUSE = {
-  requested: /^Asked the Orca window on /,
-  none: /^No Orca window is open on /,
-  unavailable: /^Could not reach the Orca window on /,
-  unreported: /^Asked (?!the Orca window)/
+  requested: /^Asked the .+ window on /,
+  none: /^No .+ window is open on /,
+  unavailable: /^Could not reach the .+ window on /,
+  unreported: /^Asked (?!the .+ window)/
 } as const
 
 // [pairing code, environment name, host window outcome, computer named, outcome branch]

@@ -15,7 +15,7 @@ export function botGoogleRefusal(bot: Pick<Bot, 'name' | 'google'> | null): stri
   if (!bot || bot.google === true) {
     return null
   }
-  return `Google is off for ${bot.name}. Run \`orca bot connectors --offer google\` to ask your owner.`
+  return `Google is off for ${bot.name}. Run \`orcax bot connectors --offer google\` to ask your owner.`
 }
 
 /** Null when the calling run may use Google; else why not. The run is named by its bot token. */

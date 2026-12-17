@@ -34,7 +34,7 @@ const CASES = [
   {
     name: 'nofuse-nosandbox-direct-binary-skills',
     expectStatus: 0,
-    expectOutput: 'Usage: orca-ide skills',
+    expectOutput: 'Usage: orcax skills',
     why: 'A direct binary launch that reaches JavaScript must run the command, not boot a GUI (#14229).'
   },
   {
@@ -189,7 +189,7 @@ function stageArtifacts() {
         'chown -R orca:orca /artifacts',
         // Use the AppImage runtime's no-FUSE extraction path.
         'cd /artifacts && runuser --user orca -- ./orca-linux.AppImage --appimage-extract >/dev/null',
-        'test -x /artifacts/squashfs-root/resources/bin/orca-ide'
+        'test -x /artifacts/squashfs-root/resources/bin/orcax'
       ].join(' && ')
     ],
     { timeoutMs: STAGING_TIMEOUT_MS }

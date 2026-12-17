@@ -31,6 +31,12 @@ export const PARENT_AGENT_SESSION_STAMP_ENV_KEYS = [
 
 // Host-owned integration tokens read by Orca itself; child agents, chats, and terminals should not inherit them.
 export const ORCA_HOST_CREDENTIAL_ENV_KEYS = [
+  'ORCAX_AZURE_DEVOPS_TOKEN',
+  'ORCAX_AZURE_DEVOPS_PAT',
+  'ORCAX_AZURE_DEVOPS_ACCESS_TOKEN',
+  'ORCAX_GITEA_TOKEN',
+  'ORCAX_BITBUCKET_ACCESS_TOKEN',
+  'ORCAX_BITBUCKET_API_TOKEN',
   'ORCA_AZURE_DEVOPS_TOKEN',
   'ORCA_AZURE_DEVOPS_PAT',
   'ORCA_AZURE_DEVOPS_ACCESS_TOKEN',

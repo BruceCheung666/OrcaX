@@ -18,7 +18,7 @@ export function registerDiagnosticsHandlers(ipc: IpcHandleRegistrar = ipcMain): 
     }
     const parent = BrowserWindow.fromWebContents(event.sender)
     const options = {
-      defaultPath: `orca-diagnostics-${new Date().toISOString().replace(/[:.]/g, '-')}.ndjson`,
+      defaultPath: `orcax-diagnostics-${new Date().toISOString().replace(/[:.]/g, '-')}.ndjson`,
       filters: [{ name: 'NDJSON', extensions: ['ndjson'] }]
     }
     const { canceled, filePath } = parent

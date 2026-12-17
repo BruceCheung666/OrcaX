@@ -7,7 +7,7 @@ const SKILL_UPDATE_NOTE =
   'A copy with extra files or other differences may be skipped.'
 const SKILL_REPLACE_NOTE =
   'Use --force to replace skipped copies where possible. ' +
-  'Orca moves each copy it replaces, including any extra files, to ~/.agents/.orca-skill-backups first, ' +
+  'Orca moves each copy it replaces, including any extra files, to ~/.agents/.orcax-skill-backups first, ' +
   'and prints where each one went.'
 
 export const SKILL_COMMAND_SPECS: CommandSpec[] = [
@@ -68,7 +68,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
       'Use --json for a deterministic object containing canonical topic metadata and content.'
     ],
     examples: [
-      'orca skills get orca-cli',
+      'orcax skills get orcax-cli',
       'orca skills get orchestration --full',
       'orca skills get orchestration --references',
       'orca skills get orchestration --reference recovery-and-cleanup'
@@ -100,9 +100,9 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
       'Omit --skill and --all to list installable skill names.'
     ],
     examples: [
-      'orca skills install --skill orca-cli --skill orchestration',
-      'orca skills install --skill orca-cli --local',
-      'orca skills install --skill orca-cli --agent claude,codex',
+      'orca skills install --skill orcax-cli --skill orchestration',
+      'orca skills install --skill orcax-cli --local',
+      'orca skills install --skill orcax-cli --agent claude,codex',
       'orca skills install --all --dry-run'
     ]
   },
@@ -127,7 +127,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: [
       'orca skills update --all',
-      'orca skills update --skill orca-cli --dry-run',
+      'orca skills update --skill orcax-cli --dry-run',
       'orca skills update --all --force'
     ]
   }

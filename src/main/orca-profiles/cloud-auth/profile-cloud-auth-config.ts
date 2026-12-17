@@ -48,7 +48,12 @@ export function getOrcaCloudAuthConfig(
   const allowLoopbackHttp = !packaged
   const cleanEndpointUrl = (value: string | undefined): string | null =>
     cleanUrl(value, allowLoopbackHttp)
-  const configuredApiBaseUrl = effectiveEnv.ORCA_CLOUD_API_URL?.trim()
+  const usePublicConfig =
+    effectiveEnv.ORCAX_CLOUD_API_URL !== undefined ||
+    effectiveEnv.ORCAX_CLOUD_CLIENT_ID !== undefined
+  const cloudSetting = (field: string) =>
+    effectiveEnv[`${usePublicConfig ? 'ORCAX' : 'ORCA'}_CLOUD_${field}`]
+  const configuredApiBaseUrl = cloudSetting('API_URL')?.trim()
   // Packaged builds need defaults; first-party endpoints and public client IDs are not secrets.
   const apiBaseUrl = configuredApiBaseUrl
     ? cleanEndpointUrl(configuredApiBaseUrl)
@@ -56,7 +61,7 @@ export function getOrcaCloudAuthConfig(
       ? PRODUCTION_API_BASE_URL
       : null
   const clientId =
-    effectiveEnv.ORCA_CLOUD_CLIENT_ID?.trim() || (packaged ? PRODUCTION_CLIENT_ID : undefined)
+    cloudSetting('CLIENT_ID')?.trim() || (packaged ? PRODUCTION_CLIENT_ID : undefined)
   if (!apiBaseUrl || !clientId) {
     return {
       configured: false,
@@ -64,43 +69,42 @@ export function getOrcaCloudAuthConfig(
     }
   }
 
-  const authBaseUrl = cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_AUTH_URL) ?? apiBaseUrl
+  const authBaseUrl = cleanEndpointUrl(cloudSetting('AUTH_URL')) ?? apiBaseUrl
   return {
     configured: true,
     config: {
       apiBaseUrl,
       authorizeEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_AUTHORIZE_URL) ??
+        cleanEndpointUrl(cloudSetting('AUTHORIZE_URL')) ??
         endpoint(authBaseUrl, '/v1/desktop/auth/authorize'),
       sessionEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_SESSION_URL) ??
+        cleanEndpointUrl(cloudSetting('SESSION_URL')) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/session'),
       refreshEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_REFRESH_URL) ??
+        cleanEndpointUrl(cloudSetting('REFRESH_URL')) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/refresh'),
       capabilitiesEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_CAPABILITIES_URL) ??
+        cleanEndpointUrl(cloudSetting('CAPABILITIES_URL')) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/capabilities'),
       profileEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_PROFILE_URL) ??
+        cleanEndpointUrl(cloudSetting('PROFILE_URL')) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/profile'),
       orgEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_ORG_URL) ??
-        endpoint(apiBaseUrl, '/v1/desktop/auth/org'),
+        cleanEndpointUrl(cloudSetting('ORG_URL')) ?? endpoint(apiBaseUrl, '/v1/desktop/auth/org'),
       logoutEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_LOGOUT_URL) ??
+        cleanEndpointUrl(cloudSetting('LOGOUT_URL')) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/logout'),
       relayTokenEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_RELAY_TOKEN_URL) ??
+        cleanEndpointUrl(cloudSetting('RELAY_TOKEN_URL')) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/relay-token'),
       connectorTokenEndpoint:
-        cleanEndpointUrl(effectiveEnv.ORCA_CLOUD_CONNECTOR_TOKEN_URL) ??
+        cleanEndpointUrl(cloudSetting('CONNECTOR_TOKEN_URL')) ??
         endpoint(apiBaseUrl, '/v1/desktop/auth/connector-token'),
       relayDirectorUrl:
         cleanOrigin(effectiveEnv.ORCA_RELAY_URL, allowLoopbackHttp) ??
         PRODUCTION_RELAY_DIRECTOR_URL,
       clientId,
-      scope: effectiveEnv.ORCA_CLOUD_AUTH_SCOPE?.trim() || DEFAULT_SCOPE
+      scope: cloudSetting('AUTH_SCOPE')?.trim() || DEFAULT_SCOPE
     }
   }
 }

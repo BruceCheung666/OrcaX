@@ -10,7 +10,7 @@ export function hostFixableUnavailableText(
     case 'runtime_noexec':
       return t(
         'auto.components.settings.sshHostServer.runtimeNoexec',
-        'This host doesn’t allow running programs from ~/.orca-remote, so Orca can’t start its server there. This usually means the home folder is mounted with noexec. Ask the host’s administrator to allow running programs there, then connect again.'
+        'The host blocks execution in the server’s installation directory. Ask the administrator to check the home directory’s noexec mount option.'
       )
     case 'windows_build_unsupported':
       return t(

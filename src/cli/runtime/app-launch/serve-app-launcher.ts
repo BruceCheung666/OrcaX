@@ -1,4 +1,5 @@
-import { delimiter, dirname, isAbsolute, join, relative } from 'node:path'
+import { SERVER_CLI_NAME } from '../../../shared/remote-runtime/orcad-distribution/server-package'
+import { basename, delimiter, dirname, isAbsolute, join, relative } from 'node:path'
 import { RuntimeClientError } from '../connection/types'
 import { resolveLaunchUserDataPath } from '../profile/launch-user-data-path'
 import { appImageEphemeralRootOf } from '../../../shared/desktop-distribution/appimage/appimage-ephemeral-root'
@@ -12,21 +13,20 @@ export function canStartOrcaServer(env: NodeJS.ProcessEnv): boolean {
   )
 }
 
-/** Linux installs the app's CLI as `orca-ide`: a bare `orca` there is often the screen reader. */
-export function appCliName(platform: NodeJS.Platform): string {
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+export function appCliName(_platform: NodeJS.Platform): string {
+  return SERVER_CLI_NAME
 }
 
 const NOT_AN_APP_CLI =
-  "This `orca` command isn't running from an installed Orca app. On a host Orca reaches over SSH, it belongs to that connection's server and can't start one of its own."
+  "This `orcax` command isn't running from an installed OrcaX app. On a host OrcaX reaches over SSH, it belongs to that connection's server and can't start one of its own."
 
 export function serverOnlyServeMessage(platform: NodeJS.Platform): string {
-  return `${NOT_AN_APP_CLI} Install the Orca app on this machine and run \`${appCliName(platform)} serve\` from a plain login shell, or set ORCA_APP_EXECUTABLE to the Orca app executable.`
+  return `${NOT_AN_APP_CLI} Install the OrcaX app on this machine and run \`${appCliName(platform)} serve\` from a plain login shell, or set ORCAX_APP_EXECUTABLE to the OrcaX app executable.`
 }
 
 function serverOnlyServiceInstallMessage(platform: NodeJS.Platform): string {
   const name = appCliName(platform)
-  return `Could not find the installed Orca app's \`${name}\` command on PATH. ${NOT_AN_APP_CLI} Install the Orca app on this machine, then run \`${name} serve service install\` from a plain login shell so the service uses the app's own profile, or pass --command <absolute path to the app's ${name}>.`
+  return `Could not find the installed OrcaX app's \`${name}\` command on PATH. ${NOT_AN_APP_CLI} Install the OrcaX app on this machine, then run \`${name} serve service install\` from a plain login shell so the service uses the app's own profile, or pass --command <absolute path to the app's ${name}>.`
 }
 
 function isVersionScopedDir(dir: string, userData: string): boolean {
@@ -39,7 +39,7 @@ function isVersionScopedDir(dir: string, userData: string): boolean {
   )
 }
 
-/** PATH for a persisted service: entries tied to one Orca version or AppImage launch are gone by its next start. */
+/** PATH for a persisted service: entries tied to one OrcaX version or AppImage launch are gone by its next start. */
 export function resolveServicePath(env: NodeJS.ProcessEnv): string {
   const userData = resolveLaunchUserDataPath(env)
   const durable = (env.PATH ?? '')
@@ -55,6 +55,15 @@ export function resolveServiceCommand(
 ): string {
   const isExecutable = (path: string): boolean => isRunnableCommand(deps.platform, path)
   const userData = resolveLaunchUserDataPath(deps.env)
+  const launcher = deps.env.ORCA_CLI_COMMAND
+  if (
+    !explicit &&
+    launcher &&
+    basename(launcher) === SERVER_CLI_NAME &&
+    canStartOrcaServer(deps.env)
+  ) {
+    explicit = launcher
+  }
   if (explicit) {
     if (!isAbsolute(explicit) || !isExecutable(explicit)) {
       throw new RuntimeClientError(
@@ -65,7 +74,7 @@ export function resolveServiceCommand(
     if (isVersionScopedDir(dirname(explicit), userData)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `--command points at a launcher tied to one Orca version, which the next update replaces: ${explicit}. Pass the installed Orca app's \`${appCliName(deps.platform)}\` instead.`
+        `--command points at a launcher tied to one OrcaX version, which the next update replaces: ${explicit}. Pass the installed OrcaX app's \`${appCliName(deps.platform)}\` instead.`
       )
     }
     return explicit
@@ -80,7 +89,7 @@ export function resolveServiceCommand(
   throw new RuntimeClientError(
     'cli_not_found',
     canStartOrcaServer(deps.env)
-      ? `Could not find the \`${name}\` command on PATH. Install it from Orca Settings, or pass --command <absolute path>.`
+      ? `Could not find the \`${name}\` command on PATH. Install it from OrcaX Settings, or pass --command <absolute path>.`
       : serverOnlyServiceInstallMessage(deps.platform)
   )
 }

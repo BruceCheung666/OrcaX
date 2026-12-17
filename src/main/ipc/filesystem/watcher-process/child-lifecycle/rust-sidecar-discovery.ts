@@ -1,3 +1,7 @@
+import {
+  isServerBundle,
+  SERVER_SIDECAR
+} from '../../../../../shared/remote-runtime/orcad-distribution/server-package'
 import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -59,8 +63,13 @@ export function rustSidecarCandidates(
     : []
   return [
     ...(layout.resourcesPath ? [join(layout.resourcesPath, 'bin', binName)] : []),
-    ...(scriptDir ? [join(scriptDir, 'bin', binName), join(scriptDir, binName)] : []),
-    join(execDir, 'bin', binName),
+    ...(scriptDir
+      ? [
+          join(scriptDir, 'bin', isServerBundle(scriptDir) ? SERVER_SIDECAR : binName),
+          join(scriptDir, binName)
+        ]
+      : []),
+    join(execDir, 'bin', isServerBundle(execDir) ? SERVER_SIDECAR : binName),
     join(execDir, binName),
     ...devCandidates
   ]

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
+import { APP_CLI_NAME } from '../../../../../../shared/app-lifecycle/identity/app-identity'
 import type { CliInstallStatus } from '../../../../../../shared/cli/cli-install-types'
 import { useWindowsTerminalCapabilities } from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
 import { useMountedRef } from '@/hooks/useMountedRef'
@@ -79,7 +80,7 @@ export function WslCliRegistration({
 
   const isEnabled = status?.state === 'installed'
   const isSupported = status?.supported ?? false
-  const commandName = status?.commandName ?? 'orca-ide'
+  const commandName = status?.commandName ?? APP_CLI_NAME
 
   const handleInstall = async (): Promise<void> => {
     setBusyAction('install')
@@ -171,7 +172,7 @@ export function WslCliRegistration({
                 : formatCliUserFacingDetail(status?.detail) ||
                   t(
                     'auto.components.settings.WslCliRegistration.7aa456a460',
-                    'Register `orca-ide` in ~/.local/bin inside WSL.'
+                    'Register `orcax` in ~/.local/bin inside WSL.'
                   )}
             </p>
           </div>

@@ -35,7 +35,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca status [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
-      "caller.orcaSessionId is this agent's Orca session ID, as Orca resolved it, when the agent runs as an Orca session; otherwise caller is omitted."
+      'The caller object includes the current session ID when the agent runs in this app. Otherwise caller is omitted.'
     ],
     examples: ['orca status', 'orca status --json']
   },

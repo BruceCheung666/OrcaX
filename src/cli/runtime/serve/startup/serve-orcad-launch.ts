@@ -1,3 +1,7 @@
+import {
+  SERVER_SELECTION_ENTRY,
+  SERVER_CLI_NAME
+} from '../../../../shared/remote-runtime/orcad-distribution/server-package'
 /** The app selects the local serve runtime; the CLI runs that selection. */
 import type { ChildProcess } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -83,7 +87,10 @@ export async function resolveLocalServeRuntime(
     }
     return { kind: 'orcad', runtime: process.execPath, entry: '', version }
   }
-  const entry = join(options.appRoot, 'out', 'main', `${ORCAD_LOCAL_SERVE_SELECTION_ENTRY}.js`)
+  const fromServerPackage =
+    (options.env ?? process.env).ORCA_CLI_COMMAND === join(options.appRoot, 'bin', SERVER_CLI_NAME)
+  const selection = fromServerPackage ? SERVER_SELECTION_ENTRY : ORCAD_LOCAL_SERVE_SELECTION_ENTRY
+  const entry = join(options.appRoot, 'out', 'main', `${selection}.js`)
   const selectionEnv: NodeJS.ProcessEnv = { ...process.env }
   deleteEnvKeys(selectionEnv, ['BUN_OPTIONS'])
   try {
@@ -106,7 +113,7 @@ export async function resolveLocalServeRuntime(
   } catch (error) {
     return {
       kind: 'electron',
-      reason: `the app could not check orcad: ${error instanceof Error ? error.message : String(error)}`
+      reason: `the app could not check the server runtime: ${error instanceof Error ? error.message : String(error)}`
     }
   }
 }
@@ -236,7 +243,7 @@ export async function serveSelectedOrcadRuntime(options: {
     if (refusal !== null) {
       return refusal
     }
-    process.stderr.write(`[serve] running on orcad ${selection.version}\n`)
+    process.stderr.write(`[serve] running on OrcaX Server ${selection.version}\n`)
     const appImagePath =
       appImageEphemeralRootOf(options.executable)?.kind === 'extract'
         ? undefined

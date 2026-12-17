@@ -174,7 +174,7 @@ async function getReleaseAssetReadiness(
   return (await raceWithAbort(load, signal)) ?? 'unavailable'
 }
 
-export const ORCA_SERVER_SHA256SUMS_ASSET = 'orca-server-sha256sums.txt'
+export const ORCA_SERVER_SHA256SUMS_ASSET = 'orcax-server-sha256sums.txt'
 
 export function isLinuxHeadlessServerTarget(target: {
   hostPlatform?: NodeJS.Platform

@@ -1,4 +1,8 @@
 import { Text, View } from 'react-native'
+import {
+  PROJECT_YAML,
+  LEGACY_PROJECT_YAML
+} from '../../../../../src/shared/workspace-setup/project-yaml-names'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import type { SetupDecision as WorkspaceCreateSetupDecision } from '../../../../../src/shared/worktree/create-types'
 import { MobileSwitch } from '../../../components/controls/MobileSwitch'
@@ -43,7 +47,9 @@ export function NewWorkspaceSetupScriptField({
         <Text style={styles.setupLabel}>
           {t('components.newWorkspaceSetupScriptField.label', 'Setup script')}
         </Text>
-        {source === 'orca.yaml' ? <Text style={styles.setupSource}>orca.yaml</Text> : null}
+        {source === LEGACY_PROJECT_YAML || source === PROJECT_YAML ? (
+          <Text style={styles.setupSource}>{PROJECT_YAML}</Text>
+        ) : null}
       </View>
       <ListGroup>
         {runPolicy === 'ask' ? (

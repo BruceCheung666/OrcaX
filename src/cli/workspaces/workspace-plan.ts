@@ -55,7 +55,7 @@ export function requireWorkspaceResources(
   if (!capabilities?.includes(WORKSPACE_RESOURCES_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'Update Orca on the workspace host to select project resources.',
+      'Update OrcaX on the workspace host to select project resources.',
       { effectsApplied: false, requestSent: false }
     )
   }

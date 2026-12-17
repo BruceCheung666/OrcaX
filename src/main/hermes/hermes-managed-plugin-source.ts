@@ -36,6 +36,7 @@ export const HERMES_EVENTS = [
 // Pass only the token, CLI launcher and visuals scratch dir here; `orca` reads the rest from the session file.
 export const HERMES_SESSION_ENV_NAMES: readonly string[] = [
   ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  'ORCAX_CLI_COMMAND',
   'ORCA_CLI_COMMAND',
   NATIVE_CHAT_SCRATCH_DIR_ENV
 ]

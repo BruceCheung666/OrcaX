@@ -1,4 +1,9 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises'
+import {
+  SERVER_BUNDLE_DIR,
+  SERVER_NODE_PACKAGE_FILES,
+  serverPackageFile
+} from '../../../shared/remote-runtime/orcad-distribution/server-package'
+import { link, mkdir, mkdtemp, readdir, readFile, rm, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   compareAppVersions,
@@ -160,20 +165,22 @@ export async function downloadAndExtractOrcadRelease(options: {
     ) {
       throw new Error(`Release archive ${release.assetName} has incompatible target metadata.`)
     }
-    const orcadDir = join(topDir, 'orcad')
+    const orcadDir = join(topDir, SERVER_BUNDLE_DIR)
     const fullVersion = (
       await readReleaseMarker(join(orcadDir, ORCAD_VERSION_FILENAME), signal)
     ).trim()
     if (fullVersion !== versionInfo.orcadVersion) {
       throw new Error(
-        `Release archive orcad/.version (${fullVersion}) does not match VERSION (${versionInfo.orcadVersion}).`
+        `Release archive ${SERVER_BUNDLE_DIR}/.version (${fullVersion}) does not match VERSION (${versionInfo.orcadVersion}).`
       )
     }
     if (versionInfo.runtime === 'standalone-bun') {
-      for (const rel of ['orcad', 'bin/orca-terminal-host', 'bin/orca-sidecar']) {
+      for (const rel of ['orcad', 'bin/orca-terminal-host', 'bin/orca-sidecar'].map(
+        serverPackageFile
+      )) {
         const entryStat = await stat(join(orcadDir, ...rel.split('/')))
         if (!entryStat.isFile() || !(entryStat.mode & 0o111)) {
-          throw new Error(`Release archive is missing executable orcad/${rel}.`)
+          throw new Error(`Release archive is missing executable ${SERVER_BUNDLE_DIR}/${rel}.`)
         }
       }
       signal?.throwIfAborted()
@@ -195,7 +202,7 @@ export async function downloadAndExtractOrcadRelease(options: {
       await readReleaseMarker(join(orcadDir, ORCAD_NODE_RUNTIME_MARKER_FILENAME), signal)
     ).trim()
     if (!SHA256_PATTERN.test(nodeSha256)) {
-      throw new Error('Release archive has an invalid orcad/.runtime-node digest.')
+      throw new Error('Release archive has an invalid server runtime digest.')
     }
     const bundledNodeExecutablePath = join(
       topDir,
@@ -206,6 +213,12 @@ export async function downloadAndExtractOrcadRelease(options: {
     const bundledNode = await stat(bundledNodeExecutablePath)
     if (!bundledNode.isFile() || !(bundledNode.mode & 0o111)) {
       throw new Error('Release archive has no executable bundled Node runtime.')
+    }
+    // The managed slot installer needs its own filenames. link fails on conflicting entries.
+    for (const [slotName, packageName] of SERVER_NODE_PACKAGE_FILES) {
+      const source = join(orcadDir, packageName)
+      await link(source, join(orcadDir, slotName))
+      await unlink(source)
     }
     signal?.throwIfAborted()
     return {

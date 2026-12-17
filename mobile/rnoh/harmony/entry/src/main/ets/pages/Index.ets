@@ -119,12 +119,12 @@ struct Index {
       if (this.ctx) {
         RNApp({
           rnInstanceConfig: {
-            name: 'Orca',
+            name: 'OrcaX',
             createRNPackages: getRNOHPackages,
             fontResourceByFontFamily: {},
             enableDebugger: false
           },
-          appKey: 'Orca',
+          appKey: 'OrcaX',
           jsBundleProvider: new ResourceJSBundleProvider(this.ctx.uiAbilityContext.resourceManager, 'index.bundle.js')
         })
       }

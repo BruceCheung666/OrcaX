@@ -11,7 +11,7 @@ export async function stageDesktop(directory, platform, arch, version) {
   const suffix = arch === 'arm64' ? '-arm64' : ''
   const isMac = platform === 'darwin'
   const resources = isMac
-    ? join(`mac${suffix}`, 'Orca.app', 'Contents', 'Resources')
+    ? join(`mac${suffix}`, 'OrcaX.app', 'Contents', 'Resources')
     : join(`${platform === 'win32' ? 'win' : 'linux'}${suffix}-unpacked`, 'resources')
   const config = await readYaml(join(directory, resources, 'app-update.yml'))
   if (config.provider !== 'github' || `${config.owner}/${config.repo}` !== repository) {

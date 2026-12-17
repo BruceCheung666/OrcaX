@@ -5,7 +5,7 @@ import {
   findNewestInstallableRelease
 } from '../app-update/github-release-update-source'
 
-export const NEW_APP_PLAY_URL = 'https://play.google.com/store/apps/details?id=dev.orca.app'
+export const NEW_APP_PLAY_URL = 'https://play.google.com/store/apps/details?id=pub.cld.orcax'
 const LOOKUP_TIMEOUT_MS = 10_000
 
 async function newAppDownloadUrl(): Promise<string> {

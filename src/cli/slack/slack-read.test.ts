@@ -80,8 +80,8 @@ describe('Slack reads', () => {
         ]
       }
     )
-    expect(printed).toContain('[Orca: file F1: crash.log, 2 KB;')
-    expect(printed).toContain('[Orca: file F2: trace.zip, 26.0 MB;')
+    expect(printed).toContain('[OrcaX: file F1: crash.log, 2 KB;')
+    expect(printed).toContain('[OrcaX: file F2: trace.zip, 26.0 MB;')
   })
 
   it('streams a downloaded attachment to disk with its ticket', async () => {
@@ -185,7 +185,7 @@ describe('Slack refs from other sources', () => {
   it.each(['STA-335', '4K-12', 'linear:org:ENG-1', 'stablyai/orca#12'])(
     'refuses %s before calling Orca Cloud',
     async (ref) => {
-      await expect(runRead({ ref }, {})).rejects.toThrow('`orca slack` works only in Slack')
+      await expect(runRead({ ref }, {})).rejects.toThrow('`orcax slack` works only in Slack')
     }
   )
 
@@ -236,7 +236,7 @@ describe('Slack read refusals', () => {
       message: "That message is gone, or the bot can't see it."
     })
     expect(error.message).toMatch(
-      /^That message is gone, or the bot can't see it\. .*`orca slack read <channel>`/
+      /^That message is gone, or the bot can't see it\. .*`orcax slack read <channel>`/
     )
   })
 

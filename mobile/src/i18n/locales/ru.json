@@ -2056,10 +2056,8 @@
     "protocolBlockScreen": {
       "backToHosts": "Вернуться к серверам",
       "getVersion": "Скачать Orca {{version}}",
-      "mobileTooOldAppStore": "Для работы с Orca на этом сервере нужна более новая версия Orca Mobile. Обновите Orca Mobile через App Store, затем снова подключитесь к этому серверу.",
       "mobileTooOldGooglePlay": "Для работы с Orca на этом сервере нужна более новая версия Orca Mobile. Обновите Orca Mobile через Google Play, затем снова подключитесь к этому серверу.",
       "mobileTooOldGitHubReleases": "Для работы с Orca на этом сервере нужна более новая версия Orca Mobile. Обновите Orca Mobile через GitHub Releases, затем снова подключитесь к этому серверу.",
-      "openAppStore": "Открыть App Store",
       "openGooglePlay": "Открыть Google Play",
       "openGitHubReleases": "Открыть GitHub Releases",
       "refreshRecoveryNote": "Если сообщение не исчезнет, удалите этот сервер и выполните сопряжение заново.",
@@ -2068,7 +2066,6 @@
       "refreshWorkspaceTitle": "Обновите мобильное рабочее пространство",
       "updateMobileTitle": "Обновите Orca Mobile",
       "updateRecoveryNote": "Уже обновили? Вернитесь в раздел «Серверы» и обновите подключение. Если сообщение не исчезнет, удалите этот сервер и выполните сопряжение заново.",
-      "workspaceNeedsUpdateAppStore": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через App Store, затем снова подключитесь к этому серверу.",
       "workspaceNeedsUpdateGooglePlay": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через Google Play, затем снова подключитесь к этому серверу.",
       "workspaceNeedsUpdateGitHubReleases": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через GitHub Releases, затем снова подключитесь к этому серверу."
     },
@@ -5038,11 +5035,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Не удалось открыть ссылку. Повторите попытку.",
-      "socialProfile": "Orca в X",
       "sourceCode": "Исходный код Orca",
       "tagline": "IDE с открытым кодом и агентами: разработка в 100 раз быстрее",
-      "title": "О приложении",
-      "website": "Сайт Orca"
+      "title": "О приложении"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Не удалось проверить",
@@ -9069,7 +9064,7 @@
         "full": "Полный доступ",
         "back": "Назад",
         "continue": "Продолжить",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "https://example.com/bots/share/…",
         "link": "Ссылка",
         "paste": "Вставить",
         "open": "Открыть",

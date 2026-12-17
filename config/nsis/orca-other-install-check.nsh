@@ -1,6 +1,4 @@
-; Another Orca install for this Windows user still runs the shared ~/.orca/agent-hooks scripts, so
-; its agents' hook entries must stay. Every channel shares one app GUID, so the other install can
-; only be the other registration: per-user (HKCU) beside per-machine (HKLM), or the reverse.
+; Both Orca and OrcaX may still need shared agent hooks.
 
 !define ORCA_OTHER_INSTALL_HKCU 0x80000001
 !define ORCA_OTHER_INSTALL_HKLM 0x80000002
@@ -38,6 +36,10 @@
   StrCpy ${OUT} "none"
   !insertmacro ORCA_CHECK_ONE_REGISTRATION ${ORCA_OTHER_INSTALL_HKCU} HKCU ${OUT}
   !insertmacro ORCA_CHECK_ONE_REGISTRATION ${ORCA_OTHER_INSTALL_HKLM} HKLM ${OUT}
+  ${if} ${FileExists} "$LOCALAPPDATA\Programs\Orca\Orca.exe"
+  ${orIf} ${FileExists} "$PROGRAMFILES64\Orca\Orca.exe"
+    StrCpy ${OUT} "other"
+  ${endIf}
   Pop $R7
   Pop $R6
   Pop $R5

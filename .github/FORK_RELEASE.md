@@ -1,6 +1,6 @@
-# 发布 BruceCheung666/orca
+# 发布 OrcaX（BruceCheung666/orca）
 
-[Release Orca Fork](https://github.com/BruceCheung666/orca/actions/workflows/fork-release.yml) 仅在这个仓库收到新的稳定版标签 `vX.Y.Z` 时运行。推送 `main`、预发布标签、移动端标签或删除标签都不会发布桌面版。流程使用 GitHub Actions 自带的 `GITHUB_TOKEN`，只有最后的发布任务可以写入 Release。
+[Release OrcaX](https://github.com/BruceCheung666/orca/actions/workflows/fork-release.yml) 仅在这个仓库收到新的稳定版标签 `vX.Y.Z` 时运行。推送 `main`、预发布标签、移动端标签或删除标签都不会发布桌面版。流程使用 GitHub Actions 自带的 `GITHUB_TOKEN`，只有最后的发布任务可以写入 Release。
 
 ## 版本管理
 
@@ -14,6 +14,8 @@
 
 ## 发版
 
+发布流程会将两个 macOS DMG 的 SHA-256 写入 `orcax.rb`，随安装包发布。Homebrew 安装使用独立的 `orcax` 命令，保留原有的 `orca` 命令和配置目录。
+
 先确认 [Actions](https://github.com/BruceCheung666/orca/actions) 里目标提交的检查结果，再检查 [已有版本](https://github.com/BruceCheung666/orca/releases)。版本号必须高于已发布的稳定版，且不能低于目标提交的 `package.json`。三个数字都不能带前导零或超过 65535。
 
 以下命令以首版 `v1.0.0` 为例。最后一行会触发公开发布，请先确认 `origin` 指向自己的仓库，并核对目标提交。
@@ -22,24 +24,32 @@
 git remote get-url --push origin
 git fetch origin main
 git log -1 --oneline origin/main
-git tag -a v1.0.0 origin/main -m "Orca v1.0.0"
+git tag -a v1.0.0 origin/main -m "OrcaX v1.0.0"
 git push origin refs/tags/v1.0.0
 ```
 
 ## 安装与更新
 
-| 平台                         | 下载文件                                                          | 安装方式                                           |
-| ---------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
-| macOS Apple 芯片 / Intel     | `orca-macos-arm64.dmg` / `orca-macos-x64.dmg`                     | 临时签名，未经 Apple 公证，手动安装                |
-| Windows x64                  | `orca-windows-setup.exe`                                          | 未签名，手动安装                                   |
-| Linux x64 / ARM64            | AppImage、DEB、RPM                                                | 沿用客户端现有的 Linux 更新方式                    |
-| Ubuntu Server 等无桌面 Linux | `orca-server-linux-x64.tar.gz` / `orca-server-linux-arm64.tar.gz` | 按架构选择，使用 `orca-server-sha256sums.txt` 校验 |
+应用标识为 `pub.cld.orcax`，对外使用 `orcax://` 链接。桌面数据目录为 macOS 的 `~/Library/Application Support/orcax`、Windows 的 `%APPDATA%\orcax` 和 Linux 的 `${XDG_CONFIG_HOME:-~/.config}/orcax`。首次启动从空白配置开始。原版 Orca 的安装和数据保持独立，请重新添加项目、登录并配对设备。
+
+应用显示为「OrcaX」。macOS 应用目录和可执行文件分别为 `OrcaX.app` 和 `OrcaX`。Windows 主程序为 `OrcaX.exe`。Linux 系统包的主程序为 `/opt/OrcaX/orcax`。文件路径使用英文，更新和签名脚本按这些名称查找产物。
+
+在 macOS 上运行 `pnpm build:icons` 可从 `src/shared/app-lifecycle/identity/orcax-mark.ts` 和 `resources/icon-source/generate.mjs` 重新生成桌面端、移动端和文档图标。鸿蒙打包时使用 `mobile/assets/icon.png`。
+
+| 平台                         | 下载文件                                                            | 安装方式                                            |
+| ---------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
+| macOS Apple 芯片 / Intel     | `orcax-macos-arm64.dmg` / `orcax-macos-x64.dmg`                     | 临时签名，未经 Apple 公证，手动安装                 |
+| Windows x64                  | `orcax-windows-setup.exe`                                           | 未签名，手动安装                                    |
+| Linux x64 / ARM64            | AppImage、DEB、RPM                                                  | 沿用客户端现有的 Linux 更新方式                     |
+| Ubuntu Server 等无桌面 Linux | `orcax-server-linux-x64.tar.gz` / `orcax-server-linux-arm64.tar.gz` | 按架构选择，使用 `orcax-server-sha256sums.txt` 校验 |
 
 从 `1.4.311` 等旧版本切换时，请从[本仓库的发布页](https://github.com/BruceCheung666/orca/releases)手动下载安装独立版本。旧客户端会把 `1.0.0` 视为更低的版本，不会提示升级。
 
 之后，macOS 和 Windows 客户端检测到清单中的 `vendor.manualInstall` 标记时会提示手动安装，并打开该版本的 GitHub 发布页。原有签名校验保持启用。系统可能提示未验证的开发者，请核对下载来源和校验值。
 
 每个版本附带 `SHA256SUMS.txt`。例如，在 Ubuntu Server 上把该文件和 x64 服务端压缩包下载到同一目录，运行 `sha256sum --check --ignore-missing SHA256SUMS.txt`，确认对应文件显示 `OK`。
+
+Ubuntu Server 解压后使用 `bin/orcax`，默认的 systemd 用户服务为 `orcax-server.service`。详见[使用 Tailscale 安装和配对](../docs/site/content/docs/remote-servers.mdx#install-only-the-server-on-linux)。
 
 ## 发布失败
 

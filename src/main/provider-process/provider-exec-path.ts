@@ -1,3 +1,7 @@
+import {
+  isServerBundle,
+  SERVER_PROVIDER_EXEC
+} from '../../shared/remote-runtime/orcad-distribution/server-package'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 
@@ -16,7 +20,8 @@ export function resolveProviderExecPath(platform: NodeJS.Platform = process.plat
       ? join(process.resourcesPath, '..', 'MacOS', 'orca-provider-exec')
       : packagedLinuxProviderExecPath()
   }
-  return join(app.getAppPath(), 'bin', 'orca-provider-exec')
+  const root = app.getAppPath()
+  return join(root, 'bin', isServerBundle(root) ? SERVER_PROVIDER_EXEC : 'orca-provider-exec')
 }
 
 /** Needs no AppEnvironment, so it also works during preflight in a packaged Linux build. */

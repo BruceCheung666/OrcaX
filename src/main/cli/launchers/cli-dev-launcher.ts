@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join } from 'node:path'
+import { APP_CLI_NAME } from '../../../shared/app-lifecycle/identity/app-identity'
 import { DEV_COMMAND_NAME, DEV_LAUNCHER_DIR } from '../installation/cli-install-constants'
 import {
   escapeWindowsBatchValue,
@@ -45,20 +46,25 @@ export async function ensureDevLauncher(args: {
     encoding: 'utf8',
     mode: args.platform === 'win32' ? undefined : 0o755
   })
-  if (args.commandName === DEV_COMMAND_NAME && args.platform !== 'win32') {
-    const aliasPath = join(dirname(launcherPath), 'orca')
-    // Why: dev PTYs prepend this dir to PATH, so keep a local `orca` alias with its own pinned ORCA_CLI_COMMAND.
-    const aliasContent = buildUnixCliLauncher(
-      args.execPath,
-      args.cliEntryPath,
-      args.userDataPath,
-      'electron',
-      aliasPath
-    )
-    await writeFile(aliasPath, aliasContent, {
-      encoding: 'utf8',
-      mode: 0o755
-    })
+  if (args.commandName === DEV_COMMAND_NAME || args.commandName === 'orca-dev') {
+    // Pin the aliases to this build even when another installation owns the global command.
+    for (const name of [APP_CLI_NAME, 'orca']) {
+      const aliasPath = join(
+        dirname(launcherPath),
+        args.platform === 'win32' ? `${name}.cmd` : name
+      )
+      const aliasContent =
+        args.platform === 'win32'
+          ? content
+          : buildUnixCliLauncher(
+              args.execPath,
+              args.cliEntryPath,
+              args.userDataPath,
+              'electron',
+              aliasPath
+            )
+      await writeFile(aliasPath, aliasContent, { encoding: 'utf8', mode: 0o755 })
+    }
   }
   return launcherPath
 }
@@ -90,7 +96,7 @@ exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)}${bunSecurityFlags} 
 `
   }
   const cliCommandLine = launcherPath
-    ? `\nexport ORCA_CLI_COMMAND=${quotePosixShellDoubleQuotedApostrophe(launcherPath)}`
+    ? `\nexport ORCAX_CLI_COMMAND=${quotePosixShellDoubleQuotedApostrophe(launcherPath)}\nexport ORCA_CLI_COMMAND="$ORCAX_CLI_COMMAND"`
     : ''
   return `#!/usr/bin/env bash
 set -euo pipefail

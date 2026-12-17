@@ -19,7 +19,7 @@ export function workerDoneResendCommand(
   const ids = open
     ? `--task-id ${open.task_id} --dispatch-id ${open.id}`
     : '--task-id <task id> --dispatch-id <dispatch id>'
-  return `\`orchestration send --from ${address} --type worker_done --subject "<short status>" --body "<summary>" ${ids} --outcome <succeeded|failed>\``
+  return `\`orcax orchestration send --from ${address} --type worker_done --subject "<short status>" --body "<summary>" ${ids} --outcome <succeeded|failed>\``
 }
 
 // The open Dispatch is only a hint: the resent report must name its ids itself (#9650).
@@ -32,6 +32,6 @@ export function workerDoneRejectionReason(
   const open = openDispatchForResend(db, msg.from_handle, msg.sender_pane_key)
   const command = workerDoneResendCommand(msg.from_handle, open)
   return open
-    ? `worker_done requires ${requirement}. The sender's open Dispatch is ${open.id} (task ${open.task_id}). If this report is for task ${open.task_id}, the sender can resend with its Orca CLI's ${command}.`
-    : `worker_done requires ${requirement}. The sender can resend with its Orca CLI's ${command}, using the ids from its Dispatch prompt.`
+    ? `worker_done requires ${requirement}. The sender's open Dispatch is ${open.id} (task ${open.task_id}). If this report is for task ${open.task_id}, the sender can resend with ${command}.`
+    : `worker_done requires ${requirement}. The sender can resend with ${command}, using the ids from its Dispatch prompt.`
 }

@@ -11,11 +11,11 @@ For enterprise control over plugin sources, see [Centrally managed catalogs](/do
 
 ## Policy locations
 
-| Platform    | Location                                                                                       |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| **macOS**   | `/Library/Managed Preferences/com.stablyai.orca.plist` (preference domain `com.stablyai.orca`) |
-| **Windows** | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\Orca`                                           |
-| **Linux**   | `/etc/orca/managed-policy.json` (owned by `root:root`, mode `0644`, no symlinks)               |
+| Platform    | Location                                                                               |
+| ----------- | -------------------------------------------------------------------------------------- |
+| **macOS**   | `/Library/Managed Preferences/pub.cld.orcax.plist` (preference domain `pub.cld.orcax`) |
+| **Windows** | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\CLD\OrcaX`                                       |
+| **Linux**   | `/etc/orcax/managed-policy.json` (owned by `root:root`, mode `0644`, no symlinks)      |
 
 ## Configuration keys
 
@@ -25,7 +25,7 @@ For enterprise control over plugin sources, see [Centrally managed catalogs](/do
 | `allowedOrgIds`     | `string[]` or comma-separated string | _Optional_                         | Restricts sign-in and organization switching to specific organization IDs (`org_...`).               |
 | `ssoDomainHint`     | Hostname string                      | _Optional_                         | Passed as `domain_hint` during sign-in to route directly to your identity provider.                  |
 | `offlineGraceHours` | Integer (`1`–`720`)                  | `72`                               | Hours a signed-in device may continue working offline before requiring an online refresh.            |
-| `disableTelemetry`  | Boolean (or DWORD `1`)               | `false`                            | Accepted for compatibility. Product telemetry is always disabled in Orca.                            |
+| `disableTelemetry`  | Boolean (or DWORD `1`)               | `false`                            | Accepted for compatibility. Product telemetry is always disabled in OrcaX.                           |
 
 Key names are matched case-insensitively (`RequireSignIn` and `requireSignIn` are both accepted).
 

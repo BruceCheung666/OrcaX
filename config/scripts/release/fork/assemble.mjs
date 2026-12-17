@@ -126,10 +126,16 @@ async function collectMacs(input, output, version) {
   }
   const merged = mergeManifests(records, version, null)
   await writeFile(join(output, 'latest-mac.yml'), `${formatManifestYaml(merged)}\n`)
+  const template = await readFile(new URL('../../../../Casks/orcax.rb.in', import.meta.url), 'utf8')
+  const cask = template
+    .replace('@VERSION@', version)
+    .replace('@ARM64_SHA256@', await digest(join(output, 'orcax-macos-arm64.dmg')))
+    .replace('@X64_SHA256@', await digest(join(output, 'orcax-macos-x64.dmg')))
+  await writeFile(join(output, 'orcax.rb'), cask)
 }
 
 async function collectServer(input, output, version, arch) {
-  const base = `orca-server-linux-${arch}`
+  const base = `orcax-server-linux-${arch}`
   const name = `${base}.tar.gz`
   const file = join(input, base, name)
   await requireFile(file)
@@ -139,11 +145,11 @@ async function collectServer(input, output, version, arch) {
   }
   const metadata = execFileSync(
     'tar',
-    ['-xOzf', file, `orca-server-${version}-linux-${arch}/VERSION`],
+    ['-xOzf', file, `orcax-server-${version}-linux-${arch}/VERSION`],
     { encoding: 'utf8' }
   )
   if (
-    !metadata.startsWith(`orca ${version}\n`) ||
+    !metadata.startsWith(`orcax ${version}\n`) ||
     !metadata.includes(`\ntarget linux-${arch}-glibc\n`)
   ) {
     throw new Error(`Server identity mismatch: ${name}`)
@@ -160,7 +166,7 @@ export async function assemble(input, output, version) {
     output,
     version,
     'stable.yml',
-    ['orca-windows-setup.exe'],
+    ['orcax-windows-setup.exe'],
     true
   )
   const servers = []
@@ -172,15 +178,15 @@ export async function assemble(input, output, version) {
       version,
       `latest-linux${suffix}.yml`,
       [
-        `orca-linux${suffix}.AppImage`,
-        `orca-ide_${version}_${suffix ? 'arm64' : 'amd64'}.deb`,
-        `orca-ide-${version}.${suffix ? 'aarch64' : 'x86_64'}.rpm`
+        `orcax-linux${suffix}.AppImage`,
+        `orcax_${version}_${suffix ? 'arm64' : 'amd64'}.deb`,
+        `orcax-${version}.${suffix ? 'aarch64' : 'x86_64'}.rpm`
       ],
       false
     )
     servers.push(await collectServer(input, output, version, arch))
   }
-  await writeFile(join(output, 'orca-server-sha256sums.txt'), servers.join(''))
+  await writeFile(join(output, 'orcax-server-sha256sums.txt'), servers.join(''))
   const { checksums, sha256 } = await inventory(output)
   await writeFile(join(output, 'SHA256SUMS.txt'), checksums)
   return sha256

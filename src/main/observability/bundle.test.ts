@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { collectBundle } from './bundle'
 
 it('redacts nested secrets, identity and paths from every source in the local export', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-export-'))
+  const directory = mkdtempSync(join(tmpdir(), 'orcax-export-'))
   try {
     const traceFilePath = join(directory, 'trace.ndjson')
     const daemonLogFilePath = join(directory, 'daemon.ndjson')

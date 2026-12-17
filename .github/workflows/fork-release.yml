@@ -1,5 +1,5 @@
 # See .github/FORK_RELEASE.md for tagging, installation and draft recovery.
-name: Release Orca Fork
+name: Release OrcaX
 
 on:
   push:
@@ -125,8 +125,8 @@ jobs:
             macOS)
               node config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs "darwin-$ARCH"
               "${builder[@]}" --mac dmg zip "--$ARCH" -c.mac.identity=-
-              app=dist/mac/Orca.app
-              if [[ "$ARCH" == arm64 ]]; then app=dist/mac-arm64/Orca.app; fi
+              app=dist/mac/OrcaX.app
+              if [[ "$ARCH" == arm64 ]]; then app=dist/mac-arm64/OrcaX.app; fi
               codesign --verify --deep --strict "$app"
               codesign -dv "$app" 2>&1 | grep -Fx 'Signature=adhoc'
               node config/scripts/desktop-distribution/macos/gate-mac-update-manifests.mjs dist
@@ -141,7 +141,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          if ((Get-AuthenticodeSignature -LiteralPath dist/orca-windows-setup.exe).Status -ne 'NotSigned') {
+          if ((Get-AuthenticodeSignature -LiteralPath dist/orcax-windows-setup.exe).Status -ne 'NotSigned') {
             throw 'Unexpected Windows signing state'
           }
       - name: Stage installers and update metadata
@@ -181,7 +181,7 @@ jobs:
           path: incoming
       - uses: actions/download-artifact@v8
         with:
-          pattern: orca-server-linux-*
+          pattern: orcax-server-linux-*
           path: incoming
       - name: Verify all packages and generate checksums
         id: verify

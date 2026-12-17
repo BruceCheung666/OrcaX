@@ -302,6 +302,12 @@ export function buildPtyHostEnv(
     userDataPath: opts.userDataPath,
     resourcesPath: opts.resourcesPath
   })
+  const sessionCli = opts.isWsl ? getWslCliCommandName(opts.isPackaged) : cliLauncher
+  if (sessionCli) {
+    baseEnv.ORCAX_CLI_COMMAND = sessionCli
+  } else {
+    delete baseEnv.ORCAX_CLI_COMMAND
+  }
   appendAgentFallbackDirsToChildPath(baseEnv, process.platform, {
     includeCodexAppFallback: !opts.isWsl
   })

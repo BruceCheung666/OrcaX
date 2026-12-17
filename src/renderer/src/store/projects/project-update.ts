@@ -47,7 +47,7 @@ async function checkWorkspaceConfigSupport(
         : WORKSPACE_RESOURCES_RUNTIME_CAPABILITY
     ))
   ) {
-    throw new Error('Update Orca on the project host to save workspace settings.')
+    throw new Error('Update OrcaX on the project host to save workspace settings.')
   }
 }
 

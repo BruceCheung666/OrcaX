@@ -43,7 +43,7 @@ export function testPushConfig(): PushConfig {
     dataDir: './data/push-test',
     databasePoolMax: 10,
     apns: { keyPem: privateKey, keyId: 'ABCDE12345', teamId: 'TEAM123456' },
-    apnsTopic: 'com.stably.orca.mobile',
+    apnsTopic: 'pub.cld.orcax',
     fcmProjectId: 'onorca-cloud',
     trustedProxyHops: 0
   }

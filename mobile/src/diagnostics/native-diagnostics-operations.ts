@@ -56,7 +56,7 @@ export function createNativeDiagnosticsOperations(
       const platform = `${Platform.OS} ${Platform.Version ?? ''}`.trim()
       const appEntries = await readHydratedConnectionLog(logs, NATIVE_APP_LOG_ID)
       if (!host) {
-        return `Orca Mobile connection diagnostics\nApp: Orca Mobile ${appVersion} · ${platform}\nNo paired hosts.\n\n${formatConnectionLogHistory(appEntries)}`
+        return `OrcaX Mobile connection diagnostics\nApp: OrcaX Mobile ${appVersion} · ${platform}\nNo paired hosts.\n\n${formatConnectionLogHistory(appEntries)}`
       }
       const snapshot = await readConnectionDiagnosticsSnapshot(context, logs, host.id)
       const relayCredential = host.relay ? await readRelayCredentialForReport(host.id) : undefined

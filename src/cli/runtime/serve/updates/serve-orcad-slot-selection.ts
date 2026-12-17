@@ -1,5 +1,8 @@
+import {
+  SERVER_BUNDLE_DIR,
+  serverPackageFile
+} from '../../../../shared/remote-runtime/orcad-distribution/server-package'
 /** Chooses what a supervised standalone server boots. A committed slot never falls through to the base tarball unproven. */
-import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   compareAppVersions,
@@ -9,7 +12,7 @@ import type { ServeRuntimeSelection } from '../../../../shared/remote-runtime/se
 import {
   ORCAD_STANDALONE_TARBALL_CORE_ARTIFACTS,
   ORCAD_TARBALL_CORE_ARTIFACTS,
-  parseOrcadServerTarballManifest,
+  readBaseTarballManifest,
   type OrcadServerTarballManifest
 } from '../../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import type { OrcadActivationRecord } from '../../../../main/managed-server/activation/orcad-activation-record'
@@ -69,17 +72,6 @@ type BootOptions = {
   conn: OrcadHostTransport
   host: RemoteHostPlatform
   log?: (line: string) => void
-}
-
-export async function readBaseTarballManifest(
-  appRoot: string
-): Promise<OrcadServerTarballManifest | null> {
-  try {
-    await stat(join(appRoot, 'bin', 'orca-ide'))
-    return parseOrcadServerTarballManifest(await readFile(join(appRoot, 'VERSION'), 'utf8'))
-  } catch {
-    return null
-  }
 }
 
 /** Null names what is missing through `onMissing`; a slot is usable only with its executable runtime. */
@@ -143,7 +135,7 @@ async function recoverInterruptedActivation(
   options: BootOptions,
   base: OrcadServerTarballManifest
 ): Promise<SupervisedOrcadBootBlocked | null> {
-  const baseDir = join(options.appRoot, 'orcad')
+  const baseDir = join(options.appRoot, SERVER_BUNDLE_DIR)
   const recovery = await recoverInterruptedOrcadActivation({
     ...supervisedOrcadRecoveryOptions(options),
     fallbackIncumbent: async (recordBefore) => {
@@ -198,7 +190,7 @@ async function rollBackUnusableSlot(
           ? { runtimeDir: predecessor.slotDir }
           : { refusal: `The previous slot ${current.previous} is missing ${lacks}.` }
       }
-      const baseDir = join(options.appRoot, 'orcad')
+      const baseDir = join(options.appRoot, SERVER_BUNDLE_DIR)
       const recorded = current.previousBase
       if (!recorded) {
         return { refusal: 'The record does not identify the base build this update replaced.' }
@@ -217,7 +209,7 @@ async function rollBackUnusableSlot(
           ? ORCAD_STANDALONE_TARBALL_CORE_ARTIFACTS
           : ORCAD_TARBALL_CORE_ARTIFACTS
       const present = await Promise.all([
-        ...baseArtifacts.map((artifact) => isFile(join(baseDir, artifact))),
+        ...baseArtifacts.map((artifact) => isFile(join(baseDir, serverPackageFile(artifact)))),
         resolveOrcadSlotRuntime(options, baseDir).then((runtime) => runtime !== null)
       ])
       return present.every(Boolean)

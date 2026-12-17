@@ -261,9 +261,9 @@ describe('question passed to another chat of the same agent', () => {
     const forward = harness.db.getMessageById(forwardId)!
     const banner = formatMessageBanner(forward, { peerMail: harness.db })
     expect(banner).toContain(
-      `[Reply: orca orchestration reply --id ${forwardId} --from ${OTHER_MAILBOX} --body '...']`
+      `[Reply: orcax orchestration reply --id ${forwardId} --from ${OTHER_MAILBOX} --body '...']`
     )
-    expect(forward.payload).toContain(`orca orchestration reply --id ${forwardId}`)
+    expect(forward.payload).toContain(`orcax orchestration reply --id ${forwardId}`)
   })
 
   it('keeps the reply hint on the forwarded mail for side questions and original handoffs', async () => {

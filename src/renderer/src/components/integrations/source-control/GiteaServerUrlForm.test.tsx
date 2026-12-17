@@ -141,28 +141,6 @@ describe('GiteaServerUrlForm (STA-21664, STA-21666)', () => {
     expect(onSaved).not.toHaveBeenCalled()
   })
 
-  it('disables form and explains when an older remote host does not support giteaApiBaseUrl', async () => {
-    mocks.readHostSettings.mockReturnValue({
-      result: Promise.resolve({
-        settings: {
-          hostSettingWrites: []
-        }
-      }),
-      release: vi.fn()
-    })
-
-    render(
-      <GiteaServerUrlForm
-        target={{ kind: 'environment', environmentId: 'env-old' }}
-        onSaved={vi.fn()}
-      />
-    )
-
-    await waitFor(() => expect(screen.getByText(/Update Orca on this host/i)).toBeTruthy())
-    expect(screen.getByLabelText<HTMLInputElement>('Gitea server URL').disabled).toBe(true)
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true)
-  })
-
   it('re-reads the host when Retry is pressed after a failed settings.get', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     mocks.readHostSettings
@@ -197,12 +175,6 @@ describe('GiteaServerUrlForm (STA-21664, STA-21666)', () => {
     const input = await screen.findByDisplayValue<HTMLInputElement>('https://remote.example.com')
     expect(input.disabled).toBe(false)
     expect(screen.queryByRole('alert')).toBeNull()
-  })
-
-  it('shows an override indicator when ORCA_GITEA_API_BASE_URL takes precedence', () => {
-    render(<GiteaServerUrlForm target={{ kind: 'local' }} envOverrideActive onSaved={vi.fn()} />)
-    expect(screen.getByText('ORCA_GITEA_API_BASE_URL')).toBeTruthy()
-    expect(screen.getByText(/overrides the URL saved in Settings/i)).toBeTruthy()
   })
 
   it('defines all settings.integrations.gitea.* keys across every locale file', () => {

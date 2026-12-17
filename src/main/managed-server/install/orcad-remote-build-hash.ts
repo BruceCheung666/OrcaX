@@ -1,3 +1,8 @@
+import {
+  isServerBundle,
+  SERVER_LAUNCHER,
+  SERVER_PACKAGE_NAME
+} from '../../../shared/remote-runtime/orcad-distribution/server-package'
 import { ORCAD_LAUNCHER_FILENAME } from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import { ORCAD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/orcad-distribution/orcad-build-identity'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
@@ -38,8 +43,13 @@ export function remoteOrcadBuildHashCommand(
   const buildHashPath = quotePosixShell(
     joinRemotePath(host, remoteInstallDir, ORCAD_BUILD_HASH_FILENAME)
   )
-  const standalonePath = quotePosixShell(joinRemotePath(host, remoteInstallDir, 'orcad'))
-  const path = quotePosixShell(joinRemotePath(host, remoteInstallDir, ORCAD_LAUNCHER_FILENAME))
+  const packaged = isServerBundle(remoteInstallDir)
+  const standalonePath = quotePosixShell(
+    joinRemotePath(host, remoteInstallDir, packaged ? SERVER_PACKAGE_NAME : 'orcad')
+  )
+  const path = quotePosixShell(
+    joinRemotePath(host, remoteInstallDir, packaged ? SERVER_LAUNCHER : ORCAD_LAUNCHER_FILENAME)
+  )
   // Prefer precomputed `.build-hash` for standalone Bun slots (avoids hashing a ~95 MB binary over SSH);
   // fall back to sha256sum/shasum on the launcher or standalone executable.
   return [

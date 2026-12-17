@@ -2,4 +2,4 @@ import './polyfills'
 import { AppRegistry } from 'react-native'
 import { App } from './generated/app'
 
-AppRegistry.registerComponent('Orca', () => App)
+AppRegistry.registerComponent('OrcaX', () => App)

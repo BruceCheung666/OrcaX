@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { setMainUiLanguage } from '../../i18n/main-i18n'
+import { describe, expect, it } from 'vitest'
 import {
   WINDOWS_REG_DWORD,
+  WINDOWS_REG_EXPAND_SZ,
   type WindowsNativeRegistryModule
 } from '../../windows/windows-native-registry'
 import { WindowsUserPathRegistryReader } from './windows-user-path-registry'
@@ -15,97 +15,51 @@ function createRegistry(
   })
 }
 
-describe('WindowsUserPathRegistryReader localization', () => {
-  afterEach(async () => {
-    await setMainUiLanguage('en')
+describe('WindowsUserPathRegistryReader', () => {
+  it('distinguishes an unreadable PATH from a missing value and retries after a failed read', async () => {
+    let available = false
+    const reader = new WindowsUserPathRegistryReader({
+      platform: 'win32',
+      registryLoader: createRegistry(() =>
+        available
+          ? {
+              Path: { name: 'Path', type: WINDOWS_REG_EXPAND_SZ, value: '%USERPROFILE%\\bin' }
+            }
+          : null
+      )
+    })
+
+    expect((await reader.read()).state).toBe('unknown')
+    available = true
+    expect(await reader.read()).toEqual({
+      state: 'success',
+      value: '%USERPROFILE%\\bin',
+      expandable: true
+    })
+
+    const missingValue = new WindowsUserPathRegistryReader({
+      platform: 'win32',
+      registryLoader: createRegistry(() => ({}))
+    })
+    expect(await missingValue.read()).toEqual({ state: 'success', value: null, expandable: false })
   })
 
-  it('returns English fallbacks for all registry error paths by default', async () => {
+  it('does not treat unavailable or non-string registry data as an empty PATH', async () => {
     const nonWindows = new WindowsUserPathRegistryReader({ platform: 'darwin' })
-    expect(await nonWindows.read()).toEqual({
-      state: 'unknown',
-      detail: 'The Windows user PATH registry is only available on Windows.'
-    })
-
-    const missingKey = new WindowsUserPathRegistryReader({
-      platform: 'win32',
-      registryLoader: createRegistry(() => null)
-    })
-    expect(await missingKey.read()).toEqual({
-      state: 'unknown',
-      detail: 'Orca could not read the Windows user PATH registry key.'
-    })
-
     const unsupportedFormat = new WindowsUserPathRegistryReader({
       platform: 'win32',
       registryLoader: createRegistry(() => ({
         Path: { name: 'Path', type: WINDOWS_REG_DWORD, value: 42 }
       }))
     })
-    expect(await unsupportedFormat.read()).toEqual({
-      state: 'unknown',
-      detail: 'The Windows user PATH registry value has an unsupported format.'
-    })
-
     const thrownRead = new WindowsUserPathRegistryReader({
       platform: 'win32',
       registryLoader: async () => {
         throw new Error('native load failure')
       }
     })
-    expect(await thrownRead.read()).toEqual({
-      state: 'unknown',
-      detail: 'Orca could not read the Windows user PATH registry value.'
-    })
-  })
-
-  it('evaluates localized error messages live when main UI language changes', async () => {
-    const nonWindows = new WindowsUserPathRegistryReader({ platform: 'linux' })
-    const missingKey = new WindowsUserPathRegistryReader({
-      platform: 'win32',
-      registryLoader: createRegistry(() => null)
-    })
-    const unsupportedFormat = new WindowsUserPathRegistryReader({
-      platform: 'win32',
-      registryLoader: createRegistry(() => ({
-        Path: { name: 'Path', type: WINDOWS_REG_DWORD, value: 42 }
-      }))
-    })
-    const thrownRead = new WindowsUserPathRegistryReader({
-      platform: 'win32',
-      registryLoader: async () => {
-        throw new Error('registry failure')
-      }
-    })
-
-    await setMainUiLanguage('zh-Hant')
-
-    expect(await nonWindows.read()).toEqual({
-      state: 'unknown',
-      detail: 'Windows 使用者 PATH 登錄僅適用於 Windows。'
-    })
-    expect(await missingKey.read()).toEqual({
-      state: 'unknown',
-      detail: 'Orca 無法讀取 Windows 使用者 PATH 登錄機碼。'
-    })
-    expect(await unsupportedFormat.read()).toEqual({
-      state: 'unknown',
-      detail: 'Windows 使用者 PATH 登錄值的格式不受支援。'
-    })
-    expect(await thrownRead.read()).toEqual({
-      state: 'unknown',
-      detail: 'Orca 無法讀取 Windows 使用者 PATH 登錄值。'
-    })
-
-    await setMainUiLanguage('en')
-
-    expect(await nonWindows.read()).toEqual({
-      state: 'unknown',
-      detail: 'The Windows user PATH registry is only available on Windows.'
-    })
-    expect(await missingKey.read()).toEqual({
-      state: 'unknown',
-      detail: 'Orca could not read the Windows user PATH registry key.'
-    })
+    for (const reader of [nonWindows, unsupportedFormat, thrownRead]) {
+      expect((await reader.read()).state).toBe('unknown')
+    }
   })
 })

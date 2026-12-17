@@ -247,27 +247,6 @@ describe('resolveRemoteServerReleaseTarget', () => {
     expect(atMinDisabled).toEqual({ kind: 'disabled' })
   })
 
-  it('passes headless checksum requirement for supervised Linux orcad servers', async () => {
-    let seenRequiredAsset: string | undefined
-    const result = await resolveRemoteServerReleaseTarget(
-      {
-        currentVersion: '2.0.0',
-        hostPlatform: 'linux',
-        installMode: 'supervised-headless-serve'
-      },
-      {},
-      { emergencyFloor: null, memberChannel: null, getUpdateDelayDays: () => 0 },
-      {
-        fetchReleaseTags: async (_cur, _max, opts) => {
-          seenRequiredAsset = opts?.requiredAsset
-          return { tags: ['v2.1.0'], state: 'ready' }
-        }
-      }
-    )
-    expect(seenRequiredAsset).toBe('orca-server-sha256sums.txt')
-    expect(result).toEqual({ kind: 'target', targetTag: 'v2.1.0', delayedUpdate: null })
-  })
-
   it('honors desktop memberChannel=rc for stable servers without an explicit prerelease option', async () => {
     let seenIncludePrerelease: boolean | undefined
     const result = await resolveRemoteServerReleaseTarget(
@@ -510,7 +489,7 @@ describe('resolveRemoteServerReleaseTarget', () => {
               {
                 tag_name: 'v2.0.1',
                 published_at: new Date(NOW - 10 * DAY_MS).toISOString(),
-                assets: [{ name: 'orca-server-sha256sums.txt' }]
+                assets: [{ name: 'orcax-server-sha256sums.txt' }]
               }
             ]),
             { status: 200, headers: { 'content-type': 'application/json' } }

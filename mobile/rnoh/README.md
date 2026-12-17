@@ -1,6 +1,6 @@
-# Orca Mobile for HarmonyOS
+# OrcaX · HarmonyOS
 
-开发预览版，面向 HarmonyOS 6.0（API 20）及以上的 ARM64 手机和平板。应用标识为 `dev.orca.mobile.harmony`。它与仓库根目录的直连预览版使用独立的沙箱和凭据，构建时无需旧工程。
+开发预览版，面向 HarmonyOS 6.0（API 20）及以上的 ARM64 手机和平板。应用标识为 `pub.cld.orcax`。可与之前的 Orca 安装包共存。两者不共享沙箱、配对凭据和草稿，首次使用 OrcaX 需重新配对。
 
 ## 构建
 
@@ -13,7 +13,7 @@ npm ci --prefix mobile/rnoh --ignore-scripts
 pnpm -C mobile harmony
 ```
 
-生成的包位于 `mobile/rnoh/harmony/entry/build/default/outputs/default/`。真机运行时在 DevEco Studio 打开 `mobile/rnoh/harmony`，在本机配置调试签名后使用 `entry-default-signed.hap`。不要提交证书、签名材料或包含密码的工程配置。
+生成的包位于 `mobile/rnoh/harmony/entry/build/default/outputs/default/`。真机运行时在 DevEco Studio 打开 `mobile/rnoh/harmony`，为 `pub.cld.orcax` 配置本机调试签名后使用 `entry-default-signed.hap`。不要提交证书、签名材料或包含密码的工程配置。
 
 只更新 RN 宿主包可运行 `pnpm -C mobile harmony:bundle`。修改宿主或其引用的共享源码后，先重新生成宿主包，再通过 DevEco 构建。业务页面由已配对的桌面端提供，手机运行时无需 Metro。
 

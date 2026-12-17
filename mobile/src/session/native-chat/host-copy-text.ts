@@ -1,14 +1,19 @@
-import { HOST_COPY, hostCopyStatusRowCode } from '../../../../src/shared/host-copy/host-copy'
+import {
+  HOST_COPY,
+  hostCopyStatusRowCode,
+  matchesHostCopy
+} from '../../../../src/shared/host-copy/host-copy'
 import { translate, type Translate } from '../../i18n/mobile-i18n'
 import { googleHostCopyText } from '../../bots/connectors/google-host-copy-text'
 
 /** A host's fixed sentence in the phone's language; any other text is shown as the host sent it. */
 export function hostCopyMessageText(message: string, t: Translate = translate): string {
+  if (matchesHostCopy(message, 'mcpServerRemoved')) {
+    return t('hostCopy.mcpServerRemoved', HOST_COPY.mcpServerRemoved)
+  }
   switch (message) {
     case HOST_COPY.transcriptUnavailable:
       return t('hostCopy.transcriptUnavailable', HOST_COPY.transcriptUnavailable)
-    case HOST_COPY.mcpServerRemoved:
-      return t('hostCopy.mcpServerRemoved', HOST_COPY.mcpServerRemoved)
     case HOST_COPY.commandNotStarted:
       return t('hostCopy.commandNotStarted', HOST_COPY.commandNotStarted)
     default:

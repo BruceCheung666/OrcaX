@@ -91,9 +91,9 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
         requestId: `req_win_codex_${permission}`,
         launchedAgent: 'codex'
       })
-      const pointer = `You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from Orca by running \`orca orchestration brief --dispatch ${dispatch.id}\`, then follow it.`
+      const pointer = `You are a worker started by OrcaX, the multi-agent IDE you are running in. Get your task from OrcaX by running \`orcax orchestration brief --dispatch ${dispatch.id}\`, then follow it.`
       expect(sent).toEqual([
-        hinted ? `${pointer} ${windowsSandboxCliEscalationRule('orca', 'worker_done')}` : pointer
+        hinted ? `${pointer} ${windowsSandboxCliEscalationRule('orcax', 'worker_done')}` : pointer
       ])
     }
   )

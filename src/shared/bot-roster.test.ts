@@ -6,9 +6,11 @@ import { quotePosixDoubleQuotedUnlessPlain } from './shell/launch/shell-argument
 // Bot names keep spaces, quotes, backslashes and `$`; `New bot` is the default.
 const names = ['New bot', 'Ops $HOME `echo X`', '@ops', 'a\\b', "it's"]
 
-// The argv sh hands `orca` for a pasted command line.
+// Capture argv without executing a real CLI or relying on hyphenated shell function names.
 function shArgv(commandLine: string): string[] {
-  const out = spawnSync('/bin/sh', ['-c', `orca() { printf '%s\\n' "$@"; }; ${commandLine}`], {
+  expect(commandLine.startsWith('orcax ')).toBe(true)
+  const args = commandLine.slice('orcax '.length)
+  const out = spawnSync('/bin/sh', ['-c', `set -- ${args}; printf '%s\\n' "$@"`], {
     encoding: 'utf8'
   })
   return out.stdout.split('\n').slice(0, -1)
@@ -16,9 +18,12 @@ function shArgv(commandLine: string): string[] {
 
 describe.skipIf(process.platform === 'win32')('bot names in pasted commands', () => {
   it.each(names)('keeps %s one literal argument', (name) => {
-    expect(shArgv(`orca --bot ${quotePosixDoubleQuotedUnlessPlain(name)}`)).toEqual(['--bot', name])
-    expect(shArgv(`orca --to ${botAddressArgument(name)}`)).toEqual(['--to', `bot:${name}`])
-    expect(shArgv(`orca ${botSendTarget('bot:x', { name, on: name })}`)).toEqual([
+    expect(shArgv(`orcax --bot ${quotePosixDoubleQuotedUnlessPlain(name)}`)).toEqual([
+      '--bot',
+      name
+    ])
+    expect(shArgv(`orcax --to ${botAddressArgument(name)}`)).toEqual(['--to', `bot:${name}`])
+    expect(shArgv(`orcax ${botSendTarget('bot:x', { name, on: name })}`)).toEqual([
       '--on',
       name,
       '--to',

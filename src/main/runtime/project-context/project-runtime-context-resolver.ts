@@ -1,5 +1,5 @@
+import { projectYamlPath } from '../../../shared/workspace-setup/project-yaml-path'
 import fs from 'node:fs/promises'
-import path from 'node:path'
 import type { Store } from '../../persistence/loading-store/store'
 import type { Project } from '../../../shared/project/project-types'
 import type {
@@ -120,7 +120,7 @@ async function readLocalOrcaYamlSecrets(
     return undefined
   }
   try {
-    const raw = await fs.readFile(path.join(repo.path, 'orca.yaml'), 'utf8')
+    const raw = await fs.readFile(await projectYamlPath(repo.path), 'utf8')
     return parseOrcaYaml(raw)?.secrets
   } catch {
     return undefined

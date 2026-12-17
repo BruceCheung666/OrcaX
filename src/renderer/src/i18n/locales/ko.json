@@ -1,6 +1,8 @@
 {
   "distribution": {
-    "githubIssues": "GitHub 이슈 열기"
+    "githubReleases": "GitHub 릴리스",
+    "githubIssues": "GitHub 이슈 열기",
+    "harmonyos": "HarmonyOS"
   },
   "agentLaunch": {
     "connectSsh": "이 워크스페이스의 SSH 호스트에 연결한 후 다시 시도하세요.",
@@ -1516,9 +1518,9 @@
         "description": "Orca 자체 터미널에는 이미 있습니다.",
         "windowsUserPathRegistry": {
           "windowsOnly": "Windows 사용자 PATH 레지스트리는 Windows에서만 사용할 수 있습니다.",
-          "readKeyFailed": "Orca가 Windows 사용자 PATH 레지스트리 키를 읽지 못했습니다.",
+          "readKeyFailed": "OrcaX가 Windows 사용자 PATH 레지스트리 키를 읽지 못했습니다.",
           "unsupportedFormat": "Windows 사용자 PATH 레지스트리 값이 지원되지 않는 형식입니다.",
-          "readValueFailed": "Orca가 Windows 사용자 PATH 레지스트리 값을 읽지 못했습니다."
+          "readValueFailed": "OrcaX가 Windows 사용자 PATH 레지스트리 값을 읽지 못했습니다."
         }
       },
       "previewTabs": {
@@ -1979,7 +1981,7 @@
         "descriptionSignOutFailed": "이 기기의 데이터를 정리하려면 직접 로그아웃하세요."
       },
       "dialogTitle": "Orca 계정을 삭제할까요?",
-      "dialogDescription": "Orca 계정(<email>{{email}}</email>)과 클라우드 데이터가 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+      "dialogDescription": "OrcaX 계정(<email>{{email}}</email>)과 클라우드 데이터가 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
       "teamBlockedDescription": "직접 삭제는 팀에 속하지 않은 계정에서만 가능합니다.",
       "catchAllBlockedDescription": "이 계정은 자동으로 삭제할 수 없습니다.",
       "dialogDescriptionNoEmail": "Orca 계정과 클라우드 데이터가 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
@@ -2137,7 +2139,7 @@
         "notSet": "설정되지 않음",
         "savedOnThisDevice": "이 기기에 저장됨",
         "hostEnvPrefix": "호스트 환경 변수",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "YAML",
         "statusReady": "준비됨",
         "statusFailed": "실패",
         "setValue": "값 설정",
@@ -2148,7 +2150,7 @@
         "removePartialHosts": "{{name}}을(를) 제거했지만 다음 호스트의 저장된 값을 지우지 못했습니다: {{hosts}}",
         "saveFailed": "시크릿 {{name}}을(를) 저장할 수 없습니다. 다시 시도하세요.",
         "providerDisconnected": "연결 끊김",
-        "declaredInYaml": "orca.yaml에 선언됨",
+        "declaredInYaml": "YAML에 선언됨",
         "secretsTitle": "시크릿",
         "descriptionShort": "터미널이나 에이전트가 시작될 때 각 호스트에서 확인됩니다.",
         "readySummary": "{{total}}개 중 {{ready}}개 준비됨",
@@ -2509,7 +2511,7 @@
         "sessionNoEd25519": "이 페어링은 이 탭이 열려 있는 동안에만 유지됩니다. 이 브라우저는 보안 로그인 키(Ed25519)를 만들 수 없기 때문입니다. 브라우저가 기억하는 페어링을 원한다면 최신 브라우저를 사용하세요."
       },
       "runtimeAuth": {
-        "insecureOrigin": "Orca가 이 페이지에서의 페어링을 거부했습니다. 이 페이지는 다른 컴퓨터에 있고 일반 http이므로 네트워크 경로에 있는 누구나 이 페이지를 대체하여 페어링 코드를 가져갈 수 있습니다. https로, 이 컴퓨터의 localhost에서, 또는 SSH 터널을 통해 웹 클라이언트를 여세요. 그래도 허용하려면 서버 운영자가 ORCA_ALLOW_INSECURE_WEB_PAIRING=1로 Orca를 다시 시작할 수 있습니다.",
+        "insecureOrigin": "HTTPS, localhost 또는 SSH 터널로 웹 클라이언트를 여세요. 암호화되지 않은 원격 페이지에서는 페어링 코드가 노출될 수 있습니다.",
         "deviceDowngraded": "이 Orca 서버는 더 이상 이 브라우저의 로그인 키를 지원하지 않습니다(다운그레이드되었을 수 있음). 서버를 업데이트하거나 이 브라우저를 다시 페어링하세요.",
         "unauthorized": "권한이 없습니다. 이 웹 클라이언트를 다시 페어링하세요.",
         "unauthorizedLinkUsedOrExpired": "권한이 없습니다. 이 페어링 링크가 만료되었거나 이미 사용되었을 수 있습니다. Orca에서 새 페어링 링크를 만든 후 여세요."
@@ -3300,7 +3302,7 @@
         "parentViewFailed": "Claude가 상위 대화를 열지 못했습니다. Claude 창에서 다시 시도하세요.",
         "childViewFailed": "Claude가 이 에이전트를 열지 못했습니다. Claude 창에서 다시 시도하세요.",
         "parentNavigationSetup": "Claude가 상위 대화를 열지 못했습니다. 설정 → 에이전트에서 서브에이전트 이동을 켠 뒤 이 창에서 Claude를 다시 시작하세요.",
-        "subagentNavigationSetup": "설정 → 에이전트에서 Claude CLI 하위 에이전트 탐색을 활성화한 다음 Orca에서 Claude 2.1.300+를 실행하세요. keybindings.json에서 Ctrl+Alt+G, H 또는 V가 여전히 command:orca-agent-view에 바인딩되어 있는지 확인하세요.",
+        "subagentNavigationSetup": "설정 → 에이전트에서 Claude CLI 하위 에이전트 탐색을 켜고 Claude 2.1.300 이상을 실행하세요. keybindings.json에서 Ctrl+Alt+G, H, V 단축키를 확인하세요.",
         "permissionPrompt": "에이전트를 전환하기 전에 Claude의 권한 요청에 응답하세요.",
         "subagentNavigationPolicyBlocked": "조직의 Claude 정책이 플러그인을 차단하므로 Orca가 사이드바에서 하위 에이전트를 열 수 없습니다."
       },
@@ -7024,7 +7026,7 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
+              "19f4b4dc75": "cld.pub",
               "d864fc5f98": "출력",
               "5d66fdd7c2": "입력",
               "7080aeaebb": "추론",
@@ -7369,7 +7371,7 @@
           "66270286ac": "· 안전하게 다시 시도할 수 있습니다.",
           "157de228b4": "스킬 점검",
           "69236de8d6": "확인 중…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Orca 스킬 링크",
           "releaseNotes": "릴리스 노트:",
           "targetHeader": "설치 대상",
@@ -9614,10 +9616,10 @@
           "installFailureConflictRemedy": "{{value0}}이(가) 더 이상 필요하지 않다면 제거한 뒤 다시 등록하세요.",
           "71e5d9feae": "파일 관리자에서 보기",
           "installDescription": {
-            "darwin": "/usr/local/bin에 `orca`를 등록합니다.",
-            "linux": "~/.local/bin에 `orca-ide`를 등록합니다.",
+            "darwin": "/usr/local/bin에 `orcax`를 등록합니다.",
+            "linux": "~/.local/bin에 `orcax`를 등록합니다.",
             "unsupported": "이 플랫폼에서는 아직 CLI 등록을 사용할 수 없습니다.",
-            "win32": "사용자 PATH에 `orca`를 등록합니다."
+            "win32": "사용자 PATH에 `orcax`를 등록합니다."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -10120,14 +10122,12 @@
           "5f539ff331": "페어링된 기기"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "앱스토어",
           "e7a3ae8c4e": "모바일",
           "174f4a3c6d": "휴대폰에서 터미널과 에이전트를 제어하세요.",
           "682293cadf": "왼쪽 사이드바 상단에 Orca Mobile 버튼을 표시합니다.",
           "d4f2b65f30": "사이드바에 Orca Mobile 바로가기를 표시합니다.",
           "installIntro": "Orca Mobile은",
           "installOutro": "에서 설치한 뒤 아래에서 페어링하세요.",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "Orca Mobile 버튼 표시"
         },
         "NotificationsPane": {
@@ -10164,7 +10164,7 @@
           "05f5c5ab50": "에이전트 입력 필요"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "로컬 런타임 키는 가능한 경우 Electron 암호화 저장소를 사용하여 ~/.orca에 저장됩니다.",
+          "d246b2bdb3": "런타임 키는 기기에 저장되며 지원되는 경우 Electron의 암호화 저장소를 사용합니다.",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API 키가 구성됨",
           "07ed3e512e": "OpenAI 음성 모델이 선택된 경우에만 오디오가 OpenAI로 전송됩니다.",
@@ -10718,7 +10718,7 @@
           "25b0004fbf": "터미널 활성",
           "781cb74d22": "터미널 창에서 실행됩니다.",
           "cb02e00202": "터미널",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.orcax/keybindings.json",
           "shortcutUnavailable": "단축키를 더 이상 사용할 수 없습니다.",
           "9a3a3ca03d": "키보드 단축키",
           "errors": {
@@ -11212,7 +11212,7 @@
           "d8216eb22e": "이렇게 하면 WSL 셸 명령이 제거됩니다. Orca 자체는 Windows에 설치된 상태로 유지됩니다.",
           "e49688f67f": "WSL에 `{{value0}}`을(를) 등록하시겠습니까?",
           "61ac55278e": "WSL에서 `{{value0}}`을(를) 제거하시겠습니까?",
-          "7aa456a460": "WSL 내부의 ~/.local/bin에 `orca-ide`를 등록합니다.",
+          "7aa456a460": "WSL 내부의 ~/.local/bin에 `orcax`를 등록합니다.",
           "0307677bb9": "WSL CLI 등록 확인 중..."
         },
         "accounts": {
@@ -11766,7 +11766,7 @@
               "2fb24d17db": "에이전트가 로그인을 재사용할 수 있도록 Chrome, Edge 또는 기타 브라우저에서 쿠키를 가져옵니다.",
               "cee44fb442": "오토메이션",
               "a57c2172dc": "agent-browser",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "orcax-cli",
               "e5a784bc54": "설치",
               "9d97446873": "에이전트",
               "a2d489263e": "스킬",
@@ -12487,7 +12487,7 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
+            "bc7e504b8e": "issue-command",
             "603c68b68c": "orca.yaml",
             "9dc60d7f6d": "GitHub",
             "ec70364df2": "작업 흐름",
@@ -13272,11 +13272,11 @@
                   "0b5242f8a2": "{{value0}} · PR 및 커밋 상태",
                   "40f678df73": "Azure DevOps 자격 증명이 구성되어 있지만 인증할 수 없습니다. 토큰, API 기본 URL, 저장소 권한을 확인하고, 환경 변수가 변경되었다면 Orca를 다시 시작하세요.",
                   "7bd345e3f6": "환경 변수를 설정하세요.",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "ORCAX_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Orca가 Git 원격에서 API 기본 URL을 추론할 수 없는 경우에만",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "ORCAX_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": ",",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "ORCAX_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "다음 환경 변수 중 하나를 설정하세요:",
                   "f3f47dc7de": "이 런타임에서는 아직 Azure DevOps 상태를 사용할 수 없습니다.",
                   "0eb50d5593": "Azure DevOps REST API 토큰을 통한 PR 및 빌드 상태입니다.",
@@ -13313,7 +13313,7 @@
           "3c4d5e6f7a": "클라이언트 기본값 재정의",
           "4d5e6f7a8b": "클라이언트 기본값 상속",
           "5e6f7a8b9c": "재설정",
-          "6f7a8b9cad": "상대 경로(예: .orca/worktrees)를 사용하면 프로젝트별 위치가 되고, 절대 경로를 사용하면 모든 프로젝트가 하나의 폴더를 공유합니다."
+          "6f7a8b9cad": "상대 경로(예: .orcax/worktrees)를 사용하면 프로젝트별 위치가 되고, 절대 경로를 사용하면 모든 프로젝트가 하나의 폴더를 공유합니다."
         },
         "ProviderHostScopeControl": {
           "scope_label": "{{value0}}: {{value1}}",
@@ -13610,7 +13610,7 @@
                 "tickets": "티켓",
                 "issues": "이슈",
                 "skill": "스킬",
-                "orcaLinear": "orca-linear"
+                "orcaLinear": "orcax-linear"
               }
             }
           }
@@ -13687,7 +13687,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "Orca에서 Linear 이슈를 탐색하고 연결된 워크스페이스를 시작하며 /orca-linear로 에이전트가 이슈를 업데이트할 수 있습니다.",
+          "description": "Orca에서 Linear 이슈를 탐색하고 연결된 워크스페이스를 시작하며 /orcax-linear로 에이전트가 이슈를 업데이트할 수 있습니다.",
           "howToUse": "프롬프트 예시",
           "howToUseDescription": "카드를 클릭해 프롬프트를 복사하세요. 스킬을 설치한 후 Linear에 연결된 워크트리에서 사용하세요.",
           "manageConnectionHint": "연결된 Linear 워크스페이스와 API 키는 다음에서 확인할 수 있습니다.",
@@ -13842,9 +13842,9 @@
           "gitTab": "Git URL",
           "localLabel": "플러그인 폴더 경로",
           "localPlaceholder": "플러그인 폴더 경로",
-          "localHelp": "orca-plugin.json이 있는 폴더",
+          "localHelp": "플러그인 매니페스트가 있는 폴더",
           "gitLabel": "저장소 URL",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/orcax-notes",
           "gitHelp": "저장소, 릴리스 또는 태그 링크를 붙여넣으세요. #tag나 #commit이 없으면 최신 버전 태그를 사용합니다.",
           "cancel": "취소",
           "installing": "설치 중…",
@@ -13894,7 +13894,7 @@
           "title": "카탈로그 소스",
           "description": "플러그인 목록이 있는 Git 저장소",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS 또는 SSH, orca-catalog.json 포함",
+          "urlDescription": "카탈로그 매니페스트가 있는 저장소의 HTTPS 또는 SSH URL",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git ref",
           "refDescription": "브랜치, 태그 또는 커밋",
@@ -14023,19 +14023,19 @@
           "switchBack": "되돌리기"
         },
         "pluginError": {
-          "installManifestMissing": "읽을 수 있는 orca-plugin.json이 없습니다. 플러그인 루트 폴더를 선택하세요.",
-          "installManifestInvalid": "orca-plugin.json이 유효하지 않습니다. 플러그인 작성자에게 매니페스트 수정을 요청하세요.",
+          "installManifestMissing": "매니페스트를 읽을 수 있는 플러그인 루트 폴더를 선택하세요.",
+          "installManifestInvalid": "플러그인 매니페스트가 잘못되었습니다. 작성자에게 수정을 요청하세요.",
           "incompatible": "이 플러그인은 다른 Orca 버전이 필요합니다.",
           "installUnsafePath": "플러그인에 안전하지 않은 파일 경로 또는 심볼릭 링크가 있어 설치되지 않았습니다.",
           "installLimit": "플러그인이 Orca의 설치 크기 또는 파일 수 제한을 초과합니다.",
           "installGit": "이 Git 리비전을 가져올 수 없습니다. URL, #ref, 접근 권한을 확인하세요.",
-          "invalidManifestMissing": "플러그인 루트에 orca-plugin.json이 없습니다. 추가한 후 플러그인을 새로고침하세요.",
-          "invalidManifest": "orca-plugin.json이 유효하지 않습니다. 수정한 후 플러그인을 새로고침하세요.",
+          "invalidManifestMissing": "플러그인 루트에 누락된 매니페스트를 추가하고 목록을 새로 고치세요.",
+          "invalidManifest": "매니페스트를 수정하고 플러그인 목록을 새로 고치세요.",
           "installedManifestUnloadable": "이 버전은 이 Orca에서 불러올 수 없습니다. 업데이트하거나 다시 설치하세요.",
           "invalidArtifact": "워커 또는 패널 파일이 없거나 안전하지 않습니다. 수정한 후 새로고침하세요.",
           "consentChanged": "검토하는 동안 이 플러그인이 변경되었습니다. 다시 검토하세요.",
           "installGitMoved": "Orca가 확인한 후 저장소가 변경되었습니다. 다시 시도하세요.",
-          "installReservedIdentity": "이 플러그인은 공식 Orca 플러그인 전용으로 예약된 이름을 사용하며, 공식 플러그인은 Orca 카탈로그에서만 설치할 수 있습니다. 직접 만든 사본이나 포크라면 orca-plugin.json의 \"id\"가 \"orca-\"로 시작하지 않도록 바꾸고 \"publisher\"를 본인 이름으로 설정하세요."
+          "installReservedIdentity": "예약된 플러그인 ID입니다. 매니페스트에서 고유한 ID를 선택하고 publisher에 본인 이름을 입력하세요."
         },
         "plugins": {
           "search": {
@@ -14054,7 +14054,7 @@
           "manageKeys": "키 관리",
           "addAccess": "액세스 추가",
           "setupSkillTitle": "2. 에이전트 스킬 설치",
-          "setupSkillBody": "에이전트가 /orca-linear로 이슈를 분류하고 업데이트를 게시하며 PR 또는 MR을 연결합니다.",
+          "setupSkillBody": "에이전트가 /orcax-linear로 이슈를 분류하고 업데이트를 게시하며 PR 또는 MR을 연결합니다.",
           "setupVisibleTitle": "3. 작업에 Linear 표시",
           "setupVisibleBody": "작업 소스 선택기와 사이드바 바로 가기에 Linear를 표시합니다.",
           "setupTitle": "설정 체크리스트",
@@ -14065,8 +14065,8 @@
           "notesIntro": "Linear를 연결하고 스킬을 설치한 후 참고할 내용입니다.",
           "noteLinkedTitle": "Linear 이슈에서 시작",
           "noteLinkedBody": "작업에서 만든 워크트리는 이슈가 컨텍스트로 연결되어 있어 이슈 작업이 가장 원활합니다.",
-          "noteSlashTitle": "/orca-linear 언급",
-          "noteSlashBody": "채팅에서 /orca-linear를 사용하거나 자연어로 요청하면 해당 턴에 에이전트가 스킬을 불러옵니다.",
+          "noteSlashTitle": "/orcax-linear 언급",
+          "noteSlashBody": "채팅에서 /orcax-linear를 사용하거나 자연어로 요청하면 해당 턴에 에이전트가 스킬을 불러옵니다.",
           "noteKeysTitle": "키는 런타임별로 저장",
           "noteKeysBody": "API 키와 워크스페이스는 활성 런타임에 저장됩니다.",
           "noteVisibilityTitle": "숨겨도 연결은 유지",
@@ -14083,7 +14083,7 @@
           "connectedHint": "워크스페이스와 키는 활성 런타임에 저장됩니다. 언제든 액세스를 더 추가할 수 있습니다.",
           "recheck": "연결 다시 확인",
           "skillTitle": "Linear 에이전트 스킬 설치",
-          "skillDescription": "에이전트가 /orca-linear로 이슈 읽기, 업데이트 게시, 상태 변경, PR 또는 MR 첨부를 할 수 있게 합니다.",
+          "skillDescription": "에이전트가 /orcax-linear로 이슈 읽기, 업데이트 게시, 상태 변경, PR 또는 MR 첨부를 할 수 있게 합니다.",
           "skillBlocked": "먼저 Linear를 연결한 다음 에이전트용 스킬을 설치하세요.",
           "skillPanelTitle": "Linear 스킬",
           "showDescription": "작업 소스 선택기와 사이드바 바로 가기에 Linear를 표시합니다."
@@ -14625,8 +14625,8 @@
             "unverifiable": "완료되지 않음: Orca가 이 서버에서 무엇이 실행 중인지 확인하지 못했습니다. 호스트에 연결할 수 있을 때 다시 시도하세요.",
             "migration": "완료되지 않음: 이 서버로의 이동이 끝나지 않았습니다. 먼저 재개하세요.",
             "deferred": "아직 완료되지 않음: 서버가 아직 준비되지 않았습니다. 나중에 다시 시도하세요.",
-            "stopIncomplete": "완료되지 않음: Orca가 현재 서버가 종료되었는지 확인하지 못해 업데이트를 시작하지 않았습니다. 다시 시도하기 전에 호스트의 ~/.orca-remote 아래 서버 설치 폴더에 있는 orcad.log를 확인하세요.",
-            "rollbackStopIncomplete": "완료되지 않음: Orca가 현재 서버가 종료되었는지 확인하지 못해 롤백하지 않았습니다. 다시 시도하기 전에 호스트의 ~/.orca-remote 아래 서버 설치 폴더에 있는 orcad.log를 확인하세요.",
+            "stopIncomplete": "서버 종료를 확인할 수 없어 업데이트를 일시 중지했습니다. 호스트의 설치 폴더에서 로그를 확인한 후 다시 시도하세요.",
+            "rollbackStopIncomplete": "서버 종료를 확인할 수 없어 롤백을 일시 중지했습니다. 호스트의 설치 폴더에서 로그를 확인한 후 다시 시도하세요.",
             "failed": "Orca가 서버에서 이 작업을 완료하지 못했습니다. 다시 시도하세요.",
             "wslMoveRunning": "완료되지 않음: 프로젝트를 이 서버로 옮기는 중입니다. 이동이 끝나면 Orca가 업데이트합니다.",
             "recoveryRequired": "완료되지 않음: 중단된 업데이트 또는 중지 작업이 이 호스트를 잠그고 있습니다. Orca에 '복구' 또는 '중지 취소'가 표시되면 이를 사용한 뒤 다시 시도하세요.",
@@ -14689,7 +14689,7 @@
           "refusedBlockedReason": "아직 이 호스트에 Orca가 설정되지 않았습니다. {{reason}}",
           "refusedLeaveBehind": "이 호스트의 일부 저장된 항목은 Orca 서버로 옮길 수 없습니다: {{items}}. '그래도 이동'을 선택하면 호스트에 연결되고 이 항목들은 이 컴퓨터에 남습니다.",
           "refusedLeaveBehindUnnamed": "이 호스트의 일부 저장된 항목은 Orca 서버로 옮길 수 없습니다. '그래도 이동'을 선택하면 호스트에 연결되고 이 항목들은 이 컴퓨터에 남습니다.",
-          "runtimeNoexec": "이 호스트는 ~/.orca-remote에서 프로그램 실행을 허용하지 않아 Orca 서버를 시작할 수 없습니다. 보통 홈 폴더가 noexec로 마운트되어 있을 때 발생합니다. 호스트 관리자에게 이 위치에서 프로그램 실행을 허용하도록 요청한 후 다시 연결하세요.",
+          "runtimeNoexec": "호스트가 서버 설치 폴더에서 실행을 차단합니다. 관리자에게 홈 디렉터리의 noexec 마운트 옵션을 확인해 달라고 요청하세요.",
           "setupContactLost": "서버를 설정하는 동안 Orca와 이 호스트의 연결이 끊겼습니다. 호스트의 어떤 프로세스도 중지되지 않았습니다. 계속하려면 다시 연결하세요.",
           "automationsLeftDisabled_one": "이 호스트의 Orca 서버가 자동화 {{count}}개를 인계받았지만 다시 켜지 못했습니다. 자동화에서 켜세요.",
           "automationsLeftDisabled_other": "이 호스트의 Orca 서버가 자동화 {{count}}개를 인계받았지만 다시 켜지 못했습니다. 자동화에서 켜세요.",
@@ -17621,14 +17621,6 @@
           "93217b41c1": "워크트리 목록",
           "89c7713645": "Orca 모바일 홈 화면"
         },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "APK 다운로드",
-              "openAppStore": "App Store 열기"
-            }
-          }
-        },
         "slides": {
           "HomeSlide": {
             "a4c3f7b7aa": "작업",
@@ -17678,7 +17670,7 @@
           "title": "사용자 지정 네트워크 주소",
           "description": "휴대폰에서 접근할 수 있는 주소를 지정하세요. 예: Tailscale 호스트 이름, IP 주소 또는 리버스 프록시 URL.",
           "label": "주소",
-          "placeholder": "home.example.com:8443 또는 https://example.com/orca",
+          "placeholder": "home.example.com:8443 또는 https://example.com/orcax",
           "hint": "IPv4/IPv6 주소, 호스트 이름 또는 전체 HTTP(S)/WebSocket URL을 입력하세요. 포트는 선택 사항입니다.",
           "cancel": "취소",
           "use": "주소 사용",
@@ -18233,7 +18225,7 @@
             "4795ac2d4a": "다음과 같이 질문해 보세요.",
             "53905bd076": "개발 미리보기: 스킬 설정 터미널 열기.",
             "1da82af45b": "Orca CLI에 주의가 필요합니다",
-            "ce13a742d0": "PATH에 'orca'를 등록했습니다.",
+            "ce13a742d0": "PATH에 `{{value0}}`을 등록했습니다.",
             "d1a86c7eb5": "설정을 열어 CLI 설정을 완료하세요.",
             "cliInstallFailed": "Orca CLI를 설치하지 못했습니다.",
             "splitPrPrompt": "“이 PR을 두 개의 <term>워크트리</term>로 나누고 각각 PR을 만들어 줘.”"
@@ -18260,7 +18252,7 @@
                 "f98e9d1bad": "모든 에이전트 세션 검색",
                 "990cc29865": "대화 내용으로 이전 대화를 찾아 에이전트가 멈춘 지점부터 이어가세요.",
                 "91e2719807": "세션 검색 켜기",
-                "3eacedec93": "Orca CLI로 에이전트가 Orca를 제어하게 하세요",
+                "3eacedec93": "orcax으로 에이전트 조율하기",
                 "8d54d0ff53": "에이전트가 하위 워크트리를 조율하고 워크트리 간에 소통할 수 있게 하세요.",
                 "0080bc86eb": "CLI 및 스킬 설치",
                 "9b58bc5d7a": "<shortcut> 키로 워크트리 이동",
@@ -26215,9 +26207,9 @@
     "startupFailure": {
       "unknownCause": "추가 오류 세부 정보가 없습니다.",
       "continueButton": "CLI 없이 계속",
-      "title": "Orca CLI를 사용할 수 없습니다",
-      "message": "Orca가 로컬 명령 전송 기능을 시작하지 못했습니다.",
-      "detail": "Orca는 계속 작동하지만 이번 세션에서는 orca status, orca terminal 등의 명령과 오케스트레이션 기능을 사용할 수 없습니다.\n\n{{guidance}}\n\n원인: {{cause}}",
+      "title": "orcax를 사용할 수 없습니다",
+      "message": "OrcaX가 로컬 명령 전송 기능을 시작하지 못했습니다.",
+      "detail": "OrcaX는 계속 작동하지만 이번 세션에서는 {{statusCommand}}, {{terminalCommand}} 등의 명령과 오케스트레이션 기능을 사용할 수 없습니다.\n\n{{guidance}}\n\n원인: {{cause}}",
       "guidance": {
         "permissionDenied": "Orca가 런타임 파일을 쓸 수 없습니다. Orca 데이터 폴더의 권한을 확인한 후 다시 시작하세요.",
         "storageUnavailable": "디스크가 가득 찼거나 읽기 전용일 수 있습니다. 공간을 확보한 후 Orca를 다시 시작하세요.",
@@ -26715,7 +26707,7 @@
     "eyebrowNew": "새 기능",
     "eyebrowTip": "팁",
     "orcaCli": {
-      "title": "Orca CLI로 에이전트가 Orca를 제어하게 하세요",
+      "title": "orcax으로 에이전트 조율하기",
       "description": "에이전트가 하위 워크트리를 조율하고 워크트리 간에 소통할 수 있게 하세요.",
       "cta": "CLI 및 스킬 설치"
     },
@@ -26955,11 +26947,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}}이(가) 인증되지 않았습니다. 다음 단계: 이 환경에서 {{command}}을(를) 실행하세요.",
       "authRequiredVariable": "{{providerName}}이(가) 인증되지 않았습니다. 다음 단계: 이 환경에서 {{variable}}을(를) 설정하세요.",
-      "authRequiredGitea": "Gitea가 인증되지 않았습니다. 다음 단계: 이 환경에서 ORCA_GITEA_TOKEN과 설정 > 연동의 Gitea 서버 URL(또는 ORCA_GITEA_API_BASE_URL)을 설정하세요.",
-      "authRequiredBitbucket": "Bitbucket이 인증되지 않았습니다. 다음 단계: 설정 > 연동에서 Bitbucket을 연결하거나 이 환경에서 ORCA_BITBUCKET_*을(를) 설정하세요.",
+      "authRequiredGitea": "Gitea가 인증되지 않았습니다. 다음 단계: 이 환경에서 ORCAX_GITEA_TOKEN과 설정 > 연동의 Gitea 서버 URL(또는 ORCAX_GITEA_API_BASE_URL)을 설정하세요.",
+      "authRequiredBitbucket": "Bitbucket이 인증되지 않았습니다. 다음 단계: 설정 > 연동에서 Bitbucket을 연결하거나 이 환경에서 ORCAX_BITBUCKET_*을(를) 설정하세요.",
       "signInHintCommand": "이 환경에서 {{command}}을(를) 실행하세요",
       "signInHintVariable": "이 환경에서 {{variable}}을(를) 설정하세요",
-      "signInHintGitea": "설정 > 연동에서 ORCA_GITEA_TOKEN과 Gitea 서버 URL을 설정하세요",
+      "signInHintGitea": "설정 > 연동에서 ORCAX_GITEA_TOKEN과 Gitea 서버 URL을 설정하세요",
       "signInHintBitbucket": "설정 > 연동에서 Bitbucket을 연결하세요",
       "dirty": "{{reviewLabel}}을 만들기 전에 로컬 변경 사항을 커밋하거나 버리세요.",
       "detachedHead": "{{reviewLabel}}을 만들기 전에 브랜치로 전환하세요.",
@@ -29166,7 +29158,7 @@
       "writerUnavailable": "Orca가 프로필 저장을 시작하지 못했습니다. Orca를 다시 시작하세요. 문제가 계속되면 이 빌드를 복구하거나 다시 설치하세요.",
       "publicationUnavailable": "Orca가 {{directory}}에 프로필 상태를 안전하게 저장하지 못했습니다.",
       "publicationNeedsHardLinks": "이 위치는 하드 링크를 지원해야 하며 Orca에 하드 링크를 만들 권한이 있어야 합니다.",
-      "publicationMoveData": "폴더 권한을 확인하거나 Orca 데이터 디렉터리 전체를 APFS, NTFS, ext4 등 하드 링크를 지원하고 쓰기 가능한 로컬 파일 시스템으로 이동하기 전에 Orca와 orcad를 종료하세요.",
+      "publicationMoveData": "OrcaX와 서버를 종료한 후 권한을 확인하거나 데이터 디렉터리 전체를 하드 링크를 지원하는 쓰기 가능한 로컬 파일 시스템(APFS, NTFS, ext4 등)으로 옮기세요.",
       "publicationKeepFiles": "원본 디렉터리와 모든 복구 파일을 보관하세요."
     }
   },
@@ -31521,7 +31513,7 @@
       "wslSetup": {
         "waiting": "{{distro}}을(를) 기다리는 중…",
         "starting": "{{distro}} 시작 중",
-        "installing": "~/.orca-remote에 Orca 서버 설치 중",
+        "installing": "호스트에 OrcaX 서버 설치 중",
         "connecting": "연결 중",
         "findingAgents": "{{distro}}에서 에이전트 찾는 중",
         "installingHint": "처음에는 Linux용 Node 런타임도 다운로드합니다.",
@@ -32464,7 +32456,7 @@
         "viaOrca": "{{name}} (Orca 경유)",
         "app": "앱",
         "sample": "그다음에 배포해 주세요",
-        "line": "Orca에서 Slack 스레드에 답글을 달면 <picker>{{name}}</picker>(으)로 게시됩니다",
+        "line": "OrcaX에서 Slack 스레드에 답글을 달면 <picker>{{name}}</picker>(으)로 게시됩니다",
         "waitingOn": "{{name}}(으)로 바꾸려면 {{installer}}이(가) Slack에서 승인해야 합니다.",
         "waiting": "{{name}}(으)로 바꾸려면 Slack에서 승인해야 합니다."
       },
@@ -33354,7 +33346,7 @@
         "origin": "{{who}}의 링크에서",
         "originAnonymous": "공유 링크에서",
         "back": "뒤로",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "review": {
         "reviewAgain": "다시 검토",
@@ -34694,7 +34686,7 @@
     "suggestionInstall": "설치",
     "suggestionUse": "사용",
     "browseOnline": "찾아보기",
-    "browseOnlineLabel": "orca.dev에서 커뮤니티 번역 둘러보기 (브라우저에서 열림)"
+    "browseOnlineLabel": "커뮤니티 번역 보기(브라우저에서 열림)"
   },
   "agentCliUpdate": {
     "managedStatus": "관리됨",

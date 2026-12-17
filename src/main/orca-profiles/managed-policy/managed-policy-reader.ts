@@ -1,5 +1,6 @@
 import { lstat, readFile } from 'node:fs/promises'
 import { userInfo } from 'node:os'
+import { win32 } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import {
   parseRawManagedPolicy,
@@ -172,7 +173,7 @@ function readWindowsManagedPolicyFromNativeRegistry(
   const parsed = windowsNativeRegistryValuesToPolicyRecord(values)
   if (Object.keys(parsed).length === 0) {
     return invalidWindowsPolicy(
-      'Windows Orca managed policy key is present but contains no policy values.'
+      'Windows OrcaX managed policy key is present but contains no policy values.'
     )
   }
   return parseRawManagedPolicy(parsed, 'windows-registry')
@@ -204,32 +205,29 @@ export async function readWindowsManagedPolicy(
       const parsed = parseWindowsRegQueryOutput(result.stdout)
       if (Object.keys(parsed).length === 0) {
         return invalidWindowsPolicy(
-          'Windows Orca managed policy key is present but contains no policy values.'
+          'Windows OrcaX managed policy key is present but contains no policy values.'
         )
       }
       return parseRawManagedPolicy(parsed, 'windows-registry')
     }
     if (!result.timedOut && !result.outputTruncated) {
-      // Locale-independent absence check: verify HKLM\SOFTWARE\Policies is readable and neither
-      // StablyAI nor StablyAI\Orca exists as a subkey (restricted ACL on an existing key fails closed).
-      const policiesRoot = await queryKey('HKLM\\SOFTWARE\\Policies')
+      // A restricted child is not an absent policy. Query the parents of the same key.
+      const vendorPath = win32.dirname(regKey)
+      const rootPath = win32.dirname(vendorPath)
+      const policiesRoot = await queryKey(rootPath)
       if (policiesRoot.code === 0 && !policiesRoot.timedOut && !policiesRoot.outputTruncated) {
-        if (!hasWindowsSubkey(policiesRoot.stdout, 'StablyAI', 'HKLM\\SOFTWARE\\Policies')) {
+        if (!hasWindowsSubkey(policiesRoot.stdout, win32.basename(vendorPath), rootPath)) {
           return { status: 'none' }
         }
-        const vendorKey = await queryKey('HKLM\\SOFTWARE\\Policies\\StablyAI')
+        const vendorKey = await queryKey(vendorPath)
         if (!vendorKey.outputTruncated) {
           if (vendorKey.code !== 0 || vendorKey.timedOut) {
-            return invalidWindowsPolicy(
-              'Windows StablyAI managed policy key exists but could not be read.'
-            )
+            return invalidWindowsPolicy('Cannot read the CLD policy key in Windows.')
           }
-          if (!hasWindowsSubkey(vendorKey.stdout, 'Orca', 'HKLM\\SOFTWARE\\Policies\\StablyAI')) {
+          if (!hasWindowsSubkey(vendorKey.stdout, win32.basename(regKey), vendorPath)) {
             return { status: 'none' }
           }
-          return invalidWindowsPolicy(
-            'Windows Orca managed policy key exists but could not be read.'
-          )
+          return invalidWindowsPolicy('Cannot read the OrcaX policy key in Windows.')
         }
       }
       // The Policies root failed or output was truncated: fall back to the native registry API.

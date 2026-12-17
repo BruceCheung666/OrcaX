@@ -9,6 +9,7 @@ import {
   createLocalOrcadHostTransport,
   getRemoteHostPlatform
 } from '../../../../main/managed-server/orcad-serve-update-runtime'
+import { readBaseTarballManifest } from '../../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import { redactingSpawn, shouldRedactSupervisedStdout } from '../startup/serve-pairing-redaction'
 import { serveSignalExitError } from '../startup/serve-signal-exit-diagnostic'
 import { supervisedStopSignal } from '../supervision/serve-supervised-stop'
@@ -18,7 +19,6 @@ import { stopServeChildAndWait } from './serve-orcad-candidate-launch'
 import type { ServeChildExit } from './serve-orcad-pending-intent'
 import { reexecSupervisorIntoSlot } from './serve-orcad-slot-reexec'
 import {
-  readBaseTarballManifest,
   selectSupervisedOrcadBoot,
   type ResolvedActiveOrcadSlot,
   type SupervisedOrcadBootBlocked

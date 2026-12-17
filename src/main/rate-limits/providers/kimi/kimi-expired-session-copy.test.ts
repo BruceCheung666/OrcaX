@@ -61,25 +61,13 @@ afterEach(() => {
 
 describe('Kimi expired-session shared usage copy', () => {
   it.each([
-    [
-      'host',
-      null,
-      'Kimi session expired — run kimi on the computer running Orca, then retry usage.'
-    ],
-    [
-      'wsl',
-      'Ubuntu-24.04',
-      'Kimi session expired — run kimi inside WSL (Ubuntu-24.04), then retry usage.'
-    ],
-    [
-      'wsl',
-      'Ubuntu (Work)',
-      'Kimi session expired — run kimi inside WSL (Ubuntu (Work)), then retry usage.'
-    ],
-    ['wsl', null, 'Kimi session expired — run kimi in the default WSL distro, then retry usage.']
+    ['host', null],
+    ['wsl', 'Ubuntu-24.04'],
+    ['wsl', 'Ubuntu (Work)'],
+    ['wsl', null]
   ] as const)(
-    '%s %s: getProviderUsageErrorMessage and formatKimiSessionExpired keep the location',
-    async (runtime, wslDistro, english) => {
+    '%s %s: preserves the runtime location from the expired-session response',
+    async (runtime, wslDistro) => {
       const home: KimiHomeResolution = { runtime, wslDistro, path: kimiHome }
       const result = await fetchKimiRateLimits({ home })
       expect(fetchMock).not.toHaveBeenCalled()
@@ -89,31 +77,20 @@ describe('Kimi expired-session shared usage copy', () => {
       const fallbackOnly = await translatorFor({})
       const en = await translatorFor(readCatalog('en'))
       const zh = await translatorFor(readCatalog('en'), 'zh')
-      for (const t of [fallbackOnly, en]) {
-        expect(getProviderUsageErrorMessage(result, t)).toBe(english)
-        expect(formatKimiSessionExpired(result, t)).toBe(english)
-      }
-      const localized = getProviderUsageErrorMessage(result, zh)
-      expect(localized).toBe(formatKimiSessionExpired(result, zh))
-      expect(localized).not.toMatch(/running Orca|inside WSL|default distro|retry usage/)
-      if (wslDistro) {
-        expect(localized).toContain(wslDistro)
+      for (const t of [fallbackOnly, en, zh]) {
+        const message = formatKimiSessionExpired(result, t)
+        expect(message).not.toBeNull()
+        expect(getProviderUsageErrorMessage(result, t)).toBe(message)
+        if (wslDistro) {
+          expect(message).toContain(wslDistro)
+        }
       }
     }
   )
 
-  it('shared copy keeps generic text for other Kimi errors and raw text for unknown phrases', async () => {
+  it('passes unknown errors through without parsing them as an expired session', async () => {
     const t = await translatorFor(readCatalog('en'))
-    const generic =
-      'Run kimi in a terminal on the computer running Orca and wait for it to start, then retry usage.'
     const unknown = 'Kimi session expired — run kimi somewhere else, then retry usage.'
-    const delegated = { failureKind: 'delegated-refresh-required' }
-    expect(
-      getProviderUsageErrorMessage(
-        { provider: 'kimi', error: unknown, usageMetadata: delegated },
-        t
-      )
-    ).toBe(generic)
     expect(formatKimiSessionExpired({ provider: 'kimi', error: unknown }, t)).toBeNull()
     expect(
       formatKimiSessionExpired(

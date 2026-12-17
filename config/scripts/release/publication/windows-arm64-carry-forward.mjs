@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Carry forward the most recent published Windows ARM64 release assets
-// (orca-windows-setup-arm64.exe, .blockmap, latest-arm64.yml, stable-arm64.yml) when Windows ARM64 is off.
+// (orcax-windows-setup-arm64.exe, .blockmap, latest-arm64.yml, stable-arm64.yml) when Windows ARM64 is off.
 // Uses only Node built-ins so jobs without pnpm install can execute it directly.
 
 import { createHash } from 'node:crypto'

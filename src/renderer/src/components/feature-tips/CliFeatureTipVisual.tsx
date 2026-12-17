@@ -1,4 +1,5 @@
 import { useEffect, useState, type JSX } from 'react'
+import { APP_CLI_NAME } from '../../../../shared/app-lifecycle/identity/app-identity'
 import { AgentsOrchestrationVisual } from '@/components/feature-wall/agents-orchestration/AgentsOrchestrationVisual'
 import {
   ORCHESTRATION_CLI_COMMAND_LOOP_MS,
@@ -8,10 +9,10 @@ import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { useTranslate } from '@/i18n/use-translate'
 
 const CLI_AGENT_COMMANDS = [
-  'orca worktree create --name auth-pr-1',
-  'orca worktree create --name auth-pr-2',
-  'orca orchestration dispatch --task pr1 --to w1',
-  'orca orchestration dispatch --task pr2 --to w2'
+  `${APP_CLI_NAME} worktree create --name auth-pr-1`,
+  `${APP_CLI_NAME} worktree create --name auth-pr-2`,
+  `${APP_CLI_NAME} orchestration dispatch --task pr1 --to w1`,
+  `${APP_CLI_NAME} orchestration dispatch --task pr2 --to w2`
 ]
 
 export function CliFeatureTipVisual(): JSX.Element {
@@ -77,7 +78,7 @@ export function CliFeatureTipVisual(): JSX.Element {
                 key={command}
                 className={`truncate ${isVisible ? 'animate-cli-tip-command-line' : 'invisible'}`}
               >
-                <span className="text-foreground">
+                <span className="mr-1.5 text-foreground">
                   {t('auto.components.feature.tips.CliFeatureTipVisual.badb4fc342', '>')}
                 </span>
                 <span>{command}</span>

@@ -53,7 +53,7 @@ export function getEffectiveHooksFromConfig(
     return null
   }
 
-  // The source policy arbitrates between committed orca.yaml and local Settings.
+  // The source policy arbitrates between committed orcax.yaml and local Settings.
   return {
     scripts: {
       ...(setup ? { setup } : {}),
@@ -88,7 +88,7 @@ export function shouldRunSetupForCreate(
 export type UnattendedSetupLaunch = {
   decision: Extract<SetupDecision, 'run' | 'skip'>
   approvedSetupHashes?: string[]
-  /** True when shared orca.yaml hooks were skipped solely because this repo has no recorded approval. */
+  /** True when shared orcax.yaml hooks were skipped solely because this repo has no recorded approval. */
   skippedUnapprovedSharedHooks?: true
 }
 
@@ -97,7 +97,7 @@ export type UnattendedSetupTrustContext = {
   repos?: readonly { id: string }[]
 }
 
-/** Unattended creates (orchestration workers) cannot prompt to approve repo-supplied orca.yaml hooks.
+/** Unattended creates (orchestration workers) cannot prompt to approve repo-supplied orcax.yaml hooks.
  *  Run shared hooks automatically only when the user already approved them (always-trust or hash-matched),
  *  and always run user-configured local-only setup scripts when the project policy allows it. */
 export function resolveUnattendedSetupLaunch(
@@ -162,13 +162,13 @@ export function formatUnattendedSetupSkipWarning(args: {
 }): string | undefined {
   // Check mismatch first so command-only defaultTabs mismatches warn even without scripts.setup.
   if (args.setupTrustMismatch) {
-    return 'Project setup hook in orca.yaml was skipped because its content changed since last approval; re-approve it in Orca or pass --setup run.'
+    return 'Project setup hook in orcax.yaml was skipped because its content changed since last approval; re-approve it in OrcaX or pass --setup run.'
   }
   if (!args.hookFound || args.state !== 'skipped') {
     return undefined
   }
   if (args.skippedUnapprovedSharedHooks) {
-    return 'Project setup hook in orca.yaml was skipped because it has not been approved for this repository; approve it in Orca or pass --setup run.'
+    return 'Project setup hook in orcax.yaml was skipped because it has not been approved for this repository; approve it in OrcaX or pass --setup run.'
   }
   return undefined
 }

@@ -61,7 +61,7 @@ export function createWorktreesApi(): NonNullable<Partial<PreloadApi>['worktrees
         assertActiveEnvironment(environmentId)
         const required = workspacePlanCapabilities(args.workspacePlan)
         if (!required.every((capability) => status.capabilities?.includes(capability))) {
-          throw new Error('Update Orca on the workspace host to use these workspace options.')
+          throw new Error('Update OrcaX on the workspace host to use these workspace options.')
         }
       }
       if (args.linkedItems !== undefined) {

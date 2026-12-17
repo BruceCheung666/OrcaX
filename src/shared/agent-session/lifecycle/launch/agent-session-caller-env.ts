@@ -61,6 +61,8 @@ export const MCP_TOKEN_ENV = 'ORCA_MCP_TOKEN'
 
 /** Which runtime the `orca` CLI targets; an inherited one points a child's CLI at another Orca. */
 export const REMOTE_RUNTIME_SELECTOR_ENV_KEYS = [
+  'ORCAX_ENVIRONMENT',
+  'ORCAX_PAIRING_CODE',
   'ORCA_ENVIRONMENT',
   'ORCA_PAIRING_CODE',
   'ORCA_REMOTE_PAIRING'
@@ -70,7 +72,9 @@ export const REMOTE_RUNTIME_SELECTOR_ENV_KEYS = [
  *  and one the seal left unset must not keep the value of whoever started the shared process. */
 export const SHARED_TOOL_PROCESS_CLI_ENV: readonly string[] = [
   ORCA_STRUCTURED_SESSION_ENV,
+  'ORCAX_USER_DATA_PATH',
   'ORCA_USER_DATA_PATH',
+  'ORCAX_CLI_COMMAND',
   'ORCA_CLI_COMMAND',
   ...REMOTE_RUNTIME_SELECTOR_ENV_KEYS,
   RUNTIME_SOURCE_ID_ENV,
@@ -81,6 +85,7 @@ export const SHARED_TOOL_PROCESS_CLI_ENV: readonly string[] = [
 /** What names the calling chat or bot: a process other chats share must never carry one chat's. */
 export const CALLER_IDENTITY_ENV: readonly string[] = [
   ORCA_AGENT_SESSION_ID_ENV,
+  'ORCAX_TERMINAL_HANDLE',
   'ORCA_TERMINAL_HANDLE',
   BOT_TOOLS_TOKEN_ENV,
   MCP_TOKEN_ENV

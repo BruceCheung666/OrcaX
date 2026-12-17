@@ -1,5 +1,5 @@
 {
-  name: 'orca',
+  name: 'orcax',
   version: '0.1.0',
   modelVersion: '6.0.0',
   dependencies: {

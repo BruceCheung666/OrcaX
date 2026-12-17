@@ -172,13 +172,13 @@ function ownerRelayGuidance(
     return null
   }
   if (failure.code === 'relay_signed_out') {
-    return 'Orca Relay needs this host signed in to Orca. Run `orca auth login` here, then retry.'
+    return 'OrcaX Relay needs this host signed in to OrcaX. Run `orcax auth login` here, then retry.'
   }
   if (failure.code === 'relay_not_entitled') {
     return 'Orca Relay isn’t included with the Orca account this host is signed in to.'
   }
   if (failure.stage === 'provider_missing') {
-    return 'Orca Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
+    return 'OrcaX Relay isn’t running on this host yet. Retry in a moment; `orcax auth status` shows whether this host is signed in.'
   }
   return loopbackPinned ? 'Orca Relay could not create a pairing invite. Retry.' : null
 }

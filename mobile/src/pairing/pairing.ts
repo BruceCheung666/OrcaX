@@ -1,3 +1,5 @@
+import { hasAppLinkPrefix } from '../../../src/shared/app-lifecycle/identity/app-links'
+import { extractPairingCodeFromUrl } from '../../../src/shared/remote-runtime/pairing/mobile-pairing-url'
 import {
   PairingOfferSchema,
   type PairingOffer
@@ -5,7 +7,7 @@ import {
 import { normalizePairingBase64 } from '../../../src/shared/remote-runtime/pairing/mobile-pairing-base64'
 import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../src/shared/remote-runtime/pairing/mobile-pairing-protocol-limits'
 
-// Keep parsing aligned with src/shared/pairing.ts; use mobile base64 APIs instead of Node Buffer.
+export { extractPairingCodeFromUrl }
 
 export function decodePairingUrl(url: string): PairingOffer | null {
   try {
@@ -19,39 +21,6 @@ export function decodePairingUrl(url: string): PairingOffer | null {
   }
 }
 
-// Share custom-scheme extraction across camera, paste and external deep-link pairing.
-export function extractPairingCodeFromUrl(url: string): string | null {
-  if (url.length > PAIRING_INPUT_MAX_CHARACTERS) {
-    return null
-  }
-  const trimmed = url.trim()
-  const match = /^orca:\/\/([^/?#]*)([^?#]*)?/i.exec(trimmed)
-  if (!match) {
-    return null
-  }
-  const host = match[1]?.toLowerCase()
-  const pathname = match[2] ?? ''
-  if (host !== 'pair' || (pathname !== '' && pathname !== '/')) {
-    return null
-  }
-
-  const rest = trimmed.slice(match[0].length)
-  const queryIndex = rest.indexOf('?')
-  if (queryIndex !== -1) {
-    const query = rest.slice(queryIndex + 1).split('#')[0] ?? ''
-    const params = new URLSearchParams(query)
-    const code = params.get('code')
-    if (code) {
-      return code
-    }
-  }
-  const hashIndex = rest.indexOf('#')
-  if (hashIndex !== -1) {
-    return rest.slice(hashIndex + 1) || null
-  }
-  return null
-}
-
 export function parsePairingCode(input: string): PairingOffer | null {
   if (input.length > PAIRING_INPUT_MAX_CHARACTERS) {
     return null
@@ -61,7 +30,7 @@ export function parsePairingCode(input: string): PairingOffer | null {
     return null
   }
   try {
-    if (/^orca:\/\//i.test(trimmed)) {
+    if (hasAppLinkPrefix(trimmed)) {
       return decodePairingUrl(trimmed)
     }
     return decodePairingBase64(trimmed)

@@ -19,7 +19,7 @@ export const PUSH_LIMITS = {
 } as const
 
 export const PUSH_DEFAULTS = {
-  apnsTopic: 'com.stably.orca.mobile',
+  apnsTopic: 'pub.cld.orcax',
   androidChannelId: 'orca-desktop'
 } as const
 

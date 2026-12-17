@@ -1,3 +1,4 @@
+import { APP_LINK_PREFIX } from '../../shared/app-lifecycle/identity/app-links'
 import {
   formatBotAccessRequestDeepLink,
   formatBotDeepLink,
@@ -133,11 +134,11 @@ export class DeepLinkState {
     const accessRequest = this.consumeAccessRequest()
     const botShareId = this.consumeBotShare()
     return [
-      ...(shareId ? [`orca://skills/share/${shareId}`] : []),
+      ...(shareId ? [`${APP_LINK_PREFIX}skills/share/${shareId}`] : []),
       ...(bot ? [formatBotDeepLink(bot)] : []),
       ...connectorLinks.map(formatConnectorLinkDeepLink),
       ...(accessRequest ? [formatBotAccessRequestDeepLink(accessRequest)] : []),
-      ...(botShareId ? [`orca://bots/share/${botShareId}`] : [])
+      ...(botShareId ? [`${APP_LINK_PREFIX}bots/share/${botShareId}`] : [])
     ]
   }
 }

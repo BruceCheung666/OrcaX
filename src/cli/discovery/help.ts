@@ -139,7 +139,7 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
     return '--full                 Print the full record Orca returned instead of the concise view'
   }
   if (command.startsWith('orchestration ') && flag === 'from') {
-    return '--from <handle>        Caller handle (optional; defaults to the current chat session or ORCA_TERMINAL_HANDLE)'
+    return '--from <handle>        Caller handle (optional; defaults to the current chat session or terminal)'
   }
   if (command === 'skills get' && flag === 'full') {
     return '--full                 Print the full guide with bundled references'

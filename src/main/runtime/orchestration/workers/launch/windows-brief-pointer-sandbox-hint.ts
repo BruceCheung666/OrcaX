@@ -1,3 +1,4 @@
+import { publicCliCommand } from '../../../../../shared/cli/orca-cli-command-name'
 import {
   resolvedTuiAgentArgsBypassPermissions,
   type AgentLaunchProfileSettings
@@ -27,5 +28,7 @@ export function buildWindowsDispatchBriefPointerWithHint(
   sandboxHint?: WindowsDispatchBriefSandboxHint
 ): string {
   const base = buildWindowsDispatchBriefPointer(dispatchId, cli)
-  return sandboxHint ? `${base} ${windowsSandboxCliEscalationRule(cli, 'worker_done')}` : base
+  return sandboxHint
+    ? `${base} ${windowsSandboxCliEscalationRule(publicCliCommand(cli), 'worker_done')}`
+    : base
 }

@@ -4,6 +4,7 @@ import {
   BOT_FAILURE_CODES,
   BOT_FAILURE_COPY,
   botFailure,
+  botFailureEnglish,
   type BotFailure,
   type BotFailureCode
 } from '../../shared/bots/bot-failure-copy'
@@ -15,18 +16,24 @@ let matchers: Matcher[] | undefined
 function runFailureMatchers(): Matcher[] {
   matchers ??= BOT_FAILURE_CODES.filter(
     (code) => code.startsWith('look') || code.startsWith('tidyUp')
-  ).map((code) => {
-    // Splitting on a captured slot alternates literal text and slot names.
-    const parts = BOT_FAILURE_COPY[code].split(/\{\{(\w+)\}\}/)
-    const names = parts.filter((_, index) => index % 2 === 1)
-    const source = parts
-      .map((part, index) =>
-        index % 2 === 1 ? '(.+)' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      )
-      .join('')
-    return { code, pattern: new RegExp(`^${source}$`, 's'), names }
+  ).flatMap((code) => {
+    const legacy = BOT_FAILURE_COPY[code]
+    const current = botFailureEnglish(botFailure(code))
+    return current === legacy
+      ? [matcher(code, current)]
+      : [matcher(code, current), matcher(code, legacy)]
   })
   return matchers
+}
+
+function matcher(code: BotFailureCode, template: string): Matcher {
+  // Splitting on a captured slot alternates literal text and slot names.
+  const parts = template.split(/\{\{(\w+)\}\}/)
+  const names = parts.filter((_, index) => index % 2 === 1)
+  const source = parts
+    .map((part, index) => (index % 2 === 1 ? '(.+)' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .join('')
+  return { code, pattern: new RegExp(`^${source}$`, 's'), names }
 }
 
 export function botRunFailure(error: string | null | undefined): BotFailure | undefined {

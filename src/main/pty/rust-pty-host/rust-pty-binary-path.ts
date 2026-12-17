@@ -1,6 +1,10 @@
+import {
+  isServerBundle,
+  SERVER_TERMINAL_HOST
+} from '../../../shared/remote-runtime/orcad-distribution/server-package'
 import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
-import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
 import {
@@ -74,8 +78,13 @@ export function rustPtyHostCandidates(
     ...macHelperBundleCandidates,
     ...appImageGenCandidates,
     ...moduleRelativeCandidates,
-    ...(scriptDir ? [join(scriptDir, 'bin', binName), join(scriptDir, binName)] : []),
-    join(execDir, 'bin', binName),
+    ...(scriptDir
+      ? [
+          join(scriptDir, 'bin', isServerBundle(scriptDir) ? SERVER_TERMINAL_HOST : binName),
+          join(scriptDir, binName)
+        ]
+      : []),
+    join(execDir, 'bin', isServerBundle(execDir) ? SERVER_TERMINAL_HOST : binName),
     join(execDir, binName),
     ...devCandidates
   ]
@@ -110,7 +119,6 @@ export async function resolveRustPtyHostBinaryCandidates(
 }
 
 const RUST_PTY_HOST_PROBE_TIMEOUT_MS = 5_000
-const RUST_PTY_HOST_VERSION_PREFIX = 'orca-terminal-host '
 
 // Spawn faults that say nothing about the binary itself.
 const RUST_PTY_HOST_TRANSIENT_SPAWN_CODES = new Set([
@@ -147,9 +155,9 @@ export async function probeRustPtyHostBinary(
     if (result.timedOut) {
       return 'unanswered'
     }
-    return result.code === 0 && result.stdout.trim().startsWith(RUST_PTY_HOST_VERSION_PREFIX)
-      ? 'ready'
-      : 'failed'
+    const name =
+      basename(binaryPath) === SERVER_TERMINAL_HOST ? SERVER_TERMINAL_HOST : 'orca-terminal-host'
+    return result.code === 0 && result.stdout.trim().startsWith(`${name} `) ? 'ready' : 'failed'
   } catch (error) {
     return isTransientSpawnFault(error) ? 'unanswered' : 'failed'
   }
