@@ -52,6 +52,18 @@ function restore(cache: KeyedJsonRowCache): unknown {
 }
 
 describe('keyed JSON row cache', () => {
+  it('removes only the missing composite key when reconciling after a restart', () => {
+    const { path } = paths()
+    const open = () => new KeyedJsonRowCache(path, { schemaVersion: 1, holdConnection: false })
+    open().write([row('entry\0一', 'first'), row('entry\0二', 'second')])
+    open().write([row('entry\0二', 'second')])
+
+    expect(open().load(parseLegacy)).toEqual({
+      kind: 'rows',
+      rows: [{ key: 'entry\0二', json: '"second"' }]
+    })
+  })
+
   it('saves exactly its own rows after another connection committed in between', () => {
     const { path } = paths()
     const first = new KeyedJsonRowCache(path, { schemaVersion: 1 })
