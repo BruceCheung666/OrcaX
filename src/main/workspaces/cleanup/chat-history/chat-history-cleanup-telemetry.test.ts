@@ -4,9 +4,6 @@ import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { chatHistoryCleanupRunSchema } from '../../../../shared/telemetry/schemas/telemetry-deleted-chats-event-schemas'
-import { validate } from '../../../telemetry/validator'
-import { track } from '../../../telemetry/client'
-import { reportChatHistoryCleanupRun } from '../../../telemetry/deleted-chats-telemetry'
 import {
   createCodexRolloutDeleteKeptCounts,
   deleteCodexRolloutsPermanently
@@ -15,13 +12,8 @@ import { createCodexWriterLockSession } from '../../../codex/history/cleanup/cod
 import { partialRuntimeStore } from '../../../runtime/construction/test-context/runtime-store-partial-fixture'
 import {
   sweepDeletedWorkspaceChatHistory,
-  type ChatHistorySweepParts,
   type ChatHistorySweepSummary
 } from './deleted-workspace-chat-history'
-import { ChatHistorySweepSchedule } from './chat-history-sweep-schedule'
-import * as deletedHistoryModule from './deleted-workspace-chat-history'
-
-vi.mock(import('../../../telemetry/client'), () => ({ track: vi.fn() }))
 
 const tempDirs: string[] = []
 const NOW = Date.parse('2026-02-01T12:00:00.000Z')
@@ -37,7 +29,7 @@ function makeTempDir(prefix: string): string {
 function makeStore(
   repoPath: string,
   workspaces: string,
-  opts: { nest?: boolean; liveWs?: string; telemetryOptIn?: boolean } = {}
+  opts: { nest?: boolean; liveWs?: string } = {}
 ) {
   return partialRuntimeStore({
     getRepos: () => [{ id: 'r1', path: repoPath, displayName: 'app', badgeColor: '', addedAt: 0 }],
@@ -54,12 +46,7 @@ function makeStore(
       workspaceDir: workspaces,
       nestWorkspaces: opts.nest ?? true,
       deleteOrcaChatsWithWorkspace: true,
-      deleteAgentTranscriptsWithWorkspace: true,
-      telemetry: {
-        installId: 'test-install',
-        optedIn: opts.telemetryOptIn ?? true,
-        existedBeforeTelemetryRelease: false
-      }
+      deleteAgentTranscriptsWithWorkspace: true
     })
   })
 }
@@ -84,8 +71,6 @@ function makeNativeChat(
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
-  vi.mocked(track).mockReset()
-  vi.useRealTimers()
   for (const dir of tempDirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -126,10 +111,7 @@ describe('chat_history_cleanup_run telemetry', () => {
     expect(chatHistoryCleanupRunSchema.safeParse({ ...base, sessionId: 'abc' }).success).toBe(false)
   })
 
-  it('reports per-agent buckets, other_agents in gone folders, out_of_scope and top_kept_reason on completed run', async () => {
-    for (const envVar of ['CI', 'GITHUB_ACTIONS', 'DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED']) {
-      vi.stubEnv(envVar, '')
-    }
+  it('sweeps only eligible transcripts and copied native chats', async () => {
     const root = makeTempDir('orca-telemetry-completed-')
     const repoPath = join(root, 'repos', 'app')
     const workspaces = join(root, 'workspaces')
@@ -217,45 +199,9 @@ describe('chat_history_cleanup_run telemetry', () => {
       onSummary: () => {}
     })
 
-    reportChatHistoryCleanupRun({
-      trigger: 'run-now',
-      outcome: parts.telemetry!.outcome,
-      orcaChatsOn: true,
-      transcriptsOn: true,
-      telemetry: parts.telemetry,
-      elapsedMs: 120
-    })
-
-    expect(track).toHaveBeenCalledTimes(1)
-    const [eventName, payload] = vi.mocked(track).mock.calls[0]
-    expect(eventName).toBe('chat_history_cleanup_run')
-    expect(validate('chat_history_cleanup_run', payload).ok).toBe(true)
-    expect(payload).toEqual({
-      trigger: 'run-now',
-      outcome: 'completed',
-      orca_chats_on: true,
-      transcripts_on: true,
-      nested_parents_bucket: '1_10',
-      orca_chats_deleted_bucket: '1_10',
-      orca_chats_bytes_bucket: '0',
-      orca_chats_kept_bucket: '1_10',
-      orca_chats_failed_bucket: '0',
-      claude_deleted_bucket: '1_10',
-      claude_bytes_bucket: 'lt_10mb',
-      claude_kept_bucket: '1_10',
-      claude_failed_bucket: '0',
-      codex_deleted_bucket: '1_10',
-      codex_bytes_bucket: 'lt_10mb',
-      codex_kept_bucket: '0',
-      codex_failed_bucket: '0',
-      other_agents_deleted_bucket: '0',
-      other_agents_bytes_bucket: '0',
-      other_agents_kept_bucket: '1_10',
-      other_agents_failed_bucket: '0',
-      out_of_scope_bucket: '1_10',
-      top_kept_reason: 'unsupported_agent',
-      elapsed_ms_bucket: 'lt_1s'
-    })
+    expect(parts.transcripts.deleted).toBe(2)
+    expect(parts.orcaChats.deleted).toBe(1)
+    expect(parts.telemetry?.agents.otherAgents.kept).toBe(0)
   })
 
   it('reports skipped_no_nested_parents for flat layout', async () => {
@@ -311,19 +257,15 @@ describe('chat_history_cleanup_run telemetry', () => {
     expect(incompleteParts.telemetry?.nestedParents).toBe(0)
   })
 
-  it('reports budget_resumed and skips other-agent folder probes when telemetry is off or paused on budget', async () => {
-    for (const envVar of ['CI', 'GITHUB_ACTIONS', 'DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED']) {
-      vi.stubEnv(envVar, '')
-    }
+  it('keeps a resume cursor when the sweep runs out of budget', async () => {
     const root = makeTempDir('orca-telemetry-budget-')
     const repoPath = join(root, 'repos', 'app')
     const workspaces = join(root, 'workspaces')
     mkdirSync(repoPath, { recursive: true })
     mkdirSync(join(workspaces, 'app'), { recursive: true })
 
-    // Budget-paused pass skips other-agent gone-folder probes until the final pass.
     const budgetParts = await sweepDeletedWorkspaceChatHistory({
-      store: makeStore(repoPath, workspaces, { telemetryOptIn: true }),
+      store: makeStore(repoPath, workspaces),
       now: NOW,
       budgetEndsAt: performance.now() - 1,
       isEnabled: () => true,
@@ -356,71 +298,6 @@ describe('chat_history_cleanup_run telemetry', () => {
     expect(budgetParts.resumeAfter).toBeDefined()
     expect(budgetParts.telemetry?.outcome).toBe('budget_resumed')
     expect(budgetParts.telemetry?.agents.otherAgents.kept).toBe(0)
-
-    // Telemetry opted out: skips other-agent gone-folder probes completely.
-    const optOutParts = await sweepDeletedWorkspaceChatHistory({
-      store: makeStore(repoPath, workspaces, { telemetryOptIn: false }),
-      now: NOW,
-      isEnabled: () => true,
-      listSessions: async () => [
-        {
-          agent: 'gemini',
-          filePath: join(root, 'g.json'),
-          cwd: join(workspaces, 'app', 'gone-g'),
-          modifiedAt: OLD_ISO,
-          executionHostId: 'local'
-        }
-      ],
-      deleteSessions: async () => ({ deleted: 0, failed: 0, freedBytes: 0 }),
-      onSummary: () => {}
-    })
-    expect(optOutParts.telemetry?.outcome).toBe('completed')
-    expect(optOutParts.telemetry?.agents.otherAgents.kept).toBe(0)
-  })
-
-  it('emits chat_history_cleanup_run on timeout and error paths in ChatHistorySweepSchedule', async () => {
-    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'performance'] })
-    const store = partialRuntimeStore({
-      getSettings: () => ({
-        deleteOrcaChatsWithWorkspace: true,
-        deleteAgentTranscriptsWithWorkspace: true
-      })
-    })
-    const abort = new AbortController()
-    const schedule = new ChatHistorySweepSchedule(store, abort.signal, () => null)
-
-    vi.spyOn(deletedHistoryModule, 'deleteChatHistoryOfDeletedWorkspaces').mockRejectedValueOnce(
-      new Error('disk boom')
-    )
-    expect((await schedule.sweepIfDue('run-now', NOW)).error).toContain('disk boom')
-    expect(vi.mocked(track).mock.calls[0]).toEqual([
-      'chat_history_cleanup_run',
-      expect.objectContaining({ trigger: 'run-now', outcome: 'failed' })
-    ])
-    expect(validate('chat_history_cleanup_run', vi.mocked(track).mock.calls[0][1]).ok).toBe(true)
-
-    const hung = Promise.withResolvers<ChatHistorySweepParts>()
-    vi.spyOn(deletedHistoryModule, 'deleteChatHistoryOfDeletedWorkspaces').mockReturnValueOnce(
-      hung.promise
-    )
-    const timeoutPromise = schedule.sweepIfDue('hourly', NOW)
-    await vi.advanceTimersByTimeAsync(15 * 60_000)
-    expect((await timeoutPromise).error).toContain('timed out')
-    expect(vi.mocked(track).mock.calls[1]).toEqual([
-      'chat_history_cleanup_run',
-      expect.objectContaining({
-        trigger: 'hourly',
-        outcome: 'timed_out',
-        elapsed_ms_bucket: '10m_1h'
-      })
-    ])
-    expect(validate('chat_history_cleanup_run', vi.mocked(track).mock.calls[1][1]).ok).toBe(true)
-
-    hung.resolve({
-      transcripts: { deleted: 0, failed: 0, freedBytes: 0 },
-      orcaChats: { deleted: 0, failed: 0, freedBytes: 0 }
-    })
-    abort.abort()
   })
 
   it('reports noWriterLocks instead of openInCodex when Codex homes lack thread-writer-locks', async () => {

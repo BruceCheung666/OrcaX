@@ -72,9 +72,6 @@ vi.mock('../../persistence/moving-wsl-projects/cutover-recovery/wsl-move-cutover
   listWslMoveCutoverChain: () => []
 }))
 vi.mock('../../telemetry/wsl-move-telemetry', () => ({ runTrackedWslMove: vi.fn() }))
-vi.mock('../../telemetry/wsl-move-host-health-telemetry', () => ({
-  followWslMovedHostHealth: vi.fn()
-}))
 vi.mock('../../telemetry/wsl-move-orchestrator-telemetry', () => ({
   trackWslMoveOrchestrator: vi.fn(),
   wslMoveOrchestratorEventProps: vi.fn()

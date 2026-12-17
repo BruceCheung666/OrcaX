@@ -3,7 +3,6 @@ import {
   retainTmuxHookWriterTopology
 } from './cli-writer-observation'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import { AgentHookAttributionDiagnostics } from '../../../shared/agent-hook-listener/state/agent-hook-attribution-diagnostics'
 import {
   buildSpoolHookBody,
   type SpoolRecord
@@ -36,7 +35,6 @@ import {
 export abstract class AgentHookServerIngestNormalization extends AgentHookServerHookRowFiling {
   protected readonly hookTranscriptPrefetch = new ServerHookTranscriptPrefetch()
 
-  protected readonly attributionDiagnostics = new AgentHookAttributionDiagnostics()
   /** Panes whose owner an undecided hook challenged: until that hook is admitted or refused, the
    *  owner's exit neither answers for the pane nor is forgotten. */
   protected readonly undecidedOwnerChallenges = new Map<string, number>()

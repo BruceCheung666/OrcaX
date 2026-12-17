@@ -157,8 +157,8 @@ describe('redactor — attribute-key blocklist', () => {
   })
 })
 
-describe('redactor — server-mode path redaction', () => {
-  it('strips structured and embedded local paths in server mode while preserving local client mode and URLs', () => {
+describe('redactor — export path redaction', () => {
+  it('strips structured and embedded local paths in export mode while preserving local client mode and URLs', () => {
     const sample = {
       attributes: {
         cwd: '/Users/alice/work/secret-repo',
@@ -166,7 +166,7 @@ describe('redactor — server-mode path redaction', () => {
         targetPath: '\\\\wsl$\\Ubuntu\\home\\alice\\repo',
         socketPath: '/tmp/orca-alice/daemon.sock',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
-        endpoint: 'https://orca.dev/v1/feedback',
+        endpoint: 'https://example.test/probe',
         note: "ENOENT '/Users/alice/My Projects/secret-repo/file.ts' via file:///Users/alice/repo and ~/secrets/key and C:/Users/alice/repo and %USERPROFILE%\\orca"
       }
     }
@@ -179,28 +179,28 @@ describe('redactor — server-mode path redaction', () => {
       }
     })
 
-    // Server mode strips all structured and embedded paths while keeping hashes and HTTPS URLs.
-    const serverOut = redactValue(sample, 'server')
-    expect(serverOut).toMatchObject({
+    // Export mode strips all structured and embedded paths while keeping hashes and HTTPS URLs.
+    const exported = redactValue(sample, 'export')
+    expect(exported).toMatchObject({
       attributes: {
         cwd: '[redacted:path]',
         'worktree.path': '[redacted:path]',
         targetPath: '[redacted:path]',
         socketPath: '[redacted:path]',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
-        endpoint: 'https://orca.dev/v1/feedback'
+        endpoint: 'https://example.test/probe'
       }
     })
-    const serializedServer = JSON.stringify(serverOut)
-    expect(serializedServer).not.toContain('alice')
-    expect(serializedServer).not.toContain('secret-repo')
-    expect(serializedServer).not.toContain('USERPROFILE')
-    expect(serializedServer).toContain('ENOENT')
+    const serializedExport = JSON.stringify(exported)
+    expect(serializedExport).not.toContain('alice')
+    expect(serializedExport).not.toContain('secret-repo')
+    expect(serializedExport).not.toContain('USERPROFILE')
+    expect(serializedExport).toContain('ENOENT')
 
-    // Idempotent across repeated server redaction passes.
-    expect(redactValue(serverOut, 'server')).toEqual(serverOut)
+    // Idempotent across repeated export redaction passes.
+    expect(redactValue(exported, 'export')).toEqual(exported)
 
-    // Span exit causes also strip embedded paths in server mode.
+    // Span exit causes also strip embedded paths in export mode.
     const span = redactSpan(
       {
         name: 'git.exec',
@@ -214,7 +214,7 @@ describe('redactor — server-mode path redaction', () => {
         events: [],
         exit: { _tag: 'Failure', cause: 'Error: spawn git ENOENT in /Users/alice/private-repo' }
       },
-      'server'
+      'export'
     )
     expect(span.attributes.cwd).toBe('[redacted:path]')
     expect(span.exit.cause).toBe('Error: spawn git ENOENT in [redacted:path]')
@@ -254,23 +254,23 @@ describe('redactor — server-mode path redaction', () => {
       expected:
         'keep //wsl.localhost.example.com/share, //wslfoo/x, https://wsl.localhost.example.com/a and https://github.com/stablyai/orca'
     }
-  ])('redacts forward-slash WSL paths in server mode: $name', ({ input, expected }) => {
-    const once = redactString(input, 'server')
+  ])('redacts forward-slash WSL paths in export mode: $name', ({ input, expected }) => {
+    const once = redactString(input, 'export')
     expect(once).toBe(expected)
-    expect(redactString(once, 'server')).toBe(once)
+    expect(redactString(once, 'export')).toBe(once)
   })
 
   it('redacts whole Windows and space-containing home paths without touching tilde prose', () => {
     const input =
       'read ~\\acme\\secret.txt and "~/My Notes/a.txt", \'~\\My Docs\\b.txt\', `~/My Notes/c.txt` and ~/My\\ Notes/d.txt'
-    const once = redactString(input, 'server')
+    const once = redactString(input, 'export')
     expect(once).toBe(
       'read [redacted:path] and [redacted:path], [redacted:path], [redacted:path] and [redacted:path]'
     )
-    expect(redactString(once, 'server')).toBe(once)
+    expect(redactString(once, 'export')).toBe(once)
 
     const prose = 'bare ~ and ~user, approx ~5/10, a~/b, a~\\b and https://example.com/~/docs'
-    expect(redactString(prose, 'server')).toBe(prose)
+    expect(redactString(prose, 'export')).toBe(prose)
   })
 })
 

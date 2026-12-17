@@ -47,14 +47,13 @@ export function createUiFeatureActions(set: UISliceSet, get: UISliceGet): Partia
         }
         tourProgression = getContextualTourProgressionForFeatureInteraction(s, id)
         const existing = s.featureInteractions[id]
-        const next: FeatureInteractionState = {
-          ...s.featureInteractions,
-          [id]: {
-            firstInteractedAt: existing?.firstInteractedAt ?? Date.now(),
-            interactionCount: (existing?.interactionCount ?? 0) + 1
-          }
+        if (existing && !tourProgression) {
+          return s
         }
-        if (typeof window !== 'undefined') {
+        const next: FeatureInteractionState = existing
+          ? s.featureInteractions
+          : { ...s.featureInteractions, [id]: { firstInteractedAt: Date.now() } }
+        if (!existing && typeof window !== 'undefined') {
           const recordInteraction = window.api.ui.recordFeatureInteraction
           const persist = recordInteraction
             ? recordInteraction(id).then((ui) => {

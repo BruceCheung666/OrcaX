@@ -8,8 +8,7 @@ import { isPermissionError } from '../../filesystem/permission-errors'
 import {
   formatCrashReportText,
   type CrashReportCreateInput,
-  type CrashReportRecord,
-  type CrashReportStatus
+  type CrashReportRecord
 } from '../../../shared/crash-reporting/crash-reporting'
 import {
   sanitizeCrashReportBreadcrumbs,
@@ -165,18 +164,6 @@ export class CrashReportStore {
     return this.readReports()
   }
 
-  async markSent(id: string): Promise<CrashReportRecord | null> {
-    return this.transitionPending(id, 'sent')
-  }
-
-  async markDismissedSent(id: string): Promise<CrashReportRecord | null> {
-    return this.transitionStatus(id, 'dismissed', 'sent')
-  }
-
-  async dismiss(id: string): Promise<CrashReportRecord | null> {
-    return this.transitionPending(id, 'dismissed')
-  }
-
   async formatDiagnosticText(id: string, notes?: string): Promise<string | null> {
     const reports = await this.readReports()
     const report = reports.find((candidate) => candidate.id === id)
@@ -188,21 +175,10 @@ export class CrashReportStore {
     return reports.find((report) => report.id === id) ?? null
   }
 
-  private async transitionPending(
-    id: string,
-    status: Exclude<CrashReportStatus, 'pending'>
-  ): Promise<CrashReportRecord | null> {
-    return this.transitionStatus(id, 'pending', status)
-  }
-
-  private async transitionStatus(
-    id: string,
-    from: CrashReportStatus,
-    status: Exclude<CrashReportStatus, 'pending'>
-  ): Promise<CrashReportRecord | null> {
+  async dismiss(id: string): Promise<CrashReportRecord | null> {
     return this.withWrite(async (reports) => {
       const anchor = reports.find((report) => report.id === id)
-      if (!anchor || anchor.status !== from) {
+      if (!anchor || anchor.status !== 'pending') {
         return { reports, result: anchor ?? null }
       }
       let result: CrashReportRecord | null = null
@@ -214,7 +190,7 @@ export class CrashReportStore {
           }
           return report
         }
-        result = { ...report, status }
+        result = { ...report, status: 'dismissed' }
         return result
       })
       return { reports: nextReports, result }

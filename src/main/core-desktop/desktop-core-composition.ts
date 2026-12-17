@@ -44,8 +44,6 @@ import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { installHookStatusSessionTabsRepublish } from '../agent-hooks/runtime/hook-status-session-tabs-republish'
 import { installRepoMaintenanceIdleGate } from '../workspaces/catalog/repo-maintenance-idle-gate'
 import { recoverPendingSkillTransactionsLazy } from '../skills/transaction-state/lazy-skill-transaction-startup-recovery'
-import { initCohortClassifier } from '../telemetry/cohort-classifier'
-import { initOnboardingCohortClassifier } from '../telemetry/onboarding-cohort-classifier'
 import { StatsCollector } from '../stats/collector'
 import { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
 import { feedAgentSessionStats } from '../stats/agent-session-stats-feed'
@@ -92,9 +90,6 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
       }
     })
     .catch((error) => console.warn('[skills] startup transaction recovery failed:', error))
-  // Hydrate repo count before IPC/window tracking; cohort classification reads it synchronously.
-  initCohortClassifier(store)
-  initOnboardingCohortClassifier(store)
   core.stats = new StatsCollector()
   feedAgentSessionStats(core.stats, agentHookServer)
   feedPRRefreshStats(core.stats, () => store.getRepos())

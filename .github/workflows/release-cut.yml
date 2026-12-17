@@ -1257,8 +1257,6 @@ jobs:
     with:
       ref: ${{ needs.cut.outputs.release_sha }}
       runner: ubuntu-latest
-    secrets:
-      ORCA_POSTHOG_WRITE_KEY: ${{ secrets.ORCA_POSTHOG_WRITE_KEY }}
 
   build:
     needs:
@@ -1492,15 +1490,13 @@ jobs:
       - uses: ./.github/actions/install-mobile-dependencies
         if: needs.release-javascript.outputs.supported != 'true'
 
-      # Derive literal stable/rc telemetry identity from strict tag shape; refuse unclassified builds rather than ship silent null identity (#1385 follow-up).
-      - name: Classify release tag for telemetry build identity
+      - name: Classify release tag for build identity
         id: tag-classify
         shell: bash
         env:
           TAG: ${{ needs.cut.outputs.tag }}
         run: |
           set -euo pipefail
-          # Suffixed vX.Y.Z-rc.N.perf builds keep the same rc-channel telemetry identity.
           if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+(\.[0-9A-Za-z]+)?$ ]]; then
             identity=rc
           elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -1548,8 +1544,6 @@ jobs:
           ORCA_BUILD_IDENTITY: ${{ steps.tag-classify.outputs.identity }}
           SHARED_JAVASCRIPT: ${{ needs.release-javascript.outputs.supported }}
           ORCA_RELEASE_JAVASCRIPT_SOURCE_SHA: ${{ needs.release-javascript.outputs.source_sha }}
-          ORCA_DIAGNOSTICS_TOKEN_URL: https://orca.dev/diagnostics/token
-          ORCA_POSTHOG_WRITE_KEY: ${{ secrets.ORCA_POSTHOG_WRITE_KEY }}
 
       # Run Bun AOT build before waiting on release-preflight/orcad-template so it overlaps the wait.
       - name: Build Bun AOT runtime asset
@@ -1694,7 +1688,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # The release command prepares and verifies this host's Electron native modules first.
           ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
-          # Stamp build-time signing provider marker for first-launch telemetry (app_opened.signing_provider).
           ORCA_WINDOWS_SIGNING_PROVIDER: signpath
           # Capture NSIS uninstaller in sign hook before builder embeds/deletes it, including it in inner-binary signing. Keep capture under runner.temp: all-negation files includes checkout leftovers, and retry would pack unsigned uninstaller into app.asar.
           ORCA_WIN_UNINSTALLER_EXPORT_PATH: ${{ runner.temp }}\uninstaller-signing\unsigned\orca-uninstaller.exe
@@ -1826,8 +1819,7 @@ jobs:
           TAG: ${{ needs.cut.outputs.tag }}
         run: node config/scripts/release/publication/assert-github-release-is-draft.mjs "${{ needs.cut.outputs.tag }}"
 
-      # Check telemetry after pack; Windows reruns skip rebuilding dist/ so guard them.
-      - name: Verify telemetry constants present in app.asar
+      - name: Verify packaged diagnostics stay local
         if: "!startsWith(matrix.platform, 'win') || github.run_attempt == 1"
         run: node config/scripts/desktop-build/telemetry-contracts/verify-telemetry-constants.mjs
 

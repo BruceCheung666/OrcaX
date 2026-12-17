@@ -10,9 +10,8 @@ import {
   stopCopiesWorker,
   type CodexAccountCopiesWorker
 } from './codex-account-copies-worker'
-import { reportCodexHistoryCopiesCleanup } from '../../../telemetry/codex-history-copies-telemetry'
 import { forgetCodexHistoryDiskUsage } from '../disk-usage/codex-history-disk-usage'
-import type { CodexHistoryMoveOutcome } from '../../../telemetry/codex-history-move-telemetry'
+import type { CodexHistoryMoveOutcome } from './codex-account-copies-cleanup-args'
 
 // Once per run, a while after the launch's passes settle, and only while no pass runs.
 const DELAY_MS = 2 * 60_000
@@ -37,7 +36,6 @@ export class CodexAccountCopiesCleanupRun {
       /** The homes the launch's census listed; read without touching the disk. */
       homes: () => string[]
       moveOutcome: (accountHome: string) => CodexHistoryMoveOutcome | null
-      markerPath: () => string
     }
   ) {}
 
@@ -110,7 +108,6 @@ export class CodexAccountCopiesCleanupRun {
         console.info(
           `[codex-account-history] Old copies cleanup: ${tally.deleted} deleted, longest lock hold ${tally.maxHoldMs} ms`
         )
-        await reportCodexHistoryCopiesCleanup(this.deps.markerPath(), tally)
       }
     } catch (error) {
       console.warn('[codex-account-history] Old copies cleanup failed:', error)

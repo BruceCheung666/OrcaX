@@ -1,4 +1,3 @@
-import { readAttachTelemetryCaller } from './structured-agent-session-attach-telemetry'
 import {
   keptProviderRelaySpawnToken,
   providerRelayReattached
@@ -149,7 +148,6 @@ async function runAttachUnderAbort(
   lock: StructuredAgentSessionAttachLock
 ): Promise<AgentSessionMutationResult<AgentSessionAttachResult>> {
   const sessionId = params.envelope.sessionId
-  const telemetryCaller = await readAttachTelemetryCaller(context, sessionId, options, lock)
   const prepared = await prepareStructuredAgentSessionAttach(context, params, options, lock)
   if (!prepared.ok) {
     return prepared
@@ -210,7 +208,6 @@ async function runAttachUnderAbort(
         ...(await lock.wait(pinnedAgentSessionLaunchEnv(context.deps.resolveLaunchEnv, params)))
       },
       callerKey,
-      telemetryCaller: () => telemetryCaller,
       params,
       now: () => context.now(),
       recordPhase: options.recordPhase,

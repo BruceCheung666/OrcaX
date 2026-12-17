@@ -51,12 +51,7 @@ export function useWorktreeCardsIntroNotice(): WorktreeCardsIntroNoticeState | n
     ['repos', 'folderWorkspaces'],
     (s) => s.repos.length > 0 || selectFolderWorkspaces(s).length > 0
   )
-  const hasRanAgent = useAppStoreFields(
-    ['agentStatusByPaneKey', 'settings'],
-    ({ agentStatusByPaneKey, settings }) =>
-      agentStatusByPaneKey.size > 0 ||
-      settings?.telemetry?.protectedMilestones?.firstAgentInteractionDay !== undefined
-  )
+  const hasRanAgent = useAppStoreKey('agentStatusByPaneKey', (byPane) => byPane.size > 0)
   const onboardingSettled = useAppStoreFields(
     ['persistedUIReady', 'onboardingSettled'],
     selectOnboardingSettled

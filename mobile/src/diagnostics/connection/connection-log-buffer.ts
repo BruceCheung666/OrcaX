@@ -43,9 +43,12 @@ function foldRepeat(entries: ConnectionLogEntry[], entry: ConnectionLogEntry): b
   return false
 }
 
+type ClientLogger = (entry: ConnectionLogEntry) => void
+
 export type ConnectionLogStore = {
+  openClientLog: (hostId: string, firstEntry: ConnectionLogEntry) => ClientLogger
   append: (hostId: string, entry: ConnectionLogEntry) => void
-  /** Drops and persists empty history; later appends for the removed host are ignored. */
+  /** A re-pair may reuse the host id. Old client callbacks must stay invalid. */
   discard: (hostId: string) => Promise<void>
   flush: () => Promise<void>
   get: (hostId: string) => readonly ConnectionLogEntry[]
@@ -66,8 +69,7 @@ export function createConnectionLogStore(
   const listenersByHost = new Map<string, Set<() => void>>()
   const hydratedHosts = new Set<string>()
   const hydrationFailedHosts = new Set<string>()
-  // Removed host ids are never reused, so late events from closing clients must not recreate history.
-  const discardedHosts = new Set<string>()
+  const clientLogs = new Map<string, ClientLogger | null>()
   const hydrationByHost = new Map<string, Promise<void>>()
   const activeSaveByHost = new Map<string, Promise<void>>()
   const dirtyHosts = new Set<string>()
@@ -227,9 +229,24 @@ export function createConnectionLogStore(
     return pending
   }
 
-  return {
+  const store: ConnectionLogStore = {
+    openClientLog(hostId, firstEntry) {
+      const active = clientLogs.get(hostId)
+      if (active) {
+        return active
+      }
+      const log: ClientLogger = (entry) => {
+        if (clientLogs.get(hostId) === log) {
+          store.append(hostId, entry)
+        }
+      }
+      clientLogs.set(hostId, log)
+      log(firstEntry)
+      return log
+    },
+
     append(hostId, entry) {
-      if (discardedHosts.has(hostId)) {
+      if (clientLogs.get(hostId) === null) {
         return
       }
       let entries = entriesByHost.get(hostId)
@@ -257,7 +274,7 @@ export function createConnectionLogStore(
 
     async discard(hostId) {
       cancelRepeatPersist(hostId)
-      discardedHosts.add(hostId)
+      clientLogs.set(hostId, null)
       entriesByHost.delete(hostId)
       hydratedHosts.add(hostId)
       hydrationFailedHosts.delete(hostId)
@@ -307,4 +324,5 @@ export function createConnectionLogStore(
       }
     }
   }
+  return store
 }

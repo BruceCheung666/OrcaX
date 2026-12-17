@@ -18,26 +18,13 @@ import type {
 
 import { CodexHistoryPassRequests } from './codex-history-pass-queue'
 import { WRITER_LOCKS } from './codex-thread-writer-locks'
-import {
-  CodexHistoryMoveReport,
-  type CodexHistoryMoveOutcome
-} from '../../../telemetry/codex-history-move-telemetry'
+import type { CodexHistoryMoveOutcome } from './codex-account-copies-cleanup-args'
 import { isLinkedDirectory } from '../../../filesystem/merged-directory-link'
 import { CodexAccountCopiesCleanupRun } from './codex-account-copies-cleanup-run'
 
 const BUSY_RETRY_MS = 5 * 60_000
 // Retries start outside any pass's trace, so each is its own trace instead of nesting forever.
 const inRootContext = AsyncLocalStorage.snapshot()
-
-// Pass outcomes of a home that should be shared, as the move telemetry counts them.
-const MOVE_OUTCOMES: Record<string, CodexHistoryMoveOutcome> = {
-  shared: 'moved',
-  busy: 'busy',
-  'no-helper': 'no_lock_helper',
-  private: 'refused',
-  incomplete: 'incomplete',
-  failed: 'failed'
-}
 
 const INDEX_PENDING_DIR = (): string =>
   join(getOrcaUserDataPath(), 'codex-account-history', 'index-pending')
@@ -52,26 +39,12 @@ export class CodexAccountHistoryPasses {
     private readonly homes: {
       /** The host homes that should be shared now; null while sharing is off. */
       sharedHomes: () => string[] | null
-      wslHomeCount: () => number
     }
   ) {}
 
-  private censusWaiting = false
+  private cleanupWaiting = false
   // The newest shared listing a census ran, as given; the copies cleanup reads it, never relisting.
   private listedSharedHomes: string[] = []
-  // The newest listing, which the waiting move census reports on; empty once sharing went off.
-  private censusHomes: string[] = []
-  private readonly moveReport = new CodexHistoryMoveReport({
-    wslHomeCount: () => this.homes.wslHomeCount(),
-    // A launch's own pass runs before its census refreshes the listing.
-    currentHomes: () => {
-      const homes = this.homes.sharedHomes()
-      this.censusHomes = (homes ?? []).map((home) => normalizeRuntimePathForComparison(home))
-      return homes && this.censusHomes
-    },
-    markerPath: () => join(getOrcaUserDataPath(), 'codex-account-history', 'move-status-sent.json')
-  })
-
   /**
    * Whether a busy home should still be shared, asked when its retry's pass starts: the setting
    * and the account may both have changed since it was found busy, or while the retry was queued.
@@ -142,9 +115,7 @@ export class CodexAccountHistoryPasses {
   private readonly copiesCleanup = new CodexAccountCopiesCleanupRun({
     passRunning: () => this.activePasses > 0,
     homes: () => this.listedSharedHomes,
-    moveOutcome: (home) => this.moveOutcomeNow(home),
-    markerPath: () =>
-      join(getOrcaUserDataPath(), 'codex-account-history', 'copies-cleanup-sent.json')
+    moveOutcome: (home) => this.moveOutcomeNow(home)
   })
   private readonly passProgress = {
     isPaused: (): boolean => this.activePasses > 0,
@@ -188,7 +159,7 @@ export class CodexAccountHistoryPasses {
         this.activePasses += 1
         this.startedPasses += 1
         try {
-          await this.runPass(key, accountHome, shared, options.forLaunch === true)
+          await this.runPass(key, accountHome, shared)
         } finally {
           this.activePasses -= 1
         }
@@ -198,33 +169,21 @@ export class CodexAccountHistoryPasses {
     )
   }
 
-  /** Every home's pass in the background; once all settle, the move report from this listing. */
   runAll(accountHomes: string[], shared: boolean): void {
-    // An unshare since leaves nothing to report.
-    this.censusHomes = shared
-      ? accountHomes.map((home) => normalizeRuntimePathForComparison(home))
-      : []
     this.listedSharedHomes = shared ? accountHomes : []
-    // One census waits at a time and reports the newest shared listing: a pass that never
-    // settles must not gather one per launch.
-    if (!shared || this.censusWaiting) {
+    // Only one batch needs to schedule cleanup for the latest listing.
+    if (!shared || this.cleanupWaiting) {
       for (const home of accountHomes) {
         void this.run(home, shared)
       }
       return
     }
-    this.censusWaiting = true
+    this.cleanupWaiting = true
     void Promise.all(accountHomes.map((home) => this.run(home, shared).catch(() => {})))
-      .then(() => this.reportUnlessPending(null))
       .then(() => this.copiesCleanup.schedule())
       .finally(() => {
-        this.censusWaiting = false
+        this.cleanupWaiting = false
       })
-  }
-
-  /** Reports the move status if every listed home has settled; for launches no census follows. */
-  reportMoves(): void {
-    void this.reportUnlessPending(null)
   }
 
   /** Copies the import folder's conversations that ~/.codex lacks into it (see the runner). */
@@ -241,40 +200,16 @@ export class CodexAccountHistoryPasses {
     return imports.importHistory(getSettings, options)
   }
 
-  private async runPass(
-    key: string,
-    accountHome: string,
-    shared: boolean,
-    forLaunch: boolean
-  ): Promise<void> {
+  private async runPass(key: string, accountHome: string, shared: boolean): Promise<void> {
     // A pass may move files in that home's folders: no copy is deleted beside it.
     await this.copiesCleanup.stop()
     this.settledThisRun.delete(key)
     // Recorded in the trace log, so a home that never moves shows why.
-    const outcome = await withSpan('codex-account-history.pass', async (span) => {
+    await withSpan('codex-account-history.pass', async (span) => {
       span.setAttribute('account', basename(dirname(accountHome)))
       const result = await this.passOutcome(key, accountHome, shared)
       span.setAttribute('outcome', result)
-      return result
     })
-    const moveOutcome = shared ? MOVE_OUTCOMES[outcome] : undefined
-    if (moveOutcome) {
-      this.moveReport.record(key, moveOutcome)
-      // A retry, or a home a later launch added, can complete the listing; a launch's own pass
-      // leaves it to the census that follows.
-      if (!forLaunch) {
-        void this.reportUnlessPending(key)
-      }
-    } else {
-      this.moveReport.forget(key)
-    }
-  }
-
-  // While another listed home's pass is queued or running, the rest may hold a previous launch's
-  // outcomes; that pass reports when it finishes.
-  private reportUnlessPending(finishedKey: string | null): Promise<void> {
-    const pending = this.censusHomes.some((home) => home !== finishedKey && this.requests.has(home))
-    return pending ? Promise.resolve() : this.moveReport.report(this.censusHomes)
   }
 
   private async passOutcome(key: string, accountHome: string, shared: boolean): Promise<string> {

@@ -19,7 +19,6 @@ import type { ChatHistoryCleanupTelemetry } from '../../../telemetry/deleted-cha
 import {
   agentTotalsFor,
   buildCleanupTelemetry,
-  countOtherAgentsInGoneFolders,
   emptyAgentTotals,
   emptyCleanupTelemetry,
   emptyGroupKeptCounts,
@@ -203,14 +202,6 @@ export async function sweepDeletedWorkspaceChatHistory(
       return removed
     },
     deps.prepareTargets ? (groups) => deps.prepareTargets?.(groups.flat()) : undefined
-  )
-  agents.otherAgents.kept += await countOtherAgentsInGoneFolders(
-    partitioned.otherAgentCwds,
-    parents.ids,
-    listed,
-    deps.store.getSettings(),
-    Boolean(transcripts.resumeAfter),
-    deps.signal
   )
   const transcriptsMs = Math.round(performance.now() - transcriptsStarted)
   if (deps.isEnabled()) {

@@ -89,13 +89,6 @@ export abstract class AgentHookServerStateContract {
     observedAt?: number
   ): EnrichedAgentHookEventPayload
 
-  protected abstract hashPromptForTelemetryDedupe(prompt: string): string
-
-  protected abstract maybeTrackAgentPromptSent(
-    payload: AgentHookEventPayload,
-    previousStatus: EnrichedAgentHookEventPayload | undefined
-  ): void
-
   protected abstract stampObservation(
     payload: AgentHookEventPayload,
     origin: AgentStatusObservationOrigin,
@@ -220,8 +213,6 @@ export abstract class AgentHookServerStateContract {
   protected abstract getStatusStore(): LastStatusStore | null
 
   abstract _getStateForTests(): HookListenerState
-
-  abstract _resetPromptSentDedupeForTests(): void
 
   abstract _resetConnectionTimestampWatermarksForTests(): void
 }

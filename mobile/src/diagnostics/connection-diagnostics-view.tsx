@@ -1,20 +1,18 @@
-import { useRef, useState } from 'react'
-import { View, Text, type HostInstance } from 'react-native'
+import { useState } from 'react'
+import { View, Text } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Check, Copy, Ellipsis, Send } from 'lucide-react-native'
+import { Check, Copy } from 'lucide-react-native'
 import { spacing } from '../theme/mobile-theme'
 import { useThemedStyles } from '../theme/themed-styles'
 import { ConnectionLog } from '../components/host-connection/ConnectionLog'
 import { ListRow } from '../components/list/ListGroup'
 import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { NavBarTitleButton } from '../components/nav-bar/NavBar'
-import { PullDownMenu } from '../components/nav-bar/PullDownMenu'
 import { PickerModal } from '../components/sheets/PickerModal'
 import { connectionDiagnosticsScreenStylesSheet } from './connection-diagnostics-screen-styles'
 import type { ConnectionLogEntry } from './connection/connection-log-types'
 import type { ConnectionState } from '../transport/connection/connection-state'
 import type { ConnectionDiagnosis } from './connection-diagnostics-analysis'
-import type { DiagnosticsSubmissionState } from './connection-diagnostics-screen-data'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import {
@@ -43,19 +41,6 @@ function stateLabel(t: Translate, state: ConnectionState): string {
   }
 }
 
-function sendLabel(t: Translate, state: DiagnosticsSubmissionState | 'idle'): string {
-  switch (state) {
-    case 'sending':
-      return t('diagnostics.connectionDiagnosticsView.sending', 'Sending…')
-    case 'sent':
-      return t('diagnostics.connectionDiagnosticsView.sent', 'Diagnostics sent')
-    case 'failed':
-      return t('diagnostics.connectionDiagnosticsView.retrySending', 'Retry sending')
-    case 'idle':
-      return t('diagnostics.connectionDiagnosticsView.sendReport', 'Send report to Orca')
-  }
-}
-
 export function ConnectionDiagnosticsView({
   hosts,
   selectedHostId,
@@ -67,8 +52,6 @@ export function ConnectionDiagnosticsView({
   copied,
   copyDiagnostics,
   diagnosis,
-  submissionState,
-  sendDiagnostics,
   entries,
   onBack
 }: {
@@ -83,8 +66,6 @@ export function ConnectionDiagnosticsView({
   copied: boolean
   copyDiagnostics: () => Promise<void>
   diagnosis: ConnectionDiagnosis | null
-  submissionState: DiagnosticsSubmissionState | 'idle'
-  sendDiagnostics: () => Promise<void>
   entries: readonly ConnectionLogEntry[]
   onBack: () => void
 }) {
@@ -92,8 +73,6 @@ export function ConnectionDiagnosticsView({
   const settingsScreenStyles = useThemedStyles(settingsScreenStylesSheet)
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
-  const menuAnchor = useRef<HostInstance>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [hostPickerOpen, setHostPickerOpen] = useState(false)
   const title = t('diagnostics.connectionDiagnosticsView.connectionLog', 'Connection log')
   const canPickHost = hosts !== undefined && hosts.length > 1 && onSelectHost !== undefined
@@ -105,7 +84,6 @@ export function ConnectionDiagnosticsView({
           { state: stateLabel(t, state), attempts: reconnectAttempts }
         )
       : stateLabel(t, state)
-  const canSend = diagnosis?.reportability === 'orca-relay'
   return (
     <View style={[settingsScreenStyles.container, { paddingTop: insets.top }]}>
       <SettingsNavBar
@@ -129,10 +107,13 @@ export function ConnectionDiagnosticsView({
           // The app's own log copies even before a computer is paired, when it matters most.
           hasHost || entries.length > 0 ? (
             <NavBarButton
-              ref={menuAnchor}
-              icon={Ellipsis}
-              accessibilityLabel={t('diagnostics.connectionDiagnosticsView.more', 'More actions')}
-              onPress={() => setMenuOpen(true)}
+              icon={copied ? Check : Copy}
+              accessibilityLabel={
+                copied
+                  ? t('common.copied', 'Copied')
+                  : t('diagnostics.connectionDiagnosticsView.copyReport', 'Copy report')
+              }
+              onPress={() => void copyDiagnostics()}
             />
           ) : undefined
         }
@@ -189,38 +170,6 @@ export function ConnectionDiagnosticsView({
         )}
       </View>
 
-      <PullDownMenu
-        visible={menuOpen}
-        anchorRef={menuAnchor}
-        onClose={() => setMenuOpen(false)}
-        groups={[
-          [
-            {
-              id: 'copy',
-              label: copied
-                ? t('common.copied', 'Copied')
-                : t('diagnostics.connectionDiagnosticsView.copyReport', 'Copy report'),
-              icon: copied ? Check : Copy,
-              onPress: () => void copyDiagnostics()
-            },
-            ...(canSend
-              ? [
-                  {
-                    id: 'send',
-                    label: sendLabel(t, submissionState),
-                    icon: submissionState === 'sent' ? Check : Send,
-                    hint: t(
-                      'diagnostics.connectionDiagnosticsView.sendHint',
-                      'Redacted: never terminal contents or credentials.'
-                    ),
-                    disabled: submissionState === 'sending' || submissionState === 'sent',
-                    onPress: () => void sendDiagnostics()
-                  }
-                ]
-              : [])
-          ]
-        ]}
-      />
       {canPickHost ? (
         <PickerModal
           visible={hostPickerOpen}

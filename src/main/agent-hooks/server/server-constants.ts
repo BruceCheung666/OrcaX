@@ -1,9 +1,4 @@
 import { AGENT_DONE_QUIET_MS } from '../../../shared/agent-status/lifecycle/agent-transitions'
-import {
-  AGENT_KIND_VALUES,
-  type AgentKind
-} from '../../../shared/telemetry/schemas/telemetry-property-schemas'
-
 export const ASSISTANT_MESSAGE_RETRY_ATTEMPTS = 5
 export const ASSISTANT_MESSAGE_RETRY_MS = 50
 // Copilot can write a turn's reply well after agentStop (a Fusion answer up to ~370 ms later).
@@ -26,7 +21,6 @@ export const STATUS_PERSIST_RETRY_MIN_MS = 1_000
 export const STATUS_PERSIST_RETRY_MAX_MS = 30_000
 // Routine saves never wait on a lock; quit-time flushes wait at most this long.
 export const STATUS_FLUSH_BUSY_TIMEOUT_MS = 200
-export const AGENT_PROMPT_SENT_AGENT_KINDS = new Set<AgentKind>(AGENT_KIND_VALUES)
 
 // Expire orphaned PTY rows so old work cannot resurrect on hydration.
 

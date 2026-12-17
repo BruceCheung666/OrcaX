@@ -1,4 +1,3 @@
-import type { AgentKind } from '../../../shared/telemetry/schemas/telemetry-property-schemas'
 import { publishedOrcaSessionId } from '../identity/pane-agent-identities'
 import { getAgentResumeArgv } from '../../../shared/agent-launch/startup/agent-resume-argv'
 import type { AgentProviderSessionMetadata } from '../../../shared/agent-session/lifecycle/agent-session-resume'
@@ -12,22 +11,8 @@ import {
 } from '../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { EnrichedAgentHookEventPayload } from './server-types'
-import { AGENT_PROMPT_SENT_AGENT_KINDS } from './server-constants'
 import { cliWriterTopology } from './cli-writer-topology'
 import { MAX_PANE_KEY_LEN } from '../../../shared/agent-hook-listener/listener-limits'
-
-export function agentTypeToPromptSentAgentKind(agentType: AgentType | undefined): AgentKind {
-  const normalized = agentType?.trim().toLowerCase()
-  if (!normalized || normalized === 'unknown') {
-    return 'other'
-  }
-  if (normalized === 'claude') {
-    return 'claude-code'
-  }
-  return AGENT_PROMPT_SENT_AGENT_KINDS.has(normalized as AgentKind)
-    ? (normalized as AgentKind)
-    : 'other'
-}
 
 export function equivalentInterruptAgentType(
   actual: AgentType | undefined,

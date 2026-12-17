@@ -24,7 +24,7 @@ export type LanguageListProps = {
   busy: boolean
   onRefresh: () => void
   /** Omitted where requests cannot be sent (web client). */
-  onRequest?: (draft?: string) => void
+  onRequest?: () => void
   /** Omitted during onboarding and on the web client. */
   onManagePlugins?: () => void
 }
@@ -168,7 +168,7 @@ function NoMatches({ query, onRequest, onManagePlugins }: LanguageListProps): Re
       {(onRequest || onManagePlugins) && (
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           {onRequest && (
-            <Button size="inline" variant="link" onClick={() => onRequest(trimmed)}>
+            <Button size="inline" variant="link" onClick={onRequest}>
               <MessageSquarePlus />
               {t('languages.requestQuery', 'Request “{{query}}”', { query: trimmed })}
             </Button>

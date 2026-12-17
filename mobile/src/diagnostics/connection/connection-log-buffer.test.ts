@@ -13,6 +13,23 @@ const failure = (ts: number): ConnectionLogEntry => ({
   detail: 'RelayOuterError: relay_outer_4404'
 })
 
+it('isolates a re-paired host from late events from its previous client', async () => {
+  const store = createConnectionLogStore()
+  const previous = store.openClientLog('h', failure(1))
+  const removal = store.discard('h')
+  const current = store.openClientLog('h', {
+    id: 'new-session',
+    ts: 2,
+    level: 'info',
+    code: 'client-session-started',
+    message: 'Connected'
+  })
+  previous(failure(3))
+  current(failure(4))
+  await removal
+  expect(store.get('h').map((entry) => entry.id)).toEqual(['new-session', 'fail-4'])
+})
+
 describe('connection log repeat folding', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())

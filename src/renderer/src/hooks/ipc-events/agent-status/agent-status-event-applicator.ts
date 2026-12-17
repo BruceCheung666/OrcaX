@@ -1,13 +1,11 @@
 import type * as AgentStatusBridge from './agent-status-bridge-types'
 import { isWslHookRelayConnectionId } from '../../../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
-import { AgentHookAttributionDiagnostics } from '../../../../../shared/agent-hook-listener/state/agent-hook-attribution-diagnostics'
 import { pickHostTurnEnd } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { isDecorativeAgentTitleFrameChange } from '../../../../../shared/agent-status/title/agent-decorative-title-signature'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { normalizeProgramStatusFacet } from '../../../../../shared/program-status/facet'
 import { resolveAgentStatusTerminalTitle } from '@/lib/agent-status/evidence/agent-status-terminal-title'
-import { track } from '@/diagnostics/telemetry/telemetry'
 import { resolveAgentPaneAuthorityKey } from '@/store/slices/agent-status/pane-authority/agent-pane-authority'
 import type { AgentStatusUpdate } from '@/store/slices/agent-status/contracts/agent-status-contract'
 import { observeAgentHookCompletionForNotification } from '../../../components/terminal-pane/agent-completion/hook-lane/agent-hook-completion-notifications'
@@ -47,7 +45,6 @@ export function createAgentStatusEventApplicator(
     transientClearWatermarkByConnectionId,
     enqueuePendingAgentStatus
   } = args
-  const attributionDiagnostics = new AgentHookAttributionDiagnostics()
   return (
     data: AgentStatusIpcPayload,
     options?: AgentStatusBridge.AgentStatusApplyOptions
@@ -79,7 +76,6 @@ export function createAgentStatusEventApplicator(
       titleUsesTabTitle,
       tabTitle
     } = resolvePaneKeyFromRoutingIndex(routingIndex, paneKey)
-    const indexedPaneExists = exists
     const projectedTitles =
       titleUsesTabTitle && ownerTabId
         ? options?.batch?.projectedTitlesByTabId.get(ownerTabId)
@@ -114,15 +110,6 @@ export function createAgentStatusEventApplicator(
         return 'dropped'
       }
       if (options?.retry !== true) {
-        if (
-          attributionDiagnostics.shouldReport('unknown_tab_id', {
-            paneKey,
-            connectionId: data.connectionId,
-            worktreeId: data.worktreeId
-          })
-        ) {
-          track('agent_hook_unattributed', { reason: 'unknown_tab_id' })
-        }
         enqueuePendingAgentStatus(data)
       }
       return 'pending'
@@ -163,13 +150,6 @@ export function createAgentStatusEventApplicator(
       return 'dropped'
     }
     const existingStatus = store.agentStatusByPaneKey.get(paneKey)
-    if (indexedPaneExists) {
-      attributionDiagnostics.resolved({
-        paneKey,
-        connectionId: data.connectionId,
-        worktreeId: data.worktreeId
-      })
-    }
     if (data.programStatusOnly === true) {
       // Why after ownership but before staleness: the republished row keeps its old receivedAt.
       return applyProgramStatusOnlyUpdate(store, options?.batch, paneKey, programStatus)

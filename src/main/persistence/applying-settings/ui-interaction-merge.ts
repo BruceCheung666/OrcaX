@@ -1,6 +1,6 @@
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
-import type { WorkspaceLineage } from '../../../shared/worktree/lineage-types'
 import { normalizeFeatureInteractions } from '../../../shared/feature-education/interactions/feature-interactions'
+import type { WorkspaceLineage } from '../../../shared/worktree/lineage-types'
 import { normalizeContextualTourIds } from '../../../shared/feature-education/contextual-tours/contextual-tours'
 import { normalizeFeatureTipIds } from '../../../shared/feature-education/feature-tips'
 import {
@@ -8,30 +8,7 @@ import {
   isWorkspaceKey
 } from '../../../shared/workspace/identity/workspace-scope'
 
-export function mergeFeatureInteractions(
-  current: PersistedState['ui']['featureInteractions'],
-  incoming: PersistedState['ui']['featureInteractions']
-): PersistedState['ui']['featureInteractions'] {
-  const currentNormalized = normalizeFeatureInteractions(current)
-  const incomingNormalized = normalizeFeatureInteractions(incoming)
-  const merged = { ...currentNormalized }
-  for (const [id, incomingRecord] of Object.entries(incomingNormalized)) {
-    const currentRecord = currentNormalized[id as keyof typeof currentNormalized]
-    merged[id as keyof typeof merged] = currentRecord
-      ? {
-          firstInteractedAt: Math.min(
-            currentRecord.firstInteractedAt,
-            incomingRecord.firstInteractedAt
-          ),
-          interactionCount: Math.max(
-            currentRecord.interactionCount,
-            incomingRecord.interactionCount
-          )
-        }
-      : incomingRecord
-  }
-  return merged
-}
+export { mergeFeatureInteractions } from '../../../shared/feature-education/interactions/feature-interactions'
 
 export function mergeContextualTourSeenIds(
   current: PersistedState['ui']['contextualToursSeenIds'],
@@ -63,6 +40,9 @@ export function stripMainOwnedTelemetryMarkerFromUI(
     featureInteractionTelemetryBuckets?: unknown
   }
   void _reserved
+  if (ui.featureInteractions) {
+    ui.featureInteractions = normalizeFeatureInteractions(ui.featureInteractions)
+  }
   return ui
 }
 

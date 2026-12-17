@@ -20,7 +20,7 @@ import {
 } from './journal-legacy-file-lock'
 import type { JournalSqlOwner } from './journal-sql-owner'
 import {
-  LegacyJournalRetirementReporter,
+  LegacyJournalRetirementLog,
   LegacyJournalRetirementLaunchReport,
   type LegacyJournalRetirementOutcome
 } from './journal-legacy-retirement-outcome'
@@ -50,7 +50,7 @@ export class JournalLegacyRetirement {
   private retryDelay = 60_000
   private done = false
   private readonly launchReport = new LegacyJournalRetirementLaunchReport()
-  private readonly reporter: LegacyJournalRetirementReporter
+  private readonly diagnostics = new LegacyJournalRetirementLog()
   private activeMs = 0
   private readonly waits = legacy.legacyProofWaits()
   private startedAt: number | undefined
@@ -85,7 +85,6 @@ export class JournalLegacyRetirement {
     this.filename = journalDatabasePath(directory)
     this.resolveDeletes = typeof deletes === 'function' ? deletes : () => deletes
     this.deletes = this.resolveDeletes()
-    this.reporter = new LegacyJournalRetirementReporter(writer, version, () => this.deletes)
     this.proof = new JournalLegacyProof(
       writer,
       readers,
@@ -109,7 +108,7 @@ export class JournalLegacyRetirement {
       // Unsupported storage or file identity doesn't change while this process runs.
       if (error instanceof JournalLegacyIneligibleError && !this.done) {
         this.done = true
-        await this.outcome({ outcome: 'deferred', defer: 'unsupported_storage' }).catch(() => {})
+        this.outcome({ outcome: 'deferred', defer: 'unsupported_storage' })
       } else {
         const failed = legacyProofFailureOutcome(
           error,
@@ -120,7 +119,7 @@ export class JournalLegacyRetirement {
         )
         failed.sourceBytes = this.observed ? legacy.sourceBytes(this.observed) : null
         failed.activeMs = this.activeMs
-        await this.outcome(failed).catch(() => {})
+        this.outcome(failed)
       }
       this.later()
       const message = error instanceof Error ? error.message : String(error)
@@ -136,9 +135,6 @@ export class JournalLegacyRetirement {
       this.done = this.kept = false
       this.proof.forgetFinished()
     }
-    if (this.done && !this.stopped.signal.aborted) {
-      return this.reporter.resendUnsent()
-    }
     if (this.done || this.stopped.signal.aborted || performance.now() < this.retryAt) {
       return
     }
@@ -152,8 +148,7 @@ export class JournalLegacyRetirement {
       return this.launchReport.defer('not_owner', this.deletes)
     }
     if (!present) {
-      const { reported, retirement } = await legacy.readRetirementState(this.writer)
-      this.reporter.saved(reported)
+      const { retirement } = await legacy.readRetirementState(this.writer)
       if (await legacyCompanionsPresent(this.filename)) {
         this.done = true
         return this.outcome({ outcome: 'deferred', defer: 'leftover_files' })
@@ -168,7 +163,6 @@ export class JournalLegacyRetirement {
     }
     this.startedAt ??= performance.now()
     const saved = await legacy.readRetirementState(this.writer)
-    this.reporter.saved(saved.reported)
     // Retirement runs on an update: the version that copied the profile, or an older one, keeps it.
     const later = legacy.laterVersion(this.version, saved.convertedBy)
     const observation = later
@@ -287,16 +281,15 @@ export class JournalLegacyRetirement {
         this.readers.releaseSourceReaders(recycled)
       }
     }
-    // Reported once the lock and the reader gate are released: reporting waits on the writer.
     if (this.done && (await legacyCompanionsPresent(this.filename))) {
       return this.outcome({ ...removal, outcome: 'deferred', defer: 'leftover_files' })
     }
-    await this.outcome(removal)
+    this.outcome(removal)
   }
 
-  private outcome(fields: Partial<LegacyJournalRetirementOutcome>): Promise<void> {
+  private outcome(fields: Partial<LegacyJournalRetirementOutcome>): void {
     const elapsedMs = this.startedAt === undefined ? null : performance.now() - this.startedAt
-    return this.reporter.report({ elapsedMs, ...fields })
+    this.diagnostics.record({ elapsedMs, ...fields, deletes: this.deletes })
   }
 
   /** Tried again after the backoff; a finished proof is never reused without its checks. */

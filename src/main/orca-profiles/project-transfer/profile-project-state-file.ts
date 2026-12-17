@@ -1,3 +1,4 @@
+import { stripMainOwnedTelemetryMarkerFromUI } from '../../persistence/applying-settings/ui-interaction-merge'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import {
@@ -145,9 +146,10 @@ export function normalizeProfileProjectState(parsed: Partial<PersistedState>): P
   // Whole-root provenance: only a never-loaded secondary profile is new.
   const telemetryOnly = isTelemetryOnlyProfile(parsed)
   const cohortSeeds = telemetryOnly ? TELEMETRY_ONLY_PROFILE_COHORT_SEEDS : {}
+  const { featureInteractionTelemetryBuckets: _retiredBuckets, ...rest } = parsed
   return rebuildRepoBackedProjectState({
     ...defaults,
-    ...parsed,
+    ...rest,
     repos: arrayOrEmpty<Repo>(parsed.repos),
     // Inactive-profile JSON is untrusted; normalize rows before importing them.
     projects: normalizeProjectRows(arrayOrEmpty<Project>(parsed.projects)),
@@ -172,7 +174,7 @@ export function normalizeProfileProjectState(parsed: Partial<PersistedState>): P
       : { ...settingsDefaults, ...cohortSeeds }) as PersistedState['settings'],
     ui: {
       ...defaults.ui,
-      ...(telemetryOnly ? NEW_PROFILE_UI_SEEDS : recordOrEmpty(parsed.ui))
+      ...(telemetryOnly ? NEW_PROFILE_UI_SEEDS : stripMainOwnedTelemetryMarkerFromUI(parsed.ui))
     },
     githubCache: isRecord(parsed.githubCache)
       ? {
@@ -194,10 +196,7 @@ export function normalizeProfileProjectState(parsed: Partial<PersistedState>): P
     automationRuns: arrayOrEmpty(parsed.automationRuns),
     onboarding: isRecord(parsed.onboarding)
       ? { ...defaults.onboarding, ...parsed.onboarding }
-      : defaults.onboarding,
-    featureInteractionTelemetryBuckets: isRecord(parsed.featureInteractionTelemetryBuckets)
-      ? parsed.featureInteractionTelemetryBuckets
-      : defaults.featureInteractionTelemetryBuckets
+      : defaults.onboarding
   })
 }
 

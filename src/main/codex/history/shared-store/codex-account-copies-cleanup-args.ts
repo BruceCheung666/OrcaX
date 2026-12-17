@@ -1,7 +1,15 @@
 import type { findFilesWithAcl } from '../../../filesystem/macos-file-acl'
 import type { findOpenFiles } from '../../../filesystem/open-file-check'
-import type { CodexHistoryMoveOutcome } from '../../../telemetry/codex-history-move-telemetry'
 import type { CodexAccountCopiesWorker } from './codex-account-copies-worker'
+
+/** How a home's latest pass this run ended, for a home that should be shared. */
+export type CodexHistoryMoveOutcome =
+  | 'moved'
+  | 'busy'
+  | 'no_lock_helper'
+  | 'refused'
+  | 'incomplete'
+  | 'failed'
 
 export type CleanUpCopiesArgs = {
   homes: string[]

@@ -6,7 +6,7 @@ import SidebarToolbar from './SidebarToolbar'
 const HINT_SEEN_KEY = 'orca.workspaceBoardMovedHintSeen.v1'
 const ELIGIBLE_STORE = {
   persistedUIReady: true,
-  featureInteractions: { 'workspace-board': { firstInteractedAt: 1, interactionCount: 1 } },
+  featureInteractions: { 'workspace-board': { firstInteractedAt: 1 } },
   workspaceBoardUsedBeforeLaunch: true
 }
 

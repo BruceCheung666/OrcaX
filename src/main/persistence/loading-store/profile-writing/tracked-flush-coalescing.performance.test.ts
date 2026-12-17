@@ -58,7 +58,7 @@ it('saves a created and a committed automation run without re-saving the rest of
   authority.captures.length = 0
   const writer = createAutomationRunWriter(store, null)
   const run = await writer.createRun(automation, NOW, 'manual')
-  expect(wholeDomains()).toEqual(['featureInteractionTelemetryBuckets', 'ui'])
+  expect(wholeDomains()).toEqual(['ui'])
 
   authority.captures.length = 0
   await writer.commitRun({ runId: run.id, status: 'completed' })

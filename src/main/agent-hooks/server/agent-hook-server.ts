@@ -326,7 +326,6 @@ export const _internals = {
     clearAllListenerCaches(agentHookServer._getStateForTests())
     agentHookServer._resetCanonicalStatusForTests()
     agentHookServer._resetRowOwnershipForTests()
-    agentHookServer._resetPromptSentDedupeForTests()
     agentHookServer._resetConnectionTimestampWatermarksForTests()
   }
 }

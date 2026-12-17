@@ -79,10 +79,7 @@ function fillFeatureInteractions(
 ): FeatureInteractionState {
   const next: FeatureInteractionState = { ...current }
   for (const id of FEATURE_INTERACTION_IDS) {
-    next[id] ??= {
-      firstInteractedAt: now,
-      interactionCount: 1
-    }
+    next[id] ??= { firstInteractedAt: now }
   }
   return next
 }

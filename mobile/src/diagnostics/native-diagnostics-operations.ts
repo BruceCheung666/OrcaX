@@ -7,13 +7,11 @@ import {
   readConnectionDiagnosticsSnapshot,
   readHydratedConnectionLog
 } from './connection-diagnostics-screen-data'
-import { getReportableConnectionIncidentId } from './connection-diagnostics-analysis'
 import {
   buildConnectionDiagnosticsReport,
   formatConnectionLogHistory
 } from './connection-diagnostics-report'
 import { NATIVE_APP_LOG_ID } from './native-render-log'
-import { submitConnectionDiagnostics } from './connection-diagnostics-submission'
 import type { DiagnosticsDeviceOperations } from './diagnostics-device-operations'
 import { BRIDGE_PROTOCOL_VERSION } from '../mobile-web-shell/bridge/protocol/bridge-frame-fields'
 import {
@@ -42,12 +40,13 @@ function readRelayCredentialForReport(hostId: string): Promise<MobileRelayCreden
 }
 
 export function createNativeDiagnosticsOperations(
-  host: HostProfile | null,
+  host: Pick<HostProfile, 'id' | 'name' | 'endpoint' | 'relay'> | null,
   context: Pick<
     RpcClientContextValue,
     'getState' | 'getReconnectAttempt' | 'getLastConnectedAt' | 'getActivePath' | 'getPendingPath'
   >,
-  liveDesktopAppVersion?: string | null
+  liveDesktopAppVersion?: string | null,
+  logs = connectionLogStore
 ): DiagnosticsDeviceOperations {
   const versionConnectedAt =
     host && context.getState(host.id) === 'connected' ? context.getLastConnectedAt(host.id) : null
@@ -55,47 +54,30 @@ export function createNativeDiagnosticsOperations(
     async report() {
       const appVersion = Constants.expoConfig?.version ?? 'unknown'
       const platform = `${Platform.OS} ${Platform.Version ?? ''}`.trim()
-      const appEntries = await readHydratedConnectionLog(connectionLogStore, NATIVE_APP_LOG_ID)
+      const appEntries = await readHydratedConnectionLog(logs, NATIVE_APP_LOG_ID)
       if (!host) {
-        return {
-          report: `Orca Mobile connection diagnostics\nApp: Orca Mobile ${appVersion} · ${platform}\nNo paired hosts.\n\n${formatConnectionLogHistory(appEntries)}`,
-          appVersion,
-          platform,
-          incidentId: null
-        }
+        return `Orca Mobile connection diagnostics\nApp: Orca Mobile ${appVersion} · ${platform}\nNo paired hosts.\n\n${formatConnectionLogHistory(appEntries)}`
       }
-      const snapshot = await readConnectionDiagnosticsSnapshot(context, connectionLogStore, host.id)
+      const snapshot = await readConnectionDiagnosticsSnapshot(context, logs, host.id)
       const relayCredential = host.relay ? await readRelayCredentialForReport(host.id) : undefined
-      return {
-        report: buildConnectionDiagnosticsReport({
-          hostName: host.name,
-          endpoint: host.endpoint,
-          state: snapshot.state,
-          reconnectAttempts: snapshot.reconnectAttempts,
-          lastConnectedAt: snapshot.lastConnectedAt,
-          platform,
-          appVersion,
-          desktopAppVersion:
-            versionConnectedAt !== null && snapshot.lastConnectedAt === versionConnectedAt
-              ? liveDesktopAppVersion
-              : null,
-          entries: [...snapshot.entries, ...appEntries].sort((a, b) => a.ts - b.ts),
-          activePath: snapshot.activePath,
-          pendingPath: snapshot.pendingPath,
-          bridgeProtocolVersion: BRIDGE_PROTOCOL_VERSION,
-          relayCredential
-        }),
-        appVersion,
+      return buildConnectionDiagnosticsReport({
+        hostName: host.name,
+        endpoint: host.endpoint,
+        state: snapshot.state,
+        reconnectAttempts: snapshot.reconnectAttempts,
+        lastConnectedAt: snapshot.lastConnectedAt,
         platform,
-        incidentId: getReportableConnectionIncidentId({
-          endpoint: host.endpoint,
-          state: snapshot.state,
-          activePath: snapshot.activePath,
-          pendingPath: snapshot.pendingPath,
-          entries: snapshot.entries
-        })
-      }
-    },
-    submit: submitConnectionDiagnostics
+        appVersion,
+        desktopAppVersion:
+          versionConnectedAt !== null && snapshot.lastConnectedAt === versionConnectedAt
+            ? liveDesktopAppVersion
+            : null,
+        entries: [...snapshot.entries, ...appEntries].sort((a, b) => a.ts - b.ts),
+        activePath: snapshot.activePath,
+        pendingPath: snapshot.pendingPath,
+        bridgeProtocolVersion: BRIDGE_PROTOCOL_VERSION,
+        relayCredential
+      })
+    }
   }
 }

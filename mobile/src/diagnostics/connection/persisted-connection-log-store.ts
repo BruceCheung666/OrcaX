@@ -4,7 +4,6 @@ import type { ConnectionLogEntry } from './connection-log-types'
 
 const STORAGE_PREFIX = 'orca.mobile.connection-log.v1.'
 const clientSessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
-const sessionStartedHosts = new Set<string>()
 
 export const connectionLogStore = createConnectionLogStore(200, {
   async load(hostId) {
@@ -24,9 +23,8 @@ export const connectionLogStore = createConnectionLogStore(200, {
   }
 })
 
-export async function discardConnectionLogs(hostId: string): Promise<void> {
-  sessionStartedHosts.delete(hostId)
-  await connectionLogStore.discard(hostId)
+export function discardConnectionLogs(hostId: string): Promise<void> {
+  return connectionLogStore.discard(hostId)
 }
 
 export function recordConnectionRevival(
@@ -44,13 +42,12 @@ export function recordConnectionRevival(
   })
 }
 
-export function recordConnectionClientSessionStart(hostId: string): void {
-  if (sessionStartedHosts.has(hostId)) {
-    return
-  }
-  sessionStartedHosts.add(hostId)
+export function openConnectionClientLog(
+  hostId: string,
+  store = connectionLogStore
+): (entry: ConnectionLogEntry) => void {
   const now = Date.now()
-  connectionLogStore.append(hostId, {
+  return store.openClientLog(hostId, {
     id: `client-session-${clientSessionId}-${now}`,
     ts: now,
     level: 'info',

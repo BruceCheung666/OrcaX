@@ -1,14 +1,6 @@
 import { useCallback, useState } from 'react'
 import { ConnectionDiagnosticsView } from './connection-diagnostics-view'
-import {
-  diagnoseConnection,
-  getReportableConnectionIncidentId
-} from './connection-diagnostics-analysis'
-import {
-  getDiagnosticsSubmissionState,
-  updateDiagnosticsSubmissionState,
-  type DiagnosticsSubmissionStates
-} from './connection-diagnostics-screen-data'
+import { diagnoseConnection } from './connection-diagnostics-analysis'
 import type { DiagnosticsDeviceOperations } from './diagnostics-device-operations'
 import type {
   ConnectionLogEntry,
@@ -45,51 +37,25 @@ export function ConnectionDiagnosticsScreen({
 }) {
   const t = useMobileTranslation()
   const [copiedScope, setCopiedScope] = useState<{ hostId: string | null } | null>(null)
-  const [submissionStates, setSubmissionStates] = useState<DiagnosticsSubmissionStates>({})
 
   const diagnosisArgs = host
     ? { endpoint: host.endpoint, state, activePath, pendingPath, entries }
     : null
   const diagnosis = diagnosisArgs ? diagnoseConnection(diagnosisArgs, t) : null
-  const incidentId = diagnosisArgs ? getReportableConnectionIncidentId(diagnosisArgs) : null
   const hostId = host?.id ?? null
-  const submissionKey = hostId && incidentId ? `${hostId}:${incidentId}` : null
-  const submissionState = getDiagnosticsSubmissionState(submissionStates, submissionKey)
   const copied = copiedScope !== null && copiedScope.hostId === hostId
 
   const copyDiagnostics = useCallback(async () => {
     if (!device) {
       return
     }
-    const { report } = await device.report()
-    await writeClipboard(report)
+    await writeClipboard(await device.report())
     setCopiedScope({ hostId })
     setTimeout(
       () => setCopiedScope((current) => (current?.hostId === hostId ? null : current)),
       2000
     )
   }, [device, hostId, writeClipboard])
-
-  const sendDiagnostics = useCallback(async () => {
-    if (!device || !hostId || !submissionKey || submissionState === 'sending') {
-      return
-    }
-    const startedKey = submissionKey
-    setSubmissionStates((states) => updateDiagnosticsSubmissionState(states, startedKey, 'sending'))
-    const fresh = await device.report()
-    if (`${hostId}:${fresh.incidentId ?? ''}` !== startedKey) {
-      setSubmissionStates((states) => updateDiagnosticsSubmissionState(states, startedKey, null))
-      return
-    }
-    const result = await device.submit({
-      report: fresh.report,
-      appVersion: fresh.appVersion,
-      platform: fresh.platform
-    })
-    setSubmissionStates((states) =>
-      updateDiagnosticsSubmissionState(states, startedKey, result.ok ? 'sent' : 'failed')
-    )
-  }, [device, hostId, submissionKey, submissionState])
 
   return (
     <ConnectionDiagnosticsView
@@ -101,8 +67,6 @@ export function ConnectionDiagnosticsScreen({
       diagnosis={diagnosis}
       copied={copied}
       copyDiagnostics={copyDiagnostics}
-      submissionState={submissionState}
-      sendDiagnostics={sendDiagnostics}
       onBack={onBack}
       hosts={hosts}
       selectedHostId={hostId}

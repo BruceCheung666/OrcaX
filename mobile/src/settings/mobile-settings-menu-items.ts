@@ -1,3 +1,4 @@
+import { ISSUES_URL } from '../../../src/shared/updater/release-repository'
 import {
   Bell,
   Globe,
@@ -95,7 +96,7 @@ export function mobileSettingsMenuGroups({
         label: t('settings.menuScreen.support', 'Support'),
         icon: LifeBuoy,
         external: true,
-        onPress: () => openExternal('https://github.com/stablyai/orca/issues')
+        onPress: () => openExternal(ISSUES_URL)
       }
     ]
   ]

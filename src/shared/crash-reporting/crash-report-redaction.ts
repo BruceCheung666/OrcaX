@@ -6,7 +6,7 @@ import type {
 import {
   QUOTED_FORWARD_SLASH_WSL_PATH_SOURCE,
   UNQUOTED_FORWARD_SLASH_WSL_PATH_SOURCE
-} from '../observability/server-path-redaction'
+} from '../observability/export-path-redaction'
 import { sliceAtCodeUnitLimit } from '../text/surrogate-safe-text-slice'
 
 const MAX_STRING_DETAIL_LENGTH = 240

@@ -89,7 +89,7 @@ const SETTINGS_ALIASES: Record<string, string[]> = {
   voice: ['dictation'],
   'computer-use': ['computer use'],
   stats: ['usage'],
-  privacy: ['telemetry']
+  privacy: ['diagnostics', 'logs']
 }
 
 export const CMD_J_PALETTE_QUERY_MAX_BYTES = 2 * 1024

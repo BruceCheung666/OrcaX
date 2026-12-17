@@ -2,7 +2,6 @@ import { AgentHookServerStateContract } from './server-state-contract'
 import { createCanonicalAgentStatusStore } from '../../native-chat/agent-session-wire/command-details/structured-command-detail-slots'
 
 import type { createServer } from 'node:http'
-import { randomBytes } from 'node:crypto'
 
 import {
   createHookListenerState,
@@ -25,7 +24,6 @@ import { AGENT_STATUS_2A_CURRENT_PRODUCER_MODE } from '../../../shared/agent-sta
 import type { AgentStatusSubject } from '../../../shared/agent-status/contracts/agent-status-subject'
 import type {
   AgentHookAuthorityEvidence,
-  AgentPromptSentDedupeEntry,
   EnrichedAgentHookEventPayload,
   PaneKeyAliasEntry,
   PaneKeyAliasPersistenceListener,
@@ -262,9 +260,7 @@ export abstract class AgentHookServerState extends AgentHookServerStateContract 
   protected lastStatusPersistStartedAt = Number.NEGATIVE_INFINITY
   protected lastPersistedAuthorityFingerprint: string | null = null
   protected assistantMessageRetryTimers = new Map<string, ReturnType<typeof setTimeout>>()
-  protected promptSentDedupeByPaneKey = new Map<string, AgentPromptSentDedupeEntry>()
   protected activeHookTurnCompletedAtByPaneKey = new Map<string, number>()
-  protected promptSentHashSalt = randomBytes(16).toString('hex')
   protected closedAgentStatusTabIds = new Set<string>()
   protected closedAgentStatusPaneKeys = new Set<string>()
   protected restartedStatusLaunchTokenHashByPaneKey = new Map<
