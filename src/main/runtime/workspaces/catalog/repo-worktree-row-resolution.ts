@@ -41,6 +41,7 @@ type RepoWorktreeRowStore = Pick<
   | 'getRepo'
   | 'getProjects'
   | 'getSettings'
+  | 'getManagedWorkspaceKeys'
   | 'getAllWorktreeMeta'
   | 'getAllWorktreeMetaForHost'
   | 'getWorktreeMeta'

@@ -26,14 +26,20 @@ type Catalog = {
 const catalogs = new WeakMap<readonly string[], Catalog>()
 
 function catalogOf(metadata: Record<string, WorktreeMeta>): Catalog {
-  const keys = getManagedWorkspaceKeys(metadata)
+  return catalogForKeys(getManagedWorkspaceKeys(metadata), (key) => metadata[key])
+}
+
+function catalogForKeys(
+  keys: readonly string[],
+  readMeta: (key: string) => WorktreeMeta | undefined
+): Catalog {
   const cached = catalogs.get(keys)
   if (cached) {
     return cached
   }
   const catalog: Catalog = { hosts: new Map(), locators: new Map(), localMounts: new Map() }
   for (const key of keys) {
-    const meta = metadata[key]
+    const meta = readMeta(key)
     if (!meta?.workspaceId || !meta.hostId || !meta.taskFolderRoot) {
       continue
     }
@@ -99,11 +105,18 @@ export function sharedFolderRootForMount(
 
 // Git lists the member checkouts. Clients of the legacy catalog need one row for the workspace instead.
 export function workspaceCatalogRows(
-  store: { getAllWorktreeMeta: () => Record<string, WorktreeMeta> },
+  store: {
+    getAllWorktreeMeta: () => Record<string, WorktreeMeta>
+    getManagedWorkspaceKeys?: () => readonly string[]
+    getWorktreeMeta: (key: string) => WorktreeMeta | undefined
+  },
   repo: Repo,
   checkouts: GitWorktreeInfo[]
 ): GitWorktreeInfo[] {
-  const host = catalogOf(store.getAllWorktreeMeta()).hosts.get(getRepoExecutionHostId(repo))
+  const catalog = store.getManagedWorkspaceKeys
+    ? catalogForKeys(store.getManagedWorkspaceKeys(), (key) => store.getWorktreeMeta(key))
+    : catalogOf(store.getAllWorktreeMeta())
+  const host = catalog.hosts.get(getRepoExecutionHostId(repo))
   const roots = host?.rootsByRepo.get(repo.id)
   if (!host || (!host.hidden.size && !roots?.size)) {
     return checkouts

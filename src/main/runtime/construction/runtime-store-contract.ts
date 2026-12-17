@@ -37,6 +37,7 @@ export type RuntimeStore = {
   removeFolderWorkspace?: Store['removeFolderWorkspace']
   removeProjectForHost?: Store['removeProjectForHost']
   reorderRepos?: Store['reorderRepos']
+  getManagedWorkspaceKeys?: Store['getManagedWorkspaceKeys']
   getAllWorktreeMeta: Store['getAllWorktreeMeta']
   getWorkspaceMetadataCursor?: Store['getWorkspaceMetadataCursor']
   getAllWorktreeMetaForHost?: Store['getAllWorktreeMetaForHost']
