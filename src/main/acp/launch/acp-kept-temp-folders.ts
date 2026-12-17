@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, readdir, readFile, rm, rmdir } from 'node:fs/promises'
 import { join, sep } from 'node:path'
 import { z } from 'zod'
+import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { DaemonClient } from '../../daemon/transport/client/daemon-client'
 import type { ProviderRelayListResult } from '../../daemon/protocol/daemon-provider-relay-protocol'
@@ -101,6 +102,11 @@ export async function removeKeptAcpFolder(
   }
 }
 
+async function createKeptRunFolder(root: string): Promise<string> {
+  await mkdir(root, { recursive: true, mode: 0o700 })
+  return mkdtemp(join(root, 'run-'))
+}
+
 export async function allocateAcpKeptTempFolder(input: {
   dataDirectory: string
   agent: string
@@ -114,8 +120,14 @@ export async function allocateAcpKeptTempFolder(input: {
   const root = await acpKeptTempRoot(input.dataDirectory, input.agent, input.poolKey)
   let path: string
   try {
-    await mkdir(root, { recursive: true, mode: 0o700 })
-    path = await mkdtemp(join(root, 'run-'))
+    path = await createKeptRunFolder(root).catch((error: unknown) => {
+      // A previous relay can remove the empty root during mkdir or before mkdtemp.
+      const code = errnoCodeOrUnknown(error)
+      if (code !== 'ENOENT' && code !== 'EEXIST') {
+        throw error
+      }
+      return createKeptRunFolder(root)
+    })
   } catch (error) {
     throw launchPreparationFailure(error)
   }
