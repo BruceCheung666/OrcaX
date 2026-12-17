@@ -2,7 +2,7 @@ import { workspaceCatalogRows } from '../../../workspaces/catalog/managed-worksp
 import { preserveFolderUpgradeWorktreePathAsync } from '../../../workspaces/catalog/folder-upgrade-worktree-path'
 import { composeWorktreeId, splitWorktreeId } from '../../../../shared/worktree/id'
 // oxfmt-ignore
-import { getRepoExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId, isRepoOnCatalogHost, LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import {
   readAllWorktreeMetaForHost,
   readWorktreeMetaForHost
@@ -173,12 +173,8 @@ export async function scanRepoWorktreeRows(
   if (lineage) {
     pruneLineageForMissingRepoWorktrees(store, repo, gitWorktrees, lineage)
   }
-  return {
-    ok: scan.ok,
-    worktrees: workspaceCatalogRows(store, repo, gitWorktrees),
-    removals,
-    projectedRemovals: removals
-  }
+  const worktrees = workspaceCatalogRows(store, repo, gitWorktrees)
+  return { ok: scan.ok, worktrees, removals, projectedRemovals: removals }
 }
 
 /** The join half: a repo's rows from a scan and the metadata as it is now. Synchronous. */
@@ -308,12 +304,16 @@ export function stampRepoWorktreeRows(
     adoptUnicodeVariantWorktreeMeta(deps.store, repo, scan.worktrees)
   }
   const hostId = getRepoExecutionHostId(repo)
+  const localScan = repoOwnerCount > 1 && scan?.ok && isRepoOnCatalogHost(repo)
   for (const git of scan?.worktrees ?? []) {
     const id = composeWorktreeId(repo.id, git.path)
     const owned =
       readWorktreeMetaForHost(deps.store, id, hostId) ??
       getRepoOwnedWorktreeMeta(repo, id, metaById, repoOwnerCount)
-    if (!owned?.instanceId && (owned || (!metaById[id] && repoOwnerCount === 1))) {
+    const localCheckout =
+      localScan && !git.isBare && !git.prunable && !git.removalError && !scan.removals?.has(id)
+    const canStamp = owned || (!metaById[id] && repoOwnerCount === 1) || localCheckout
+    if (!owned?.instanceId && canStamp) {
       stamped.set(id, deps.store.setWorktreeMeta(hostWorktreeTarget({ id, hostId }), {}))
     } else {
       ownedMeta?.set(id, owned)

@@ -16,6 +16,17 @@ type PtySpawnExecuteState = {
   rejectedRegistrationCandidate: PtySpawnResult | null
 }
 
+export function cancelRegistration(ctx: PtySpawnExecuteState): void {
+  if (ctx.pendingRegistrationPtyId) {
+    ctx.deps.runtime?.cancelPendingPtyRegistration?.(
+      ctx.pendingRegistrationPtyId,
+      ctx.rejectedRegistrationCandidate?.incarnationId,
+      ctx.pendingRegistrationClaim
+    )
+    ctx.pendingRegistrationPtyId = null
+  }
+}
+
 export function failPtySpawnExecute(
   ctx: PtySpawnExecuteState,
   err: unknown,
@@ -37,14 +48,7 @@ export function failPtySpawnExecute(
       resetIncarnation: true
     })
   }
-  if (ctx.pendingRegistrationPtyId) {
-    runtime?.cancelPendingPtyRegistration?.(
-      ctx.pendingRegistrationPtyId,
-      ctx.rejectedRegistrationCandidate?.incarnationId,
-      ctx.pendingRegistrationClaim
-    )
-    ctx.pendingRegistrationPtyId = null
-  }
+  cancelRegistration(ctx)
   const spawnError = normalizeNodePtySpawnError(err)
   const exitedBeforeSpawnReply = ctx.rejectedRegistrationCandidate?.exitedBeforeSpawnReply === true
   // Preparation for an unaccepted new incarnation must not leak into a later start.

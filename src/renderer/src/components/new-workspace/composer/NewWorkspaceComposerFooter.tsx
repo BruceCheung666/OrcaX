@@ -71,9 +71,7 @@ export function NewWorkspaceComposerFooter({
             type="button"
             role="switch"
             aria-checked={createMultiple}
-            onClick={() => {
-              onCreateMultipleChange?.(!createMultiple)
-            }}
+            onClick={() => onCreateMultipleChange?.(!createMultiple)}
             className="group flex w-fit cursor-pointer items-center gap-2 rounded-md text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <SwitchIndicator checked={createMultiple} />

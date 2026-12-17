@@ -12,6 +12,7 @@ import { registerSystemResumeBroadcast } from '../power/system-resume-broadcast'
 import { recordWakeSignal } from '../power/wake-signal-clock'
 import { installBackgroundRunAwakeHold } from '../power/background-run-awake-hold'
 import { holdPowerSaveBlocker } from '../power/power-save-blocker-hold'
+import { holdWindowsAwakeWithFallback } from '../power/windows-power-request'
 import { isKeepAwakeBlockedByTeam } from '../power/keep-awake-team-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../orca-profiles/cloud-auth/active-team-capabilities'
@@ -27,6 +28,7 @@ import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/dur
 import { reportPreviousHangDetection } from '../hang-watchdog/previous-hang-detection'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { mainProcessState as state } from './main-process-state'
+import { initializeSyntheticTitleRuntime } from './main-window/synthetic-title-runtime'
 
 function feedWakeSignalClock(): () => void {
   const onResume = (): void => recordWakeSignal('resume')
@@ -48,10 +50,15 @@ export function initializeMainProcessObservers(store: Store): void {
   if (process.platform === 'darwin') {
     state.unsubscribeWakeSignalClock = feedWakeSignalClock()
   }
-  // Bots' Tidy-up and Look around hold off idle sleep while they run; display sleep is fine.
-  installBackgroundRunAwakeHold(() =>
-    isKeepAwakeBlockedByTeam() ? () => {} : holdPowerSaveBlocker('prevent-app-suspension')
-  )
+  // Bots' Tidy-up and Look around hold off idle sleep while they run; display sleep is fine where the OS allows it.
+  installBackgroundRunAwakeHold(() => {
+    if (isKeepAwakeBlockedByTeam()) {
+      return () => {}
+    }
+    return process.platform === 'win32'
+      ? holdWindowsAwakeWithFallback('An Orca bot is working')
+      : holdPowerSaveBlocker('prevent-app-suspension')
+  })
   state.stopDesktopPresenceReporter = startDesktopPresenceReporter({
     readAway: () => readDesktopAwayState(powerMonitor),
     listTargets: listCapableSharedControlSockets,
@@ -88,6 +95,7 @@ export function initializeMainProcessObservers(store: Store): void {
   // Hydrated rows preserve UI only; only this runtime's live hook events may keep the machine awake.
   state.agentAwakeService.setStatuses([])
   const unsubscribeHookStatus = bindAgentAwakeToHookStatus(agentHookServer, state.agentAwakeService)
+  initializeSyntheticTitleRuntime()
   const unsubscribeKeepAwakePolicy = onTeamFeatureBlockChanged(
     ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake,
     (blocked) => state.agentAwakeService?.setBlockedByTeam(blocked)

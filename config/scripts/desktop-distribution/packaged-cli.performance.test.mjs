@@ -36,7 +36,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
           },
           encoding: 'utf8'
         })
-      return { metadata, custom, config, run }
+      return { resources, metadata, custom, config, run }
     }
 
     // #69472 made ordinary CLI calls read package metadata even without a Bun installation.
@@ -74,6 +74,13 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const { stdout, stderr } = run(profile)
       expect(stdout.trim()).toBe('custom')
       expect(stderr.match(/ -d .*\/runtime\/bun-aot/g)).toHaveLength(1)
+    })
+
+    // #70680: the runtime lives in the profile and cannot locate the app's resources itself.
+    it('names the app root for the runtime', () => {
+      const { resources, custom, run } = fixture()
+      install(custom, '$ORCA_CLI_APP_ROOT')
+      expect(run().stdout.trim()).toBe(join(resources, 'app.asar.unpacked'))
     })
 
     it('does not execute the original application’s runtime', () => {

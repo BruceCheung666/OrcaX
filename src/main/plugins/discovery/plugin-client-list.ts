@@ -34,7 +34,8 @@ async function discoveredForClients(
   return discoverPlugins({
     pluginsDir: getUserPluginsDir(pluginService.options.userDataPath),
     devPluginPaths: pluginService.options.getDevPluginPaths(),
-    hostVersion: pluginService.options.hostVersion
+    hostVersion: pluginService.options.hostVersion,
+    persistLockfileRecovery: false
   })
 }
 
@@ -47,7 +48,9 @@ export async function listPluginsForClients(
   pluginService: PluginService
 ): Promise<PluginHostListEntry[]> {
   await pluginService.whenReady()
-  const lock = await readPluginLockfile(getUserPluginsDir(pluginService.options.userDataPath))
+  const lock = await readPluginLockfile(getUserPluginsDir(pluginService.options.userDataPath), {
+    persistRecovery: pluginService.options.isPluginSystemEnabled()
+  })
   return buildPluginList(pluginService, lock, await discoveredForClients(pluginService))
 }
 
@@ -72,11 +75,12 @@ export async function listInstalledPluginsWhileDisabled(input: {
   const pluginsDir = getUserPluginsDir(input.userDataPath)
   const killListStore = new PluginKillListStore(getPluginsDataDir(input.userDataPath))
   const [lock, discovered, cachedKillList] = await Promise.all([
-    readPluginLockfile(pluginsDir),
+    readPluginLockfile(pluginsDir, { persistRecovery: false }),
     discoverPlugins({
       pluginsDir,
       devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
-      hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION
+      hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION,
+      persistLockfileRecovery: false
     }),
     killListStore.read().catch(() => null)
   ])
@@ -117,7 +121,8 @@ export async function readInstalledPluginManifestWhileDisabled(input: {
   const discovered = await discoverPlugins({
     pluginsDir: getUserPluginsDir(input.userDataPath),
     devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
-    hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION
+    hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION,
+    persistLockfileRecovery: false
   })
   const plugin = discovered.find((candidate) => candidate.pluginKey === input.pluginKey)
   return plugin && !isInvalidDiscoveredPlugin(plugin) ? plugin.manifest : null

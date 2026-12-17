@@ -1,3 +1,4 @@
+import { useTaskFolderRetry } from './TaskFolderRecoveryNotice'
 import { IndexHunksProvider } from './IndexHunks'
 import { SourceControlBranchPicker } from '../branches/SourceControlBranchPicker'
 import { BulkActionBar } from '../commit/bulk-action-bar'
@@ -23,7 +24,12 @@ import { ProjectSecretsMissingBanner } from './ProjectSecretsMissingBanner'
 
 export function GitSourceControlPanel() {
   const model = useSourceControlPanelModel()
-  const { activeWorktree, activeRepo, worktreePath } = model
+  const { activeWorktree, activeRepo, worktreePath, isCommitting, inFlightRemoteOpKind } = model
+  const pushing =
+    inFlightRemoteOpKind === 'push' ||
+    inFlightRemoteOpKind === 'force_push' ||
+    inFlightRemoteOpKind === 'publish'
+  useTaskFolderRetry(worktreePath, isCommitting ? 'commit' : pushing ? 'push' : null)
   if (!activeRepo || !activeWorktree || !worktreePath) {
     return null
   }

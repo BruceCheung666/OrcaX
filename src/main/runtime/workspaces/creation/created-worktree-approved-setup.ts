@@ -17,7 +17,7 @@ import {
 } from '../../../workspace-hooks/created-worktree-setup-trust'
 import {
   createSetupRunnerScript,
-  resolveSetupRunnerShell
+  resolveSetupRunnerShellAsync
 } from '../../../workspace-hooks/worktree-runner-script'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import type { Worktree } from '../../../../shared/worktree/types'
@@ -95,7 +95,7 @@ export async function runApprovedCreatedWorktreeSetup(
         hooksRoot,
         setupScript,
         runtimeTarget,
-        resolveSetupRunnerShell(store.getSettings()),
+        await resolveSetupRunnerShellAsync(store.getSettings()),
         managed?.setupAgentStartupPolicy ?? yamlHooks?.setupAgentStartupPolicy,
         {
           worktreeId: worktree.id,

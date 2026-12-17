@@ -1,5 +1,5 @@
 // Last upstream engine implemented by this fork. App releases do not change the plugin contract.
-export const ORCA_PLUGIN_COMPATIBILITY_VERSION = '1.4.311'
+export const ORCA_PLUGIN_COMPATIBILITY_VERSION = '1.4.313'
 
 // These names are part of the plugin contract and do not follow the desktop product name.
 export const ORCA_PLUGIN_SDK = {

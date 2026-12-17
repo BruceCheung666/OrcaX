@@ -1,3 +1,4 @@
+import { hasWorktreeConversationLinks } from '../worktree-metadata/worktree-host-meta-projection'
 import type { WorkspaceAttachmentMutation } from '../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import type { DiffCommentBaseMutation } from '../../../../shared/file-review/diff-comment-mutation'
 
@@ -25,6 +26,7 @@ import {
   setWorktreeMetaForHost as setWorktreeMetaForHostOperation
 } from '../worktree-metadata/worktree-identity-metadata'
 import { getManagedWorkspaceKeys } from '../worktree-metadata/worktree-meta-structure-index'
+import type { WorktreeMetaUpdateInput } from '../worktree-metadata/worktree-meta-write-normalization'
 import * as saved from '../../profile-save-domains'
 import { releaseMatchingLineage } from './workspace-lineage-release'
 import { removeWorktreeMetaRowsBatch } from './worktree-metadata-removal'
@@ -98,6 +100,13 @@ export class MetadataLineageOperations {
     )
   }
 
+  hasWorktreeConversationLinks(getHosts: () => ReadonlySet<ExecutionHostId>): boolean {
+    return hasWorktreeConversationLinks(
+      this[metadataLineageOperationsContext].runtime.state,
+      getHosts
+    )
+  }
+
   listAllWorktreeMetaEntries() {
     return listAllWorktreeMetaEntriesOperation(this[metadataLineageOperationsContext].runtime)
   }
@@ -111,10 +120,7 @@ export class MetadataLineageOperations {
     )
   }
 
-  setWorktreeMeta(
-    target: HostWorktreeTarget,
-    meta: Partial<WorktreeMeta> & WorkspaceAttachmentMutation & DiffCommentBaseMutation
-  ): WorktreeMeta {
+  setWorktreeMeta(target: HostWorktreeTarget, meta: WorktreeMetaUpdateInput): WorktreeMeta {
     const { runtime, scheduling } = this[metadataLineageOperationsContext]
     return setWorktreeMetaForHostOperation(runtime, scheduling, target.id, target.hostId, meta)
   }

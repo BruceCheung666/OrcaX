@@ -14,7 +14,7 @@ import { SparsePresetInlineEditor } from '../../../sparse/SparsePresetInlineEdit
 import type { SparsePresetDraft } from '../../../sparse/SparseCheckoutPresetDraftForm'
 import { SparsePresetSettingsRow } from './sparse-preset-settings-row'
 import { useTranslate } from '@/i18n/use-translate'
-import { SettingsGroup } from '../../section-layout/SettingsGroup'
+import { SettingsGroup, SettingsGroupScrollRows } from '../../section-layout/SettingsGroup'
 import { appStoreActions } from '@/store/actions'
 
 type SparsePresetSettingsSectionProps = {
@@ -261,13 +261,15 @@ export function SparsePresetList({
     />
   ) : null
 
+  const title = t(
+    'auto.components.settings.SparsePresetSettingsSection.124ff6ea6c',
+    'Sparse checkout presets'
+  )
+
   return (
     <section ref={sectionRef}>
       <SettingsGroup
-        title={t(
-          'auto.components.settings.SparsePresetSettingsSection.124ff6ea6c',
-          'Sparse checkout presets'
-        )}
+        title={title}
         description={t(
           'auto.components.settings.SparsePresetSettingsSection.17f8c4ce10',
           'Manage saved directory sets for sparse worktree creation.'
@@ -339,7 +341,7 @@ export function SparsePresetList({
             )}
           </div>
         ) : (
-          <div>
+          <SettingsGroupScrollRows rowCount={sortedPresets.length} label={title}>
             {sortedPresets.map((preset) =>
               draft?.presetId === preset.id ? (
                 <div key={preset.id} data-settings-row="" className="py-3">
@@ -358,7 +360,7 @@ export function SparsePresetList({
                 />
               )
             )}
-          </div>
+          </SettingsGroupScrollRows>
         )}
       </SettingsGroup>
     </section>

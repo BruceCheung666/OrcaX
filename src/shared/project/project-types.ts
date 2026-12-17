@@ -174,7 +174,10 @@ export type ProjectHostSetupUpdateArgs = ProjectHostSetupTarget & {
       | 'gitUsername'
       | 'kind'
     >
-  >
+  > & {
+    /** Bind the existing source setup only if it still belongs to this folder project. */
+    pinFolderProjectId?: string
+  }
 }
 
 export type ProjectHostSetupDeleteArgs = ProjectHostSetupTarget & {

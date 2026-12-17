@@ -1,6 +1,6 @@
 # OrcaX
 
-OrcaX 是 [Orca](https://github.com/stablyai/orca) 的进阶版，独立维护，支持多仓库、工作树、远程主机和移动配对。桌面版从 `1.0.0` 开始单独管理版本，应用标识为 `pub.cld.orcax`。
+OrcaX 是 [Orca](https://github.com/stablyai/orca) 的进阶版，独立维护，支持多仓库、工作树、远程主机和移动配对。应用标识为 `pub.cld.orcax`。
 
 [下载与更新](https://github.com/BruceCheung666/OrcaX/releases) · [移动端](mobile/README.md) · [反馈](https://github.com/BruceCheung666/OrcaX/issues) · [发布说明](.github/FORK_RELEASE.md)
 

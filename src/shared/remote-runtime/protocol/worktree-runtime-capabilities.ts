@@ -33,6 +33,8 @@ export function workspacePlanCapabilities(plan: WorkspacePlan): readonly string[
 }
 
 export const PROJECT_HOST_SETUP_RUNTIME_CAPABILITY = 'project-host-setup.v1' as const
+// Older hosts require a matching Git identity when importing an existing folder.
+export const PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY = 'project-host-setup.folder-link.v2' as const
 // Why: older hosts strip `hostId` from setup update/delete and act on the first same-id twin.
 export const PROJECT_HOST_SETUP_HOST_TARGET_RUNTIME_CAPABILITY =
   'project-host-setup.host-target.v1' as const
@@ -163,6 +165,7 @@ export const WORKTREE_RUNTIME_CAPABILITIES = [
   WORKSPACE_RESOURCES_RUNTIME_CAPABILITY,
   WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY,
   PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
+  PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY,
   PROJECT_HOST_SETUP_HOST_TARGET_RUNTIME_CAPABILITY,
   WORKSPACE_RUN_CONTEXT_RUNTIME_CAPABILITY,
   WORKTREE_PROVISIONED_ROOT_RUNTIME_CAPABILITY,

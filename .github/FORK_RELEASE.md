@@ -4,7 +4,7 @@
 
 ## 版本管理
 
-本仓库的独立版本从 `1.0.0` 开始。桌面端、CLI、内置服务和独立服务端共用版本号，移动客户端各自维护版本号和构建号。
+本仓库独立管理发布标签。桌面端、CLI、内置服务和独立服务端共用版本号，移动客户端各自维护版本号和构建号。
 
 - 修复问题时递增补丁号，例如 `1.0.0` → `1.0.1`。
 - 增加向后兼容的功能时递增次版本号，例如 `1.0.1` → `1.1.0`。
@@ -18,14 +18,14 @@
 
 先确认 [Actions](https://github.com/BruceCheung666/OrcaX/actions) 里目标提交的检查结果，再检查 [已有版本](https://github.com/BruceCheung666/OrcaX/releases)。版本号必须高于已发布的稳定版，且不能低于目标提交的 `package.json`。三个数字都不能带前导零或超过 65535。
 
-以下命令以首版 `v1.0.0` 为例。最后一行会触发公开发布，请先确认 `origin` 指向自己的仓库，并核对目标提交。
+以下命令以 `v1.4.313` 为例。最后一行会触发公开发布，请先确认 `origin` 指向自己的仓库，并核对目标提交。
 
 ```sh
 git remote get-url --push origin
 git fetch origin main
 git log -1 --oneline origin/main
-git tag -a v1.0.0 origin/main -m "OrcaX v1.0.0"
-git push origin refs/tags/v1.0.0
+git tag -a v1.4.313 origin/main -m "OrcaX v1.4.313"
+git push origin refs/tags/v1.4.313
 ```
 
 ## 安装与更新
@@ -43,7 +43,7 @@ git push origin refs/tags/v1.0.0
 | Linux x64 / ARM64            | AppImage、DEB、RPM                                                  | 沿用客户端现有的 Linux 更新方式                     |
 | Ubuntu Server 等无桌面 Linux | `orcax-server-linux-x64.tar.gz` / `orcax-server-linux-arm64.tar.gz` | 按架构选择，使用 `orcax-server-sha256sums.txt` 校验 |
 
-从 `1.4.311` 等旧版本切换时，请从[本仓库的发布页](https://github.com/BruceCheung666/OrcaX/releases)手动下载安装独立版本。旧客户端会把 `1.0.0` 视为更低的版本，不会提示升级。
+从原版 Orca 切换时，请从[本仓库的发布页](https://github.com/BruceCheung666/OrcaX/releases)手动安装 OrcaX。两款应用各自检查更新。
 
 之后，macOS 和 Windows 客户端检测到清单中的 `vendor.manualInstall` 标记时会提示手动安装，并打开该版本的 GitHub 发布页。原有签名校验保持启用。系统可能提示未验证的开发者，请核对下载来源和校验值。
 

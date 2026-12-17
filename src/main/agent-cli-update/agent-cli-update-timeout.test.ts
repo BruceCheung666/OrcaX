@@ -1,8 +1,7 @@
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AgentCliReleaseSource } from './agent-cli-latest-release'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const { findOwnAgentCli } = vi.hoisted(() => ({ findOwnAgentCli: vi.fn() }))
 
@@ -15,9 +14,7 @@ vi.mock('../native-chat/agent-model-catalog/agent-model-catalog-store', () => ({
 }))
 vi.mock('./agent-cli-latest-release', () => ({
   invalidateAgentCliReleaseCache: () => {},
-  // A version mismatch would mask a clean exit in the process cleanup cases.
-  latestAgentCliRelease: async (source: AgentCliReleaseSource) =>
-    source.kind === 'claude-npm' ? '2.0.0' : null
+  latestAgentCliRelease: async () => '2.0.0'
 }))
 vi.mock('./agent-cli-model-requirements', () => ({
   readSplitModelsNeedingCliUpdate: async () => ({ reachable: [], channelLagged: [] }),
@@ -25,7 +22,6 @@ vi.mock('./agent-cli-model-requirements', () => ({
 }))
 
 import { runAgentCliUpdate } from './agent-cli-update-service'
-import { runAgentCliUpdater } from './agent-cli-updater-process'
 
 function alive(pid: number): boolean {
   try {
@@ -37,11 +33,6 @@ function alive(pid: number): boolean {
 }
 
 let dir = ''
-beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'agent-cli-update-timeout-'))
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-})
-
 function readPids() {
   const pids = readFileSync(join(dir, 'pids'), 'utf8').trim().split(' ').map(Number)
   if (pids.length !== 2 || !pids.every((pid) => Number.isSafeInteger(pid) && pid > 1)) {
@@ -65,7 +56,15 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-async function startFakeUpdater(body: string, realPath?: string) {
+// The fake clock moves this far per step, with the real processes answering in between.
+const STEP_SECONDS = 5
+
+/**
+ * Runs the update through a fake native `claude` whose update is `body`. `released` appears once
+ * `releaseAfterSeconds` fake seconds have passed.
+ */
+async function runFakeUpdater(body: string, releaseAfterSeconds = Infinity) {
+  dir = mkdtempSync(join(tmpdir(), 'agent-cli-update-timeout-'))
   const program = join(dir, 'claude')
   writeFileSync(
     program,
@@ -80,26 +79,38 @@ async function startFakeUpdater(body: string, realPath?: string) {
   chmodSync(program, 0o755)
   findOwnAgentCli.mockResolvedValue({
     program,
-    realPath: realPath ?? program,
+    realPath: program,
     env: { PATH: process.env.PATH ?? '' },
     command: 'claude',
     version: { prefixArgs: [], env: { PATH: process.env.PATH ?? '' } }
   })
-  const done = runAgentCliUpdate('claude', {})
-  // Wait for the real --version probe and spawn before fast-forwarding the updater.
-  const [updater, child] = await vi.waitFor(readPids, { timeout: 5_000 })
-  return { done, updater, child }
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  let settled = false
+  let seconds = 0
+  const run = runAgentCliUpdate('claude', {}).finally(() => {
+    settled = true
+  })
+  await vi.waitFor(
+    async () => {
+      await vi.advanceTimersByTimeAsync(STEP_SECONDS * 1_000)
+      seconds += STEP_SECONDS
+      if (seconds >= releaseAfterSeconds) {
+        writeFileSync(join(dir, 'released'), '')
+      }
+      expect(settled).toBe(true)
+    },
+    { timeout: 25_000, interval: 5 }
+  )
+  const [updater, child] = readPids()
+  return { result: await run, updater, child }
 }
 
 describe('runAgentCliUpdate', () => {
   it.skipIf(process.platform === 'win32')(
-    'stops an updater that goes silent and never exits, and fails the update',
+    'stops an updater that never exits, with its child, and fails the update',
     async () => {
-      const { done, updater, child } = await startFakeUpdater('wait')
-      expect(alive(updater)).toBe(true)
-      expect(alive(child)).toBe(true)
-      vi.advanceTimersByTime(4 * 60_000)
-      expect((await done).ok).toBe(false)
+      const { result, updater, child } = await runFakeUpdater('wait')
+      expect(result.ok ? '' : result.output).toContain('without finishing')
       expect(alive(updater)).toBe(false)
       expect(alive(child)).toBe(false)
     },
@@ -107,54 +118,45 @@ describe('runAgentCliUpdate', () => {
   )
 
   it.skipIf(process.platform === 'win32')(
-    'stops the child holding the output after the updater exits',
+    'settles soon after the updater exits even when a child it left holds its output',
     async () => {
-      const { done, updater, child } = await startFakeUpdater('exit 0')
-      await vi.waitFor(() => expect(alive(updater)).toBe(false), { timeout: 5_000 })
-      expect(alive(child)).toBe(true)
-      vi.advanceTimersByTime(10_000)
-      expect((await done).ok).toBe(false)
+      const { result, child } = await runFakeUpdater('exit 0')
+      expect(result.ok ? '' : result.output).toContain('left a process holding its output')
       expect(alive(child)).toBe(false)
     },
     30_000
   )
 
   it.skipIf(process.platform === 'win32')(
-    'lets an npm install stay silent past the idle stop and finish',
+    'lets a native updater that prints nothing for 20 minutes finish',
     async () => {
-      const { done, updater } = await startFakeUpdater(
+      const { result } = await runFakeUpdater(
         [
           'kill $!',
+          'echo "Updating to 2.0.0…"',
           'while [ ! -e "${0%/*}/released" ]; do sleep 0.02; done',
           'echo "2.0.0" > "${0%/*}/version"'
         ].join('\n'),
-        '/usr/local/lib/node_modules/@anthropic-ai/claude-code/cli.js'
+        20 * 60
       )
-      vi.advanceTimersByTime(4 * 60_000)
-      expect(alive(updater)).toBe(true)
-      writeFileSync(join(dir, 'released'), '')
-      expect(await done).toEqual({ ok: true })
+      expect(result).toEqual({ ok: true })
     },
     30_000
   )
 
   it.skipIf(process.platform === 'win32')(
-    'stops an updater without an idle stop at the hard limit it was given',
+    'stops an updater that asks the question no one can answer, with its child',
     async () => {
-      const done = runAgentCliUpdater({
-        program: '/bin/sh',
-        args: ['-c', `sleep 100000 & echo "$$ $!" > '${join(dir, 'pids')}'; wait`],
-        cwd: dir,
-        env: { PATH: process.env.PATH ?? '' },
-        valid: () => true,
-        onStart: () => {},
-        idleStop: false,
-        timeoutMs: 10_000
-      })
-      const [updater, child] = await vi.waitFor(readPids, { timeout: 5_000 })
-      vi.advanceTimersByTime(15_000)
-      const result = await done
-      expect(result.timedOut).toBe(true)
+      // What `kilo upgrade` 7.8.0 prints from an install it does not recognise; here in two writes.
+      const { result, updater, child } = await runFakeUpdater(
+        [
+          "printf '%s' '\u001b[?25l│\n◆  Install any'",
+          'sleep 0.2',
+          "printf '%s' 'ways?\n│  ○ Yes\n│  ● No\n└\n'",
+          'wait'
+        ].join('\n')
+      )
+      expect(result.ok ? '' : result.output).toContain("asked a question Orca can't answer")
       expect(alive(updater)).toBe(false)
       expect(alive(child)).toBe(false)
     },

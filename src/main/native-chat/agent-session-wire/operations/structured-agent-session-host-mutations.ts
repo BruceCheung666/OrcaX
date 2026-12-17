@@ -26,7 +26,8 @@ import {
   openForProviderWrite,
   openForWrite,
   sendPreparation,
-  structuredAgentSessionSendBlock
+  beforeSend,
+  forgetUnadmittedSend
 } from './structured-agent-session-send-preparation'
 import {
   cancelPlan,
@@ -90,20 +91,32 @@ export function sendStructuredAgentSessionTurn(
         ...plan,
         run: async (ctx) => {
           const record = context.deps.store.getRecord(ctx.sessionId)
-          const blocked = structuredAgentSessionSendBlock(record)
+          const blocked = await beforeSend(context, record, params, caller.callerKey)
           if (blocked) {
             return blocked
           }
           await params.beforeRun?.()
-          const sent = await sendTellingAdmitted(context.deps, record, params, ctx, () =>
-            params.body.command
-              ? admitStructuredAgentSessionCommandSend(context, ctx, params)
-              : admitStructuredAgentSessionSend(context, ctx, params)
-          )
-          if (sent.ok) {
-            await params.admitted?.()
+          try {
+            const sent = await sendTellingAdmitted(context.deps, record, params, ctx, () =>
+              params.body.command
+                ? admitStructuredAgentSessionCommandSend(context, ctx, params)
+                : admitStructuredAgentSessionSend(context, ctx, params)
+            )
+            if (sent.ok) {
+              await params.admitted?.()
+            } else {
+              forgetUnadmittedSend(context, ctx, params.envelope.clientOperationId)
+            }
+            return sent
+          } catch (error) {
+            const id = params.envelope.clientOperationId
+            const submission = await ctx.journal.reads.submission(id)
+            const queued = await ctx.journal.queuedMessages.get(id)
+            if (!submission && !queued) {
+              forgetUnadmittedSend(context, ctx, id)
+            }
+            throw error
           }
-          return sent
         }
       },
       sendPreparation(context, params.envelope, arrival, selection)

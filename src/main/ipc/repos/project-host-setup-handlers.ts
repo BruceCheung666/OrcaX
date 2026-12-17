@@ -1,4 +1,5 @@
-import { type BrowserWindow, ipcMain } from 'electron'
+import type { BrowserWindow } from 'electron'
+import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { Store } from '../../persistence/loading-store/store'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type {
@@ -14,6 +15,7 @@ import type {
 import { getProjectHostSetupForRepo } from '../../../shared/project/host-setup/project-host-setup-lookup'
 import {
   linkImportedFolderToProject,
+  rollbackUnclaimedRegistration,
   type RepositoryMetadataOwner
 } from '../../workspaces/catalog/imported-folder-project-link'
 import { readCurrentGitRemoteIdentity } from '../../workspaces/catalog/repo-git-remote-identity'
@@ -23,6 +25,7 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { updateProjectHostSetupWithProvenKind } from '../../workspaces/catalog/folder-repo-git-conversion'
+import { runWorktreeChangeInvalidators } from '../worktrees/listing/worktree-change-invalidators'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
 import { notifyReposChanged } from './repos-changed-notification'
 import {
@@ -51,10 +54,10 @@ function buildProjectHostSetupResult(store: Store, repo: Repo): ProjectHostSetup
 }
 
 export function registerProjectHostSetupHandlers(
-  mainWindow: BrowserWindow,
+  mainWindow: BrowserWindow | null,
   store: Store,
   metadata: RepositoryMetadataOwner,
-  ipc: Pick<typeof ipcMain, 'handle'> = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   ipc.handle(
     'projectHostSetups:create',
@@ -136,6 +139,11 @@ export function registerProjectHostSetupHandlers(
       if (!parsedHost) {
         throw new Error(`Unsupported host: ${args.hostId}`)
       }
+      if (parsedHost.kind === 'local' && args.kind === 'folder') {
+        const { assertExistingLocalFolder } =
+          await import('../../workspaces/catalog/existing-local-folder')
+        await assertExistingLocalFolder(args.path, store)
+      }
       const result =
         parsedHost.kind === 'local'
           ? await addLocalRepoFromPath(store, args.path, args.kind, undefined, {
@@ -173,7 +181,7 @@ export function registerProjectHostSetupHandlers(
       } catch (err) {
         // Failed linking must not leave a newly registered repo or authorization root.
         if (!result.alreadyExisted) {
-          store.removeProjectForHost(result.repo)
+          rollbackUnclaimedRegistration(store, result.repo)
           invalidateAuthorizedRootsCache()
         }
         notifyReposChanged(mainWindow)
@@ -181,6 +189,9 @@ export function registerProjectHostSetupHandlers(
       }
       invalidateAuthorizedRootsCache()
       notifyReposChanged(mainWindow)
+      if (aligned.repo.linkedFolderProjectId) {
+        runWorktreeChangeInvalidators(aligned.repo.id)
+      }
       if (result.alreadyExisted) {
         await prepareLocalWorktreeRootForRepo(store, aligned.repo)
       } else {

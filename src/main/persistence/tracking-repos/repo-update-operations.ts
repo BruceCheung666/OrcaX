@@ -118,6 +118,7 @@ export class RepoUpdatePersistenceOperations {
         | 'worktreeVisibilitySourcePreferences'
         | 'projectGroupId'
         | 'projectHostSetupMethod'
+        | 'linkedFolderProjectId'
       >
     > & {
       projectGroupOrder?: number | null
@@ -139,6 +140,10 @@ export class RepoUpdatePersistenceOperations {
     )
     if (!repo) {
       return null
+    }
+    const bound = repo.linkedFolderProjectId
+    if (bound && 'linkedFolderProjectId' in updates && updates.linkedFolderProjectId !== bound) {
+      throw new Error('This folder is already linked to another project.')
     }
     assertKindChangeKeepsFolderWorkspaces(repo, updates.kind, this.state.worktreeMeta)
     if (updates.kind === 'folder' && !isFolderRepo(repo)) {
@@ -253,10 +258,7 @@ export class RepoUpdatePersistenceOperations {
       delete repo.externalWorktreeDiscoverySuppressedAt
       delete sanitizedUpdates.externalWorktreeDiscoverySuppressedAt
     }
-    if (
-      'hiddenAt' in sanitizedUpdates &&
-      (sanitizedUpdates.hiddenAt === undefined || sanitizedUpdates.hiddenAt === null)
-    ) {
+    if ('hiddenAt' in sanitizedUpdates && sanitizedUpdates.hiddenAt == null) {
       delete repo.hiddenAt
       delete sanitizedUpdates.hiddenAt
     }

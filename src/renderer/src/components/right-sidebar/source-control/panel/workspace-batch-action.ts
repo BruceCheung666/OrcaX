@@ -9,22 +9,33 @@ import {
   syncTaskFolderMember,
   type TaskFolderSourceControlRoute
 } from '@/runtime/source-control/git/runtime-task-folder-client'
-import type { WorkspaceBatchAction } from './task-folder-review-session'
+import {
+  recordTaskFolderResult,
+  type TaskFolderError,
+  type taskFolderReviewSession,
+  type WorkspaceBatchAction
+} from './task-folder-review-session'
 
 type Batch = {
   action: WorkspaceBatchAction
   route: TaskFolderSourceControlRoute
+  session: ReturnType<typeof taskFolderReviewSession>
   jobs: { repo: MultiRepoRepositoryStatus; paths: string[] }[]
   message: string
   stagedOnly: boolean
 }
 
 export async function runWorkspaceBatch(
-  { action, route, jobs, message, stagedOnly }: Batch,
+  { action, route, session, jobs, message, stagedOnly }: Batch,
   t: Translate
 ): Promise<boolean> {
   const succeeded: string[] = []
-  const errors: string[] = []
+  const errors: TaskFolderError[] = []
+  const attempted = jobs.map(({ repo }) => repo.rootPath)
+  const operation = action === 'commit' ? 'commit' : 'push'
+  if (action !== 'sync') {
+    recordTaskFolderResult(session, operation, attempted, [])
+  }
   for (const { repo, paths } of jobs) {
     try {
       if (action === 'commit') {
@@ -48,7 +59,12 @@ export async function runWorkspaceBatch(
         }
       }
     } catch (error) {
-      errors.push(`${repo.displayName}: ${readIpcErrorDetail(error) ?? String(error)}`)
+      errors.push({
+        root: repo.rootPath,
+        name: repo.displayName,
+        action: operation,
+        message: readIpcErrorDetail(error) ?? String(error)
+      })
     }
   }
   if (succeeded.length) {
@@ -62,7 +78,11 @@ export async function runWorkspaceBatch(
     )
   }
   if (errors.length) {
-    toast.error(errors.join('\n'))
+    if (action === 'sync') {
+      toast.error(errors.map(({ name, message }) => `${name}: ${message}`).join('\n'))
+    } else {
+      recordTaskFolderResult(session, operation, attempted, errors)
+    }
   }
   return succeeded.length > 0 && !errors.length
 }

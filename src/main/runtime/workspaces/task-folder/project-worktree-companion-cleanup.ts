@@ -23,6 +23,8 @@ export {
   assertCompanionMembersCleanForRemoval,
   assertWorkspaceRootForRemoval
 } from './workspace-removal-preflight'
+import { errorMessage } from '../../../../shared/errors/error-message'
+import { companionMarkerInodeMatches } from './companion-marker-identity'
 import { runTaskFolderGit } from './task-folder-git'
 import {
   assertPathContainedWithoutIntermediateSymlinks,
@@ -178,7 +180,6 @@ export async function cleanupCompanionMembersForWorktree(args: {
           ).trim()
           const liveGitDir = rawLiveGitDir ? path.resolve(member.checkoutPath, rawLiveGitDir) : null
           const liveStat = await fs.lstat(path.join(member.checkoutPath, '.git')).catch(() => null)
-          const liveInode = liveStat ? `${liveStat.dev}:${liveStat.ino}` : null
 
           if (member.gitdirPath) {
             if (!liveGitDir || liveGitDir !== path.resolve(member.gitdirPath)) {
@@ -187,7 +188,7 @@ export async function cleanupCompanionMembersForWorktree(args: {
               )
             }
           }
-          if (!liveInode || liveInode !== member.gitMarkerInode) {
+          if (!liveStat || !companionMarkerInodeMatches(member.gitMarkerInode, liveStat.ino)) {
             throw new Error(
               `Checkout marker identity mismatch for companion "${member.displayName}"; preserving replacement checkout`
             )
@@ -241,9 +242,9 @@ export async function cleanupCompanionMembersForWorktree(args: {
           }
         }
       }
-    } catch {
+    } catch (error) {
       remainingMembers.push(member)
-      failedMembers.push(member.displayName)
+      failedMembers.push(`${member.displayName} (${errorMessage(error)})`)
     }
   }
 

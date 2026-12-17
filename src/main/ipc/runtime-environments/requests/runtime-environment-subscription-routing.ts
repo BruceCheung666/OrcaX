@@ -90,7 +90,7 @@ export async function subscribeRuntimeEnvironment(
   let markedUsed = false
   const markUsedOnce = (runtimeId: string): void => {
     // A relayed stream's answers carry its WSL host's runtime, never the paired machine's.
-    if (markedUsed || !isCurrent() || executionHost) {
+    if (markedUsed || !isCurrent() || executionHost || preparation?.background === true) {
       return
     }
     markedUsed = true
@@ -145,7 +145,8 @@ export async function subscribeRuntimeEnvironment(
           timeoutMs: effectiveTimeoutMs,
           callbacks,
           isCurrent,
-          signal
+          signal,
+          background: preparation?.background === true
         })
       }
       return await subscribeRemoteRuntimeTransport(

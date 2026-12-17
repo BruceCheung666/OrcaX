@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   resolveCompatibilityCliCommand,
-  resolvePackagedWindowsCompatibilityCommand
+  resolvePackagedWindowsCompatibilityCommand,
+  withInvokedCliCommandInNextStep
 } from './runtime-compatibility'
 
 afterEach(() => {
@@ -43,5 +44,36 @@ describe('resolveCompatibilityCliCommand', () => {
   it('names a dev launcher path as orca-dev', () => {
     vi.stubEnv('ORCA_CLI_COMMAND', '/home/alice/orca/out/orca-dev')
     expect(resolveCompatibilityCliCommand()).toBe('orca-dev')
+  })
+})
+
+describe('withInvokedCliCommandInNextStep', () => {
+  it('rewrites executable commands without corrupting quoted selectors', () => {
+    vi.stubEnv('ORCAX_CLI_COMMAND', 'orcax-dev')
+    expect(
+      withInvokedCliCommandInNextStep(
+        "Run `orcax computer get-app-state --app <app> --json --environment 'orca dev'` to see what the app shows now."
+      )
+    ).toBe(
+      "Run `orcax-dev computer get-app-state --app <app> --json --environment 'orca dev'` to see what the app shows now."
+    )
+    expect(
+      withInvokedCliCommandInNextStep(
+        "Run `orca computer get-app-state --app <app> --json --environment 'run orca dev'` to see what the app shows now."
+      )
+    ).toBe(
+      "Run `orcax-dev computer get-app-state --app <app> --json --environment 'run orca dev'` to see what the app shows now."
+    )
+    expect(
+      withInvokedCliCommandInNextStep("orca status --environment 'it'\\''$ orca `orca dev`' --json")
+    ).toBe("orcax-dev status --environment 'it'\\''$ orca `orca dev`' --json")
+    expect(
+      withInvokedCliCommandInNextStep(
+        "Do not re-run 'orca open' to recover, or check 'orca status --json'."
+      )
+    ).toBe("Do not re-run 'orcax-dev open' to recover, or check 'orcax-dev status --json'.")
+    expect(withInvokedCliCommandInNextStep('Element "a`b" not found. Run `orca snapshot`.')).toBe(
+      'Element "a`b" not found. Run `orcax-dev snapshot`.'
+    )
   })
 })

@@ -11,7 +11,15 @@ import { subscribeWorktreeCommitDraftRetirement } from '@/lib/source-control/dra
 import type { TaskFolderSourceControlRoute } from '@/runtime/source-control/git/runtime-task-folder-client'
 
 export type WorkspaceBatchAction = 'commit' | 'sync' | 'push' | 'publish'
+export type TaskFolderError = {
+  action: 'commit' | 'push'
+  root: string
+  name: string
+  message: string
+}
+
 type ReviewSession = {
+  actionFailures: TaskFolderError[]
   scope: string
   drafts: Record<string, { message: string; reviewed: string }>
   excluded: Record<string, boolean>
@@ -56,6 +64,7 @@ export function taskFolderReviewSession(
   }
   const store = createStore<ReviewSession>(() => ({
     scope: 'all',
+    actionFailures: [],
     drafts: {},
     excluded: {},
     omitted: {},
@@ -71,6 +80,30 @@ export function taskFolderReviewSession(
   })
   sessions.set(key, { store, route })
   return store
+}
+
+export function recordTaskFolderResult(
+  session: StoreApi<ReviewSession>,
+  action: TaskFolderError['action'],
+  attempted: string[],
+  errors: TaskFolderError[]
+): void {
+  const roots = new Set(attempted)
+  session.setState((state) => {
+    const { actionFailures, scope } = state
+    const retained = actionFailures.filter(
+      (error) => error.action !== action || !roots.has(error.root)
+    )
+    if (!errors.length && retained.length === actionFailures.length) {
+      return state
+    }
+    const hidden =
+      errors.length > 0 && scope !== 'all' && !errors.some((error) => error.root === scope)
+    return {
+      actionFailures: [...retained, ...errors],
+      scope: hidden ? (errors.length === 1 ? errors[0].root : 'all') : scope
+    }
+  })
 }
 
 export function taskFolderReviewPlan(

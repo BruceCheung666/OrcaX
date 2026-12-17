@@ -11,6 +11,8 @@ import type { MultiRepoRepositoryStatus } from '../../../../../../shared/project
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { TaskFolderSelectionSummary } from './TaskFolderSelectionSummary'
+import { TaskFolderRecoveryNotice, TaskFolderRetrySession } from './TaskFolderRecoveryNotice'
 import { TaskFolderPrStatusBadge } from './TaskFolderPrStatusBadge'
 import { TaskFolderRepoCard } from './TaskFolderRepoCard'
 import { TaskFolderRepoFilterBar } from './TaskFolderRepoFilterBar'
@@ -148,7 +150,7 @@ export function TaskFolderUnifiedSourceControl({
         : (single ? [single] : pushTargets).map((repo) => ({ repo, paths: [] }))
     session.setState({ running: action })
     const success = await runWorkspaceBatch(
-      { action, route, jobs, message, stagedOnly },
+      { action, route, session, jobs, message, stagedOnly },
       t
     ).finally(() => session.setState({ running: null }))
     if (action === 'commit' && success) {
@@ -208,6 +210,7 @@ export function TaskFolderUnifiedSourceControl({
         }
       />
       {failure ? <TaskFolderStatusError route={route} failure={failure} /> : null}
+      <TaskFolderRecoveryNotice session={session} scope={scope} members={members} />
       {!snapshot ? (
         !failure && (
           <p role="status" className="px-3 py-2 text-xs text-muted-foreground">
@@ -215,15 +218,19 @@ export function TaskFolderUnifiedSourceControl({
           </p>
         )
       ) : scope === anchorCheckoutPath && targets.length > 0 && !targets[0]?.error ? (
-        <div className="min-h-0 flex-1">{anchorContent}</div>
+        <TaskFolderRetrySession value={session}>
+          <div className="min-h-0 flex-1">{anchorContent}</div>
+        </TaskFolderRetrySession>
       ) : member && workspace ? (
-        <div className="min-h-0 flex-1">
-          <WorkspaceGitMemberPanel
-            workspace={workspace}
-            member={member}
-            refreshTick={diffRefresh}
-          />
-        </div>
+        <TaskFolderRetrySession value={session}>
+          <div className="min-h-0 flex-1">
+            <WorkspaceGitMemberPanel
+              workspace={workspace}
+              member={member}
+              refreshTick={diffRefresh}
+            />
+          </div>
+        </TaskFolderRetrySession>
       ) : (
         <div className="flex-1 overflow-auto scrollbar-sleek">
           <div className="space-y-2 border-b border-border/60 px-3 py-2.5">
@@ -290,38 +297,14 @@ export function TaskFolderUnifiedSourceControl({
               </div>
             )}
             {snapshot && (
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-2xs text-muted-foreground tabular-nums">
-                <span>
-                  {stagedOnly
-                    ? t('sourceControl.multiRepo.stagedCount', '{{count}} staged only', {
-                        count: fileCount
-                      })
-                    : t('sourceControl.multiRepo.selectedCount', '{{count}} files selected', {
-                        count: fileCount,
-                        defaultValue_one: '1 file selected'
-                      })}
-                </span>
-                {batch && (
-                  <span className="flex items-center gap-1.5">
-                    {t(
-                      'sourceControl.multiRepo.includedSummary',
-                      '{{included}} of {{total}} repos included',
-                      { included: targets.length, total: repositories.length }
-                    )}
-                    {targets.length < repositories.length && (
-                      <Button
-                        variant="link"
-                        size="xs-tight"
-                        className="h-auto"
-                        disabled={!!running}
-                        onClick={() => session.setState({ excluded: {} })}
-                      >
-                        {t('sourceControl.multiRepo.includeAll', 'Include all')}
-                      </Button>
-                    )}
-                  </span>
-                )}
-              </div>
+              <TaskFolderSelectionSummary
+                stagedOnly={stagedOnly}
+                fileCount={fileCount}
+                included={batch ? targets.length : null}
+                total={repositories.length}
+                disabled={!!running}
+                onIncludeAll={() => session.setState({ excluded: {} })}
+              />
             )}
           </div>
           <div className="divide-y divide-border/60">
