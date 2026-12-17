@@ -239,14 +239,14 @@ export function PluginDetailPage({
         tone="warning"
         title={t(
           'auto.components.settings.PluginDetailPage.needsOrcaTitle',
-          'Needs Orca {{value0}} or later',
+          'Needs plugin engine {{value0}} or later',
           {
             value0: entry.minimumOrca ?? ''
           }
         )}
         body={t(
           'auto.components.settings.PluginDetailPage.needsOrcaBody',
-          'You have Orca {{value0}}.',
+          'The current plugin engine is {{value0}}.',
           {
             value0: orcaVersion ?? ''
           }

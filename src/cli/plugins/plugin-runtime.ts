@@ -146,7 +146,10 @@ async function devLoad(ctx: HandlerContext, path: string): Promise<void> {
   printPluginResult(
     ctx,
     { ...result, typeFiles },
-    [formatDevLoad(result), ...typeFiles.map((file) => `Refreshed ${file}`)].join('\n')
+    [
+      formatDevLoad(result),
+      ...(typeFiles.length ? [`Refreshed ${typeFiles.length} files for plugin type checking`] : [])
+    ].join('\n')
   )
 }
 

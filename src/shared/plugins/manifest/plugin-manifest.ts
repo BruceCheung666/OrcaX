@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_SDK } from '../compatibility/orca-plugin-sdk'
 import { z } from 'zod'
 import {
   safePluginDisplayText,
@@ -72,14 +73,14 @@ const authorDoc = pluginFieldDoc('Who maintains the plugin.', V1)
 const enginesFields = {
   orca: orcaEngineRangeSchema.meta(
     pluginFieldDoc(
-      `Oldest Orca release this plugin runs on, as \`>=x.y.z\`. Raise it to the newest "Since" of any field you use; a format 2 manifest needs at least \`>=${NEXT}\`, because older Orca cannot read format 2.`,
+      `Minimum plugin engine version, written as \`>=x.y.z\`. Use the newest "Since" of any field you use. Manifest format 2 requires at least \`>=${NEXT}\`.`,
       V1,
       [`>=${NEXT}`]
     )
   )
 }
 const enginesDoc = pluginFieldDoc(
-  'Host versions this plugin supports. Older hosts refuse to load it.',
+  'Plugin engine requirements. The host checks them before loading the plugin.',
   V1
 )
 
@@ -253,7 +254,7 @@ export {
   pluginCommandIdSchema
 } from './plugin-manifest-fields'
 
-export const PLUGIN_MANIFEST_FILENAME = 'orca-plugin.json'
+export const PLUGIN_MANIFEST_FILENAME = ORCA_PLUGIN_SDK.manifest
 
 /** Canonical install identity: `<publisher>.<id>` (also the install dir name). The publisher
  *  must be the derived one, never the file's own. */

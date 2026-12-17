@@ -1,8 +1,9 @@
 /**
- * `orca plugin check` for custom editors, without a running Orca: every file an editor entry
+ * `orcax plugin check` for custom editors, without a running app: every file an editor entry
  * loads (its local `<script src>`, inline module scripts, and their relative imports) is
  * transpiled and resolved exactly as the frame loader does. Shipped in orca-test-hooks.mjs.
  */
+import { ORCA_PLUGIN_SDK } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { realpathSync } from 'node:fs'
 import { posix } from 'node:path'
 import { resolvePluginModuleSpecifier } from '../panels/frame-serving/plugin-frame-module-resolution'
@@ -158,7 +159,7 @@ export async function checkPluginEditorEntry(
         issue('editor_missing_file', `${path} does not exist in the plugin`, at)
       } else if (message.includes('artifact limit')) {
         const mib = cap / 1024 / 1024
-        issue('editor_too_large', `${path} is over the ${mib} MiB Orca loads for this file`, at)
+        issue('editor_too_large', `${path} is over the ${mib} MiB limit for this file`, at)
       } else {
         issue('editor_import', `${path} ${message}`, at)
       }
@@ -288,6 +289,6 @@ export async function checkPluginEditorEntry(
     }
   }
 
-  await visit(entryPath, 'orca-plugin.json')
+  await visit(entryPath, ORCA_PLUGIN_SDK.manifest)
   return { files: [...seen].sort(), issues, warnings }
 }

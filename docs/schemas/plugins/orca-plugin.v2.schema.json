@@ -155,7 +155,7 @@
           "type": "string",
           "maxLength": 64,
           "pattern": "^>=\\d+\\.\\d+\\.\\d+$",
-          "description": "Oldest Orca release this plugin runs on, as `>=x.y.z`. Raise it to the newest \"Since\" of any field you use; a format 2 manifest needs at least `>=1.4.245`, because older Orca cannot read format 2.",
+          "description": "Minimum plugin engine version, written as `>=x.y.z`. Use the newest \"Since\" of any field you use. Manifest format 2 requires at least `>=1.4.245`.",
           "x-orca-since": "1.4.160",
           "examples": [
             ">=1.4.245"
@@ -166,7 +166,7 @@
         "orca"
       ],
       "additionalProperties": false,
-      "description": "Host versions this plugin supports. Older hosts refuse to load it.",
+      "description": "Plugin engine requirements. The host checks them before loading the plugin.",
       "x-orca-since": "1.4.160"
     },
     "main": {

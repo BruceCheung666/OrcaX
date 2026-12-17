@@ -1,4 +1,4 @@
-// Test kit for components panels: `orca plugin test` runs *.test.ts(x) files in plain Node.
+// Test kit for components panels: `orcax plugin test` runs *.test.ts(x) files in plain Node.
 declare module 'orca/testing' {
   import type {
     JsonValue,
@@ -307,7 +307,7 @@ declare module 'orca/testing' {
     options?: MountWorkerOptions
   ): Promise<TestWorker>
 
-  /** One render `orca plugin check` makes: the host it runs on, persisted values, and Orca events
+  /** One render `orcax plugin check` makes: the host it runs on, persisted values, and Orca events
    *  delivered after it first draws. */
   export type CheckScenario = MockHostOptions & {
     persisted?: MountOptions['persisted']
@@ -317,7 +317,7 @@ declare module 'orca/testing' {
     }[keyof OrcaEvents][]
   }
   /**
-   * Named scenarios for `orca plugin check`, as the default export of `<entry>.check.ts` beside the
+   * Named scenarios for `orcax plugin check`, as the default export of `<entry>.check.ts` beside the
    * panel (`src/panel.check.ts` for `src/panel.tsx`). Check renders the panel once per scenario,
    * with the plugin's worker on the same host; without the file it renders once with defaults.
    */

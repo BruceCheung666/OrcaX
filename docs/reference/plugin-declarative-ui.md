@@ -128,7 +128,7 @@ In a development folder, saving a file reloads the panel in place:
 - A brief **Reloaded** mark shows in the panel's corner.
 - A save that fails to load (a syntax error, an import Orca refuses, or a module that throws before
   its first render) keeps the last version that loaded on screen, with an inline error naming
-  `file:line:column` and the message; the same line is in `orca plugin logs`. Until the next save
+  `file:line:column` and the message; the same line is in `orcax plugin logs`. Until the next save
   loads, that last tree does not respond to clicks. The next save that loads replaces it and clears
   the error. Lines are your source's; a column can be off on a line that had types or JSX.
 
@@ -140,8 +140,8 @@ Orca transpiles `.tsx`, `.ts`, `.jsx` and `.mts` files when the panel loads, so 
 source and no `dist/` folder: edit, save, and the panel [hot reloads](#hot-reload).
 
 - Types are stripped and JSX compiles for `orca` (automatic runtime). Lines are kept and an inline
-  source map covers columns, so an error's `file:line:column` in the panel, `orca plugin logs` and
-  `orca plugin check` is the same position in your source (`orca plugin logs` leaves out Orca's own
+  source map covers columns, so an error's `file:line:column` in the panel, `orcax plugin logs` and
+  `orcax plugin check` is the same position in your source (`orcax plugin logs` leaves out Orca's own
   runtime frames). A file that does not transpile reports `src/panel.tsx:4:7: Unexpected token`.
 - Relative imports resolve to exact files: `./todos` finds `todos.tsx`, `todos.ts`, `todos.jsx`,
   `todos.js`, then `todos/index.*`, and `./todos.js` finds `todos.ts` as TypeScript expects.
@@ -153,14 +153,14 @@ source and no `dist/` folder: edit, save, and the panel [hot reloads](#hot-reloa
 - TypeScript features that need type information to compile, such as `const enum` across files and
   `export =`, are not supported; `isolatedModules` in the generated tsconfig flags them.
 
-Types: `orca plugin types .` writes Orca's typings and a tsconfig to `.orca/types/` (`orca plugin
+Types: `orcax plugin types .` writes Orca's typings and a tsconfig to `.orca/types/` (`orca plugin
 dev load` refreshes them), and `.orca/` ignores itself in Git. Extend it:
 
 ```json
 { "extends": "./.orca/types/tsconfig.json", "include": ["src"] }
 ```
 
-Then `npx tsc -p .` type-checks. `orca plugin create <dir> --template components` scaffolds all of
+Then `npx tsc -p .` type-checks. `orcax plugin create <dir> --template components` scaffolds all of
 this. [`examples/plugins/hello-tsx`](../../examples/plugins/hello-tsx) is a complete sample.
 
 ### Bundling instead
@@ -179,7 +179,7 @@ script.
 
 ## Testing
 
-`orca plugin test [dir]` runs the plugin's `*.test.ts(x)` files in plain Node, with no Orca window:
+`orcax plugin test [dir]` runs the plugin's `*.test.ts(x)` files in plain Node, with no Orca window:
 Node's built-in runner (`node:test`), or the plugin's own vitest when it has one installed. `orca` and
 `orca/testing` resolve to the files this Orca ships, and the plugin's sources are transpiled and
 resolved exactly as Orca loads them, so a test runs the code Orca runs. The exit code is the runner's.
@@ -282,7 +282,7 @@ test('notifies when an agent is blocked', async () => {
   `mockHost({ storage, settings, secrets })` and read them back with `host.data()`; a panel mounted
   on the same host sees the same data.
 
-`orca plugin check [dir]` validates the plugin like `orca plugin validate`, then renders every
+`orcax plugin check [dir]` validates the plugin like `orcax plugin validate`, then renders every
 components panel against `mockHost()` and reports what the panel threw (with `file:line`), layouts
 Orca would refuse, props it would drop, and host calls Orca would refuse (a warning even when the
 panel caught the error). Repeated identical issues are reported once. Each result says what the

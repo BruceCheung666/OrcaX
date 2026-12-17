@@ -95,7 +95,9 @@ export function formatPluginDevWatchEvent(event: PluginDevWatchEvent): string {
     case 'loaded':
       return [
         `${event.added ? 'Loaded' : 'Watching'} ${event.pluginKey} from ${event.path} (${withError(event.status, event.error)}).`,
-        ...event.typeFiles.map((file) => `Refreshed ${file}`),
+        ...(event.typeFiles.length
+          ? [`Refreshed ${event.typeFiles.length} files for plugin type checking`]
+          : []),
         'Watching for changes and logs; Ctrl-C to stop.'
       ].join('\n')
     case 'log': {

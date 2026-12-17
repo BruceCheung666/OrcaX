@@ -1,3 +1,4 @@
+import { isOrcaSdkImport } from '../../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { posix } from 'node:path'
 import {
   PLUGIN_MODULE_RESOLVE_EXTENSIONS,
@@ -14,9 +15,6 @@ export type PluginFileExists = (relativePath: string) => Promise<boolean>
 
 /** Maps an alternate spelling to the verified plugin-relative path on disk, or null. */
 export type PluginFileAliasResolver = (relativePath: string) => Promise<string | null>
-
-const isOrcaSpecifier = (specifier: string): boolean =>
-  specifier === 'orca' || specifier.startsWith('orca/')
 
 // Why kept: URLs are not bare names; the guest CSP decides whether they load.
 const isUrlSpecifier = (specifier: string): boolean => /^[a-z][a-z0-9+.-]*:/i.test(specifier)
@@ -37,7 +35,7 @@ export async function resolvePluginModuleSpecifier(
   exists: PluginFileExists,
   resolveAlias?: PluginFileAliasResolver
 ): Promise<PluginModuleSpecifierResolution> {
-  if (isOrcaSpecifier(specifier) || isUrlSpecifier(specifier)) {
+  if (isOrcaSdkImport(specifier) || isUrlSpecifier(specifier)) {
     return { kind: 'keep' }
   }
   if (!specifier.startsWith('./') && !specifier.startsWith('../') && !specifier.startsWith('/')) {

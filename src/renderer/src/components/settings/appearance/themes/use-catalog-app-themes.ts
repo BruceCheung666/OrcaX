@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import type { PluginHostListEntry } from '../../../../../../shared/plugins/plugin-list-entry'
 import type { PluginMarketplaceHostListing } from '../../../../../../preload/api/plugins/plugin-host-api'
 import type { PluginThemeRegistration } from '../../../../../../shared/plugins/artifacts/plugin-theme-artifact'
-import { pluginHostVersion } from '../../../../../../shared/plugins/installation/plugin-host-version'
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { buildPluginListEntries, needsNewerOrca } from '../../../plugins/list/plugin-list-entries'
 import { applyPluginAppThemeToSlot } from '../../../plugins/state/plugin-theme-apply'
 import { createPluginPagePreviewCache } from '../../../plugins/state/use-plugin-catalog'
@@ -79,16 +79,15 @@ function useCatalogSnapshot(): {
   const requestRef = useRef(0)
   const load = useCallback(() => {
     const plugins = window.api?.plugins
-    const updater = window.api?.updater
-    if (!plugins?.listMarketplacePlugins || !updater?.getVersion) {
+    if (!plugins?.listMarketplacePlugins) {
       return
     }
     const requestId = ++requestRef.current
     setLoading(true)
-    void Promise.all([plugins.list(), plugins.listMarketplacePlugins(), updater.getVersion()])
-      .then(([installed, listings, version]) => {
+    void Promise.all([plugins.list(), plugins.listMarketplacePlugins()])
+      .then(([installed, listings]) => {
         if (requestId === requestRef.current) {
-          setSnapshot({ installed, listings, orcaVersion: pluginHostVersion(version) })
+          setSnapshot({ installed, listings, orcaVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION })
         }
       })
       .catch((cause: unknown) => console.warn('[plugins] catalog themes unavailable:', cause))

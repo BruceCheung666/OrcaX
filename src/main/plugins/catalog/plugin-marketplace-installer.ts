@@ -290,7 +290,10 @@ export class PluginMarketplaceInstaller {
       return null
     }
     const { readPluginRollbackVersion } = await import('../installation/plugin-rollback-candidate')
-    return readPluginRollbackVersion(join(getUserPluginsDir(this.userDataPath), pluginKey))
+    return readPluginRollbackVersion(
+      join(getUserPluginsDir(this.userDataPath), pluginKey),
+      this.hostVersion
+    )
   }
 
   async rollback(pluginKey: string): Promise<PluginInstallResult> {

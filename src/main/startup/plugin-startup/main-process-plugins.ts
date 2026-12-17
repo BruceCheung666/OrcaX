@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { PluginImageCache } from '../../plugins/media/plugin-image-cache'
 import { getPluginDesktopFrameServices } from '../../plugins/panels/desktop-actions/plugin-frame-desktop-services'
-import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { app, BrowserWindow, net } from 'electron'
 import { performance } from 'node:perf_hooks'
 import { PluginService } from '../../plugins/plugin-service'
@@ -101,7 +101,7 @@ export async function initializeMainProcessPlugins(
       store,
       pluginsDataDir,
       userDataPath: app.getPath('userData'),
-      hostVersion: pluginHostVersion(app.getVersion()),
+      hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION,
       imageCache: pluginImageCache,
       getPluginBlock
     })
@@ -142,7 +142,7 @@ export async function initializeMainProcessPlugins(
     rollbacks.push(watchPluginEditorTypography({ store, events: () => core.pluginService }))
     core.pluginService = new PluginService({
       userDataPath: app.getPath('userData'),
-      hostVersion: pluginHostVersion(app.getVersion()),
+      hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION,
       // Feature flag: with the setting off, discovery returns nothing and no
       // plugin code path runs at all.
       isPluginSystemEnabled: () =>

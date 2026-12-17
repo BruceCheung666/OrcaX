@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_SDK } from '../compatibility/orca-plugin-sdk'
 import { EDITOR_METHODS, FRAME_EVENTS, type PluginFrameTheme } from './plugin-frame-bridge'
 import { PLUGIN_ERROR_CODES, PLUGIN_PROTOCOL_VERSION } from './plugin-protocol'
 import { PLUGIN_DECLARATIVE_POST_GLOBAL, PLUGIN_FRAME_TRANSPORT_GLOBAL } from './plugin-frame-guest'
@@ -46,6 +47,7 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
   const methods = pluginFrameMethodsFor(surface, transport !== 'parent')
   const config = JSON.stringify({
     protocol: PLUGIN_PROTOCOL_VERSION,
+    frameGlobal: ORCA_PLUGIN_SDK.global,
     surface,
     api: { major: PLUGIN_HOST_API_MAJOR, minor: pluginHostApiMinorFor(methods) },
     methods,
@@ -232,7 +234,7 @@ ${PLUGIN_FRAME_DOCUMENT_SCRIPT}  if (C.surface === 'editor') {
       } })
     }, true)
   }
-  Object.defineProperty(window, 'orca', { value: Object.freeze(orca), writable: false, configurable: false })
+  Object.defineProperty(window, C.frameGlobal, { value: Object.freeze(orca), writable: false, configurable: false })
   if (C.declarativePost) {
     // One-shot for Orca's boot script, which deletes it before importing the plugin module.
     Object.defineProperty(window, C.declarativePost, { configurable: true, value: function (event, payload) {

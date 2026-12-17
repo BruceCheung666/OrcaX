@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
@@ -32,19 +33,16 @@ const PluginUpdateAllDialog = lazy(() =>
 async function loadPluginUpdateReviewData(
   pluginKeys: readonly string[]
 ): Promise<{ entries: PluginListEntry[]; orcaVersion: string | null }> {
-  const [{ pluginListEntryFromInstalled }, plugins, orcaVersion] = await Promise.all([
+  const [{ pluginListEntryFromInstalled }, plugins] = await Promise.all([
     import('../list/plugin-list-entries'),
-    window.api.plugins.list(),
-    import('../state/use-plugin-page-navigation')
-      .then(({ readOrcaVersion }) => readOrcaVersion())
-      .catch(() => null)
+    window.api.plugins.list()
   ])
   const wanted = new Set(pluginKeys)
   return {
     entries: plugins
       .filter((plugin) => wanted.has(plugin.pluginKey))
       .map((plugin) => pluginListEntryFromInstalled(plugin)),
-    orcaVersion
+    orcaVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION
   }
 }
 

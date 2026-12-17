@@ -1,11 +1,10 @@
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readPluginManifestText } from '../../../main/plugins/artifacts/plugin-manifest-file'
 import { pathToFileURL } from 'node:url'
 import type {
   PluginEditorCheckIssue,
   PluginEditorStaticCheck
 } from '../../../main/plugins/testing/plugin-editor-static-check'
-import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
+import { readOrcaPluginManifest } from '../../../shared/plugins/compatibility/orca-plugin-adapter'
 import { pluginTestingFiles } from './plugin-test-runner'
 
 export type PluginEditorCheck = {
@@ -27,9 +26,7 @@ export async function checkPluginEditors(
   dir: string,
   appRoot?: string
 ): Promise<PluginEditorCheck[]> {
-  const parsed = parsePluginManifest(
-    JSON.parse(await readFile(join(dir, 'orca-plugin.json'), 'utf8'))
-  )
+  const parsed = readOrcaPluginManifest(JSON.parse(await readPluginManifestText(dir)), 'authoring')
   const editors = parsed.ok ? parsed.manifest.contributes.customEditors : []
   if (editors.length === 0) {
     return []

@@ -199,7 +199,6 @@ export function registerLazyPluginHandlers(options: LazyPluginHandlersOptions): 
             await import('../../plugins/discovery/plugin-client-list')
           return listInstalledPluginsWhileDisabled({
             userDataPath: app.getPath('userData'),
-            appVersion: app.getVersion(),
             settings
           })
         }
@@ -219,7 +218,6 @@ export function registerLazyPluginHandlers(options: LazyPluginHandlersOptions): 
             await import('../../plugins/discovery/plugin-client-list')
           return readInstalledPluginManifestWhileDisabled({
             userDataPath: app.getPath('userData'),
-            appVersion: app.getVersion(),
             settings: store.getSettings(),
             pluginKey
           })
