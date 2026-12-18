@@ -9,6 +9,7 @@ import { SettingsBadge } from '../../form-controls/SettingsFormControls'
 
 type ProjectMemberCardProps = {
   member: ProjectMember
+  isLocalProject: boolean
   displayPath?: string
   remoteCanonicalKey?: string
   saving: boolean
@@ -70,6 +71,7 @@ function recognizeGitRemote(canonicalKey: string | undefined): RecognizedRemote 
 
 export function ProjectMemberCard({
   member,
+  isLocalProject,
   displayPath,
   remoteCanonicalKey,
   saving,
@@ -154,7 +156,7 @@ export function ProjectMemberCard({
                 <span className="truncate font-mono">{remote.repoSlug}</span>
               )}
             </div>
-          ) : member.kind === 'git' ? (
+          ) : member.kind === 'git' && isLocalProject ? (
             <div className="text-2xs text-muted-foreground">
               {t('settings.project.members.localOnlyRemote', 'Local Git repository (no remote)')}
             </div>
