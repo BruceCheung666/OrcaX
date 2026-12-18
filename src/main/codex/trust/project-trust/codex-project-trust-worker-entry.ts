@@ -3,6 +3,7 @@ import {
   runCodexHookPassRequest,
   toTransportedError
 } from '../../hooks/installation/codex-hook-pass-worker'
+import { writeCodexProfileConfig } from '../../profiles/codex-profile-config-worker'
 import { installWorkerSendLedger } from '../../../worker-threads/worker-send-ledger'
 import {
   grantCodexProjectTrust,
@@ -20,6 +21,9 @@ export function handleCodexProjectTrustRequest(
 ): CodexProjectTrustWorkerResponse | Promise<CodexProjectTrustWorkerResponse> {
   try {
     switch (request.kind) {
+      case 'profileConfig':
+        writeCodexProfileConfig(request.config)
+        return { id: request.id, ok: true }
       case 'hookPass':
         return runCodexHookPassRequest(request).then(
           (hookPass) => ({ id: request.id, ok: true, hookPass }),

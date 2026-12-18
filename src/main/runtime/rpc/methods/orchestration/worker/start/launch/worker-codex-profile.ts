@@ -11,12 +11,12 @@ import { getRemoteDispatch } from '../../../../../../orchestration/db/remote-own
 import { parseRecordedWorkerLaunchOptions } from './recorded-worker-launch-options'
 import type { WorkerStartInput } from '../worker-start-input'
 
-export async function workerCodexProfile(runtime: OrcaRuntimeService, params: WorkerStartInput) {
+export async function workerCodexProfile(
+  runtime: OrcaRuntimeService,
+  params: WorkerStartInput,
+  selector: string
+) {
   const inherited = params.inheritedCodexProfileId
-  const selector = params.codexProfile ?? inherited
-  if (selector === undefined) {
-    return undefined
-  }
   if (
     params.terminal ? !inherited || params.codexProfile !== undefined : params.agent !== 'codex'
   ) {

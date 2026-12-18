@@ -2,7 +2,7 @@ import { link, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parse } from 'smol-toml'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import {
   normalizeCodexProfiles,
   updateCodexProfiles,
@@ -11,6 +11,12 @@ import {
 import { validateCodexProfileArgs } from './codex-profile-terminal'
 import { codexProfileHome, requireCodexProfile } from './codex-profile-home'
 import { codexProfileEnvironment, prepareCodexProfileHome } from './codex-profile-launch'
+
+vi.mock('../trust/project-trust/codex-project-trust-worker-spawn', async () => ({
+  spawnCodexProjectTrustWorker: (
+    await import('../trust/project-trust/codex-project-trust-worker.test-fixture')
+  ).codexProjectTrustTestWorker.factory
+}))
 
 const relay: CodexProfile = {
   id: '10000000-0000-4000-a000-000000000001',

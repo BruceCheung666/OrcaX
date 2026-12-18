@@ -2728,13 +2728,13 @@
         "invalidName": "Digite um nome com até 64 caracteres.",
         "url": "URL base do provedor",
         "invalidUrl": "Use HTTPS ou HTTP local. Omita /responses, credenciais e parâmetros de consulta.",
-        "model": "Modelo",
-        "invalidModel": "Digite o ID do modelo do provedor sem espaços.",
         "key": "Variável de ambiente da chave de API",
         "secret": "Defina a chave no host de execução. Digite aqui somente o nome da variável.",
         "invalidKey": "Use um nome exclusivo em maiúsculas terminado em _API_KEY, como RELAY_API_KEY.",
         "changedEndpoint": "Ao reiniciar, as sessões existentes enviarão o histórico e a chave configurada para este novo endereço.",
-        "placeholder": "Provedor A"
+        "placeholder": "Provedor A",
+        "example": "ex.: {{value}}",
+        "keyFile": "{{key}} em {{file}}"
       },
       "environmentName": "Nome da variável de ambiente",
       "environmentValue": "Valor de {{name}}",

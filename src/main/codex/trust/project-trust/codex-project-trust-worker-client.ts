@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import type { CodexProfileConfigRequest } from '../../profiles/codex-profile-config-worker'
 import { WorkerThreadRequestQueue } from '../../../worker-threads/worker-thread-request-queue'
 import { getOrcaUserDataPath } from '../../configuration/homes/codex-home-paths'
 import { runExclusivelyForCodexTrustConfig } from '../toml/codex-trust-config-mutation-queue'
@@ -71,6 +72,12 @@ async function request(
     throw toError(response.error)
   }
   return response
+}
+
+export async function writeCodexProfileConfigOffMain(
+  config: CodexProfileConfigRequest
+): Promise<void> {
+  await request((id) => ({ id, kind: 'profileConfig', config }))
 }
 
 export type CodexHookPassOutcome = {

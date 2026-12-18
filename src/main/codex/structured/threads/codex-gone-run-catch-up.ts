@@ -28,6 +28,7 @@ import { isRootAgentJournalItem } from '../../../../shared/agent-session/journal
 import { normalizeRuntimePathForLocalPlatform } from '../../../../shared/file-access/cross-platform-path'
 import { CODEX_GONE_RUN_READ_TIMEOUT_MS } from '../../../foreign-sqlite-readers/foreign-sqlite-reader-protocol'
 import { readCodexGoneRunRolloutFromWorker } from '../../../foreign-sqlite-readers/foreign-sqlite-reader-spawn'
+import { isCodexProfileHome } from '../../profiles/codex-profile-home'
 import { codexLimitProof } from './codex-limit-proof'
 import {
   canonicalCodexGoneRunThreadId,
@@ -98,6 +99,17 @@ async function scanCodexGoneRun(
   let release: (() => void) | undefined
   try {
     check()
+    // An API-key profile must never inherit ChatGPT quota evidence from a fallback home.
+    if (
+      [record.accountHome, record.launchedAccount?.accountHome].some(
+        (home) =>
+          home &&
+          isLegacyAgentSessionAccountHome(home) &&
+          (home.codexProfileId || isCodexProfileHome(home.path))
+      )
+    ) {
+      return 'no-match'
+    }
     release = await CATCH_UPS.acquire(0, signal)
     check()
     const hint = validatedHint(head?.codexRolloutSuffix, threadId)

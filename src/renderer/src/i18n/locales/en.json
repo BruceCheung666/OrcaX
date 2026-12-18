@@ -1672,13 +1672,13 @@
         "invalidName": "Enter a name of up to 64 characters.",
         "url": "Provider base URL",
         "invalidUrl": "Use HTTPS or local HTTP. Omit /responses, credentials and query parameters.",
-        "model": "Model",
-        "invalidModel": "Enter the provider’s model ID without spaces.",
         "key": "API key environment variable",
         "secret": "Set the key on the execution host. Enter only the variable name here.",
         "invalidKey": "Use a dedicated uppercase name ending in _API_KEY, such as RELAY_API_KEY.",
         "changedEndpoint": "When restarted, existing sessions will send their history and the configured key to this new address.",
-        "placeholder": "Relay A"
+        "placeholder": "Relay A",
+        "example": "e.g. {{value}}",
+        "keyFile": "{{key}} in {{file}}"
       },
       "environmentName": "Environment variable name",
       "environmentValue": "Value for {{name}}",

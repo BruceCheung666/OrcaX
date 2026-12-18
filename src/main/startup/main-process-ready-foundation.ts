@@ -14,6 +14,7 @@ import {
 } from '../browser/guest-lifecycle/manager/browser-manager'
 import { browserSiteDisplayController } from '../browser/site-settings/display/browser-site-display-controller'
 import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
+import { loadCodexLinkReservations } from '../codex/profiles/codex-linked-path'
 import { retireCloudState } from '../orca-profiles/retire-cloud-state'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { prepareFirstRunEducationState } from './profile-startup/onboarding-settlement'
@@ -144,6 +145,7 @@ export async function initializeReadyFoundation(): Promise<void> {
     state.managedWslCliStartupBarrierReady = Promise.resolve()
   }
   await retireCloudState(getProfileUserDataPath())
+  await loadCodexLinkReservations(getProfileUserDataPath())
   const profile = ensureActiveOrcaProfile()
   state.activeOrcaProfile = profile
   // Read durable browser hosting ID before window argv stamps it or renderer and lease ownership diverge.

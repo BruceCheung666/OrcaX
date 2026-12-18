@@ -12,14 +12,13 @@ import {
   getExplicitHomeCodexHookSourcePath,
   computeCodexTrustKey
 } from '../trust/identity/codex-trust-identity'
-import { readKnownCodexHookAnswerAsync } from '../trust/hooks/codex-hook-hash-lookup'
+import type { CodexHookAnswer } from '../trust/hooks/codex-hook-trust-derivation'
 
 // The account installer also mirrors ~/.codex and promotes approvals back to it.
-export async function isolatedCodexProfileHooks(home: string) {
+export function isolatedCodexProfileHooks(home: string, answer: CodexHookAnswer | null) {
   const path = getConfigPath(home)
   const hooks: Record<string, HookDefinition[]> = {}
   const state: Record<string, { enabled: true; trusted_hash: string }> = {}
-  const answer = await readKnownCodexHookAnswerAsync()
   if (answer?.kind !== 'refused') {
     const material = getCodexManagedHookInstallMaterial()
     const hashes =

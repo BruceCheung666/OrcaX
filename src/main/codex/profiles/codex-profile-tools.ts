@@ -13,11 +13,8 @@ import type {
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { assertCodexProfileCurrent, requireCodexProfile } from './codex-profile-home'
 import { codexProfileSecret } from './codex-profile-launch'
-import {
-  CodexDirectoryError,
-  inspectLinkedCodexHome,
-  linkedProfileMetadata
-} from './codex-linked-config'
+import { CodexDirectoryError } from './codex-profile-file'
+import { inspectLinkedCodexHome, linkedProfileMetadata } from './codex-linked-config'
 import {
   assertIndependentCodexPath,
   checkLinkedCodexPath,
@@ -152,7 +149,7 @@ export async function codexProfileTool(
       if (!profile.linked) {
         continue
       }
-      const other = readCodexLink(profile.id).path
+      const { path: other } = await readCodexLink(profile.id)
       if (
         directoryOverlaps(path, other) &&
         (request.action !== 'read' || request.id !== profile.id)

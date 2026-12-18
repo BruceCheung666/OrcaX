@@ -622,13 +622,13 @@
         "invalidName": "64자 이내의 이름을 입력하세요.",
         "url": "제공업체 기본 URL",
         "invalidUrl": "HTTPS 또는 로컬 HTTP를 사용하고 /responses, 인증 정보, 쿼리 매개변수는 제외하세요.",
-        "model": "모델",
-        "invalidModel": "공백 없이 제공업체의 모델 ID를 입력하세요.",
         "key": "API 키 환경 변수",
         "secret": "실행 호스트에서 키를 설정하고 여기에는 변수 이름만 입력하세요.",
         "invalidKey": "RELAY_API_KEY처럼 _API_KEY로 끝나는 전용 대문자 이름을 사용하세요.",
         "changedEndpoint": "기존 세션을 다시 시작하면 기록과 설정된 키가 새 주소로 전송됩니다.",
-        "placeholder": "릴레이 A"
+        "placeholder": "릴레이 A",
+        "example": "예: {{value}}",
+        "keyFile": "{{file}}의 {{key}}"
       },
       "environmentName": "환경 변수 이름",
       "environmentValue": "{{name}} 값",

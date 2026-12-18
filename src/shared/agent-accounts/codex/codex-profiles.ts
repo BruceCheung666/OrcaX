@@ -16,6 +16,7 @@ export type CodexProfile = {
 
 export type CodexProfilesSettings = { codexProfiles?: CodexProfile[] }
 
+export const CODEX_PROFILE_SECRET_PREFIX = 'ORCAX_CODEX_RELAY_'
 export const CODEX_PROFILE_ENV = 'ORCA_CODEX_PROFILE_ID'
 export const CODEX_PROFILE_OPTION = 'codexProfileId'
 export const MAX_CODEX_PROFILES = 32
@@ -62,7 +63,7 @@ export function selectedCodexModel(profile: CodexProfile, model: unknown): strin
 }
 
 export function linkedCodexKeyAlias(linked: NonNullable<CodexProfile['linked']>): string {
-  return `ORCAX_CODEX_RELAY_${linked.binding.toUpperCase()}_API_KEY`
+  return `${CODEX_PROFILE_SECRET_PREFIX}${linked.binding.toUpperCase()}_API_KEY`
 }
 
 export function codexProfileArgs(id: string, profile?: CodexProfile): string[] {

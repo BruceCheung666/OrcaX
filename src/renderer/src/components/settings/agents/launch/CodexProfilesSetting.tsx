@@ -59,9 +59,8 @@ export function CodexProfilesSetting({ profiles, mutate, owner }: Props): React.
       close()
     } catch {
       setFailed(true)
-    } finally {
-      setPending(false)
     }
+    setPending(false)
   }
   const add = () =>
     setEditor({

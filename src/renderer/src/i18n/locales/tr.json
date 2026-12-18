@@ -1676,13 +1676,13 @@
         "invalidName": "En fazla 64 karakterlik bir ad girin.",
         "url": "Sağlayıcının temel URL’si",
         "invalidUrl": "HTTPS veya yerel HTTP kullanın. /responses, kimlik bilgileri ve sorgu parametrelerini eklemeyin.",
-        "model": "Model",
-        "invalidModel": "Sağlayıcının model kimliğini boşluksuz girin.",
         "key": "API anahtarı ortam değişkeni",
         "secret": "Anahtarı yürütme sunucusunda ayarlayın. Buraya yalnızca değişken adını girin.",
         "invalidKey": "RELAY_API_KEY gibi _API_KEY ile biten, büyük harfli ve bu işe ayrılmış bir ad kullanın.",
         "changedEndpoint": "Mevcut oturumlar yeniden başlatıldığında geçmişlerini ve yapılandırılan anahtarı yeni adrese gönderir.",
-        "placeholder": "Aktarıcı A"
+        "placeholder": "Aktarıcı A",
+        "example": "Örn. {{value}}",
+        "keyFile": "{{file}} içindeki {{key}}"
       },
       "environmentName": "Ortam değişkeni adı",
       "environmentValue": "{{name}} değeri",

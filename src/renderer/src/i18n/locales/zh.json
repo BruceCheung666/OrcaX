@@ -625,13 +625,13 @@
         "invalidName": "请输入不超过 64 个字符的名称。",
         "url": "供应商基础 URL",
         "invalidUrl": "请使用 HTTPS 或本机 HTTP，省略 /responses、凭据和查询参数。",
-        "model": "模型",
-        "invalidModel": "请输入供应商提供的模型 ID，不能包含空格。",
         "key": "API 密钥环境变量",
         "secret": "在运行智能体的主机上设置密钥，此处仅填写变量名。",
         "invalidKey": "请使用以 _API_KEY 结尾的专用大写变量名，例如 RELAY_API_KEY。",
         "changedEndpoint": "现有会话重启后，将向新地址发送历史记录和配置的密钥。",
-        "placeholder": "中转 A"
+        "placeholder": "中转 A",
+        "example": "例如 {{value}}",
+        "keyFile": "{{file}} 中的 {{key}}"
       },
       "environmentName": "环境变量名称",
       "environmentValue": "{{name}} 的值",

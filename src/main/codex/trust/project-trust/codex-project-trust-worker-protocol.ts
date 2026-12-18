@@ -2,8 +2,10 @@ import type {
   CodexHookPassWorkerRequest,
   CodexHookPassWorkerResult
 } from '../../hooks/installation/codex-hook-pass-worker'
+import type { CodexProfileConfigRequest } from '../../profiles/codex-profile-config-worker'
 
 export type CodexProjectTrustWorkerRequest =
+  | { id: number; kind: 'profileConfig'; config: CodexProfileConfigRequest }
   | {
       id: number
       kind: 'grant'

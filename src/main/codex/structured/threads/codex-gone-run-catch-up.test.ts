@@ -363,6 +363,22 @@ it('closes a file that opens after the caller aborts without settling the turn',
   }
 })
 
+it('does not charge a named profile for a matching usage limit in the system account', async () => {
+  const { input, journal } = await runningRoot(hint)
+  const system = join(temp, 'system')
+  createDb(system, `/sessions/${hint}`).close()
+  writeRollout(hint, rollout, join(system, 'sessions'))
+  const codexProfileId = '10000000-0000-4000-a000-000000000001'
+  const accountHome = { variable: 'CODEX_HOME', path: home, codexProfileId }
+  await expect(
+    catchUpCodexGoneRun({ ...input, record: { ...input.record, accountHome } })
+  ).resolves.toBeUndefined()
+  expect(await journal.reads.usageLimitCut()).toBeNull()
+
+  await catchUpCodexGoneRun(input)
+  expect(await journal.reads.usageLimitCut()).toMatchObject({ turnEndedAt: failedAt })
+})
+
 posixIt('follows lower indexed homes for dangling links inside sessions', async () => {
   const { input, journal } = await runningRoot(hint)
   createDb(home, `/sessions/${hint}`).close()

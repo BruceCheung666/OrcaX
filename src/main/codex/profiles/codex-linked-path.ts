@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, readFileSync } from 'node:fs'
-import { lstat, mkdir, realpath, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readdir, realpath, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, normalize, relative, sep } from 'node:path'
 import { hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { isLinkedCodexProfileId } from '../../../shared/agent-accounts/codex/codex-profiles'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { readCodexProfileFile } from './codex-profile-file'
 
 const LINK_FOLDER = 'codex-profile-links'
 
@@ -43,27 +44,74 @@ function linkFile(id: string, userData: string): string {
   return join(userData, LINK_FOLDER, `${id}.json`)
 }
 
+// Only routing uses the index. A launch always reopens the binding and verifies the directory.
+const reservations = new Map<string, Map<string, string | null> | null>()
+
+function directoryIndex(userData: string): Map<string, string | null> {
+  const index = reservations.get(userData)
+  if (index === null) {
+    throw new Error('Codex directory registry unavailable.')
+  }
+  if (index) {
+    return index
+  }
+  const empty = new Map<string, string | null>()
+  reservations.set(userData, empty)
+  return empty
+}
+
+export async function loadCodexLinkReservations(userData: string): Promise<void> {
+  const folder = join(userData, LINK_FOLDER)
+  const index = new Map<string, string | null>()
+  try {
+    if (!(await lstat(folder)).isDirectory()) {
+      throw new Error('Unsafe Codex directory registry.')
+    }
+    await mapWithConcurrency(await readdir(folder), 8, async (name) => {
+      const id = name.slice(0, -5)
+      if (!name.endsWith('.json') || !isLinkedCodexProfileId(id)) {
+        return
+      }
+      // A damaged reservation must still keep an old transcript out of the official account.
+      const link = await readCodexLink(id, userData).catch(() => null)
+      index.set(id, link?.path ?? null)
+    })
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      reservations.set(userData, null)
+      return
+    }
+  }
+  reservations.set(userData, index)
+}
+
 export function linkedCodexIdForHome(path: string): string | undefined {
   if (!isAbsolute(path) || !hasAppEnvironment()) {
     return undefined
   }
   const id = linkedCodexId(path)
-  return existsSync(linkFile(id, getProfileUserDataPath())) ? id : undefined
+  return directoryIndex(getProfileUserDataPath()).has(id) ? id : undefined
 }
 
-export function readCodexLink(id: string, userData = getProfileUserDataPath()): DirectoryIdentity {
+export function reservedCodexHome(id: string, userData: string): string {
+  const home = directoryIndex(userData).get(id)
+  if (!home) {
+    throw new Error('Codex directory binding unavailable.')
+  }
+  return home
+}
+
+export async function readCodexLink(
+  id: string,
+  userData = getProfileUserDataPath()
+): Promise<DirectoryIdentity> {
   try {
     const file = linkFile(id, userData)
-    const stats = lstatSync(file)
-    if (
-      !lstatSync(dirname(file)).isDirectory() ||
-      !stats.isFile() ||
-      stats.nlink !== 1 ||
-      stats.size > 32768
-    ) {
+    if (!(await lstat(dirname(file))).isDirectory()) {
       throw new Error('Invalid Codex directory binding.')
     }
-    const link: unknown = JSON.parse(readFileSync(file, 'utf8'))
+    const raw = await readCodexProfileFile(file, 32768)
+    const link: unknown = raw && JSON.parse(raw)
     if (
       link &&
       typeof link === 'object' &&
@@ -160,12 +208,19 @@ export async function checkLinkedCodexPath(
   id: string,
   userData = getProfileUserDataPath()
 ): Promise<string> {
-  const link = readCodexLink(id, userData)
+  const link = await readCodexLink(id, userData)
   await assertIndependentCodexPath(link.path, [], userData)
   const current = await codexDirectoryIdentity(link.path)
-  if (link.identity !== current.identity || current.path !== link.path) {
+  const index = directoryIndex(userData)
+  const reserved = index.get(id)
+  if (
+    link.identity !== current.identity ||
+    current.path !== link.path ||
+    (reserved && reserved !== current.path)
+  ) {
     throw new Error('Codex directory was replaced.')
   }
+  index.set(id, current.path)
   return link.path
 }
 

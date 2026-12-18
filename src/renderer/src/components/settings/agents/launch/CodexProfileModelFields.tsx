@@ -56,7 +56,9 @@ export function CodexProfileModelFields({
           className="min-h-0"
           value={modelText}
           spellCheck={false}
-          placeholder="gpt-5.4, gpt-5.3-codex"
+          placeholder={t('settings.agents.codexProfiles.example', 'e.g. {{value}}', {
+            value: 'gpt-5.4, gpt-5.3-codex'
+          })}
           aria-invalid={invalid}
           onChange={(event) => onChange(event.target.value)}
         />

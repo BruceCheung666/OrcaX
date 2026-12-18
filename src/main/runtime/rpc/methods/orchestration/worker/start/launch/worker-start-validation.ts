@@ -114,7 +114,9 @@ export async function prepareLocalWorkerStart(args: {
       'Creation and setup options apply only to new-child or new-top-level worktrees.'
     )
   }
-  const profile = await workerCodexProfile(runtime, params)
+  const selector = params.codexProfile ?? params.inheritedCodexProfileId
+  const profile =
+    selector === undefined ? undefined : await workerCodexProfile(runtime, params, selector)
   return resolveWorkerStartAgent({
     runtime,
     openCodeModelLaunchSupported: args.openCodeModelLaunchSupported,

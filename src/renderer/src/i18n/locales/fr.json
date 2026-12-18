@@ -1250,13 +1250,13 @@
         "invalidName": "Saisissez un nom de 64 caractères maximum.",
         "url": "URL de base du fournisseur",
         "invalidUrl": "Utilisez HTTPS ou HTTP en local. Omettez /responses, les identifiants et les paramètres de requête.",
-        "model": "Modèle",
-        "invalidModel": "Saisissez l’ID du modèle du fournisseur sans espaces.",
         "key": "Variable d’environnement de la clé API",
         "secret": "Définissez la clé sur l’hôte d’exécution. Saisissez ici uniquement le nom de la variable.",
         "invalidKey": "Utilisez un nom dédié en majuscules se terminant par _API_KEY, comme RELAY_API_KEY.",
         "changedEndpoint": "Au redémarrage, les sessions existantes enverront leur historique et la clé configurée à cette nouvelle adresse.",
-        "placeholder": "Relais A"
+        "placeholder": "Relais A",
+        "example": "p. ex. {{value}}",
+        "keyFile": "{{key}} dans {{file}}"
       },
       "environmentName": "Nom de la variable d’environnement",
       "environmentValue": "Valeur de {{name}}",

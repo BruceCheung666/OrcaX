@@ -625,13 +625,13 @@
         "invalidName": "Introduce un nombre de hasta 64 caracteres.",
         "url": "URL base del proveedor",
         "invalidUrl": "Usa HTTPS o HTTP local. Omite /responses, las credenciales y los parámetros de consulta.",
-        "model": "Modelo",
-        "invalidModel": "Introduce el ID de modelo del proveedor sin espacios.",
         "key": "Variable de entorno de la clave de API",
         "secret": "Configura la clave en el host de ejecución. Escribe aquí solo el nombre de la variable.",
         "invalidKey": "Usa un nombre específico en mayúsculas que termine en _API_KEY, como RELAY_API_KEY.",
         "changedEndpoint": "Al reiniciarse, las sesiones existentes enviarán su historial y la clave configurada a esta nueva dirección.",
-        "placeholder": "Proveedor A"
+        "placeholder": "Proveedor A",
+        "example": "p. ej., {{value}}",
+        "keyFile": "{{key}} en {{file}}"
       },
       "environmentName": "Nombre de la variable de entorno",
       "environmentValue": "Valor de {{name}}",

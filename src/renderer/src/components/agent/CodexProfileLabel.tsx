@@ -32,13 +32,14 @@ function HostProfile({ id, executionHostId }: ProfileProps): React.JSX.Element {
 
 function ProfileLabel({ name }: { name: string | null | undefined }): React.JSX.Element {
   const t = useTranslate()
+  const agent = t('auto.lib.agent.catalog.760bc6883d', 'Codex')
   const text =
     name === null
       ? '…'
       : (name ?? t('settings.agents.codexProfiles.unavailable', 'Profile unavailable'))
   return (
-    <span className="pane-codex-profile" title={`Codex · ${text}`}>
-      <span>Codex · </span>
+    <span className="pane-codex-profile" title={`${agent} · ${text}`}>
+      <span>{agent} · </span>
       <bdi>{text}</bdi>
     </span>
   )

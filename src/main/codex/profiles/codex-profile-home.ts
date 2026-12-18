@@ -7,7 +7,7 @@ import {
   parseCodexProfile,
   type CodexProfile
 } from '../../../shared/agent-accounts/codex/codex-profiles'
-import { linkedCodexIdForHome, readCodexLink } from './codex-linked-path'
+import { linkedCodexIdForHome, reservedCodexHome } from './codex-linked-path'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 
 export const CODEX_PROFILE_DIRECTORY = 'codex-profiles'
@@ -17,7 +17,7 @@ export function codexProfileHome(id: string, userData = getProfileUserDataPath()
     throw new Error('Invalid Codex profile ID.')
   }
   return isLinkedCodexProfileId(id)
-    ? readCodexLink(id, userData).path
+    ? reservedCodexHome(id, userData)
     : join(userData, CODEX_PROFILE_DIRECTORY, id)
 }
 

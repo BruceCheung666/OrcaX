@@ -58,6 +58,8 @@ export function CodexProfileForm({
   const [working, setWorking] = useState(!!draft.linked)
   const [reviewed, setReviewed] = useState(false)
   const sourceId = useId()
+  const example = (value: string) =>
+    t('settings.agents.codexProfiles.example', 'e.g. {{value}}', { value })
   const busy = pending || working
   const models = modelIds(modelText)
   const model = models.includes(draft.model) ? draft.model : (models[0] ?? '')
@@ -100,7 +102,10 @@ export function CodexProfileForm({
     }
   }, [editor, owner])
 
-  const changeSource = (next: Source) => {
+  const changeSource = (next: string) => {
+    if (next !== 'managed' && next !== 'link' && next !== 'create') {
+      return
+    }
     setProblem(null)
     setAttempted(false)
     setSource(next)
@@ -111,16 +116,13 @@ export function CodexProfileForm({
   const tool = async (request: CodexProfileToolRequest) => {
     setWorking(true)
     setProblem(null)
-    try {
-      const result = await runCodexProfileTool(owner, request)
-      if ('problem' in result) {
-        setProblem(result.problem)
-        return null
-      }
-      return result
-    } finally {
-      setWorking(false)
+    const result = await runCodexProfileTool(owner, request)
+    setWorking(false)
+    if ('problem' in result) {
+      setProblem(result.problem)
+      return null
     }
+    return result
   }
   const inspect = async () => {
     const result = await tool({ action: 'inspect', path })
@@ -209,7 +211,8 @@ export function CodexProfileForm({
         if (
           event.key === 'Escape' &&
           !event.defaultPrevented &&
-          event.currentTarget.contains(event.target as Node) &&
+          event.target instanceof Node &&
+          event.currentTarget.contains(event.target) &&
           !event.nativeEvent.isComposing &&
           !busy
         ) {
@@ -224,11 +227,7 @@ export function CodexProfileForm({
             <Label htmlFor={sourceId}>
               {t('settings.agents.codexProfiles.source', 'Configuration source')}
             </Label>
-            <Select
-              value={source}
-              onValueChange={(next) => changeSource(next as Source)}
-              disabled={busy}
-            >
+            <Select value={source} onValueChange={changeSource} disabled={busy}>
               <SelectTrigger id={sourceId} size="sm" className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -268,7 +267,7 @@ export function CodexProfileForm({
               <ProfileField
                 label={t('settings.agents.codexProfiles.directory', 'Codex home on this host')}
                 value={path}
-                placeholder="~/.codex_gorilla"
+                placeholder={example('~/.codex_gorilla')}
                 onChange={(value) => {
                   setPath(value)
                   setReviewed(false)
@@ -309,7 +308,7 @@ export function CodexProfileForm({
           <ProfileField
             label={t('settings.agents.codexProfiles.provider', 'Provider ID')}
             value={provider}
-            placeholder="gorilla"
+            placeholder={example('gorilla')}
             onChange={setProvider}
             error={false}
           />
@@ -322,7 +321,11 @@ export function CodexProfileForm({
               </p>
               <p className="text-muted-foreground">{draft.baseUrl}</p>
               <p className="text-muted-foreground">
-                {draft.apiKeyEnv || 'auth.json · OPENAI_API_KEY'}
+                {draft.apiKeyEnv ||
+                  t('settings.agents.codexProfiles.keyFile', '{{key}} in {{file}}', {
+                    key: 'OPENAI_API_KEY',
+                    file: 'auth.json'
+                  })}
               </p>
             </div>
           ) : null
@@ -331,7 +334,7 @@ export function CodexProfileForm({
             <ProfileField
               label={t('settings.agents.codexProfiles.url', 'Provider base URL')}
               value={draft.baseUrl}
-              placeholder="https://api.example.com/v1"
+              placeholder={example('https://api.example.com/v1')}
               onChange={(baseUrl) => setDraft({ ...draft, baseUrl })}
               error={
                 invalid === 'baseUrl' &&
@@ -344,7 +347,7 @@ export function CodexProfileForm({
             <ProfileField
               label={t('settings.agents.codexProfiles.key', 'API key environment variable')}
               value={draft.apiKeyEnv}
-              placeholder="RELAY_API_KEY"
+              placeholder={example('RELAY_API_KEY')}
               description={t(
                 'settings.agents.codexProfiles.secret',
                 'Set the key on the execution host. Enter only the variable name here.'

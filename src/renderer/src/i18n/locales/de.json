@@ -1676,13 +1676,13 @@
         "invalidName": "Gib einen Namen mit maximal 64 Zeichen ein.",
         "url": "Basis-URL des Anbieters",
         "invalidUrl": "Nutze HTTPS oder lokales HTTP. Lass /responses, Zugangsdaten und Abfrageparameter weg.",
-        "model": "Modell",
-        "invalidModel": "Gib die Modell-ID des Anbieters ohne Leerzeichen ein.",
         "key": "Umgebungsvariable für den API-Schlüssel",
         "secret": "Lege den Schlüssel auf dem ausführenden Host fest. Gib hier nur den Variablennamen ein.",
         "invalidKey": "Verwende einen eigenen Namen in Großbuchstaben mit der Endung _API_KEY, z. B. RELAY_API_KEY.",
         "changedEndpoint": "Nach dem Neustart senden bestehende Sitzungen ihren Verlauf und den konfigurierten Schlüssel an diese neue Adresse.",
-        "placeholder": "Relay A"
+        "placeholder": "Relay A",
+        "example": "z. B. {{value}}",
+        "keyFile": "{{key}} in {{file}}"
       },
       "environmentName": "Name der Umgebungsvariablen",
       "environmentValue": "Wert für {{name}}",

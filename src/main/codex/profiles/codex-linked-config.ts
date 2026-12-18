@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
-import { constants } from 'node:fs'
-import { lstat, open, readdir } from 'node:fs/promises'
+import { lstat, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse } from 'smol-toml'
 import {
@@ -8,51 +7,12 @@ import {
   providerBaseUrl,
   type CodexProfile
 } from '../../../shared/agent-accounts/codex/codex-profiles'
-import type { CodexProfileToolProblem } from '../../../shared/agent-accounts/codex/codex-profile-tools'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { CodexDirectoryError, readCodexProfileFile } from './codex-profile-file'
 import { AgentSessionPreSpawnError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { checkLinkedCodexPath, linkedCodexId } from './codex-linked-path'
 
-export class CodexDirectoryError extends Error {
-  constructor(readonly problem: CodexProfileToolProblem) {
-    super('Cannot use this Codex directory.')
-  }
-}
-
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-async function readOptionalFile(home: string, file: string, limit: number): Promise<string | null> {
-  const path = join(home, file)
-  const stat = await lstat(path).catch((error: unknown) => {
-    if (isDefinitiveAbsence(error)) {
-      return null
-    }
-    throw error
-  })
-  if (!stat) {
-    return null
-  }
-  if (!stat.isFile() || stat.nlink !== 1 || stat.size > limit) {
-    throw new CodexDirectoryError('directory')
-  }
-  const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
-  try {
-    const current = await handle.stat()
-    if (
-      !current.isFile() ||
-      current.ino !== stat.ino ||
-      current.dev !== stat.dev ||
-      current.nlink !== 1 ||
-      current.size > limit
-    ) {
-      throw new CodexDirectoryError('directory')
-    }
-    return await handle.readFile('utf8')
-  } finally {
-    await handle.close()
-  }
 }
 
 async function verifyStore(home: string): Promise<void> {
@@ -132,7 +92,7 @@ export function linkedProfileMetadata(
 
 async function readDirectory(home: string) {
   await verifyStore(home)
-  const raw = await readOptionalFile(home, 'config.toml', 1024 * 1024)
+  const raw = await readCodexProfileFile(join(home, 'config.toml'), 1024 * 1024)
   if (!raw) {
     throw new CodexDirectoryError('config')
   }
@@ -179,7 +139,7 @@ async function readDirectory(home: string) {
   ) {
     throw new CodexDirectoryError('credentials')
   }
-  const key = fileApiKey(await readOptionalFile(home, 'auth.json', 65536))
+  const key = fileApiKey(await readCodexProfileFile(join(home, 'auth.json'), 65536))
   const apiKeyEnv =
     typeof entry.env_key === 'string' && entry.env_key !== 'OPENAI_API_KEY' ? entry.env_key : ''
   if (!apiKeyEnv && !key) {

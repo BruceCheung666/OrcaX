@@ -30,8 +30,9 @@ it('keeps a named Codex session’s model across a serialized terminal restore',
     }
     const saved = JSON.stringify(start.launchConfig)
     expect(saved).not.toContain('A private first message')
+    const restored: typeof start.launchConfig = JSON.parse(saved)
     const resumed = buildAgentResumeStartupPlan({
-      ...(JSON.parse(saved) as typeof start.launchConfig),
+      ...restored,
       agent: 'codex',
       providerSession: { key: 'session_id', id: 'test-thread' },
       cmdOverrides: { codex: 'different-command' },

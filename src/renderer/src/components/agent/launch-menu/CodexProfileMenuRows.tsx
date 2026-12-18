@@ -125,10 +125,11 @@ export function CodexProfileMenuRows({
                   aria-label={choose}
                   title={choose}
                   disabled={disabled}
-                  className="px-2"
                 />
                 <DropdownMenuSubContent variant="picker" scrollable className="max-w-xs">
-                  <DropdownMenuLabel className="truncate">{label}</DropdownMenuLabel>
+                  <DropdownMenuLabel>
+                    <span className="block truncate">{label}</span>
+                  </DropdownMenuLabel>
                   {models.map((modelId) => (
                     <div key={modelId}>
                       {launchRow(

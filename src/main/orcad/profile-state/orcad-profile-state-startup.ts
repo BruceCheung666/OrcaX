@@ -1,6 +1,7 @@
 import { createProfileStateStoreForStartup } from '../../persistence/profile-state/startup/profile-state-startup-authority'
 import type { ProfileStateStoreFactoryResult } from '../../persistence/profile-state/startup/profile-state-store-factory'
 import { ensureActiveOrcaProfile } from '../../orca-profiles/profile-index-store'
+import { loadCodexLinkReservations } from '../../codex/profiles/codex-linked-path'
 import { retireCloudState } from '../../orca-profiles/retire-cloud-state'
 import { initOrcaProfilePaths } from '../../orca-profiles/profile-storage-paths'
 import { initSshHostKeyStoreFile } from '../../ssh/host-keys/ssh-host-key-store'
@@ -54,6 +55,7 @@ export async function createOrcadProfileStateStartup(
   const wsl = desktopCoreWslStartup
   initOrcaProfilePaths()
   await retireCloudState(userDataPath)
+  await loadCodexLinkReservations(userDataPath)
   const profile = ensureActiveOrcaProfile(userDataPath)
   await wsl?.beforeDriveAnswers(profile.profile.id)
   // As main does: install the access gate's mapped-drive checks, then seed saved drive answers,

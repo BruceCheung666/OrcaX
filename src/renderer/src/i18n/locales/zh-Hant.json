@@ -1676,13 +1676,13 @@
         "invalidName": "請輸入不超過 64 個字元的名稱。",
         "url": "供應商基礎 URL",
         "invalidUrl": "請使用 HTTPS 或本機 HTTP，省略 /responses、認證資訊及查詢參數。",
-        "model": "模型",
-        "invalidModel": "請輸入供應商的模型 ID，不可包含空格。",
         "key": "API 金鑰環境變數",
         "secret": "請在執行智能體的主機上設定金鑰，這裡只需輸入變數名稱。",
         "invalidKey": "請使用以 _API_KEY 結尾的專用大寫變數名稱，例如 RELAY_API_KEY。",
         "changedEndpoint": "重新啟動後，現有工作階段會將歷史記錄和設定的金鑰傳送至新位址。",
-        "placeholder": "轉接 A"
+        "placeholder": "轉接 A",
+        "example": "例如 {{value}}",
+        "keyFile": "{{file}} 中的 {{key}}"
       },
       "environmentName": "環境變數名稱",
       "environmentValue": "{{name}} 的值",

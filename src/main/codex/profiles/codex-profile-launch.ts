@@ -1,24 +1,20 @@
 import { createHash } from 'node:crypto'
 import { lstat, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { parse, stringify } from 'smol-toml'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import {
   CODEX_PROFILE_ENV,
   linkedCodexKeyAlias,
-  codexProfileProvider,
+  CODEX_PROFILE_SECRET_PREFIX,
   type CodexProfile
 } from '../../../shared/agent-accounts/codex/codex-profiles'
 import { readEnvironmentVariable } from '../../../shared/shell/launch/environment-overlay'
-import {
-  readRawTomlConfig,
-  writeTomlConfigAtomically
-} from '../configuration/toml/config-toml-atomic-write'
+import { writeCodexProfileConfigOffMain } from '../trust/project-trust/codex-project-trust-worker-client'
+import { runExclusivelyForCodexTrustConfig } from '../trust/toml/codex-trust-config-mutation-queue'
 import { AgentSessionPreSpawnError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { verifyLinkedCodexProfile } from './codex-linked-config'
 import { codexProfileHome } from './codex-profile-home'
 
-const PROFILE_SECRET_PREFIX = 'ORCAX_CODEX_RELAY_'
 const CODEX_INHERITED_KEYS = [
   CODEX_PROFILE_ENV,
   'OPENAI_API_KEY',
@@ -57,7 +53,7 @@ export function codexProfileKeyAlias(profile: CodexProfile): string {
   const hash = createHash('sha256')
     .update(JSON.stringify([profile.id, profile.baseUrl, profile.apiKeyEnv]))
     .digest('hex')
-  return `${PROFILE_SECRET_PREFIX}${hash.slice(0, 32).toUpperCase()}_API_KEY`
+  return `${CODEX_PROFILE_SECRET_PREFIX}${hash.slice(0, 32).toUpperCase()}_API_KEY`
 }
 
 export function codexProfileEnvDeletions(
@@ -77,7 +73,7 @@ export function codexProfileEnvDeletions(
     const upper = name.toUpperCase()
     if (
       keys.has(upper) ||
-      (upper.startsWith(PROFILE_SECRET_PREFIX) && name !== alias) ||
+      (upper.startsWith(CODEX_PROFILE_SECRET_PREFIX) && name !== alias) ||
       (selected && /^(OPENAI_|CHATGPT_|CODEX_(?:OAUTH|AUTH|REMOTE|API|SQLITE)_)/.test(upper))
     ) {
       keys.add(name)
@@ -194,59 +190,19 @@ export async function prepareCodexProfileHome(
     return (await verifyLinkedCodexProfile(profile, options.userData)).home
   }
   const home = codexProfileHome(profile.id, options.userData)
-  await verifyCodexProfileHome(home)
-  const hooks = options.hooks
-    ? await import('./codex-profile-hooks').then(({ isolatedCodexProfileHooks }) =>
-        isolatedCodexProfileHooks(home)
+  const hookAnswer = options.hooks
+    ? await import('../trust/hooks/codex-hook-hash-lookup').then(
+        ({ readKnownCodexHookAnswerAsync }) => readKnownCodexHookAnswerAsync()
       )
     : undefined
-  const path = join(home, 'config.toml')
-  const previous = readRawTomlConfig(path)
-  const prior = previous ? parse(previous) : {}
-  const alias = codexProfileKeyAlias(profile)
-  const provider = codexProfileProvider(profile.id)
-  const config = stringify({
-    model: profile.model,
-    model_provider: provider,
-    cli_auth_credentials_store: 'file',
-    model_providers: {
-      [provider]: {
-        name: profile.name,
-        base_url: profile.baseUrl,
-        wire_api: 'responses',
-        env_key: alias,
-        requires_openai_auth: false
-      }
-    },
-    shell_environment_policy: {
-      exclude: [
-        `${PROFILE_SECRET_PREFIX}*`,
-        profile.apiKeyEnv,
-        'OPENAI_*',
-        'CHATGPT_*',
-        'CODEX_API_KEY'
-      ]
-    },
-    ...(prior.projects ? { projects: prior.projects } : {}),
-    ...(prior.notice ? { notice: prior.notice } : {}),
-    ...(hooks ? { hooks: { state: hooks.state } } : {})
+  await runExclusivelyForCodexTrustConfig(join(home, 'config.toml'), async () => {
+    await verifyCodexProfileHome(home)
+    await writeCodexProfileConfigOffMain({
+      home,
+      profile,
+      alias: codexProfileKeyAlias(profile),
+      hookAnswer
+    })
   })
-  if (
-    config !== previous &&
-    !writeTomlConfigAtomically(path, config, previous, { backup: false, refuseWslTarget: true })
-  ) {
-    throw new Error('Codex profile changed during launch. Try again.')
-  }
-  if (hooks) {
-    hooks.publish()
-  } else {
-    const hookFile = join(home, 'hooks.json')
-    const old = readRawTomlConfig(hookFile)
-    if (old !== null && old !== '{"hooks":{}}') {
-      if (!writeTomlConfigAtomically(hookFile, '{"hooks":{}}', old, { backup: false })) {
-        throw new Error('Codex hooks changed during launch.')
-      }
-    }
-  }
   return home
 }
