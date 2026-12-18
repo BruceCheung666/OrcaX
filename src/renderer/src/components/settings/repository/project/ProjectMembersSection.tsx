@@ -135,8 +135,8 @@ export function ProjectMembersSection({
           sourcePath: probed.path,
           sourceHostId: repoHostId
         }
-    if (member.kind === 'git' && probed.gitRemoteIdentity) {
-      member.gitRemoteIdentity ??= probed.gitRemoteIdentity
+    if (member.kind === 'git' && !member.gitRemoteIdentity && probed.gitRemoteIdentity) {
+      return { ...member, gitRemoteIdentity: probed.gitRemoteIdentity }
     }
     return member
   }

@@ -391,12 +391,11 @@ export function RemoteFileBrowser({
               )}
       </p>
       <div className="flex items-center justify-end gap-2">
-        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={onCancel}>
+        <Button variant="ghost" size="toolbar" onClick={onCancel}>
           {t('auto.components.sidebar.RemoteFileBrowser.f8b1deb1a4', 'Cancel')}
         </Button>
         <Button
-          size="sm"
-          className="h-7 text-xs"
+          size="toolbar"
           onClick={handleSelect}
           disabled={selectDisabled}
           title={resolvedPath}
