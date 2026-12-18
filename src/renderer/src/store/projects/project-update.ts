@@ -3,10 +3,10 @@ import { toast } from 'sonner'
 import type { AppState } from '../types'
 import type { Project } from '../../../../shared/project/project-types'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
-import { runtimeEnvironmentSupportsCapability } from '../../runtime/rpc/compatibility/runtime-capability-proof'
+import { runtimeEnvironmentSupportsCapabilities } from '../../runtime/rpc/compatibility/runtime-capability-proof'
 import {
   WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY,
-  WORKSPACE_RESOURCES_RUNTIME_CAPABILITY
+  workspacePlanCapabilities
 } from '../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import { notifyInstalledAgentSkillsChanged } from '@/hooks/skills/discovery/installed-agent-skill-discovery'
 import type { RepoSlice } from '../repos/repo-state'
@@ -32,21 +32,24 @@ async function checkWorkspaceConfigSupport(
   config: Project['config'],
   members?: Project['members']
 ): Promise<void> {
-  const memberWorktrees =
-    members?.some((member) => member.sparsePresets || member.worktreeSharedPaths) ||
-    config?.workspaceTemplates?.some((template) =>
-      template.resources.some((entry) => entry.sparsePresetId)
-    )
-  if (
-    target.kind === 'environment' &&
-    (memberWorktrees || config?.workspaceMode || config?.workspaceTemplates) &&
-    !(await runtimeEnvironmentSupportsCapability(
-      target.environmentId,
-      memberWorktrees
-        ? WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY
-        : WORKSPACE_RESOURCES_RUNTIME_CAPABILITY
-    ))
-  ) {
+  if (target.kind !== 'environment') {
+    return
+  }
+  const memberWorktrees = members?.some(
+    (member) => member.sparsePresets || member.worktreeSharedPaths
+  )
+  if (!memberWorktrees && !config?.workspaceMode && !config?.workspaceTemplates) {
+    return
+  }
+  const resources = config?.workspaceTemplates?.flatMap((template) => template.resources)
+  const required = new Set(workspacePlanCapabilities({ resources }))
+  if (memberWorktrees) {
+    required.add(WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY)
+  }
+  const supported = await runtimeEnvironmentSupportsCapabilities(target.environmentId, [
+    ...required
+  ])
+  if (supported.includes(false)) {
     throw new Error('Update OrcaX on the project host to save workspace settings.')
   }
 }

@@ -5,7 +5,7 @@ import { normalizeSparsePresetDirectories } from '../../../ipc/repos/sparse-pres
 
 export function memberWorktreeFiles(member: ProjectMember, choice?: WorkspaceResourceChoice) {
   const { sparsePresetId, mode } = choice ?? {}
-  if (member.kind !== 'git' || (mode && mode !== 'worktree')) {
+  if (member.kind !== 'git' || mode === 'existing' || mode === 'shared') {
     if (sparsePresetId !== undefined) {
       throw new Error('Sparse checkout requires a new Git worktree.')
     }

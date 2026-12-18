@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { memberWorktreePath } from '../../workspace/member-worktree-path'
+import { WORKSPACE_RESOURCE_MODES } from '../../workspace/workspace'
 
 const sparsePresetId = () => z.string().trim().min(1).max(256)
 
@@ -27,13 +28,14 @@ export function projectMemberWorktreeFields() {
 function resourceSchema() {
   return z
     .object({
-      mode: z.enum(['worktree', 'shared', 'existing']).optional(),
+      mode: z.enum(WORKSPACE_RESOURCE_MODES).optional(),
       resourceId: z.string().trim().min(1).max(256),
       sparsePresetId: sparsePresetId().optional(),
       branch: z.string().trim().min(1).max(256).optional(),
       baseRef: z.string().trim().min(1).max(256).optional()
     })
     .strict()
+    .refine(({ mode, branch, baseRef }) => mode !== 'existing-branch' || (!!branch && !baseRef))
 }
 export function workspaceTemplatesSchema() {
   return z
@@ -41,7 +43,11 @@ export function workspaceTemplatesSchema() {
       z
         .object({
           name: z.string().trim().min(1).max(64),
-          resources: z.array(resourceSchema().omit({ branch: true })).max(128)
+          resources: z
+            .array(
+              resourceSchema().refine((entry) => !entry.branch || entry.mode === 'existing-branch')
+            )
+            .max(128)
         })
         .strict()
     )
@@ -133,7 +139,7 @@ export const WorkspaceMemberChangeParams = lazyZodSchema(() =>
       sparsePresetId: sparsePresetId().nullish(),
       branch: z.string().trim().min(1).max(256).nullish(),
       baseRef: z.string().trim().min(1).max(256).nullish(),
-      mode: z.enum(['worktree', 'shared', 'existing']).optional()
+      mode: z.enum(WORKSPACE_RESOURCE_MODES).optional()
     })
     .strict()
 )

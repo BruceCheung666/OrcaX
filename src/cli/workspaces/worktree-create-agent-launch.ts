@@ -51,7 +51,7 @@ export async function createWorktreeWithAgent(args: {
   const { client, flags, create, launch, json, rawArgs } = args
   const capabilities = await getAgentLaunchCapabilities(client)
   if (create.workspacePlan) {
-    requireWorkspaceResources(capabilities)
+    requireWorkspaceResources(capabilities, flags)
   }
   if (
     !capabilities?.includes(AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY) ||

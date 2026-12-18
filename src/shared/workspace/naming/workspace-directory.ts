@@ -58,7 +58,9 @@ export function workspaceNamingIssue(
     return 'branch'
   }
   if (
-    naming?.resources?.some((resource) => resource.branch && !validWorkspaceBranch(resource.branch))
+    naming?.resources?.some(({ mode, branch }) =>
+      branch ? !validWorkspaceBranch(branch) : mode === 'existing-branch'
+    )
   ) {
     return 'member'
   }

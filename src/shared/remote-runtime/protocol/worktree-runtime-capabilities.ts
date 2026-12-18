@@ -21,6 +21,8 @@ export const WORKSPACE_NAMING_RUNTIME_CAPABILITY = 'workspace.naming.v1' as cons
 export const WORKSPACE_RESOURCES_RUNTIME_CAPABILITY = 'workspace.resources.v1' as const
 export const WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY =
   'workspace.member-worktrees.v1' as const
+export const WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY =
+  'workspace.member-existing-branch.v1' as const
 export function workspacePlanCapabilities(plan: WorkspacePlan): readonly string[] {
   const required: string[] = [WORKSPACE_RESOURCES_RUNTIME_CAPABILITY]
   if (plan.branch || plan.directory) {
@@ -28,6 +30,9 @@ export function workspacePlanCapabilities(plan: WorkspacePlan): readonly string[
   }
   if (plan.resources?.some((entry) => entry.sparsePresetId)) {
     required.push(WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY)
+  }
+  if (plan.resources?.some((entry) => entry.mode === 'existing-branch')) {
+    required.push(WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY)
   }
   return required
 }
@@ -164,6 +169,7 @@ export const WORKTREE_RUNTIME_CAPABILITIES = [
   WORKSPACE_NAMING_RUNTIME_CAPABILITY,
   WORKSPACE_RESOURCES_RUNTIME_CAPABILITY,
   WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY,
+  WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY,
   PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
   PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY,
   PROJECT_HOST_SETUP_HOST_TARGET_RUNTIME_CAPABILITY,

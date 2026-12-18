@@ -249,7 +249,7 @@ export function resolveManagedWorkspacePlan(
       choice?.mode &&
       (resource.kind === 'folder'
         ? choice.mode !== 'shared'
-        : !['worktree', 'existing'].includes(choice.mode))
+        : !['worktree', 'existing-branch', 'existing'].includes(choice.mode))
     ) {
       throw new Error('Invalid workspace resource mode')
     }
@@ -257,7 +257,7 @@ export function resolveManagedWorkspacePlan(
     if (resource.mode === 'existing' && !resource.repoId) {
       throw new Error('Only registered repositories can use their existing checkout')
     }
-    if (resource.mode !== 'worktree') {
+    if (resource.mode === 'existing' || resource.mode === 'shared') {
       if (base || choice?.branch) {
         throw new Error('Shared resources cannot have branch overrides')
       }
@@ -266,8 +266,14 @@ export function resolveManagedWorkspacePlan(
     if (choice?.branch !== undefined) {
       resource.branch = gitRef(choice.branch)
       if (!validWorkspaceBranch(resource.branch)) {
-        throw new Error(`Invalid new branch for ${resource.displayName}.`)
+        throw new Error(`Invalid branch for ${resource.displayName}.`)
       }
+    }
+    if (resource.mode === 'existing-branch') {
+      if (!resource.branch || base !== undefined) {
+        throw new Error(`Choose an existing branch without a base for ${resource.displayName}.`)
+      }
+      continue
     }
     if (base !== undefined) {
       resource.baseRef = gitRef(base)

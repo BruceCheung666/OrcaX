@@ -17,6 +17,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { Project, ProjectMember } from '../../../../../shared/project/project-types'
+import { validWorkspaceBranch } from '../../../../../shared/workspace/naming/workspace-directory'
 import {
   workspaceTemplateIssue,
   type WorkspaceResourceChoice,
@@ -42,7 +43,10 @@ export function WorkspaceTemplates({
   const templates = project.config?.workspaceTemplates ?? []
   const members = new Map(resources.map((entry) => [entry.id, entry]))
   const valid = (entries: WorkspaceTemplate['resources']) =>
-    !workspaceTemplateIssue(members, entries)
+    !workspaceTemplateIssue(members, entries) &&
+    entries.every(
+      (entry) => entry.mode !== 'existing-branch' || validWorkspaceBranch(entry.branch ?? '')
+    )
   const apply = (entries: WorkspaceTemplate['resources']) =>
     setComposerWorkspacePlan(project.id, entries)
   const templateName = name?.trim() ?? ''
@@ -58,9 +62,10 @@ export function WorkspaceTemplates({
           ...templates,
           {
             name: templateName,
-            resources: choices.map(({ resourceId, mode, baseRef, sparsePresetId }) => ({
+            resources: choices.map(({ resourceId, mode, baseRef, branch, sparsePresetId }) => ({
               resourceId,
               mode,
+              ...(mode === 'existing-branch' ? { branch } : {}),
               sparsePresetId,
               baseRef
             }))

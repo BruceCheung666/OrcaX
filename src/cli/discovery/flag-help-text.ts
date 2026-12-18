@@ -1,6 +1,8 @@
 export const FLAG_HELP_TEXT: Record<string, string> = {
   'workspace-id': '--workspace-id <id>    Stable ID from orca workspace list',
   'member-base': '--member-base <id>=<ref>  Base for a selected member. Repeat for other members.',
+  'checkout-member':
+    '--checkout-member <id>=<branch>  Check out an existing local or remote branch in a new worktree. Repeat for other members.',
   'existing-member':
     '--existing-member <id>  Share edits with a registered checkout. Repeat to include more.',
   member: '--member <id>[=<branch>]  Include a project resource. Repeat to include more.',

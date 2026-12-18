@@ -11,6 +11,7 @@ import { worktreeCreateCapabilityRead } from './mobile-workspace-create-operatio
 import { MOBILE_TASKS_CAPABILITY } from '../../tasks/screen-state/mobile-tasks-capability'
 import {
   WORKSPACE_NAMING_RUNTIME_CAPABILITY,
+  WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY,
   WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY,
   WORKSPACE_RESOURCES_RUNTIME_CAPABILITY,
   WORKTREE_CREATE_REPLAY_ONLY_RUNTIME_CAPABILITY,
@@ -32,6 +33,7 @@ export type NewWorktreeRuntimeCapabilities = {
   taskFoldersSupported: boolean
   resourcesSupported: boolean
   memberWorktreesSupported: boolean
+  memberExistingBranchSupported: boolean
   namingSupported: boolean
   tasksSupported: boolean
   worktreeCreateIdempotency: WorktreeCreateIdempotencySupport | false
@@ -80,6 +82,9 @@ export async function readNewWorktreeRuntimeCapabilities(
         memberWorktreesSupported: capabilities.includes(
           WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY
         ),
+        memberExistingBranchSupported: capabilities.includes(
+          WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY
+        ),
         namingSupported: capabilities.includes(WORKSPACE_NAMING_RUNTIME_CAPABILITY),
         tasksSupported: capabilities.includes(MOBILE_TASKS_CAPABILITY),
         agentLaunch: readAgentLaunchSupport(capabilities),
@@ -108,6 +113,7 @@ export function useNewWorktreeRuntimeCapabilities(
 ): {
   taskFoldersSupported: boolean | undefined
   resourcesSupported: boolean
+  memberExistingBranchSupported: boolean
   namingSupported: boolean
   tasksSupported: boolean
   hostPlatform: NodeJS.Platform | null
@@ -249,12 +255,15 @@ export function useNewWorktreeRuntimeCapabilities(
   return {
     taskFoldersSupported: capabilities?.taskFoldersSupported,
     resourcesSupported: capabilities?.resourcesSupported ?? false,
+    memberExistingBranchSupported: capabilities?.memberExistingBranchSupported ?? false,
     namingSupported: capabilities?.namingSupported ?? false,
     getResourceSupport: (plan) =>
       getCapabilities().then(
         (latest) =>
           latest?.resourcesSupported === true &&
           (!(plan.directory || plan.branch) || latest.namingSupported) &&
+          (!plan.resources?.some((entry) => entry.mode === 'existing-branch') ||
+            latest.memberExistingBranchSupported) &&
           (!plan.resources?.some((entry) => entry.sparsePresetId) ||
             latest.memberWorktreesSupported)
       ),

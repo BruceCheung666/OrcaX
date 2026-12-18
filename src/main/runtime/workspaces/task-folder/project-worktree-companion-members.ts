@@ -20,8 +20,8 @@ import {
   copyWorktreeIncludedFiles,
   readWorktreeIncludeFromOrcaYaml
 } from './task-folder-include-copy'
+import { addTaskFolderGitMember } from './add-task-folder-git-member'
 import {
-  addTaskFolderGitMember,
   rollbackTaskFolderItems,
   runTaskFolderGit,
   type TaskFolderRollbackItem
@@ -159,7 +159,7 @@ export async function materializeCompanionMembersForWorktree(args: {
         continue
       }
 
-      const baseRef = await addTaskFolderGitMember({
+      const { baseRef, rollback } = await addTaskFolderGitMember({
         repoPath: companion.sourcePath,
         memberDisplayName: companion.displayName,
         memberOverrideBase: memberBaseBranches?.[companion.memberId],
@@ -170,12 +170,7 @@ export async function materializeCompanionMembersForWorktree(args: {
         checkoutPath,
         branchName
       })
-      rollbacks.push({
-        kind: 'git',
-        sourcePath: companion.sourcePath,
-        checkoutPath,
-        createdBranch: branchName
-      })
+      rollbacks.push(rollback)
 
       await copyCompanionIncludedFiles(
         companion.sourcePath,
@@ -208,7 +203,7 @@ export async function materializeCompanionMembersForWorktree(args: {
         ...(baseRef ? { baseRef } : {}),
         ...(gitdirPath ? { gitdirPath } : {}),
         ...(gitMarkerInode ? { gitMarkerInode, gitMarkerIdentityOrigin: 'creation' as const } : {}),
-        branchCreatedByOrca: true
+        branchCreatedByOrca: rollback.createdBranch !== undefined
       })
     }
 

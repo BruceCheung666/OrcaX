@@ -82,7 +82,7 @@ export async function createWorktreeIdempotently(args: {
               )
             }
             if (args.create.workspacePlan) {
-              requireWorkspaceResources(capabilities)
+              requireWorkspaceResources(capabilities, args.flags)
             }
             if (
               args.retryRequestId &&

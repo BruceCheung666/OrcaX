@@ -127,7 +127,10 @@ export async function materializePlainFolderTaskFolder(args: {
           ...(companion.sparsePresetId ? { sparsePresetId: companion.sparsePresetId } : {}),
           message,
           ...(companion.kind === 'git' && companion.mode !== 'existing'
-            ? { branch: companion.branch, baseRef: baseRef ?? baseBranch }
+            ? {
+                branch: companion.branch,
+                baseRef: companion.mode === 'existing-branch' ? undefined : (baseRef ?? baseBranch)
+              }
             : {})
         })
         warnings.push(`${companion.displayName}: ${message}`)

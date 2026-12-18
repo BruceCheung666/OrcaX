@@ -21,6 +21,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { ProjectMember } from '../../../../../../shared/project/project-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
+import { workspaceNamingIssue } from '../../../../../../shared/workspace/naming/workspace-directory'
 import {
   projectResources,
   type WorkspaceMemberChange,
@@ -265,7 +266,9 @@ export function WorkspaceResources({ worktree, repo, route }: Props): React.JSX.
               <Button
                 size="sm"
                 variant={detaching ? 'destructive' : 'default'}
-                disabled={busy}
+                disabled={
+                  busy || (!detaching && !!workspaceNamingIssue({ resources: [editing.change] }))
+                }
                 onClick={() => void submit(editing.change)}
               >
                 {actionLabel(editing.change.action)}

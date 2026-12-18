@@ -313,6 +313,165 @@ it('keeps shared files and same-ID sparse presets scoped to disk members across 
   }
 })
 
+it('preserves an existing branch when removing a workspace created alongside a remote-only base', async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-member-branch-')))
+  testState.dir = join(root, 'profile')
+  try {
+    const { OrcaRuntimeService } = await import('../../orca-runtime')
+    const store = createStore()
+    store.updateSettings({
+      workspaceDir: join(root, 'tasks'),
+      refreshLocalBaseRefOnWorktreeCreate: false
+    })
+    const runtime = new OrcaRuntimeService(store)
+    const { id: projectId } = await runtime.createWorkspaceProject('Shop')
+    const api = join(root, 'api')
+    const client = join(root, 'client')
+    const upstream = join(root, 'upstream')
+    const git = async (cwd: string, ...args: string[]) =>
+      (await gitExecFileAsync(args, { cwd })).stdout.trim()
+    await initRepo(api, ['src', 'docs'])
+    await initRepo(client)
+    await initRepo(upstream, ['protocol'])
+    await git(api, 'branch', 'team/keep')
+    await git(client, 'remote', 'add', 'origin', upstream)
+    await git(upstream, 'branch', 'team/release')
+    const tip = await git(api, 'rev-parse', 'refs/heads/team/keep')
+    store.updateProject(projectId, {
+      members: [
+        {
+          id: 'api',
+          displayName: 'api',
+          kind: 'git',
+          sourcePath: api,
+          sourceHostId: 'local',
+          sparsePresets: [
+            { id: 'src', name: 'Source', directories: ['src'], createdAt: 1, updatedAt: 1 }
+          ]
+        },
+        {
+          id: 'client',
+          displayName: 'client',
+          kind: 'git',
+          sourcePath: client,
+          sourceHostId: 'local'
+        }
+      ]
+    })
+    const { workspace } = await runtime.createProjectWorkspace(
+      WorkspaceCreateParams.parse({
+        projectId,
+        name: 'billing',
+        resources: [
+          {
+            resourceId: 'api',
+            mode: 'existing-branch',
+            branch: 'team/keep',
+            sparsePresetId: 'src'
+          },
+          { resourceId: 'client', branch: 'work', baseRef: 'team/release' }
+        ]
+      })
+    )
+    expect(workspace.status).toBe('ready')
+    const [server, app] = workspace.members
+    expect(await git(server.checkoutPath, 'symbolic-ref', 'HEAD')).toBe('refs/heads/team/keep')
+    expect(await git(api, 'symbolic-ref', 'HEAD')).toBe('refs/heads/main')
+    expect(await git(client, 'for-each-ref', '--format=%(refname)', 'refs/remotes')).toBe(
+      'refs/remotes/origin/team/release'
+    )
+    expect(await readFile(join(app.checkoutPath, 'protocol/config'), 'utf8')).toBe('protocol')
+    expect(app.baseRef).toBe('refs/remotes/origin/team/release')
+    await runtime.removeManagedWorktree(`workspace:${workspace.id}`, {
+      deleteBranch: true,
+      waitForBackgroundRemoval: true
+    })
+    await expect(readFile(join(server.checkoutPath, '.git'))).rejects.toMatchObject({
+      code: 'ENOENT'
+    })
+    expect(await git(api, 'rev-parse', 'refs/heads/team/keep')).toBe(tip)
+  } finally {
+    await closeTestStores()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+it('retries a remote-only branch as a sparse tracking checkout and preserves it on removal', async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-member-remote-')))
+  testState.dir = join(root, 'profile')
+  try {
+    const { OrcaRuntimeService } = await import('../../orca-runtime')
+    const store = createStore()
+    store.updateSettings({
+      workspaceDir: join(root, 'tasks'),
+      refreshLocalBaseRefOnWorktreeCreate: false
+    })
+    const runtime = new OrcaRuntimeService(store)
+    const { id: projectId } = await runtime.createWorkspaceProject('Shop')
+    const repo = join(root, 'client')
+    const remote = join(root, 'upstream')
+    await initRepo(repo, ['local'])
+    await initRepo(remote, ['protocol', 'assets'])
+    const git = async (cwd: string, ...args: string[]) =>
+      (await gitExecFileAsync(args, { cwd })).stdout.trim()
+    await git(repo, 'remote', 'add', 'origin', remote)
+    await git(repo, 'tag', 'team/release')
+    store.updateProject(projectId, {
+      members: [
+        {
+          id: 'client',
+          displayName: 'client',
+          kind: 'git',
+          sourcePath: repo,
+          sourceHostId: 'local',
+          defaultBaseBranch: 'main',
+          sparsePresets: [
+            { id: 'proto', name: 'Protocol', directories: ['protocol'], createdAt: 1, updatedAt: 1 }
+          ]
+        }
+      ]
+    })
+    const { workspace } = await runtime.createProjectWorkspace({
+      projectId,
+      name: 'billing',
+      resources: []
+    })
+    const change = {
+      workspaceId: workspace.id,
+      resourceId: 'client',
+      action: 'attach' as const,
+      mode: 'existing-branch' as const,
+      branch: 'team/release',
+      sparsePresetId: 'proto'
+    }
+    await expect(runtime.changeWorkspaceMember(change)).rejects.toThrow(/not found/)
+    expect(await git(repo, 'for-each-ref', 'refs/heads/team/release')).toBe('')
+    await git(remote, 'branch', 'team/release')
+    const {
+      members: [member]
+    } = await runtime.changeWorkspaceMember(change)
+    expect(await git(member.checkoutPath, 'symbolic-ref', 'HEAD')).toBe('refs/heads/team/release')
+    expect(await git(member.checkoutPath, 'rev-parse', '--symbolic-full-name', '@{upstream}')).toBe(
+      'refs/remotes/origin/team/release'
+    )
+    expect(await git(repo, 'symbolic-ref', 'HEAD')).toBe('refs/heads/main')
+    expect(await readFile(join(member.checkoutPath, 'protocol/config'), 'utf8')).toBe('protocol')
+    await expect(readFile(join(member.checkoutPath, 'assets/config'))).rejects.toMatchObject({
+      code: 'ENOENT'
+    })
+    await runtime.removeManagedWorktree(`workspace:${workspace.id}`, {
+      deleteBranch: true,
+      waitForBackgroundRemoval: true
+    })
+    expect(await git(repo, 'rev-parse', 'refs/heads/team/release')).toBe(
+      await git(remote, 'rev-parse', 'HEAD')
+    )
+  } finally {
+    await closeTestStores()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 it('keeps standalone projects and empty workspace identities through catalog projection and SQLite reload', async () => {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-standalone-')))
   testState.dir = join(root, 'profile')

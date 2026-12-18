@@ -3,10 +3,10 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 export const WORKTREE_CREATE_COMMAND_SPEC: CommandSpec = {
   path: ['worktree', 'create'],
-  repeatableFlags: ['reference', 'member', 'member-base', 'existing-member'],
+  repeatableFlags: ['reference', 'member', 'member-base', 'existing-member', 'checkout-member'],
   summary: 'Create a new Orca-managed worktree',
   usage:
-    'orca worktree create --name <name> [--repo <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] [--agent <id>] [--prompt <text>] [--model <id>] [--effort <level>] [--surface chat|terminal] [--setup run|skip|inherit] [--existing-member <id>...] [--member <id>[=<branch>]... [--member-base <id>=<ref>...] | --empty] [--base-branch <ref>] [--branch <name>] [--reference <url-or-jira-key>...] [--reference-site <id>] [--issue <number>] [--pr <number>] [--linear-issue <identifier-or-url>] [--gitlab-issue <number-or-url>] [--gitlab-mr <number-or-url>] [--comment <text>] [--parent-worktree <selector> [--parent-environment <environment>]] [--no-parent] [--run-hooks] [--activate] [--retry-launch <operationId>] [--retry-request <id>] [--json]',
+    'orca worktree create --name <name> [--repo <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] [--agent <id>] [--prompt <text>] [--model <id>] [--effort <level>] [--surface chat|terminal] [--setup run|skip|inherit] [--existing-member <id>...] [--checkout-member <id>=<branch>...] [--member <id>[=<branch>]... [--member-base <id>=<ref>...] | --empty] [--base-branch <ref>] [--branch <name>] [--reference <url-or-jira-key>...] [--reference-site <id>] [--issue <number>] [--pr <number>] [--linear-issue <identifier-or-url>] [--gitlab-issue <number-or-url>] [--gitlab-mr <number-or-url>] [--comment <text>] [--parent-worktree <selector> [--parent-environment <environment>]] [--no-parent] [--run-hooks] [--activate] [--retry-launch <operationId>] [--retry-request <id>] [--json]',
   allowedFlags: [
     ...GLOBAL_FLAGS,
     'repo',
@@ -23,6 +23,7 @@ export const WORKTREE_CREATE_COMMAND_SPEC: CommandSpec = {
     'retry-request',
     'member',
     'existing-member',
+    'checkout-member',
     'member-base',
     'empty',
     'base-branch',
@@ -112,7 +113,7 @@ export const WORKSPACE_SPECS: CommandSpec[] = [
     path: ['workspace', 'create'],
     summary: 'Create a managed workspace in a project',
     usage:
-      'orca workspace create --project <id> --name <name> [--directory <folder>] [--branch <name>] [--template <name>] [--member <id>[=<branch>]...] [--member-base <id>=<ref>...] [--existing-member <id>...] [--empty] [--json]',
+      'orca workspace create --project <id> --name <name> [--directory <folder>] [--branch <name>] [--template <name>] [--member <id>[=<branch>]...] [--member-base <id>=<ref>...] [--existing-member <id>...] [--checkout-member <id>=<branch>...] [--empty] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'name',
@@ -123,9 +124,10 @@ export const WORKSPACE_SPECS: CommandSpec[] = [
       'member',
       'member-base',
       'existing-member',
+      'checkout-member',
       'empty'
     ],
-    repeatableFlags: ['member', 'member-base', 'existing-member'],
+    repeatableFlags: ['member', 'member-base', 'existing-member', 'checkout-member'],
     booleanFlags: ['empty'],
     examples: [
       'orca workspace create --project <id> --name Billing --directory billing-v2 --branch feature/billing --member web --member api=billing-server'
@@ -167,7 +169,7 @@ export const WORKSPACE_SPECS: CommandSpec[] = [
     path: ['workspace', 'member'],
     summary: 'Attach, retry or detach a resource in an existing managed workspace',
     usage:
-      'orca workspace member --workspace-id <id> --action attach|retry|detach --member <id> [--mode worktree|existing|shared] [--branch <name>] [--base-branch <ref>] [--json]',
+      'orca workspace member --workspace-id <id> --action attach|retry|detach --member <id> [--mode worktree|existing-branch|existing|shared] [--branch <name>] [--base-branch <ref>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'workspace-id',

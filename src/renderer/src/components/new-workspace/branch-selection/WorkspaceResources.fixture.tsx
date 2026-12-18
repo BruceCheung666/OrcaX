@@ -42,7 +42,8 @@ const project: Project = {
     },
     {
       id: 'api',
-      repoId: 'api',
+      sourcePath: '/projects/payments-api',
+      sourceHostId: 'local',
       kind: 'git',
       displayName: 'payments-api',
       defaultBaseBranch: 'develop'
@@ -87,7 +88,7 @@ export const create = defineFixture({
       project.id,
       [
         { resourceId: 'web', baseRef: 'main', sparsePresetId: 'checkout' },
-        { resourceId: 'api', branch: 'feature/order-api' },
+        { resourceId: 'api', mode: 'existing-branch', branch: 'feature/order-api' },
         { resourceId: 'docs' }
       ],
       { directory: 'order-integration', branch: 'feature/order-ui' }

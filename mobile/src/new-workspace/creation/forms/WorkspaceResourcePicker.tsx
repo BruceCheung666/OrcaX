@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import { Text } from 'react-native'
 import { TextField } from '../../../components/composer-input/TextField'
+import { MobileSwitch } from '../../../components/controls/MobileSwitch'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import { newWorktreeFormStylesSheet } from './new-worktree-form-styles'
 import { workspaceNamingIssue } from '../../../../../src/shared/workspace/naming/workspace-directory'
@@ -35,11 +36,16 @@ export function WorkspaceResourcePicker({
   const issue = workspaceNamingIssue(plan)
   const styles = useThemedStyles(newWorktreeFormStylesSheet)
   const auto = t('workspace.branchChoice.automaticName', 'Automatic name')
+  const existingLabel = t('workspace.branchChoice.existing', 'Existing branch')
   const available = new Map(resources.map((entry) => [entry.id, entry]))
   const presetMember = presetMemberId ? available.get(presetMemberId) : undefined
   const fullCheckout = t('tasks.workspaceOptionPickers.fullCheckout', 'Full checkout')
   const unavailable = t('sourceControl.folder.statusUnavailable', 'Unavailable')
   const sparseTitle = t('tasks.workspaceOptionPickers.sparseCheckoutTitle', 'Sparse Checkout')
+  const update = (choice: WorkspaceResourceChoice) =>
+    choose(
+      [...choices.values()].map((item) => (item.resourceId === choice.resourceId ? choice : item))
+    )
   const toggle = (id: string) => {
     const next = new Map(choices)
     if (!next.delete(id)) {
@@ -117,6 +123,7 @@ export function WorkspaceResourcePicker({
               {resources.map((resource) => {
                 const choice = choices.get(resource.id)
                 const shared = resource.kind === 'folder' || choice?.mode === 'existing'
+                const reuse = choice?.mode === 'existing-branch'
                 const presets = resource.sparsePresets ?? []
                 return (
                   <Fragment key={resource.id}>
@@ -132,32 +139,85 @@ export function WorkspaceResourcePicker({
                               'components.newWorktreeProjectTargetFields.shared',
                               'Edits affect the original files.'
                             )
-                          : choice?.baseRef
+                          : picker.namingSupported
+                            ? undefined
+                            : choice?.baseRef
                       }
                     />
-                    {picker.namingSupported && choice && !shared && (
+                    {picker.namingSupported &&
+                      picker.memberExistingBranchSupported &&
+                      choice &&
+                      !shared && (
+                        <ListRow
+                          title={existingLabel}
+                          subtitle={
+                            reuse
+                              ? t(
+                                  'workspace.branchChoice.existingHint',
+                                  'New commits go on this branch.'
+                                )
+                              : undefined
+                          }
+                          accessory={
+                            <MobileSwitch
+                              accessibilityLabel={`${resource.displayName} · ${existingLabel}`}
+                              disabled={disabled}
+                              value={reuse}
+                              onValueChange={(value) =>
+                                update({
+                                  ...choice,
+                                  mode: value ? 'existing-branch' : 'worktree',
+                                  baseRef: undefined
+                                })
+                              }
+                            />
+                          }
+                        />
+                      )}
+                    {picker.namingSupported && choice && !shared && !reuse && (
                       <TextField
-                        label={t('workspace.branchChoice.newName', 'New branch name')}
-                        accessibilityLabel={t(
-                          'newWorkspace.naming.forMember',
-                          'New branch for {{name}}',
-                          { name: resource.displayName }
-                        )}
+                        label={t('workspaceRepos.baseLabel', 'Base')}
+                        accessibilityLabel={t('workspaceRepos.base', 'Base branch for {{repo}}', {
+                          repo: resource.displayName
+                        })}
                         editable={!disabled}
                         autoCapitalize="none"
                         autoCorrect={false}
                         monospace
-                        placeholder={plan?.branch || auto}
+                        placeholder={
+                          resource.defaultBaseBranch ||
+                          t('workspaceRepos.default', 'Default branch')
+                        }
+                        maxLength={256}
+                        value={choice.baseRef ?? ''}
+                        onChangeText={(value) =>
+                          update({ ...choice, baseRef: value.trim() || undefined })
+                        }
+                      />
+                    )}
+                    {picker.namingSupported && choice && !shared && (
+                      <TextField
+                        label={
+                          reuse
+                            ? t('components.smartWorkspaceAdvancedFields.branchName', 'Branch name')
+                            : t('workspace.branchChoice.newName', 'New branch name')
+                        }
+                        accessibilityLabel={
+                          reuse
+                            ? `${resource.displayName} · ${existingLabel}`
+                            : t('newWorkspace.naming.forMember', 'New branch for {{name}}', {
+                                name: resource.displayName
+                              })
+                        }
+                        editable={!disabled}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        monospace
+                        placeholder={reuse ? existingLabel : plan?.branch || auto}
                         maxLength={256}
                         value={choice.branch ?? ''}
                         onChangeText={(value) =>
-                          choose(
-                            [...choices.values()].map((item) =>
-                              item.resourceId === resource.id
-                                ? { ...item, branch: value.trim() || undefined }
-                                : item
-                            )
-                          )
+                          update({ ...choice, branch: value.trim() || undefined })
                         }
                       />
                     )}

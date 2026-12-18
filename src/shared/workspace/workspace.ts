@@ -5,9 +5,16 @@ import { isFolderRepo } from '../repository/repo-kind'
 import type { Repo } from '../repository/repo-types'
 import type { Worktree } from '../worktree/types'
 
+export const WORKSPACE_RESOURCE_MODES = [
+  'worktree',
+  'existing-branch',
+  'existing',
+  'shared'
+] as const
+
 export type WorkspaceResourceChoice = {
   resourceId: string
-  mode?: 'worktree' | 'existing' | 'shared'
+  mode?: (typeof WORKSPACE_RESOURCE_MODES)[number]
   baseRef?: string
   branch?: string
   sparsePresetId?: string
@@ -15,7 +22,7 @@ export type WorkspaceResourceChoice = {
 
 export type WorkspaceTemplate = {
   name: string
-  resources: Omit<WorkspaceResourceChoice, 'branch'>[]
+  resources: WorkspaceResourceChoice[]
 }
 
 export function workspaceTemplateIssue(
