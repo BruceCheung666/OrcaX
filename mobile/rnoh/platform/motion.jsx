@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useReducer, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useReducer, useState } from 'react'
 import { Animated, Easing, ScrollView, View, processColor } from 'react-native'
 
 export { Easing }
 export const ReduceMotion = { Never: 'never' }
 export const runOnJS = (fn) => fn
 export const cubicBezier = Easing.bezier
+export const css = { keyframes: (frames) => frames }
 export const useAnimatedScrollHandler = (handle) => (event) => handle(event.nativeEvent)
 export const withTiming = (toValue, options, complete) => ({
   animate: Animated.timing,
@@ -100,20 +101,59 @@ export function useSharedValue(initial) {
 export const useAnimatedStyle = (read) => read
 
 // Subscribe the animated view only, so an animation never rerenders the list that owns it.
-function readStyles(style, dependencies) {
+function readStyles(style, state) {
   if (Array.isArray(style)) {
-    return style.map((part) => readStyles(part, dependencies))
+    return style.map((part) => readStyles(part, state))
+  }
+  if (style?.animationName) {
+    state.loop = style
+    return null
   }
   if (typeof style !== 'function') {
     return style
   }
   const previous = observing
-  observing = dependencies
+  observing = state.dependencies
   try {
     return style()
   } finally {
     observing = previous
   }
+}
+
+// The shared spinner and loading placeholders use two-keyframe loops.
+function useLoopStyle(loop) {
+  const progress = useMemo(() => loop && new Animated.Value(0), [loop])
+  useEffect(() => {
+    if (!loop) {
+      return
+    }
+    const timing = (toValue) =>
+      Animated.timing(progress, {
+        toValue,
+        duration: loop.animationDuration,
+        easing:
+          loop.animationTimingFunction === 'linear' ? Easing.linear : loop.animationTimingFunction,
+        isInteraction: false,
+        useNativeDriver: false
+      })
+    const animation = Animated.loop(
+      loop.animationDirection === 'alternate'
+        ? Animated.sequence([timing(1), timing(0)])
+        : timing(1)
+    )
+    animation.start()
+    return () => animation.stop()
+  }, [loop, progress])
+  if (!loop) {
+    return
+  }
+  const { from, to } = loop.animationName
+  const range = (start, end) =>
+    progress.interpolate({ inputRange: [0, 1], outputRange: [start, end] })
+  return from.transform
+    ? { transform: [{ rotate: range(from.transform[0].rotate, to.transform[0].rotate) }] }
+    : { opacity: range(from.opacity, to.opacity) }
 }
 
 export const FadeIn = {
@@ -144,7 +184,9 @@ function MotionView({ style, entering, layout: _layout, ...props }) {
   }, [entry, fade])
   const [, notify] = useReducer((n) => n + 1, 0)
   const dependencies = new Set()
-  const resolved = readStyles(style, dependencies)
+  const state = { dependencies }
+  const resolved = readStyles(style, state)
+  const loopStyle = useLoopStyle(state.loop)
   useLayoutEffect(() => {
     for (const listeners of dependencies) {
       listeners.add(notify)
@@ -155,8 +197,8 @@ function MotionView({ style, entering, layout: _layout, ...props }) {
       }
     }
   })
-  return fade ? (
-    <Animated.View {...props} style={[resolved, { opacity: fade }]} />
+  return fade || loopStyle ? (
+    <Animated.View {...props} style={[resolved, fade && { opacity: fade }, loopStyle]} />
   ) : (
     <View {...props} style={resolved} />
   )
