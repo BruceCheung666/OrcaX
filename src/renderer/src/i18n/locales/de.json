@@ -35274,7 +35274,6 @@
       "projectDescription": "Wähle Repositories und Ordner auf diesem Host oder beginne leer. Die Auswahl kann je Arbeitsbereich variieren.",
       "projectSubmit": "Projekt erstellen",
       "mode": "Checkout für {{name}}",
-      "isolated": "Neuer Worktree",
       "existing": "Bestehender Checkout",
       "sharedWrites": "Änderungen betreffen auch den ursprünglichen Checkout.",
       "base": "Basisbranch",

@@ -35898,7 +35898,6 @@
       "projectDescription": "Escolha repositórios e pastas neste host ou comece com um projeto vazio. Cada espaço de trabalho pode ter uma seleção diferente.",
       "projectSubmit": "Criar projeto",
       "mode": "Cópia de trabalho de {{name}}",
-      "isolated": "Nova árvore de trabalho",
       "existing": "Cópia existente",
       "sharedWrites": "As edições alteram a cópia original.",
       "base": "Branch base",

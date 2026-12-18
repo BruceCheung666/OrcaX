@@ -27038,7 +27038,6 @@
       "projectDescription": "Choose repositories and folders on this host, or start empty. Each workspace can use a different selection.",
       "projectSubmit": "Create project",
       "mode": "Checkout for {{name}}",
-      "isolated": "New worktree",
       "existing": "Existing checkout",
       "sharedWrites": "Edits also change the original checkout.",
       "base": "Base branch",

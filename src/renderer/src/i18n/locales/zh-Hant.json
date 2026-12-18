@@ -35347,7 +35347,6 @@
       "projectDescription": "選取目前主機上的儲存庫和資料夾，也可以先留空。每個工作區都能單獨選擇資源。",
       "projectSubmit": "建立專案",
       "mode": "{{name}} 的簽出方式",
-      "isolated": "新增工作樹",
       "existing": "使用現有目錄",
       "sharedWrites": "編輯會直接修改原儲存庫目錄。",
       "base": "基底分支",

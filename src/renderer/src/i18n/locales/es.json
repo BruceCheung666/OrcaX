@@ -35893,7 +35893,6 @@
       "projectDescription": "Elige repositorios y carpetas de este equipo o empieza con un proyecto vacío. Cada espacio de trabajo puede usar una selección distinta.",
       "projectSubmit": "Crear proyecto",
       "mode": "Copia de trabajo de {{name}}",
-      "isolated": "Nuevo árbol de trabajo",
       "existing": "Copia existente",
       "sharedWrites": "Las ediciones afectan a la copia original.",
       "base": "Rama base",

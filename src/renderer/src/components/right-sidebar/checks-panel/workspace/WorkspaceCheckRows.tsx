@@ -34,7 +34,7 @@ function reviewLabel(review: HostedReviewInfo, t: Translate) {
       return `${id} · ${t('browser.newTab.state.merged', 'Merged')}`
     case 'closed':
       return `${id} · ${t('browser.newTab.state.closed', 'Closed')}`
-    default:
+    case 'open':
       return id
   }
 }
@@ -131,11 +131,12 @@ export function WorkspaceCheckItem({
   return (
     <Button
       variant="ghost-inset"
+      size="menu"
       type="button"
       onClick={onSelect}
-      className="h-auto w-full min-w-0 justify-start gap-2 px-2 py-2 text-left font-normal"
+      className="h-auto w-full min-w-0 justify-start text-left"
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 flex-col gap-1 font-normal">
         <span className="flex min-w-0 items-center gap-2">
           <span className="flex-1 truncate text-xs font-semibold">{row.member.displayName}</span>
           {review && (

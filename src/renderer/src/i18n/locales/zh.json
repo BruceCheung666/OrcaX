@@ -35258,7 +35258,6 @@
       "projectDescription": "选择当前主机上的仓库和文件夹，也可以先留空。每个工作区都能单独选择资源。",
       "projectSubmit": "创建项目",
       "mode": "{{name}} 的检出方式",
-      "isolated": "新建工作树",
       "existing": "复用现有目录",
       "sharedWrites": "编辑会直接修改原仓库目录。",
       "base": "基线分支",

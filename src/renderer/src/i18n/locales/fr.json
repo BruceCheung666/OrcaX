@@ -35893,7 +35893,6 @@
       "projectDescription": "Sélectionnez des dépôts et dossiers sur cet hôte ou commencez avec un projet vide. La sélection peut varier selon l’espace de travail.",
       "projectSubmit": "Créer le projet",
       "mode": "Copie de travail de {{name}}",
-      "isolated": "Nouvel arbre de travail",
       "existing": "Copie existante",
       "sharedWrites": "Les modifications affectent la copie originale.",
       "base": "Branche de base",

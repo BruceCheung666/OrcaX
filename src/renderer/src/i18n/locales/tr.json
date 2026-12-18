@@ -35258,7 +35258,6 @@
       "projectDescription": "Bu makinedeki depoları ve klasörleri seçin veya boş başlayın. Her çalışma alanında farklı kaynaklar seçebilirsiniz.",
       "projectSubmit": "Proje oluştur",
       "mode": "{{name}} çalışma kopyası",
-      "isolated": "Yeni çalışma ağacı",
       "existing": "Mevcut kopya",
       "sharedWrites": "Düzenlemeler özgün kopyayı da değiştirir.",
       "base": "Temel dal",
