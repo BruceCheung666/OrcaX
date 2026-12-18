@@ -24,7 +24,7 @@ export function latestStableDesktopReleaseTag(releases) {
   const stableTags = releases
     .filter((release) => release?.draft !== true)
     .map((release) => parseDesktopStableTag(release?.tag_name ?? release?.tagName ?? ''))
-    .filter(Boolean)
+    .filter((release) => release && release.tag !== releaseTarget.legacyReleaseTag)
     .sort((a, b) => a.major - b.major || a.minor - b.minor || a.patch - b.patch)
 
   return stableTags.at(-1)?.tag ?? ''

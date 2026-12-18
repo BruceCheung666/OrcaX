@@ -7,6 +7,7 @@ const root = resolve(import.meta.dirname, '../../../..')
 const target = JSON.parse(
   readFileSync(resolve(root, 'src/shared/updater/release-target.json'), 'utf8')
 )
+export const legacyReleaseTag = target.legacyReleaseTag
 export const repository = `${target.owner}/${target.repo}`
 
 export function forkVersion({ GITHUB_REPOSITORY, GITHUB_REF, GITHUB_REF_NAME: tag } = process.env) {
@@ -16,6 +17,9 @@ export function forkVersion({ GITHUB_REPOSITORY, GITHUB_REF, GITHUB_REF_NAME: ta
     !DESKTOP_STABLE_TAG.test(tag)
   ) {
     throw new Error(`Expected a stable vX.Y.Z tag in ${repository}`)
+  }
+  if (tag === legacyReleaseTag) {
+    throw new Error(`${tag} belongs to the previous version series`)
   }
   const version = tag.slice(1)
   if (version.split('.').some((part) => Number(part) > 65535)) {

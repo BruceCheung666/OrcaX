@@ -1,5 +1,5 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
-import { getReleaseTagUrl, RELEASES_URL } from './release-repository'
+import { getReleaseTagUrl, LEGACY_RELEASE_TAG, RELEASES_URL } from './release-repository'
 
 export { MAIN_RELEASE_REPO } from './release-repository'
 
@@ -144,6 +144,15 @@ export function getVersionChannel(version: string): ReleaseChannel | null {
   // Why the dev channels are tested first: they are prereleases too, so this
   // catch-all would otherwise file every one of them under rc.
   return normalized.includes('-') ? 'rc' : 'stable'
+}
+
+// The last pre-reset tag is a valid installed version, but never an update candidate.
+export function isLegacyRelease(version: string): boolean {
+  return `v${normalizeTagToVersion(version)}` === LEGACY_RELEASE_TAG
+}
+
+export function getReleaseCandidateChannel(version: string): ReleaseChannel | null {
+  return isLegacyRelease(version) ? null : getVersionChannel(version)
 }
 
 export function getReleaseNotesUrlForVersion(version: string | null): string {

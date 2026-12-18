@@ -1,3 +1,5 @@
+import releaseTarget from '../../../../src/shared/updater/release-target.json' with { type: 'json' }
+
 // Stable desktop release tags (vX.Y.Z); shared by the cross-version harness and the R1 protocol gate.
 export const STABLE_DESKTOP_RELEASE_TAG = /^v\d+\.\d+\.\d+$/
 
@@ -22,7 +24,13 @@ export function compareReleaseTags(a, b) {
 /** @param {string[]} tags @returns {string | null} */
 export function selectLatestStableReleaseTag(tags) {
   let latest = null
+  let legacy = null
   for (const tag of tags) {
+    // Cross-version checks still need a baseline before the first independent release.
+    if (tag === releaseTarget.legacyReleaseTag) {
+      legacy = tag
+      continue
+    }
     if (
       STABLE_DESKTOP_RELEASE_TAG.test(tag) &&
       (latest === null || compareReleaseTags(latest, tag) <= 0)
@@ -30,5 +38,5 @@ export function selectLatestStableReleaseTag(tags) {
       latest = tag
     }
   }
-  return latest
+  return latest ?? legacy
 }

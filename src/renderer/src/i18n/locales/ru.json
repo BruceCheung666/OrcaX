@@ -2523,7 +2523,8 @@
       },
       "about": {
         "title": "Обновления Orca",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Совместимость плагинов: {{upstream}} {{version}}"
       },
       "inlineBlameTitle": "Встроенный Git blame",
       "diffFileEncoding": "Кодировка файлов",

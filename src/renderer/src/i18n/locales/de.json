@@ -1800,7 +1800,8 @@
       },
       "about": {
         "title": "Orca-Updates",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Plugin-Kompatibilität: {{upstream}} {{version}}"
       },
       "confirmations": {
         "artifactHelp": "Alle mit dem öffentlichen Link verlieren den Zugriff.",

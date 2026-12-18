@@ -1,5 +1,6 @@
 import repository from './release-target.json'
 
+export const LEGACY_RELEASE_TAG = repository.legacyReleaseTag
 export const MAIN_RELEASE_REPO = `${repository.owner}/${repository.repo}`
 export const REPOSITORY_URL = `https://github.com/${MAIN_RELEASE_REPO}`
 export const RELEASES_URL = `${REPOSITORY_URL}/releases`

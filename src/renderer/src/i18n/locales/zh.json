@@ -1164,7 +1164,8 @@
       },
       "about": {
         "title": "Orca 更新",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "插件兼容：上游 {{upstream}} {{version}}"
       },
       "inlineBlameTitle": "行内 Git blame",
       "diffFileEncoding": "文件编码",

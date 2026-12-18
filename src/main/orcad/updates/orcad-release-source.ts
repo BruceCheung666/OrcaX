@@ -3,7 +3,7 @@ import {
   isValidAppVersion
 } from '../../../shared/app-lifecycle/identity/app-version'
 import { readFetchResponseBytesWithinLimit } from '../../../shared/network/fetch-response-body'
-import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
+import { isLegacyRelease, normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { RELEASES_URL } from '../../../shared/updater/release-repository'
 
 export const ORCAD_UPDATE_RELEASE_BASE_URL_TEST_ENV = 'ORCA_TEST_ORCAD_UPDATE_RELEASE_BASE_URL'
@@ -268,6 +268,10 @@ export async function resolveOrcadReleaseTarget(options: {
     }
     tag = latest.tag
     version = latest.version
+  }
+
+  if (isLegacyRelease(version)) {
+    return { available: false, reason: 'not-published' }
   }
 
   const assetName = orcadLinuxServerAssetName(options.arch)

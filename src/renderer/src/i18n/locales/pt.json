@@ -3051,7 +3051,8 @@
       },
       "about": {
         "title": "Atualizações do Orca",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Compatibilidade de plugins: {{upstream}} {{version}}"
       },
       "confirmations": {
         "artifactHelp": "Todos com o link público dele perdem o acesso.",

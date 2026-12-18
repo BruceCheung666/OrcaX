@@ -1,5 +1,5 @@
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
-import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
+import { isLegacyRelease, normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { RELEASES_URL, releaseTagFromUrl } from '../../../shared/updater/release-repository'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import {
@@ -38,6 +38,9 @@ async function resolveLatestStableTagName(
       const tag = releaseTagFromUrl(target.href)
       if (!tag) {
         return { tag: null }
+      }
+      if (isLegacyRelease(tag)) {
+        return { tag: null, noStableRelease: true }
       }
       const version = normalizeTagToVersion(tag)
       return { tag: !isValidVersion(version) || isPrereleaseVersion(version) ? null : tag }

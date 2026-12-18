@@ -1445,7 +1445,8 @@
     "general": {
       "about": {
         "title": "Actualizaciones de Orca",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Compatibilidad de plugins: {{upstream}} {{version}}"
       },
       "openInMenu": {
         "keyword": {

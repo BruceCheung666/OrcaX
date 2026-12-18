@@ -1538,7 +1538,8 @@
       },
       "about": {
         "title": "Orca 업데이트",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "플러그인 호환성: {{upstream}} {{version}}"
       },
       "inlineBlameTitle": "인라인 Git blame",
       "diffFileEncoding": "파일 인코딩",

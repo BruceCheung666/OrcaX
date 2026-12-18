@@ -1,4 +1,8 @@
-import { normalizeTagToVersion, type ReleaseChannel } from '../../../shared/updater/release-channel'
+import {
+  isLegacyRelease,
+  normalizeTagToVersion,
+  type ReleaseChannel
+} from '../../../shared/updater/release-channel'
 import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
 import type { DelayedUpdate } from '../../../shared/updater/update-status-types'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
@@ -139,7 +143,7 @@ export async function resolveHostPinnedRemoteTarget(options: {
   if (!isValidVersion(version)) {
     return { kind: 'invalid-tag', tag }
   }
-  if (compareVersions(version, options.currentVersion) <= 0) {
+  if (isLegacyRelease(version) || compareVersions(version, options.currentVersion) <= 0) {
     return { kind: 'not-available', delayedUpdate: null }
   }
   const isPrerelease = isPrereleaseVersion(version)

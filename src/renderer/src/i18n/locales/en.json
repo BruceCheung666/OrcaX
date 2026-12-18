@@ -2003,7 +2003,8 @@
       },
       "about": {
         "title": "Orca Updates",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Plugin compatibility: {{upstream}} {{version}}"
       },
       "inlineBlameTitle": "Inline Git blame",
       "diffFileEncoding": "File encoding",

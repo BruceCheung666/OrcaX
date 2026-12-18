@@ -1,6 +1,6 @@
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
 import {
-  getVersionChannel,
+  getReleaseCandidateChannel,
   isDevReleaseChannel,
   normalizeTagToVersion
 } from '../../../shared/updater/release-channel'
@@ -82,7 +82,7 @@ export async function fetchQualifyingOrcadReleases(
       continue
     }
     const version = normalizeTagToVersion(item.tag_name.trim())
-    const channel = getVersionChannel(version)
+    const channel = getReleaseCandidateChannel(version)
     if (
       !channel ||
       isDevReleaseChannel(channel) ||

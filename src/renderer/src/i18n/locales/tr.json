@@ -2214,7 +2214,8 @@
       },
       "about": {
         "title": "Orca Güncellemeleri",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Eklenti uyumluluğu: {{upstream}} {{version}}"
       },
       "inlineBlameTitle": "Satır içi Git blame",
       "diffFileEncoding": "Dosya kodlaması",

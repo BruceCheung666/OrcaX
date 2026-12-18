@@ -4,31 +4,37 @@
 
 ## 版本管理
 
-本仓库独立管理发布标签。桌面端、CLI、内置服务和独立服务端共用版本号，移动客户端各自维护版本号和构建号。
+OrcaX 从 `1.0.0` 开始独立编号。桌面端、CLI、内置服务和独立服务端共用版本号，移动客户端各自维护版本号和构建号。
 
 - 修复问题时递增补丁号，例如 `1.0.0` → `1.0.1`。
 - 增加向后兼容的功能时递增次版本号，例如 `1.0.1` → `1.1.0`。
 - 引入不兼容的变更时递增主版本号，例如 `1.1.0` → `2.0.0`。
 
-根目录 `package.json` 的 `version` 是本地构建的基础版本，也是该提交可发布的最低版本。发布时以 Git 标签为准，构建任务只在临时检出目录写入版本号。要让本地构建跟进新版本，修改并提交 `version` 即可，无需打标签。
+根目录 `package.json` 的 `version` 是本地构建的基础版本，也是该提交可发布的最低版本。发布时以 Git 标签为准，构建任务只在临时检出目录写入版本号。合并上游 Orca 变更时，保留 OrcaX 的 `package.json.version`。要让本地构建跟进新版本，修改并提交 `version` 即可，无需打标签。
+
+插件兼容性单独跟踪上游 Orca。设置和“关于”会显示 [`ORCA_PLUGIN_COMPATIBILITY_VERSION`](../src/shared/plugins/compatibility/orca-plugin-sdk.ts)，插件清单的 `engines.orca`、目录的 `minimumOrca`、安装、升级和 CLI 验证都以它为准。只有同步上游插件能力时才调整该值。
+
+历史发布 `v1.4.313` 保留在仓库中。[发布目标配置](../src/shared/updater/release-target.json) 的 `legacyReleaseTag` 固定指向它，与插件兼容版本无关。发布比较和更新候选只排除这个历史标签，禁止重复使用它。
 
 ## 发版
 
 发布流程会将两个 macOS DMG 的 SHA-256 写入 `orcax.rb`，随安装包发布。Homebrew 安装使用独立的 `orcax` 命令，保留原有的 `orca` 命令和配置目录。
 
-先确认 [Actions](https://github.com/BruceCheung666/OrcaX/actions) 里目标提交的检查结果，再检查 [已有版本](https://github.com/BruceCheung666/OrcaX/releases)。版本号必须高于已发布的稳定版，且不能低于目标提交的 `package.json`。三个数字都不能带前导零或超过 65535。
+先确认 [Actions](https://github.com/BruceCheung666/OrcaX/actions) 里目标提交的检查结果，再检查 [已有版本](https://github.com/BruceCheung666/OrcaX/releases)。版本号必须高于已发布的所有独立稳定版，且不能低于目标提交的 `package.json`。三个数字都不能带前导零或超过 65535。
 
-以下命令以 `v1.4.313` 为例。最后一行会触发公开发布，请先确认 `origin` 指向自己的仓库，并核对目标提交。
+以下命令以 `v1.0.0` 为例。最后一行会触发公开发布，请先确认 `origin` 指向自己的仓库，并核对目标提交。
 
 ```sh
 git remote get-url --push origin
 git fetch origin main
 git log -1 --oneline origin/main
-git tag -a v1.4.313 origin/main -m "OrcaX v1.4.313"
-git push origin refs/tags/v1.4.313
+git tag -a v1.0.0 origin/main -m "OrcaX v1.0.0"
+git push origin refs/tags/v1.0.0
 ```
 
 ## 安装与更新
+
+**已安装 OrcaX `v1.4.313` 的用户须手动安装一次 `1.0.0`。** 旧客户端按版本号大小判断更新，无法自动切换到较小的版本号。请在新版本发布后从[发布页](https://github.com/BruceCheung666/OrcaX/releases)下载对应平台的安装包。独立部署的旧版服务端也需手动更换。
 
 应用标识为 `pub.cld.orcax`，对外使用 `orcax://` 链接。桌面数据目录为 macOS 的 `~/Library/Application Support/orcax`、Windows 的 `%APPDATA%\orcax` 和 Linux 的 `${XDG_CONFIG_HOME:-~/.config}/orcax`。首次启动从空白配置开始。原版 Orca 的安装和数据保持独立，请重新添加项目、登录并配对设备。
 

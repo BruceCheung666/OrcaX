@@ -1133,7 +1133,8 @@ module.exports = {
   npmRebuild: true,
   publish: {
     provider: 'github',
-    ...releaseRepository,
+    owner: releaseRepository.owner,
+    repo: releaseRepository.repo,
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
     releaseType: isHourlyChannel || isAdhocChannel ? 'prerelease' : 'draft',
     ...getWindowsUpdateChannelPublishOptions()

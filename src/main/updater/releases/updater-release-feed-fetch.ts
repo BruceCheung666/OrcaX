@@ -1,6 +1,6 @@
 import { getMainHttpClient } from '../../network/http-client'
 import {
-  getVersionChannel,
+  getReleaseCandidateChannel,
   isDevReleaseChannel,
   normalizeTagToVersion
 } from '../../../shared/updater/release-channel'
@@ -104,7 +104,7 @@ function parseReleaseFeed(body: string): DatedReleaseTag[] {
       continue
     }
     const version = normalizeTagToVersion(tag)
-    const channel = getVersionChannel(version)
+    const channel = getReleaseCandidateChannel(version)
     if (channel && !isDevReleaseChannel(channel)) {
       const releasedAt = Date.parse(entry[1].match(ENTRY_UPDATED_RE)?.[1] ?? '')
       tags.push({ tag, version, releasedAt: Number.isNaN(releasedAt) ? null : releasedAt })

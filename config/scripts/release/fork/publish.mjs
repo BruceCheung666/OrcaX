@@ -5,7 +5,7 @@ import {
   selectLatestStableReleaseTag
 } from '../versioning/stable-release-tags.mjs'
 import { inventory } from './assemble.mjs'
-import { forkVersion, repository } from './fork-version.mjs'
+import { forkVersion, legacyReleaseTag, repository } from './fork-version.mjs'
 
 const tag = `v${forkVersion()}`
 const repo = `repos/${repository}`
@@ -31,7 +31,9 @@ function checkTarget() {
     .filter(Boolean)
     .map((line) => JSON.parse(line))
   const latest = selectLatestStableReleaseTag(
-    summaries.filter((item) => !item.draft && !item.prerelease).map((item) => item.tag_name)
+    summaries
+      .filter((item) => !item.draft && !item.prerelease && item.tag_name !== legacyReleaseTag)
+      .map((item) => item.tag_name)
   )
   if (latest && compareReleaseTags(tag, latest) <= 0) {
     throw new Error(`${tag} must be newer than the published ${latest}`)

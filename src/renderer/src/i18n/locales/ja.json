@@ -912,7 +912,8 @@
       },
       "about": {
         "title": "Orca のアップデート",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "プラグイン互換性：{{upstream}} {{version}}"
       },
       "inlineBlameTitle": "Git blame を行内に表示",
       "diffFileEncoding": "ファイルの文字コード",

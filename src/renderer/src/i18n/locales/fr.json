@@ -2187,7 +2187,8 @@
       },
       "about": {
         "title": "Mises à jour d’Orca",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Compatibilité des plugins : {{upstream}} {{version}}"
       },
       "inlineBlameTitle": "Git blame en ligne",
       "diffFileEncoding": "Encodage des fichiers",

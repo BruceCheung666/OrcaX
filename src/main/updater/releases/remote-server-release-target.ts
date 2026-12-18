@@ -1,5 +1,5 @@
 import {
-  getVersionChannel,
+  getReleaseCandidateChannel,
   isDevReleaseChannel,
   normalizeTagToVersion
 } from '../../../shared/updater/release-channel'
@@ -44,7 +44,7 @@ export async function validateRemoteServerReleaseTarget(
 ): Promise<RemoteServerTargetValidation> {
   const currentVersion = target.currentVersion.trim()
   const version = normalizeTagToVersion(requestedTag.trim())
-  const channel = getVersionChannel(version)
+  const channel = getReleaseCandidateChannel(version)
   if (!isValidVersion(version) || !channel || isDevReleaseChannel(channel)) {
     return { kind: 'refused', code: 'remote_update_requested_version_unavailable' }
   }

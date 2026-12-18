@@ -1,6 +1,6 @@
 import {
   findInstallerAssetName,
-  getVersionChannel,
+  getReleaseCandidateChannel,
   hasInstallableArtifactForPlatform,
   isDevReleaseChannel,
   normalizeTagToVersion,
@@ -135,7 +135,7 @@ function parseReleaseEntry(
   }
   const tag = entry.tag_name
   const version = normalizeTagToVersion(tag)
-  const channel = getVersionChannel(version)
+  const channel = getReleaseCandidateChannel(version)
   if (!channel) {
     return null
   }
@@ -266,7 +266,7 @@ export type ResolvedTargetBuild = {
 
 export function resolveTargetBuild(channel: ReleaseChannel, tag: string): ResolvedTargetBuild {
   const version = normalizeTagToVersion(tag)
-  if (getVersionChannel(version) !== channel) {
+  if (getReleaseCandidateChannel(version) !== channel) {
     throw new UpdaterCodedError('invalidReleaseTag', { tag })
   }
   return { tag, version, feedUrl: getReleaseDownloadUrl(tag) }

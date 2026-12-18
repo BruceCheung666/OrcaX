@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../shared/plugins/compatibility/orca-plugin-sdk'
 import { translateMain } from '../i18n/main-i18n'
 export type GpuAccelerationAboutPanelOptions = {
   appName: string
@@ -44,9 +45,15 @@ export function createGpuAccelerationAboutPanelOptions({
   const status = translateMain('native.about.gpu.summary', 'GPU acceleration: {{status}}', {
     status: describeGpuAcceleration(gpuFeatureStatus, gpuFallbackActive)
   })
+  const compatibility = translateMain(
+    'settings.general.about.pluginCompatibility',
+    'Plugin compatibility: {{upstream}} {{version}}',
+    { upstream: 'Orca', version: ORCA_PLUGIN_COMPATIBILITY_VERSION }
+  )
+  const details = `${compatibility}\n${status}`
   return {
     applicationName: appName,
     applicationVersion: appVersion,
-    ...(platform === 'linux' ? { copyright: status } : { credits: status })
+    ...(platform === 'linux' ? { copyright: details } : { credits: details })
   }
 }
