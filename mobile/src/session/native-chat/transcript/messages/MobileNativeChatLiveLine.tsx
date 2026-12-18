@@ -90,7 +90,10 @@ export function MobileNativeChatLiveLine({
             <View style={styles.glyph}>
               <LoadingSpinner size={glyphSize} color={colors.textMuted} />
             </View>
-            <Text style={[styles.label, labelType]} numberOfLines={1}>
+            <Text
+              style={[styles.label, labelType]}
+              numberOfLines={resolved.source === 'retry' ? 2 : 1}
+            >
               {label}
             </Text>
             {reasoning ? (

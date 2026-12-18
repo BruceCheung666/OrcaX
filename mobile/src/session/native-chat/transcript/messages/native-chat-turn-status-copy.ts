@@ -99,7 +99,7 @@ export function formatMobileNativeChatActiveTurnLabel(
   t: Translate,
   remainingRetrySeconds = 0
 ): string {
-  const label = describeNativeChatActiveTurnLabel(input)
+  const label = describeNativeChatActiveTurnLabel(input, t)
   if (label.source === 'retry') {
     return formatMobileRetryStatusLabel(label.retry, remainingRetrySeconds, t)
   }

@@ -43,6 +43,7 @@ export function useMobileNativeChatTurnDisclosure({
   turnJournal = null,
   thinking = false,
   activityText = null,
+  activityVerbatim,
   retry = null,
   stopping = false,
   lineYields = false,
@@ -133,6 +134,7 @@ export function useMobileNativeChatTurnDisclosure({
         thinking: active?.thinking === true,
         stopping,
         activityText: activeActivityText,
+        activityVerbatim,
         retry: activeRetry,
         messages: rows,
         inLiveWorkingTurn
@@ -140,6 +142,7 @@ export function useMobileNativeChatTurnDisclosure({
     [
       active,
       activeActivityText,
+      activityVerbatim,
       activeRetry,
       gate.working,
       inLiveWorkingTurn,

@@ -22,6 +22,7 @@ export type MobileNativeChatTurnDisclosureInput = {
   turnJournal?: NativeChatTurnJournal | null
   thinking?: boolean
   activityText?: string | null
+  activityVerbatim?: boolean
   retry?: AgentSessionTurnRetryActivity | null
   stopping?: boolean
   lineYields?: boolean

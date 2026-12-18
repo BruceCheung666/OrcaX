@@ -56,6 +56,7 @@ export function useNativeChatTranscriptSlots({
     thinking: boolean
     stopping?: boolean
     activityText?: string | null
+    activityVerbatim?: boolean
     retry?: AgentSessionTurnRetryActivity | null
     waitingFor?: string | null
     delivering?: boolean
@@ -168,6 +169,7 @@ export function useNativeChatTranscriptSlots({
     thinking,
     stopping = false,
     activityText,
+    activityVerbatim,
     retry = null,
     waitingFor,
     delivering
@@ -200,6 +202,7 @@ export function useNativeChatTranscriptSlots({
         thinking,
         stopping,
         activityText,
+        activityVerbatim,
         retry,
         waitingFor,
         delivering,
@@ -214,6 +217,7 @@ export function useNativeChatTranscriptSlots({
       }),
     [
       activityText,
+      activityVerbatim,
       retry,
       waitingFor,
       delivering,

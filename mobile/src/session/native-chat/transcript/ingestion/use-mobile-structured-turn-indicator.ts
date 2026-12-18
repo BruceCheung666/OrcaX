@@ -35,6 +35,7 @@ export function useMobileStructuredTurnIndicator(input: {
     [retryHostClock, state.items, turnId, state.activity]
   )
   const activityText = turnActivity?.text ?? null
+  const activityVerbatim = turnActivity?.verbatim
   const retry = turnActivity?.retry ?? null
   const thinking = isStructuredAgentSessionThinking(state)
   const working = input.isWorking || input.canStop
@@ -66,6 +67,7 @@ export function useMobileStructuredTurnIndicator(input: {
     () => ({
       thinking,
       activityText,
+      activityVerbatim,
       ...(retry ? { retry } : {}),
       stopping,
       stopRequestInFlight,
@@ -77,6 +79,7 @@ export function useMobileStructuredTurnIndicator(input: {
     [
       thinking,
       activityText,
+      activityVerbatim,
       retry,
       stopping,
       stopRequestInFlight,
