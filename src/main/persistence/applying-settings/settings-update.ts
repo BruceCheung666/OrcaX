@@ -1,3 +1,4 @@
+import { resolvePushGatewayOrigin } from '../../../shared/network/cloud-service-url'
 import { publishSettingsUpdate } from './settings-update-effects'
 import { legacyChatPermissionWrite } from './legacy-chat-permission-write'
 import { stampDefaultOnMigrationGuards } from './default-on-migration-guards'
@@ -92,10 +93,14 @@ export function updateSettings(
     sanitizedUpdates.linuxTilingWindowMode = updates.linuxTilingWindowMode === true
   }
   if ('artifactSharingEnabled' in updates) {
-    sanitizedUpdates.artifactSharingEnabled = updates.artifactSharingEnabled === true
+    sanitizedUpdates.artifactSharingEnabled = false
   }
   if ('agentSkillSharingEnabled' in updates) {
-    sanitizedUpdates.agentSkillSharingEnabled = updates.agentSkillSharingEnabled === true
+    sanitizedUpdates.agentSkillSharingEnabled = false
+  }
+  if ('selfHostedPushUrl' in updates) {
+    sanitizedUpdates.selfHostedPushUrl =
+      resolvePushGatewayOrigin(updates.selfHostedPushUrl) ?? undefined
   }
   if ('experimentalAppRail' in updates) {
     sanitizedUpdates.experimentalAppRail = updates.experimentalAppRail === true

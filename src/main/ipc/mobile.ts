@@ -146,7 +146,7 @@ export function registerMobileHandlers(
         },
         getDefaultRouteInterfaceNames
       )
-      const offer = direct.available ? await rpcServer.withTestRelayInvite(direct) : direct
+      const offer = direct
       if (!offer.available) {
         // Preserve actionable widening failure guidance rather than generic unavailability.
         return offer.reason === 'network_exposure_failed'

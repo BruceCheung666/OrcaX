@@ -53,10 +53,7 @@ export type AgentCapabilitySetupStatus = {
   installStatus: Record<OnboardingFeatureSetupId, AgentCapabilityInstallStatus>
 }
 
-export function useAgentCapabilitySetupStatus(
-  computerUseBlocked: boolean,
-  browserUseBlocked = false
-): AgentCapabilitySetupStatus {
+export function useAgentCapabilitySetupStatus(): AgentCapabilitySetupStatus {
   const activeSkillRuntime = useOnboardingSkillRuntime()
   const skillOptions = {
     enabled: activeSkillRuntime.enabled,
@@ -67,22 +64,18 @@ export function useAgentCapabilitySetupStatus(
   }
   const browserUseSkill = useInstalledAgentSkill(ORCA_CLI_SKILL_NAME, {
     ...skillOptions,
-    enabled: skillOptions.enabled && !browserUseBlocked
+    enabled: skillOptions.enabled
   })
   const computerUseSkill = useInstalledAgentSkill(COMPUTER_USE_SKILL_NAME, {
     ...skillOptions,
-    enabled: skillOptions.enabled && !computerUseBlocked
+    enabled: skillOptions.enabled
   })
   const orchestrationSkill = useInstalledAgentSkill(ORCHESTRATION_SKILL_NAME, skillOptions)
-  const computerUsePermissionStatus = useComputerUsePermissionStatus(
-    !computerUseBlocked && computerUseSkill.installed
-  )
+  const computerUsePermissionStatus = useComputerUsePermissionStatus(computerUseSkill.installed)
   const readiness: AgentCapabilityReadiness = useMemo(
     () => ({
-      browserUseBlocked,
       browserUseSkillInstalled: browserUseSkill.installed,
       browserUseSkillLoading: browserUseSkill.loading,
-      computerUseBlocked,
       computerUseSkillInstalled: computerUseSkill.installed,
       computerUseSkillLoading: computerUseSkill.loading,
       computerUseReady: computerUsePermissionStatus.ready,
@@ -92,10 +85,8 @@ export function useAgentCapabilitySetupStatus(
       orchestrationSkillLoading: orchestrationSkill.loading
     }),
     [
-      browserUseBlocked,
       browserUseSkill.installed,
       browserUseSkill.loading,
-      computerUseBlocked,
       computerUsePermissionStatus.checking,
       computerUsePermissionStatus.ready,
       computerUsePermissionStatus.unavailableReason,

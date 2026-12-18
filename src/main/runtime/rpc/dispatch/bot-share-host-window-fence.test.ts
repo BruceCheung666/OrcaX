@@ -1,5 +1,3 @@
-// A teammate with the workspace tier (here by the dev-only switch on a paired desktop) opens pages on
-// their own computer, and nothing they call reaches the host's window.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { OrcaRuntimeService } from '../../orca-runtime'
@@ -87,7 +85,12 @@ const asPairedDesktop = (method: string, params: unknown) =>
   dispatcher.dispatch(
     { id: 'r1', authToken: '', method, params },
     {
-      callerScope: callerScopeOf(DESK_B),
+      callerScope: {
+        kind: 'bot-share',
+        botId: '',
+        accountId: DESK_B.deviceId,
+        workspaceTier: true
+      },
       pairedDeviceId: 'desk-b',
       clientKind: 'runtime'
     }
@@ -232,7 +235,8 @@ it('admits a teammate’s emulator attach, which streams to their own tab and op
   ).toBe(true)
 })
 
-it('is never a teammate in a shipped build, whatever the switch says', () => {
+it('ignores the former teammate switch when authenticating a paired device', () => {
+  expect(callerScopeOf(DESK_B)).toMatchObject({ kind: 'runtime-paired' })
   installFakeAppEnvironment({ isPackaged: () => true })
   expect(callerScopeOf(DESK_B)).toMatchObject({ kind: 'runtime-paired' })
 })

@@ -1111,8 +1111,8 @@
       "answer": "Manter as sessões atuais.",
       "answering": "Respondendo:",
       "askAnything": "Pergunte qualquer coisa",
-      "askIn": "Qualquer pessoa pode pedir a ele no",
-      "askInPlaces": "Slack, GitHub ou Linear",
+      "askIn": "Envie solicitações pelo",
+      "askInPlaces": "Telegram ou Feishu / Lark",
       "checksPassed": "Verificações aprovadas",
       "closed": "Fechado",
       "cta": "Criar um bot",
@@ -3747,7 +3747,12 @@
       "signInFailedDetail": "O navegador abriu o console mesmo assim. Entre lá para continuar."
     },
     "mobile": {
-      "teamDisabledRelay": "O Orca Relay foi desativado pela sua equipe. Use a LAN."
+      "directPairing": "Conecte os dois dispositivos à mesma rede ou ao Tailscale.",
+      "pushTitle": "Serviço push auto-hospedado",
+      "pushDescription": "Insira a URL do servidor para notificações móveis. Deixe em branco para desativar o envio.",
+      "pushInvalid": "Insira um endereço HTTPS sem caminho, credenciais, consulta ou fragmento. HTTP só é permitido no localhost.",
+      "pushFailed": "Não foi possível salvar o endereço do serviço push.",
+      "pushOff": "Desativar"
     },
     "computerUse": {
       "teamDisabled": "O Uso do Computador foi desativado pela sua equipe."
@@ -30623,8 +30628,8 @@
     },
     "wontFire": "Não será executada: precisa do conector {{connectors}}",
     "eventsWontFire": "Só é executada no horário agendado: precisa do conector {{connectors}}",
-    "webhooksOff": "Não será executada: o Orca Cloud ainda não oferece suporte a webhooks",
-    "webhooksOffScheduled": "Só é executada no horário agendado: o Orca Cloud ainda não oferece suporte a webhooks",
+    "webhooksOff": "Eventos hospedados indisponíveis.",
+    "webhooksOffScheduled": "Só executa conforme a programação. Eventos hospedados indisponíveis.",
     "openConnectors": "Abrir conectores",
     "hostUnreachable": "Não foi possível acessar {{host}}. Tente novamente quando ele voltar.",
     "botEvents": {
@@ -32620,7 +32625,7 @@
       "onHost": "em {{host}}",
       "title": "Chats",
       "search": "Buscar chats e workers",
-      "empty": "Chats laterais, threads do Slack e Linear e execuções de automação aparecem aqui, cada um com os workers que inicia.",
+      "empty": "Chats laterais e execuções de automação aparecem aqui, cada um com os workers que inicia.",
       "handedOverInline": "transferido",
       "fromClosedChatInline": "de chat fechado",
       "newTag": "Novo",
@@ -34933,12 +34938,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "Cole o App Secret",
-        "storageNote": "Armazenado em {{host}}. Nunca enviado ao Orca Cloud. Após conectar, o Orca mostra as etapas restantes no console.",
+        "storageNote": "Armazenado em {{host}}. Após conectar, o Orca mostra as etapas restantes no console.",
         "connect": "Conectar",
         "copyPairingCode": "Copiar mensagem de pareamento",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Envie esta mensagem em uma mensagem direta para {{name}} no {{service}} para que o Orca saiba que o app pertence a você.",
-        "updateStorageNote": "Armazenado em {{host}}. Nunca enviado ao Orca Cloud.",
+        "updateStorageNote": "Armazenado em {{host}}.",
         "saveAndReconnect": "Salvar e reconectar",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> e cole o novo <strong>App Secret</strong> abaixo. Para usar outro app, remova este conector e configure-o novamente."
       },
@@ -35128,7 +35133,7 @@
     "homeAgentSwitch": {
       "title": "Trocar {{name}} para {{agent}}?",
       "action": "Trocar para {{agent}}",
-      "body": "Este chat, os novos chats e as automações usarão {{agent}}. Os outros chats e threads do Slack não mudarão."
+      "body": "Este chat, os novos chats e as automações usarão {{agent}}. Os outros chats não mudarão."
     },
     "followUpsChangeNotice": {
       "title": "Novo: bots leem mais cedo",

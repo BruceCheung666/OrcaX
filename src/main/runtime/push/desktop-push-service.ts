@@ -1,16 +1,18 @@
-// Push authenticates with host keys, independent of cloud sign-in; retain gateway registrations and durable cleanup for accountless hosts too.
+import {
+  prepareDesktopPush,
+  type DesktopPushServiceOptions,
+  type PushRegistry
+} from './desktop-push-configuration'
 import type {
   MobilePushTestResult,
   MobilePushRegisterInput,
   MobilePushRegisterResult
 } from '../../../shared/notifications/mobile-push-contract'
 import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
-import type { DeviceRegistry } from '../rpc/server/pairing/device-registry'
 import type { OrcaRuntimeService } from '../orca-runtime'
 import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import { PushDispatcher, type PushCoverageRequest } from './push-dispatcher'
 import { PushBadgeSync } from './push-badge-sync'
-import type { ExecutionHostPushCoverage } from './push-burst-slots'
 import { mobilePushTokenDigest } from './push-token-digest'
 import {
   storeDevicePushRegistration,
@@ -18,8 +20,8 @@ import {
   unregisterLinkedPushAnchor
 } from './linked-push-anchor'
 import { sendMobilePushTestNotification } from './push-test-result'
-import { PushGatewayClient } from './push-gateway-client'
-import { PushRegisterThrottle } from './push-register-throttle'
+import type { PushGatewayClient } from './push-gateway-client'
+import type { PushRegisterThrottle } from './push-register-throttle'
 import {
   readMobilePushDeliveryMode,
   type MobilePushDeliveryMode
@@ -29,24 +31,12 @@ import type { PushUnregisterOutbox } from './push-unregister-outbox'
 const OUTBOX_RETRY_BASE_MS = 30_000
 const OUTBOX_RETRY_MAX_MS = 10 * 60_000
 
-type DesktopPushServiceOptions = {
-  runtime: OrcaRuntimeService
-  runtimeRpc: OrcaRuntimeRpcServer
-  gatewayUrl: string
-  /** Inject a gateway client for tests. */
-  client?: PushGatewayClient
-  /** Inject outbox backoff scheduling for tests. */
-  scheduleRetry?: (run: () => void, delayMs: number) => void
-  /** Inject the per-device registration bucket for tests. */
-  registerThrottle?: PushRegisterThrottle
-  /** Asks a mirrored session's execution host which of this host's phones it pushes itself. */
-  coverage?: ExecutionHostPushCoverage
-}
-
 export class DesktopPushService {
   private readonly runtime: OrcaRuntimeService
   private readonly runtimeRpc: OrcaRuntimeRpcServer
-  private readonly registry: DeviceRegistry
+  private readonly registry: PushRegistry
+  private readonly gatewayOrigin: string
+  private readonly abort: AbortController
   private readonly outbox: PushUnregisterOutbox
   private readonly client: PushGatewayClient
   private readonly dispatcher: PushDispatcher
@@ -62,14 +52,13 @@ export class DesktopPushService {
   private stopped = false
   private readonly deviceOperations = new Map<string, Promise<void>>()
 
-  private constructor(
-    options: DesktopPushServiceOptions,
-    registry: DeviceRegistry,
-    client: PushGatewayClient
-  ) {
+  private constructor(options: NonNullable<ReturnType<typeof prepareDesktopPush>>) {
+    const { client, registry } = options
     this.runtime = options.runtime
     this.runtimeRpc = options.runtimeRpc
     this.registry = registry
+    this.gatewayOrigin = options.gatewayUrl
+    this.abort = options.abort
     this.client = client
     this.outbox = options.runtimeRpc.getPushUnregisterOutbox()
     this.deliveryMode = readMobilePushDeliveryMode()
@@ -81,25 +70,14 @@ export class DesktopPushService {
       coverage: options.coverage,
       onRegistrationsDropped: () => this.badgeSync.noteRegistrationsChanged()
     })
-    this.registerThrottle = options.registerThrottle ?? new PushRegisterThrottle()
-    this.scheduleRetry =
-      options.scheduleRetry ??
-      ((run, delayMs) => {
-        // Why: a queued gateway delete must never hold the app open at quit.
-        setTimeout(run, delayMs).unref?.()
-      })
+    this.registerThrottle = options.registerThrottle
+    this.scheduleRetry = options.scheduleRetry
   }
 
   /** Returns null when the mobile runtime never came up, so there is nothing to push for. */
   static create(options: DesktopPushServiceOptions): DesktopPushService | null {
-    const keypair = options.runtimeRpc.getE2EEKeypair()
-    const registry = options.runtimeRpc.getDeviceRegistry()
-    if (!keypair || !registry) {
-      return null
-    }
-    const client =
-      options.client ?? new PushGatewayClient({ gatewayUrl: options.gatewayUrl, keypair })
-    return new DesktopPushService(options, registry, client)
+    const config = prepareDesktopPush(options)
+    return config && new DesktopPushService(config)
   }
 
   start(): void {
@@ -122,6 +100,7 @@ export class DesktopPushService {
 
   stop(): void {
     this.stopped = true
+    this.abort.abort()
     this.dispatcher.stop()
     this.unsubscribe?.()
     this.unsubscribe = null
@@ -173,7 +152,7 @@ export class DesktopPushService {
       return { registered: false, reason: 'registration_storage_failed' }
     }
     // A stable gateway ID must not inherit a delete from an earlier registration.
-    for (const item of this.outbox.pending().filter((entry) => entry.deviceId === input.deviceId)) {
+    for (const item of this.pendingDeletes().filter((entry) => entry.deviceId === input.deviceId)) {
       if (!(await this.deleteQueued(item.reqId, item.registrationId))) {
         this.scheduleFlushRetry()
         return { registered: false, reason: 'gateway_unreachable' }
@@ -193,10 +172,22 @@ export class DesktopPushService {
         reason: result.reason === 'unreachable' ? 'gateway_unreachable' : 'gateway_rejected'
       }
     }
+    if (this.stopped) {
+      this.outbox.enqueue({
+        registrationId: result.registrationId,
+        deviceId: input.deviceId,
+        gatewayOrigin: this.gatewayOrigin
+      })
+      return { registered: false, reason: 'gateway_unreachable' }
+    }
     const failure = storeDevicePushRegistration(this.registry, input, result.registrationId)
     if (failure) {
       // Gateway accepted an unstorable token; durably queue deletion rather than leak it.
-      this.outbox.enqueue({ registrationId: result.registrationId, deviceId: input.deviceId })
+      this.outbox.enqueue({
+        registrationId: result.registrationId,
+        deviceId: input.deviceId,
+        gatewayOrigin: this.gatewayOrigin
+      })
     }
     void this.flushUnregisterOutbox()
     if (!failure) {
@@ -278,7 +269,7 @@ export class DesktopPushService {
   private async drainPending(): Promise<boolean> {
     let retryable = false
     // Every enqueue requests a flush; the outer loop owns work added during this pass.
-    for (const item of this.outbox.pending()) {
+    for (const item of this.pendingDeletes()) {
       try {
         const deleted = await runKeyedSerializedOperation(
           this.deviceOperations,
@@ -306,8 +297,12 @@ export class DesktopPushService {
     return retryable
   }
 
+  private pendingDeletes() {
+    return this.outbox.pending().filter((entry) => entry.gatewayOrigin === this.gatewayOrigin)
+  }
+
   private async deleteQueued(reqId: string, registrationId: string): Promise<boolean> {
-    if (!this.outbox.pending().some((item) => item.reqId === reqId)) {
+    if (!this.pendingDeletes().some((item) => item.reqId === reqId)) {
       return true
     }
     const deleted = await this.client.deleteDevice(registrationId)

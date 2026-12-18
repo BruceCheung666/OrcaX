@@ -51,7 +51,7 @@ export function setHostPairingRefused(hostId: string, refused: boolean): void {
   }
 }
 
-/** Whether the host's pairing reaches it off its own network: through Orca Relay or Tailscale. */
+/** Whether the host's pairing reaches it off its own network: through Tailscale. */
 export function setHostReachesOffLan(hostId: string, reaches: boolean): void {
   if (offLanHosts.has(hostId) !== reaches) {
     if (reaches) {

@@ -25,7 +25,7 @@ const inventory = prefixRpcMethodGroup(
 export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   inventory,
   prefixRpcMethodGroup(
-    ['bots.', 'botShare.', 'sharedBots.', 'mcpServers.', 'webhooks.'],
+    ['bots.', 'mcpServers.'],
     async () => {
       // Bot writes may create the orchestration DB synchronously; connector hosts install with bot subsystems.
       const [{ BOT_RPC_METHODS }] = await Promise.all([
@@ -38,13 +38,12 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     { exactNames: ['worktree.releaseBotHome'] }
   ),
   prefixRpcMethodGroup(['connector.'], async () => {
-    const [{ CONNECTOR_METHODS }, { CONNECTOR_SLACK_MIRROR_METHODS }] = await Promise.all([
+    const [{ CONNECTOR_METHODS }] = await Promise.all([
       import('./connectors/connector'),
-      import('./connectors/connector-slack-mirror'),
       loadBotSubsystems(),
       loadOrchestrationDbClass()
     ])
-    return [...CONNECTOR_METHODS, ...CONNECTOR_SLACK_MIRROR_METHODS]
+    return CONNECTOR_METHODS
   }),
   prefixRpcMethodGroup(['google.'], async () => {
     const [
@@ -105,10 +104,6 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ])
     return [...AUTOMATION_METHODS, ...AUTOMATIC_WORK_METHODS]
   }),
-  prefixRpcMethodGroup(
-    ['artifacts.'],
-    async () => (await import('./artifacts/artifacts')).ARTIFACT_METHODS
-  ),
   prefixRpcMethodGroup(['skills.'], async () => (await import('./skills/skills')).SKILL_METHODS),
   prefixRpcMethodGroup(
     ['linkPreview.'],

@@ -9,9 +9,7 @@ import {
 import { legacyPlaceOf, legacySubjectOf } from '../../shared/connector-place-names'
 import { RuntimeClientError } from '../runtime/connection/types'
 import * as own from './automation-own-trigger-spec'
-import { offeredEvents } from './automation-offered-events'
 
-export { offeredEvents }
 import { parseRunFilter } from './automation-workflow-run-spec'
 import { EVENT_WORDS } from './automation-event-words'
 import {

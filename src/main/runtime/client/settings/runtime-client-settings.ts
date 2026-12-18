@@ -1,9 +1,7 @@
 import { publishedLegacyChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { SharingUnavailableOnHostError } from '../../../../shared/remote-runtime/host-status/sharing-unavailable-on-host'
-import { isTeamFeatureBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
 import { applyPRBotAuthorOverride } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { TASK_PROVIDERS } from '../../../../shared/work-items/task-providers'
 import {
@@ -52,12 +50,6 @@ import { settingsUpdateHookReconcile } from './runtime-client-settings-hook-reco
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
 
-/** Which Orca cloud services this host registered; headless hosts register none. */
-export type RuntimeSharingServicePresence = {
-  artifacts(): boolean
-  skills(): boolean
-}
-
 export class RuntimeClientSettingsController {
   private reconciliationGeneration = 0
   private reconciliationTail: Promise<void> = Promise.resolve()
@@ -68,7 +60,6 @@ export class RuntimeClientSettingsController {
       'getSettings' | 'updateSettings' | 'runDurableMutation'
     > | null,
     private readonly notifyReposChanged: (() => void) | undefined = undefined,
-    private readonly sharingServices: RuntimeSharingServicePresence | undefined = undefined,
     private readonly isHeadless: () => boolean = () => false
   ) {}
 
@@ -80,13 +71,7 @@ export class RuntimeClientSettingsController {
     // Older clients read permission from composed argument text, before a stored choice existed.
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
     return {
-      // Withheld without a service: clients treat absence as "ask the host", which names the real cause.
-      ...projectHostOwnedSettings(settings, [
-        ...(this.sharingServices?.artifacts() === false
-          ? (['artifactSharingEnabled'] as const)
-          : []),
-        ...(this.sharingServices?.skills() === false ? (['agentSkillSharingEnabled'] as const) : [])
-      ]),
+      ...projectHostOwnedSettings(settings, ['artifactSharingEnabled', 'agentSkillSharingEnabled']),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
@@ -135,13 +120,6 @@ export class RuntimeClientSettingsController {
       floatingTerminalNewTabMenuLayout: normalizeNewTabMenuLayout(
         settings.floatingTerminalNewTabMenuLayout
       ),
-      ...(this.sharingServices?.artifacts() === false
-        ? {}
-        : {
-            artifactSharingBlockedByTeam: isTeamFeatureBlocked(
-              ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing
-            )
-          }),
       worktreeVisibilityDefaults: settings.worktreeVisibilityDefaults ?? { external: 'hide' },
       workspaceCleanupPolicy: settings.workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules(),
       machineName: settings.machineName ?? '',
@@ -171,18 +149,10 @@ export class RuntimeClientSettingsController {
       throw new Error('runtime_unavailable')
     }
     if (
-      updates.agentSkillSharingEnabled !== undefined &&
-      this.sharingServices?.skills() === false
+      updates.agentSkillSharingEnabled !== undefined ||
+      updates.artifactSharingEnabled !== undefined
     ) {
       throw new SharingUnavailableOnHostError()
-    }
-    if (updates.artifactSharingEnabled !== undefined) {
-      if (this.sharingServices?.artifacts() === false) {
-        throw new SharingUnavailableOnHostError()
-      }
-      if (isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
-        throw new Error('Artifact sharing is turned off by your team.')
-      }
     }
     const beforeSettings = this.store.getSettings()
     // Legacy clients can select an agent or a shell, but cannot select None.

@@ -1,3 +1,4 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   SharedBotHostsState,
@@ -7,7 +8,6 @@ import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { subscribeRuntimeRpc } from '../../rpc/subscriptions/runtime-rpc-subscribe'
 import { createCompatibleRuntimeStatusResponseIfNeeded } from '../../rpc/testing/runtime-compatibility-test-fixture'
 import {
-  installSharedBotHostCatalog,
   isSharedBotHostOnceListed,
   readSharedBotHosts,
   readTeamSharingOffered

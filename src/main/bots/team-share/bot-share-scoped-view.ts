@@ -1,8 +1,7 @@
 // What a teammate's share connection sees through each method that names nothing, and through the reads
 // of the shared bot that show less to them: the one place that decides it, so no handler hides details
 // its own way.
-import { botAccountDisplayName, type BotHomeOf } from '../../../shared/bots/bot-home-of'
-import { getOrcaServerSignIn } from '../../orca-profiles/orca-server-sign-in-slot'
+import type { BotHomeOf } from '../../../shared/bots/bot-home-of'
 import type { Bot } from '../../../shared/bot-types'
 import { botRosterFields, type BotRosterEntry } from '../../../shared/bot-roster'
 import type { BotShareScopedMethod } from '../../../shared/bots/bot-share-rpc-methods'
@@ -14,25 +13,18 @@ import { botShareReachesSession, botShareScopeOf } from './bot-share-chats'
 import type { BotToolProblem, BotTools } from '../../../shared/bot-tools'
 import type { BotActivityRead } from '../../../shared/bots/bot-activity-schema'
 import { readBotShareActivity } from './bot-share-activity'
-import type { ConnectorLinearState } from '../../../shared/connector-bot-linear-contract'
-import type { ConnectorGitHubState } from '../../../shared/connector-bot-github-contract'
-import type { ConnectorDiscordState } from '../../../shared/connector-bot-discord-contract'
 import type { GoogleStatusView } from '../../../shared/google/google-connect-types'
-import type { ConnectorBotSlackStateResponse } from '../../../shared/connector-bot-slack-contract'
 import type { ComposioConnections, ComposioStatus } from '../../../shared/composio/composio-apps'
 import {
   botShareComposioConnections,
   botShareComposioStatus,
-  botShareSlackState,
-  botShareDiscordState,
-  botShareGitHubState,
   botShareGoogleStatus,
-  botShareLinearState,
   botShareToolProblems,
   botShareTools
 } from './bot-share-connector-views'
 
-type EveryScopedMethod<T extends Record<BotShareScopedMethod, unknown>> = T
+type LocalScopedMethod = Exclude<BotShareScopedMethod, `bots.${string}.state`>
+type EveryScopedMethod<T extends Record<LocalScopedMethod, unknown>> = T
 
 export type BotShareScopedView = EveryScopedMethod<{
   'bots.list': (bots: readonly Bot[]) => Bot[]
@@ -48,16 +40,10 @@ export type BotShareScopedView = EveryScopedMethod<{
   'agentSession.subscribeStatus': (sessionId: string) => boolean
   /** The protocol and capabilities a teammate's Orca checks; nothing of the owner's computer. */
   'status.get': (status: RuntimeStatus) => RuntimeStatus
-  /** The host account's Linear and GitHub links, without install links or other agents' ids. */
-  'bots.linear.state': (state: ConnectorLinearState) => ConnectorLinearState
-  'bots.github.state': (state: ConnectorGitHubState) => ConnectorGitHubState
-  'bots.discord.state': (state: ConnectorDiscordState) => ConnectorDiscordState
   /** Read as the shared bot reads it (its own accounts), without the app's key; `view` strips the rest. */
   'google.status': { bot: Bot | null; view: (view: GoogleStatusView) => GoogleStatusView }
   /** By bot: the teammate's own Activity, built from their chats alone. */
   'bots.activity': () => Promise<BotActivityRead>
-  /** By bot: the shared bot's Slack and Composio, read as their allowlisted views. */
-  'bots.slack.state': (state: ConnectorBotSlackStateResponse) => ConnectorBotSlackStateResponse
   'bots.composio.status': (status: ComposioStatus) => ComposioStatus
   /** By bot: the shared bot's tools by name, never their URL or command line. */
   'bots.tools.list': (tools: BotTools) => BotTools
@@ -67,11 +53,8 @@ export type BotShareScopedView = EveryScopedMethod<{
   'bots.composio.connections': (connections: ComposioConnections) => ComposioConnections
 }>
 
-/** The owner as this host's Orca sign-in names them to a teammate: display name, else email;
- *  null when signed out or neither is set. */
 export function hostOwnerName(): string | null {
-  const account = getOrcaServerSignIn()?.status()
-  return account?.state === 'signed-in' ? botAccountDisplayName(account) : null
+  return null
 }
 
 /** The teammate's view, or null for any other caller (who sees the handler's full answer). */
@@ -99,12 +82,8 @@ export function botShareScopedView(
     'agentSession.subscribeStatus': (sessionId) =>
       botShareReachesSession(runtime, scope, sessionId),
     'status.get': botShareStatus,
-    'bots.linear.state': (state) => botShareLinearState(state, scope.botId),
-    'bots.github.state': (state) => botShareGitHubState(state, scope.botId),
-    'bots.discord.state': (state) => botShareDiscordState(state, scope.botId),
     'google.status': sharedGoogleStatus(runtime.bots.list(), scope.botId),
     'bots.activity': () => readBotShareActivity(runtime, scope),
-    'bots.slack.state': botShareSlackState,
     'bots.composio.status': botShareComposioStatus,
     'bots.tools.list': botShareTools,
     'bots.tools.problems': botShareToolProblems,

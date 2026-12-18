@@ -114,9 +114,6 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     },
     { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
   ),
-  group(['orcaAccount.'], async () => (await import('./orca-account')).ORCA_ACCOUNT_METHODS, {
-    streamingNames: ['orcaAccount.subscribe']
-  }),
   group(['github.'], async () => (await import('./source-control/github/github')).GITHUB_METHODS),
   group(['stats.'], async () => (await import('./host-management/stats')).STATS_METHODS),
   group(

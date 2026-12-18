@@ -14,8 +14,6 @@ import {
   type ComputerAwakeMode
 } from '../../../../../../shared/app-lifecycle/computer-awake-mode'
 import { useTranslate } from '../../../../i18n/use-translate'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
 
 type AgentAwakeSettingProps = {
   settings: GlobalSettings
@@ -27,21 +25,13 @@ export function AgentAwakeSetting({
   updateSettings
 }: AgentAwakeSettingProps): React.JSX.Element {
   const t = useTranslate()
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
   const title = getAgentAwakeTitle(t)
-  const description = blocked
-    ? t('settings.keepAwake.teamDisabled', 'Keep computer awake is turned off by your team.')
-    : getAgentAwakeDescription(undefined, t)
-  const mode = blocked
-    ? 'off'
-    : normalizeComputerAwakeMode(
-        settings.computerAwakeMode,
-        settings.keepComputerAwakeWhileAgentsRun
-      )
+  const description = getAgentAwakeDescription(undefined, t)
+  const mode = normalizeComputerAwakeMode(
+    settings.computerAwakeMode,
+    settings.keepComputerAwakeWhileAgentsRun
+  )
   const setMode = (nextMode: ComputerAwakeMode): void => {
-    if (blocked) {
-      return
-    }
     updateSettings(computerAwakeSettingsForMode(nextMode))
   }
 
@@ -65,18 +55,15 @@ export function AgentAwakeSetting({
           options={[
             {
               value: 'on',
-              label: getAgentAwakeModeLabel('on', t),
-              disabled: blocked
+              label: getAgentAwakeModeLabel('on', t)
             },
             {
               value: 'auto',
-              label: getAgentAwakeModeLabel('auto', t),
-              disabled: blocked
+              label: getAgentAwakeModeLabel('auto', t)
             },
             {
               value: 'off',
-              label: getAgentAwakeModeLabel('off', t),
-              disabled: blocked
+              label: getAgentAwakeModeLabel('off', t)
             }
           ]}
         />

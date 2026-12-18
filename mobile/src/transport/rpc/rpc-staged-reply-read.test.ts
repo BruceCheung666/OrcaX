@@ -89,7 +89,7 @@ describe('staged replies', () => {
       }))
     }))
     const desktop = desktopSession({ worktrees, snapshotId: 'snap-1' })
-    const client = createStableLogicalRpcClient(desktop.session, 'relay')
+    const client = createStableLogicalRpcClient(desktop.session, 'lan')
 
     const catalog = await readWorktreeCatalogSnapshot(client, undefined)
 

@@ -32,12 +32,10 @@ import {
 } from '../../worktree/agent-lineage/agent-row-display'
 import type { HomeAgentEntry, HostWorktreeInfo } from '../../worktree/catalog/home-worktree-info'
 import type { BotWorkspaceLiveCounts } from '../../../../src/shared/bots/bot-sidebar-workspaces'
-import type { ConnectorAccessRequest } from '../../../../src/shared/connector-bot-access-contract'
 import { hostBotWorkerCounts, lazyHostBotLineage } from '../../bots/host-bot-worker-lines'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { resolveWorktreeHostId } from '../../worktree/row-presentation/worktree-host-context-labels'
 import { composeWorktreeHostIdentity } from '../../../../src/shared/worktree/host-qualified-identity'
-import type { HomeSharedAgentRow } from './use-home-shared-agent-rows'
 
 export type HomeRowBase = {
   /** Unique across computers, and the same whichever computer relays a server's bot. */
@@ -73,7 +71,6 @@ export type HomeBotRow =
       /** `preview` lists what waits on the owner. */
       asking: boolean
     })
-  | HomeSharedAgentRow
   | (HomeRowBase & {
       kind: 'group'
       group: BotGroup
@@ -170,16 +167,14 @@ export function botRow(
   bot: PhoneBot,
   agents: readonly HomeAgentEntry[],
   now: number,
-  /** Its workers, the people asking for access, and its own chats and others' work (`bots.chats.own`),
+  /** Its workers, its own chats and others' work (`bots.chats.own`),
    *  as its computer's Bots list reads them. */
   asks: {
     workers?: BotWorkspaceLiveCounts
-    access: readonly ConnectorAccessRequest[]
     own?: { chats?: readonly BotRowLineChat[]; others?: BotOthersWork }
   },
   t: Translate
 ): HomeBotRow {
-  const access = asks.access.filter((request) => request.botId === bot.id).length
   const othersWork = asks.own?.others
   const facts = {
     paused: bot.paused,
@@ -191,7 +186,7 @@ export function botRow(
       ...(asks.own?.chats ? { chats: asks.own.chats } : {}),
       waits: answer.waits[bot.id] ?? [],
       ...(asks.workers ? { workers: asks.workers } : {}),
-      itemsNeedingYou: (answer.needsYou[bot.id] ?? 0) + access
+      itemsNeedingYou: answer.needsYou[bot.id] ?? 0
     }
   }
   const rows = readersRows(
@@ -224,7 +219,6 @@ export function botRow(
       ? waitsLine(
           {
             asks: needsYou - (asks.workers?.permission ?? 0) - facts.line.itemsNeedingYou,
-            access,
             workers: asks.workers?.permission ?? 0,
             items: answer.needsYou[bot.id] ?? 0
           },

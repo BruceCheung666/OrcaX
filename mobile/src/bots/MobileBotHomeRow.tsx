@@ -83,12 +83,7 @@ export function MobileBotHomeRow({
   const lineText =
     limitText ??
     (line ? mobileBotRowLineText(line, now, t) : (bot.searchPurpose?.text ?? bot.statusLine))
-  // The line names who waits on an access answer, since nothing else on the row says it.
-  const preview = down
-    ? ''
-    : asking && bot.askedForAccess
-      ? `${lineText} · ${t('bots.needs.access', '{{person}} asked for access', { person: bot.askedForAccess })}`
-      : lineText
+  const preview = down ? '' : lineText
   const age =
     !down && !limitText && line?.kind === 'activity' && line.at !== null
       ? formatTimeAgo(line.at, now, t)
@@ -261,7 +256,6 @@ export function MobileBotRowView({
   onPress,
   onLongPress,
   titleTrailing = null,
-  titleMark = null,
   accessibilityAction
 }: {
   avatar: React.ReactNode
@@ -286,8 +280,6 @@ export function MobileBotRowView({
   onPress: () => void
   onLongPress?: () => void
   titleTrailing?: React.ReactNode
-  /** Right after the title, e.g. a shared agent's people mark. */
-  titleMark?: React.ReactNode
   /** A control inside the row offered as a screen reader action on the row itself. */
   accessibilityAction?: { label: string; run: () => void; expanded: boolean }
 }) {
@@ -340,21 +332,10 @@ export function MobileBotRowView({
             <View style={styles.titleRow}>
               <Text
                 numberOfLines={1}
-                style={[
-                  styles.title,
-                  titleMark ? styles.titleMarked : null,
-                  unread && styles.unread,
-                  dimmed && styles.titleDimmed
-                ]}
+                style={[styles.title, unread && styles.unread, dimmed && styles.titleDimmed]}
               >
                 {title}
               </Text>
-              {titleMark ? (
-                <>
-                  {titleMark}
-                  <View style={styles.fill} />
-                </>
-              ) : null}
               {titleTrailing}
             </View>
             <View style={styles.activity}>
@@ -400,8 +381,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
   main: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   title: { ...type.rowTitle, flex: 1, fontWeight: '500', color: colors.textPrimary },
-  titleMarked: { flexGrow: 0, flexShrink: 1, flexBasis: 'auto' },
-  fill: { flex: 1 },
   unread: { fontWeight: '600' },
   // Paused or offline: greyer text at full opacity, the line naming the state.
   titleDimmed: { color: colors.textSecondary },

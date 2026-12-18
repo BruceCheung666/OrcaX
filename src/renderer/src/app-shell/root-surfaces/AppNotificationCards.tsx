@@ -1,8 +1,5 @@
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import {
-  effectiveAgentCliUpdateMode,
-  agentCliPolicy
-} from '../../../../shared/updater/agent-cli-update-mode'
+import { resolveAgentCliUpdateMode } from '../../../../shared/updater/agent-cli-update-mode'
 import type { AppState } from '@/store/types'
 import { Suspense, useState, type JSX } from 'react'
 import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
@@ -34,11 +31,6 @@ const UpdateCard = lazy(() =>
     default: module.UpdateCard
   }))
 )
-const UnexpectedSignoutCard = lazy(() =>
-  import('../../components/unexpected-signout/UnexpectedSignoutCard').then((module) => ({
-    default: module.UnexpectedSignoutCard
-  }))
-)
 
 export const AGENT_CLI_INVITE_AFTER_ONBOARDING_MS = 48 * 60 * 60 * 1000
 
@@ -50,15 +42,11 @@ export function isAgentCliInviteAllowed(onboardingClosedAt: number | null, now: 
 }
 
 // The CLI invitation is independent of the app updater's sidebar pill.
-function agentCliCardGate(
-  { agentCliUpdates, settings, orcaProfileAuthStatus }: AppState,
-  inviteAllowed: boolean | null
-) {
+function agentCliCardGate({ agentCliUpdates, settings }: AppState, inviteAllowed: boolean | null) {
   if (!agentCliUpdates.size) {
     return null
   }
-  const policy = agentCliPolicy(orcaProfileAuthStatus)
-  const mode = effectiveAgentCliUpdateMode(settings, policy)
+  const mode = resolveAgentCliUpdateMode(settings)
   if (mode === 'off' && agentCliUpdates.size === 1 && agentCliUpdates.has('')) {
     return null
   }
@@ -67,7 +55,6 @@ function agentCliCardGate(
     local &&
     settings &&
     settings.agentCliUpdateMode === undefined &&
-    policy === 'member' &&
     mode === 'remind' &&
     !local.runs.claude &&
     !isPairedWebClientWindow() &&
@@ -141,13 +128,6 @@ export function AppNotificationCards({
           <Suspense fallback={null}>
             <OverlayBoundary boundaryId="overlay.update-card" resetKey={activeView}>
               <UpdateCard />
-            </OverlayBoundary>
-          </Suspense>
-        ) : null}
-        {mainWindow ? (
-          <Suspense fallback={null}>
-            <OverlayBoundary boundaryId="overlay.unexpected-signout" resetKey={activeView}>
-              <UnexpectedSignoutCard />
             </OverlayBoundary>
           </Suspense>
         ) : null}

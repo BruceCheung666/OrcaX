@@ -1,9 +1,3 @@
-import {
-  SHARED_BOTS_PHONE_ACCEPT_METHOD,
-  SHARED_BOTS_PHONE_DECLINE_METHOD,
-  SHARED_BOTS_PHONE_LIST_METHOD,
-  SHARED_BOTS_PHONE_PROVISION_METHOD
-} from '../../../../shared/bots/bot-share-phone'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { MOBILE_MANAGED_SERVER_RPC_METHODS } from './runtime-rpc-mobile-host-update-methods'
 
@@ -21,16 +15,9 @@ export const PAIRED_DESKTOP_METHODS = [
   'notifications.testPush',
   'notifications.unregisterPush',
   'notifications.unsubscribe',
-  'pairing.getEndpoints',
   'pairing.getDirectEndpoints',
-  'pairing.provisionRelay',
   'pairing.registerDeviceKey',
   'pairing.exchangeTicket',
-  // The agents shared with this computer's account, and the phone's own key to each.
-  SHARED_BOTS_PHONE_LIST_METHOD,
-  SHARED_BOTS_PHONE_PROVISION_METHOD,
-  SHARED_BOTS_PHONE_ACCEPT_METHOD,
-  SHARED_BOTS_PHONE_DECLINE_METHOD,
   // The configured servers the desktop shows, and their workspace lists as it last fetched them.
   'mobileRelay.hosts.list',
   'mobileRelay.hosts.worktrees',

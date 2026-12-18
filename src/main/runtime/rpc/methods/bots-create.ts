@@ -5,9 +5,8 @@ import { botFirstKickoff } from '../../../../shared/bots/bot-import'
 import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/bot-made-for-workspaces'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { ownerOnly } from './bots-caller-gates'
-import { createBotFromShare } from '../../../bots/sharing/bot-share-create'
 import { botTemplateCreation, createBotFromTemplate } from '../../../bots/bot-template-create'
-import { botShareCreateDeps } from './bots-share-create-deps'
+import { botTemplateCreateDeps } from './bots-template-create-deps'
 import { defineMethod, InvalidArgumentError } from '../core'
 
 export const BOT_CREATE_METHOD = defineMethod({
@@ -28,14 +27,14 @@ export const BOT_CREATE_METHOD = defineMethod({
     )
     let bot
     if (fromShare) {
-      bot = await createBotFromShare(botShareCreateDeps(runtime), { ...params, fromShare })
+      throw new InvalidArgumentError('Creating bots from shared links is unavailable.')
     } else if (fromOffer) {
       if (!runtime.bots.list().some((entry) => entry.id === fromOffer.botId)) {
         throw new InvalidArgumentError('The bot that proposed this bot is gone.')
       }
       // A template offer is still made once per card, its package installed in that same step.
       const template = fromTemplate
-        ? botTemplateCreation(botShareCreateDeps(runtime), { ...params, fromTemplate })
+        ? botTemplateCreation(botTemplateCreateDeps(runtime), { ...params, fromTemplate })
         : null
       const made = await runtime.bots.createFromOffer(
         { ...(template?.params ?? params), fromOffer },
@@ -52,7 +51,7 @@ export const BOT_CREATE_METHOD = defineMethod({
       }
       bot = made.bot!
     } else if (fromTemplate) {
-      bot = await createBotFromTemplate(botShareCreateDeps(runtime), { ...params, fromTemplate })
+      bot = await createBotFromTemplate(botTemplateCreateDeps(runtime), { ...params, fromTemplate })
     } else {
       bot = await runtime.bots.create(params)
     }

@@ -134,7 +134,6 @@ export function MobileBotItemsTab({
       disabled={!online}
       renderItem={() => null}
       onOpenAsk={(ask) => openPhoneAsk(ask, askOpeners)}
-      onDeclineAccess={askOpeners.decline}
       client={client}
       hostName={hostName}
       showToast={showToast}
@@ -249,7 +248,6 @@ export function MobileBotItemsTab({
           disabled={disabled}
           renderItem={(item, answers) => row(item, id, answers)}
           onOpenAsk={(ask) => openPhoneAsk(ask, askOpeners)}
-          onDeclineAccess={askOpeners.decline}
           client={client}
           hostName={hostName}
           showToast={showToast}

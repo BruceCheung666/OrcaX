@@ -1,7 +1,3 @@
-// Add a connector, as a page inside Connectors: the desktop's AddConnectorDialog as one grouped list, with search
-// and the category filter in the bar under the thumb, as Tasks has them. Lists what the phone can add: Orca's
-// connectors, the apps Add to <bot> lists, Composio's apps, then Add by URL. A tap adds; one already on the bot
-// says Added and opens its page.
 import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
 import {
   BOT_APP_CATEGORIES,
@@ -33,10 +29,8 @@ type Filter = BotAppCategory | 'mine' | null
 
 /** One row; `added` rows open the bot's own page for it, the rest add it. */
 export type AddConnectorOption = {
-  id: 'slack' | 'github' | 'linear' | 'google' | 'webhooks'
+  id: 'google' | 'webhooks'
   added: boolean
-  /** Added and can take another workspace or org here. */
-  addAnother?: () => void
   /** Not added: how the phone adds it; none hides the row. */
   add?: () => void
   manage: () => void
@@ -47,9 +41,6 @@ const COMPOSIO_SHOWN = 6
 const ICON = 20
 
 const CATEGORY: Record<AddConnectorOption['id'], BotAppCategory | null> = {
-  github: 'coding',
-  slack: 'chat',
-  linear: 'docs',
   google: 'mail',
   webhooks: null
 }
@@ -101,21 +92,6 @@ export function MobileBotAddConnector(props: {
     return true
   })
   const copy: Record<AddConnectorOption['id'], { name: string; line: string; icon: ReactNode }> = {
-    slack: {
-      name: BOT_CONNECTOR_NAMES.slack,
-      line: t('bots.apps.line.slack', 'Messages and mentions'),
-      icon: <MobileConnectorLogo source="slack" size={ICON} />
-    },
-    github: {
-      name: BOT_CONNECTOR_NAMES.github,
-      line: t('bots.apps.line.github', 'Mentions and events on issues and PRs'),
-      icon: <MobileConnectorLogo source="github" size={ICON} />
-    },
-    linear: {
-      name: BOT_CONNECTOR_NAMES.linear,
-      line: t('bots.apps.line.linear', 'Assigned issues and mentions'),
-      icon: <MobileConnectorLogo source="linear" size={ICON} />
-    },
     google: {
       name: BOT_CONNECTOR_NAMES.google,
       line: t('bots.apps.line.google', 'Gmail, Calendar and Drive, as you'),
@@ -270,8 +246,8 @@ export function MobileBotAddConnector(props: {
                     subtitleLines={1}
                     value={option.added ? addedValue : undefined}
                     navigates
-                    disabled={props.disabled && !(option.added && !option.addAnother)}
-                    onPress={option.added ? (option.addAnother ?? option.manage) : option.add}
+                    disabled={props.disabled && !option.added}
+                    onPress={option.added ? option.manage : option.add}
                   />
                 )
               })}

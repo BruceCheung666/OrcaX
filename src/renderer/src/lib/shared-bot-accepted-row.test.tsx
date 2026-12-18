@@ -1,3 +1,4 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 // @vitest-environment happy-dom
 // A shared agent's row from the moment Accept lands, through the window's real wiring: main's published
 // state → the shared host catalog → the bot host listing → the Bots section's entries.
@@ -10,7 +11,6 @@ import {
   toRuntimeExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
-import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { getHostKeyedBotSidebarEntries } from '@/components/bots/bot-sidebar-entry-keys'
 import { SharedBotPendingPage } from '@/components/bots/SharedBotPendingPage'
 import { activateAndRevealFolderWorkspace } from './workspace/activation/worktree-activation'

@@ -5,14 +5,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../../../shared/remote-runtime/cli-agent-caller-capability'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/settings/host-owned-settings'
-import { ArtifactCloudService } from '../../../../artifacts/artifact-cloud-service'
 import { Store } from '../../../../persistence/loading-store/store'
 import {
   closeTestStores,
   createSqliteTestStore,
   readPersistedState
 } from '../../../../persistence/persistence-test-harness'
-import { SkillCloudService } from '../../../../skills/cloud/skill-cloud-package-service'
 import { OrcaRuntimeService } from '../../../orca-runtime'
 import { RpcDispatcher } from '../../dispatcher'
 import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stream-options'
@@ -27,6 +25,11 @@ vi.mock('../../../../claude/agent-view/agent-view-service', () => ({
   getClaudeAgentViewService: () => ({ reconcile: async () => {} })
 }))
 
+// The shared protocol still names two retired sharing settings that no client can change.
+const WRITABLE_DESKTOP_KEYS = PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS.filter(
+  (key) => key !== 'artifactSharingEnabled' && key !== 'agentSkillSharingEnabled'
+)
+
 let directory: string
 
 beforeEach(() => {
@@ -40,16 +43,14 @@ afterEach(async () => {
 
 const before = {
   terminalScopeHistoryByWorktree: true,
-  artifactSharingEnabled: false,
-  agentSkillSharingEnabled: false,
+  selfHostedPushUrl: undefined,
   nestedWorkerMaxDepth: 4,
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false
 }
 const after = {
   terminalScopeHistoryByWorktree: false,
-  artifactSharingEnabled: true,
-  agentSkillSharingEnabled: true,
+  selfHostedPushUrl: 'https://push.example.test',
   nestedWorkerMaxDepth: 9,
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true
@@ -84,12 +85,7 @@ const refused: Record<string, RpcDispatchStreamingOptions> = {
 it('lets only a person at a paired desktop app change the settings that limit agents', async () => {
   const dataFile = join(directory, 'state.json')
   const store = createSqliteTestStore(Store, { dataFile })
-  store.updateSettings({ artifactSharingEnabled: false })
   const runtime = new OrcaRuntimeService(store)
-  runtime.setArtifactService(
-    new ArtifactCloudService(directory, () => store.getSettings().artifactSharingEnabled === true)
-  )
-  runtime.setSkillCloudService(new SkillCloudService(directory))
   const update = (options: RpcDispatchStreamingOptions, params: unknown) =>
     new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS }).dispatch(
       { id: 'settings', authToken: 'test', method: 'settings.update', params },
@@ -98,11 +94,9 @@ it('lets only a person at a paired desktop app change the settings that limit ag
   const persisted = () => {
     store.flushOrThrow()
     const settings = readPersistedState(dataFile).settings
-    return Object.fromEntries(PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS.map((k) => [k, settings[k]]))
+    return Object.fromEntries(WRITABLE_DESKTOP_KEYS.map((k) => [k, settings[k]]))
   }
-  expect(Object.keys(after).toSorted()).toEqual(
-    [...PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS].toSorted()
-  )
+  expect(Object.keys(after).toSorted()).toEqual(WRITABLE_DESKTOP_KEYS.toSorted())
   expect(persisted()).toEqual(before)
 
   for (const [who, options] of Object.entries(refused)) {

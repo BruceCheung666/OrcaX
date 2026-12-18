@@ -1,4 +1,4 @@
-// Persist gateway token deletion across unpairing, disabled notifications and outages; follow relay-revoke-outbox durability.
+// Registration IDs are private to the gateway that issued them.
 import { randomUUID } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -9,6 +9,7 @@ import {
 } from '../../../shared/secure-storage/secure-file'
 
 export type PushUnregisterOutboxItem = {
+  gatewayOrigin?: string
   reqId: string
   registrationId: string
   deviceId: string
@@ -22,6 +23,7 @@ function isItem(value: unknown): value is PushUnregisterOutboxItem {
   }
   const item = value as Partial<PushUnregisterOutboxItem>
   return (
+    (item.gatewayOrigin === undefined || typeof item.gatewayOrigin === 'string') &&
     typeof item.reqId === 'string' &&
     typeof item.registrationId === 'string' &&
     item.registrationId.length > 0 &&
@@ -39,8 +41,11 @@ export class PushUnregisterOutbox {
     this.items = this.load()
   }
 
-  enqueue(entry: { registrationId: string; deviceId: string }): PushUnregisterOutboxItem {
-    const existing = this.items.find((item) => item.registrationId === entry.registrationId)
+  enqueue(entry: Omit<PushUnregisterOutboxItem, 'reqId'>): PushUnregisterOutboxItem {
+    const existing = this.items.find(
+      (item) =>
+        item.gatewayOrigin === entry.gatewayOrigin && item.registrationId === entry.registrationId
+    )
     if (existing) {
       return existing
     }

@@ -344,7 +344,7 @@ export function MobileBotComposioKey(props: ComposioScope & { onClose: () => voi
         onSubmitEditing={save}
         trailing={
           <MobileBotTextButton
-            label={t('bots.slack.token.paste', 'Paste')}
+            label={t('common.paste', 'Paste')}
             onPress={() =>
               void clipboard
                 .readText()

@@ -1,6 +1,6 @@
 // The bot's Items page: the desktop's right panel as a page over the bot's session (or docked beside it),
 // on a host that serves items to phones. Tabs Items · Chats · Files, Items first; the gear pushes the bot's
-// settings, and an item, an access request or an automation opens as a page pushed over it, with Back
+// settings, and an item or an automation opens as a page pushed over it, with Back
 // returning one page at a time. Its toast sits just above the bottom, or above an item page's comment box.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Animated as ScrollAnimated, View } from 'react-native'
@@ -33,7 +33,6 @@ import { SheetPageScroll } from '../components/nav-bar/sheet-page-scroll'
 import { MobileBotUpNext } from './MobileBotUpNext'
 import { botAgentLabel } from './mobile-bot-sheet-copy'
 import type { BotChatTreeActions } from './MobileBotChatTree'
-import { useBotAccessRequests } from './use-bot-access-requests'
 import { useBotUpNext } from './use-bot-up-next'
 import type { RouteBot } from './use-route-bot'
 import { usePhoneBotChatTree } from './use-phone-bot-chat-tree'
@@ -47,16 +46,14 @@ import { useBotItemMoves } from './items/use-bot-item-moves'
 import { usePhoneBotItems } from './items/use-phone-bot-items'
 import { usePhoneBotItemWalk } from './items/use-phone-bot-item-walk'
 import { openBotItemWorker } from './items/bot-item-worker-open'
-import { useBotAccessDecisionPage } from './MobileBotAccessDecision'
 import { useBotPanelAutomations } from './use-bot-panel-automations'
 import { useMobileBotChatDelete } from './MobileBotChatDelete'
 
-type PanelPage = 'settings' | 'access' | `item:${string}` | `automation:${string}`
+type PanelPage = 'settings' | `item:${string}` | `automation:${string}`
 
 export type BotPanelOpen =
   | { tab: 'items' }
   | { item: string }
-  | { access: string }
   /** Settings, on one of its pages. */
   | { settings: BotSettingsTarget }
   | { automation: string }
@@ -153,21 +150,10 @@ export function MobileBotPanel(props: {
     showing: props.shown,
     reads: props.routeBot.reads
   })
-  const accessRequests = useBotAccessRequests({
-    client: props.client,
-    routeBot: props.routeBot,
-    visible: props.shown,
-    showToast
-  })
-  const access = useBotAccessDecisionPage(
-    { accessRequests, client: props.client, open: props.open, pager },
-    bot,
-    showToast
-  )
   const deleteChat = useMobileBotChatDelete(props, automations.present, showToast)
   const { asks, count: needsYou } = usePhonePanelNeedsYouAsks({
     client: props.shown && pager.page !== 'settings' ? props.client : null,
-    panel: { ...props, accessRequests },
+    panel: props,
     chats: tree.kind === 'tree' ? tree.chats : null,
     items,
     staleDays,
@@ -260,9 +246,6 @@ export function MobileBotPanel(props: {
           askOpeners={{
             chat: props.treeActions.openChat,
             worker: openWorker,
-            access: access.review,
-            decline: async (request) =>
-              (await accessRequests?.decide(request, 'declined')) ?? false,
             connector: showSettings
           }}
           client={props.client}
@@ -351,14 +334,11 @@ export function MobileBotPanel(props: {
           online={props.online}
           hostName={props.hostName}
           home={props.home}
-          accessRequests={accessRequests}
           onAskInChat={props.onStartSuggestion}
           onOpenFile={(path) => props.onOpenFile(path, showToast)}
           upNext={upNext}
         />
       </SheetPageScroll>
-    ) : page === 'access' ? (
-      access.page
     ) : page?.startsWith('automation:') ? (
       automations.page(page.slice('automation:'.length))
     ) : shownItem ? (

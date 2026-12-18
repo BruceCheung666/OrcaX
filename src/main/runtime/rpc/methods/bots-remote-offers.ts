@@ -17,7 +17,7 @@ import { getPublishedHostDescriptor } from '../../hosts/platform-probe/host-desc
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
 import { ownerOnly } from './bots-caller-gates'
 import { sendOfferKickoff } from './bots-kickoff'
-import { botShareCreateDeps } from './bots-share-create-deps'
+import { botTemplateCreateDeps } from './bots-template-create-deps'
 
 async function offerHost(context: RpcContext, expected?: string) {
   const refusal = 'Only your owner accepts bot offers, in Orca.'
@@ -113,7 +113,7 @@ export const BOT_REMOTE_OFFER_METHODS = [
           }
           const template = botTemplateCreation(
             {
-              ...botShareCreateDeps(runtime, true),
+              ...botTemplateCreateDeps(runtime, true),
               bots: {
                 delete: async () => ({ deleted: (await rollback()).result.state === 'abandoned' })
               }

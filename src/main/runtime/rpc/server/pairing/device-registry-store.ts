@@ -160,7 +160,11 @@ export class DeviceRegistryStore {
       }
     }
     // Drop dead session-only keys and migrate legacy plaintext bearer tokens to hashes on boot.
-    if (this.devices.length !== read.devices.length || hasPlaintextTokens(this.devices)) {
+    if (
+      (!read.lostRows && read.retiredCloudMetadata) ||
+      this.devices.length !== read.devices.length ||
+      hasPlaintextTokens(this.devices)
+    ) {
       this.saveOrLog({ durable: true }, 'migrate device registry on startup', read.devices)
     }
     this.seedLoadedSightingTimes(this.devices)

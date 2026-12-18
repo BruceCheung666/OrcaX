@@ -14,7 +14,7 @@ import {
 } from '../browser/guest-lifecycle/manager/browser-manager'
 import { browserSiteDisplayController } from '../browser/site-settings/display/browser-site-display-controller'
 import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
-import { initializeTeamCapabilities } from '../orca-profiles/cloud-auth/initialize-team-capabilities'
+import { retireCloudState } from '../orca-profiles/retire-cloud-state'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { prepareFirstRunEducationState } from './profile-startup/onboarding-settlement'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
@@ -143,9 +143,9 @@ export async function initializeReadyFoundation(): Promise<void> {
     state.managedWslCliReconciliationReady = Promise.resolve()
     state.managedWslCliStartupBarrierReady = Promise.resolve()
   }
+  retireCloudState(getProfileUserDataPath())
   const profile = ensureActiveOrcaProfile()
   state.activeOrcaProfile = profile
-  await initializeTeamCapabilities(getProfileUserDataPath(), profile.profile)
   // Read durable browser hosting ID before window argv stamps it or renderer and lease ownership diverge.
   initializeBrowserClientHostId(profile.profileDirectory)
   // Recover journaled conversions before the profile opens, on every platform.

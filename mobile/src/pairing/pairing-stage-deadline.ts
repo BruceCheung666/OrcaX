@@ -1,4 +1,4 @@
-// Re-armed after each host reply: a slow relay dial must not eat the window the desktop needs to install the credential.
+// Re-armed after each host reply: a slow dial must not eat the window the desktop needs to install the credential.
 export function createPairingStageDeadline(timeoutMs: number, onExpire: () => void) {
   let timer: ReturnType<typeof setTimeout> | null = null
   let stopped = false

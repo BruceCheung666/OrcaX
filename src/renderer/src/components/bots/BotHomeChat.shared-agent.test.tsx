@@ -1,10 +1,10 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 // @vitest-environment happy-dom
 
 import { act, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/index'
 import { publishBots, setBotHostListing } from '@/lib/bot-catalog-snapshot'
-import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import {
   clearHostSessionMirrorHydration,
   markHostSessionMirrorWorktreeHydrated

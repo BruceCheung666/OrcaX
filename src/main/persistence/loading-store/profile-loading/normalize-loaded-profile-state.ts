@@ -12,11 +12,7 @@ import { normalizeCrossStoreLineageByChildKey } from '../../../../shared/worktre
 import { partitionPersistedBots } from '../../../../shared/bot-types'
 import { isRecord } from '../../../../shared/orcad-migration/orcad-migration-manifest-fields'
 import { splitBotsByOlderBuildSupport } from '../../../../shared/bots/bot-older-build-support'
-import {
-  moveRecordSharesToStore,
-  sharesLiveInStore,
-  withoutRecordShareFields
-} from '../../../../shared/bots/bot-share-store'
+import { localBotRecord } from '../bot-state/local-bot-record'
 import {
   markImmutableBotSnapshot,
   orderBotsBySavedOrder
@@ -69,7 +65,7 @@ export function normalizeLoadedProfileState(
     ...(Array.isArray(parsed.botsNewerAgents) ? parsed.botsNewerAgents : [])
   ]
   const partitioned = partitionPersistedBots(savedBots, previousUnreadable)
-  const { bots: validBots, shareRecords } = partitioned
+  const { bots: validBots } = partitioned
   let unreadable = partitioned.unreadable
   if (
     unreadable.length !== previousUnreadable.length ||
@@ -81,18 +77,23 @@ export function normalizeLoadedProfileState(
     parsed.bots === undefined && parsed.botsNewerAgents === undefined && !previousUnreadable.length
       ? undefined
       : validBots
-  // Shares an earlier preview kept on records move to the share store; the move is saved with the
-  // records in one write, so a failed save leaves them on the records to move again.
-  const sharesMove = moveRecordSharesToStore(shareRecords, parsed.botShares)
-  if (sharesMove.moved) {
+  if (
+    parsed.botShares !== undefined ||
+    savedBots.some((entry) => isRecord(entry) && ('shares' in entry || 'sharePeopleOrder' in entry))
+  ) {
     markNeedsSave()
   }
-  const botShares = sharesMove.store
   const allBots = (
     normalizedBots && parsedBotOrder
       ? orderBotsBySavedOrder(normalizedBots, parsedBotOrder)
       : normalizedBots
-  )?.map((bot) => (sharesLiveInStore(botShares, bot.id) ? withoutRecordShareFields(bot) : bot))
+  )?.map((bot) => {
+    const local = localBotRecord(bot)
+    if (local !== bot) {
+      markNeedsSave()
+    }
+    return local
+  })
   const { readable: bots, newer: botsNewerAgents } = allBots
     ? splitBotsByOlderBuildSupport(allBots)
     : { readable: undefined, newer: [] }
@@ -228,7 +229,6 @@ export function normalizeLoadedProfileState(
       markNeedsSave
     ),
     automationRuns: normalizeLoadedAutomationRuns(parsed, markNeedsSave),
-    ...(botShares !== undefined ? { botShares } : {}),
     ...(unreadable.length > 0 ? { botsUnreadable: unreadable } : {}),
     ...(bots === undefined
       ? {}

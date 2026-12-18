@@ -1,5 +1,4 @@
 import { Alert } from 'react-native'
-import { PairingOfferSchema } from '../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { withPersonalName } from '../src/host-catalog/host-name-identity'
 import {
   evictHostDeviceKeyCache,
@@ -11,7 +10,7 @@ import {
   migratedDeviceTokenFor
 } from '../src/host-credentials/mobile-device-key'
 import { deriveHostCacheKey } from '../src/mobile-web-shell/generations/host-cache-key'
-import { parsePairingCode } from '../src/pairing/pairing'
+import { parsePairingCode, readDirectPairingOffer } from '../src/pairing/pairing'
 import { translate } from '../src/i18n/mobile-i18n'
 import { shell } from './crypto'
 import preferences from './platform/preferences'
@@ -23,7 +22,7 @@ let storageWarning = false
 const lastOpenedKey = (id) => 'orca:harmony:lastOpened:' + id
 
 function directOffer(input) {
-  const offer = PairingOfferSchema.parse(input)
+  const offer = readDirectPairingOffer(input)
   if (offer.scope === 'runtime' || !/^wss?:\/\/[^/?#@\s]+(?:\/[^?#\s]*)?$/.test(offer.endpoint)) {
     throw new Error('Expected a direct pairing')
   }

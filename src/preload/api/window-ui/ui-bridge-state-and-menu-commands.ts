@@ -56,12 +56,8 @@ export const uiStateAndMenuCommandsApi = {
     ipcRenderer.invoke('ui:consumePendingQuitAndStopAllSessions'),
   quitAfterStoppingAllSessions: (): Promise<boolean> =>
     ipcRenderer.invoke('ui:quitAfterStoppingAllSessions'),
-  onOpenSkillShare: (callback: (shareId: string) => void): (() => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, shareId: string): void => callback(shareId)
-    return subscribeToIpc('ui:openSkillShare', listener)
-  },
-  consumePendingSkillShare: (): Promise<string | null> =>
-    ipcRenderer.invoke('ui:consumePendingSkillShare'),
+  onOpenSkillShare: () => () => {},
+  consumePendingSkillShare: async (): Promise<string | null> => null,
   onBotLinkPending: (callback: () => void): (() => void) => {
     const listener = (): void => callback()
     return subscribeToIpc('ui:botLinkPending', listener)

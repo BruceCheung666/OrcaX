@@ -57,6 +57,6 @@ export function selectRefreshedNetworkAddress(
   ) {
     return currentAddress
   }
-  // Share main’s default so picker/QR agree; bridge-only hosts omit direct addresses and pair through Relay.
+  // Match the address offered by the host when there is a routable interface.
   return selectAutoAdvertisedPairingAddress(interfaces)
 }

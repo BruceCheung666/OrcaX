@@ -74,17 +74,12 @@ async function answerRefusedPairing(
   return runtimeEnvironmentChangedFailure(environment, 'status.get', outcome === 'repaired')
 }
 
-/**
- * Whether a status probe goes over the host's control connection: a host paired over Relay always
- * (its link is the only way there, and opening it makes it the host's one link), any other once
- * that connection is ready and proven.
- */
 export function statusProbeRidesControl(
   connection: { endpoint: string },
   controlReady: boolean,
   controlProven: boolean
 ): boolean {
-  return isRuntimeRelayEndpoint(connection.endpoint) || (controlReady && controlProven)
+  return !isRuntimeRelayEndpoint(connection.endpoint) && controlReady && controlProven
 }
 
 export function createRuntimeEnvironmentStatusOwner(

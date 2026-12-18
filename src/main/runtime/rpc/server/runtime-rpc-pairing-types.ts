@@ -1,24 +1,11 @@
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcAnyMethodDeclaration } from '../core'
 import type { DeviceRegistry } from './pairing/device-registry'
-import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
-import type { MobileSocketTransportMetadata } from '../mobile/mobile-socket-wiring'
 import type { ServeNetworkSourceOptions } from './serve-network-source-policy'
-import type { PairingRelay } from '../../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
-import type {
-  DeviceCredentialInstalled,
-  PairingGetEndpointsParams,
-  PairingGetEndpointsResult,
-  PairingProvisionRelayParams
-} from '../../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
-import type {
-  RelayDeviceBinding,
-  RelayRevokeOutboxItem
-} from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { PairingOfferUnavailableReason } from '../../../../shared/remote-runtime/orcad-distribution/orcad-health-types'
 
 export const DEFAULT_WS_PORT = 6768
@@ -87,17 +74,6 @@ export type MobilePairingOfferArgs = {
   exposure?: 'widen' | 'as-bound'
 }
 
-export const RELAY_PAIRING_REQUEST_SUPERSEDED: PairingOfferUnavailable = {
-  available: false,
-  reason: 'relay_mint_failed',
-  guidance: 'The Relay pairing request was replaced by a newer connection choice.',
-  relayFailure: {
-    code: 'relay_request_superseded',
-    stage: 'binding_failed',
-    message: 'Relay pairing request superseded'
-  }
-}
-
 export type MobilePairingOfferAvailable = {
   available: true
   pairingUrl: string
@@ -112,20 +88,10 @@ export type MobilePairingOfferAvailable = {
 
 export type MobilePairingOffer = PairingOfferUnavailable | MobilePairingOfferAvailable
 
-export type MobileRelayPairingOfferInFlight = {
-  generation: number
-  createdByDeviceId: string | undefined
-  address: string | null
-  reach: RuntimePairingReach
-  rotate: boolean
-  request: Promise<MobilePairingOffer>
-}
-
 export type PairingIdentityInitialization =
   | {
       ok: true
       deviceRegistry: DeviceRegistry
-      botShareDevices: BotShareDeviceStore
       e2eeKeypair: E2EEKeypair
     }
   | { ok: false; failure: PairingOfferUnavailable }
@@ -141,30 +107,6 @@ export const DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE =
   'The pairing registry is unavailable. Verify that the Orca data directory is writable.'
 export const E2EE_KEY_UNAVAILABLE_GUIDANCE =
   'The E2EE identity is unavailable. Verify that the Orca data directory is writable.'
-
-export type MobileRelayPairingProvider = {
-  createPairingRelay(
-    relayDeviceId: string
-  ): Promise<{ relay: PairingRelay; binding: RelayDeviceBinding }>
-  onDeviceRevokeQueued(item: RelayRevokeOutboxItem): void
-  onDemandStateChanged?(): void
-  getEndpoints(
-    context: MobilePairingConnectionContext,
-    params: PairingGetEndpointsParams
-  ): Promise<PairingGetEndpointsResult>
-  provisionRelay(
-    context: MobilePairingConnectionContext,
-    params: PairingProvisionRelayParams
-  ): Promise<DeviceCredentialInstalled>
-}
-
-export type MobilePairingConnectionContext = Readonly<{
-  deviceId: string
-  connectionId: string
-  transport: MobileSocketTransportMetadata
-}>
-
-// Keepalive counts as traffic at both ends so long polls survive 30s/60s idle limits (design §3.1).
 
 export function createWebClientUrl(endpoint: string, pairingUrl: string): string {
   const url = new URL(endpoint)

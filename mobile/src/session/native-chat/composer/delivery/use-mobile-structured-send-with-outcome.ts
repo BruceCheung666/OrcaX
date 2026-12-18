@@ -82,10 +82,7 @@ export function useMobileStructuredSendWithOutcome(args: {
   sendOptions?: () => Readonly<Record<string, string>> | undefined
   targetSelection?: StructuredAgentSessionTargetSelection
   preserveHostStagedTarget?: boolean
-  hostSupport?: Pick<
-    StructuredAgentSessionHostSupport,
-    'sendSkills' | 'sendsWithoutFence' | 'switchProvider'
-  > | null
+  hostSupport?: Pick<StructuredAgentSessionHostSupport, 'sendSkills' | 'switchProvider'> | null
 }): (
   text: string,
   images?: string[],
@@ -118,9 +115,8 @@ export function useMobileStructuredSendWithOutcome(args: {
       const { commandPending, commandsWait, controller, onClearSent, sendsOut, sessionCommands } = a
       const { queueSendsNext, sessionId, stateRef, stopping, hostSupport } = a
       const switchCapable = hostSupport?.switchProvider === true
-      const fenceless = hostSupport?.sendsWithoutFence === true
       const currentFence = stateRef.current.fence
-      if (!client || !sessionId || !enabled || (currentFence === null && !fenceless)) {
+      if (!client || !sessionId || !enabled || currentFence === null) {
         onSendError(sendCopy.messageNotSentDisconnectedText())
         return 'rejected'
       }
@@ -172,7 +168,7 @@ export function useMobileStructuredSendWithOutcome(args: {
       }
       const messageText = objective === null ? text : `/goal ${objective}`
       const parsedInteraction =
-        objective === null && !intent?.message && !willSwitchAgent && currentFence !== null
+        objective === null && !intent?.message && !willSwitchAgent
           ? parseAgentSessionInteractionCommand(agent ?? '', messageText)
           : null
       const pickedModeSkill =
@@ -212,13 +208,8 @@ export function useMobileStructuredSendWithOutcome(args: {
           hostUpdate,
           ...(requireConfirmed ? { requireConfirmed } : {})
         })
-      // A command needs the chat's fence; without one (its host away) the words go as a message.
       const commandOutcome =
-        pickedModeSkill ||
-        intent?.message ||
-        willSwitchAgent ||
-        currentFence === null ||
-        interactionModePrefix
+        pickedModeSkill || intent?.message || willSwitchAgent || interactionModePrefix
           ? null
           : await dispatchCommand(messageText, hasAttachments, currentFence)
       if (commandOutcome !== null) {
@@ -250,7 +241,6 @@ export function useMobileStructuredSendWithOutcome(args: {
       const { wireText, imageAttachments, body } = prepared
       if (
         interactionModePrefix &&
-        currentFence !== null &&
         (await dispatchCommand(interactionModePrefix.token, false, currentFence, true)) !==
           'accepted'
       ) {
@@ -282,7 +272,7 @@ export function useMobileStructuredSendWithOutcome(args: {
       const outcome = await sendsOut.trackSend(sendMobileStructuredAgentSessionMessage)({
         client,
         sessionId,
-        expectedRuntimeFence: fenceless ? null : currentFence,
+        expectedRuntimeFence: currentFence,
         text: wireText,
         attachments: imageAttachments,
         skills,

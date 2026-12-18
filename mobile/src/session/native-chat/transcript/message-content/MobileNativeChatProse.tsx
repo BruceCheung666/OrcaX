@@ -263,7 +263,7 @@ function ImageAttachmentContent({
     return <View ref={thumb} style={styles.imageThumb} accessibilityLabel={label} />
   }
   if (!viewed || !uri) {
-    // Never the host's path (another person's folders on a shared agent): the desktop's label.
+    // Show the desktop label without exposing a host filesystem path.
     return (
       <Text ref={thumb} style={[styles.imageRef, { fontSize: TEXT_SIZE * fontScale }]}>
         🖼 {mobileNativeChatImageLabel(block, t)}

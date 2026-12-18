@@ -1,7 +1,7 @@
 // The top of a bot's Activity tab: its picture (edited in place), name, what it is doing now or does next,
 // and its settings.
 import { useMemo } from 'react'
-import { Copy, MoreHorizontal, Pause, Play, Settings, Share2, UserPlus } from 'lucide-react'
+import { Copy, MoreHorizontal, Pause, Play, Settings } from 'lucide-react'
 import { toast } from 'sonner'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { Button } from '@/components/ui/button'
@@ -30,9 +30,6 @@ import { setBotSettingsPlace } from './settings-view/bot-settings-place'
 import { BotPictureButton } from './BotPictureButton'
 import { BotPanelHostLine } from './BotPanelHostLine'
 import { BotRowLineText, useBotRowLine } from './BotRowActivityLine'
-import { BotShareFlow } from './sharing/BotShareFlow'
-import { BotTeamShareDialogHost } from './team-share/BotTeamShareDialogHost'
-import { useBotPanelSharing } from './team-share/use-bot-panel-sharing'
 import { formatWaitTime } from './bot-wait-copy'
 import { useBotStatusWorkerWorkspaces } from './use-bot-worker-statuses'
 import { useBotUsageLimitStops } from './use-bot-usage-limit-stops'
@@ -255,7 +252,6 @@ function BotPanelHeaderActions({
 }): React.JSX.Element {
   const t = useTranslate()
   const moreLabel = t('bots.panel.more', 'More')
-  const { sharing, setSharing, sharingOffered } = useBotPanelSharing()
   return (
     <>
       <Tooltip>
@@ -289,12 +285,6 @@ function BotPanelHeaderActions({
             </TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end">
-            {sharingOffered ? (
-              <DropdownMenuItem onSelect={() => setSharing('people')}>
-                <UserPlus />
-                {t('bots.teamShare.shareWithTeammates', 'Share with teammates…')}
-              </DropdownMenuItem>
-            ) : null}
             <DropdownMenuItem
               onSelect={() =>
                 void updateBot(bot, { paused: !bot.paused }).catch((error: unknown) =>
@@ -304,12 +294,6 @@ function BotPanelHeaderActions({
             >
               {bot.paused ? <Play /> : <Pause />}
               {bot.paused ? t('bots.row.resume', 'Resume bot') : t('bots.row.pause', 'Pause bot')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setSharing('copy')}>
-              <Share2 />
-              {sharingOffered
-                ? t('bots.share.shareCopy', 'Send a copy…')
-                : t('bots.share.shareBot', 'Share bot…')}
             </DropdownMenuItem>
             {folderPath ? (
               <>
@@ -323,10 +307,6 @@ function BotPanelHeaderActions({
           </DropdownMenuContent>
         </DropdownMenu>
       </fieldset>
-      {sharing === 'people' ? (
-        <BotTeamShareDialogHost bot={bot} onClose={() => setSharing(null)} />
-      ) : null}
-      {sharing === 'copy' ? <BotShareFlow bot={bot} onClose={() => setSharing(null)} /> : null}
     </>
   )
 }

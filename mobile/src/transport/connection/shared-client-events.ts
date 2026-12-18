@@ -190,7 +190,7 @@ function isEvent(payload: unknown): payload is SharedClientEvent {
   )
 }
 
-// Follow transparent wrappers (read views, shared-agent routing) to the owning connection; relayed servers carry an intermediary and keep their own stream.
+// Follow transparent read wrappers to the owning connection; relayed servers carry an intermediary and keep their own stream.
 function sharedEventsClient(view: SharedClientEventsClient): SharedClientEventsClient {
   let current: SharedClientEventsClient = readViewBase(view)
   for (let depth = 0; depth < 8; depth += 1) {

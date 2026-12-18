@@ -14,8 +14,7 @@ import {
 } from '../transport/connection/host-client-hooks'
 import {
   useLastConnectedAt,
-  useReconnectAttempt,
-  useRelayRecoveryStatus
+  useReconnectAttempt
 } from '../transport/connection/client-context-connection-metrics'
 import {
   useHostDisplayWorktrees,
@@ -68,7 +67,6 @@ export function useHostScreenController({
   const { client, state: connState } = useHostClient(hostId)
   const reconnectAttempts = useReconnectAttempt(hostId)
   const lastConnectedAt = useLastConnectedAt(hostId)
-  const relayRecovery = useRelayRecoveryStatus(hostId)
   const forgetHostClient = useForgetHostClient()
   const forceReconnectHost = useForceReconnect()
   const {
@@ -86,10 +84,7 @@ export function useHostScreenController({
       state: connState,
       reconnectAttempts,
       lastConnectedAt,
-      hostName: state.hostName,
-      // Link-local hosts are never dialed directly, so a refusal there must advise re-pairing.
-      endpoint: storedHost?.endpoint,
-      ...relayRecovery
+      endpoint: storedHost?.endpoint
     },
     t
   )
@@ -273,7 +268,6 @@ export function useHostScreenController({
     onHideSidebar,
     reconnect,
     reconnectAttempts,
-    relayRecovery,
     routeNotice,
     router,
     sectionsResult,

@@ -20,7 +20,7 @@ import {
   CircleAlert,
   Clipboard as ClipboardIcon
 } from 'lucide-react-native'
-import { decodePairingUrl, parsePairingCode } from '../src/pairing/pairing'
+import { decodePairingUrl, parsePairingCode, type PairingOffer } from '../src/pairing/pairing'
 import { getPairingScanErrorMessage } from '../src/pairing/pairing-scan-error-message'
 import { takePastedPairingCode } from '../src/pairing/pasted-pairing-code'
 import {
@@ -29,7 +29,6 @@ import {
 } from '../src/pairing/pre-profile-pairing-coordinator'
 import type { ConnectionLogEntry } from '../src/diagnostics/connection/connection-log-types'
 import { formatConnectionLogHistory } from '../src/diagnostics/connection-diagnostics-report'
-import type { PairingOffer } from '../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { useRefreshHostClient } from '../src/transport/connection/host-client-hooks'
 import { spacing, pressedStyle } from '../src/theme/mobile-theme'
 import { useThemedStyles } from '../src/theme/themed-styles'
@@ -235,7 +234,7 @@ export default function PairScanScreen() {
       if (!mountedRef.current || !attemptIsCurrent) {
         return
       }
-      // Re-pair reuses host id; close cached client so it reloads the persisted endpoint/relay (STA-1840).
+      // Re-pair reuses host id; close cached client so it reloads the persisted endpoint and credentials (STA-1840).
       refreshHostClient(hostId)
       setPaired(true)
       triggerSuccess()

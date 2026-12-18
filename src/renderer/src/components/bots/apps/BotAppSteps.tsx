@@ -1,15 +1,12 @@
-// The steps after Add that are neither Orca's own connector setups nor an app by URL: Webhooks (set up
-// in chat) and the one-time Composio account.
 import type { BotOnHost } from '@/lib/bot-hosts'
 import React, { useId, useState } from 'react'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
-import { ExternalLink, Webhook } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
-import type { Bot } from '../../../../../shared/bot-types'
 import { COMPOSIO_PAGES } from '../../../../../shared/composio/composio-apps'
 import { botToolErrorMessage } from '../bot-tools-client'
 import { openComposioPage, saveComposioKey } from '../composio/composio-client'
@@ -19,44 +16,6 @@ import { useBotHostLabel } from '../use-bot-host-label'
 import { BotAppStepHeader, BotAppStepHeading } from './BotAppStepParts'
 
 const FORM_BODY = 'px-6 pt-1 pb-6'
-
-export function WebhooksStep({
-  bot,
-  onBack,
-  onClose,
-  onSetUp
-}: {
-  bot: Bot
-  onBack: () => void
-  onClose: () => void
-  onSetUp: () => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <>
-      <BotAppStepHeader onBack={onBack} onClose={onClose} />
-      <div className={FORM_BODY}>
-        <BotAppStepHeading
-          logo={<BotAppLogo icon={<Webhook className="size-6.5" />} size="lg" />}
-          title={t('bots.apps.webhooks.title', 'Add Webhooks')}
-          line={t('bots.apps.webhooks.line', 'Events from any tool or script')}
-        />
-        <p className="text-sm">
-          {t(
-            'bots.apps.webhooks.how',
-            '{{bot}} sets this up with you in chat: it asks what should start it, then gives you the address to call.',
-            { bot: bot.name }
-          )}
-        </p>
-        <div className="mt-5 flex justify-end">
-          <Button size="sm" onClick={onSetUp}>
-            {t('bots.connectors.setUpInChat', 'Set up in chat')}
-          </Button>
-        </div>
-      </div>
-    </>
-  )
-}
 
 /** The owner's Composio key, once for all bots; then the app's sign-in, or the full catalog. */
 export function ComposioAccountStep({

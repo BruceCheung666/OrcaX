@@ -5,7 +5,7 @@ import { callerChat } from '../automations/automation-caller-chat'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { readMessageText } from '../slack/slack-action-args'
+import { readMessageText } from '../arguments/message-text'
 import { findBot } from './bot'
 
 export type BotPostResult = {

@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { stampBotHost } from '@/lib/bot-catalog-snapshot'
 import { withBotConnectorRuntime } from '@/lib/bot-connector-host-calls.test-fixture'
-import { botPackageName } from '../../../../../shared/bots/bot-share-status'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { stubBots } from '../../../component-fixtures/fixture-bots'
 import { subscribeThroughCall } from '../../../component-fixtures/fixture-runtime-subscribe'
@@ -136,7 +135,6 @@ function stub(bot: Bot = builder): void {
     }),
     'bots.memory.history': () => ({ rows: [] }),
     'bots.list': () => ({ bots: [bot] }),
-    'bots.share.status': () => ({ status: 'ok', value: [] }),
     'bots.groups.list': () => ({ groups: [] })
   }
   Reflect.set(window.api, 'runtime', {
@@ -273,40 +271,6 @@ export const toolsInherited = {
   }
 }
 export const skills = at('panel', 'skills')
-export const sharing = at('panel', 'sharing')
-export const sharingNarrow = at('panel', 'sharing', 260)
-
-/** The bot's live link, as Orca Cloud lists it. */
-function sharedLink(): void {
-  const runtime = window.api.runtime
-  Reflect.set(window.api, 'runtime', {
-    ...runtime,
-    call: async (request: { method: string; params: Record<string, unknown> }) =>
-      request.method === 'bots.share.status'
-        ? {
-            ok: true,
-            result: {
-              status: 'ok',
-              value: [
-                {
-                  id: 'k7Qm2xR9vTb4',
-                  url: 'https://app.onorca.dev/bots/share/k7Qm2xR9vTb4',
-                  packageId: 'package-1',
-                  name: botPackageName(builder.id),
-                  createdAt: '2026-10-30T15:00:00.000Z',
-                  canonical: true,
-                  pinnedVersionId: 'v2',
-                  pinnedPublishedAt: '2026-11-09T20:12:00.000Z',
-                  pinnedDigest: 'digest'
-                }
-              ]
-            }
-          }
-        : runtime.call(request)
-  })
-}
-export const sharingShared = at('panel', 'sharing', 380, builder, sharedLink)
-export const rootShared = at('panel', null, 380, builder, sharedLink)
 export const memoryPage = at('page', 'memory', 900)
 export const whoCanAskEmpty = at('panel', 'who-can-ask', 380, {
   ...builder,
@@ -315,28 +279,6 @@ export const whoCanAskEmpty = at('panel', 'who-can-ask', 380, {
   github: null
 })
 export const whoCanAskPeople = at('panel', 'who-can-ask', 380, withPeople, linkedLinear)
-
-// Made from Dara's link: who shared it and when, with its original a click away.
-const fromLink: Bot = {
-  ...builder,
-  sharedFrom: {
-    shareId: 'k7Qm2xR9vTb4',
-    packageId: 'package-1',
-    versionId: 'version-1',
-    sharedBy: 'Dara Okafor',
-    sharedAt: '2026-11-08T15:00:00.000Z'
-  }
-}
-export const rootFromLink = at('panel', null, 380, fromLink)
-export const rootFromLinkNarrow = at('panel', null, 260, fromLink)
-// A long sharer name: it truncates, and View original stays whole.
-export const rootFromLinkLongName = at('panel', null, 260, {
-  ...fromLink,
-  sharedFrom: fromLink.sharedFrom && {
-    ...fromLink.sharedFrom,
-    sharedBy: 'Alexandria Catherine Montgomery-Whitfield'
-  }
-})
 
 // The fixture frame adds 16px padding on each side of the panel.
 export const density280 = at('panel', null, 280 + 32)
@@ -412,16 +354,4 @@ function HeaderWithDuplicate(): React.JSX.Element {
 export const density280WithDuplicate = defineFixture({
   ...density280,
   render: () => <HeaderWithDuplicate />
-})
-
-/** Share's tooltip, on hover. */
-export const shareTooltip = defineFixture({
-  ...density280,
-  interact: async (frame) => {
-    await new Promise((resolve) => setTimeout(resolve, 150))
-    frame
-      .querySelector('[data-slot="bot-settings-actions"] button')
-      ?.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }))
-    await new Promise((resolve) => setTimeout(resolve, 900))
-  }
 })

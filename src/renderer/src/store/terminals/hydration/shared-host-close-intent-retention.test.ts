@@ -1,8 +1,8 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/index'
-import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { followSharedHostsInRepoCatalog } from '@/store/repos/shared-host-repo-catalog'
 import type {
   SharedBotHostsState,

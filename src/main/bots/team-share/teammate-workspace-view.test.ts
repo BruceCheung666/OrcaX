@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { OWNER_ACTS_FOR, type BotRequestAsker } from '../../../shared/bots/bot-acts-for'
-import { BOTS_SHARE_WORKSPACES_CAPABILITY } from '../../../shared/bot-runtime-capabilities'
 import type { RuntimeClientEvent } from '../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { RuntimeMobileSessionTabsResult } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -15,8 +14,6 @@ import type { RpcCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import type { RpcDispatchStreamingOptions } from '../../runtime/rpc/dispatch/dispatcher-stream-options'
 import { ALL_RPC_METHODS } from '../../runtime/rpc/methods/rpc-method-registry'
-import { botShareCallerScopeOf } from '../../runtime/rpc/server/pairing/device-principal'
-import type { BotShareDevice } from '../../runtime/rpc/server/pairing/bot-share-device-store'
 import { makeTestBot } from '../bot.test-fixture'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { remoteRuntimeClientCapabilities } from '../../../shared/remote-runtime/remote-runtime-client-capabilities'
@@ -55,9 +52,8 @@ const OWNERS_CHAT = chat(2)
 const OWNERS_WORKSPACE_CHAT = chat(3)
 const OWNERS_OTHER_CHAT = chat(4)
 
-const device = fake<BotShareDevice>({ botId: SHARED.id, accountId: 'acct-alice', name: 'Alice' })
-const TEAMMATE = botShareCallerScopeOf(device, [BOTS_SHARE_WORKSPACES_CAPABILITY])
-const CHATS_ONLY = botShareCallerScopeOf(device, [])
+const CHATS_ONLY = { kind: 'bot-share', botId: SHARED.id, accountId: 'acct-alice' } as const
+const TEAMMATE = { ...CHATS_ONLY, workspaceTier: true } as const
 const OWNER: RpcCallerScope = { kind: 'owner' }
 
 const worktree = (id: string, repoId: string) => ({
@@ -436,12 +432,6 @@ describe('a workspace teammate’s calls', () => {
       (await admitTeammateCall(context, TEAMMATE, { method: fake<RpcMethod>(found), params }))
     )
   }
-
-  it('keeps every call a chats-only teammate already makes', async () => {
-    for (const method of ['pairing.getEndpoints', 'botShare.provisionPhone', 'bots.github.state']) {
-      expect(await call(TEAMMATE, method, {})).not.toMatchObject({ code: 'forbidden' })
-    }
-  })
 
   it('runs a call as the owner’s would, whatever it names: only lists are kept to the agent', async () => {
     for (const [method, params] of [

@@ -1,7 +1,5 @@
 import type { Translate } from '../i18n/mobile-i18n'
 import type { StructuredSessionOpenFailure } from '../../../src/shared/agent-session/view/open-structured-agent-session'
-import { BOT_ACCESS_LINK_COPY } from '../../../src/shared/bots/bot-access-link-copy'
-import type { AccessRequestRedemption } from '../../../src/shared/bots/bot-link-resolution'
 
 export const BOT_LINK_UPDATE_NOTICE = 'bots-update'
 
@@ -133,19 +131,4 @@ export function botLinkOpenFailureLine(
   return t('bots.link.chatOpenFailed', '{{name}} couldn’t open this chat. Try the link again.', {
     name
   })
-}
-
-export function accessRequestRefusalLine(
-  refusal: Exclude<AccessRequestRedemption, { kind: 'redeemed' | 'not-here' }>
-): string {
-  switch (refusal.kind) {
-    case 'not-owner':
-      return BOT_ACCESS_LINK_COPY.notOwner
-    case 'expired':
-      return BOT_ACCESS_LINK_COPY.expired
-    case 'failed':
-      return BOT_ACCESS_LINK_COPY.failed
-    case 'unsupported':
-      return BOT_ACCESS_LINK_COPY.unsupportedFromPhone
-  }
 }

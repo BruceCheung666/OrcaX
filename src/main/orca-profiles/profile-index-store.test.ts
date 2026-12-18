@@ -133,15 +133,35 @@ describe('profile index store', () => {
     expect(readFileSync(join(testState.dir, 'orca-data.json'), 'utf-8')).toContain('legacy')
   })
 
-  it('supersedes a sign-in still in flight before the switch is published', async () => {
-    const { createLocalOrcaProfile, setActiveOrcaProfile } = await loadProfileIndexStore()
-    const attempts = await import('./cloud-auth/profile-cloud-connect-attempts')
-    const created = createLocalOrcaProfile({ name: 'Work' })
-    const attempt = attempts.beginCloudConnectAttempt()
+  it('retires cloud credentials without dropping the linked profile or local accounts', async () => {
+    const { retireCloudState } = await import('./retire-cloud-state')
+    const { ensureActiveOrcaProfile } = await loadProfileIndexStore()
+    const profile = {
+      ...createDefaultLocalOrcaProfile(1),
+      id: 'work',
+      kind: 'cloud-linked',
+      cloud: { userId: 'old' }
+    }
+    const index = { schemaVersion: 1, activeProfileId: 'work', profiles: [profile] }
+    const path = join(testState.dir, 'orca-profile-index.json')
+    const folder = join(testState.dir, 'profiles', 'work')
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(path, JSON.stringify(index))
+    writeFileSync(`${path}.bak`, JSON.stringify(index))
+    writeFileSync(join(folder, 'account-session.json.enc'), 'old')
+    writeFileSync(join(folder, 'provider-token.enc'), 'local')
+    writeFileSync(join(testState.dir, 'connector-host-key.json'), 'old')
 
-    setActiveOrcaProfile(created.profile.id)
+    retireCloudState(testState.dir)
+    const active = ensureActiveOrcaProfile()
 
-    expect(attempts.isCloudConnectAttemptSuperseded(attempt)).toBe(true)
+    expect(active.profile).toMatchObject({ id: 'work', kind: 'local' })
+    expect(active.profile.cloud).toBeUndefined()
+    expect(readJson(path)).toEqual(active.index)
+    expect(readJson(`${path}.bak`)).toEqual(active.index)
+    expect(existsSync(join(folder, 'account-session.json.enc'))).toBe(false)
+    expect(existsSync(join(testState.dir, 'connector-host-key.json'))).toBe(false)
+    expect(readFileSync(join(folder, 'provider-token.enc'), 'utf8')).toBe('local')
   })
 
   const posixIt = process.platform === 'win32' ? it.skip : it

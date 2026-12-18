@@ -6,11 +6,9 @@ const failure = (ts: number): ConnectionLogEntry => ({
   id: `fail-${ts}`,
   ts,
   level: 'error',
-  code: 'relay-dial-failed',
-  path: 'relay',
-  relayCloseCode: 4404,
-  message: 'Relay: relay dial failed',
-  detail: 'RelayOuterError: relay_outer_4404'
+  code: 'connect-timeout',
+  path: 'lan',
+  message: 'WebSocket connect timeout'
 })
 
 it('isolates a re-paired host from late events from its previous client', async () => {
@@ -40,7 +38,7 @@ describe('connection log repeat folding', () => {
     store.append('h', failure(1))
     await vi.advanceTimersByTimeAsync(0)
     for (let ts = 2; ts <= 100; ts++) {
-      store.append('h', { ...failure(ts), id: 'other', level: 'info', message: 'Relay: deferred' })
+      store.append('h', { ...failure(ts), id: 'other', level: 'info', message: 'Direct: deferred' })
       store.append('h', failure(ts))
       await vi.advanceTimersByTimeAsync(0)
     }
@@ -68,7 +66,7 @@ describe('connection log repeat folding', () => {
     const store = createConnectionLogStore(200, { load: async () => [], save })
     store.append('h', failure(1))
     await vi.advanceTimersByTimeAsync(0)
-    store.append('h', { ...failure(2), id: 'b', message: 'Relay: other failure' })
+    store.append('h', { ...failure(2), id: 'b', message: 'Direct: other failure' })
     await vi.advanceTimersByTimeAsync(0)
     store.append('h', failure(3))
     release()

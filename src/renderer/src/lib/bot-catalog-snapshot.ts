@@ -85,7 +85,7 @@ export function publishBots(
   if (answer) {
     entry.listed = 'read'
     entry.threadReplies = answer.threadReplies
-    entry.webhooks = answer.webhooks
+    entry.webhooks = false
     entry.waits = reuseEqualJson(entry.waits, answer.waits ?? {})
     entry.pairedServerAskBotIds = reuseEqualJson(
       entry.pairedServerAskBotIds,

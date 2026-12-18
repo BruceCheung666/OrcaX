@@ -1,9 +1,7 @@
 // Orca's asks as the phone lists them in Needs you: the chats waiting on the owner and their workers,
-// read from the chats tree it already has, the access requests waiting on the bot, paired servers'
+// read from the chats tree it already has, paired servers'
 // agents waiting to message it, and the connectors that need a sign-in or fix, as one ask.
 import { useMemo } from 'react'
-import type { ConnectorAccessRequest } from '../../../../src/shared/connector-bot-access-contract'
-import { accessRequestPerson } from '../../../../src/shared/bots/bot-access-request'
 import type { BotChatTreeChat, BotChatTreeWorker } from '../../../../src/shared/bots/bot-chat-tree'
 import {
   botItemsByDispatch,
@@ -18,7 +16,6 @@ import {
   pairedServerAskerName,
   useMobilePairedServerAsks
 } from '../../session/native-chat/input/prompts/use-mobile-paired-server-asks'
-import type { BotAccessRequests } from '../use-bot-access-requests'
 import {
   usePhoneConnectorNeeds,
   type PhoneConnectorNeed
@@ -53,7 +50,6 @@ export type PhoneAsk = {
     | { chat: BotChatTreeChat }
     /** `coordinator`: the session of the chat it works for, whose approvals stream lists its prompts. */
     | { worker: BotChatTreeWorker; coordinator: string }
-    | { access: ConnectorAccessRequest }
     /** Every connector that needs a sign-in or fix, one row for them all. */
     | { connectors: readonly PhoneConnectorNeed[] }
     /** A paired server's agent waiting to message the bot: its card waits in the Home chat, null
@@ -72,14 +68,13 @@ export type PhoneWorkerAsk = {
 }
 
 /** Approvals first, then the rest: chats and their workers in the tree's order (needs-you first, then
- *  newest), then access requests, then the connectors' one ask. */
+ *  newest), then the connectors' one ask. */
 export function phoneNeedsYouAsks(
   chats: readonly BotChatTreeChat[],
   workerAsk: (dispatchId: string) => PhoneWorkerAsk | null,
   itemOf: (dispatchId: string) => Pick<BotItem, 'title' | 'number'> | null,
   chatPrompt: (chat: BotChatTreeChat) => PhoneChatPrompt | undefined,
   connectors: readonly PhoneConnectorNeed[],
-  accessRequests: readonly ConnectorAccessRequest[],
   pairedAsks: readonly PairedServerAskCard[] = []
 ): PhoneAsk[] {
   const asks: PhoneAsk[] = []
@@ -129,19 +124,6 @@ export function phoneNeedsYouAsks(
       })
     }
   }
-  for (const request of accessRequests) {
-    asks.push({
-      key: `access:${request.requestId}`,
-      approval: false,
-      title: accessRequestPerson(request),
-      worker: null,
-      number: null,
-      tool: null,
-      question: null,
-      at: request.createdAt,
-      open: { access: request }
-    })
-  }
   const home = chats.find((chat) => chat.origin === 'home' && !chat.closed) ?? null
   for (const card of pairedAsks) {
     asks.push({
@@ -177,9 +159,6 @@ export function phoneNeedsYouAsks(
 export type PhoneAskOpeners = {
   chat: (chat: BotChatTreeChat) => void
   worker: (worker: BotChatTreeWorker) => void
-  access: (request: ConnectorAccessRequest) => void
-  /** Declines a request; resolves whether the host took it. Absent where no request is listed. */
-  decline?: (request: ConnectorAccessRequest) => Promise<boolean>
   /** Absent where no connector is listed, as in a group. */
   connector?: (page: ConnectorPage) => void
 }
@@ -197,8 +176,6 @@ function openAsk(ask: PhoneAsk, openers: PhoneAskOpeners): void {
     openers.chat(ask.open.chat)
   } else if ('worker' in ask.open) {
     openers.worker(ask.open.worker)
-  } else if ('access' in ask.open) {
-    openers.access(ask.open.access)
   } else if ('connectors' in ask.open) {
     // One opens its own page; several, the Connectors list that shows them all.
     const [only, ...rest] = ask.open.connectors
@@ -233,7 +210,6 @@ export function usePhoneNeedsYouAsks({
   chats,
   workers,
   items,
-  access,
   connectors = NO_CONNECTORS,
   pairedAsks = NO_PAIRED_ASKS,
   itemCount,
@@ -247,8 +223,6 @@ export function usePhoneNeedsYouAsks({
   /** The activity read's workers, for their dots and tools. */
   workers: readonly ({ key: string } & PhoneWorkerAsk)[] | undefined
   items: readonly BotItem[] | undefined
-  /** The bot's waiting access requests; null without a route bot. */
-  access: Pick<BotAccessRequests, 'requests'> | null
   /** Its connectors that need the owner; a group lists none. */
   connectors?: readonly PhoneConnectorNeed[]
   /** Paired servers' agents waiting to message the bot; a group lists none. */
@@ -259,7 +233,6 @@ export function usePhoneNeedsYouAsks({
   others?: BotOthersWork
 }): { asks: readonly PhoneAsk[]; count: number } {
   const chatPrompt = useChatPrompts(client, chats)
-  const accessRequests = access?.requests
   const all = useMemo(() => {
     const byDispatch = botItemsByDispatch(items ?? [])
     const seen = new Map((workers ?? []).map((row) => [row.key, row]))
@@ -269,10 +242,9 @@ export function usePhoneNeedsYouAsks({
       (dispatchId) => byDispatch.get(dispatchId) ?? null,
       chatPrompt,
       connectors,
-      accessRequests ?? [],
       pairedAsks
     )
-  }, [chats, workers, items, chatPrompt, connectors, accessRequests, pairedAsks])
+  }, [chats, workers, items, chatPrompt, connectors, pairedAsks])
   // Answered here: gone from the list and its count until the reads move on or a newer approval opens.
   const asks = useNeedsYouUnanswered(all, needsYouAskKey, needsYouAskWorker)
   const scope = useMemo(() => botOthersWorkScope(others), [others])
@@ -297,7 +269,6 @@ export function usePhonePanelNeedsYouAsks({
     routeBot: Pick<RouteBot, 'bot' | 'activity' | 'reads' | 'hostKey' | 'othersWork'>
     hostName: string
     online: boolean
-    accessRequests: Pick<BotAccessRequests, 'requests'> | null
     /** The Needs you count the bot list carries, until the panel reads the items. */
     listNeedsYou: number
   }
@@ -314,7 +285,6 @@ export function usePhonePanelNeedsYouAsks({
     chats,
     workers: routeBot.activity?.workers,
     items: read,
-    access: panel.accessRequests,
     connectors: usePhoneConnectorNeeds({ client, hostName, ...routeBot }),
     ...(others ? { others } : {}),
     pairedAsks: useMobilePairedServerAsks({

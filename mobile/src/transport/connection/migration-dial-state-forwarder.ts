@@ -36,7 +36,7 @@ export function forwardMigrationDialState(args: {
     args.publish(next)
   }
   const unsubscribe = args.session.onStateChange(forward)
-  // Why: a relay session starts in connecting without publishing it; idle would read Disconnected until the hello.
+  // Why: a session can start in connecting before we subscribe.
   forward(args.session.getState())
   return {
     forwarded: () => started,

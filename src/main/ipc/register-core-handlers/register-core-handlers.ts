@@ -171,11 +171,7 @@ export async function registerCoreHandlers(
         onPluginsInitialized: lifecycleOptions.onPluginsInitialized
       })
     }
-    const orcaAccount = lifecycleOptions.orcaAccount
-    if (!orcaAccount) {
-      throw new Error('Orca account service must be initialized before core handlers')
-    }
-    registerOrcaProfileHandlers(store, orcaAccount, {
+    registerOrcaProfileHandlers(store, {
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,
       onRelaunchCommitted: lifecycleOptions.onRelaunchCommitted
     })
@@ -194,7 +190,6 @@ export async function registerCoreHandlers(
     registerRuntimeHandlers(runtime)
     const hostsReady = registerRuntimeHostHandlers(
       store,
-      () => runtime.getConnectorCloud()?.knownAccount() ?? null,
       lifecycleOptions.hostInitialization,
       (environmentId) => Boolean(runtime.remoteServerLayouts?.isPureClientOrFrozen(environmentId))
     )

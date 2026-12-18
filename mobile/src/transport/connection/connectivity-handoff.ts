@@ -8,8 +8,7 @@ export type NetworkStateReport = {
 /**
  * Counts connectivity handoffs (STA-20052): the phone regaining a network it had lost (cellular back,
  * Wi-Fi rejoined, a captive portal cleared) or moving to another network type. iOS repeats reports
- * for an unchanged network, so a repeat is not a handoff. Each host's Relay recovery dials at most
- * once per handoff.
+ * for an unchanged network, so a repeat is not a handoff.
  */
 export class ConnectivityHandoffs {
   private count = 0
@@ -38,5 +37,5 @@ export class ConnectivityHandoffs {
   isConnected = (): boolean => this.connected !== false
 }
 
-/** The app's network reports, fed by the revival triggers and read by each host's Relay recovery. */
+/** The app's network reports, fed by the revival triggers. */
 export const connectivityHandoffs = new ConnectivityHandoffs()

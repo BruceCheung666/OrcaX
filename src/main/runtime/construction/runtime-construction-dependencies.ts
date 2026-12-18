@@ -124,7 +124,6 @@ export type RuntimeConstructionDependencies = {
   orchestrationEnvironmentTransport?: OrchestrationEnvironmentTransport
   workspaceSleepPlatform?: WorkspaceSleepPlatform
   /** The Orca profile whose store this runtime serves; fixed for the process, unlike the active one. */
-  servedOrcaProfileId?: string
 }
 
 export type RuntimeConstructionBindings = Required<RuntimeConstructionDependencies>

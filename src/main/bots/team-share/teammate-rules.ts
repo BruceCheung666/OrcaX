@@ -1,7 +1,4 @@
-// What a teammate (a caller whose scope is a share, `callerScope.kind === 'bot-share'`) reaches on the
-// host, as one rule list. Each rule is decided once, from the caller scope stamped at admission
-// (`botShareCallerScopeOf`); handlers and the tab store get the answer, never re-check the caller.
-//
+// Legacy caller scopes remain available to classify RPC permissions. No socket can grant one.
 //  1. Methods. A teammate calls only what teammate-method-classes.json admits: the workspace tier by
 //     its class (`scoped` | `filtered` | `own`; unlisted is `refused`), a chats-only teammate by each
 //     method's `share` rule. `teammateMethodClass`. A teammate reaches every chat of the shared
@@ -38,9 +35,6 @@
 //     Reads and streams use the device's list (`tabOwnerOf`), or the list a read names
 //     (`viewedTabListOf`): anyone may watch anyone's list in the Home; watching writes nothing, and
 //     closing a tab there names that list's person. The census test checks every write's person source.
-//     A view of a teammate's workspace (the owner's window's, or another workspace teammate's
-//     connection naming them, teammate-peer-view-request.ts) is one more device of theirs: its writes
-//     land in their list, and its viewer is who acts (`viewedBy`).
 //  5. Name and asker. A teammate is named by their share row's `name`, and every chat or turn they start
 //     acts for them (`botShareAsker`).
 //  6. Read marks. The host's read marks (a chat's unread, notification attention, a workspace's unread,

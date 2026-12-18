@@ -42,7 +42,7 @@ export type BotDirectApp = { category: BotAppCategory; composio?: readonly strin
   | {
       /** One of Orca's own connectors, set up by its own dialogs. */
       route: 'connector'
-      connector: Exclude<BotConnector['id'], 'webhooks'>
+      connector: BotConnector['id']
     }
   | {
       /** An MCP server: added to the bot's tools by URL under `id`, then signed in to in a browser. */
@@ -57,13 +57,9 @@ export type BotDirectApp = { category: BotAppCategory; composio?: readonly strin
 )
 
 export const DIRECT_APPS: readonly BotDirectApp[] = [
-  { route: 'connector', connector: 'github', category: 'coding', composio: ['github'] },
-  { route: 'connector', connector: 'slack', category: 'chat', composio: ['slack'] },
-  { route: 'connector', connector: 'discord', category: 'chat', composio: ['discord'] },
   { route: 'connector', connector: 'telegram', category: 'chat' },
   { route: 'connector', connector: 'imessage', category: 'chat' },
   { route: 'connector', connector: 'lark', category: 'chat' },
-  { route: 'connector', connector: 'linear', category: 'docs', composio: ['linear'] },
   { route: 'connector', connector: 'google', category: 'mail', composio: ['gmail'] },
   ...BOT_MCP_APPS.map(
     ({ id, name, line, url, variable, signIn, category, composio }): BotDirectApp => ({
@@ -86,20 +82,12 @@ export function directAppLine(app: BotDirectApp): string {
     return botMcpAppLine(app, translate)
   }
   switch (app.connector) {
-    case 'github':
-      return translate('bots.apps.line.github', 'Mentions and events on issues and PRs')
-    case 'slack':
-      return translate('bots.apps.line.slack', 'Messages and mentions')
-    case 'discord':
-      return translate('bots.apps.line.discord', 'Channels, threads, and direct messages')
     case 'imessage':
       return translate('bots.imessage.description', 'Chat through iMessage on a Mac.')
     case 'telegram':
       return translate('bots.apps.line.telegram', 'Groups, topics, and direct messages')
     case 'lark':
       return translate('bots.apps.line.lark', 'Groups, threads, and direct messages')
-    case 'linear':
-      return translate('bots.apps.line.linear', 'Assigned issues and mentions')
     case 'google':
       return translate('bots.apps.line.google', 'Gmail, Calendar and Drive, as you')
   }

@@ -6,7 +6,6 @@ import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
-import type { BotItem } from '../../../../shared/bots/bot-items'
 import { ChatWorkersActivity } from './ChatWorkersActivity'
 import { BotUpNextSection } from './BotUpNextSection'
 import { NO_ACTIVITY, useBotActivityAuthorityRead } from './use-bot-activity'
@@ -36,19 +35,7 @@ import {
   botItemsByDispatch,
   type BotItemFilter
 } from '../../../../shared/bots/bot-item-groups'
-import {
-  BotItemsFilterButton,
-  BotItemsFilterChips,
-  type BotItemsPeople
-} from './items/BotItemsFilter'
-import {
-  botItemPersonMark,
-  botPersonPick,
-  botItemsWhoseOfPick,
-  botPickedOther,
-  type BotChatPersonPick
-} from '../../../../shared/bots/bot-chat-people'
-import { useBotPeoplePick } from './BotPersonPickItems'
+import { BotItemsFilterButton, BotItemsFilterChips } from './items/BotItemsFilter'
 import { BotItemsSection } from './items/BotItemsSection'
 import { BotItemsReadFailed } from './items/BotItemsReadFailed'
 import { BotItemPane } from './items/BotItemPane'
@@ -158,38 +145,14 @@ function BotActivityTab({
     setReturnTo(null)
     setFilterState(next)
   }
-  // Whose items, per screen: a shared bot opens on the viewer's own, the owner's or a teammate's.
-  const entries = useBotPeoplePick(bot)
-  const [picked, setPicked] = useState<BotChatPersonPick | null>(null)
-  const pick = botPersonPick(entries, picked)
-  const personPick: BotItemsPeople | null = entries
-    ? {
-        entries,
-        pick,
-        onPick: (next) => {
-          setReturnTo(null)
-          setPicked(next)
-        }
-      }
-    : null
   const picture = useBotPictureSetting(bot, (updates) => updateBotReporting(bot, updates))
   // "Today at…" and "next" roll over with the clock; a minute is fine-grained enough.
   const clock = useNow(60_000)
-  // Read above the list/item switch: an open item walks this list, and Back finds its row in it. One
-  // source for the list: its own read (the person's or chats' when scoped) gives its rows, seen mark,
-  // failures and filter controls.
-  const shown = useBotItemsShownRead(bot, read, filter, botItemsWhoseOfPick(pick, bot))
+  // Keep the list mounted so Back can return to the open item.
+  const shown = useBotItemsShownRead(bot, read, filter)
   const shownRead = botItemsShownReadState(shown, items)
   const seenAtOpen = useBotItemsSeenMark(bot, shown.read, shownRead.landed)
   const list = useBotItemsShownGroups(bot, shown, filter, clock, seenAtOpen ?? '')
-  const ownerFallback = t('bots.items.filter.owner', 'Owner')
-  const personMark = useMemo(
-    () =>
-      entries && pick.kind === 'everyone'
-        ? (item: BotItem) => botItemPersonMark(item, bot.shareViewer, ownerFallback)
-        : null,
-    [entries, pick.kind, bot.shareViewer, ownerFallback]
-  )
   const walk = useBotItemWalk(list, botRefKey(bot))
   useMarkBotItemsOpened(
     bot,
@@ -283,22 +246,14 @@ function BotActivityTab({
           offline={offline}
           readOnly={readOnly}
           filter={
-            list.read && (list.read.items.length > 0 || personPick) ? (
-              <BotItemsFilterButton
-                items={list.items}
-                filter={filter}
-                onFilter={setFilter}
-                people={personPick}
-              />
+            list.read && list.read.items.length > 0 ? (
+              <BotItemsFilterButton items={list.items} filter={filter} onFilter={setFilter} />
             ) : null
           }
         />
       </BotPanelStickyHeader>
-      {/* Items act for a teammate as for the owner; only the agent's settings stay the owner's. */}
       <fieldset disabled={offline} className={`contents ${BOT_PANEL_STICKY_HEADER_CLEARANCE}`}>
-        {list.read ? (
-          <BotItemsFilterChips filter={filter} onFilter={setFilter} people={personPick} />
-        ) : null}
+        {list.read ? <BotItemsFilterChips filter={filter} onFilter={setFilter} /> : null}
         {list.read && shownRead.refreshFailed ? (
           <BotItemsReadFailed stale onRetry={shownRead.retry} />
         ) : null}
@@ -317,8 +272,6 @@ function BotActivityTab({
           offline={offline}
           focusFallback={scroll}
           scroller={scroll}
-          personMark={personMark}
-          teammate={botPickedOther(pick, entries)?.label ?? null}
         />
         <BotProjectContextChip
           bot={bot}

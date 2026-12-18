@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   SLACK_CARD_LIMITS as CLOUD_LIMITS,
   validateSlackCard as validateCloudCard
-} from '../../../cloud/packages/connector-contract/src/slack-card'
+} from '../../shared/legacy-contracts/connector-contract/src/slack-card'
 import { CONNECTOR_CLOUD_REPLY_CARD_FEATURE } from '../../shared/connector-cloud-features'
 import { ConnectorActionArgs } from '../../shared/connector-action-contract'
 import { SLACK_CARD_LIMITS, validateSlackCard } from '../../shared/connector-slack-card'

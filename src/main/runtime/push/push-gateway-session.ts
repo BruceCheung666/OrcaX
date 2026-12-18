@@ -2,8 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
 import type { E2EEKeypair } from '../rpc/server/pairing/e2ee-keypair'
-import { deriveRelayHostId } from '../mobile-cloud-relay/director/relay-http-client'
-import { answerPushHostChallenge } from './push-host-proof'
+import { answerPushHostChallenge, pushHostFingerprint } from './push-host-proof'
 import {
   postPushGatewayJson,
   readPushGatewayJson,
@@ -70,7 +69,7 @@ export class PushGatewaySession {
     this.keypair = options.keypair
     this.fetchImpl = options.fetchImpl
     this.now = options.now
-    this.hostFingerprint = deriveRelayHostId(options.keypair.publicKey)
+    this.hostFingerprint = pushHostFingerprint(options.keypair.publicKey)
   }
 
   /** How far off this host's clock was when the last sign-in was refused for it; null otherwise. */

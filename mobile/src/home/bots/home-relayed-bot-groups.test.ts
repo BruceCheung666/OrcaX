@@ -137,7 +137,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         [localKey]: [localGroup],
         [serverKey]: [serverGroup]
       },
-      accessRequests: {},
       epoch: 'epoch-1',
       readAt: 1000
     }
@@ -187,7 +186,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [directKey]: [serverGroup] },
-      accessRequests: {},
       epoch: 'epoch-2',
       readAt: 1000
     }
@@ -263,7 +261,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [localKey]: [] },
-      accessRequests: {},
       epoch: 'e2',
       readAt: 200
     })
@@ -294,7 +291,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: {},
-      accessRequests: {},
       epoch: 'e3b',
       readAt: 350
     })
@@ -318,7 +314,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [localKey]: [] },
-      accessRequests: {},
       epoch: 'e4',
       readAt: 400
     })
@@ -335,7 +330,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [localKey]: [] },
-      accessRequests: {},
       epoch: 'e3',
       readAt: 300
     })
@@ -453,9 +447,6 @@ describe('relayed bot groups across Home and Host lists', () => {
           }
           return { id: 'groups-local', ok: true, result: { groups: [localGroup] } }
         }
-        if (method === 'bots.accessRequests.list') {
-          return { id: 'access-1', ok: true, result: { requests: [] } }
-        }
         return { id: 'other', ok: false, error: { code: 'method_not_found', message: method } }
       }
     )
@@ -531,7 +522,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [localKey1]: [] },
-      accessRequests: {},
       epoch: 'epoch-1',
       readAt: 2000
     }
@@ -554,7 +544,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [localKey2]: [] },
-      accessRequests: {},
       epoch: 'epoch-2',
       readAt: 1000
     }
@@ -569,7 +558,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [directKey]: [] },
-      accessRequests: {},
       epoch: 'epoch-3',
       readAt: 1000
     }
@@ -592,7 +580,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [offHostKey]: [] },
-      accessRequests: {},
       epoch: 'epoch-4',
       readAt: 1000
     }
@@ -698,7 +685,6 @@ describe('relayed bot groups across Home and Host lists', () => {
         }
       ],
       groupsByKey: { [localKey]: [localGroup] },
-      accessRequests: {},
       epoch: relayed.epoch,
       readAt: 1000
     }

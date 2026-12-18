@@ -10,7 +10,5 @@ export const imessageState = createConnectorHostState<IMessageCard | null>({
       action: 'state'
     })
     return result.ok ? result.value : null
-  },
-  shape: (card) => card?.generation ?? null,
-  returnUrl: () => null
+  }
 })

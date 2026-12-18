@@ -2,8 +2,6 @@ import type { BotChangeKind } from '../../../../src/shared/bots/bot-change-scope
 import type { BotGroup } from '../../../../src/shared/bots/bot-group-schema'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import { readBotComputerAnswers, type BotComputerAnswer } from '../../bots/bot-link-host-reads'
-import { readHostAccessRequests } from '../../bots/bot-access-request-operations'
-import type { ConnectorAccessRequest } from '../../../../src/shared/connector-bot-access-contract'
 import { scopeRpcClientToExecutionHost } from '../../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { groupList } from '../../bots/bot-group-operations'
 import type { NO_HOST_LIST_INPUT } from '../../host-screen/catalog/host-list-queries'
@@ -28,8 +26,6 @@ export type HomeComputerBots = {
   answers: readonly BotComputerAnswer[]
   /** Each computer's rooms by `hostBotsKey`; absent when unknown (not read, or the read failed), so the last ones stand. */
   groupsByKey: Readonly<Record<string, readonly BotGroup[]>>
-  /** Each answer's waiting access requests, by its key, as the Bots list counts them; absent unread. */
-  accessRequests: Readonly<Record<string, readonly ConnectorAccessRequest[]>>
   /** The connection every answer came over: Needs you counts are live only on that one. */
   epoch: string
   readAt: number
@@ -61,31 +57,13 @@ export const homeBotsQuery = defineHostQuery<typeof NO_HOST_LIST_INPUT, HomeComp
         return listed ? ([entry.key, listed] as const) : null
       })
     )
-    // As the Bots list: a computer with bots on and some to ask for is asked its access requests.
-    const access = Promise.all(
-      answers.map(async (entry) =>
-        entry.answer.kind === 'bots' && entry.answer.enabled && entry.answer.bots.length > 0
-          ? ([
-              entry.key,
-              await readHostAccessRequests(
-                entry.executionHost === LOCAL_EXECUTION_HOST_ID
-                  ? client
-                  : scopeRpcClientToExecutionHost(client, entry.executionHost)
-              )
-            ] as const)
-          : null
-      )
-    )
-    const [rooms, asked] = await Promise.all([groups, access])
+    const rooms = await groups
     // A read that spans a reconnect mixes two connections' counts; it reads again on the newest one.
     if (hostConnectionEpoch(client) !== epoch) {
       throw new ReadCrossedReconnectError()
     }
     const groupsByKey = Object.fromEntries(rooms.filter((read) => read !== null))
-    const accessRequests = Object.fromEntries(
-      asked.flatMap((read) => (read?.[1] ? [[read[0], read[1]]] : []))
-    )
-    return { answers, groupsByKey, accessRequests, epoch, readAt: Date.now() }
+    return { answers, groupsByKey, epoch, readAt: Date.now() }
   },
   staleTime: HOME_BOTS_REFRESH_FLOOR_MS,
   // Home stays mounted for the whole launch; its bots must not empty while it sits under a screen.

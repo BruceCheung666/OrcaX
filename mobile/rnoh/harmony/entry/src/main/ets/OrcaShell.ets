@@ -44,6 +44,7 @@ export class OrcaShell extends UITurboModule {
   }
 
   pause(): void {
+    AppStorage.setOrCreate('orcaForegroundAlert', '')
     ClipboardReader.cancel()
     this.document?.outgoing.suspend()
   }
@@ -142,6 +143,12 @@ export class OrcaShell extends UITurboModule {
 
   painted(key: string): void {
     if (this.current(key)) AppStorage.setOrCreate('orcaPaintedDocument', key)
+  }
+
+  foregroundAlert(key: string, text: string, top: number): void {
+    if (!this.current(key)) return
+    AppStorage.setOrCreate('orcaAlertTop', top)
+    AppStorage.setOrCreate('orcaForegroundAlert', this.focused(key) ? text : '')
   }
 
   cover(key: string, covered: boolean): void {

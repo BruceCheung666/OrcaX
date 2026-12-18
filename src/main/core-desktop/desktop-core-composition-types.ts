@@ -16,7 +16,6 @@ export type DesktopCoreNative = {
   isQuitting(): boolean
   isNativeUpdateInstallUnderWay(): boolean
   isServeMode(): boolean
-  servedOrcaProfileId(): string | undefined
   openExternal(url: string): Promise<void>
   /** Power, presence, awake, telemetry and hang observers, started right after removal records load. */
   startObservers(): void

@@ -42,7 +42,7 @@ The Orca mobile companion is an iOS/Android app that pairs with your desktop Orc
 - Edit a saved host's display name or connection address without re-pairing (for example when the desktop moves between home LAN and Tailscale).
 - Move between the hosts list and an open session with a slide transition; **Back** slides the page's host stack back to where you were.
 - On iPad, hosts stay reachable from a single sidebar and chat drafts are kept when you move between the host list and a session.
-- Get push notifications when an agent finishes, mirroring [desktop notifications](/docs/notifications). The app also tells you when a newer mobile binary is available to install and links to that release.
+- Get live alerts while connected in the foreground or configure a self-hosted gateway for background push, mirroring [desktop notifications](/docs/notifications). The app also tells you when a newer mobile binary is available to install and links to that release.
 
 The mobile app is a companion to the desktop or server that owns your sessions. Some actions require a matching mobile build and an updated host.
 
@@ -56,12 +56,12 @@ On supported paired computers, open **New workspace** and choose **Add project�
 
 1. On desktop, open Orca's pairing flow from the account / status menu. Orca shows a pairing code. Treat it as a secret and share it only with the device you want to authorize.
 1. On mobile, open the Orca companion app and choose **Pair**, then paste the code. (You can also follow a deep link from the desktop directly into the mobile pairing screen.)
-1. Prefer **Orca Relay** for pairing when it is available — sign-in is required for Relay only. The local network address picker is optional on Relay (expand it when you want a LAN fast path); LAN pairing still needs an address.
+1. Choose a LAN or Tailscale address the phone can reach. No Orca account is required.
 1. The pairing exchange establishes a device token for that phone; keep desktop reachable on the path you chose. With updated clients and desktop, the code stops working once the paired device saves its own sign-in; existing paired devices are unaffected.
 
-To pair a phone with a **Remote Orca Server** from desktop Settings, select the server in the Settings host picker, open **Settings → Mobile**, and choose how the phone reaches that server. **Relay** works over cellular or any Wi‑Fi but requires the server to be signed in to Orca; **Local only** requires the phone to share the server's network or Tailscale path. Generate the QR code there, then use **Pair** on the phone. The same screen lists paired phones and lets you revoke one.
+To pair a phone with a **Remote Orca Server** from desktop Settings, select the server in the Settings host picker, open **Settings → Mobile**, and select a reachable LAN or Tailscale address. Generate a QR code and scan it with **Pair**. You can revoke phones on the same screen. If an older pairing only had a relay address, pair again.
 
-Closing the desktop app drops a direct/LAN session until you reopen it. Relay-backed pairing follows the desktop Relay connection — reopen desktop if the host goes offline.
+Closing the desktop app drops its direct connections until you reopen it.
 
 After pairing, the phone names the host from the desktop's machine name and shows its operating system. You can change the machine name in desktop [Settings → Remote Orca Servers](/docs/settings); the phone picks up the change when it reconnects.
 
@@ -76,7 +76,7 @@ The paired desktop can deliver mobile web UI and JavaScript independently of a m
 ### Revoke a phone or respond to a lost device
 
 1. On each paired desktop, open the Mobile settings and remove the phone from the paired-device list. Confirm the operation succeeds; removing a saved host on the phone is not a substitute for host-side revocation.
-1. Host-side revocation removes the device authorization and closes its active connections on that host. Relay credential cleanup is queued durably and requires connectivity to reach the service. Remote runtimes receive updated delegated-device grants when synchronization succeeds. If a host is offline or cleanup has not completed, restrict its network access until revocation is confirmed; there is no guaranteed immediate revocation across offline hosts.
+1. Host-side revocation removes the device authorization and closes its active connections on that host. Remote runtimes receive updated delegated-device grants when synchronization succeeds. If a host is offline or cleanup has not completed, restrict its network access until revocation is confirmed; there is no guaranteed immediate revocation across offline hosts.
 1. For a lost phone, use your device-management tools to lock or wipe it and review any separately granted host or provider access. Revoking Orca access does not remotely erase files, screenshots, clipboard contents, or other data already saved on the phone.
 1. If you suspect a pairing code was shared, regenerate it and review paired devices on the affected host before pairing a replacement phone.
 
@@ -172,25 +172,14 @@ The keyboard covers the page the way it does on a native screen, and the page re
 
 ## Troubleshooting
 
-### Firewalls and Orca Relay
+### Firewalls
 
-For Orca Relay and sign-in, allow outbound TCP port `443` from the desktop and phone to these hosts:
-
-| Host                                                                             | Purpose                                       | Protocol                          |
-| -------------------------------------------------------------------------------- | --------------------------------------------- | --------------------------------- |
-| `login.onorca.dev`                                                               | Orca sign-in and Relay credentials            | HTTPS                             |
-| `auth.onorca.dev`                                                                | Hosted sign-in pages                          | HTTPS                             |
-| `relay.onorca.dev`                                                               | Relay director, which assigns a regional cell | HTTPS and secure WebSockets (WSS) |
-| `*.relay.onorca.dev`, including `c1.relay.onorca.dev` and `c27.relay.onorca.dev` | Regional Relay cells                          | HTTPS and secure WebSockets (WSS) |
-
-Allow WebSocket upgrades and long-lived connections to both `relay.onorca.dev` and the Relay cells. Cell assignments can change, so allow the cell hostname pattern as well as the director. Relay uses outbound connections; it does not need an inbound port or router port forwarding.
-
-For a direct LAN or Tailscale connection, allow the paired desktop's listening port instead. The default is `6768`, but a desktop using another port needs that port allowed. **Settings → Troubleshooting** shows the paired endpoint's port in its firewall advice.
+Allow the paired desktop's listening port instead. The default is `6768`, but a desktop using another port needs that port allowed. **Settings → Troubleshooting** shows the paired endpoint's port in its firewall advice.
 
 ### Common issues
 
 - **Stuck spinner on a worktree** — the phone tracks a heartbeat from the desktop agent process. If the desktop says idle but the phone shows working, force-refresh the worktree row to sync state.
-- **Pairing fails** — Relay requires desktop sign-in; local-only pairing requires a reachable LAN or Tailscale endpoint. Generate a fresh code if an offer has expired, and check the connection mode and host address.
+- **Pairing fails** — Direct pairing requires a reachable LAN or Tailscale endpoint. Generate a fresh code if an offer has expired, and check the host address.
 - **Authentication failed / pairing invalid** — the desktop no longer accepts this device token (for example after desktop cleared paired devices). Try **Retry** on the banner first (transient rejections can recover without re-pairing). If it keeps failing, use **Re-pair** from desktop, or **Remove** the host and pair again.
 - **Update the mobile or desktop app** — If the host and phone use incompatible protocol versions, check [OrcaX releases](https://github.com/BruceCheung666/OrcaX/releases) and the [mobile guide](https://github.com/BruceCheung666/OrcaX/blob/main/mobile/README.md) for compatible builds. After updating, reconnect to the host.
 - **A chat tab says Update mobile** — the session was started in desktop Chat UI, and this phone's app is too old to show it (the tab opens to an empty pane). Update the mobile app, then reconnect to the host so it sees the new app. If the app is already up to date and the tab still says Update mobile after reconnecting, report it with your mobile app version and desktop Orca version.

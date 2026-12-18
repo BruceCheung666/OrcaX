@@ -117,14 +117,6 @@ Choose whether agents open as chats under **Settings → Chat** or **Settings �
 - **Show terminal link actions** — **on by default**. A plain click on a terminal link opens a compact action popover. Turn off to require `⌘`-click / `Ctrl`-click. See [Terminal → Link actions](/docs/terminal#link-actions).
 - **Default Search Engine** — used when you type non-URL text in the browser address bar or the [new-tab omnibox](/docs/model/quick-open#new-tab-omnibox).
 
-## Artifacts
-
-- **Orca account** — sign in (same account family as Orca Relay) to publish and manage shared files.
-- **Allow publishing public artifact links** — **on by default for new profiles**; profiles created before this default keep their previous setting. Device-wide gate: when on, you, agents, and the `orca` CLI on this machine can upload HTML/Markdown up to **10 MiB** and mint public view links. Turning it off does not delete existing links.
-- **Show Artifacts** / sidebar shortcut — open the Artifacts list to search, preview, copy, or delete account-owned links. Use filters and sortable columns to find artifacts, or select several for bulk deletion.
-- **Ask Before Deleting Artifacts** — optional confirmation before breaking a public link.
-- Share from an open local HTML page or Markdown editor with **Share as artifact**, or via `orca artifacts …`. See [CLI reference → Artifacts](/docs/cli/reference#artifacts).
-
 ## Integrations
 
 - GitHub — uses the `gh` CLI login on the machine running Orca (on a [Remote Orca Server](/docs/remote-servers), run `gh auth login` on the server); there is no Orca OAuth app to approve or revoke. Expects the `repo`, `read:org`, and `project` scopes. See [Troubleshooting GitHub errors](/docs/github-errors).
@@ -178,7 +170,7 @@ Choose whether agents open as chats under **Settings → Chat** or **Settings �
 - Pair and connect to remote Orca runtimes in one server list. Use **Add server** to paste an access link, install on an SSH host, or set up a Cloud VM; each row shows its status and puts less-common actions in its **⋯** menu.
 - Advertise this desktop app as a server under **Share this computer** and create revocable access links.
 - Set this desktop's **Machine name** for paired mobile hosts; leave it blank to use the detected computer name. See [Mobile companion](/docs/mobile#pairing).
-- Select a paired server in the Settings host picker, then open **Mobile** to generate a phone pairing QR code for that server and revoke its paired phones. Relay pairing requires the server to be signed in to Orca; local-only pairing uses the server's network or Tailscale path.
+- Select a paired server in the Settings host picker, then open **Mobile** to generate a phone pairing QR code for that server and revoke its paired phones. Choose a LAN or Tailscale address reachable from the phone.
 - Advanced default runtime selection (**New projects open on**) for server-routed projects, terminals, and provider checks.
 
 ## Shortcuts

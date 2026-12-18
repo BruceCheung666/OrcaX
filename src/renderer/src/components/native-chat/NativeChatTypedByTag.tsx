@@ -1,19 +1,13 @@
 import { Badge } from '@/components/ui/badge'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   otherPersonTypistWords,
   typistOtherThanViewer,
   type PersonTypist
 } from '../../../../shared/agent-session/journal/agent-journal-typed-by'
 
-/** The typist when it is someone other than this window's Orca account, else undefined. */
 export function useOtherPersonTypist(typist: PersonTypist | undefined): PersonTypist | undefined {
-  const viewer = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.userId
-  )
-  return typistOtherThanViewer(typist, viewer)
+  return typistOtherThanViewer(typist, undefined)
 }
 
 /** "Sam Lee · Sam's MacBook Pro" over a message another person typed on their paired computer. */

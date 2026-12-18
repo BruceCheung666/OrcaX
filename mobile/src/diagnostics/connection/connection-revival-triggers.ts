@@ -94,7 +94,7 @@ export function subscribeConnectionRevivalTriggers(
   })
   const networkSub = addNetworkStateListener((state) => {
     const generation = ++readGeneration
-    // Offline reports too: a later online one is then a restoration, which Relay redials at once.
+    // Offline reports too: a later online one is then a restoration, which prompts a fresh dial.
     connectivityHandoffs.note(state)
     const next = normalizeNetworkState(state)
     if (!dedupeRepeatedAndroidCallbacks) {

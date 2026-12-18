@@ -2,7 +2,6 @@ import type { BrowserWindow } from 'electron'
 import { registerCoreHandlers } from '../../ipc/register-core-handlers/register-core-handlers'
 import { attachMainWindowServices } from '../../window/attach-main-window-services'
 import { initTccPromptNotice } from '../../macos-permissions/macos-tcc-prompt-notice'
-import { fenceMainProcessCloudOnQuit } from '../cloud-startup/cloud-lifecycle'
 import { mainProcessState as state } from '../main-process-state'
 import { isFullTrustWindowSender, mainWindow } from '../../window/app-window-registry'
 import { sendToAllFullWindows } from '../../window/app-window-routing'
@@ -53,7 +52,6 @@ async function installMainWindowCoreServices(
   const keybindings = state.core.keybindings
   const codexRuntimeHome = state.core.codexRuntimeHome
   const claudeRuntimeAuth = state.core.claudeRuntimeAuth
-  const orcaAccount = state.core.orcaAccount
   if (
     !store ||
     !nativeSettings ||
@@ -65,8 +63,7 @@ async function installMainWindowCoreServices(
     !automations ||
     !keybindings ||
     !codexRuntimeHome ||
-    !claudeRuntimeAuth ||
-    !orcaAccount
+    !claudeRuntimeAuth
   ) {
     throw new Error('Main window services must be initialized before attaching')
   }
@@ -109,7 +106,6 @@ async function installMainWindowCoreServices(
       },
       onRelaunchCommitted: () => {
         state.isQuitting = true
-        fenceMainProcessCloudOnQuit()
       },
       onBeforeRelaunch: async () => {
         const { preserveAgentAuthBeforeRestart } =
@@ -120,7 +116,6 @@ async function installMainWindowCoreServices(
         ])
       },
       onQuit: quitFromUserCommand,
-      orcaAccount,
       rendererCheckpoint: state.core.rendererCheckpoint ?? undefined,
       getPluginService: () => state.core.pluginService,
       isPluginInitializationInFlight: () => Boolean(state.core.pendingPluginInitialization),

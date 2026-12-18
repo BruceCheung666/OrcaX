@@ -11,7 +11,6 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { reconcileRepoSelection } from '../repositories/hosted-repo-selection'
 import {
   useLastConnectedAt,
-  useRelayRecoveryStatus,
   useReconnectAttempt
 } from '../../transport/connection/client-context-connection-metrics'
 import { useLocalSearchParams } from 'expo-router'
@@ -68,7 +67,6 @@ export function useMobileTasksRouteAndItemState() {
   const { hostCapabilities } = useHostProtocolGates()
   const reconnectAttempts = useReconnectAttempt(hostId)
   const lastConnectedAt = useLastConnectedAt(hostId)
-  const relayRecovery = useRelayRecoveryStatus(hostId)
   const clientRef = useRef<RpcClient | null>(null)
   const loadGenerationRef = useRef(0)
   const taskResumeRef = useRef<TaskResumeState>({})
@@ -221,7 +219,6 @@ export function useMobileTasksRouteAndItemState() {
     connState,
     reconnectAttempts,
     lastConnectedAt,
-    relayRecovery,
     clientRef,
     loadGenerationRef,
     taskResumeRef,

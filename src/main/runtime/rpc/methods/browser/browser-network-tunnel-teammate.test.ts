@@ -1,5 +1,5 @@
 // A teammate's own pages send their network through the host, on their own page-host lease only.
-import { afterEach, beforeEach, expect, it, vi, type Mock } from 'vitest'
+import { beforeEach, expect, it, vi, type Mock } from 'vitest'
 import type { BrowserNetworkExecutionRouteResolver } from '../../../../browser/network/execution-routes/browser-network-execution-route-contract'
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
 import {
@@ -10,7 +10,6 @@ import { getBrowserHostLeaseRegistry } from '../../../browser-host/leases/browse
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { BrowserNetworkTunnelOutboundMemoryBudgetRegistry } from '../../../../browser/network/tunnels/browser-network-tunnel-outbound-memory-budget'
 import { RpcDispatcher } from '../../dispatcher'
-import { callerScopeOf } from '../../server/pairing/device-principal'
 import { createBrowserNetworkTunnelMethods } from './browser-network-tunnel'
 
 let hostRuntime: OrcaRuntimeService
@@ -18,7 +17,6 @@ let resolveExecutionRoute: Mock<BrowserNetworkExecutionRouteResolver>
 let dispatcher: RpcDispatcher
 
 beforeEach(() => {
-  vi.stubEnv('ORCA_TEST_PAIRED_DEVICE_AS_TEAMMATE', '1')
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the tunnel method and lease registry read only these accessors.
   hostRuntime = {
     getRuntimeId: () => 'runtime-a',
@@ -36,10 +34,6 @@ beforeEach(() => {
       resolveExecutionRoute
     )
   })
-})
-
-afterEach(() => {
-  vi.unstubAllEnvs()
 })
 
 const lease = (browserHostClientId: string, pairedDeviceId: string) =>
@@ -67,13 +61,7 @@ async function tunnelAsTeammate(owned: ReturnType<typeof lease>): Promise<string
     },
     (reply) => replies.push(reply),
     {
-      callerScope: callerScopeOf({
-        deviceId: 'desk-b',
-        name: 'Desk B',
-        scope: 'runtime',
-        pairedAt: 0,
-        lastSeenAt: 0
-      }),
+      callerScope: { kind: 'bot-share', botId: '', accountId: 'desk-b', workspaceTier: true },
       connectionId: 'desk-b-connection',
       clientKind: 'runtime',
       pairedDeviceId: 'desk-b',

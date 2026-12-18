@@ -108,19 +108,13 @@ A bot's work stays in Orca, so you can pick it up at any point:
 - **A conversation from Slack, GitHub or Linear:** it has its own chat under the bot. In Slack, look for the **Open this thread in Orca** link in the thread. In Linear, open the bot's agent session on the issue and select **Open in Orca**.
 - **Its pull requests:** review them like any other. They come from a worker's branch, not from your checkout.
 
-## Reach it from Slack, GitHub and Linear
+## Connect a bot
 
-Add a connector from the bot's **Connectors** tab. Then people ask it where they already work:
-
-- **Slack:** `@scout` in a channel, or a direct message. Each bot is its own Slack app.
-- **GitHub:** a mention on an issue or pull request, as the bot's **How to ask** line shows.
-- **Linear:** `@Orca scout` on an issue (Linear mentions go through the Orca app), or the label `bot:scout`.
-
-Slack needs a one-time App Configuration Token per workspace. Your workspace may also need an admin to approve the bot's app. [Connectors](/docs/bots/connectors#slack) walks through it.
+Use the bot's [Connectors](/docs/bots/connectors) tab to configure integrations on the host.
 
 ## Decide who can ask
 
-By default, only you can ask your bot. To let teammates ask it from Slack, Linear or GitHub, add them under **Who can ask**. Their requests run on your access, on your computer, so add only people you'd trust at your keyboard. When someone who isn't on the list asks, Orca normally replies with a note to ask you: privately on Slack, publicly on GitHub and Linear. You decide in Orca.
+On Telegram, only the owner can ask by default. Grant access carefully. Requests run with the bot's permissions on its host.
 
 Before you add anyone, read [Security](/docs/bots/security). Consider switching the bot to **Ask for approval**, if its agent supports it; see [Permissions](/docs/bots/security#permissions).
 
@@ -128,7 +122,7 @@ Before you add anyone, read [Security](/docs/bots/security). Consider switching 
 
 Besides your asks and automations, a bot does two small jobs on its own. Both use your agent's plan:
 
-- **Look around:** a few times a day, a bot on Claude Code or Codex reads what's waiting for you in Slack, Linear, GitHub and your projects, and lists next steps under **Suggestions**. It is read-only: it can't post or change files. By default it is scheduled every 4 hours from 8 AM to 8 PM on weekdays, and runs while Orca is running on the bot's computer. Change how often, or turn it off, under **Look around** in the bot's settings.
+- **Look around:** a few times a day, a bot on Claude Code or Codex reads what's waiting for you in your projects, and lists next steps under **Suggestions**. It is read-only: it can't post or change files. By default it is scheduled every 4 hours from 8 AM to 8 PM on weekdays, and runs while Orca is running on the bot's computer. Change how often, or turn it off, under **Look around** in the bot's settings.
 - **Memory upkeep:** by default, after a day with new chats, a bot on Claude Code or Codex tidies its memory that night after 3 AM, when it isn't paused or busy. A run missed while the computer was asleep can catch up once it wakes. You can review the changes, and restore `MEMORY.md` with **Undo** when it's available. Switch it to once a week, or turn it off, under **Memory upkeep** in the bot's settings.
 
 ## Bring over a bot you already have

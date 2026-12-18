@@ -27,7 +27,6 @@ type SettingsResult = { settings: Partial<GlobalSettings> }
 
 export function getStoredSettings(): GlobalSettings {
   webRuntimeState.activeEnvironment ??= readStoredWebRuntimeEnvironment()
-  const defaults = { ...getDefaultSettings('~'), artifactSharingEnabled: false } // Host grants it.
   const rawStoredSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY)
   const hasStoredSettings = prefNorm.isStoredSettingsObject(rawStoredSettings)
   const stored = readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {})
@@ -76,13 +75,15 @@ export function getStoredSettings(): GlobalSettings {
   }
   const settings = prefNorm.mergeSettings(
     {
-      ...defaults,
+      ...getDefaultSettings('~'),
       activeRuntimeEnvironmentId: null
     },
     migratedStored
   )
   delete settings.nativeChatAutoContinueAfterUsageLimit
   delete settings.zcodePlanSite
+  settings.artifactSharingEnabled = false
+  settings.agentSkillSharingEnabled = false
   settings.floatingTerminalEnabled = false // A browser tab cannot host it, whatever was stored (#40268).
   return settings
 }
@@ -172,9 +173,6 @@ export async function getRuntimeBackedStoredSettings(): Promise<GlobalSettings> 
         : {}
     )
     chatSettings.publish(requestedEnvironment, result.settings)
-    // Read-only host capability; a host without a sharing service omits it, which must not keep a stale local grant.
-    runtimeSettings.artifactSharingEnabled = result.settings.artifactSharingEnabled === true
-    runtimeSettings.agentSkillSharingEnabled = result.settings.agentSkillSharingEnabled === true
     return settingsForActiveVisibilityOwner(settleRuntimeSettings(runtimeSettings))
   } catch {
     // Why: unpaired/offline web clients keep a local settings fallback.

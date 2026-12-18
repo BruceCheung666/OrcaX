@@ -9,7 +9,7 @@ import { watchHostRevocation } from '../../src/transport/connection/host-revocat
 import { createStableLogicalRpcClient } from '../../src/transport/connection/stable-logical-rpc-client'
 import { recordSocketDeadlineAppState } from '../../src/transport/connection/socket-deadline-clock'
 import { readvertiseOnPageChange } from '../../src/transport/connection/mobile-runtime-capability-negotiation'
-import { directPathForEndpoint } from '../../src/transport/relay/mobile-direct-endpoint-probe'
+import { directPathForEndpoint } from '../../src/transport/connection/mobile-direct-endpoint-probe'
 import { prepareMobileDeviceKeyAuthSession } from '../../src/transport/encryption/mobile-device-key-auth-session'
 import { connect } from '../../src/transport/rpc/direct-rpc-connect'
 import { forgetNativeHostQueries } from './services'

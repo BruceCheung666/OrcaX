@@ -3,7 +3,6 @@ import { PAIRED_DESKTOP_METHODS } from './runtime-rpc-mobile-paired-desktop-meth
 import { MOBILE_BOT_RPC_METHODS } from './runtime-rpc-mobile-bot-methods'
 import { MOBILE_HOST_UPDATE_RPC_METHODS } from './runtime-rpc-mobile-host-update-methods'
 import { MOBILE_MCP_SERVER_RPC_METHODS } from './runtime-rpc-mobile-mcp-server-methods'
-import { MOBILE_ORCA_ACCOUNT_RPC_METHODS } from './runtime-rpc-mobile-orca-account-methods'
 import { MOBILE_PROJECT_RPC_METHODS } from './runtime-rpc-mobile-project-methods'
 import { DEFAULT_SCOPE_HOST_METHODS } from './runtime-rpc-mobile-tracker-methods'
 
@@ -41,7 +40,6 @@ const taskFileMethods = [
 export const MOBILE_TASK_FILE_METHODS: ReadonlySet<string> = new Set(taskFileMethods)
 
 export const EXECUTION_HOST_METHODS = [
-  ...MOBILE_ORCA_ACCOUNT_RPC_METHODS,
   // A relayed phone asks the server itself for its own pairing; the server refuses any other caller.
   'pairing.delegatedMobileDevice.createOffer',
   'ui.getJiraQuickFilters',
@@ -68,9 +66,6 @@ export const EXECUTION_HOST_METHODS = [
   ...MOBILE_MCP_SERVER_RPC_METHODS,
   ...MOBILE_HOST_UPDATE_RPC_METHODS,
   // A bot chat's Slack thread switch and its posts' Retry, Dismiss and Delete, on the bot's host.
-  'connector.slackMirror.set',
-  'connector.slackMirror.post',
-  'connector.slackMirror.status',
   // Transcripts live on the host that ran the agent, which is also where resume launches it.
   'aiVault.listSessions',
   'aiVault.prepareSessionHandoffPrompt',

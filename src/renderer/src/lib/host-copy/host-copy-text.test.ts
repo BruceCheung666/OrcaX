@@ -93,21 +93,6 @@ describe('host copy readers', () => {
   })
 })
 
-describe('Orca account refusals', () => {
-  it('translates both refusals by code, carrying the policy error as sent', () => {
-    const error = 'Invalid allowedOrgIds value in managed policy.'
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t, { error })).toBe(
-      `此裝置的組織原則無效（${error}）。`
-    )
-    expect(hostCopyCodeText('orcaAccountOrgNotApproved', t)).toBe('此裝置由你的組織管理。')
-  })
-
-  it("keeps the host's English when the policy error is missing", () => {
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t)).toBeNull()
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t, { other: 'x' })).toBeNull()
-  })
-})
-
 describe('hostRpcErrorText', () => {
   function refused(data?: unknown): RuntimeRpcCallError {
     const message = HOST_COPY.antigravityKeychainDenied

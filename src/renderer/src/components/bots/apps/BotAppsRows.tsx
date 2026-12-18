@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link2, Plus, Webhook } from 'lucide-react'
+import { Link2, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -10,7 +10,6 @@ import {
 } from '../../../../../shared/bot-types'
 import type { LocalConnectorHostFailureReason } from '../../../../../shared/connectors/local-connector-host-contract'
 import type { BotConnector } from '../bot-connectors'
-import { RemovedGitHubOrgs } from '../github/RemovedGitHubOrgs'
 import { BotAppBrandLogo } from './BotAppBrandLogo'
 import { BotAppLogo, BotAppRow, BotAppRowButton } from './BotAppRow'
 import {
@@ -124,7 +123,6 @@ export function DirectAppRow({
   const t = useTranslate()
   const connector = 'connector' in row ? row.connector : null
   const startupError = 'startupError' in row ? row.startupError : undefined
-  // A bot on Slack, Linear or GitHub can join another workspace or org; Google is once per bot.
   // Telegram stops at the bots a record keeps, as the host refuses another.
   const full =
     connector?.id === 'telegram' && botTelegramBots(bot).length >= BOT_MAX_CONNECTOR_WORKSPACES
@@ -135,117 +133,79 @@ export function DirectAppRow({
     connector.id !== 'imessage' &&
     !full &&
     !startupError
-      ? connector.id === 'github'
-        ? {
-            label: t('bots.connectors.addOrg', 'Add org'),
-            aria: t('bots.connectors.addAnotherOrg', 'Add another org')
-          }
-        : {
-            label: t('bots.connectors.addWorkspace', 'Add workspace'),
-            aria: t('bots.connectors.addAnotherWorkspace', 'Add another workspace')
-          }
+      ? {
+          label: t('bots.connectors.addWorkspace', 'Add workspace'),
+          aria: t('bots.connectors.addAnotherWorkspace', 'Add another workspace')
+        }
       : null
   const startupTag = startupError ? t('bots.apps.startupFailedTag', 'Failed') : undefined
   return (
-    <>
-      <BotAppRow
-        logo={<BotAppBrandLogo app={'connector' in row ? row.connector : row.app} size="catalog" />}
-        added={row.added}
-        name={row.name}
-        tag={'tag' in row ? row.tag : startupTag}
-        line={directAppLine(row.app)}
-        action={
-          row.added ? (
-            <span className="flex min-w-0 max-w-1/2 shrink items-center gap-1">
-              {another && connector ? (
-                <AddAnotherButton
-                  label={another.label}
-                  ariaLabel={another.aria}
-                  onClick={() => onAnother(connector.id)}
-                />
-              ) : null}
-              <ManageButton name={row.name} onClick={() => onManage(row)} />
-            </span>
-          ) : (
-            <BotAppRowButton
-              aria-label={t('bots.connectors.addNamed', 'Add {{name}}', { name: row.name })}
-              onClick={() => onAdd(row)}
-            >
-              {t('bots.apps.add', 'Add')}
-            </BotAppRowButton>
-          )
-        }
-      />
-      {row.added && connector?.id === 'github' ? <RemovedGitHubOrgs bot={bot} /> : null}
-    </>
+    <BotAppRow
+      logo={<BotAppBrandLogo app={'connector' in row ? row.connector : row.app} size="catalog" />}
+      added={row.added}
+      name={row.name}
+      tag={'tag' in row ? row.tag : startupTag}
+      line={directAppLine(row.app)}
+      action={
+        row.added ? (
+          <span className="flex min-w-0 max-w-1/2 shrink items-center gap-1">
+            {another && connector ? (
+              <AddAnotherButton
+                label={another.label}
+                ariaLabel={another.aria}
+                onClick={() => onAnother(connector.id)}
+              />
+            ) : null}
+            <ManageButton name={row.name} onClick={() => onManage(row)} />
+          </span>
+        ) : (
+          <BotAppRowButton
+            aria-label={t('bots.connectors.addNamed', 'Add {{name}}', { name: row.name })}
+            onClick={() => onAdd(row)}
+          >
+            {t('bots.apps.add', 'Add')}
+          </BotAppRowButton>
+        )
+      }
+    />
   )
 }
 
 /** Add apps' own entries: an app by URL, and Webhooks. */
-export type CustomApp = { id: 'url' | 'webhooks'; name: string; line: string; added: boolean }
+export type CustomApp = { id: 'url'; name: string; line: string }
 
-export function useCustomApps(webhooks: 'off' | 'available' | 'added'): CustomApp[] {
+export function useCustomApps(): CustomApp[] {
   const t = useTranslate()
   return [
     {
       id: 'url',
       name: t('bots.apps.addByUrl', 'Add by URL'),
-      line: t('bots.apps.custom.rowLine', 'Any MCP server'),
-      added: false
-    },
-    ...(webhooks === 'off'
-      ? []
-      : [
-          {
-            id: 'webhooks' as const,
-            name: t('bots.webhooks.name', 'Webhooks'),
-            line: t('bots.apps.webhooks.line', 'Events from any tool or script'),
-            added: webhooks === 'added'
-          }
-        ])
+      line: t('bots.apps.custom.rowLine', 'Any MCP server')
+    }
   ]
 }
 
 export function CustomAppRow({
   app,
-  onOpen,
-  onManage
+  onOpen
 }: {
   app: CustomApp
   onOpen: (id: CustomApp['id']) => void
-  onManage: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
     <BotAppRow
-      logo={
-        app.id === 'url' ? (
-          <BotAppLogo plain icon={<Link2 className="size-5" />} size="catalog" />
-        ) : (
-          <BotAppLogo icon={<Webhook className="size-5" />} size="catalog" />
-        )
-      }
-      added={app.added}
+      logo={<BotAppLogo plain icon={<Link2 className="size-5" />} size="catalog" />}
+      added={false}
       name={app.name}
       line={app.line}
       action={
-        app.added ? (
-          <ManageButton name={app.name} onClick={onManage} />
-        ) : app.id === 'url' ? (
-          <BotAppRowButton
-            aria-label={t('bots.apps.custom.title', 'Add an app by URL')}
-            onClick={() => onOpen('url')}
-          >
-            {t('bots.apps.add', 'Add')}
-          </BotAppRowButton>
-        ) : (
-          <BotAppRowButton
-            aria-label={t('bots.apps.setUpNamed', 'Set up {{name}}', { name: app.name })}
-            onClick={() => onOpen('webhooks')}
-          >
-            {t('bots.apps.setUp', 'Set up')}
-          </BotAppRowButton>
-        )
+        <BotAppRowButton
+          aria-label={t('bots.apps.custom.title', 'Add an app by URL')}
+          onClick={() => onOpen('url')}
+        >
+          {t('bots.apps.add', 'Add')}
+        </BotAppRowButton>
       }
     />
   )

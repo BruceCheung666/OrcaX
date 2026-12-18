@@ -48,19 +48,13 @@ import {
 } from './tabs/pending-session-selection'
 import type { MobileSessionPanelRouteActionsModel } from './use-mobile-session-panel-route-actions'
 import type { MobileNewTabBotActions } from './tabs/MobileNewTabSheet'
-import type { MobileSessionItemLink } from './mobile-session-item-target'
 import { SESSION_PANE_INTENT_PARAM } from './session-pane-intent'
 import { useSessionRouteRequest } from './use-session-route-request'
 import { useOpenMobileSession } from './use-open-mobile-session'
 
 const ITEMS_LIST: BotPanelOpen = { tab: 'items' }
 
-/** A bot's home route: its header facts, its Items page, and its new chats from +; `access`, an access
- *  request its push asked to review, opens on the Items page. */
-export function useMobileSessionBot(
-  scope: MobileSessionPanelRouteActionsModel,
-  access: MobileSessionItemLink['access'] = null
-) {
+export function useMobileSessionBot(scope: MobileSessionPanelRouteActionsModel) {
   const {
     hostId,
     client,
@@ -226,13 +220,6 @@ export function useMobileSessionBot(
     }
   }, [pageKey, published, canDockPanel, openBotPanelWithOptions])
   // The page reads the bot's requests as it opens, so the push's request needs no route read.
-  const accessId = access && itemsOnPhone ? access.requestId : null
-  useEffect(() => {
-    if (accessId && access) {
-      access.reviewed()
-      openBotPanel({ access: accessId })
-    }
-  }, [accessId, access, openBotPanel])
   // An item question's push or cold/handed-off Items route opens once the bot is read.
   const paneRequest = useSessionRouteRequest('paneKey', SESSION_PANE_INTENT_PARAM)
   const openedPaneRequest = useRef<typeof paneRequest>(null)

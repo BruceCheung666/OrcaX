@@ -2502,7 +2502,12 @@
       "signInFailedDetail": "瀏覽器仍已開啟該頁面。請在該處登入以繼續。"
     },
     "mobile": {
-      "teamDisabledRelay": "你的團隊已關閉 Orca Relay。請使用區域網路。"
+      "directPairing": "請將兩部裝置連線至同一區域網路或 Tailscale 網路。",
+      "pushTitle": "自架推播服務",
+      "pushDescription": "輸入你的伺服器網址以接收手機通知。留空並儲存即可關閉推播。",
+      "pushInvalid": "請輸入 HTTPS 服務根網址，不含路徑、登入憑證、查詢參數或片段。僅本機回送位址可使用 HTTP。",
+      "pushFailed": "無法儲存推播服務網址。",
+      "pushOff": "關閉推播"
     },
     "computerUse": {
       "teamDisabled": "你的團隊已關閉電腦控制。"
@@ -26915,8 +26920,8 @@
       "alwaysOnLead": "隨時待命。",
       "alwaysOn": "你不在時，也會接手工作。",
       "teamLead": "團隊的一員。",
-      "askIn": "任何人都能在這些平台向它交辦工作：",
-      "askInPlaces": "Slack、GitHub 或 Linear",
+      "askIn": "可透過以下服務交辦工作",
+      "askInPlaces": "Telegram 或飛書 / Lark",
       "learnsLead": "邊做邊學。",
       "learns": "記住你教它的事。",
       "agents": "支援你慣用的代理程式",
@@ -30154,8 +30159,8 @@
     },
     "wontFire": "不會執行：需要 {{connectors}} 連接器",
     "eventsWontFire": "僅依排程執行：需要 {{connectors}} 連接器",
-    "webhooksOff": "不會執行：Orca Cloud 尚不支援 Webhook",
-    "webhooksOffScheduled": "僅依排程執行：Orca Cloud 尚不支援 Webhook",
+    "webhooksOff": "託管事件無法使用。",
+    "webhooksOffScheduled": "僅按排程執行。託管事件無法使用。",
     "openConnectors": "開啟連接器",
     "hostUnreachable": "無法連線至 {{host}}。待其恢復後請再試一次。",
     "once": "一次"
@@ -32168,7 +32173,7 @@
       "onHost": "在 {{host}} 上",
       "title": "聊天",
       "search": "搜尋聊天和工作者",
-      "empty": "旁支聊天、Slack 和 Linear 討論串以及自動化執行都會顯示在這裡，並附上各自啟動的工作者。",
+      "empty": "旁支聊天以及自動化執行都會顯示在這裡，並附上各自啟動的工作者。",
       "searchRetry": "重試",
       "showMoreWorkers_other": "再顯示 {{count}} 個工作者",
       "runningCount": "{{count}} 個執行中",
@@ -34321,12 +34326,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "貼上 App Secret",
-        "storageNote": "儲存在 {{host}} 上，絕不會傳送至 Orca Cloud。連線後，Orca 會顯示其餘的後台設定步驟。",
+        "storageNote": "儲存在 {{host}} 上。連線後，Orca 會顯示其餘的後台設定步驟。",
         "connect": "連線",
         "copyPairingCode": "複製配對訊息",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "請在 {{service}} 中將此訊息私訊給 {{name}}，讓 Orca 確認你是此應用程式的擁有者。",
-        "updateStorageNote": "儲存在 {{host}} 上，絕不會傳送至 Orca Cloud。",
+        "updateStorageNote": "儲存在 {{host}} 上。",
         "saveAndReconnect": "儲存並重新連線",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong>，然後將新的 <strong>App Secret</strong> 貼到下方。若要改用其他應用程式，請移除此連接器並重新設定。"
       },
@@ -34479,7 +34484,7 @@
     "homeAgentSwitch": {
       "title": "要將 {{name}} 切換到 {{agent}} 嗎？",
       "action": "切換到 {{agent}}",
-      "body": "此聊天、新聊天和自動化將使用 {{agent}}。其他聊天和 Slack 討論串不會變更。"
+      "body": "此聊天、新聊天和自動化將使用 {{agent}}。其他聊天不會變更。"
     },
     "followUpsChangeNotice": {
       "title": "新變化：機器人會更早讀取訊息",

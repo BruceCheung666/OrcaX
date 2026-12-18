@@ -15,7 +15,6 @@ import type { BridgeFoldDivision } from '../page-geometry/bridge-fold-division'
 import type { BridgeTerminalKeyRail } from '../native-capabilities/bridge-terminal-key'
 import type { BridgeRpcClient } from '../client-state/bridge-rpc-client-contract'
 import type { BridgeRpcClientDiagnostic } from '../client-state/bridge-client-diagnostics'
-import type { ConnectorLinkSource } from '../../../../../src/shared/connectors/connector-return-link-url'
 
 export type BridgePortPair<TRpc extends RpcClient = FakeRpcClient> = {
   client: BridgeRpcClient
@@ -69,7 +68,6 @@ export type BridgePortPairOptions<TRpc extends RpcClient> = {
   terminalKeyRail?: BridgeTerminalKeyRail
   ownsHostArea?: boolean
   onStorageWrite?: (key: string, value: string | null) => void
-  onConnectorReturnClaim?: (sources: readonly ConnectorLinkSource[], reassert: boolean) => void
   observation?: BridgePortObservation
 }
 

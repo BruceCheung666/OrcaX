@@ -38,6 +38,7 @@ export const pagePreferences = new Map([
 const persistent = (key) =>
   key === 'orca:appearance' ||
   key === 'orca:uiLanguage' ||
+  key === 'orca:inAppNotifications' ||
   pagePreferences.has(key) ||
   key.startsWith('orca:homeTabHost:') ||
   key === 'orca:agentListView' ||

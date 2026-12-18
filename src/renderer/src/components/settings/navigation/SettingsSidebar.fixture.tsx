@@ -14,7 +14,6 @@ import {
   Puzzle,
   Server,
   Settings,
-  Share2,
   Shield,
   Smartphone,
   Sparkles,
@@ -52,7 +51,7 @@ const MOCK_GROUPS = [
       { id: 'orchestration', title: 'Orchestration', icon: Network },
       { id: 'automations', title: 'Automations', icon: Cpu },
       { id: 'browser', title: 'Browser & computer use', icon: Globe },
-      { id: 'share-skills', title: 'Skills & MCP', icon: Wrench }
+      { id: 'mcp-servers', title: 'Skills & MCP', icon: Wrench }
     ]
   },
   {
@@ -61,8 +60,7 @@ const MOCK_GROUPS = [
     sections: [
       { id: 'servers', title: 'Remote hosts', icon: Server },
       { id: 'mobile', title: 'Mobile', icon: Smartphone },
-      { id: 'integrations', title: 'Integrations', icon: Plug },
-      { id: 'artifacts', title: 'Sharing', icon: Share2 }
+      { id: 'integrations', title: 'Integrations', icon: Plug }
     ]
   },
   {

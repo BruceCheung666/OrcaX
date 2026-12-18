@@ -1,6 +1,7 @@
-import { ipcRenderer } from 'electron'
 import type { PreloadApi } from '../api-types'
 
 export const slackHandOffApi = {
-  redeem: (args) => ipcRenderer.invoke('slackHandOff:redeem', args)
+  redeem: async () => {
+    throw new Error('Hosted Slack connections are unavailable.')
+  }
 } satisfies PreloadApi['slackHandOff']

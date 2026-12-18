@@ -9,6 +9,7 @@ import { normalizeLoadedDeviceRow } from './device-registry-row-validation'
 
 export type DeviceRegistryFileRead = {
   devices: DeviceEntry[]
+  retiredCloudMetadata?: boolean
   /** An unreadable registry must never be overwritten from this empty device list. */
   unreadable: boolean
   /** Unlisted devices may still exist after a current or previous parse failure. */
@@ -28,13 +29,45 @@ export function readDeviceRegistryFile(registryPath: string): DeviceRegistryFile
     if (!Array.isArray(parsed)) {
       throw new Error('Device registry is not an array')
     }
-    const devices = parsed
+    const rows: unknown[] = parsed
+    const devices = rows
       .map(normalizeLoadedDeviceRow)
       .filter((device): device is DeviceEntry => device !== null)
     // Why: a dropped row may still be some client's credential; set the file aside like a corrupt one.
     const droppedRows = devices.length !== parsed.length
+    const retired = new Set(
+      devices.filter((device) => device.pairingReach === 'relay').map((device) => device.deviceId)
+    )
+    // Removing a relay-only grant must also retire credentials derived from it.
+    if (retired.size) {
+      let previous: number
+      do {
+        previous = retired.size
+        for (const device of devices) {
+          if (
+            [device.parentDeviceId, device.forkedFrom, device.createdByDeviceId].some(
+              (id) => id && retired.has(id)
+            )
+          ) {
+            retired.add(device.deviceId)
+          }
+        }
+      } while (retired.size > previous)
+    }
+    const retiredCloudMetadata =
+      retired.size > 0 ||
+      rows.some(
+        (row) =>
+          typeof row === 'object' &&
+          row !== null &&
+          ('relayBinding' in row ||
+            'orcaAccount' in row ||
+            ('mobilePairingConnectionMode' in row &&
+              row.mobilePairingConnectionMode === 'automatic'))
+      )
     return {
-      devices,
+      devices: devices.filter((device) => !retired.has(device.deviceId)),
+      ...(retiredCloudMetadata ? { retiredCloudMetadata: true } : {}),
       unreadable: false,
       doubtful: doubtful || droppedRows,
       lostRows: droppedRows,

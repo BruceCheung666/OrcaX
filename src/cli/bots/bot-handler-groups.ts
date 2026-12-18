@@ -59,11 +59,6 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
     load: async () => (await import('./bot-tools.js')).BOT_TOOLS_HANDLERS
   },
   {
-    name: 'webhooks',
-    keys: ['webhooks list', 'webhooks show', 'webhooks calls', 'webhooks check'],
-    load: async () => (await import('../webhooks/webhooks.js')).WEBHOOK_HANDLERS
-  },
-  {
     name: 'bot-reply',
     keys: ['bot reply'],
     load: async () => (await import('./bot-reply.js')).BOT_REPLY_HANDLERS
@@ -72,11 +67,6 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
     name: 'bot-post',
     keys: ['bot post'],
     load: async () => (await import('./bot-post.js')).BOT_POST_HANDLERS
-  },
-  {
-    name: 'bot-connectors',
-    keys: ['bot connectors'],
-    load: async () => (await import('./bot-connectors.js')).BOT_CONNECTORS_HANDLERS
   },
   {
     name: 'bot-google-setup',
@@ -94,7 +84,7 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
   },
   {
     name: 'bot-composio',
-    keys: ['bot composio setup', 'bot composio events'],
+    keys: ['bot composio setup'],
     load: async () => (await import('./bot-composio.js')).BOT_COMPOSIO_HANDLERS
   },
   {
@@ -157,23 +147,5 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
       'calendar suggest-time'
     ],
     load: async () => (await import('../google/google-write.js')).GOOGLE_WRITE_HANDLERS
-  },
-  {
-    name: 'slack',
-    keys: [
-      'slack find',
-      'slack check',
-      'slack read',
-      'slack post',
-      'slack react',
-      'slack edit',
-      'slack delete',
-      'slack pin',
-      'slack canvas',
-      'slack list',
-      'slack scheduled',
-      'slack attach'
-    ],
-    load: async () => (await import('../slack/slack.js')).SLACK_HANDLERS
   }
 ]

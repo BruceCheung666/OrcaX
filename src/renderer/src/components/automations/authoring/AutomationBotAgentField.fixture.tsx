@@ -32,8 +32,6 @@ function Form({ target, withAgent = true }: { target: AutomationBotTarget; withA
       <AutomationBotTargetFields
         target={target}
         bot={bot}
-        threadReplies
-        hasEventThread={false}
         agentField={
           withAgent ? (
             <AutomationBotAgentField target={target} bot={bot} onChange={() => {}} />

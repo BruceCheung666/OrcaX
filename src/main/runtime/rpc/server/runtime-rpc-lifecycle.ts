@@ -35,7 +35,6 @@ import {
   daemonSocketDirIsTrusted,
   ensureDaemonSocketDir
 } from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
-import { forgetPeerViewPicks } from '../../../bots/team-share/teammate-peer-view-request'
 import { isBrowserEngineSidecarLaunch } from '../callers/browser-engine-sidecar-launch'
 import {
   loadHostDescriptor,
@@ -101,10 +100,6 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       if (pairingIdentity.ok) {
         // Servers that came into contact before the phone list was readable are checked now.
         this.queueRelayPhonesChanged()
-        // A connector that said hello before this (orca serve) says it again, now with hostKey.
-        this.runtime.notifyBotShareHostKeyReady()
-        // Phone credential removals a quit left queued go to Orca Cloud again.
-        void this.phoneCredentialOutbox.drain()
         this.hostDescriptor = await loadHostDescriptor(this.userDataPath)
         publishHostDescriptor(this.runtime.getRuntimeId(), this.hostDescriptor)
         try {
@@ -233,7 +228,6 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
     const connectionLog = this.startClientConnectionLog()
     const mobileSocketWiring = new MobileSocketWiring({
       deviceRegistry,
-      ...(this.botShareDevices ? { botShareDevices: this.botShareDevices } : {}),
       e2eeKeypair,
       onText: (socket, plaintext, reply, sendBinary) => {
         void this.trackSocketRequest(socket, plaintext, reply, () =>
@@ -253,23 +247,17 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       },
       onReady: (socket, firstPairedDevice) => {
         connectionLog.record('connected', socket)
-        if (socket.transport.transport === 'direct') {
-          this.authenticatedSourceRecorder.note(socket.transport.sourceClass)
-        }
+        this.authenticatedSourceRecorder.note(socket.transport.sourceClass)
         if (firstPairedDevice) {
           this.emitDesktopPairingNotification({
             kind: 'device-paired',
             deviceId: firstPairedDevice.deviceId,
             deviceName: firstPairedDevice.name,
             scope: firstPairedDevice.scope,
-            source:
-              socket.transport.transport === 'relay'
-                ? 'relay'
-                : (socket.transport.sourceClass ?? 'private'),
+            source: socket.transport.sourceClass ?? 'private',
             pairedAt: Date.now()
           })
         }
-        this.mobileRelayPairingProvider?.onDemandStateChanged?.()
         if (socket.clientCapabilities.includes(AGENT_LAUNCH_RUNTIME_CAPABILITY)) {
           this.runtime.noteAgentLaunchClientReady?.()
         }
@@ -277,9 +265,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
 
         void placeUnshownLiveTerminalsBestEffort(this.runtime)
 
-        // Update capabilities once per socket; only phones send their own later update. A
-        // teammate's window never changes how this host raises its own unread flags.
-        if (socket.device.scope === 'runtime' && !socket.device.botShare) {
+        if (socket.device.scope === 'runtime') {
           this.noteRemoteRuntimeClientReady(socket)
           this.runtime.sidebarFacts?.noteRuntimeClient(
             socket.connectionId,
@@ -301,7 +287,6 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         void this.runtime.stagedFileSaves?.abortConnection(socket.connectionId)
         this.binaryMessageRouter.deleteConnection(socket.connectionId)
         this.declaredDesktopClients.forget(socket.connectionId)
-        forgetPeerViewPicks(this.runtime, socket.device)
         connectionLog.record('disconnected', socket)
         if (!hasOtherConnections) {
           this.runtime.onClientDisconnected(socket.device.deviceId)
@@ -310,11 +295,8 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
           }
         }
       },
-      // Relay handles authorization upstream; only direct failures prompt local re-pairing.
-      onUnpairedDeviceAuthFailure: (metadata) => {
-        if (metadata.transport === 'direct') {
-          this.unpairedDeviceAuthThrottle?.recordFailure()
-        }
+      onUnpairedDeviceAuthFailure: () => {
+        this.unpairedDeviceAuthThrottle?.recordFailure()
       }
     })
     this.mobileSocketWiring = mobileSocketWiring

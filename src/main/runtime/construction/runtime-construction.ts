@@ -227,10 +227,6 @@ export abstract class OrcaRuntimeWithStateFields extends OrcaRuntimeWithBotSessi
     this.clientSettings = new RuntimeClientSettingsController(
       store,
       () => this.notifyReposChanged(),
-      {
-        artifacts: () => this.artifacts.hasService(),
-        skills: () => this.skillCommands.hasSkillCloudService()
-      },
       () => this.authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID
     )
     this.automation = new RuntimeAutomationController(store, {

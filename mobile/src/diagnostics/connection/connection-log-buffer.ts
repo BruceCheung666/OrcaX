@@ -11,15 +11,7 @@ const REPEAT_SCAN_ENTRIES = 6
 const REPEAT_PERSIST_INTERVAL_MS = 5 * 60_000
 
 const repeatKey = (entry: ConnectionLogEntry): string =>
-  JSON.stringify([
-    entry.level,
-    entry.code,
-    entry.path,
-    entry.message,
-    entry.detail,
-    entry.relayCloseCode,
-    entry.relayCredentialRejected
-  ])
+  JSON.stringify([entry.level, entry.code, entry.path, entry.message, entry.detail])
 
 // A success or new client session ends an episode, so repeats never fold across one.
 function foldRepeat(entries: ConnectionLogEntry[], entry: ConnectionLogEntry): boolean {

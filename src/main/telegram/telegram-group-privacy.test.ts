@@ -3,7 +3,6 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type * as z from 'zod'
 import { BotSchema, type Bot } from '../../shared/bot-types'
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import { FakeTelegramServer } from './__tests__/fake-telegram-server'
@@ -11,49 +10,13 @@ import { TelegramBotApiClient } from './telegram-bot-api'
 import { TelegramCredentialStore } from './telegram-credential-store'
 import { buildTelegramDiagnosticsBundle } from './telegram-diagnostics'
 import { TelegramHostService } from './telegram-host-service'
-import { createTelegramPairingClient } from './telegram-pairing-client'
-import {
-  clearActiveTelegramPairings,
-  finishTelegramConnect,
-  pollTelegramPairing,
-  startTelegramPairing
-} from './telegram-setup-service'
+import { finishTelegramConnect } from './telegram-setup-service'
 import { TelegramStateStore } from './telegram-state-store'
 
 const FIXED_NOW_MS = 1_700_000_000_000
 const FIXED_NOW_SEC = Math.floor(FIXED_NOW_MS / 1000)
 const FIXED_ISO = '2026-12-10T00:00:00.000Z'
 const SCOUT_TOKEN = ['800101', `TEST_ONLY_scout_${'x'.repeat(22)}`].join(':')
-
-function makeFakeCloud(baseUrl: string) {
-  return {
-    call: async <TSchema extends z.ZodType>(
-      path: string,
-      body: unknown,
-      schema: TSchema,
-      opts?: { method?: 'GET' | 'POST' }
-    ) => {
-      const res = await fetch(`${baseUrl}${path}`, {
-        method: opts?.method ?? 'POST',
-        ...(body !== undefined
-          ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
-          : {})
-      })
-      if (!res.ok) {
-        return {
-          ok: false as const,
-          status: res.status,
-          error: `http_${res.status}`,
-          retryAfterMs: null
-        }
-      }
-      const parsed = schema.safeParse(JSON.parse((await res.text()) || 'null'))
-      return parsed.success
-        ? { ok: true as const, value: parsed.data }
-        : { ok: false as const, status: res.status, error: 'invalid_response', retryAfterMs: null }
-    }
-  }
-}
 
 function makeBot(): Bot {
   return BotSchema.parse({
@@ -87,7 +50,6 @@ describe('Telegram Group Privacy auto-disable', () => {
   }
 
   beforeEach(async () => {
-    clearActiveTelegramPairings()
     dir = await mkdtemp(join(tmpdir(), 'orca-tg-privacy-'))
     fake = new FakeTelegramServer()
     await fake.start()
@@ -142,18 +104,7 @@ describe('Telegram Group Privacy auto-disable', () => {
   })
 
   async function pairScout(opts?: { canReadAllGroupMessages?: boolean; beforePoll?: () => void }) {
-    const cloud = makeFakeCloud(fake.baseUrl)
-    const pairingClient = createTelegramPairingClient({ cloud: () => cloud })
-    const started = await startTelegramPairing(
-      pairingClient,
-      { id: 'bot-scout', name: 'Scout' },
-      undefined,
-      FIXED_NOW_MS
-    )
-    if (!started.ok) {
-      throw new Error(started.error)
-    }
-    const username = started.value.suggestedUsername
+    const username = 'scout_bot'
     fake.registerBot(SCOUT_TOKEN, {
       id: 800101,
       is_bot: true,
@@ -164,20 +115,18 @@ describe('Telegram Group Privacy auto-disable', () => {
       supports_inline_queries: false
     })
     opts?.beforePoll?.()
-    fake.completePairing(started.value.pairingId, {
-      token: SCOUT_TOKEN,
-      botUsername: username,
-      ownerUserId: '5001',
-      ownerName: 'Maya Lin',
-      ownerUsername: 'mayalin'
-    })
-    const connected = await pollTelegramPairing({
-      pairingClient,
+    const connected = await finishTelegramConnect({
       host,
       updateBot,
-      pairingId: started.value.pairingId,
-      apiBaseUrl: fake.baseUrl,
-      now: FIXED_NOW_MS
+      input: {
+        botId: 'bot-scout',
+        token: SCOUT_TOKEN,
+        botUsername: username,
+        ownerUserId: '5001',
+        ownerName: 'Maya Lin',
+        ownerUsername: 'mayalin'
+      },
+      apiBaseUrl: fake.baseUrl
     })
     return { username, connected }
   }

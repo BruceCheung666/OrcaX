@@ -2100,7 +2100,12 @@
       "signInFailedDetail": "Votre navigateur l’a ouverte malgré tout. Connectez-vous-y pour continuer."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay est désactivé par votre équipe. Utilisez le LAN."
+      "directPairing": "Connectez les deux appareils au même réseau ou à Tailscale.",
+      "pushTitle": "Service push auto-hébergé",
+      "pushDescription": "Saisissez l’URL de votre serveur pour les notifications mobiles. Laissez ce champ vide pour les désactiver.",
+      "pushInvalid": "Saisissez une adresse HTTPS sans chemin, identifiants, requête ni fragment. HTTP est autorisé uniquement en local.",
+      "pushFailed": "Impossible d’enregistrer l’adresse du service push.",
+      "pushOff": "Désactiver"
     },
     "computerUse": {
       "teamDisabled": "Computer Use est désactivé par votre équipe."
@@ -26920,8 +26925,8 @@
       "alwaysOnLead": "Toujours actif.",
       "alwaysOn": "Se met au travail pendant votre absence.",
       "teamLead": "Fait partie de l’équipe.",
-      "askIn": "Tout le monde peut lui faire une demande dans",
-      "askInPlaces": "Slack, GitHub ou Linear",
+      "askIn": "Envoyez vos demandes via",
+      "askInPlaces": "Telegram ou Feishu / Lark",
       "learnsLead": "Apprend au fur et à mesure.",
       "learns": "Retient ce que vous lui apprenez.",
       "agents": "Travaille avec les agents que vous utilisez",
@@ -30752,8 +30757,8 @@
     },
     "wontFire": "Exécution impossible. Accès requis : {{connectors}}",
     "eventsWontFire": "Exécution planifiée uniquement. Accès requis : {{connectors}}",
-    "webhooksOff": "Ne s'exécutera pas : Orca Cloud ne prend pas encore en charge les webhooks",
-    "webhooksOffScheduled": "S'exécute uniquement selon sa planification : Orca Cloud ne prend pas encore en charge les webhooks",
+    "webhooksOff": "Les événements hébergés sont indisponibles.",
+    "webhooksOffScheduled": "Exécution selon le calendrier uniquement. Les événements hébergés sont indisponibles.",
     "openConnectors": "Ouvrir les connecteurs",
     "hostUnreachable": "Impossible de joindre {{host}}. Réessayez une fois la connexion rétablie.",
     "once": "Une fois",
@@ -32702,7 +32707,7 @@
       "onHost": "sur {{host}}",
       "title": "Chats",
       "search": "Rechercher des chats et des workers",
-      "empty": "Les chats annexes, les fils Slack et Linear et les exécutions d’automatisation apparaissent ici, chacun avec les workers qu’il lance.",
+      "empty": "Les chats annexes et les exécutions d’automatisation apparaissent ici, chacun avec les workers qu’il lance.",
       "searchRetry": "Réessayer",
       "showMoreWorkers_one": "Afficher {{count}} worker de plus",
       "showMoreWorkers_other": "Afficher {{count}} workers de plus",
@@ -35007,12 +35012,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "Collez l’App Secret",
-        "storageNote": "Stocké sur {{host}}. Jamais envoyé à Orca Cloud. Après la connexion, Orca affiche les étapes restantes dans la console.",
+        "storageNote": "Stocké sur {{host}}. Après la connexion, Orca affiche les étapes restantes dans la console.",
         "connect": "Connecter",
         "copyPairingCode": "Copier le message d’appairage",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Envoyez ce message en message privé à {{name}} dans {{service}} afin qu’Orca sache que vous êtes propriétaire de l’application.",
-        "updateStorageNote": "Stocké sur {{host}}. Jamais envoyé à Orca Cloud.",
+        "updateStorageNote": "Stocké sur {{host}}.",
         "saveAndReconnect": "Enregistrer et reconnecter",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong>, puis collez le nouvel <strong>App Secret</strong> ci-dessous. Pour utiliser une autre application, supprimez ce connecteur et configurez-le à nouveau."
       },
@@ -35202,7 +35207,7 @@
     "homeAgentSwitch": {
       "title": "Passer {{name}} à {{agent}} ?",
       "action": "Passer à {{agent}}",
-      "body": "Ce chat, les nouveaux chats et les automatisations utiliseront {{agent}}. Les autres chats et fils Slack ne changeront pas."
+      "body": "Ce chat, les nouveaux chats et les automatisations utiliseront {{agent}}. Les autres chats ne changeront pas."
     },
     "followUpsChangeNotice": {
       "title": "Nouveau : les bots lisent plus tôt",

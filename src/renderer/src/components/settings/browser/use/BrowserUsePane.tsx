@@ -11,11 +11,8 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import '../../../../../../shared/orca-profiles/constants'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { BROWSER_FAMILY_LABELS } from '../../../../../../shared/browser/browser-family-labels'
-import { SettingsRow } from '../../form-controls/SettingsFormControls'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { matchesSettingsSearch } from '../../search/settings-search'
 import {
@@ -44,29 +41,12 @@ type BrowserUseSetupProps = {
   onOpenComputerUse?: () => void
 }
 
-export function BrowserUseSetup(props: BrowserUseSetupProps): React.JSX.Element {
-  const t = useTranslate()
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse)
-  if (blocked) {
-    return (
-      <div id={BROWSER_USE_SETTINGS_TARGET_ID}>
-        <SettingsRow
-          label={t('settings.browserUse.teamDisabled', 'Browser Use is turned off by your team.')}
-          control={null}
-        />
-      </div>
-    )
-  }
-  return <BrowserUseSetupContent {...props} />
-}
-
-function BrowserUseSetupContent({
+export function BrowserUseSetup({
   hostId,
   onConfigureMoreBrowsers,
   onOpenComputerUse
 }: BrowserUseSetupProps): React.JSX.Element {
   const t = useTranslate()
-  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const browserSessionProfiles = useAppStoreKey('browserSessionProfiles')
   const fetchBrowserSessionProfiles = appStoreActions.fetchBrowserSessionProfiles
@@ -209,7 +189,7 @@ function BrowserUseSetupContent({
         </div>
       </div>
 
-      {onOpenComputerUse && !computerUseBlocked ? (
+      {onOpenComputerUse ? (
         <BrowserUseComputerUseNotice onOpenComputerUse={onOpenComputerUse} />
       ) : null}
 

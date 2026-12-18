@@ -58,7 +58,7 @@ describe('terminal.subscribe explicit-open intent invariants', () => {
     expect([s1.intent(0), s1.intent(1), s2.intent(0)]).toEqual(['user', 'user', 'user'])
     s2.ack(1)
     s2.replay()
-    await l1.migrateTo(s3.client, 'relay')
+    await l1.migrateTo(s3.client, 'lan')
     expect([h.has('pty-1'), s2.intent(1), s3.intent(0)]).toEqual([false, undefined, undefined])
     const [q, c] = [mk('reconnecting', false), mk()]
     const l2 = createStableLogicalRpcClient(q.client, 'lan')

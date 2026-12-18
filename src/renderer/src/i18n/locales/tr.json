@@ -2089,7 +2089,12 @@
       "signInFailedDetail": "Tarayıcınız konsolu yine de açtı. Devam etmek için orada oturum açın."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay ekibiniz tarafından kapatıldı. LAN kullanın."
+      "directPairing": "İki cihazı da aynı ağa veya Tailscale’e bağlayın.",
+      "pushTitle": "Kendi sunucunuzdaki anlık bildirim hizmeti",
+      "pushDescription": "Mobil bildirimler için sunucu URL’nizi girin. Kapatmak için boş bırakın.",
+      "pushInvalid": "Yol, kimlik bilgileri, sorgu veya parça tanımlayıcısı içermeyen bir HTTPS sunucu adresi girin. HTTP yalnızca yerel makinede kullanılabilir.",
+      "pushFailed": "Bildirim hizmeti adresi kaydedilemedi.",
+      "pushOff": "Kapat"
     },
     "computerUse": {
       "teamDisabled": "Computer Use ekibiniz tarafından kapatıldı."
@@ -26872,8 +26877,8 @@
       "answer": "Mevcut oturumları koru.",
       "answering": "Yanıtlanan:",
       "askAnything": "İstediğinizi sorun",
-      "askIn": "Herkes ona soru sorabilir",
-      "askInPlaces": "Slack, GitHub veya Linear üzerinden",
+      "askIn": "Şuradan istek gönderin",
+      "askInPlaces": "Telegram veya Feishu / Lark",
       "checksPassed": "Kontroller geçti",
       "closed": "Kapalı",
       "cta": "Bot oluştur",
@@ -30057,8 +30062,8 @@
     },
     "wontFire": "Çalışmayacak: {{connectors}} bağlantısı gerekiyor",
     "eventsWontFire": "Yalnızca zamanlamaya göre çalışır: Olaylar için {{connectors}} bağlantısı gerekiyor",
-    "webhooksOff": "Çalışmayacak: Orca Cloud henüz webhook’ları desteklemiyor",
-    "webhooksOffScheduled": "Yalnızca zamanlamaya göre çalışır: Orca Cloud henüz webhook’ları desteklemiyor",
+    "webhooksOff": "Barındırılan etkinlikler kullanılamıyor.",
+    "webhooksOffScheduled": "Yalnızca zamanlamaya göre çalışır. Barındırılan etkinlikler kullanılamıyor.",
     "openConnectors": "Bağlayıcıları aç",
     "hostUnreachable": "{{host}} sunucusuna ulaşılamadı. Yeniden bağlandığında tekrar deneyin.",
     "once": "Bir kez",
@@ -31612,7 +31617,7 @@
       "onHost": "{{host}} üzerinde",
       "title": "Sohbetler",
       "search": "Sohbetlerde ve çalışanlarda ara",
-      "empty": "Yan sohbetler, Slack ve Linear yazışmaları ve otomasyon çalıştırmaları burada listelenir. Her birinin altında başlattığı çalışanları görebilirsiniz.",
+      "empty": "Yan sohbetler ve otomasyon çalıştırmaları burada listelenir. Her birinin altında başlattığı çalışanları görebilirsiniz.",
       "handedOverInline": "devredildi",
       "fromClosedChatInline": "kapalı sohbetten",
       "newTag": "Yeni",
@@ -34187,12 +34192,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "App Secret yapıştırın",
-        "storageNote": "{{host}} üzerinde saklanır. Orca Cloud'a asla gönderilmez. Bağlandıktan sonra Orca kalan konsol adımlarını gösterir.",
+        "storageNote": "{{host}} üzerinde saklanır. Bağlandıktan sonra Orca kalan konsol adımlarını gösterir.",
         "connect": "Bağlan",
         "copyPairingCode": "Eşleştirme mesajını kopyala",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Uygulamanın size ait olduğunu Orca'nın bilmesi için {{service}} içinde {{name}} adlı bota bu mesajı doğrudan mesaj olarak gönderin.",
-        "updateStorageNote": "{{host}} üzerinde saklanır. Orca Cloud’a asla gönderilmez.",
+        "updateStorageNote": "{{host}} üzerinde saklanır.",
         "saveAndReconnect": "Kaydet ve yeniden bağlan",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> bölümüne gidin, ardından yeni <strong>App Secret</strong> değerini aşağıya yapıştırın. Farklı bir uygulama kullanmak için bu bağlayıcıyı kaldırıp yeniden kurun."
       },
@@ -34376,7 +34381,7 @@
     "homeAgentSwitch": {
       "title": "{{name}}, {{agent}} ajanına geçirilsin mi?",
       "action": "{{agent}} ajanına geç",
-      "body": "Bu sohbet, yeni sohbetler ve otomasyonlar {{agent}} kullanacak. Diğer sohbetler ve Slack yazışmaları değişmeyecek."
+      "body": "Bu sohbet, yeni sohbetler ve otomasyonlar {{agent}} kullanacak. Diğer sohbetler değişmeyecek."
     },
     "followUpsChangeNotice": {
       "title": "Yeni: botlar mesajları erken okur",

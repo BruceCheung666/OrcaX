@@ -1,3 +1,4 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 // @vitest-environment happy-dom
 // Switching a teammate's window to the owner's view on a shared host renders the owner's workspace
 // through the teammate-view path while keeping the teammate's Projects list, repo/worktree store,
@@ -7,7 +8,6 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/index'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
-import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { registerRuntimeClientIpcBridge } from '@/hooks/ipc-events/runtime-events/runtime-client-ipc-bridge'
 import {
   getReachableRuntimeEnvironmentIds,

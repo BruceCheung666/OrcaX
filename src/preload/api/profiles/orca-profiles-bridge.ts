@@ -1,12 +1,6 @@
 import { ipcRenderer } from 'electron'
-import { subscribeToIpc } from '../subscribe-to-ipc'
 import type { PreloadApi } from '../../api-types'
-import {
-  ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
-  ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
-} from '../../../shared/orca-profiles/orca-profile-channels'
 import type {
-  OrcaCloudSignInProgress,
   OrcaProfileListResult,
   SwitchOrcaProfileResult,
   TransferOrcaProfileProjectResult
@@ -14,23 +8,22 @@ import type {
 import { prepareAndInvokeAppRestart } from '../../renderer/restart/renderer-restart-wiring'
 import { awaitBeforeUnloadCheckpoint } from '../../renderer/renderer-runtime'
 
+// Keep the previous preload shape for clients that still probe account support.
+async function unavailable(): Promise<never> {
+  throw new Error('cloud_unavailable')
+}
+
 export const orcaProfilesApi = {
-  initialManagedDevice: process.argv.includes('--orca-managed-device'),
+  initialManagedDevice: false,
   list: () => ipcRenderer.invoke('orcaProfiles:list'),
-  authStatus: () => ipcRenderer.invoke('orcaProfiles:authStatus'),
-  onAuthStatusChanged: (callback: () => void): (() => void) => {
-    const listener = (): void => callback()
-    return subscribeToIpc(ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL, listener)
+  authStatus: async () => {
+    const { activeProfileId }: OrcaProfileListResult = await ipcRenderer.invoke('orcaProfiles:list')
+    return { activeProfileId, configured: false, state: 'local', persistence: 'none' }
   },
-  onSignInProgressChanged: (
-    callback: (progress: OrcaCloudSignInProgress | null) => void
-  ): (() => void) => {
-    const listener = (_event: unknown, progress: OrcaCloudSignInProgress | null): void =>
-      callback(progress)
-    return subscribeToIpc(ORCA_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, listener)
-  },
+  onAuthStatusChanged: () => () => {},
+  onSignInProgressChanged: () => () => {},
   createLocal: (args) => ipcRenderer.invoke('orcaProfiles:createLocal', args),
-  createCloudLinked: (args) => ipcRenderer.invoke('orcaProfiles:createCloudLinked', args),
+  createCloudLinked: unavailable,
   switchProfile: (args) =>
     prepareAndInvokeAppRestart(
       window,
@@ -56,13 +49,13 @@ export const orcaProfilesApi = {
     )
   },
   findProjectProfiles: (args) => ipcRenderer.invoke('orcaProfiles:findProjectProfiles', args),
-  connectCurrent: () => ipcRenderer.invoke('orcaProfiles:connectCurrent'),
-  signInProgress: () => ipcRenderer.invoke('orcaProfiles:signInProgress'),
-  cancelSignIn: () => ipcRenderer.invoke('orcaProfiles:cancelSignIn'),
-  refreshAuth: () => ipcRenderer.invoke('orcaProfiles:refreshAuth'),
-  signOutCurrent: () => ipcRenderer.invoke('orcaProfiles:signOutCurrent'),
-  selectOrg: (args) => ipcRenderer.invoke('orcaProfiles:selectOrg', args),
-  openCloudConsole: (args) => ipcRenderer.invoke('orcaProfiles:openCloudConsole', args),
-  accountDeletionPreview: () => ipcRenderer.invoke('orcaProfiles:accountDeletionPreview'),
-  accountDeletionStart: (args) => ipcRenderer.invoke('orcaProfiles:accountDeletionStart', args)
+  connectCurrent: unavailable,
+  signInProgress: async () => null,
+  cancelSignIn: async () => {},
+  refreshAuth: unavailable,
+  signOutCurrent: unavailable,
+  selectOrg: unavailable,
+  openCloudConsole: unavailable,
+  accountDeletionPreview: unavailable,
+  accountDeletionStart: unavailable
 } satisfies PreloadApi['orcaProfiles']

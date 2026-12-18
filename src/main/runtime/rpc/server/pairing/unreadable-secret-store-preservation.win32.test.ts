@@ -130,34 +130,4 @@ describeOnWindows('a secure store that exists but cannot be read', () => {
 
     expectUntouched(filePath, locked)
   })
-
-  it('does not drop pending relay revocations', async () => {
-    const { RelayRevokeOutbox } =
-      await import('../../../mobile-cloud-relay/pairing/relay-revoke-outbox')
-    const dir = join(root, 'relay')
-    mkdirSync(dir, { recursive: true })
-    const filePath = join(dir, 'mobile-relay-revoke-outbox.json')
-    const original = JSON.stringify([
-      {
-        relayHostId: 'host-1',
-        relayDeviceId: 'device-1',
-        ownerIdentityKey: 'owner-1',
-        reqId: 'req-1',
-        createdAt: 1
-      }
-    ])
-    writeFileSync(filePath, original)
-    const locked = makeUnreadable(filePath)
-
-    const outbox = new RelayRevokeOutbox(dir)
-    expect(() =>
-      outbox.enqueue({
-        relayHostId: 'host-2',
-        relayDeviceId: 'device-2',
-        ownerIdentityKey: 'owner-2'
-      })
-    ).toThrow(/Refusing to (regenerate|overwrite)/)
-
-    expectUntouched(filePath, locked)
-  })
 })

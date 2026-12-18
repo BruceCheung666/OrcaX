@@ -50,6 +50,13 @@ async function verifyPairingCode(
   if (!parsed.ok) {
     return { ok: false, kind: 'access-link-invalid', message: parsed.message }
   }
+  if (parsed.value.pairing.relay) {
+    return {
+      ok: false,
+      kind: 'access-link-invalid',
+      message: 'Pair this host using a direct address or SSH.'
+    }
+  }
   if (parsed.value.endpointKind === 'loopback' && !allowLoopback) {
     return {
       ok: false,

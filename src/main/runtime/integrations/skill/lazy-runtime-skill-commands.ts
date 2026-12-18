@@ -1,20 +1,13 @@
-import {
-  assertAgentSkillSharingAllowed,
-  isAgentSkillSharingEnabled
-} from '../../../../shared/skills/sharing/agent-skill-sharing-gate'
-import { SharingUnavailableOnHostError } from '../../../../shared/remote-runtime/host-status/sharing-unavailable-on-host'
-import type { SkillCloudService } from '../../../skills/cloud/skill-cloud-package-service'
+import type { RuntimeSkillInstallQueries } from './runtime-skill-install-queries'
 import type {
   RuntimeSkillCommandHost,
   RuntimeSkillCommandOwner
 } from './runtime-skill-command-contract'
-import type { RuntimeSkillCommands } from './runtime-skill-command-surface'
 
 type LazySkillState = {
   readonly host: RuntimeSkillCommandHost
-  skillCloudService: SkillCloudService | null
-  loaded: RuntimeSkillCommands | null
-  loadingPromise: Promise<RuntimeSkillCommands> | null
+  loaded: RuntimeSkillInstallQueries | null
+  loadingPromise: Promise<RuntimeSkillInstallQueries> | null
 }
 
 const lazyStates = new WeakMap<LazyRuntimeSkillCommands, LazySkillState>()
@@ -27,18 +20,15 @@ function getState(owner: LazyRuntimeSkillCommands): LazySkillState {
   return state
 }
 
-function loadSkillCommands(owner: LazyRuntimeSkillCommands): Promise<RuntimeSkillCommands> {
+function loadSkillCommands(owner: LazyRuntimeSkillCommands): Promise<RuntimeSkillInstallQueries> {
   const state = getState(owner)
   if (state.loaded) {
     return Promise.resolve(state.loaded)
   }
   if (!state.loadingPromise) {
-    state.loadingPromise = import('./runtime-skill-command-surface')
-      .then(({ RuntimeSkillCommands: Ctor }) => {
+    state.loadingPromise = import('./runtime-skill-install-queries')
+      .then(({ RuntimeSkillInstallQueries: Ctor }) => {
         const instance = new Ctor(state.host)
-        if (state.skillCloudService) {
-          instance.setSkillCloudService(state.skillCloudService)
-        }
         state.loaded = instance
         return instance
       })
@@ -54,90 +44,9 @@ export class LazyRuntimeSkillCommands implements RuntimeSkillCommandOwner {
   constructor(host: RuntimeSkillCommandHost) {
     lazyStates.set(this, {
       host,
-      skillCloudService: null,
       loaded: null,
       loadingPromise: null
     })
-  }
-
-  setSkillCloudService(service: SkillCloudService): void {
-    const state = getState(this)
-    state.skillCloudService = service
-    state.loaded?.setSkillCloudService(service)
-  }
-
-  hasSkillCloudService(): boolean {
-    return getState(this).skillCloudService !== null
-  }
-
-  assertAgentSkillSharingAllowed(): void {
-    const state = getState(this)
-    if (!state.skillCloudService) {
-      throw new SharingUnavailableOnHostError()
-    }
-    assertAgentSkillSharingAllowed(() => isAgentSkillSharingEnabled(state.host.getSettings()))
-  }
-
-  async publishDiscoveredSkillsFromAgent(
-    ...args: Parameters<RuntimeSkillCommandOwner['publishDiscoveredSkillsFromAgent']>
-  ) {
-    return (await loadSkillCommands(this)).publishDiscoveredSkillsFromAgent(...args)
-  }
-
-  async publishSkillPackage(...args: Parameters<RuntimeSkillCommandOwner['publishSkillPackage']>) {
-    return (await loadSkillCommands(this)).publishSkillPackage(...args)
-  }
-
-  async publishSkillPackageVersion(
-    ...args: Parameters<RuntimeSkillCommandOwner['publishSkillPackageVersion']>
-  ) {
-    return (await loadSkillCommands(this)).publishSkillPackageVersion(...args)
-  }
-
-  async findOwnedSkillPackageId(
-    ...args: Parameters<RuntimeSkillCommandOwner['findOwnedSkillPackageId']>
-  ) {
-    return (await loadSkillCommands(this)).findOwnedSkillPackageId(...args)
-  }
-
-  async createSkillPackageShare(
-    ...args: Parameters<RuntimeSkillCommandOwner['createSkillPackageShare']>
-  ) {
-    return (await loadSkillCommands(this)).createSkillPackageShare(...args)
-  }
-
-  async resolveSkillShare(...args: Parameters<RuntimeSkillCommandOwner['resolveSkillShare']>) {
-    return (await loadSkillCommands(this)).resolveSkillShare(...args)
-  }
-
-  async createSkillDownloadGrant(
-    ...args: Parameters<RuntimeSkillCommandOwner['createSkillDownloadGrant']>
-  ) {
-    return (await loadSkillCommands(this)).createSkillDownloadGrant(...args)
-  }
-
-  async createSkillPackageVersionDownloadGrant(
-    ...args: Parameters<RuntimeSkillCommandOwner['createSkillPackageVersionDownloadGrant']>
-  ) {
-    return (await loadSkillCommands(this)).createSkillPackageVersionDownloadGrant(...args)
-  }
-
-  async getSkillPackage(...args: Parameters<RuntimeSkillCommandOwner['getSkillPackage']>) {
-    return (await loadSkillCommands(this)).getSkillPackage(...args)
-  }
-
-  async listOwnedSkillShares(
-    ...args: Parameters<RuntimeSkillCommandOwner['listOwnedSkillShares']>
-  ) {
-    return (await loadSkillCommands(this)).listOwnedSkillShares(...args)
-  }
-
-  async revokeSkillShare(...args: Parameters<RuntimeSkillCommandOwner['revokeSkillShare']>) {
-    return (await loadSkillCommands(this)).revokeSkillShare(...args)
-  }
-
-  async deleteSkillPackage(...args: Parameters<RuntimeSkillCommandOwner['deleteSkillPackage']>) {
-    return (await loadSkillCommands(this)).deleteSkillPackage(...args)
   }
 
   async installSharedSkillRequest(

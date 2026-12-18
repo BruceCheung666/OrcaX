@@ -1,6 +1,6 @@
 import type { Translate } from '../i18n/mobile-i18n'
 import { parsePairingCode } from './pairing'
-import type { PairingOffer } from '../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from './pairing'
 
 export type PairConfirmRouteState =
   | { kind: 'ready'; offer: PairingOffer; errorMessage: '' }

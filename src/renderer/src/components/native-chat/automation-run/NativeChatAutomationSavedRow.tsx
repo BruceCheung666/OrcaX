@@ -3,11 +3,9 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotAutomation } from '@/components/bots/bot-automation-open'
 import { botAutomationWhen } from '@/components/bots/bot-automation-when'
-import { useBotForChat } from '@/components/bots/bot-workspace'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
 import { launchModelLabel } from '@/components/agent/agent-launch-model-label'
-import { webhookResultsTo, webhookUnknownBotName } from '@/components/bots/webhooks/webhook-copy'
-import { automationHookId } from '../../../../../shared/automation-event-triggers'
+import { webhookResultsTo } from '@/components/bots/webhooks/webhook-copy'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { automationRowMark } from '../../../../../shared/automations/automation-chat-row'
@@ -22,7 +20,6 @@ import { structuredAgentSessionTabId } from '../../../../../shared/agent-session
 import { requestNativeChatComposerFocus } from '../composer/focus/native-chat-composer-focus-intent'
 import { NativeChatAutomationRowFrame, ROW_NOTE } from './NativeChatAutomationRowFrame'
 import { RUN_LINK_BUTTON } from './automation-run-link-button'
-import { NativeChatWebhookSetupCard } from './NativeChatWebhookSetupCard'
 
 // Every automation card in a chat shares this prefix, so opening one closes the rest.
 const AUTOMATION_CARD_DISCLOSURE = 'automation-card:'
@@ -82,8 +79,6 @@ export function NativeChatAutomationSavedRow({
   )
   const toggle = useRef<HTMLButtonElement>(null)
   const wording = useAutomationRunWording(automation)
-  const hookId = automationHookId(automation)
-  const botName = useBotForChat(owner)?.name ?? webhookUnknownBotName()
   const when = botAutomationWhen(automation)
   const facts = [
     when,
@@ -93,17 +88,6 @@ export function NativeChatAutomationSavedRow({
   ].filter(Boolean)
   const label = wording.say(saved.change === 'updated' ? 'updatedAutomation' : 'createdAutomation')
   const status = automation.enabled ? when : wording.say('paused')
-  if (hookId && owner) {
-    // Its URL is what the user needs next, so a webhook automation is a card, not a folded row.
-    return (
-      <NativeChatWebhookSetupCard
-        target={owner.target}
-        hookId={hookId}
-        botName={botName}
-        name={automation.name}
-      />
-    )
-  }
   return (
     <div
       onKeyDown={(event) => {

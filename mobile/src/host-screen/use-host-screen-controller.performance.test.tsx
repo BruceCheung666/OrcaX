@@ -118,8 +118,7 @@ vi.mock('../transport/connection/host-client-hooks', () => ({
 
 vi.mock('../transport/connection/client-context-connection-metrics', () => ({
   useLastConnectedAt: () => 10_000,
-  useReconnectAttempt: () => 0,
-  useRelayRecoveryStatus: () => ({ relayRecovery: 'none' as const, relayOutage: null })
+  useReconnectAttempt: () => 0
 }))
 
 vi.mock('../host-catalog/host-store', () => ({
@@ -253,8 +252,6 @@ function createAutoAnsweringClient(): {
       pending.resolve(rpcSuccess(id, { unseen: {} }))
     } else if (method === 'bots.chats') {
       pending.resolve(rpcSuccess(id, { chats: [] }))
-    } else if (method === 'bots.access.list') {
-      pending.resolve(rpcSuccess(id, { requests: [] }))
     } else if (method === 'bots.list') {
       pending.resolve(
         rpcSuccess(id, {

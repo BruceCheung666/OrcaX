@@ -1,131 +1,158 @@
+import { AppState } from 'react-native'
+import * as z from 'zod'
 import { requestNotificationCatchup } from './dismissal/push-dismissal-reconciliation'
 import { dismissHostPushNotification } from './dismissal/push-socket-dismissal'
-import type { DismissNotificationEvent } from './dismissal/desktop-notification-events'
+import { wasPushDismissed } from './dismissal/push-dismissal-watermarks'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { waitForPushFallback } from './push-registration/push-fallback'
-import { getHostPushSupported, getHostPushSupportCompletion } from './push-registration'
-import { loadHostCatalog } from '../host-catalog/host-store'
+import { dismissNotificationIds } from './payload-identity/push-notification-ids'
 import { deriveHostFingerprint } from './payload-identity/push-host-fingerprint'
-import { presentForegroundPush } from './foreground-delivery/android-foreground-push'
-import {
-  DESKTOP_NOTIFICATION_CHANNEL_ID,
-  ensureDesktopNotificationChannel
-} from './foreground-delivery/desktop-notification-channel'
 import { loadNotificationDeliveryPreferences } from './delivery-policy/notification-delivery-preferences'
+import { loadInAppNotificationsEnabled } from './delivery-policy/in-app-notification-preference'
+import { shouldSuppressNotificationWhileViewing } from './delivery-policy/notification-viewing-policy'
 import {
-  allowsMobilePushDelivery,
-  mobilePushAlertContent
+  coversInAppAlert,
+  dismissInAppAlerts,
+  enqueueInAppAlert
+} from './foreground-delivery/foreground-alerts'
+import {
+  allowsMobilePushAlertKind,
+  mapPushAgentState
 } from '../../../src/shared/notifications/mobile-push-alert'
-import { reserveNotificationCooldown } from '../../../src/shared/notifications/notification-burst-cooldown'
-import type { MobileNotificationDispatchEvent } from '../../../src/main/runtime/push/notifications/runtime-mobile-notification-controller'
+import { MOBILE_PUSH_SOURCES } from '../../../src/shared/notifications/mobile-push-contract'
+import { sliceAtGraphemeCodeUnitLimit } from '../../../src/shared/text/surrogate-safe-text-slice'
 
-export function subscribeToDesktopNotifications(client: RpcClient, hostId: string): () => void {
+const identity = z.object({
+  notificationId: z.string().min(1),
+  notificationEpoch: z.string().min(1),
+  notificationSeq: z.number().int().nonnegative()
+})
+
+const desktopEvent = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('ready') }),
+  identity.partial().extend({
+    type: z.literal('dismiss'),
+    notificationId: identity.shape.notificationId,
+    dismissedDelivery: identity.optional()
+  }),
+  identity.partial().extend({
+    type: z.literal('notification'),
+    source: z.enum([...MOBILE_PUSH_SOURCES, 'test']),
+    title: z.string(),
+    body: z.string(),
+    agentState: z.string().optional(),
+    desktopAllowed: z.boolean().optional(),
+    emittedAt: z.number().optional(),
+    attentionKey: z.string().optional(),
+    worktreeId: z.string().optional(),
+    paneKey: z.string().optional(),
+    executionHost: z.string().optional()
+  })
+])
+
+type AlertEvent = Extract<z.infer<typeof desktopEvent>, { type: 'notification' }>
+
+async function alreadyDismissed(event: AlertEvent, hostFingerprint: string): Promise<boolean> {
+  const { notificationId, notificationEpoch, notificationSeq } = event
+  if (!notificationId || !notificationEpoch || notificationSeq === undefined) {
+    return false
+  }
+  const checks = dismissNotificationIds(notificationId).map((id) =>
+    wasPushDismissed({ hostFingerprint, notificationEpoch, notificationSeq, notificationId: id })
+  )
+  return (await Promise.all(checks)).some(Boolean)
+}
+
+function clip(text: string, limit: number): string {
+  const line = text.replace(/\s+/g, ' ').trim()
+  return line.length > limit ? sliceAtGraphemeCodeUnitLimit(line, limit - 1) + '…' : line
+}
+
+export function subscribeToDesktopNotifications(
+  client: RpcClient,
+  hostId: string,
+  publicKeyB64: string
+): () => void {
   let disposed = false
-  const pending = new AbortController()
-  const recentNotifications = new Map<string, number>()
+  const hostFingerprint = deriveHostFingerprint(publicKeyB64) ?? hostId
+  const pending = new Set<AlertEvent>()
+  const active = () =>
+    !disposed && AppState.currentState === 'active' && client.getState() === 'connected'
 
-  async function present(event: MobileNotificationDispatchEvent): Promise<void> {
-    const content = mobilePushAlertContent(event)
-    if (!content) {
-      return
-    }
-    const support = getHostPushSupportCompletion(hostId, client)
-    const currentConnection = () =>
-      !disposed &&
-      support !== null &&
-      !support.signal.aborted &&
-      getHostPushSupportCompletion(hostId, client) === support
-    let noToken = false
-    const isCurrent = () =>
-      currentConnection() && (noToken || getHostPushSupported(hostId) === false)
-    async function prepareFallback(): Promise<boolean> {
-      noToken = false
-      if (!currentConnection()) {
-        return false
-      }
-      if (getHostPushSupported(hostId) !== false) {
-        noToken = (await waitForPushFallback([support], pending.signal)) === 'no-token'
-      }
-      return isCurrent()
-    }
-    if (!(await prepareFallback())) {
-      return
-    }
-    const preferences = await loadNotificationDeliveryPreferences()
-    if (!allowsMobilePushDelivery(preferences, event)) {
-      return
-    }
-    const host = (await loadHostCatalog()).find((entry) => entry.id === hostId)
-    const hostFingerprint = host && deriveHostFingerprint(host.publicKeyB64)
-    if (!hostFingerprint || disposed) {
-      return
-    }
+  async function present(event: AlertEvent): Promise<void> {
     if (
-      event.emittedAt !== undefined &&
-      !reserveNotificationCooldown(
-        recentNotifications,
-        event.attentionKey ?? event.worktreeId ?? 'global',
-        event.emittedAt
-      )
+      !active() ||
+      event.desktopAllowed === false ||
+      mapPushAgentState(event.source, event.agentState) === undefined
     ) {
       return
     }
-    const channelId = `${DESKTOP_NOTIFICATION_CHANNEL_ID}${preferences.sound ? '' : '-silent'}`
-    await ensureDesktopNotificationChannel()
+    const title = clip(event.title, 80)
+    const body = clip(event.body, 180)
+    if (!title && !body) {
+      return
+    }
+    const alert = { ...event, hostId, hostFingerprint, title, body }
+    pending.add(event)
+    try {
+      const [preferences, dismissed] = await Promise.all([
+        loadNotificationDeliveryPreferences(),
+        alreadyDismissed(event, hostFingerprint).catch(() => false)
+      ])
+      if (
+        dismissed ||
+        !(await loadInAppNotificationsEnabled()) ||
+        !active() ||
+        !pending.has(event) ||
+        !allowsMobilePushAlertKind(preferences, event.source, event.agentState) ||
+        shouldSuppressNotificationWhileViewing(event, hostId, preferences.suppressWhileViewing)
+      ) {
+        return
+      }
+      enqueueInAppAlert(alert)
+    } finally {
+      pending.delete(event)
+    }
+  }
+
+  const unsubscribe = client.subscribe('notifications.subscribe', {}, (data: unknown) => {
     if (disposed) {
       return
     }
-    await presentForegroundPush(
-      JSON.stringify([hostFingerprint, event.notificationEpoch, event.notificationSeq]),
-      {
-        title: content.title,
-        body: content.body,
-        sound: preferences.sound ? 'default' : null,
-        data: {
-          kind: 'alert',
-          hostFingerprint,
-          notificationId: event.notificationId,
-          notificationEpoch: event.notificationEpoch,
-          notificationSeq: event.notificationSeq,
-          worktreeId: event.worktreeId,
-          paneKey: event.paneKey,
-          executionHost: event.executionHost,
-          source: content.source,
-          ...(content.agentState ? { agentState: content.agentState } : {}),
-          channelId
-        }
-      },
-      prepareFallback,
-      isCurrent
-    )
-  }
-
-  const params = { includeDesktopSuppressed: true }
-  const unsubscribeStream = client.subscribe('notifications.subscribe', params, (data: unknown) => {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: notifications.subscribe emits the runtime's dispatch/dismiss union or transport control frames, with no transformation of notification fields.
-    const event = data as
-      | MobileNotificationDispatchEvent
-      | DismissNotificationEvent
-      | { type: 'ready' | 'end' | 'error' }
-    // Transport detaches the listener on unsubscribe, so any callback still running precedes disposal.
-    if (event.type === 'ready') {
-      // Use the watermark only to dismiss stale pushes; socket history must not become another OS delivery route.
-      void requestNotificationCatchup(client, hostId, () => disposed).catch(() => {})
+    const parsed = desktopEvent.safeParse(data)
+    if (!parsed.success) {
       return
     }
-    if (!disposed && event.type === 'dismiss') {
+    const event = parsed.data
+    if (event.type === 'ready') {
+      // Reconcile tray dismissals only. Reconnecting must not replay old alerts.
+      void requestNotificationCatchup(client, hostId, () => disposed).catch(() => {})
+    } else if (event.type === 'dismiss') {
+      const target = event.dismissedDelivery ?? event
+      for (const waiting of pending) {
+        if (coversInAppAlert(waiting, target)) {
+          pending.delete(waiting)
+        }
+      }
+      dismissInAppAlerts((alert) => alert.hostId === hostId && coversInAppAlert(alert, target))
       void dismissHostPushNotification(event, hostId).catch(() => {})
-    }
-    if (!disposed && event.type === 'notification') {
-      void present(event).catch((error: unknown) => {
-        console.warn('[push] Live notification presentation failed', error)
-      })
+    } else {
+      void present(event).catch(() => {})
     }
   })
 
+  function clear(): void {
+    pending.clear()
+    dismissInAppAlerts((alert) => alert.hostId === hostId)
+  }
+  const appState = AppState.addEventListener('change', (next) => {
+    if (next !== 'active') {
+      clear()
+    }
+  })
   return () => {
     disposed = true
-    pending.abort()
-    unsubscribeStream()
+    appState.remove()
+    clear()
+    unsubscribe()
   }
 }

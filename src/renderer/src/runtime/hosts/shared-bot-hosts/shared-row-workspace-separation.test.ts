@@ -1,3 +1,4 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -31,11 +32,7 @@ import {
   clearRestoredFolderWorkspaceSessionOwners,
   mergeFetchedFolderWorkspaceCatalog
 } from '@/store/folder-workspaces/folder-workspace-catalog'
-import {
-  agentHomeHostId,
-  agentHomeOwnerHostId,
-  installSharedBotHostCatalog
-} from './shared-bot-host-catalog'
+import { agentHomeHostId, agentHomeOwnerHostId } from './shared-bot-host-catalog'
 
 const SHARE_ID = 'share_team_1'
 const SHARE_ENV = `shared-bot-${SHARE_ID}`

@@ -13,6 +13,7 @@ class OrcaShell final : public ArkTSTurboModule {
         ARK_ASYNC_METHOD_METADATA(write, 4),
         ARK_METHOD_METADATA(open, 2),
         ARK_METHOD_METADATA(painted, 1),
+        ARK_METHOD_METADATA(foregroundAlert, 3),
         ARK_METHOD_METADATA(cover, 2),
         ARK_METHOD_METADATA(close, 1),
         ARK_METHOD_METADATA(post, 2),

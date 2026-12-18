@@ -5,11 +5,10 @@
   "printWidth": 100,
   "trailingComma": "none",
   "ignorePatterns": [
-    "cloud/**",
+    "push/**",
     "mobile/rnoh/harmony/oh-package-lock.json5",
     "resources/licenses/**",
     "resources/plugins/launch/*/**",
-    ".github/actions/cloud-sql-rollout-lease/**",
     ".anti-slop-plugin/**",
     "src/main/runtime/__fixtures__/*.timing.json",
     "resources/skills/released-digests.json",

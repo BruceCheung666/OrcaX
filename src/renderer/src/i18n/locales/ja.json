@@ -1619,7 +1619,12 @@
       "signInFailedDetail": "コンソールはブラウザで開きました。続行するには、そこでサインインしてください。"
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay はチームによってオフにされています。LAN を使用してください。"
+      "directPairing": "両方の端末を同じネットワークまたは Tailscale に接続してください。",
+      "pushTitle": "セルフホストのプッシュ通知サービス",
+      "pushDescription": "モバイル通知用のサーバー URL を入力します。空欄にするとプッシュ通知がオフになります。",
+      "pushInvalid": "パス、認証情報、クエリ、フラグメントを含まない HTTPS サーバーアドレスを入力してください。HTTP はローカルホストでのみ使用できます。",
+      "pushFailed": "プッシュ通知サービスのアドレスを保存できませんでした。",
+      "pushOff": "オフにする"
     },
     "computerUse": {
       "teamDisabled": "コンピュータ操作はチームによってオフにされています。"
@@ -26882,8 +26887,8 @@
       "alwaysOnLead": "常に稼働しています。",
       "alwaysOn": "あなたが不在の間も作業を引き受けます。",
       "teamLead": "チームの一員です。",
-      "askIn": "誰でも次のサービスから依頼できます:",
-      "askInPlaces": "Slack、GitHub、Linear",
+      "askIn": "依頼を送れるサービス",
+      "askInPlaces": "Telegram または Feishu / Lark",
       "learnsLead": "作業を通じて学びます。",
       "learns": "教えたことを覚えています。",
       "agents": "お使いの Agent と連携します",
@@ -30185,8 +30190,8 @@
     },
     "wontFire": "実行されません: {{connectors}} コネクターが必要です",
     "eventsWontFire": "スケジュールでのみ実行されます: {{connectors}} コネクターが必要です",
-    "webhooksOff": "実行されません: Orca Cloud はまだ Webhook に対応していません",
-    "webhooksOffScheduled": "スケジュールでのみ実行されます: Orca Cloud はまだ Webhook に対応していません",
+    "webhooksOff": "ホスト型イベントは利用できません。",
+    "webhooksOffScheduled": "スケジュールに従ってのみ実行されます。ホスト型イベントは利用できません。",
     "openConnectors": "コネクターを開く",
     "hostUnreachable": "{{host}} に接続できませんでした。復旧したらもう一度お試しください。",
     "once": "1 回のみ",
@@ -32407,7 +32412,7 @@
       "onHost": "{{host}} 上",
       "title": "チャット",
       "search": "チャットとワーカーを検索",
-      "empty": "サイドチャット、Slack と Linear のスレッド、オートメーションの実行がここに表示されます。それぞれが開始したワーカーも一緒に表示されます。",
+      "empty": "サイドチャット、オートメーションの実行がここに表示されます。それぞれが開始したワーカーも一緒に表示されます。",
       "searchRetry": "再試行",
       "showMoreWorkers_other": "さらに {{count}} 件のワーカーを表示",
       "runningCount": "実行中 {{count}} 件",
@@ -34466,12 +34471,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "App Secret を貼り付け",
-        "storageNote": "{{host}} に保存され、Orca Cloud には送信されません。接続後、残りのコンソール手順が表示されます。",
+        "storageNote": "{{host}} に保存されます。接続後、残りのコンソール手順が表示されます。",
         "connect": "接続",
         "copyPairingCode": "ペアリングメッセージをコピー",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "アプリの所有者であることを確認するため、{{service}} で {{name}} にこのメッセージをダイレクトメッセージで送信してください。",
-        "updateStorageNote": "{{host}} に保存され、Orca Cloud には送信されません。",
+        "updateStorageNote": "{{host}} に保存されます。",
         "saveAndReconnect": "保存して再接続",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> を開き、新しい <strong>App Secret</strong> を下に貼り付けてください。別のアプリを使う場合は、このコネクターを削除してもう一度設定してください。"
       },
@@ -34655,7 +34660,7 @@
     "homeAgentSwitch": {
       "title": "{{name}} を {{agent}} に切り替えますか？",
       "action": "{{agent}} に切り替える",
-      "body": "このチャット、新しいチャット、オートメーションは {{agent}} を使用します。他のチャットと Slack スレッドは変わりません。"
+      "body": "このチャット、新しいチャット、オートメーションは {{agent}} を使用します。他のチャットは変わりません。"
     },
     "followUpsChangeNotice": {
       "title": "新機能：ボットがメッセージを早めに読みます",

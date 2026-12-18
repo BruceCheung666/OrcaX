@@ -34,7 +34,3 @@ Key names are matched case-insensitively (`RequireSignIn` and `requireSignIn` ar
 - **Fail-closed:** If an OS managed policy exists but is malformed, symlinked, or unreadable, Orca locks with a policy error rather than falling back to unmanaged mode.
 - **Endpoint pinning:** On packaged builds with an active managed policy, `ORCA_CLOUD_*` environment overrides are ignored.
 - **Full-surface gating:** While non-compliant, Orca blocks the workspace shell, direct PTY IPC, and non-auth `orcad` / CLI RPCs.
-
-## Deploying with Orca Cloud
-
-Teams using Orca Cloud can download pre-filled macOS `.mobileconfig` profiles, Windows `Orca.admx` / `Orca.adml` templates, `.reg` files, and Linux `managed-policy.json` configs—along with step-by-step Jamf, Kandji, Intune, Group Policy, and verification instructions—from **Orca Cloud Console → Settings → Enterprise → Device management (MDM)**.

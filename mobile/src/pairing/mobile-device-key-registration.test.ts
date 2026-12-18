@@ -379,8 +379,7 @@ describe('mobile Ed25519 device key proofs and peer identity', () => {
     })
     expect(identity).toEqual({
       endpointHost: '192.168.1.42:48321',
-      fingerprint,
-      usesRelay: false
+      fingerprint
     })
   })
 
@@ -424,7 +423,7 @@ describe('mobile Ed25519 device key proofs and peer identity', () => {
       'fallback-to-token'
     )
 
-    // Next dial (Direct or Relay) must fall back to the live bearer token until a new key is activated.
+    // Next dial must fall back to the live bearer token until a new key is activated.
     const nextDial = prepareMobileDeviceKeyAuthSession({
       hostId,
       allowDeviceKey: true,

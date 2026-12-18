@@ -1,3 +1,4 @@
+import { isRuntimeRelayEndpoint } from '../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { exchangeRemotePairingTicket } from '../../../shared/remote-runtime/pairing/remote-pairing-ticket-exchange'
@@ -26,6 +27,12 @@ export async function exchangeCliPairingCode(
   if (!offer) {
     // The store reports the invalid code.
     return pairingCode
+  }
+  if (offer.relay || isRuntimeRelayEndpoint(offer.endpoint)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Pair this host using a direct address or SSH.'
+    )
   }
   // A phone's pairing is the phone app's alone; the host takes its calls as the person's.
   if (offer.scope === 'mobile') {

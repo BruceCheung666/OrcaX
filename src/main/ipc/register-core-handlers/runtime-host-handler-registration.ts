@@ -8,17 +8,11 @@ import { canCreateWslHostService } from '../wsl/wsl-host-service-availability'
 
 export async function registerRuntimeHostHandlers(
   store: Store,
-  readDesktopConnectorAccount: () => string | null,
   hostInitialization?: Promise<void>,
   shouldSkipRemoteLayoutFrame?: (environmentId: string) => boolean
 ): Promise<void> {
   const tasks: Promise<void>[] = [
-    registerRuntimeEnvironmentHandlers(
-      store,
-      readDesktopConnectorAccount,
-      hostInitialization,
-      shouldSkipRemoteLayoutFrame
-    )
+    registerRuntimeEnvironmentHandlers(store, hostInitialization, shouldSkipRemoteLayoutFrame)
   ]
   if (process.platform === 'win32' || canCreateWslHostService()) {
     tasks.push(

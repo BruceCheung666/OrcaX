@@ -8,10 +8,8 @@ import {
 import { DESKTOP_BROWSER_BRIDGE_RUNTIME_CAPABILITY } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../shared/mcp-servers/mcp-servers'
 import { GOOGLE_CONNECT_RUNTIME_CAPABILITY } from '../../../shared/google/google-connect-types'
-import { ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY } from '../../../shared/orca-account-runtime-capabilities'
 import { REMOTE_RUNTIME_SHARED_CONTROL_CAPABILITY } from '../../../shared/remote-runtime/protocol/host-runtime-capabilities'
 import { installGoogleConnect } from '../../google/google-connect-slot'
-import { installOrcaServerSignIn } from '../../orca-profiles/orca-server-sign-in-slot'
 import { setRuntimeBrowserCommandsFactory } from '../browser/installation/runtime-browser-commands-factory'
 import { setRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
 import { setDesktopBrowserBridgeHostEnabled } from '../desktop-browser-bridge/desktop-browser-bridge-registry'
@@ -29,7 +27,6 @@ afterEach(() => {
   vi.restoreAllMocks()
   setRuntimeBrowserCommandsFactory(null)
   setRuntimeDesktopSurface(null)
-  installOrcaServerSignIn(null)
   installGoogleConnect(null)
   setDesktopBrowserBridgeHostEnabled(false)
   if (savedEnv.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL === undefined) {
@@ -79,12 +76,6 @@ describe('OrcaRuntimeWithGetStatus capability cache', () => {
       }
     )
     expect(runtime.getStatus().capabilities).toContain(BROWSER_GOOGLE_COOKIE_CLEAR_CAPABILITY)
-    assertMatchesFresh()
-
-    installOrcaServerSignIn(() => Promise.reject(new Error('unused')))
-    expect(runtime.getStatus().capabilities).toContain(
-      ORCA_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
-    )
     assertMatchesFresh()
 
     installGoogleConnect(() => Promise.reject(new Error('unused')))

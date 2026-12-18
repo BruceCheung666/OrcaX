@@ -12,17 +12,6 @@ export type GoogleSignInAsk = {
 export type ConnectorPage =
   | { kind: 'list' }
   | { kind: 'add' }
-  /** No team: a bot whose app was removed but whose Slack people remain. */
-  | { kind: 'slack'; teamId: string | undefined }
-  | { kind: 'slack-setup'; teamId: string | undefined; from: ConnectorPage }
-  | { kind: 'linear'; workspaceId: string }
-  /** No workspace: from Add a connector, another than the bot's. */
-  /** `signIn`: opens on Linear's sign-in, as Reconnect does. */
-  | { kind: 'linear-setup'; workspaceId: string | undefined; from: ConnectorPage; signIn?: true }
-  /** No installation: GitHub as a whole, until it is linked and installed. */
-  | { kind: 'github'; installationId: string | null }
-  /** `signIn`: opens on GitHub's sign-in, as Add another GitHub account, Refresh and Reconnect do. */
-  | { kind: 'github-setup'; from: ConnectorPage; signIn?: true }
   /** `account`: opens on that account's page. */
   | { kind: 'google'; account?: string }
   /** `signedIn`: back from Google's sign-in, which never opens again from here; `setup` when the chat's setup
@@ -51,10 +40,6 @@ export type AccountConnectorPage = Extract<
   ConnectorPage,
   {
     kind:
-      | 'linear'
-      | 'linear-setup'
-      | 'github'
-      | 'github-setup'
       | 'google'
       | 'google-connect'
       | 'google-sign-in'
@@ -76,20 +61,14 @@ export function connectorPageDepth(page: ConnectorPage): number {
 /** A page's level: its kind and whose it is, so a sign-in finishing on the same page stays put. */
 export function connectorPageLevel(page: ConnectorPage): string {
   const whose =
-    'teamId' in page
-      ? page.teamId
-      : 'workspaceId' in page
-        ? page.workspaceId
-        : 'installationId' in page
-          ? page.installationId
-          : 'account' in page
-            ? page.account
-            : 'app' in page
-              ? typeof page.app === 'string'
-                ? page.app
-                : page.app.slug
-              : 'name' in page
-                ? `${page.name}${page.editing ? ':edit' : ''}`
-                : ''
+    'account' in page
+      ? page.account
+      : 'app' in page
+        ? typeof page.app === 'string'
+          ? page.app
+          : page.app.slug
+        : 'name' in page
+          ? `${page.name}${page.editing ? ':edit' : ''}`
+          : ''
   return `${connectorPageDepth(page)}:${page.kind}:${whose ?? ''}`
 }

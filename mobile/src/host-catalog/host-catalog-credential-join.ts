@@ -1,10 +1,8 @@
-import type { MobileRelayEndpoint } from '../../../src/shared/remote-runtime/relay/mobile-relay-credential-contract'
 import type { HostListSnapshot } from './host-list-load-sharing'
 import type { HostCatalogEntry, StoredHostProfile } from './host-profile'
 
 export async function joinHostCatalogCredentials(args: {
   storedHosts: readonly StoredHostProfile[]
-  relays: ReadonlyMap<string, MobileRelayEndpoint>
   tokenCache: Map<string, string>
   readToken: (hostId: string) => Promise<string | null>
   getRevision: () => number
@@ -30,10 +28,8 @@ export async function joinHostCatalogCredentials(args: {
           args.tokenCache.set(stored.id, token)
         }
       }
-      const relay = args.relays.get(stored.id)
-      const base = { ...stored, ...(relay ? { relay } : {}) }
-      const profile = token ? { ...base, deviceToken: token } : null
-      return { ...base, credentialStatus, profile }
+      const profile = token ? { ...stored, deviceToken: token } : null
+      return { ...stored, credentialStatus, profile }
     })
   )
   return { catalog, profiles: catalog.flatMap(({ profile }) => (profile ? [profile] : [])) }

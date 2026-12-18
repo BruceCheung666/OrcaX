@@ -28,6 +28,7 @@ import { useMobileTranslation, useMobileUiLocale } from '../src/i18n/use-mobile-
 import { startMobileAppearance } from '../src/theme/mobile-appearance'
 import { useMobileColorScheme } from '../src/theme/use-mobile-color-scheme'
 import { paletteForScheme } from '../src/theme/mobile-theme'
+import { InAppNotificationBanner } from '../src/notifications/foreground-delivery/InAppNotificationBanner'
 import { MobileStateView } from '../src/components/feedback/MobileStateView'
 import { NativeScreenErrorBoundary } from '../src/components/feedback/NativeScreenRecovery'
 import { HostProtocolGate } from '../src/components/host-connection/HostProtocolGate'
@@ -229,6 +230,7 @@ function Screens({ presentation }) {
               openHostRoute={openHostRoute}
             />
           )}
+          <InAppNotificationBanner />
         </NativeScreenErrorBoundary>
       </RouteContext>
     </RouterContext>

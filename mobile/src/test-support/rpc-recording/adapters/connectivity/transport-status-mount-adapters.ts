@@ -1,11 +1,9 @@
 import type * as HostStatusGatesModule from '../../../../transport/connection/host-status-gates'
 import type * as RuntimeCapabilityProbeModule from '../../../../transport/connection/runtime-capability-probe'
-import type * as PairingCandidateRaceModule from '../../../../pairing/pairing-candidate-race'
 import type { ConnectionState } from '../../../../transport/connection/connection-state'
 import type { MountAdapter, MountContext } from '../../scenarios/recording-scenario'
 import type { operationModuleLoader } from '../../module-mounting/operation-module-loader'
 import { hookMount } from '../../react-mounting/hook-mount'
-import { candidateClient } from '../../fixtures/relay-pairing-fixtures'
 
 const HOST = 'host-1'
 
@@ -71,41 +69,6 @@ export function transportStatusMountAdapters(
         },
         state: () => ({ published }),
         dispose: () => stop?.()
-      }
-    },
-    'transport.pairing-race': ({ client, effect }: MountContext) => {
-      const race = modules.load<typeof PairingCandidateRaceModule>(
-        'mobile/src/pairing/pairing-candidate-race.ts'
-      ).racePairingCandidates
-      let outcome: unknown = 'unraced'
-      const candidate = (path: 'direct' | 'relay') => ({
-        path,
-        client: candidateClient(client, effect, path)
-      })
-      return {
-        action(_name, args) {
-          const candidates =
-            args.relay === false
-              ? [candidate('direct')]
-              : args.order === 'relay-first'
-                ? [candidate('relay'), candidate('direct')]
-                : [candidate('direct'), candidate('relay')]
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the adapter supplies the two members racePairingCandidates reads.
-          const settled = race(candidates as Parameters<typeof race>[0])
-          // Project the winner’s path because its live client is unrecordable; preserve rejection unchanged.
-          return settled.then(
-            (winner) => {
-              outcome = winner.path
-              return winner.path
-            },
-            (error: unknown) => {
-              outcome = `failed: ${error instanceof Error ? error.message : String(error)}`
-              throw error
-            }
-          )
-        },
-        state: () => ({ outcome }),
-        dispose: () => {}
       }
     }
   }

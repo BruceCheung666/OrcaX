@@ -2655,7 +2655,12 @@
       "signInFailedDetail": "Your browser opened it anyway. Sign in there to continue."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay is turned off by your team. Use LAN."
+      "directPairing": "Connect both devices to the same network or Tailscale.",
+      "pushTitle": "Self-hosted push service",
+      "pushDescription": "Enter your server URL for mobile notifications. Leave blank to turn off push.",
+      "pushInvalid": "Enter an HTTPS server address without a path, credentials, query or fragment. HTTP is allowed only on localhost.",
+      "pushFailed": "Could not save the push service address.",
+      "pushOff": "Turn off"
     },
     "computerUse": {
       "teamDisabled": "Computer Use is turned off by your team."
@@ -26931,8 +26936,8 @@
       "alwaysOnLead": "Always on.",
       "alwaysOn": "Picks up work while you’re away.",
       "teamLead": "Part of the team.",
-      "askIn": "Anyone can ask it in",
-      "askInPlaces": "Slack, GitHub or Linear",
+      "askIn": "Send requests through",
+      "askInPlaces": "Telegram or Feishu / Lark",
       "learnsLead": "Learns as it goes.",
       "learns": "Remembers what you teach it.",
       "agents": "Works with the agents you use",
@@ -30278,8 +30283,8 @@
     },
     "wontFire": "Won’t run: needs the {{connectors}} connector",
     "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
-    "webhooksOff": "Won’t run: Orca Cloud doesn’t support webhooks yet",
-    "webhooksOffScheduled": "Runs on its schedule only: Orca Cloud doesn’t support webhooks yet",
+    "webhooksOff": "Hosted events are unavailable.",
+    "webhooksOffScheduled": "Runs only on its schedule. Hosted events are unavailable.",
     "openConnectors": "Open connectors",
     "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back."
   },
@@ -33474,7 +33479,7 @@
       "onHost": "on {{host}}",
       "title": "Chats",
       "search": "Search chats and workers",
-      "empty": "Side chats, Slack and Linear threads and automation runs show up here, each with the workers it starts.",
+      "empty": "Side chats and automation runs show up here, each with the workers it starts.",
       "home": "Home Chat",
       "handedOverInline": "handed over",
       "fromClosedChatInline": "from closed chat",
@@ -34456,12 +34461,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "Paste App Secret",
-        "storageNote": "Stored on {{host}}. Never sent to Orca Cloud. After connecting, Orca shows the remaining console steps.",
+        "storageNote": "Stored on {{host}}. After connecting, Orca shows the remaining console steps.",
         "connect": "Connect",
         "copyPairingCode": "Copy pairing message",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.",
-        "updateStorageNote": "Stored on {{host}}. Never sent to Orca Cloud.",
+        "updateStorageNote": "Stored on {{host}}.",
         "saveAndReconnect": "Save & reconnect",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong>, then paste the new <strong>App Secret</strong> below. To use a different app, remove this connector and set it up again."
       },
@@ -34629,7 +34634,7 @@
     "homeAgentSwitch": {
       "title": "Switch {{name}} to {{agent}}?",
       "action": "Switch to {{agent}}",
-      "body": "This chat, new chats, and automations will use {{agent}}. Other chats and Slack threads won't change."
+      "body": "This chat, new chats, and automations will use {{agent}}. Other chats won't change."
     },
     "chatAgentSwitch": {
       "thisChatOnly": "This chat only",

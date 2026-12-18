@@ -1,6 +1,5 @@
 import {
   isConnectionOutage,
-  verdictDisplayLabel,
   type ConnectionVerdict
 } from '../../../transport/connection/connection-health'
 import type { ConnectionState } from '../../../transport/connection/connection-state'
@@ -15,8 +14,6 @@ import type { SupportedUiLocale } from '../../../../../src/shared/i18n/ui-locale
 export type MobileNativeChatHostOutage = {
   text: string
   onReconnect?: () => void
-  /** Sends still go (held for the host), so the line shows over an open composer too. */
-  holdsSends?: true
 }
 
 /** Name the link that is down: the paired desktop, or the server behind it that the phone cannot start or redial. */
@@ -50,11 +47,6 @@ export function mobileNativeChatHostOutage(
       return { text: verdict.label }
     }
     const offline = isConnectionOutage(verdict)
-    // Relay named a cause other than the desktop being off (signed out, refused, unreachable): say that.
-    if (offline && verdict.relay !== undefined && verdict.relay !== 'host-offline') {
-      const text = verdictDisplayLabel(verdict, t)
-      return args.reconnect ? { text, onReconnect: args.reconnect } : { text }
-    }
     if (!offline && args.neverConnected) {
       return null
     }

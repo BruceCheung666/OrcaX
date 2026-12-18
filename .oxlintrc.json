@@ -680,8 +680,7 @@
     "**/node_modules",
     "**/dist",
     "**/out",
-    "cloud/**",
-    ".github/actions/cloud-sql-rollout-lease/**",
+    "push/**",
     "tests/e2e/.cross-version-checkouts"
   ]
 }

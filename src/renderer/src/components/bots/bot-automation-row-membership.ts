@@ -1,11 +1,9 @@
-import { useBotWebhooks } from '@/lib/bot-catalog'
 import type { Translate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
 import { automationWontFire } from '../automations/details/automation-wont-fire'
 import type { BotAutomationCardRow } from './bot-automation-card'
 import { paused, wontFireState } from './bot-automation-row-controls'
 import type { BotRowState } from './BotPanelRow'
-import { useOrcaCloudSignedOut } from './orca-cloud-signed-out'
 
 export type NormalAutomationCardRow = Extract<BotAutomationCardRow, { kind: 'automation' }>
 /** The bot visit, Activity authority and row a Pause/Resume save was asked from. */
@@ -47,9 +45,7 @@ export function automationEnabled(
 export function useBotAutomationMembership(bot: Bot, hasConnectorNeed: boolean) {
   return {
     bot,
-    hasConnectorNeed,
-    webhooks: useBotWebhooks(bot.hostId),
-    cloudSignedOut: useOrcaCloudSignedOut()
+    hasConnectorNeed
   }
 }
 
@@ -71,7 +67,7 @@ export function botAutomationMembershipState(
     return { kind: 'running', label: t('bots.automations.running', 'Running') }
   }
   const { automation, needsSignIn } = card.row
-  const wontFire = automationWontFire(automation, [facts.bot], facts.webhooks, facts.cloudSignedOut)
+  const wontFire = automationWontFire(automation, [facts.bot])
   if (wontFire) {
     return wontFireState(wontFire.label)
   }

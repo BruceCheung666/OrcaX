@@ -1,10 +1,7 @@
-import { teamSharingOn } from '../../../bots/team-share/team-sharing-switch'
 import type { WebSocket } from 'ws'
 import type { TerminalStreamFrame } from '../../../../shared/terminal/stream/terminal-stream-protocol'
 import { DeviceRegistry } from './pairing/device-registry'
 import type { PairedDevicesChange } from './pairing/device-registry-store'
-import { BotShareDeviceStore } from './pairing/bot-share-device-store'
-import { botSharedWithAccount } from '../../../bots/team-share/bot-share-access'
 import { loadOrCreateE2EEKeypair, type E2EEKeypair } from './pairing/e2ee-keypair'
 import { ensureHostInstanceIdentity, type HostIdentityOutcome } from '../../host-instance-identity'
 import { RuntimeRpcState } from './runtime-rpc-state'
@@ -127,7 +124,6 @@ export class RuntimeRpcBinaryRouting extends RuntimeRpcState {
   protected loadPairingIdentity(): PairingIdentityInitialization {
     const identity = this.initializePairingIdentity()
     this.deviceRegistry = identity.ok ? identity.deviceRegistry : null
-    this.botShareDevices = identity.ok ? identity.botShareDevices : null
     this.e2eeKeypair = identity.ok ? identity.e2eeKeypair : null
     this.pairingInitializationFailure = identity.ok ? null : identity.failure
     this.deviceRegistry?.setOnPairedDevicesChanged((change) => {
@@ -179,15 +175,9 @@ export class RuntimeRpcBinaryRouting extends RuntimeRpcState {
         failure: pairingUnavailable('e2ee_key_unavailable', E2EE_KEY_UNAVAILABLE_GUIDANCE)
       }
     }
-    // Read beside the registry, so an identity reset that wipes one wipes both.
     return {
       ok: true,
       deviceRegistry,
-      botShareDevices: new BotShareDeviceStore(
-        this.userDataPath,
-        // Off, no teammate's device signs in or acts; its row stays stored.
-        (grant) => teamSharingOn() && botSharedWithAccount(this.runtime.bots.list(), grant)
-      ),
       e2eeKeypair
     }
   }

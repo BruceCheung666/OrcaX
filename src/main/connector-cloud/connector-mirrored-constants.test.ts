@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CONNECTOR_CONNECT_SOURCES as CLOUD_CONNECT_SOURCES } from '../../../cloud/packages/connector-contract/src/connect-messages'
-import { CONNECTOR_PATHS as CLOUD_CONNECTOR_PATHS } from '../../../cloud/packages/connector-contract/src/connector-endpoints'
+import { CONNECTOR_CONNECT_SOURCES as CLOUD_CONNECT_SOURCES } from '../../shared/legacy-contracts/connector-contract/src/connect-messages'
+import { CONNECTOR_PATHS as CLOUD_CONNECTOR_PATHS } from '../../shared/legacy-contracts/connector-contract/src/connector-endpoints'
 import {
   CONNECTOR_ITEM_ASK_CARD_FEATURE as CLOUD_ITEM_ASK_CARD_FEATURE,
   CONNECTOR_ITEM_ASK_LIMITS as CLOUD_ITEM_ASK_LIMITS,
@@ -8,7 +8,7 @@ import {
   CONNECTOR_ITEM_ASK_TERMINAL_REASONS as CLOUD_ITEM_ASK_TERMINAL_REASONS,
   ConnectorItemAskSyncRequestSchema as CloudItemAskSyncRequestSchema,
   ConnectorItemAskSyncResponseSchema as CloudItemAskSyncResponseSchema
-} from '../../../cloud/packages/connector-contract/src/item-ask-messages'
+} from '../../shared/legacy-contracts/connector-contract/src/item-ask-messages'
 import {
   CONNECTOR_CLOUD_FEATURES,
   CONNECTOR_CONNECT_SOURCES,

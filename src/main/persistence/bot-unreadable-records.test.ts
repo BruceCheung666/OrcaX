@@ -104,7 +104,7 @@ describe('unreadable bot records', () => {
     ).toEqual(['bot-1'])
   })
 
-  it('keeps shares from valid duplicates but retires the rejected copy on explicit deletion', async () => {
+  it('drops legacy duplicate grants and retires the rejected copy on explicit deletion', async () => {
     const duplicateShare = { kind: 'invite', shareId: 's1', email: 'ada@example.com', addedAt: 1 }
     const staleShare = { ...duplicateShare, shareId: 's2', email: 'old@example.com' }
     const rejected = makeTestBot({ folder: '旧 名字' })
@@ -114,7 +114,7 @@ describe('unreadable bot records', () => {
     })
     const store = createStore()
     expect(store.getBots().map(({ name, shares }) => ({ name, shares }))).toEqual([
-      { name: 'Reviewer', shares: [duplicateShare] }
+      { name: 'Reviewer', shares: undefined }
     ])
     await quit(store)
     expect(readPersistedState().botsUnreadable).toEqual([rejected])

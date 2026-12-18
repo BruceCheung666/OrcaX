@@ -38,7 +38,7 @@ export function useConfirmBotHomeAgentSwitch(): (
         }),
         description: translate(
           'bots.homeAgentSwitch.body',
-          "This chat, new chats, and automations will use {{agent}}. Other chats and Slack threads won't change.",
+          "This chat, new chats, and automations will use {{agent}}. Other chats won't change.",
           { agent: label }
         ),
         confirmLabel: translate('bots.homeAgentSwitch.action', 'Switch to {{agent}}', {

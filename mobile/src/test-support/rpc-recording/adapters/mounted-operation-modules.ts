@@ -36,9 +36,7 @@ import {
 } from './device-capabilities/notification-test-screen-mount-adapters'
 import { newWorkspaceMountAdapters } from './workspaces-settings/new-workspace-mount-adapters'
 import { newWorkspaceRepositoryMountAdapters } from './workspaces-settings/new-workspace-repository-mount-adapters'
-import { pairingJournalMountAdapters } from './connectivity/pairing-journal-mount-adapters'
 import { prSidebarMountAdapters } from './source-control/pr-sidebar-mount-adapters'
-import { relayCredentialMountAdapters } from './connectivity/relay-credential-mount-adapters'
 import { sessionNotesMountAdapters } from './sessions/session-notes-mount-adapters'
 import { sessionScreenReadMountAdapters } from './sessions/session-screen-read-mount-adapters'
 import { sessionScreenTabMountAdapters } from './sessions/session-screen-tab-mount-adapters'
@@ -154,12 +152,7 @@ export const MOUNTED_OPERATION_MODULES: readonly MountedOperationModule[] = [
     mounts: notificationTestScreenMountAdapters,
     exposes: notificationTestScreenMountExposures
   },
-  { source: 'connectivity/pairing-journal-mount-adapters.ts', mounts: pairingJournalMountAdapters },
   { source: 'source-control/pr-sidebar-mount-adapters.ts', mounts: prSidebarMountAdapters },
-  {
-    source: 'connectivity/relay-credential-mount-adapters.ts',
-    mounts: relayCredentialMountAdapters
-  },
   { source: 'sessions/session-notes-mount-adapters.ts', mounts: sessionNotesMountAdapters },
   {
     source: 'sessions/session-screen-read-mount-adapters.ts',

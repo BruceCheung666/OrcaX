@@ -37,7 +37,7 @@
         "**/src/preload/**",
         "**/src/cli/**",
         "**/src/wsl-guest/**",
-        "**/cloud/**",
+        "**/push/**",
         "**/config/**",
         "**/tests/**",
         "**/native/**",

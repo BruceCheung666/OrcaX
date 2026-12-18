@@ -9,42 +9,16 @@ import {
   type BotHomeOf
 } from '../../../shared/bots/bot-home-of'
 import type { Automation } from '../../../shared/automations/automation-definition'
-import type {
-  BotShareProvisionedPhone,
-  BotShareProvisionPhoneParams
-} from '../../../shared/bots/bot-share-phone'
 import type { BotHostUpdates } from '../../../shared/rpc-contract/bots-params'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
-import type { BotShareOfferMint } from '../bot-team-share-deliveries'
-import type {
-  ConnectorDelivery,
-  ConnectorDeliveryResult
-} from '../../../shared/connectors/connector-cloud-contract'
-
-/** The RPC server's teammate devices; null until it starts, and on a host without one. */
 export type BotShareDevices = {
-  mintBotShareOffer: BotShareOfferMint
   /** One teammate's devices with `accountId`, else every device on the bot; false if not all ended. */
   revokeBotShareDevices: (botId: string, accountId?: string) => Promise<boolean>
-  /** A key for a teammate's phone, asked for by their computer's share device `parentDeviceId`. */
-  provisionBotSharePhone: (
-    parentDeviceId: string,
-    params: BotShareProvisionPhoneParams
-  ) => Promise<BotShareProvisionedPhone>
-  /** Ends a phone `parentDeviceId` asked for; false when it isn't one of that computer's. */
-  revokeBotSharePhone: (parentDeviceId: string, deviceId: string) => Promise<boolean>
-  /** The key teammates seal held messages to: this host's pairing E2EE key, null without one. */
-  getE2EEPublicKey: () => string | null
   /** One of the owner's own paired computers, as known now: not a teammate's, not revoked or unknown. */
   isOwnerDevice: (deviceId: string) => boolean
   /** The share a teammate's device (their desktop or its phone) calls as, by the scope admission
    *  stamps on it; null for anyone else's. */
   teammateOfDevice: (deviceId: string) => { botId: string; accountId: string } | null
-  /** Each bot's teammates (accounts) with a share device on it. */
-  reachedAccounts: () => ReadonlyMap<string, ReadonlySet<string>>
-  deliverBotShareHeldMessage: (
-    delivery: Extract<ConnectorDelivery, { kind: 'share_send' }>
-  ) => Promise<ConnectorDeliveryResult>
 }
 
 /** Whether the bot is still shared with the account: every teammate device stands on this alone. */

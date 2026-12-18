@@ -3,14 +3,8 @@ import { parseRelayedWslHostEnvironmentId } from '../../../../shared/remote-runt
 import { listRelayedWslHosts } from '../relayed-wsl/relayed-wsl-host-list'
 import { onRelayedWslHostListStale } from '../relayed-wsl/relayed-wsl-host-connection'
 import { RELAYED_WSL_HOST_LIST_STALE_CHANNEL } from '../../../../shared/remote-runtime/relay/relayed-wsl-host-list-channel'
-import { withTestRelayReach } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { clearRelayDialHolds } from '../connections/runtime-environment-relay-link'
+import { parseHostAccessLink } from '../../../../shared/remote-runtime/pairing/remote-pairing-address'
 import { BrowserWindow, ipcMain } from 'electron'
-import {
-  bindPairedTeammateView,
-  clearPairedTeammateViews
-} from '../../../../shared/remote-runtime/pairing/paired-teammate-views'
-import { onTeamSharingSwitched, teamSharingOn } from '../../../bots/team-share/team-sharing-switch'
 import {
   callFromWindow,
   type RecordRuntimeEnvironmentAnswer,
@@ -44,19 +38,10 @@ import {
   type ConnectivityHandlerOptions
 } from './runtime-environment-remove-handler'
 import {
-  answerSharedHostFirst,
-  sharedHostEndedAnswer
-} from '../requests/runtime-environment-shared-hosts'
-import {
   prepareSharedHostOutboundParams,
   scopeSharedHostWindowResponse
 } from '../shared-host-folder-scope'
 import { getRuntimeEnvironmentStatus } from '../status/runtime-environment-status-probe'
-import {
-  answerTeammateViewCall,
-  answerTeammateViewStatus,
-  isHostWindowDocument
-} from '../teammate-view/teammate-view-channel'
 import { isTeammateViewSelector } from '../../../bots/team-share/teammate-view-caller'
 import { noteRuntimeEnvironmentConnectRequested } from '../pairing/runtime-environment-pairing-refusal-registry'
 import { publicRuntimeEnvironmentWithHostKey } from '../catalog/runtime-environment-host-key'
@@ -74,19 +59,20 @@ import {
 import { getActiveTeamCapabilities } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
 import type { RemoteServerPolicySettingsReader } from '../../../updater/releases/remote-server-release-policy'
 
-let stopPairedTeammateViewSwitch: (() => void) | null = null
+function unavailableView(): RuntimeRpcResponse<never> {
+  return {
+    id: 'runtime.unavailable',
+    ok: false,
+    error: { code: 'unauthorized', message: 'Shared workspaces are unavailable.' },
+    _meta: { runtimeId: null }
+  }
+}
 
 export function registerRuntimeEnvironmentConnectivityHandlers({
   store,
   getUserDataPath,
   invalidateTransport
 }: ConnectivityHandlerOptions): void {
-  stopPairedTeammateViewSwitch?.()
-  stopPairedTeammateViewSwitch = onTeamSharingSwitched((on) => {
-    if (!on) {
-      clearPairedTeammateViews()
-    }
-  })
   ipcMain.handle('runtimeEnvironments:desktopCreatedChatIds', () =>
     desktopChatCreationHistory(getUserDataPath()).sessionIds()
   )
@@ -119,9 +105,13 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
       args: { name: string; pairingCode: string }
     ): Promise<{ environment: PublicKnownRuntimeEnvironment }> => {
       // An unverified code must not replace a working pairing.
+      const link = parseHostAccessLink(args.pairingCode)
+      if (!link.ok || link.value.pairing.relay) {
+        throw new Error('Pair this host using a direct address or SSH.')
+      }
       const environment = await addEnvironmentFromPairingCode(getUserDataPath(), {
-        ...args,
-        pairingCode: withTestRelayReach(args.pairingCode)
+        name: args.name,
+        pairingCode: args.pairingCode
       })
       clearRuntimeEnvironmentManualDisconnect(environment.id)
       return { environment: redactRuntimeEnvironment(environment) }
@@ -139,14 +129,6 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
         )
       }
       return result
-    }
-  )
-  ipcMain.handle(
-    'runtimeEnvironments:bindTeammateView',
-    (_event, args: { view: unknown; environmentId: unknown }) => {
-      if (teamSharingOn()) {
-        bindPairedTeammateView(args.view, args.environmentId)
-      }
     }
   )
   ipcMain.handle('runtimeEnvironments:resolve', async (_event, args: { selector: string }) =>
@@ -171,26 +153,20 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
   ipcMain.handle(
     'runtimeEnvironments:connect',
     async (
-      event,
+      _event,
       args: { selector: string; timeoutMs?: number }
     ): Promise<RuntimeRpcResponse<RuntimeStatus>> => {
       if (isTeammateViewSelector(args.selector)) {
-        return answerTeammateViewStatus(args.selector, isHostWindowDocument(event))
+        return unavailableView()
       }
       const relayed = parseRelayedWslHostEnvironmentId(args.selector)
       if (relayed) {
         return await connectRelayedWslHost(getUserDataPath(), relayed, args.timeoutMs)
       }
-      // An ended share answers as one, before its host is resolved (it no longer resolves).
-      const ended = await sharedHostEndedAnswer(args.selector, 'status.get')
-      if (ended && !ended.ok) {
-        return ended
-      }
       const environment = await resolveEnvironment(getUserDataPath(), args.selector)
       assertWslHostReachable(environment)
       clearRuntimeEnvironmentManualDisconnect(environment.id)
       noteRuntimeEnvironmentConnectRequested(environment.id)
-      clearRelayDialHolds(environment.id)
       clearSshCredentialDeclinedForEnvironment(environment)
       await liftSshUserDisconnectForEnvironment(environment)
       await connectThroughOwningService(environment)
@@ -203,32 +179,22 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
 
 export function registerRuntimeEnvironmentPassiveHandlers(
   getUserDataPath: () => string,
-  readDesktopConnectorAccount: () => string | null = () => null,
   recordAnswer?: RecordRuntimeEnvironmentAnswer,
   settingsReader?: RemoteServerPolicySettingsReader
 ): void {
   registerPassiveStatusHandler(getUserDataPath)
-  registerPassiveCallHandler(
-    getUserDataPath,
-    readDesktopConnectorAccount,
-    recordAnswer,
-    settingsReader
-  )
+  registerPassiveCallHandler(getUserDataPath, recordAnswer, settingsReader)
 }
 
 function registerPassiveStatusHandler(getUserDataPath: () => string): void {
   ipcMain.handle(
     'runtimeEnvironments:getStatus',
     async (
-      event,
+      _event,
       args: { selector: string; timeoutMs?: number; observeOnly?: true; force?: true }
     ): Promise<RuntimeRpcResponse<RuntimeStatus>> => {
       if (isTeammateViewSelector(args.selector)) {
-        return answerTeammateViewStatus(args.selector, isHostWindowDocument(event))
-      }
-      const ended = await sharedHostEndedAnswer(args.selector, 'status.get')
-      if (ended && !ended.ok) {
-        return ended
+        return unavailableView()
       }
       const environment = await resolveEnvironment(getUserDataPath(), args.selector)
       if (isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
@@ -260,35 +226,25 @@ function registerPassiveStatusHandler(getUserDataPath: () => string): void {
 
 function registerPassiveCallHandler(
   getUserDataPath: () => string,
-  readDesktopConnectorAccount: () => string | null,
   recordAnswer?: RecordRuntimeEnvironmentAnswer,
   settingsReader?: RemoteServerPolicySettingsReader
 ): void {
   ipcMain.handle(
     'runtimeEnvironments:call',
-    async (event, args: WindowCallArgs): Promise<RuntimeRpcResponse<unknown>> => {
+    async (_event, args: WindowCallArgs): Promise<RuntimeRpcResponse<unknown>> => {
       if (isTeammateViewSelector(args.selector)) {
-        return answerTeammateViewCall(args, isHostWindowDocument(event))
+        return unavailableView()
       }
       const relayed = relayedWslHostCall(getUserDataPath(), args)
       if (relayed) {
         return relayed
       }
-      // Un-scope before answerSharedHostFirst and main-side observers so held sends and records stay raw.
-      const rawParams = prepareSharedHostOutboundParams(args.selector, args.method, args.params)
-      // A shared agent's share answers first, before its host is resolved (an ended one isn't).
-      const response = await answerSharedHostFirst(
-        args.selector,
-        args.method,
-        rawParams,
-        (method, params) =>
-          callFromWindow(
-            getUserDataPath,
-            recordAnswer,
-            { ...args, method, params },
-            settingsReader,
-            readDesktopConnectorAccount
-          )
+      const params = prepareSharedHostOutboundParams(args.selector, args.method, args.params)
+      const response = await callFromWindow(
+        getUserDataPath,
+        recordAnswer,
+        { ...args, params },
+        settingsReader
       )
       return scopeSharedHostWindowResponse(args.selector, args.method, response)
     }

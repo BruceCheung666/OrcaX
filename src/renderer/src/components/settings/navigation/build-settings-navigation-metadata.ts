@@ -45,7 +45,6 @@ export function buildSettingsNavigationMetadata(
     isDev = import.meta.env.DEV,
     showAgentDashboardExperiment = false,
     isLinearConnected = false,
-    accountSelfDeleteAvailable = false,
     mcpServersAvailable = false,
     defaultWorktreeHostAvailable = false,
     promptCacheTimerEnabled = false,
@@ -99,7 +98,6 @@ export function buildSettingsNavigationMetadata(
       agentDashboard: showAgentDashboardExperiment
     },
     isLinearConnected,
-    accountSelfDeleteAvailable,
     mcpServersAvailable,
     defaultWorktreeHostAvailable,
     promptCacheTimerEnabled,

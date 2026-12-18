@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { AppState } from 'react-native'
 import { useFocusEffect } from 'expo-router'
+import { InAppNotificationSettings } from '../notifications/delivery-policy/InAppNotificationSettings'
 import type { NotificationSettingsOperations } from './notification-settings-operations'
 import { ListRow } from '../components/list/ListGroup'
 import type { NotificationPermissionState } from '../notifications/delivery-policy/notification-permissions'
@@ -110,7 +111,7 @@ export default function NotificationsScreen({
   const hint = notificationsBlocked
     ? t(
         'settings.notificationSettingsScreen.notificationsBlocked',
-        'Notifications are disabled in system settings.'
+        'Native push notifications are disabled in system settings.'
       )
     : (description ??
       t(
@@ -135,13 +136,14 @@ export default function NotificationsScreen({
       title={t('settings.notificationSettingsScreen.title', 'Notifications')}
       onBack={onBack}
     >
+      <InAppNotificationSettings first />
       {error ? <SettingsNote error>{error}</SettingsNote> : null}
-      <SettingsSection first footer={hint}>
+      <SettingsSection footer={hint}>
         <ListRow
           key="enabled"
           title={t(
             'settings.notificationSettingsScreen.enableNotifications',
-            'Enable notifications'
+            'Native push notifications'
           )}
           accessory={
             <MobileSwitch
@@ -149,7 +151,7 @@ export default function NotificationsScreen({
               testID="notification-enabled"
               accessibilityLabel={t(
                 'settings.notificationSettingsScreen.enableNotifications',
-                'Enable notifications'
+                'Native push notifications'
               )}
               disabled={notificationsBlocked || saving}
               onValueChange={(v) => void togglePush(v)}

@@ -3,8 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import type {
   SharedBotHostsState,
-  SharedBotHostView,
-  SharedBotRequestView
+  SharedBotHostView
 } from '../../../../../shared/bots/shared-bot-hosts'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
@@ -21,20 +20,18 @@ import { readBotHostListed, readHostBots } from '@/lib/bot-catalog-snapshot'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 
 const NO_HOSTS: readonly SharedBotHostView[] = []
-const NO_REQUESTS: readonly SharedBotRequestView[] = []
 let views: readonly SharedBotHostView[] = NO_HOSTS
-let requests: readonly SharedBotRequestView[] = NO_REQUESTS
 // Whether this account's Orca Cloud takes shares; null until it answers either way.
 let sharing: boolean | null = null
 // Until main first answers, the list says nothing about which shares are gone.
-let hydrated = false
+let hydrated = true
 // Main's first answer, which catalogs listing every host wait for (none outside a desktop window).
 let firstAnswer: Promise<void> = Promise.resolve()
 const listeners = new Set<() => void>()
 // Settles once main has said which agents are shared (a failed read never does), for readers that
 // must not take "not listed yet" for "not shared".
 let markListed = (): void => {}
-let listed = new Promise<void>((resolve) => (markListed = resolve))
+let listed = Promise.resolve()
 let hostsChanged: SharedBotHostsChanged = () => {}
 
 /** Called when the set of shared hosts changes (never for a link-state change alone), with the
@@ -45,7 +42,6 @@ function setState(next: SharedBotHostsState): void {
   const before = new Set(views.map((view) => view.environmentId))
   // Fail closed: only a host explicitly offering team sharing exposes shared hosts or requests.
   views = next.sharing === true ? next.hosts : NO_HOSTS
-  requests = next.sharing === true ? (next.requests ?? NO_REQUESTS) : NO_REQUESTS
   sharing = next.sharing
   hydrated = true
   markListed()
@@ -68,21 +64,23 @@ function applyHosts(before: ReadonlySet<string>): void {
  * Follows main's list; a paired web window has no account of its own, so it never has any.
  * `onHostsChanged` is the one place the window reacts to shares arriving or ending.
  */
-export function installSharedBotHostCatalog(
+export function bindSharedBotHostSnapshot(
+  source: Pick<typeof window.api.sharedBotHosts, 'list' | 'onChanged'>,
   onHostsChanged: SharedBotHostsChanged = () => {}
 ): () => void {
+  hydrated = false
+  listed = new Promise<void>((resolve) => (markListed = resolve))
   hostsChanged = onHostsChanged
-  const stop = window.api.sharedBotHosts.onChanged(setState)
-  firstAnswer = window.api.sharedBotHosts.list().then(setState, () => {})
+  const stop = source.onChanged(setState)
+  firstAnswer = source.list().then(setState, () => {})
   return () => {
     stop()
     firstAnswer = Promise.resolve()
     const before = new Set(views.map((view) => view.environmentId))
     views = NO_HOSTS
-    requests = NO_REQUESTS
     sharing = null
-    hydrated = false
-    listed = new Promise<void>((resolve) => (markListed = resolve))
+    hydrated = true
+    listed = Promise.resolve()
     applyHosts(before)
     hostsChanged = () => {}
     for (const listener of listeners) {
@@ -258,22 +256,6 @@ export function agentHomeOwnerHostId(
  *  route, so an older cloud (or none, or a paired web window) never offers sharing that would fail. */
 export function readTeamSharingOffered(): boolean {
   return sharing === true
-}
-
-export function useTeamSharingOffered(): boolean {
-  return useSyncExternalStore(subscribeSharedBotHosts, readTeamSharingOffered)
-}
-
-const NO_SHARED_REQUESTS: readonly SharedBotRequestView[] = []
-const subscribeToNothing = (): (() => void) => () => {}
-const readNoSharedRequests = (): readonly SharedBotRequestView[] => NO_SHARED_REQUESTS
-
-/** The shares offered to this account that wait for its Accept or Decline. */
-export function useSharedBotRequests(enabled = true): readonly SharedBotRequestView[] {
-  return useSyncExternalStore(
-    enabled ? subscribeSharedBotHosts : subscribeToNothing,
-    enabled ? () => requests : readNoSharedRequests
-  )
 }
 
 export function useSharedBotHosts(): readonly SharedBotHostView[] {

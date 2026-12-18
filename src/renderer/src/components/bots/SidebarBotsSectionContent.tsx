@@ -23,8 +23,6 @@ import {
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import { BotSidebarDragFrame, type BotSidebarEntryDrag } from './BotSidebarDragFrame'
 import { BotGroupRow } from './BotGroupRow'
-import { SharedBotRequestRows } from './sharing/SharedBotRequestRows'
-import { useSharedBotRequests } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { useBotGroupDelete } from './use-bot-group-delete'
 import { findBotGroupRoom, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BotSidebarSectionHeader } from './BotSidebarSectionHeader'
@@ -87,7 +85,6 @@ export function SidebarBotsSectionContent({
   Entry?: React.ComponentType<React.ComponentProps<typeof BotEntry>>
 }): React.JSX.Element {
   const t = useTranslate()
-  const hasRequests = useSharedBotRequests(!windowScoped).length > 0 && !windowScoped
   const savedCollapsed = useAppStoreKey('collapsedGroups', (s) => s.has(group.BOTS_GROUP_KEY))
   const activeRoomId = useAppStore(selectActiveBotGroupRoomId)
   const cycleOrigin = useAppStoreFields(cycleOriginFields, selectSidebarCycleOrigin)
@@ -309,19 +306,17 @@ export function SidebarBotsSectionContent({
             className={cn(
               'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
               windowScoped && 'flex-1',
-              (entries.length > 0 || hasRequests || unresolvedClaims.length > 0) && 'pb-1 px-1',
+              (entries.length > 0 || unresolvedClaims.length > 0) && 'pb-1 px-1',
               collapsed && 'hidden'
             )}
           >
-            {/* Shares offered to this account sit first, where each agent will join the list. */}
-            {collapsed || windowScoped ? null : <SharedBotRequestRows />}
             {/* A room kept after its last bot went still lists, so it can be opened or deleted. */}
             {collapsed ? null : savedEntries.length > 0 && entries.length === 0 ? (
               <div className="px-4 text-xs text-muted-foreground">
                 {t('bots.options.noneMatch', 'No bots match these filters.')}
               </div>
             ) : entries.length === 0 && unresolvedClaims.length === 0 ? (
-              hasRequests || windowScoped || !knownNoBot ? null : (
+              windowScoped || !knownNoBot ? null : (
                 <SidebarBotsEmptyState onNewBot={openNewBot} />
               )
             ) : (

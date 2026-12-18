@@ -7,7 +7,6 @@ import {
 import { connectorStateFolder } from '../bots/profile-state-root'
 import { googleTriggerStatePath } from '../google/google-trigger-state-path'
 import { imessageConnectorOn } from '../imessage/imessage-switch'
-import { getActiveOrcaProfileAccount } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import type { Store } from '../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -31,10 +30,6 @@ type ProfileStore = Pick<
   | 'getRepos'
   | 'getFolderWorkspaces'
 >
-
-function signedInToOrcaCloud(): boolean {
-  return getActiveOrcaProfileAccount() !== null
-}
 
 function hasExternalConversationLinks(store: ProfileStore): boolean {
   const linked = (record: { externalConversations?: unknown }): boolean =>
@@ -75,7 +70,6 @@ export async function profileUsesBotSubsystems(store: ProfileStore): Promise<boo
     store.getBots().length > 0 ||
     store.listAutomations().length > 0 ||
     store.listAutomationRuns().length > 0 ||
-    signedInToOrcaCloud() ||
     imessageConnectorOn() ||
     hasExternalConversationLinks(store)
   ) {
@@ -107,13 +101,6 @@ function demandBotSubsystems(): void {
   })
 }
 
-/** An Orca sign-in brings the connector its conversations. */
-export function demandBotSubsystemsIfSignedIn(): void {
-  if (!loadedBotSubsystems() && signedInToOrcaCloud()) {
-    demandBotSubsystems()
-  }
-}
-
 /** The first bot or automation loads what a deferred profile left out. */
 function loadBotSubsystemsOnDemand(store: ProfileStore, runtime: OrcaRuntimeService): void {
   const stops = [
@@ -129,8 +116,6 @@ function loadBotSubsystemsOnDemand(store: ProfileStore, runtime: OrcaRuntimeServ
   ]
   whenBotSubsystemsLoaded(() => {
     stops.forEach((stop) => stop())
-    // The connector found no conversations to poll for while they were deferred.
-    runtime.getConnectorCloud()?.helloInputsChanged()
   })
 }
 

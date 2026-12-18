@@ -14,7 +14,7 @@ import type { ServeOptions } from './serve-launch/serve-options'
 import type { HangDetectionMarker } from '../hang-watchdog/hang-detection-marker'
 import { DeepLinkState } from './deep-link-state'
 import { DesktopCore } from '../core-desktop/desktop-core'
-import { PluginInstallLinkState } from './open-routing/skill-share-deep-link-state'
+import { PluginInstallLinkState } from './open-routing/plugin-install-link-state'
 import { OsOpenedDocumentState } from './open-routing/os-opened-documents'
 import {
   DEFAULT_GPU_CRASH_FALLBACK_THRESHOLD,

@@ -337,244 +337,6 @@ describe('useMobileSessionBot cold intent & workspace reset (STA-21488 & STA-214
   })
 })
 
-describe('MobileSessionBotItemsHost showSignIn & memoization (STA-21490 & STA-21491)', () => {
-  it('does not open a duplicate browser tab when showSignIn runs while parent session stream is blurred (STA-21490)', async () => {
-    const createBrowser = vi.fn()
-    const liveTab = makeBrowserTab('page-42', 'https://linear.app/oauth')
-    const client = makeClient(async (method): Promise<RpcResponse> => {
-      if (method === 'bots.connect.start') {
-        return {
-          id: '1',
-          ok: true,
-          result: {
-            ok: true,
-            value: { tripId: 'trip-1', authorizeUrl: 'https://linear.app/oauth' }
-          }
-        }
-      }
-      if (method === 'browser.tabCreate') {
-        return { id: '2', ok: true, result: { browserPageId: 'page-42' } }
-      }
-      if (method === 'bots.connect.wait') {
-        return await new Promise<RpcResponse>(() => {})
-      }
-      if (method === 'session.tabs.list') {
-        return {
-          id: '3',
-          ok: true,
-          result: { worktree: 'id:wt-1', snapshotVersion: 2, tabs: [liveTab] }
-        }
-      }
-      return { id: 'x', ok: true, result: {} }
-    })
-
-    const initialTabs: MobileSessionTab[] = []
-    const controller = makeHostController({
-      routeBot: makeRouteBot(),
-      client,
-      sessionTabs: initialTabs,
-      sessionTabsRef: { current: initialTabs },
-      handleCreateBrowserRef: { current: createBrowser }
-    })
-
-    mount(createElement(MobileSessionBotItemsHost, { controller }))
-    mount(createElement(PublishedPageHost, { hostId: 'host-1', worktreeId: 'wt-1' }))
-    expect(capturedTrips).not.toBeNull()
-
-    await act(async () => {
-      capturedTrips!.start({ source: 'linear', switchAccount: false })
-      await Promise.resolve()
-      await Promise.resolve()
-      await Promise.resolve()
-    })
-
-    expect(capturedTrips?.showSignIn).not.toBeNull()
-    await act(async () => {
-      capturedTrips!.showSignIn!({
-        kind: 'linear-setup',
-        workspaceId: undefined,
-        from: { kind: 'list' }
-      })
-      await Promise.resolve()
-      await Promise.resolve()
-      await Promise.resolve()
-    })
-
-    expect(createBrowser).not.toHaveBeenCalled()
-    expect(mockSignInSheetProps.at(-1)?.tab?.browserPageId).toBe('page-42')
-  })
-
-  it('opens a new browser tab when host session.tabs.list confirms the sign-in tab was closed (STA-21490)', async () => {
-    const createBrowser = vi.fn()
-    const client = makeClient(async (method): Promise<RpcResponse> => {
-      if (method === 'bots.connect.start') {
-        return {
-          id: '1',
-          ok: true,
-          result: {
-            ok: true,
-            value: { tripId: 'trip-2', authorizeUrl: 'https://linear.app/oauth-closed' }
-          }
-        }
-      }
-      if (method === 'browser.tabCreate') {
-        return { id: '2', ok: true, result: { browserPageId: 'page-gone' } }
-      }
-      if (method === 'bots.connect.wait') {
-        return await new Promise<RpcResponse>(() => {})
-      }
-      if (method === 'session.tabs.list') {
-        return {
-          id: '3',
-          ok: true,
-          result: { worktree: 'id:wt-1', snapshotVersion: 3, tabs: [] }
-        }
-      }
-      return { id: 'x', ok: true, result: {} }
-    })
-
-    const initialTabs: MobileSessionTab[] = []
-    const controller = makeHostController({
-      routeBot: makeRouteBot(),
-      client,
-      sessionTabs: initialTabs,
-      sessionTabsRef: { current: initialTabs },
-      handleCreateBrowserRef: { current: createBrowser }
-    })
-
-    mount(createElement(MobileSessionBotItemsHost, { controller }))
-    mount(createElement(PublishedPageHost, { hostId: 'host-1', worktreeId: 'wt-1' }))
-
-    await act(async () => {
-      capturedTrips!.start({ source: 'linear', switchAccount: false })
-      await Promise.resolve()
-      await Promise.resolve()
-      await Promise.resolve()
-    })
-
-    await act(async () => {
-      capturedTrips!.showSignIn!({
-        kind: 'linear-setup',
-        workspaceId: undefined,
-        from: { kind: 'list' }
-      })
-      await Promise.resolve()
-      await Promise.resolve()
-      await Promise.resolve()
-    })
-
-    expect(createBrowser).toHaveBeenCalledTimes(1)
-    expect(createBrowser).toHaveBeenCalledWith('https://linear.app/oauth-closed')
-  })
-
-  it('falls back to opening a browser tab if host session.tabs.list throws during showSignIn (STA-21490)', async () => {
-    const createBrowser = vi.fn()
-    const client = makeClient(async (method): Promise<RpcResponse> => {
-      if (method === 'bots.connect.start') {
-        return {
-          id: '1',
-          ok: true,
-          result: {
-            ok: true,
-            value: { tripId: 'trip-3', authorizeUrl: 'https://linear.app/oauth-err' }
-          }
-        }
-      }
-      if (method === 'browser.tabCreate') {
-        return { id: '2', ok: true, result: { browserPageId: 'page-err' } }
-      }
-      if (method === 'bots.connect.wait') {
-        return await new Promise<RpcResponse>(() => {})
-      }
-      if (method === 'session.tabs.list') {
-        throw new Error('offline')
-      }
-      return { id: 'x', ok: true, result: {} }
-    })
-
-    const initialTabs: MobileSessionTab[] = []
-    const controller = makeHostController({
-      routeBot: makeRouteBot(),
-      client,
-      sessionTabs: initialTabs,
-      sessionTabsRef: { current: initialTabs },
-      handleCreateBrowserRef: { current: createBrowser }
-    })
-
-    mount(createElement(MobileSessionBotItemsHost, { controller }))
-    mount(createElement(PublishedPageHost, { hostId: 'host-1', worktreeId: 'wt-1' }))
-
-    await act(async () => {
-      capturedTrips!.start({ source: 'linear', switchAccount: false })
-      await Promise.resolve()
-      await Promise.resolve()
-      await Promise.resolve()
-    })
-
-    await act(async () => {
-      capturedTrips!.showSignIn!({
-        kind: 'linear-setup',
-        workspaceId: undefined,
-        from: { kind: 'list' }
-      })
-      await Promise.resolve()
-      await Promise.resolve()
-      await Promise.resolve()
-    })
-
-    expect(createBrowser).toHaveBeenCalledTimes(1)
-    expect(createBrowser).toHaveBeenCalledWith('https://linear.app/oauth-err')
-  })
-
-  it('memoizes the published botItemsPage closure across unrelated session renders (STA-21491)', () => {
-    const routeBot = makeRouteBot()
-    const handleDictationToggle = vi.fn()
-    const handleDictationPressIn = vi.fn()
-    const handleDictationPressOut = vi.fn()
-    const makeTabs = (count: number): MobileSessionTab[] =>
-      Array.from({ length: count }, (_, i) => ({
-        type: 'terminal',
-        id: `t-${i}`,
-        title: `Term ${i}`,
-        isActive: i === 0,
-        terminal: `h-${i}`
-      }))
-
-    const buildController = (count: number) => {
-      const tabs = makeTabs(count)
-      return makeHostController({
-        routeBot,
-        client: null,
-        sessionTabs: tabs,
-        sessionTabsRef: { current: tabs },
-        activeSessionTabId: count > 0 ? 't-0' : null,
-        browserScreencastSupported: false,
-        handleDictationToggle,
-        handleDictationPressIn,
-        handleDictationPressOut
-      })
-    }
-
-    const seenHosts: (BotItemsPageHost | null)[] = []
-    function Reader() {
-      const host = useBotItemsPageHost(botItemsPageKey('host-1', 'wt-1'))
-      seenHosts.push(host)
-      return null
-    }
-
-    const r = mount(createElement(MobileSessionBotItemsHost, { controller: buildController(1) }))
-    mount(createElement(Reader))
-    const firstHost = seenHosts.at(-1)
-    expect(firstHost).not.toBeNull()
-
-    act(() => {
-      r.update(createElement(MobileSessionBotItemsHost, { controller: buildController(2) }))
-    })
-    const secondHost = seenHosts.at(-1)
-    expect(secondHost).toBe(firstHost)
-  })
-})
-
 function makeTerminalTab(id: string, title: string, handle: string): MobileSessionTab {
   return { type: 'terminal', id, title, terminal: handle, isActive: true }
 }
@@ -702,20 +464,22 @@ async function openFallbackSignInSheet(options: {
 }) {
   const createBrowser = vi.fn()
   const client = makeClient(async (method): Promise<RpcResponse> => {
-    if (method === 'bots.connect.start') {
+    if (method === 'google.signIn.start') {
       return {
         id: '1',
         ok: true,
         result: {
-          ok: true,
-          value: { tripId: 'trip-1', authorizeUrl: 'https://linear.app/oauth' }
+          flowId: 'trip-1',
+          revision: 1,
+          phase: 'waiting',
+          prompt: { authorizeUrl: 'https://accounts.google.com/oauth' }
         }
       }
     }
     if (method === 'browser.tabCreate') {
       return { id: '2', ok: true, result: { browserPageId: 'page-42' } }
     }
-    if (method === 'bots.connect.wait') {
+    if (method === 'google.signIn.wait') {
       return await new Promise<RpcResponse>(() => {})
     }
     if (method === 'session.tabs.list') {
@@ -745,13 +509,13 @@ async function openFallbackSignInSheet(options: {
   mount(createElement(PublishedPageHost, { hostId: 'host-1', worktreeId: 'wt-1' }))
 
   await act(async () => {
-    capturedTrips!.start({ source: 'linear', switchAccount: false })
+    capturedTrips!.start({ source: 'google' })
     await flushMicrotasks()
   })
   await act(async () => {
     capturedTrips!.showSignIn!({
-      kind: 'linear-setup',
-      workspaceId: undefined,
+      kind: 'google-sign-in',
+      ask: {},
       from: { kind: 'list' }
     })
     await flushMicrotasks()
@@ -764,7 +528,7 @@ async function openFallbackSignInSheet(options: {
 
 describe('useMobileConnectSignIn fallback persistence across unrelated sessionTabs updates (STA-21591)', () => {
   it('keeps MobileConnectSignInSheet open across terminal-only, stale, and non-authoritative updates until an authoritative fresh snapshot omits the tab', async () => {
-    const fallbackTab = makeBrowserTab('page-42', 'https://linear.app/oauth')
+    const fallbackTab = makeBrowserTab('page-42', 'https://accounts.google.com/oauth')
     const term0 = makeTerminalTab('term-0', 'Shell', 'h-0')
     const control = await openFallbackSignInSheet({
       initialTabs: [term0],
@@ -832,7 +596,7 @@ describe('useMobileConnectSignIn fallback persistence across unrelated sessionTa
   })
 
   it('hands off cleanly to the live browser tab when an authoritative snapshot catches up and closes when later removed', async () => {
-    const fallbackTab = makeBrowserTab('page-42', 'https://linear.app/oauth')
+    const fallbackTab = makeBrowserTab('page-42', 'https://accounts.google.com/oauth')
     const term0 = makeTerminalTab('term-0', 'Shell', 'h-0')
     const control = await openFallbackSignInSheet({
       initialTabs: [term0],
@@ -852,8 +616,8 @@ describe('useMobileConnectSignIn fallback persistence across unrelated sessionTa
     const rendersBeforeHandoff = mockSignInSheetProps.length
     const liveTabUpdated: MobileBrowserTab = {
       ...fallbackTab,
-      title: 'Linear — Authorize',
-      url: 'https://linear.app/oauth/authorize'
+      title: 'Google — Authorize',
+      url: 'https://accounts.google.com/oauth/authorize'
     }
     act(() => {
       control.applySessionTabs(makeSnapshot({ snapshotVersion: 6, tabs: [term0, liveTabUpdated] }))
@@ -872,7 +636,7 @@ describe('useMobileConnectSignIn fallback persistence across unrelated sessionTa
   })
 
   it('closes the fallback sheet when a fresh authoritative snapshot confirms absence with identical sessionTabs', async () => {
-    const fallbackTab = makeBrowserTab('page-42', 'https://linear.app/oauth')
+    const fallbackTab = makeBrowserTab('page-42', 'https://accounts.google.com/oauth')
     const control = await openFallbackSignInSheet({
       initialTabs: [],
       initialMarker: { epoch: 'renderer:1', version: 1 },

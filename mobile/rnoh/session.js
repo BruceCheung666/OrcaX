@@ -1,4 +1,15 @@
 import { Alert, Dimensions, Platform } from 'react-native'
+import { subscribeToDesktopNotifications } from '../src/notifications/mobile-notifications'
+import {
+  currentInAppAlert,
+  dismissInAppAlerts,
+  subscribeInAppAlerts
+} from '../src/notifications/foreground-delivery/foreground-alerts'
+import {
+  sessionOfPageLocation,
+  setNotificationViewingWorkspace
+} from '../src/notifications/delivery-policy/notification-viewing-policy'
+import { spacing } from '../src/theme/mobile-theme'
 import { getResponsiveLayoutMetrics } from '../src/layout/responsive-layout-metrics'
 import { readvertiseOnPageChange } from '../src/transport/connection/mobile-runtime-capability-negotiation'
 import { exchangePairingTicket } from '../src/pairing/pairing-ticket-exchange'
@@ -146,6 +157,7 @@ export async function openSession({
   // A new pairing may share a public key with a saved computer, but never its diagnostics.
   const logs = fresh ? createConnectionLogStore() : undefined
   let client, host, timer, subscription, unwatch, unsubscribe, device
+  let stopNotifications, stopNotices, viewedSession
   let covered = false
   let detail, editReturn
   function publishRoute(next) {
@@ -155,6 +167,9 @@ export async function openSession({
   const close = () => {
     clearTimeout(timer)
     subscription?.remove()
+    stopNotices?.()
+    stopNotifications?.()
+    setNotificationViewingWorkspace(null)
     unwatch?.()
     unsubscribe?.()
     host?.dispose()
@@ -251,6 +266,7 @@ export async function openSession({
     }
     if (fresh) {
       unwatch = readvertiseOnPageChange(id, client)
+      stopNotifications = subscribeToDesktopNotifications(client, id, offer.publicKeyB64)
     }
     notePageVersion(id, manifest.pageVersion ?? 0)
     unsubscribe = client.onStateChange((state) => {
@@ -286,6 +302,20 @@ export async function openSession({
     const { colorScheme, safeAreaInsets, uiLocale } = readPresentation()
     let foreground = true
     const isFocused = () => foreground && !covered && !signal.aborted
+    function updateViewing() {
+      setNotificationViewingWorkspace(
+        isFocused() && viewedSession ? { hostId: id, ...viewedSession } : null
+      )
+    }
+    // ArkWeb sits above the React Native scene. Mirror the same banner without exposing it to the page.
+    let visibleNotice
+    function updateNotice() {
+      visibleNotice = isFocused() ? currentInAppAlert() : null
+      const text = visibleNotice
+        ? [visibleNotice.title, visibleNotice.body].filter(Boolean).join('\n')
+        : ''
+      shell.foregroundAlert(key, text, readPresentation().safeAreaInsets.top + spacing.sm)
+    }
     device = createWorkspaceDevice({
       shell,
       key,
@@ -420,6 +450,8 @@ export async function openSession({
       },
       onPageBackClaim: noop,
       onPageLocation: (href) => {
+        viewedSession = sessionOfPageLocation(href)
+        updateViewing()
         detail =
           pageRouteWorkspace(href.split('?')[0])?.hostId === id
             ? shellScreenRoute({ pathname: hostPath, params: { [BRIDGE_OPEN_ROUTE_PARAM]: href } })
@@ -439,6 +471,9 @@ export async function openSession({
       if (event.key !== key || signal.aborted) {
         return
       }
+      if (event.type === 'dismissAlert' && visibleNotice && isFocused()) {
+        dismissInAppAlerts((alert) => alert === visibleNotice)
+      }
       if (event.type === 'message') {
         host.receive(event.json)
       }
@@ -457,8 +492,12 @@ export async function openSession({
     })
     timer = setTimeout(failed, 30000)
     shell.open(key, JSON.stringify(Object.fromEntries(files)))
+    stopNotices = subscribeInAppAlerts(updateNotice)
+    updateNotice()
     let round = 0
     function publishPresence(active) {
+      updateViewing()
+      updateNotice()
       if (!active) {
         device.pause()
       }
@@ -469,6 +508,7 @@ export async function openSession({
     }
     return {
       updatePresentation(next) {
+        updateNotice()
         host.publishSafeAreaInsets(next.safeAreaInsets)
         host.publishColorScheme(next.colorScheme)
         host.publishUiLocale(next.uiLocale)

@@ -48,38 +48,6 @@ it('keeps the paired host reminder switch editable without a policy', async () =
     expect(off.getAttribute('aria-disabled')).not.toBe('true')
   })
 })
-it.each([undefined, 'auto'] as const)('locks every team segment for %s', (agentCliUpdateMode) => {
-  vi.useFakeTimers({ toFake: ['Date'], now: 10000 })
-  useAppStore.setState({
-    orcaProfileAuthStatus: {
-      activeProfileId: 'a',
-      configured: true,
-      persistence: 'memory-only',
-      state: 'connected' as const,
-      cloud: { cloudProfileId: 'a', userId: 'a', email: 'person@example.com', linkedAt: 0 },
-      capabilities: {
-        refreshedAt: 1,
-        receivedAt: 10000,
-        refreshedAtSource: 'server',
-        flags: { team_settings: true },
-        teamPolicy: { orgIds: ['a'], agentCliUpdateMode, updateDelayDays: 2 }
-      }
-    }
-  })
-  const save = show()
-  expect(
-    screen.getByText(agentCliUpdateMode ? 'Managed by your team' : 'Waiting for team policy')
-  ).toBeTruthy()
-  expect(
-    screen.getByRole('radio', { name: agentCliUpdateMode ? 'Auto-update' : 'Off', checked: true })
-  ).toBeTruthy()
-  for (const radio of screen.getAllByRole('radio')) {
-    expect(radio.getAttribute('aria-disabled')).toBe('true')
-    fireEvent.click(radio)
-  }
-  expect(save).not.toHaveBeenCalled()
-})
-
 const local = LOCAL_SETTINGS_HOST_SCOPE
 const scope = (environmentId: string) => ({
   target: { kind: 'environment' as const, environmentId },
@@ -171,28 +139,6 @@ describe('desktop machine consent', () => {
     await advance()
     await advance()
     expect(forget).toHaveBeenCalledExactlyOnceWith(['', 'self'])
-  })
-  it('refreshes local pending consent when the team policy resolves', async () => {
-    useAppStore.setState({
-      orcaProfileAuthStatus: {
-        activeProfileId: 'a',
-        configured: true,
-        persistence: 'memory-only',
-        state: 'connected',
-        cloud: { cloudProfileId: 'a', userId: 'a', email: 'person@example.com', linkedAt: 0 }
-      }
-    })
-    const call = vi
-      .spyOn(rpc, 'callRuntimeRpc')
-      .mockResolvedValueOnce({ ...consent, policy: 'pending' })
-      .mockResolvedValue(consent)
-    const { result } = renderHook(() => useConsentFleet(local))
-    await advance()
-    expect(result.current.current?.consent?.policy).toBe('pending')
-    act(() => useAppStore.setState({ orcaProfileAuthStatus: initial.orcaProfileAuthStatus }))
-    await advance()
-    expect(result.current.current?.consent?.policy).toBe('member')
-    expect(call).toHaveBeenCalledTimes(2)
   })
   it('rechecks ambiguous saves alongside failures and only rewrites missing changes with fresh revisions', async () => {
     pair('missing')

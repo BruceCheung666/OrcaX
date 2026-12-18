@@ -5,7 +5,6 @@ import {
 import { HOST_GROUP_ROUTE, type HostStackRouteTarget } from '../../navigation/host-stack-navigation'
 import { botGroupIdOfRoomPaneKey } from '../../../../src/shared/bots/bot-notification-pane-keys'
 import { mobileSessionRouteTarget } from '../../session/mobile-session-route'
-import { mobileSessionAccessTarget } from '../../session/mobile-session-item-target'
 import type { HostCredentialStatus } from '../../host-catalog/host-profile'
 
 export type NotificationNavigationOptions = {
@@ -63,7 +62,6 @@ export function getNotificationNavigationTarget(
     hasExecutionHost &&
     rawExecutionHost?.trim() !== LOCAL_EXECUTION_HOST_ID &&
     executionHost?.kind !== 'runtime'
-  const accessRequestId = readNonEmptyString(record.accessRequestId)
   const credentialStatus = options.credentialStatusByHostId?.get(hostId)
   return {
     hostId,
@@ -83,8 +81,6 @@ export function getNotificationNavigationTarget(
             hostId,
             worktreeId,
             paneKey: paneKey ?? undefined,
-            // An access request's push opens its decision in the bot's panel.
-            ...(accessRequestId ? { botItem: mobileSessionAccessTarget(accessRequestId) } : {}),
             ...(executionHost?.kind === 'runtime' ? { executionHost: executionHost.id } : {})
           })
         : null,

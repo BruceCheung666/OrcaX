@@ -60,7 +60,6 @@ describe('shared-runtime-construction', () => {
       stats: new StatsCollector(),
       agentHookServer: hookServer,
       attestAgentHookCompatibilityAuthority: true,
-      servedOrcaProfileId: 'profile-1',
       desktopHost
     }
 

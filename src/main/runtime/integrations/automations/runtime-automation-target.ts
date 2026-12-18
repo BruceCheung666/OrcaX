@@ -1,3 +1,4 @@
+import { isGoogleTrigger } from '../../../../shared/automation-google-triggers'
 import type {
   Automation,
   AutomationBotTarget,
@@ -176,6 +177,9 @@ export function assertBotHearsEventTriggers(
   bot: Bot,
   on: readonly AutomationEventTrigger[] | undefined
 ): void {
+  if (on?.some((rule) => !isGoogleTrigger(rule))) {
+    throw new Error('Only Gmail and Calendar event triggers are available.')
+  }
   const refusal = botEventTriggerRefusal(bot, on ?? [])
   if (refusal) {
     throw new Error(refusal)
@@ -201,7 +205,6 @@ export function assertThreadReplies(
 export function requireCreatableAutomationBot(
   store: RuntimeStore | null,
   input: BotOwnedSettings & { bot?: AutomationBotTarget; on?: readonly AutomationEventTrigger[] },
-  webhooks: { hearing(bot: Bot): Bot },
   pendingOfferBotId?: string
 ): Bot | null {
   if (!input.bot) {
@@ -210,7 +213,7 @@ export function requireCreatableAutomationBot(
   const bot = requireAutomationBot(store, input.bot, pendingOfferBotId)
   const agent = botAutomationAgent(input.bot, bot)
   assertNoBotOwnedSettings(input, agent)
-  assertBotHearsEventTriggers(webhooks.hearing(bot), input.on)
+  assertBotHearsEventTriggers(bot, input.on)
   return bot
 }
 

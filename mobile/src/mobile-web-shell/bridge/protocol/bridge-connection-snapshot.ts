@@ -1,6 +1,5 @@
 import * as z from 'zod'
 import { salvagedOptional } from '../../../../../src/shared/validation/zod-salvage'
-import type { RelayHostReachability } from '../../../transport/relay/relay-host-reachability'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { MobileConnectionPath } from '../../../transport/connection/stable-logical-rpc-client'
 import type { ConnectionState } from '../../../transport/connection/connection-state'
@@ -16,17 +15,8 @@ export const BRIDGE_CONNECTION_STATES = [
 
 export const BRIDGE_CONNECTION_PATHS = [
   'lan',
-  'tailscale',
-  'relay'
+  'tailscale'
 ] as const satisfies readonly MobileConnectionPath[]
-
-export const BRIDGE_RELAY_HOST_REACHABILITIES = [
-  'connecting',
-  'signed-out',
-  'host-offline',
-  'credential-refused',
-  'unreachable'
-] as const satisfies readonly RelayHostReachability[]
 
 // Send whole connection snapshots so lost frames cannot leave partial state; generation detects snapshots that need repair.
 export const BridgeConnectionSnapshotSchema = z.object({
@@ -35,13 +25,8 @@ export const BridgeConnectionSnapshotSchema = z.object({
   lastConnectedAt: z.number().nullable(),
   lastInboundAt: z.number().nullable(),
   generation: z.number().int().nonnegative().nullable(),
-  // Older shells omit these; the page then reads relay with nothing pending, as it did before.
   activePath: salvagedOptional('activePath', z.enum(BRIDGE_CONNECTION_PATHS)),
-  pendingPath: salvagedOptional('pendingPath', z.enum(BRIDGE_CONNECTION_PATHS).nullable()),
-  relayHostReachability: salvagedOptional(
-    'relayHostReachability',
-    z.enum(BRIDGE_RELAY_HOST_REACHABILITIES)
-  )
+  pendingPath: salvagedOptional('pendingPath', z.enum(BRIDGE_CONNECTION_PATHS).nullable())
 })
 
 export type BridgeConnectionSnapshot = z.infer<typeof BridgeConnectionSnapshotSchema>
@@ -58,14 +43,12 @@ export function readBridgeConnectionSnapshot(
     lastInboundAt: client.getLastInboundAt?.() ?? null,
     generation: client.getGeneration?.() ?? null,
     activePath: client.getActivePath?.(),
-    pendingPath: client.getPendingPath?.(),
-    relayHostReachability: client.getRelayHostReachability?.()
+    pendingPath: client.getPendingPath?.()
   }
 }
 
 export type BridgeConnectionPathSource = {
   getActivePath: () => MobileConnectionPath
   getPendingPath: () => MobileConnectionPath | null
-  getRelayHostReachability: () => RelayHostReachability
   onConnectionPathChange: (listener: () => void) => () => void
 }

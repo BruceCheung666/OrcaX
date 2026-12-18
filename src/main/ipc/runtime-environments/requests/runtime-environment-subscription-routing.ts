@@ -1,7 +1,7 @@
 import { throwIfSignalAborted } from '../../../../shared/concurrency/abort-signal-reason'
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import { getPreferredPairedRuntimeConnection } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { openRelayHostLink } from '../connections/runtime-environment-relay-host-link'
+import { requireDirectConnection } from '../connections/runtime-environment-one-link'
 import { desktopRuntimeClientCapabilities } from '../connections/runtime-environment-shared-control-policy'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { IDLE_HOLDING_BROWSER_STREAMS } from '../../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
@@ -85,7 +85,7 @@ export async function subscribeRuntimeEnvironment(
     }
   }
   const pairedConnection = getPreferredPairedRuntimeConnection(environment)
-  openRelayHostLink(environment.id, pairedConnection)
+  requireDirectConnection(pairedConnection)
   const effectiveTimeoutMs = timeoutMs ?? DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS
   let markedUsed = false
   const markUsedOnce = (runtimeId: string): void => {

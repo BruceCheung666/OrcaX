@@ -1,6 +1,4 @@
-// A phone paired from a Relay offer with no address is stored Relay-only, so it never widens the
-// listener at a later launch (#36632); a LAN offer of the same pending code widens it, never back.
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
@@ -17,15 +15,26 @@ afterEach(() => {
   removeTreeSync(dir)
 })
 
-it('keeps Relay reach across a reload and widens a reused pending code only to network', () => {
+it('retires relay-only grants and their children without changing direct credentials', () => {
+  const path = join(dir, 'orca-devices.json')
   const registry = new DeviceRegistry(dir)
-  const relayOnly = registry.getOrCreatePendingDevice('Phone', 'mobile', 'relay')
-  expect(new DeviceRegistry(dir).listDevices()[0]?.pairingReach).toBe('relay')
+  const direct = registry.addDevice('Desktop', 'runtime')
+  const row = { name: 'Phone', scope: 'mobile', pairedAt: 100, lastSeenAt: 120 }
+  writeFileSync(
+    path,
+    JSON.stringify([
+      {
+        ...direct,
+        orcaAccount: { id: 'retired', name: 'Old account' },
+        relayBinding: { ownerIdentityKey: 'old' }
+      },
+      { ...row, deviceId: 'relay-only', pairingReach: 'relay', token: 'old-grant' },
+      { ...row, deviceId: 'child', parentDeviceId: 'relay-only', token: 'old-child' }
+    ])
+  )
 
-  // The same pending code offered again over LAN reaches the network from then on.
-  const widened = registry.getOrCreatePendingDevice('Phone', 'mobile', 'network')
-  expect(widened.deviceId).toBe(relayOnly.deviceId)
-  expect(widened.pairingReach).toBe('network')
-  // A later Relay-only offer never narrows a code already handed out for the LAN.
-  expect(registry.getOrCreatePendingDevice('Phone', 'mobile', 'relay').pairingReach).toBe('network')
+  const reopened = new DeviceRegistry(dir)
+  expect(reopened.validateToken(direct.token)?.deviceId).toBe(direct.deviceId)
+  expect(reopened.listDevices().map((device) => device.deviceId)).toEqual([direct.deviceId])
+  expect(readFileSync(path, 'utf8')).not.toMatch(/orcaAccount|relayBinding|relay-only|old-child/)
 })

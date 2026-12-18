@@ -14,13 +14,15 @@ export default function NativeNotificationsRoute() {
       onBack={() => router.back()}
       description={t(
         'app.notifications.description',
-        'Get agent alerts even when the app is closed. Delivered through Orca’s push service and Apple or Google.'
+        'Your self-hosted gateway sends alerts through Apple or Google even when the app is closed.'
       )}
     >
       {(enabled) => (
         <>
           <NativeNotificationDeliverySettings enabled={enabled} />
-          <NotificationDisplayTest onTroubleshoot={() => router.push('/troubleshoot')} />
+          {enabled ? (
+            <NotificationDisplayTest onTroubleshoot={() => router.push('/troubleshoot')} />
+          ) : null}
         </>
       )}
     </NotificationsScreen>

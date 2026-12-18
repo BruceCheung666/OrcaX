@@ -318,42 +318,9 @@ Terminal rules:
 - For long output, use cursor reads. After a limited tail preview, page from `oldestCursor`; after a cursor read, continue with `nextCursor` while `limited` is true and `nextCursor !== latestCursor`.
 - `--direction vertical` splits left/right. `--direction horizontal` splits top/bottom.
 
-<!-- host-capability: artifact-publishing -->
+## Local artifacts
 
-## Artifacts
-
-Artifacts publish HTML or Markdown files as public links through the signed-in OrcaX account.
-Use them only when the user explicitly asks to publish through OrcaX. A generic request for a
-public link, page, or URL does not select OrcaX, and a provider the user names always wins.
-
-**Only a human can turn publishing on or off.** `share` and `update` need the device-wide
-setting under Settings → Artifacts ("Allow publishing public artifact links"), which is on
-for new profiles; there is no CLI or RPC way to grant it. `list`, `unshare`, and `delete` are never gated, so old links
-stay auditable and revocable.
-
-A denied share fails with `artifact_sharing_disabled` before any upload. Do not retry. Tell
-the user publishing is off; mention the setting only if they asked for OrcaX by name, and
-otherwise deliver the file as your OrcaX session rules say, locally, or through the provider they
-chose.
-
-On a headless OrcaX server, artifact commands fail with `sharing_unavailable_on_host`: no
-OrcaX cloud sign-in exists there. Do not retry or ask the user to change settings; deliver the
-file as your OrcaX session rules say, or tell them to share from the OrcaX desktop app.
-
-The `artifacts` commands are in `references/artifacts.md`. Load it before publishing.
-
-<!-- /host-capability -->
-
-<!-- host-capability: skill-publishing -->
-
-## Skill Sharing
-
-Publish installed skills only when the user explicitly asks to share skills through OrcaX,
-and only the skills they named: a skill folder can hold scripts, configuration, or
-credentials. The commands and their permission are in `references/skill-sharing.md`. Load
-it before publishing.
-
-<!-- /host-capability -->
+Save HTML and Markdown in the workspace and give the user the local file path. Keep generated files on the selected host unless the user requests a transfer.
 
 ## Built-In Browser
 
@@ -407,9 +374,8 @@ This guide covers worktrees, terminals, and handoffs on its own. At a gate below
 | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Driving OrcaX's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries             | `references/browser.md`           |
 | Creating, editing, running, or inspecting scheduled automations                                                              | `references/automations.md`       |
-| Running as a bot: which command reaches Slack, Linear or GitHub, finds a place, starts an automation or hands over a webhook | `references/bots.md`              |
-| Using a card when a chart, structured table or visual comparison clarifies a Slack message                                   | `references/slack-cards.md`       |
-| Running as a bot that uses or sets up an app through Composio, or starts on its events                                       | `references/composio.md`          |
+| Running a local bot, sending replies, using Google or setting up automations | `references/bots.md`              |
+| Using or setting up an app through Composio with the owner’s key                                       | `references/composio.md`          |
 | Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                               | `references/google-setup.md`      |
 | Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan     | `references/bot-import.md`        |
 | Creating, loading, installing, updating, approving, or publishing an OrcaX plugin, or adding a plugin catalog                | `references/plugins.md`           |

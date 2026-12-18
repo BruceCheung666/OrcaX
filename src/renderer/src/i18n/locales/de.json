@@ -2658,7 +2658,12 @@
       "signInFailedDetail": "Der Browser hat sie trotzdem geöffnet. Dort anmelden, um fortzufahren."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay ist vom Team ausgeschaltet. LAN verwenden."
+      "directPairing": "Verbinde beide Geräte mit demselben Netzwerk oder Tailscale.",
+      "pushTitle": "Selbst gehosteter Push-Dienst",
+      "pushDescription": "Gib für mobile Benachrichtigungen deine Server-URL ein. Leer lassen, um Push zu deaktivieren.",
+      "pushInvalid": "Gib eine HTTPS-Serveradresse ohne Pfad, Anmeldedaten, Abfrage oder Fragment ein. HTTP ist nur lokal zulässig.",
+      "pushFailed": "Die Adresse des Push-Dienstes konnte nicht gespeichert werden.",
+      "pushOff": "Deaktivieren"
     },
     "computerUse": {
       "teamDisabled": "Computer Use ist vom Team ausgeschaltet."
@@ -26912,8 +26917,8 @@
       "alwaysOnLead": "Immer aktiv.",
       "alwaysOn": "Übernimmt Aufgaben, während du weg bist.",
       "teamLead": "Teil des Teams.",
-      "askIn": "Jeder kann ihn fragen, direkt in",
-      "askInPlaces": "Slack, GitHub oder Linear",
+      "askIn": "Sende Anfragen über",
+      "askInPlaces": "Telegram oder Feishu / Lark",
       "learnsLead": "Lernt bei der Arbeit.",
       "learns": "Merkt sich, was du ihm beibringst.",
       "agents": "Arbeitet mit den Agenten, die du nutzt",
@@ -30152,8 +30157,8 @@
     },
     "wontFire": "Wird nicht ausgeführt: benötigt den Connector {{connectors}}",
     "eventsWontFire": "Läuft nur nach Zeitplan: benötigt den Connector {{connectors}}",
-    "webhooksOff": "Wird nicht ausgeführt: Orca Cloud unterstützt noch keine Webhooks",
-    "webhooksOffScheduled": "Läuft nur nach Zeitplan: Orca Cloud unterstützt noch keine Webhooks",
+    "webhooksOff": "Gehostete Ereignisse sind nicht verfügbar.",
+    "webhooksOffScheduled": "Wird nur nach Zeitplan ausgeführt. Gehostete Ereignisse sind nicht verfügbar.",
     "openConnectors": "Connectors öffnen",
     "hostUnreachable": "{{host}} konnte nicht erreicht werden. Erneut versuchen, sobald der Host wieder verfügbar ist.",
     "once": "Einmalig",
@@ -32107,7 +32112,7 @@
       "onHost": "auf {{host}}",
       "title": "Chats",
       "search": "Chats und Worker durchsuchen",
-      "empty": "Nebenchats, Slack- und Linear-Threads sowie Automatisierungsläufe erscheinen hier, jeweils mit den Workern, die sie starten.",
+      "empty": "Nebenchats sowie Automatisierungsläufe erscheinen hier, jeweils mit den Workern, die sie starten.",
       "searchRetry": "Erneut versuchen",
       "showMoreWorkers_one": "{{count}} weiteren Worker anzeigen",
       "showMoreWorkers_other": "{{count}} weitere Worker anzeigen",
@@ -34282,12 +34287,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "App Secret einfügen",
-        "storageNote": "Auf {{host}} gespeichert. Wird niemals an Orca Cloud gesendet. Nach dem Verbinden zeigt Orca die restlichen Schritte in der Konsole an.",
+        "storageNote": "Auf {{host}} gespeichert. Nach dem Verbinden zeigt Orca die restlichen Schritte in der Konsole an.",
         "connect": "Verbinden",
         "copyPairingCode": "Kopplungsnachricht kopieren",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Sende diese Nachricht als Direktnachricht an {{name}} in {{service}}, damit Orca weiß, dass dir die App gehört.",
-        "updateStorageNote": "Auf {{host}} gespeichert. Wird niemals an Orca Cloud gesendet.",
+        "updateStorageNote": "Auf {{host}} gespeichert.",
         "saveAndReconnect": "Speichern & neu verbinden",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> und füge dann das neue <strong>App Secret</strong> unten ein. Um eine andere App zu verwenden, entferne diesen Connector und richte ihn erneut ein."
       },
@@ -34471,7 +34476,7 @@
     "homeAgentSwitch": {
       "title": "{{name}} zu {{agent}} wechseln?",
       "action": "Zu {{agent}} wechseln",
-      "body": "Dieser Chat, neue Chats und Automatisierungen verwenden {{agent}}. Andere Chats und Slack-Threads bleiben unverändert."
+      "body": "Dieser Chat, neue Chats und Automatisierungen verwenden {{agent}}. Andere Chats bleiben unverändert."
     },
     "followUpsChangeNotice": {
       "title": "Neu: Bots lesen Nachrichten früher",

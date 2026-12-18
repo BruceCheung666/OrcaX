@@ -57,7 +57,7 @@ type MutationContext = {
 const LOAD_CUTOVER_MAX_RETRIES = 5
 const EMPTY_PROJECT_SETUPS: readonly TerminalQuickCommandProjectSetup[] = []
 
-// Relay-to-direct cutover can reject reads while still connected; safely replay instead of leaving the sheet empty.
+// A session cutover can reject reads while still connected; safely replay instead of leaving the sheet empty.
 async function requestWithCutoverRetry(
   request: () => Promise<RpcResponse>,
   cancelled: () => boolean

@@ -1,5 +1,4 @@
 import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import { withTestRelayInvite } from './pairing/runtime-relay-test-invite'
 import { NETWORK_EXPOSURE_FAILED_GUIDANCE } from './pairing/network/network-exposure-guidance'
 import { createOwnerPairingAdminContext } from './pairing/pairing-offer-requests'
 import { hasPendingMobileOfferRequiringRotation } from './pairing/pairing-offer-expiry'
@@ -10,29 +9,19 @@ import {
   revokePairedDesktopMobileDevice
 } from './pairing/delegated-phone-server-offers'
 import { mayMintDelegatedDevices } from './pairing/delegated-mobile-devices'
-import {
-  mintAutomaticMobilePairingOffer,
-  type AutomaticMobilePairingArgs
-} from './pairing/mobile-pairing-offer-mint'
 import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import type { DeviceEntry } from './pairing/device-entry'
 import type { RuntimePairingReach } from '../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { PairingAdminRpcContext, RpcContext } from '../core'
-import { RuntimeRpcBotShareOffers } from './runtime-rpc-bot-share-offers'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { RuntimeRpcPairing } from './runtime-rpc-pairing'
 import {
   DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE,
-  RELAY_PAIRING_REQUEST_SUPERSEDED,
   pairingUnavailable,
   type MobilePairingOffer,
-  type MobilePairingOfferArgs,
-  type PairingOfferUnavailable
+  type MobilePairingOfferArgs
 } from './runtime-rpc-pairing-types'
 
-// How long an automatic mint waits for an on-demand Relay install before reporting it missing.
-const RELAY_PROVIDER_INSTALL_WAIT_MS = 15_000
-
-export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
+export class RuntimeRpcMobilePairing extends RuntimeRpcPairing {
   protected override ownerPairingAdmin(): PairingAdminRpcContext {
     return createOwnerPairingAdminContext({
       server: this,
@@ -78,6 +67,9 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
   }
 
   async createMobilePairingOffer(args: MobilePairingOfferArgs): Promise<MobilePairingOffer> {
+    if (args.reach === 'relay') {
+      return pairingUnavailable('invalid_advertised_endpoint', 'Choose a direct pairing address.')
+    }
     // Network pairing opts into LAN exposure before advertising a direct endpoint.
     try {
       if (args.exposure !== 'as-bound') {
@@ -90,83 +82,10 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
       )
       return pairingUnavailable('network_exposure_failed', NETWORK_EXPOSURE_FAILED_GUIDANCE)
     }
-    const reach = args.reach ?? 'network'
-    const offerArgs = { ...args, reach }
-    if (args.connectionMode === 'local-only') {
-      this.mobilePairingOfferGeneration += 1
-      return this.createMobilePairingOfferSerial(offerArgs, this.mobilePairingOfferGeneration)
-    }
-    const address = args.address ?? null
-    const rotate = args.rotate === true
-    const inFlight = this.mobileRelayPairingOfferInFlight
-    if (
-      inFlight?.generation === this.mobilePairingOfferGeneration &&
-      inFlight.address === address &&
-      inFlight.reach === reach &&
-      inFlight.createdByDeviceId === args.createdByDeviceId &&
-      (inFlight.rotate || !rotate)
-    ) {
-      return inFlight.request
-    }
-    // Why: every request that is not coalesced above supersedes the older one, rotating or not.
-    const generation = ++this.mobilePairingOfferGeneration
-    const request = this.mobileRelayPairingOfferQueue.then(() =>
-      generation === this.mobilePairingOfferGeneration
-        ? this.createMobilePairingOfferSerial(offerArgs, generation)
-        : this.relayPairingRequestSuperseded()
-    )
-    this.mobileRelayPairingOfferQueue = request.then(
-      () => undefined,
-      () => undefined
-    )
-    this.mobileRelayPairingOfferInFlight = {
-      generation,
-      address,
-      reach,
-      rotate,
-      createdByDeviceId: args.createdByDeviceId,
-      request
-    }
-    void request.then(
-      () => {
-        if (this.mobileRelayPairingOfferInFlight?.request === request) {
-          this.mobileRelayPairingOfferInFlight = null
-        }
-      },
-      () => {
-        if (this.mobileRelayPairingOfferInFlight?.request === request) {
-          this.mobileRelayPairingOfferInFlight = null
-        }
-      }
-    )
-    return request
-  }
-
-  protected async createMobilePairingOfferSerial(
-    args: MobilePairingOfferArgs & { reach: RuntimePairingReach },
-    generation: number
-  ): Promise<MobilePairingOffer> {
-    // Renderer input is untrusted; only explicit local-only may suppress Relay provisioning.
-    const connectionMode = args.connectionMode === 'local-only' ? 'local-only' : 'automatic'
-    const registry = this.deviceRegistry
-    // Expired offers leave through discard so their Relay invites are revoked too.
-    for (const expired of registry?.listExpiredPairingOffers('mobile') ?? []) {
+    for (const expired of this.deviceRegistry?.listExpiredPairingOffers('mobile') ?? []) {
       this.discardPendingMobilePairingDevice(expired.deviceId)
     }
-    if (connectionMode === 'local-only') {
-      return this.createLocalMobilePairingOffer(args)
-    }
-    return this.createAutomaticMobilePairingOffer(args, generation)
-  }
-
-  private queuePendingMobileRelayRevokes(createdByDeviceId?: string): boolean {
-    for (const offer of this.deviceRegistry?.listPendingDevices('mobile', createdByDeviceId) ??
-      []) {
-      if (offer.relayBinding && !this.queueRelayDeviceRevoke(offer.relayBinding)) {
-        return false
-      }
-    }
-    return true
+    return this.createLocalMobilePairingOffer({ ...args, reach: args.reach ?? 'network' })
   }
 
   private createLocalMobilePairingOffer(
@@ -182,19 +101,9 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
     const pendingOffers = registry?.listPendingDevices('mobile', args.createdByDeviceId) ?? []
     const switchingPendingPolicy = hasPendingMobileOfferRequiringRotation(pendingOffers, {
       connectionMode: 'local-only',
-      hasReusablePending: pending != null,
       reach: args.reach,
       createdByDeviceId: args.createdByDeviceId
     })
-    if (
-      (args.rotate || switchingPendingPolicy) &&
-      !this.queuePendingMobileRelayRevokes(args.createdByDeviceId)
-    ) {
-      return pairingUnavailable(
-        'device_registry_unavailable',
-        'Could not persist Relay cleanup before rotating the pairing code.'
-      )
-    }
     const direct = this.createPairingOffer({
       ...args,
       rotate: args.rotate || switchingPendingPolicy,
@@ -213,36 +122,6 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
     return { ...direct, connectionMode: 'local-only' }
   }
 
-  private createAutomaticMobilePairingOffer(
-    args: AutomaticMobilePairingArgs,
-    generation: number
-  ): Promise<MobilePairingOffer> {
-    return mintAutomaticMobilePairingOffer(
-      {
-        validatePrerequisites: (prereqArgs) => this.validatePairingOfferPrerequisites(prereqArgs),
-        getRelayProvider: () => this.mobileRelayPairingProvider,
-        installRelayProvider: this.mobileRelayPairingProviderInstaller,
-        isGenerationCurrent: (gen) => gen === this.mobilePairingOfferGeneration,
-        getDeviceRegistry: () => this.deviceRegistry,
-        getE2EEPublicKey: () => this.getE2EEPublicKey(),
-        createDirectOffer: (directArgs) =>
-          this.createPairingOffer({ ...directArgs, scope: 'mobile' }),
-        storeConnectionMode: (deviceId, mode) =>
-          this.storeMobilePairingConnectionMode(deviceId, mode),
-        setRelayDeviceBinding: (deviceId, binding) => this.setRelayDeviceBinding(deviceId, binding),
-        queuePendingRelayRevokes: (createdByDeviceId) =>
-          this.queuePendingMobileRelayRevokes(createdByDeviceId),
-        queueRelayDeviceRevoke: (binding) => this.queueRelayDeviceRevoke(binding),
-        queueOrRetainRelayDeviceRevoke: (deviceId, binding) =>
-          this.queueOrRetainRelayDeviceRevoke(deviceId, binding),
-        discardPendingDevice: (deviceId) => this.discardPendingMobilePairingDevice(deviceId),
-        superseded: () => this.relayPairingRequestSuperseded()
-      },
-      args,
-      generation
-    )
-  }
-
   private storeMobilePairingConnectionMode(
     deviceId: string,
     connectionMode: MobilePairingConnectionMode
@@ -255,32 +134,9 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
     }
   }
 
-  /** Test-only, dev builds (runtime-relay-endpoint.ts): a paired-desktop offer with a Relay invite. */
-  withTestRelayInvite<T extends { pairingUrl: string; deviceId: string }>(offer: T) {
-    return withTestRelayInvite(offer, {
-      provider: async () => {
-        const install = this.mobileRelayPairingProviderInstaller
-        if (!this.mobileRelayPairingProvider && install) {
-          await withTimeout(install(), RELAY_PROVIDER_INSTALL_WAIT_MS, undefined)
-        }
-        return this.mobileRelayPairingProvider
-      },
-      bind: (deviceId, binding) => this.setRelayDeviceBinding(deviceId, binding),
-      retain: (deviceId, binding) => this.queueOrRetainRelayDeviceRevoke(deviceId, binding)
-    })
-  }
-
-  protected relayPairingRequestSuperseded(): PairingOfferUnavailable {
-    return RELAY_PAIRING_REQUEST_SUPERSEDED
-  }
-
-  /** Drop a never-scanned mobile pending credential after a failed Anywhere mint. */
   discardPendingMobilePairingDevice(deviceId: string): void {
     const device = this.deviceRegistry?.getDevice(deviceId)
     if (!device || device.scope !== 'mobile' || device.lastSeenAt !== 0) {
-      return
-    }
-    if (device.relayBinding && !this.queueRelayDeviceRevoke(device.relayBinding)) {
       return
     }
     try {

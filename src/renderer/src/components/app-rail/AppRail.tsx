@@ -4,7 +4,6 @@ import {
   Blocks,
   BookOpen,
   CalendarClock,
-  Files,
   Layers,
   List,
   PanelLeftDashed,
@@ -241,8 +240,6 @@ export function AppRail({
         return t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')
       case 'automations':
         return t('auto.components.sidebar.SidebarNav.f323383e9a', 'Automations')
-      case 'artifacts':
-        return t('auto.components.sidebar.SidebarNav.artifacts', 'Artifacts')
       case 'skills':
         return t('auto.components.sidebar.SidebarNav.skills', 'Skills')
       case 'plugins':
@@ -263,8 +260,6 @@ export function AppRail({
         return <List {...props} />
       case 'automations':
         return <CalendarClock {...props} />
-      case 'artifacts':
-        return <Files {...props} />
       case 'skills':
         return <BookOpen {...props} />
       case 'plugins':

@@ -138,11 +138,9 @@ export function DesktopPairingNotificationCard({
               'auto.components.mobile.DesktopPairingNotificationToast.publicBadge',
               'External network'
             )
-          : notification.source === 'relay'
-            ? t('auto.components.mobile.DesktopPairingNotificationToast.relayBadge', 'Relay')
-            : notification.source === 'tailnet'
-              ? t('auto.components.mobile.DesktopPairingNotificationToast.tailnetBadge', 'Tailnet')
-              : null
+          : notification.source === 'tailnet'
+            ? t('auto.components.mobile.DesktopPairingNotificationToast.tailnetBadge', 'Tailnet')
+            : null
 
   const description =
     notification.kind === 'cli-offer-created' ? (
@@ -168,12 +166,6 @@ export function DesktopPairingNotificationCard({
       t(
         'auto.components.mobile.DesktopPairingNotificationToast.pairedPublicBody',
         '{{deviceName}} connected from an external network. Revoke access if you did not expect this.',
-        { deviceName }
-      )
-    ) : notification.source === 'relay' ? (
-      t(
-        'auto.components.mobile.DesktopPairingNotificationToast.pairedRelayBody',
-        '{{deviceName}} connected via Orca Relay.',
         { deviceName }
       )
     ) : notification.source === 'tailnet' ? (

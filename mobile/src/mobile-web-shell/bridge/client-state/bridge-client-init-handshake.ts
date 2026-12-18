@@ -51,7 +51,6 @@ export function createPageReadyFrame(): Extract<BridgeClientMessage, { type: 're
     appInactiveFrames: true,
     appResumedFrames: true,
     botItemLinks: true,
-    relayedGroupRooms: true,
-    connectorReturnFrames: true
+    relayedGroupRooms: true
   }
 }

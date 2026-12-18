@@ -1,5 +1,5 @@
 import React from 'react'
-import { GitBranch, Moon, Pause, SquareArrowOutUpRight, Users } from 'lucide-react'
+import { GitBranch, Moon, Pause, SquareArrowOutUpRight } from 'lucide-react'
 import { canHidePoppedOut } from '@/lib/workspace/ownership/window-ownership-client'
 import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { FilterToggleRow } from '@/components/sidebar/worktree-list/controls/FilterToggleRow'
@@ -20,11 +20,6 @@ import {
 } from '../../../../shared/bots/bot-sidebar-host-filter'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import {
-  isSharedBotHost,
-  useSharedBotHosts,
-  useTeamSharingOffered
-} from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import {
   BOT_SIDEBAR_SORT_CHOICES,
   countActiveBotSidebarFilters,
@@ -77,15 +72,8 @@ export function BotSidebarOptionsMenu({
   onMenuOpenChange?: (open: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const sharingOffered = useTeamSharingOffered()
-  const anyShared = useSharedBotHosts().length > 0
-  // Hosts lists only this account's own computers that run a bot, never a shared agent's host.
   const { hostOptions } = useSidebarHostScopeOptions()
-  const botHostOptions = botSidebarHostOptions(
-    hostOptions,
-    entries,
-    (hostId) => anyShared && isSharedBotHost(hostId)
-  )
+  const botHostOptions = botSidebarHostOptions(hostOptions, entries)
   const showHosts = useAppStoreKey('botsVisibleHostIds', (botsVisibleHostIds) =>
     shouldShowBotHostFilter(pickerExecutionHosts(botHostOptions).length, botsVisibleHostIds)
   )
@@ -99,11 +87,9 @@ export function BotSidebarOptionsMenu({
   const activeFilterCount =
     countActiveBotSidebarFilters({
       ...view,
-      hideSharedBots: sharingOffered && view.hideSharedBots,
+      hideSharedBots: false,
       hidePoppedOutBots: showHidePoppedOut && view.hidePoppedOutBots
     }) + Number(hostFiltered)
-  // Only while team sharing is offered and something is shared with this account (or on to undo).
-  const showHideShared = sharingOffered && (anyShared || view.hideSharedBots)
   const title = t('bots.options.title', 'Bot options')
   const choices = BOT_SIDEBAR_SORT_CHOICES.map(({ id }) => ({
     id,
@@ -170,14 +156,6 @@ export function BotSidebarOptionsMenu({
           label={t('bots.options.hidePoppedOut', 'Hide popped-out bots')}
           checked={view.hidePoppedOutBots}
           onChange={(hidePoppedOutBots) => setView({ hidePoppedOutBots })}
-        />
-      ) : null}
-      {showHideShared ? (
-        <FilterToggleRow
-          icon={<Users className="size-3.5" />}
-          label={t('bots.options.hideShared', 'Hide shared agents')}
-          checked={view.hideSharedBots}
-          onChange={(hideSharedBots) => setView({ hideSharedBots })}
         />
       ) : null}
     </SidebarOptionsPopover>

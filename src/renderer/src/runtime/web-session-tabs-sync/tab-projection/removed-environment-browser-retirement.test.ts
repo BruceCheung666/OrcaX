@@ -1,10 +1,10 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   BrowserPage,
   BrowserWorkspace
 } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { applyWebSessionTabsSnapshot } from '../snapshots/snapshot-api'
 import { isLiveEnvironment, type MirrorRowOwnershipState } from '../identity/mirror-row-ownership'
 import { browserWorkspaceOwnedByRemovedEnvironment } from './removed-environment-browser-retirement'

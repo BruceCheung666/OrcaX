@@ -5,9 +5,7 @@ import { GOOGLE_CREDENTIALS_PAGE } from '../../../../src/shared/google/google-cl
 import { hostCopyCodeText, hostCopyMessageText } from './host-copy-text'
 
 const zhHant: Record<string, string> = {
-  'hostCopy.mcpServerRemoved': 'Orca 已移除此伺服器。',
-  'hostCopy.orcaAccountOrgPolicyInvalid': '此裝置的組織原則無效（{{error}}）。',
-  'hostCopy.orcaAccountOrgNotApproved': '此裝置由你的組織管理。'
+  'hostCopy.mcpServerRemoved': 'Orca 已移除此伺服器。'
 }
 const t: Translate = (key, fallback, options) =>
   (zhHant[key] ?? fallback).replace(/\{\{(\w+)\}\}/g, (_slot, name: string) =>
@@ -23,23 +21,6 @@ describe('hostCopyMessageText', () => {
       )
     ).toBe('Orca 已移除此伺服器。')
     expect(hostCopyMessageText('Server not found', t)).toBe('Server not found')
-  })
-})
-
-describe('hostCopyCodeText for Orca account refusals', () => {
-  it('translates both refusals by code, carrying the policy error as sent', () => {
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t, { error: 'bad policy' })).toBe(
-      '此裝置的組織原則無效（bad policy）。'
-    )
-    expect(hostCopyCodeText('orcaAccountOrgNotApproved', t)).toBe('此裝置由你的組織管理。')
-  })
-
-  it("returns null so the host's English shows for a missing param or an unknown code", () => {
-    expect(hostCopyCodeText('orcaAccountOrgPolicyInvalid', t)).toBeNull()
-    expect(hostCopyCodeText('newerHostCode', t)).toBeNull()
-    expect(HOST_COPY.orcaAccountOrgNotApproved).toBe(
-      'This device is managed by your organization. Sign in with an account belonging to an approved organization.'
-    )
   })
 })
 

@@ -121,6 +121,8 @@ struct Index {
   @StorageLink('orcaDocument') private documentKey: string = ''
   @StorageLink('orcaCoveredDocument') private coveredKey: string = ''
   @StorageLink('orcaPaste') private pasteRequest: number = 0
+  @StorageLink('orcaForegroundAlert') private foregroundAlert: string = ''
+  @StorageLink('orcaAlertTop') private alertTop: number = 0
 
   onBackPress(): boolean {
     if (this.pasteRequest) {
@@ -153,6 +155,15 @@ struct Index {
       if (this.documentKey && OrcaShell.active?.current(this.documentKey)) {
         Workspace({ session: OrcaShell.active!.current(this.documentKey)! })
           .visibility(this.documentKey === this.coveredKey ? Visibility.Hidden : Visibility.Visible)
+      }
+      if (this.foregroundAlert && this.documentKey && this.documentKey !== this.coveredKey) {
+        Text(this.foregroundAlert)
+          .width('90%').constraintSize({ maxWidth: 520 })
+          .position({ x: '50%', y: this.alertTop }).translate({ x: '-50%' })
+          .fontSize(16).maxLines(4).textOverflow({ overflow: TextOverflow.Ellipsis })
+          .fontColor($r('sys.color.font_primary'))
+          .padding(16).backgroundColor($r('sys.color.background_primary')).borderRadius(16)
+          .onClick(() => OrcaShell.active?.emit(this.documentKey, 'dismissAlert'))
       }
       if (this.pasteRequest) {
         Stack() {

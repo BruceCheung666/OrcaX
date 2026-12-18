@@ -13,19 +13,10 @@ import { translate } from '@/i18n/i18n'
 import { useMobilePageEscape } from './use-mobile-page-escape'
 import { MobilePageContent } from './MobilePageContent'
 import { useMobileInstallQr } from './use-mobile-install-qr'
-import {
-  canMintMobilePairingOffer,
-  type MobilePairingConnectionMode
-} from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import { useMobilePairingConnectionMode } from './use-mobile-pairing-connection-mode'
-import { useMobilePairingRelayLocalPath } from './use-mobile-pairing-relay-local-path'
 import { useMobilePairingGeneration } from './use-mobile-pairing-generation'
-import { useMobilePairingQrInvalidation } from './use-mobile-pairing-qr-invalidation'
 import { useMobileInstallActions } from './use-mobile-install-actions'
 import { useMobilePagePairedDevices } from './use-mobile-page-paired-devices'
 import { usePairingOfferExpiry } from './use-pairing-offer-expiry'
-import { useMobileRelayMintRecovery } from './use-mobile-relay-status'
-import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import {
   type MobilePairingAddressChange,
   useMobilePairingAddressPreference
@@ -43,15 +34,7 @@ export default function MobilePage(): React.JSX.Element {
   const [pairExpiresAt, setPairExpiresAt] = useState<number | null>(null)
   const [pairingEndpoint, setPairingEndpoint] = useState<string | null>(null)
   const [pairingQrError, setPairingQrError] = useState(false)
-  const [relayMintFailure, setRelayMintFailure] = useState<MobileRelayMintFailure | null>(null)
   const [pairLoading, setPairLoading] = useState(false)
-  const signedIn = useAppStoreFields(
-    ['orcaProfileAuthStatus'],
-    (state) => state.orcaProfileAuthStatus?.state === 'connected'
-  )
-  const refreshAuthStatus = appStoreActions.fetchOrcaProfileAuthStatus
-  const [connectionMode, setConnectionMode] = useMobilePairingConnectionMode()
-  const relayLocalPath = useMobilePairingRelayLocalPath()
   const [networkInterfaces, setNetworkInterfaces] = useState<PairingNetworkInterface[]>([])
   const pairingAddressChangeRef = useRef<(change: MobilePairingAddressChange) => void>(() => {})
   const notifyPairingAddressChange = useCallback(
@@ -83,7 +66,7 @@ export default function MobilePage(): React.JSX.Element {
   const showMobileButton = useAppStoreFields(['settings', 'appRailPreview'], (state) =>
     isRailDestinationShown(state, 'mobile')
   )
-  const updateSettings = appStoreActions.updateSettings
+
   const {
     devices,
     enterFlow: showFirstPairingFlow,
@@ -99,9 +82,6 @@ export default function MobilePage(): React.JSX.Element {
     useMobileInstallActions(platform)
 
   const { generatePairing } = useMobilePairingGeneration({
-    connectionMode,
-    localPath: relayLocalPath,
-    signedIn,
     selectedAddress,
     mountedRef,
     hasGeneratedRef,
@@ -112,21 +92,16 @@ export default function MobilePage(): React.JSX.Element {
     setPairExpiresAt,
     setPairingEndpoint,
     setPairingQrError,
-    setPairLoading,
-    setRelayMintFailure,
-    refreshAuthStatus
+    setPairLoading
   })
   useLayoutEffect(() => {
     pairingAddressChangeRef.current = ({ address, source }) => {
-      const pairingContext = { connectionMode, signedIn }
       if (source === 'user') {
-        if (canMintMobilePairingOffer(pairingContext)) {
-          void generatePairing(true, address ?? '')
-        }
+        void generatePairing(true, address ?? '')
         return
       }
       if (source === 'refresh') {
-        if (hasGeneratedRef.current && canMintMobilePairingOffer(pairingContext)) {
+        if (hasGeneratedRef.current) {
           void generatePairing(true, address)
         }
         return
@@ -138,80 +113,12 @@ export default function MobilePage(): React.JSX.Element {
       setPairQrSize(null)
       setPairingUrl(null)
       setPairingQrError(false)
-      setRelayMintFailure(null)
       setPairLoading(false)
-      if (shouldRegenerate && canMintMobilePairingOffer(pairingContext)) {
+      if (shouldRegenerate) {
         void generatePairing(true, address ?? '')
       }
     }
-  }, [connectionMode, generatePairing, pairLoading, signedIn])
-
-  const handleConnectionModeChange = useCallback(
-    (nextMode: MobilePairingConnectionMode): void => {
-      if (nextMode === connectionMode) {
-        return
-      }
-      // Central invalidation handles QR replacement for both this pick and cross-window preference changes.
-      setRelayMintFailure(null)
-      setConnectionMode(nextMode)
-      void updateSettings({ mobilePairingConnectionMode: nextMode })
-    },
-    [connectionMode, updateSettings, setConnectionMode]
-  )
-
-  const copyRelayDiagnostics = useCallback(async (): Promise<void> => {
-    if (relayMintFailure == null) {
-      return
-    }
-    // Why: users share this payload — the selected address would leak a LAN/Tailscale IP or hostname.
-    const payload = {
-      kind: 'mobile_pairing_relay_failure',
-      preferredConnectionMode: connectionMode,
-      failure: relayMintFailure,
-      at: new Date().toISOString()
-    }
-    try {
-      await window.api.ui.writeClipboardText(JSON.stringify(payload, null, 2))
-      if (mountedRef.current) {
-        toast.success(
-          translate('auto.components.mobile.MobilePage.diagnosticsCopied', 'Diagnostics copied')
-        )
-      }
-    } catch {
-      if (mountedRef.current) {
-        toast.error(
-          translate(
-            'auto.components.mobile.MobilePage.diagnosticsCopyFailed',
-            'Failed to copy diagnostics'
-          )
-        )
-      }
-    }
-  }, [connectionMode, mountedRef, relayMintFailure])
-
-  useMobilePairingQrInvalidation({
-    connectionMode,
-    localPath: relayLocalPath,
-    signedIn,
-    pairLoading,
-    hasGeneratedRef,
-    pairingRequestIdRef,
-    setPairQrDataUrl,
-    setPairQrSize,
-    setPairingUrl,
-    setPairingQrError,
-    setPairLoading,
-    setRelayMintFailure,
-    regenerate: (mode, opts) => void generatePairing(opts.rotate, undefined, mode)
-  })
-
-  // Back from Step 2 keeps relayMintFailure, so gate on the step that shows it.
-  const relayMintFailureShown = stage === 'flow' && stepIdx === 1 && connectionMode === 'automatic'
-  useMobileRelayMintRecovery({
-    failure: relayMintFailureShown ? relayMintFailure : null,
-    busy: pairLoading,
-    onRecover: () => void generatePairing(true)
-  })
+  }, [generatePairing, pairLoading])
 
   const loadNetworkInterfaces = useCallback(async () => {
     const requestId = ++networkInterfacesRequestIdRef.current
@@ -244,20 +151,14 @@ export default function MobilePage(): React.JSX.Element {
     void loadNetworkInterfaces()
   }, [stage, loadNetworkInterfaces])
 
-  const beforeCustomAddressChange = useCallback(
-    async (address: string): Promise<boolean> => {
-      if (!canMintMobilePairingOffer({ connectionMode, signedIn })) {
-        return true
-      }
-      try {
-        const result = await window.api.mobile.getPairingQR({ address, connectionMode })
-        return result.available && result.qrDataUrl !== null
-      } catch {
-        return false
-      }
-    },
-    [connectionMode, signedIn]
-  )
+  const beforeCustomAddressChange = useCallback(async (address: string): Promise<boolean> => {
+    try {
+      const result = await window.api.mobile.getPairingQR({ address, connectionMode: 'local-only' })
+      return result.available && result.qrDataUrl !== null
+    } catch {
+      return false
+    }
+  }, [])
 
   const copyPairingCode = useCallback(async () => {
     if (!pairingUrl) {
@@ -281,13 +182,9 @@ export default function MobilePage(): React.JSX.Element {
   }, [mountedRef, pairingUrl])
 
   // Auto-mint on Step 2 once its prerequisites settle; explicit regeneration owns subsequent mints.
-  const canGenerate = canMintMobilePairingOffer({ connectionMode, signedIn })
+  const canGenerate = pairingAddressSettled
   useEffect(() => {
     if (stage !== 'flow' || stepIdx !== 1 || hasGeneratedRef.current) {
-      return
-    }
-    // Wait for sign-in or LAN; signed-out Relay must not advertise a local-only QR under the Relay label.
-    if (!canGenerate) {
       return
     }
     // Wait for this visit’s address before minting or its replacement could rotate away the just-created credential.
@@ -295,7 +192,7 @@ export default function MobilePage(): React.JSX.Element {
       return
     }
     void generatePairing(false)
-  }, [stage, stepIdx, canGenerate, generatePairing, pairingAddressSettled])
+  }, [stage, stepIdx, generatePairing, pairingAddressSettled])
 
   // Refresh only a code on screen; the old one stays valid for a phone mid-scan.
   const pairingCodeShown = stage === 'flow' && stepIdx === 1 && pairingUrl != null
@@ -311,7 +208,6 @@ export default function MobilePage(): React.JSX.Element {
     setPairQrSize(null)
     setPairingUrl(null)
     setPairingQrError(false)
-    setRelayMintFailure(null)
   }
 
   const enterFlow = (): void => {
@@ -345,9 +241,7 @@ export default function MobilePage(): React.JSX.Element {
 
   useMobilePageEscape(closeMobilePage)
 
-  // Show address waiting as busy separately from pairLoading, or a mode switch could regenerate before address resolution.
-  const awaitingPairingAddress =
-    stage === 'flow' && stepIdx === 1 && canGenerate && !pairingAddressSettled
+  const awaitingPairingAddress = stage === 'flow' && stepIdx === 1 && !pairingAddressSettled
 
   return (
     <MobilePageContent
@@ -373,19 +267,11 @@ export default function MobilePage(): React.JSX.Element {
       openInstallUrl={openInstallUrl}
       pairAnotherDevice={pairAnotherDevice}
       pairLoading={pairLoading || awaitingPairingAddress}
-      connectionMode={connectionMode}
-      handleConnectionModeChange={handleConnectionModeChange}
       pairQrDataUrl={pairQrDataUrl}
       pairQrSize={pairQrSize}
       pairingUrl={pairingUrl}
       pairingEndpoint={pairingEndpoint}
       pairingQrError={pairingQrError}
-      relayMintFailure={
-        connectionMode === 'automatic' && pairQrDataUrl == null ? relayMintFailure : null
-      }
-      onUseLan={() => handleConnectionModeChange('local-only')}
-      onRetryRelay={() => void generatePairing(true)}
-      onCopyRelayDiagnostics={() => void copyRelayDiagnostics()}
       platform={platform}
       refreshingNetworkInterfaces={refreshingNetworkInterfaces}
       revokeDevice={(id) => void revokeDevice(id)}

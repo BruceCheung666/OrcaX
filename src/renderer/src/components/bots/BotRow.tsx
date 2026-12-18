@@ -44,10 +44,7 @@ import { BotUpNextCount } from './BotUpNextCount'
 import { revealBotUpNext } from './bot-up-next-reveal'
 import { setBotPurpose } from './bot-purpose-cache'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
-import { BotShareMark, useBotShareLine } from './sharing/BotShareMark'
 import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
-import { BotTeamShareDialogHost } from './team-share/BotTeamShareDialogHost'
-import { useBotPanelSharing } from './team-share/use-bot-panel-sharing'
 
 type BotRowFold = {
   folded: boolean
@@ -92,7 +89,6 @@ export function BotRow({
   const isUnread = home.isUnread && !offline
   const upNextNew = useBotUpNextUnseen(isMarker ? null : bot)
   const age = isMarker || offline ? null : botRowLineAge(line, now, intlLocale)
-  const shareLine = useBotShareLine(bot)
   const pendingOpen = useSharedBotPendingOpen()
   const opening = !isMarker && pendingOpen?.hostId === bot.hostId && pendingOpen.botId === bot.id
   // A teammate's agent: its owner's computer runs it, named by the share mark, and only the owner manages it.
@@ -120,122 +116,106 @@ export function BotRow({
     }
     openBotFromSidebar(bot, onOpen)
   }
-  const { sharing, setSharing, sharingOffered } = useBotPanelSharing()
   return (
-    <>
-      <BotSidebarRow
-        avatar={<BotAvatar bot={bot} className="size-8 rounded-md text-sm" />}
-        name={bot.name}
-        nameMark={shareLine ? <BotShareMark line={shareLine} /> : null}
-        windowBadge={
-          isMarker && windowMarkerKey ? (
-            <WindowMarkerBadge windowKey={windowMarkerKey} variant="icon" />
-          ) : null
+    <BotSidebarRow
+      avatar={<BotAvatar bot={bot} className="size-8 rounded-md text-sm" />}
+      name={bot.name}
+      windowBadge={
+        isMarker && windowMarkerKey ? (
+          <WindowMarkerBadge windowKey={windowMarkerKey} variant="icon" />
+        ) : null
+      }
+      windowMarkerKey={windowMarkerKey}
+      workspaceId={workspaceId}
+      hostId={bot.hostId}
+      status={offline ? null : status}
+      // The badge alone says it: its tip names the limit and when it resumes.
+      stopTip={
+        !isMarker && !offline && limit
+          ? usageLimitStopBadgeTip(t, limit.stop, now, intlLocale)
+          : null
+      }
+      isUnread={isUnread}
+      isActive={isMarker ? false : isActive || opening}
+      expanded={fold ? !fold.folded : undefined}
+      dimmed={bot.paused || offline}
+      actionsDisabled={offline || shared}
+      dragHandle={dragHandle}
+      beginRename={beginRename}
+      onBeginRenameConsumed={onBeginRenameConsumed}
+      onOpen={open}
+      onRename={async (name) => {
+        try {
+          await updateBot(bot, { name })
+        } catch (error) {
+          throw new Error(botErrorMessage(error))
         }
-        windowMarkerKey={windowMarkerKey}
-        workspaceId={workspaceId}
-        hostId={bot.hostId}
-        status={offline ? null : status}
-        // The badge alone says it: its tip names the limit and when it resumes.
-        stopTip={
-          !isMarker && !offline && limit
-            ? usageLimitStopBadgeTip(t, limit.stop, now, intlLocale)
-            : null
-        }
-        isUnread={isUnread}
-        isActive={isMarker ? false : isActive || opening}
-        expanded={fold ? !fold.folded : undefined}
-        dimmed={bot.paused || offline}
-        actionsDisabled={offline || shared}
-        dragHandle={dragHandle}
-        beginRename={beginRename}
-        onBeginRenameConsumed={onBeginRenameConsumed}
-        onOpen={open}
-        onRename={async (name) => {
-          try {
-            await updateBot(bot, { name })
-          } catch (error) {
-            throw new Error(botErrorMessage(error))
-          }
-        }}
-        age={age}
-        // Time by the name, Up next count under it; both end where the fold strip starts.
-        line={
-          isMarker ? null : line || description || fold || upNextNew > 0 || hostPill || offline ? (
-            <BotRowLineView
-              line={line}
-              fallback={description}
-              unread={isUnread}
-              now={now}
-              down={down}
-              leading={hostPill}
-              trailing={
-                upNextNew > 0 && !offline ? (
-                  <BotUpNextCount
-                    count={upNextNew}
-                    onReveal={() => {
-                      openBotFromSidebar(bot, () => {
-                        onOpen()
-                        revealBotUpNext(bot.id)
-                      })
-                    }}
-                  />
-                ) : null
-              }
-            />
-          ) : null
-        }
-        trailing={
-          fold ? (
-            <BotRowFoldToggle
-              botName={bot.name}
-              fold={fold}
-              working={!offline && status === 'working'}
-            />
-          ) : null
-        }
-        hoverDetails={(keyboardFocus) => (
-          <BotHoverDetails
-            bot={bot}
-            details={details}
-            windowKey={windowMarkerKey}
-            showHostOnFocus={keyboardFocus}
-            onOpenHome={() => {
-              if (windowMarkerKey) {
-                void focusWindowByKey(windowMarkerKey).catch((error: unknown) => {
-                  console.warn('[ownership] Focus bot window failed:', error)
-                })
-                return
-              }
-              openBotHomePanelFromSidebar(bot, onOpen)
-            }}
+      }}
+      age={age}
+      // Time by the name, Up next count under it; both end where the fold strip starts.
+      line={
+        isMarker ? null : line || description || fold || upNextNew > 0 || hostPill || offline ? (
+          <BotRowLineView
+            line={line}
+            fallback={description}
+            unread={isUnread}
+            now={now}
+            down={down}
+            leading={hostPill}
+            trailing={
+              upNextNew > 0 && !offline ? (
+                <BotUpNextCount
+                  count={upNextNew}
+                  onReveal={() => {
+                    openBotFromSidebar(bot, () => {
+                      onOpen()
+                      revealBotUpNext(bot.id)
+                    })
+                  }}
+                />
+              ) : null
+            }
           />
-        )}
-        menuHeader={
-          <BotRowWindowMenuItems
-            bot={bot}
-            home={home}
-            windowKey={windowMarkerKey}
-            offline={offline}
+        ) : null
+      }
+      trailing={
+        fold ? (
+          <BotRowFoldToggle
+            botName={bot.name}
+            fold={fold}
+            working={!offline && status === 'working'}
           />
-        }
-        menuItems={
-          shared ? null : (
-            <BotRowMenuItems
-              bot={bot}
-              home={home}
-              offline={offline}
-              onShare={sharingOffered ? () => setSharing('people') : undefined}
-            />
-          )
-        }
-        menuFooter={shared ? null : <BotRowMenuFooter bot={bot} offline={offline} />}
-        selection={selection}
-      />
-      {sharing === 'people' ? (
-        <BotTeamShareDialogHost bot={bot} onClose={() => setSharing(null)} />
-      ) : null}
-    </>
+        ) : null
+      }
+      hoverDetails={(keyboardFocus) => (
+        <BotHoverDetails
+          bot={bot}
+          details={details}
+          windowKey={windowMarkerKey}
+          showHostOnFocus={keyboardFocus}
+          onOpenHome={() => {
+            if (windowMarkerKey) {
+              void focusWindowByKey(windowMarkerKey).catch((error: unknown) => {
+                console.warn('[ownership] Focus bot window failed:', error)
+              })
+              return
+            }
+            openBotHomePanelFromSidebar(bot, onOpen)
+          }}
+        />
+      )}
+      menuHeader={
+        <BotRowWindowMenuItems
+          bot={bot}
+          home={home}
+          windowKey={windowMarkerKey}
+          offline={offline}
+        />
+      }
+      menuItems={shared ? null : <BotRowMenuItems bot={bot} home={home} offline={offline} />}
+      menuFooter={shared ? null : <BotRowMenuFooter bot={bot} offline={offline} />}
+      selection={selection}
+    />
   )
 }
 

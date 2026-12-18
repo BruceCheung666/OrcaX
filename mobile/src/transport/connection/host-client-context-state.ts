@@ -1,7 +1,6 @@
 import type { RpcClient } from '../rpc/rpc-client-contract'
 import type { HostClientOpenRegistry } from './host-client-open-registry'
 import type { HostClientStoreEntry } from './host-entry-opener'
-import type { RelayHostReachability } from '../relay/relay-host-reachability'
 import type { MobileConnectionPath, StableLogicalRpcClient } from './stable-logical-rpc-client'
 import type { ConnectionState } from './connection-state'
 import type { HostProfile } from '../../host-catalog/host-profile'
@@ -89,22 +88,8 @@ export function createHostClientSelectors(
     getActivePath: (hostId: string): MobileConnectionPath =>
       clientActivePath(entries.get(hostId)?.client),
     getPendingPath: (hostId: string): MobileConnectionPath | null =>
-      clientPendingPath(entries.get(hostId)?.client),
-    isPairingRejected: (hostId: string): boolean =>
-      clientPairingRejected(entries.get(hostId)?.client),
-    getRelayHostReachability: (hostId: string): RelayHostReachability =>
-      clientRelayHostReachability(entries.get(hostId)?.client)
+      clientPendingPath(entries.get(hostId)?.client)
   }
-}
-
-export function clientRelayHostReachability(client: RpcClient | undefined): RelayHostReachability {
-  const logical = client as Partial<StableLogicalRpcClient> | undefined
-  return logical?.getRelayHostReachability?.() ?? 'connecting'
-}
-
-export function clientPairingRejected(client: RpcClient | undefined): boolean {
-  const logical = client as Partial<StableLogicalRpcClient> | undefined
-  return logical?.isPairingRejected?.() ?? false
 }
 
 export function clientActivePath(client: RpcClient | undefined): MobileConnectionPath {

@@ -1,10 +1,6 @@
-// Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
-import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
+import { Copy, Folder, Laptop, Server } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-orca-account'
-import { useBotHostOffline } from '@/lib/bot-host-views'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { copyPathText } from '@/lib/clipboard/copy-path-text'
 import type { Bot } from '../../../../../shared/bot-types'
 import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
@@ -31,24 +27,6 @@ export function BotComputerPage({
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
   const name = useBotComputerName(bot)
-  const serverAccount = useBotHostOrcaAccount(bot.hostId)
-  const serverAccountSettled = useBotHostOrcaAccountSettled(bot.hostId)
-  const ownAccount = useAppStoreKey('orcaProfileAuthStatus')
-  const offline = useBotHostOffline(bot.hostId)
-  // Checking… until the sign-in is read; nothing when it can't be (offline, an older server).
-  const accountLine = (): string | undefined => {
-    if (!(host ? serverAccount : ownAccount)) {
-      return offline || (host && serverAccountSettled)
-        ? undefined
-        : t('bots.settingsView.accountChecking', 'Checking…')
-    }
-    const email = host
-      ? serverAccount?.state === 'signed-in'
-        ? serverAccount.email
-        : undefined
-      : ownAccount?.cloud?.email
-    return email ?? t('settings.bots.group.signedOut', 'Signed out of Orca')
-  }
   const copyPath = (): void => {
     if (folderPath) {
       void copyPathText(folderPath, t('bots.settingsView.pathCopied', 'Path copied'))
@@ -80,11 +58,6 @@ export function BotComputerPage({
               )
             : t('bots.settingsView.thisComputerDetail', 'This computer')
         }
-      />
-      <SettingsInsetRow
-        icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'Orca account')}
-        detail={accountLine()}
       />
       <SettingsInsetRow
         icon={<Folder />}

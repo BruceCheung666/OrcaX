@@ -7,16 +7,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { botMemberSource, type Bot, type BotMember } from '../../../../shared/bot-types'
-import { BOT_ACCESS_COPY } from '../../../../shared/bots/bot-access-copy'
-import { accessRequestPerson } from '../../../../shared/bots/bot-access-request'
-import { AttentionDot } from './AttentionDot'
 import { BotConnectorCaption, BotMemberAvatar, BotOwnerAvatar } from './bot-connector-people'
 import { BotAccessControlLine } from './BotAccessReach'
 import type { BotWhoCanAskService } from './BotWhoCanAskList'
-import { requestLine, useBotWhoCanAsk } from './use-bot-who-can-ask'
+import { useBotWhoCanAsk } from './use-bot-who-can-ask'
 import { BotWhoCanAskPicker } from './BotWhoCanAskPicker'
-import { OrcaCloudSignInLine } from './orca-cloud-sign-in'
-import { refreshAccessRequests } from '@/lib/bot-access-requests'
 import { SettingsInsetGroup } from './settings-view/BotSettingsRows'
 import { useBotConnectorPaged } from './bot-connector-page'
 
@@ -33,48 +28,13 @@ export function BotWhoCanAskInsetList({
 }): React.JSX.Element {
   const t = useTranslate()
   const list = useBotWhoCanAsk(bot, service)
-  const { listed, scopeNote, requests, saving, save, capped, cap } = list
+  const { listed, scopeNote, saving, save, capped, cap } = list
   const addDisabled = service.outsiders === null || capped || saving
   const roleInfo = (member: BotMember) =>
     member.kind === 'role' ? service.roleMeta?.(member.id) : undefined
   return (
     <AskSection>
-      {list.requestsWaitOnSignIn ? (
-        <OrcaCloudSignInLine
-          className="mb-2"
-          text={t('bots.cloudSignIn.accessRequests', 'Access requests need Orca sign-in.')}
-          onSignedIn={refreshAccessRequests}
-        />
-      ) : null}
       <AskRows>
-        {requests.map((request) => {
-          const { id, avatarUrl } = request.requester
-          const person = accessRequestPerson(request)
-          return (
-            <div key={request.requestId} data-inset-row="" className={cn(ROW, 'items-start')}>
-              <AttentionDot />
-              <span className="mt-px size-5.5 shrink-0">
-                <BotMemberAvatar
-                  member={{ id, name: person, ...(avatarUrl ? { avatarUrl } : {}) }}
-                />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium leading-[18px] break-words">{person}</span>
-                <span className="block text-xs leading-4 break-words text-muted-foreground">
-                  {requestLine(request)}
-                </span>
-                <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <Button size="xs" variant="outline" onClick={() => list.review(request)}>
-                    {t('bots.accessRequest.reviewButton', BOT_ACCESS_COPY.review)}
-                  </Button>
-                  <Button size="xs" variant="ghost" onClick={() => list.decline(request)}>
-                    {t('bots.accessRequest.decline', BOT_ACCESS_COPY.decline)}
-                  </Button>
-                </span>
-              </span>
-            </div>
-          )
-        })}
         <OwnerRow owner={list.owner} />
         {listed.map((member) => {
           const isDeletedRole = member.kind === 'role' && roleInfo(member)?.deleted === true

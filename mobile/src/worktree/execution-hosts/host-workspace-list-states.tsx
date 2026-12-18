@@ -3,10 +3,7 @@ import { CircleAlert, FolderTree, KeyRound, WifiOff } from 'lucide-react-native'
 import { MobileNoMatchState, MobileStateView } from '../../components/feedback/MobileStateView'
 import { spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import {
-  isConnectionOutage,
-  verdictDisplayLabel
-} from '../../transport/connection/connection-health'
+import { verdictDisplayLabel } from '../../transport/connection/connection-health'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import {
   selectHostWorkspaceListState,
@@ -72,13 +69,10 @@ export function HostWorkspaceListStates(
       <MobileStateView
         icon={WifiOff}
         title={verdictDisplayLabel(connectionVerdict, t)}
-        message={
-          (isConnectionOutage(connectionVerdict) ? connectionVerdict.detail : undefined) ??
-          t(
-            'worktree.hostWorkspaceListStates.checkHost',
-            'Check that your computer is awake and Orca is running'
-          )
-        }
+        message={t(
+          'worktree.hostWorkspaceListStates.checkHost',
+          'Check that your computer is awake and Orca is running'
+        )}
         action={
           props.onReconnect
             ? { label: t('common.offline.reconnect', 'Reconnect'), onPress: props.onReconnect }

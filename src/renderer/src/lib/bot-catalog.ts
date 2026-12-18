@@ -19,14 +19,9 @@ import { selectBotsEnabled } from './bots-enabled'
 import {
   publishBots as publish,
   readBots,
-  readBotThreadReplies,
   readBotItemsNeedingOwner,
   readBotWaits,
   readBotPairedServerAsk,
-  readBotWebhooks,
-  readBotHostConnectorStatus,
-  readConnectorNeedsSignIn,
-  type BotHostConnectorStatus,
   readHasBot,
   readHasSyncedBot,
   readBotHostIds,
@@ -176,30 +171,6 @@ export function useBotPairedServerAsk(bot: BotRef): boolean {
  *  until one lands, or with no bot. */
 export function useListedBotItemsNeedingOwner(bot: BotRef | null): number | null {
   return useCatalogRead((): number | null => (bot ? readBotItemsNeedingOwner(bot) : null))
-}
-
-/** Whether results can go to an event's thread: the host's Orca Cloud binds it; false for no host. */
-export function useBotThreadReplies(hostId: ExecutionHostId | null): boolean {
-  return useCatalogRead((): boolean => (hostId ? readBotThreadReplies(hostId) : false))
-}
-
-/** Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say, or for no host. */
-export function useBotWebhooks(hostId: ExecutionHostId | null): boolean | undefined {
-  return useCatalogRead((): boolean | undefined => (hostId ? readBotWebhooks(hostId) : undefined))
-}
-
-/** Whether the host must sign in to Orca again before its bots hear anything; re-read on its bots change. */
-export function useConnectorNeedsSignIn(hostId: ExecutionHostId): boolean {
-  return useCatalogRead((): boolean => readConnectorNeedsSignIn(hostId))
-}
-
-/** The host's link to Orca Cloud, from its last bots.list; undefined from an older host or without Orca Cloud. */
-export function useBotHostConnectorStatus(
-  hostId: ExecutionHostId
-): BotHostConnectorStatus | undefined {
-  return useCatalogRead((): BotHostConnectorStatus | undefined =>
-    readBotHostConnectorStatus(hostId)
-  )
 }
 
 /** Settings › Bots › Enable bots, on unless turned off. Off hides every bot surface; the bots and their folders stay. */

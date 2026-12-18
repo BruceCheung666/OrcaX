@@ -146,7 +146,7 @@ function PairConfirmContent({
       if (!mountedRef.current || !attemptIsCurrent) {
         return
       }
-      // Re-pair reuses host id; close cached client so it reloads the persisted endpoint/relay (STA-1840).
+      // Re-pair reuses host id; close cached client so it reloads the persisted endpoint and credentials (STA-1840).
       refreshHostClient(hostId)
       setPaired(true)
       triggerSuccess()

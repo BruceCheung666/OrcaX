@@ -22,8 +22,6 @@ import {
 } from '../composio/composio-client'
 import { ComposioSignInWait } from '../composio/ComposioSignInWait'
 import { composioKeyScopeOf, type ComposioKeyScope } from '../composio/composio-key-client'
-import { askBotInChat } from '../webhooks/ask-bot-in-chat'
-import { webhookSetUpDraft } from '../webhooks/use-webhooks-connector'
 import {
   BOT_APP_CATEGORIES,
   botAppCategoryName,
@@ -33,7 +31,7 @@ import {
 } from './bot-app-catalog'
 import { BotAppBrandLogo } from './BotAppBrandLogo'
 import { BotAppStepHeader } from './BotAppStepParts'
-import { ComposioAccountStep, WebhooksStep } from './BotAppSteps'
+import { ComposioAccountStep } from './BotAppSteps'
 import { CustomAppStep } from './BotAppUrlStep'
 import { composioSignedIn, type ComposioActions, type ComposioPick } from './BotAppComposio'
 import { BotAppsAddedButton, type BotAddedSources } from './BotAppsAdded'
@@ -47,7 +45,6 @@ import { botMcpAppLine } from '../../../../../shared/bots/bot-app-lines'
 
 /** Where Add leads when it isn't Orca's own connector setup, which opens in its own dialog. */
 export type BotAppsStep =
-  | { kind: 'webhooks' }
   | { kind: 'mcp'; app: Extract<BotDirectApp, { route: 'mcp' }> }
   | { kind: 'custom' }
   | { kind: 'composio-account'; app?: ComposioPick; replacing?: ComposioKeyScope }
@@ -97,7 +94,6 @@ export function BotAppsCatalog({
   }
   const close = useCallback(() => onOpenChange(false), [onOpenChange])
   const manage = onManage
-  const webhooks = state.catalog.find((connector) => connector.id === 'webhooks')
   // Which apps the bot has, from its tools alone: no check starts its servers.
   const toolApps = botToolApps(useBotTools(bot, 'none').view)
   // A connector shows once it can be added or when the bot already has it.
@@ -128,13 +124,10 @@ export function BotAppsCatalog({
   const signedIn = composioSignedIn(composio)
   const mineDirect = direct.filter((row) => row.added)
   const byUrl = toolApps.filter((entry) => entry.app === null)
-  const webhooksAdded = webhooks !== undefined && state.added(webhooks)
   const categories = BOT_APP_CATEGORIES.filter((category) =>
     direct.some((row) => row.app.category === category)
   )
-  const custom = useCustomApps(
-    !webhooks || !state.available(webhooks) ? 'off' : webhooksAdded ? 'added' : 'available'
-  )
+  const custom = useCustomApps()
 
   const connectComposio = (app: ComposioPick, attempt: number): void => {
     setStep({ kind: 'composio-wait', app, attempt, error: null })
@@ -182,19 +175,6 @@ export function BotAppsCatalog({
   }
   const back = (): void => setStep(null)
 
-  if (step?.kind === 'webhooks') {
-    return (
-      <WebhooksStep
-        bot={bot}
-        onBack={back}
-        onClose={close}
-        onSetUp={() => {
-          close()
-          askBotInChat(bot, webhookSetUpDraft())
-        }}
-      />
-    )
-  }
   if (step?.kind === 'mcp') {
     const { app } = step
     return (
@@ -277,7 +257,6 @@ export function BotAppsCatalog({
   const added: BotAddedSources = {
     direct: mineDirect,
     byUrl,
-    webhooks: webhooksAdded,
     composio: [...signedIn].map(([slug, label]) => ({
       slug,
       name: composioAppName(
@@ -352,7 +331,7 @@ export function BotAppsCatalog({
         direct={direct}
         renderDirect={directRow}
         custom={custom}
-        onCustom={(id) => setStep({ kind: id === 'url' ? 'custom' : 'webhooks' })}
+        onCustom={() => setStep({ kind: 'custom' })}
         added={added}
         onManage={manage}
         composio={composio}

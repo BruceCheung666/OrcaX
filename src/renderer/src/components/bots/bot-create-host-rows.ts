@@ -11,7 +11,6 @@ export type BotCreateHostAction = 'reconnect' | 'reconnecting' | 'update'
 export type BotCreateHostRow = {
   host: BotCreateHost
   group: 'ready' | 'unavailable'
-  /** OS and other Orca account, or a setup requirement for an SSH-only host. */
   meta: string | null
   /** Not-available rows: the fix, when there is one. */
   action: BotCreateHostAction | null
@@ -22,7 +21,6 @@ export type BotCreateHostRow = {
 export type BotCreateHostRowsInput = {
   /** Hosts that were ready when the list opened; groups stay put while it is open. Null: now. */
   readyAtOpen: ReadonlySet<ExecutionHostId> | null
-  otherAccountOf: (hostId: ExecutionHostId) => string | null
   /** The server-update dialog can update this server. */
   updatable: (environmentId: string) => boolean
   reconnecting: ReadonlySet<string>
@@ -65,7 +63,6 @@ export function botCreateHostRows(
         hint: botCreateHostBlockedHint(host, updatable, t)
       }
     }
-    const account = input.otherAccountOf(host.hostId)
     return {
       host,
       group: ready ? 'ready' : 'unavailable',
@@ -73,12 +70,7 @@ export function botCreateHostRows(
         ? t('bots.new.hostWaking', 'Waking…')
         : host.sleeping
           ? t('bots.new.hostSleeping', 'Sleeping · wakes when used')
-          : [
-              hostPlatformDisplayName(host.platform),
-              account ? t('bots.new.hostAs', 'as {{account}}', { account }) : null
-            ]
-              .filter(Boolean)
-              .join(' · ') || null,
+          : hostPlatformDisplayName(host.platform) || null,
       action: null,
       hint: null
     }

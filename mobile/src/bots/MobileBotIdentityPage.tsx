@@ -32,7 +32,6 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { triggerSelection } from '../platform/haptics/haptics'
 import { ImageLibraryPermissionError } from '../platform/media-picking/media-picker-contract'
 import { useMediaPicker } from '../platform/media-picking/media-picker'
-import { SettingsNote } from '../settings/settings-screen-frame'
 import { radii, spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
@@ -295,11 +294,6 @@ export function MobileBotIdentityPage(props: {
           onPress={() => void choosePhoto()}
         />
       </ListGroup>
-      {bot.slack ? (
-        <SettingsNote>
-          {t('bots.picture.slackToo', 'Changes your bot’s picture in Slack too.')}
-        </SettingsNote>
-      ) : null}
     </>
   )
 }

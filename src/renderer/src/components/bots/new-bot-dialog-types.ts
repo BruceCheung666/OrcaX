@@ -4,7 +4,6 @@ import type { BotAgentSetup } from '../../../../shared/bots/bot-agent-setup'
 import type { BotProposal } from '../../../../shared/bots/bot-proposal'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { BotOfferDialogAcceptance } from './use-bot-offer-host-choice'
-import type { NewBotShareSource } from './sharing/new-bot-from-share'
 
 export type NewBotDialogProps = {
   open: boolean
@@ -41,7 +40,7 @@ export type NewBotDialogProps = {
   /** Made from a reviewed link, said in place of the description: its picture first, Ask picked first,
    *  and Back returns to the review.
    *  Create writes the reviewed bot, so there is no purpose to type. */
-  fromShare?: NewBotShareSource
+
   /** From a bot's card: the new bot is recorded against it, on whichever computer accepts it. */
   offerAcceptance?: BotOfferDialogAcceptance
 }

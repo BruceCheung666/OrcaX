@@ -11,7 +11,6 @@ import {
 } from '../../../../src/shared/bots/bot-item-actor-name'
 import { botItemQuestionShape } from '../../../../src/shared/bots/bot-item-ask'
 import type { BotItem, BotItemEvent } from '../../../../src/shared/bots/bot-items'
-import type { Bot } from '../../../../src/shared/bot-types'
 import { botInitial } from '../../../../src/shared/bots/bot-avatar-fallback'
 import {
   createBotItemSendingCueHook,
@@ -76,7 +75,6 @@ function CommentFace({
 }
 
 export function MobileBotItemCommentCard({
-  viewer,
   item,
   entry,
   attachments,
@@ -91,8 +89,6 @@ export function MobileBotItemCommentCard({
   sent,
   asking = false
 }: {
-  /** The bot as this phone has it: a teammate's copy names who is looking. */
-  viewer: Pick<Bot, 'shareViewer'>
   item: BotItem
   entry: Pick<Extract<BotItemActivityEntry, { kind: 'comment' }>, 'event' | 'replyTo' | 'waiting'> &
     Partial<
@@ -128,7 +124,7 @@ export function MobileBotItemCommentCard({
   const shape = botItemQuestionShape(event.data)
   const text = mobileBotItemCommentWords({ ...event.data, text: entry.beside ?? shape.body })
   const showSender = showsBotItemSenderHeader(event.actor)
-  const name = showSender ? botItemActorName(event, item, t, viewer) : undefined
+  const name = showSender ? botItemActorName(event, item, t) : undefined
   return (
     <View ref={ref} style={[styles.card, !showSender && styles.systemRow]}>
       {flash ? <CommentFlash key={flash.at} still={flash.still} end={flash.end} /> : null}

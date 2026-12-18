@@ -17,13 +17,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { createDefaultLocalOrcaProfile } from '../../../../../shared/orca-profiles/orca-profiles'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { createAgentCliAutoUpdate } from '../../../../agent-cli-update/agent-cli-auto-update'
-import {
-  getActiveAgentCliPolicy,
-  initializeActiveTeamProfile
-} from '../../../../orca-profiles/cloud-auth/active-team-capabilities'
 import {
   closeTestStores,
   createStore,
@@ -50,7 +45,6 @@ const set = AGENT_CLI_UPDATE_METHODS.find((m) => m.name === 'agentCliUpdate.cons
 const originalPlatform = process.platform
 beforeEach(() => {
   testState.dir = mkdtempSync(join(tmpdir(), 'cli-consent-'))
-  initializeActiveTeamProfile(testState.dir, createDefaultLocalOrcaProfile(1))
   vi.stubEnv('ORCA_DESKTOP_CORE_OWNER', 'main')
 })
 afterEach(async () => {
@@ -182,41 +176,6 @@ it('hides optimistic Auto from reads and admission through an indeterminate flus
   pending.reject(new ProfileStateWriterError('io', 'disk error', 'indeterminate'))
   await expect(save).rejects.toThrow('disk error')
   await blocked()
-  runner.dispose()
-})
-
-it('treats a forced Auto conflicting with managed app updates as pending across admission and reads', async () => {
-  const { store, runtime, owner } = setup()
-  registerAgentCliConsent(runtime, store)
-  vi.useFakeTimers({ toFake: ['Date'], now: 10_000 })
-  const cloud = { userId: 'u', cloudProfileId: 'c', email: 'u@example.test', linkedAt: 1 }
-  const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
-  initializeActiveTeamProfile(
-    testState.dir,
-    profile
-  )({
-    identity: cloud,
-    accessToken: 'a',
-    refreshToken: 'r',
-    expiresAt: 70_000,
-    capabilities: {
-      flags: { team_settings: true },
-      refreshedAt: 1,
-      receivedAt: 10_000,
-      refreshedAtSource: 'server',
-      teamPolicy: { orgIds: ['o'], agentCliUpdateMode: 'auto', disableUpdates: true }
-    }
-  })
-  expect(getActiveAgentCliPolicy()).toBe('pending')
-  expect(await get.handler({}, owner)).toMatchObject({
-    policy: 'pending',
-    effective: 'off',
-    canAuto: false
-  })
-  const busy = vi.fn(() => true)
-  const runner = createAgentCliAutoUpdate(store, busy, vi.fn())
-  expect(await runner.autoPlan()).toBeNull()
-  expect(busy).not.toHaveBeenCalled()
   runner.dispose()
 })
 

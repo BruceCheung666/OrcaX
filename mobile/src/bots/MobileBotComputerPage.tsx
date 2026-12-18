@@ -1,7 +1,6 @@
-// Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Pressable } from 'react-native'
-import { CircleUserRound, Copy, Folder, Laptop } from 'lucide-react-native'
+import { Copy, Folder, Laptop } from 'lucide-react-native'
 import { ListRow } from '../components/list/ListGroup'
 import { SheetHeader } from '../components/nav-bar/SheetHeader'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -10,12 +9,8 @@ import { SettingsSection } from '../settings/settings-screen-frame'
 import { feedback, spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
-import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { readOrcaAccount } from './new-bot-host-reads'
 
 export function MobileBotComputerPage(props: {
-  client: RpcClient | null
-  online: boolean
   hostName: string
   folderPath: string | null
   banner: ReactNode
@@ -26,38 +21,7 @@ export function MobileBotComputerPage(props: {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const clipboard = useClipboardWriter()
-  const { client, online, folderPath } = props
-  // Undefined while checking; null when the host can't say.
-  const [account, setAccount] = useState<{ state: string; email?: string } | null | undefined>(
-    undefined
-  )
-  useEffect(() => {
-    if (!client || !online) {
-      return
-    }
-    let live = true
-    void readOrcaAccount(client).then((answer) => {
-      if (live) {
-        setAccount(answer)
-      }
-    })
-    return () => {
-      live = false
-    }
-  }, [client, online])
-  // The desktop's line for a server's account: nothing when Orca Cloud isn't set up or can't be read.
-  const accountLine =
-    account === undefined
-      ? online
-        ? t('bots.settings.accountChecking', 'Checking…')
-        : undefined
-      : !account || account.state === 'unconfigured'
-        ? undefined
-        : account.state === 'signed-in'
-          ? account.email
-          : account.state === 'signed-out'
-            ? t('bots.settings.signedOut', 'Signed out of Orca')
-            : t('bots.settings.signInChanged', 'Orca sign-in changed')
+  const { folderPath } = props
   const icon = (Icon: typeof Laptop) => <Icon size={18} color={colors.textSecondary} />
   return (
     <>
@@ -80,11 +44,6 @@ export function MobileBotComputerPage(props: {
             'bots.settings.computerDetail',
             'Runs this bot’s chats, tools and automations'
           )}
-        />
-        <ListRow
-          leading={icon(CircleUserRound)}
-          title={t('bots.settings.orcaAccount', 'Orca account')}
-          value={accountLine}
         />
         {folderPath ? (
           <ListRow

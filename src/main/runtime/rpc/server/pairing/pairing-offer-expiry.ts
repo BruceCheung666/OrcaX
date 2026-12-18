@@ -62,7 +62,7 @@ export function withoutExpiredUnboundOffers(
   devices: DeviceEntry[],
   seen: ReadonlySet<string>
 ): DeviceEntry[] {
-  const unbound = new Set(expiredPairingOffers(devices, seen).filter((d) => !d.relayBinding))
+  const unbound = new Set(expiredPairingOffers(devices, seen))
   return unbound.size === 0 ? devices : devices.filter((d) => !unbound.has(d))
 }
 
@@ -79,7 +79,6 @@ export function withoutStaleUnreusableUnboundOffers(
   const stale = new Set(
     pendingPairingOffers(devices, scope, seen).filter(
       (d) =>
-        !d.relayBinding &&
         !hasSessionToken(d) &&
         d.createdByDeviceId === createdByDeviceId &&
         sameGrants(d, grants) &&
@@ -89,12 +88,11 @@ export function withoutStaleUnreusableUnboundOffers(
   return stale.size === 0 ? devices : devices.filter((d) => !stale.has(d))
 }
 
-/** Rotate on a mode or issuer reach change, or when a pending Relay offer cannot be reused. */
+/** Rotate on a mode or issuer reach change. */
 export function hasPendingMobileOfferRequiringRotation(
   offers: readonly DeviceEntry[],
   policy: {
     connectionMode: MobilePairingConnectionMode
-    hasReusablePending: boolean
     reach: RuntimePairingReach
     createdByDeviceId?: string
   }
@@ -102,7 +100,6 @@ export function hasPendingMobileOfferRequiringRotation(
   return offers.some(
     (offer) =>
       mobilePairingConnectionModeOf(offer) !== policy.connectionMode ||
-      (!policy.hasReusablePending && offer.relayBinding !== undefined) ||
       // The owner's list includes delegated offers. Only compare reach for the same issuer.
       (offer.createdByDeviceId === policy.createdByDeviceId &&
         (offer.pairingReach ?? 'network') !== policy.reach)

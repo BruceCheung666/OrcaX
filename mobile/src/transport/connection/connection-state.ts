@@ -6,5 +6,5 @@ export type ConnectionState =
   | 'reconnecting'
   | 'auth-failed'
 
-// Attention nudges probe healthy relays; only a network change justifies replacing the socket.
+// Attention nudges probe healthy connections; only a network change justifies replacing the socket.
 export type ForegroundNudgeReason = 'focus' | 'app-resume' | 'network-change'

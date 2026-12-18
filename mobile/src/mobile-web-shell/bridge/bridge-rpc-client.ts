@@ -3,10 +3,6 @@ import type {
   BridgeRpcClientOptions
 } from './client-state/bridge-rpc-client-contract'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import {
-  createPageConnectorReturnClaims,
-  emitPageConnectorReturn
-} from './page-lifecycle/bridge-connector-return'
 import { createBridgeAppPresence } from './page-lifecycle/page-swap-safety'
 import type { SendRequestOptions } from '../../transport/rpc/unvalidated-rpc-request-port'
 import type { ConnectionState } from '../../transport/connection/connection-state'
@@ -154,7 +150,6 @@ export function createBridgeRpcClient(options: BridgeRpcClientOptions): BridgeRp
       shellSession.accept(message)
       back.reassert()
       terminalKeys.reassert()
-      connectorReturnClaims.reassert()
     },
     acceptState: (connection) => acceptState(cache.apply(connection)),
     acceptConnectionPath: (connection) => acceptState(cache.applyPath(connection)),
@@ -163,7 +158,6 @@ export function createBridgeRpcClient(options: BridgeRpcClientOptions): BridgeRp
     acceptParked: handshake.stop,
     acceptAppInactive: appPresence.acceptAppInactive,
     acceptAppResumed: appPresence.acceptAppResumed,
-    acceptConnectorReturn: emitPageConnectorReturn,
     acceptTerminalKey: (key, inputOwner) => terminalKeys.accept(key, inputOwner)
   })
 
@@ -257,7 +251,6 @@ export function createBridgeRpcClient(options: BridgeRpcClientOptions): BridgeRp
     closed = true
     handshake.stop()
     back.clear()
-    connectorReturnClaims.clear()
     appPresence.disarm()
     subscriptions.closeAll()
     sendFrame({ v: BRIDGE_PROTOCOL_VERSION, type: 'close' })
@@ -274,9 +267,6 @@ export function createBridgeRpcClient(options: BridgeRpcClientOptions): BridgeRp
     hasGrant
   })
   const terminalKeys = createBridgeClientTerminalKeys(notifications.notifyTerminalKeyRailClaim)
-  const connectorReturnClaims = createPageConnectorReturnClaims(
-    notifications.notifyConnectorReturnClaim
-  )
 
   const unsubscribeFromMessages = options.onMessage(receive)
   handshake.start()
@@ -327,7 +317,6 @@ export function createBridgeRpcClient(options: BridgeRpcClientOptions): BridgeRp
       notifications.notifyPageLocation(href)
     },
     claimBack: back.claim,
-    claimConnectorReturns: connectorReturnClaims.set,
     close,
     ...shellSessionListeners(shellSession),
     claimTerminalKeyRail: terminalKeys.claim,

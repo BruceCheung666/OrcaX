@@ -29,12 +29,6 @@ export function useConfirmBotAgentSwitch(): (
               {translate('bots.agentSwitch.kept', 'Kept: soul, memory, automations, connectors')}
             </li>
             <li>{translate('bots.agentSwitch.notKept', 'Not kept: the current conversation')}</li>
-            <li>
-              {translate(
-                'bots.agentSwitch.threads',
-                "Slack threads with an existing Orca chat keep that chat's agent"
-              )}
-            </li>
           </ul>
         ),
         confirmLabel: translate('bots.agentSwitch.action', 'Switch to {{agent}}', { agent }),

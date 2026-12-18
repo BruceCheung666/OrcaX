@@ -8,7 +8,6 @@ import {
 } from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { WEBHOOK_HOOK_ID_PATTERN } from '../../../../../../shared/connector-webhook-contract'
 import { NativeChatInlineVisual } from './NativeChatInlineVisual'
-import { NativeChatWebhookCard } from '../../NativeChatWebhookCard'
 import type { NativeChatVisualOwner } from './native-chat-visual-owner'
 import { useNativeChatVisualOwner } from './native-chat-visual-owner'
 import {
@@ -42,7 +41,7 @@ function createVisualExtension(
   owner: NativeChatVisualOwner,
   nonce: string
 ): CommentMarkdownExtension {
-  function VisualPlaceholder({ node: _node, ...props }: DivProps): React.JSX.Element {
+  function VisualPlaceholder({ node: _node, ...props }: DivProps): React.JSX.Element | null {
     const { nonce: placeholderNonce, file, title, hook } = placeholderAttributes(props)
     // Only the parser's own placeholders carry this message's nonce; the fields are re-checked anyway.
     if (
@@ -50,7 +49,7 @@ function createVisualExtension(
       typeof hook === 'string' &&
       WEBHOOK_HOOK_ID_PATTERN.test(hook)
     ) {
-      return <NativeChatWebhookCard owner={owner} hookId={hook} />
+      return null
     }
     if (
       placeholderNonce !== nonce ||

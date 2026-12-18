@@ -42,7 +42,6 @@ type ClientGetters = Partial<
     | 'getGeneration'
     | 'getActivePath'
     | 'getPendingPath'
-    | 'getRelayHostReachability'
     | 'onConnectionPathChange'
   >
 >

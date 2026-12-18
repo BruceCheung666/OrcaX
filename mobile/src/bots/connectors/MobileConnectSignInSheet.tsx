@@ -1,4 +1,4 @@
-// Linear's, GitHub's or Google's sign-in on the phone: the page open in Orca's browser on the computer, with
+// Google's sign-in on the phone: the page open in Orca's browser on the computer, with
 // only typing under it. The setup reopens once the sign-in ends.
 import type { ComponentProps } from 'react'
 import { View } from 'react-native'
@@ -26,7 +26,6 @@ export function MobileConnectSignInSheet(
   > & {
     /** The sign-in's tab; null while none shows. */
     tab: MobileBrowserTab | null
-    source: 'linear' | 'github' | 'google'
     onCancel: () => void
   }
 ) {
@@ -34,7 +33,7 @@ export function MobileConnectSignInSheet(
   const t = useMobileTranslation()
   // The session's toast sits under this sheet's modal, so the page's notices show here.
   const { message, showToast } = useTransientToast()
-  const { tab, source, onCancel, ...pane } = props
+  const { tab, onCancel, ...pane } = props
   return (
     <BottomDrawer
       visible={tab !== null}
@@ -47,7 +46,7 @@ export function MobileConnectSignInSheet(
         <View style={styles.root}>
           <SheetHeader
             title={t('bots.connect.signInTo', 'Sign in to {{app}}', {
-              app: BOT_CONNECTOR_NAMES[source]
+              app: BOT_CONNECTOR_NAMES.google
             })}
             subtitle={pageHost(tab.url)}
             leading={{ label: t('common.cancel', 'Cancel'), onPress: onCancel }}

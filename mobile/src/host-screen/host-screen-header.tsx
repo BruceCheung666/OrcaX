@@ -3,7 +3,6 @@ import { Pressable, Text, type HostInstance } from 'react-native'
 import {
   CalendarClock,
   ChevronLeft,
-  Link,
   List,
   MoreHorizontal,
   PanelLeftClose,
@@ -31,8 +30,6 @@ import {
 import { useHostOfflineBanner } from '../components/host-connection/HostOfflineBanner'
 import { formatOfflineAsOfTime } from '../components/host-connection/offline-as-of-time'
 import type { HostScreenController } from './use-host-screen-controller'
-import { HostSharedLinksSheet } from './host-shared-links-sheet'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../src/shared/execution-host/execution-host'
 import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../src/shared/mcp-servers/mcp-servers'
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
 
@@ -69,9 +66,8 @@ export function HostConnectionStatus({
       hasData: true,
       asOf: catalog.readAt
     })?.asOf ?? null
-  // A relay's own reason (sign in, computer off) says more than a time.
   const offlineSince =
-    outage && !connectionVerdict.detail && offlineAsOf !== null
+    outage && offlineAsOf !== null
       ? t('hostScreen.hostScreenHeader.offlineSince', 'Offline since {{time}}', {
           time: formatOfflineAsOfTime(offlineAsOf, t, uiLocale)
         })
@@ -140,15 +136,9 @@ export function HostScreenHeader({ controller }: { controller: HostScreenControl
   } = controller
   const moreRef = useRef<HostInstance>(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [sharedLinksOpen, setSharedLinksOpen] = useState(false)
-  if (hidden && (menuOpen || sharedLinksOpen)) {
+  if (hidden && menuOpen) {
     setMenuOpen(false)
-    setSharedLinksOpen(false)
   }
-  // The computer's own bot links, once it lists bots; a server's live under that server's account.
-  const listsBots = controller.bots.some(
-    (entry) => entry.kind === 'listed' && entry.hostId === LOCAL_EXECUTION_HOST_ID
-  )
   const showRefreshLine = useRefreshHint(controller.catalog.revalidating)
   const disconnected = connState !== 'connected'
   // Only on a host that serves MCP servers; a host that hasn't answered yet lists nothing.
@@ -189,18 +179,6 @@ export function HostScreenHeader({ controller }: { controller: HostScreenControl
             disabled: disconnected,
             closeBeforePress: true,
             onPress: () => actions.navigateFromHostList(`${hostPath}/mcp`)
-          }
-        ]
-      : []),
-    ...(listsBots
-      ? [
-          {
-            id: 'shared-links',
-            label: t('hostScreen.hostScreenHeader.sharedLinks', 'Shared links'),
-            icon: Link,
-            disabled: disconnected,
-            closeBeforePress: true,
-            onPress: () => setSharedLinksOpen(true)
           }
         ]
       : []),
@@ -260,13 +238,6 @@ export function HostScreenHeader({ controller }: { controller: HostScreenControl
           anchorRef={moreRef}
           groups={[navigationGroup, hostGroup]}
           onClose={() => setMenuOpen(false)}
-        />
-      ) : null}
-      {listsBots ? (
-        <HostSharedLinksSheet
-          controller={controller}
-          visible={sharedLinksOpen}
-          onClose={() => setSharedLinksOpen(false)}
         />
       ) : null}
     </>

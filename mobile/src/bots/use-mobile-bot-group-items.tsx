@@ -122,7 +122,6 @@ function MemberItemsReader({
     chats,
     workers,
     items: allItems,
-    access: null,
     itemCount: 0
   })
   const asks = useMemo(() => {

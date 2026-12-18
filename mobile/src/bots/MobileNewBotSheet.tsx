@@ -22,7 +22,6 @@ import { botTemplate } from '../../../src/shared/bots/bot-templates'
 import { botTemplateWord } from '../../../src/shared/bots/bot-template-text'
 import { MobileBotTemplatesSheet } from './MobileBotTemplatesSheet'
 import { MobileBotImportSheet, type BotImportFrom } from './MobileBotImportSheet'
-import { MobileBotShareReceiveSheet } from './sharing/MobileBotShareReceiveSheet'
 import { useBotImportSources } from './bot-import-host-reads'
 import { botImportNudge } from '../../../src/shared/bots/bot-import'
 import { BOT_NAME_MAX_LENGTH, type BotAgent } from '../../../src/shared/bot-types'
@@ -44,8 +43,7 @@ import {
   NewBotPurposeUpdateNotice,
   isOlderHostPurposeRefusal,
   NewBotRunsOnRow,
-  useNewBotAgentChoices,
-  useOtherOrcaAccount
+  useNewBotAgentChoices
 } from './MobileNewBotPickers'
 
 type NewBotSheetProps = {
@@ -54,16 +52,10 @@ type NewBotSheetProps = {
   computerId: string | null
   /** Runs on's choices: this computer, then each server. */
   computers: readonly NewBotComputer[]
-  /** The bots on a computer now, so a template's name is free there ("Pull request review 2"), and a
-   *  link one was made from offers that bot. */
   botsOn: (computerId: string) => readonly ListedBot[]
-  /** Opens a bot already made from a pasted link or an earlier import, `homeDraft` in its Home Chat;
-   *  absent, From a link doesn't show. */
   onOpenBot?: (bot: ListedBot, computer: NewBotComputer, homeDraft?: string) => void
   /** The route to a computer's bots.create; null once it can't be reached. */
   clientFor: (computerId: string) => RpcClient | null
-  /** The route to the paired computer that reaches it, whose Orca account a server's is compared with. */
-  pairedClientFor: (computerId: string) => RpcClient | null
   onClose: () => void
   /** The form's drawer finished closing, when a picker hasn't replaced it. */
   onAfterClose?: () => void
@@ -117,8 +109,6 @@ function NewBotForm(props: NewBotSheetProps) {
   }
   // Import from another app stays under the computer and agent pickers it opens.
   const [importing, setImporting] = useState(false)
-  // From a link stays under the computer and agent pickers it opens.
-  const [receiving, setReceiving] = useState(false)
   const listed = props.computers.find((entry) => entry.id === computerId)
   // A chosen computer that drops out keeps its name, unreachable, so Runs on can move the draft.
   const [lastChosen, setLastChosen] = useState(listed)
@@ -135,10 +125,6 @@ function NewBotForm(props: NewBotSheetProps) {
   // kept; until it answers, the kept one shows.
   const kept = keptAgent(picked, seed, answer)
   const agent = kept ?? answer?.defaultAgent ?? choices?.[0] ?? 'claude'
-  const otherAccount = useOtherOrcaAccount(
-    computer?.hostId.startsWith('runtime:') ? client : null,
-    computer ? props.pairedClientFor(computer.id) : null
-  )
   // Runs on shows when there is another computer to pick, and, locked, for a seed's pinned one.
   const choosesComputer = props.computers.length > 1 || seed !== undefined || !listed
   const trimmed = name.trim()
@@ -230,7 +216,6 @@ function NewBotForm(props: NewBotSheetProps) {
   const note = newBotComputerNote(t, {
     host: computer?.label ?? '',
     reachable: client !== null,
-    otherAccount,
     noAgents: choices?.length === 0
   })
   const pickerNote = note ? <SettingsNote>{note}</SettingsNote> : null
@@ -297,24 +282,8 @@ function NewBotForm(props: NewBotSheetProps) {
         onAfterClose={props.onAfterClose}
         onCreate={(importName, importFrom) => void create({ name: importName, importFrom })}
       />
-      {props.onOpenBot ? (
-        <MobileBotShareReceiveSheet
-          visible={props.visible && receiving && picking === null}
-          client={client}
-          bots={computer ? props.botsOn(computer.id) : []}
-          agent={agent}
-          pickerRows={pickerRows}
-          pickerNote={pickerNote}
-          ready={agentsReady}
-          onBack={() => setReceiving(false)}
-          onClose={props.onClose}
-          onAfterClose={props.onAfterClose}
-          onCreated={(bot) => computer && props.onCreated(bot, computer)}
-          onOpenBot={(bot) => computer && props.onOpenBot?.(bot, computer)}
-        />
-      ) : null}
       <BottomDrawer
-        visible={props.visible && !importing && !receiving && picking === null}
+        visible={props.visible && !importing && picking === null}
         dismissible={!creating}
         onClose={props.onClose}
         onAfterClose={props.onAfterClose}
@@ -413,15 +382,6 @@ function NewBotForm(props: NewBotSheetProps) {
                 }}
               />
             )}
-            {props.onOpenBot && !seed ? (
-              <ListRow
-                key="link"
-                title={t('bots.share.receive.fromLink', 'From a link')}
-                navigates
-                busy={creating}
-                onPress={() => setReceiving(true)}
-              />
-            ) : null}
           </SettingsSection>
         )}
       </BottomDrawer>

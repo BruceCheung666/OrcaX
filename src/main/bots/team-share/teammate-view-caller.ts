@@ -3,7 +3,6 @@
 // workspace by the window's key for it (`person:`) where the teammate's devices name the Home. Another
 // teammate's connection that names them (`teammateView` on its auth) is one more such device, its
 // viewer that teammate.
-import { pairedTeammateViewHost } from '../../../shared/remote-runtime/pairing/paired-teammate-views'
 import { teamSharingOn } from './team-sharing-switch'
 import type { Bot } from '../../../shared/bot-types'
 import { botShareUsable } from '../../../shared/bots/bot-team-shares'
@@ -21,22 +20,13 @@ import type {
   RpcCallerScope
 } from '../../runtime/rpc/callers/rpc-caller-scope'
 import { withWorkspaceIds } from './teammate-wire-workspace-values'
-import { sharedHostKey } from '../../../shared/remote-runtime/pairing/shared-host-keys'
 import type { TeammateViewAuth } from '../../../shared/remote-runtime/pairing/teammate-view-auth'
 
 const VIEW_DEVICE_PREFIX = 'owner-view:'
 const PEER_VIEW_DEVICE_PREFIX = 'peer-view:'
 
-/** The window's environment selector for its view of a teammate's workspace (`teammateViewOwner`)
- *  that this computer answers in-process: the agent is hosted here. A view on an agent shared with
- *  this computer goes to its host, as that share's own calls do (shared-bot-host-key.ts). */
 export function isTeammateViewSelector(selector: string | null | undefined): boolean {
-  return (
-    typeof selector === 'string' &&
-    isTeammateViewOwner(selector) &&
-    !sharedHostKey(selector) &&
-    !pairedTeammateViewHost(selector)
-  )
+  return isTeammateViewOwner(selector)
 }
 
 /** The view's own device, whose picks are its own and are never saved. */

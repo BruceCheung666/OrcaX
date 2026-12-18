@@ -7,10 +7,7 @@ import {
   decrypt,
   decryptBytes
 } from '../../../../../shared/remote-runtime/e2ee/node/e2ee-crypto'
-import {
-  DesktopMobileE2EEV2Session,
-  type DesktopMobileE2EEV2Context
-} from './mobile-e2ee-v2-desktop-session'
+import { DesktopMobileE2EEV2Session } from './mobile-e2ee-v2-desktop-session'
 import type { DesktopMobileE2EEV2OutboundItem as V2OutboundItem } from './mobile-e2ee-v2-desktop-outbound'
 import { handleDesktopMobileE2EEV2Inbound } from './mobile-e2ee-v2-desktop-inbound'
 import {
@@ -42,11 +39,7 @@ export type E2EEChannelOptions = {
   resolveAuthenticatedDeviceKey?: (deviceId: string) => DeviceKeyResolution<E2EEAuthenticatedDevice>
   onReady: (channel: E2EEChannel, device: E2EEAuthenticatedDevice) => void
   onError: (code: number, reason: string) => void
-  transportContext?: DesktopMobileE2EEV2Context
-  requireV2?: boolean
   outboundMemoryBudget?: MobileE2EEOutboundMemoryBudget
-  /** Pre-completed v2 hello/ready from relay upgrade headers; skips awaiting_hello. */
-  initialV2Session?: DesktopMobileE2EEV2Session
 }
 
 type E2EEMessageHandler = (
@@ -68,8 +61,6 @@ export class E2EEChannel {
   >
   private readonly onReady: (channel: E2EEChannel, device: E2EEAuthenticatedDevice) => void
   private readonly onError: (code: number, reason: string) => void
-  private readonly transportContext: DesktopMobileE2EEV2Context
-  private readonly requireV2: boolean
   private readonly outbound: MobileE2EEDesktopOutboundOwner
   private v2Session: DesktopMobileE2EEV2Session | null = null
   // Install the handler after readiness so its reply closure has encryption state.
@@ -91,8 +82,6 @@ export class E2EEChannel {
     this.resolvers = options
     this.onReady = options.onReady
     this.onError = options.onError
-    this.transportContext = options.transportContext ?? { transport: 'direct' }
-    this.requireV2 = options.requireV2 ?? false
     this.outbound = new MobileE2EEDesktopOutboundOwner(
       ws,
       () => Boolean(this.sharedKey),
@@ -100,11 +89,6 @@ export class E2EEChannel {
       this.capabilitySource,
       options.outboundMemoryBudget
     )
-
-    if (options.initialV2Session) {
-      this.v2Session = options.initialV2Session
-      this.state = 'awaiting_auth'
-    }
 
     this.handshakeTimer = setTimeout(() => {
       this.onError(4002, 'E2EE handshake timeout')
@@ -205,7 +189,7 @@ export class E2EEChannel {
       const session = DesktopMobileE2EEV2Session.create({
         hello,
         serverSecretKey: this.serverSecretKey,
-        expectedContext: this.transportContext
+        expectedContext: { transport: 'direct' }
       })
       if (!session) {
         this.onError(4001, 'Invalid e2ee_hello v2')
@@ -219,10 +203,6 @@ export class E2EEChannel {
       return
     }
 
-    if (this.requireV2) {
-      this.onError(4001, 'E2EE v2 required')
-      return
-    }
     if (hello.type !== 'e2ee_hello' || typeof hello.publicKeyB64 !== 'string') {
       this.onError(4001, 'Invalid e2ee_hello')
       return
@@ -248,7 +228,7 @@ export class E2EEChannel {
     const authentication = authenticateMobileE2EE({
       plaintext,
       v2Session: this.v2Session,
-      transport: this.transportContext.transport,
+      v2TokenCapabilities: true,
       resolveDevice: this.resolvers.resolveAuthenticatedDevice,
       resolveDeviceKey: this.resolvers.resolveAuthenticatedDeviceKey
     })
@@ -267,7 +247,6 @@ export class E2EEChannel {
     clearTimeout(this.handshakeTimer ?? undefined)
     this.handshakeTimer = null
 
-    // Complete transport identity checks before auth success; relay resolvers also bind immutable relayDeviceId.
     this.onReady(this, authenticatedDevice)
     this.sendEncryptedControl(
       this.v2Session

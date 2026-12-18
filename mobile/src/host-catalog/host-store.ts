@@ -1,4 +1,3 @@
-import type { MobileRelayEndpoint } from '../../../src/shared/remote-runtime/relay/mobile-relay-credential-contract'
 import { HostProfileSchema } from './host-profile'
 import type { HostCatalogEntry, HostProfile, StoredHostProfile } from './host-profile'
 
@@ -17,11 +16,6 @@ import {
   retryPendingHostCredentialCleanups,
   scheduleHostCredentialCleanup
 } from '../host-credentials/host-credential-cleanup'
-import {
-  removeMobileRelayHostRouting,
-  removeMobileRelayHostRoutings,
-  saveMobileRelayHostRouting
-} from './mobile-relay-host-overlay-store'
 import {
   getHostCredentialWriteRevision,
   markHostCredentialWrite
@@ -57,9 +51,7 @@ async function loadHostListSnapshot(): Promise<hostListLoads.HostListSnapshot> {
   return hostListLoads.shareHostListLoad(() =>
     loadHostListSnapshotData({
       tokenCache,
-      getRevision: hostListLoads.getHostListLoadRevision,
-      deleteUnpairedHostCredentials,
-      removeOrphanOverlayIfUnpaired
+      getRevision: hostListLoads.getHostListLoadRevision
     })
   )
 }
@@ -116,32 +108,6 @@ async function cancelCleanupForDurablyStoredHosts(hostIds: Iterable<string>): Pr
   }).catch(() => undefined)
 }
 
-function removeOrphanOverlayIfUnpaired(hostId: string): Promise<void> {
-  return enqueueHostListMutation(async () => {
-    const hosts = await readStoredHostProfilesForMutation()
-    if (!hosts.some(({ id }) => id === hostId)) {
-      await removeMobileRelayHostRouting(hostId)
-    }
-  })
-}
-
-export class RelayRoutingHostRemovedError extends Error {}
-
-// Persist learned relay routing only; pairing/Edit Host retain authority over host rows and tokens.
-export async function setRelayRouting(hostId: string, relay: MobileRelayEndpoint): Promise<void> {
-  const wrote = await enqueueHostListMutation(async () => {
-    const hosts = await readStoredHostProfilesForMutation()
-    if (!hosts.some(({ id }) => id === hostId)) {
-      // Why: an in-flight relay learner must not resurrect a host the user removed.
-      throw new RelayRoutingHostRemovedError('mobile relay host was removed')
-    }
-    return saveMobileRelayHostRouting(hostId, relay)
-  })
-  if (wrote) {
-    hostListLoads.dropSharedHostListLoad()
-  }
-}
-
 /** Pairing only (a census fences the importers): it creates or re-pairs the whole host. */
 export async function savePairedHost(
   host: HostProfile,
@@ -150,7 +116,6 @@ export async function savePairedHost(
   const validated = HostProfileSchema.parse(host)
   const stored = toStoredHostProfile(validated)
   const duplicateHostIds = new Set<string>()
-  let updatedExistingHost = false
   let cleanupIntentRecordedBeforeMetadata = false
   let tokenCommittedBeforeMetadata = false
   try {
@@ -163,7 +128,6 @@ export async function savePairedHost(
       }
       let next: StoredHostProfile[]
       if (index !== -1) {
-        updatedExistingHost = true
         // Deduplicate same-key rows only during authoritative save while preserving host identity.
         next = hosts
           .filter(({ id }) => !duplicateHostIds.has(id))
@@ -209,19 +173,6 @@ export async function savePairedHost(
   }
   // Cancel cleanup only while this publication remains authoritative; later removal owns its own intent.
   cancelCleanupForStoredHost(stored.id)
-  if (validated.relay) {
-    await saveMobileRelayHostRouting(stored.id, validated.relay)
-    hostListLoads.dropSharedHostListLoad()
-  }
-  const overlayRemovalIds = [...duplicateHostIds]
-  if (!validated.relay && updatedExistingHost) {
-    overlayRemovalIds.push(stored.id)
-  }
-  if (overlayRemovalIds.length > 0) {
-    // Clear old routing when direct-only re-pairing reuses the host id.
-    await removeMobileRelayHostRoutings(overlayRemovalIds)
-    hostListLoads.dropSharedHostListLoad()
-  }
   for (const duplicateHostId of duplicateHostIds) {
     try {
       await scheduleUnpairedHostCredentialCleanup(duplicateHostId)
@@ -251,12 +202,6 @@ export async function removeHost(hostId: string): Promise<void> {
   }
   tokenCache.delete(hostId)
   evictHostDeviceKeyCache(hostId)
-  try {
-    await removeMobileRelayHostRouting(hostId)
-    hostListLoads.dropSharedHostListLoad()
-  } catch {
-    // Base removal is authoritative; a retained overlay can't resurrect the host and is cleaned on a later retry.
-  }
   // Await durable cleanup intent, not a potentially stalled keychain delete, so host removal stays responsive.
   try {
     await scheduleUnpairedHostCredentialCleanup(hostId)

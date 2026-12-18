@@ -6,11 +6,12 @@ import type { NotificationDeliveryPreferences } from './notification-delivery-pr
 
 type Props = {
   value: NotificationDeliveryPreferences
+  pushEnabled: boolean
   disabled?: boolean
   onChange: (value: NotificationDeliveryPreferences) => void
 }
 
-export function NotificationDeliverySection({ value, disabled, onChange }: Props) {
+export function NotificationDeliverySection({ value, disabled, pushEnabled, onChange }: Props) {
   const t = useMobileTranslation()
   const row = (key: keyof NotificationDeliveryPreferences, label: string, hint?: string) => (
     <ListRow
@@ -30,19 +31,25 @@ export function NotificationDeliverySection({ value, disabled, onChange }: Props
   )
   return (
     <SettingsSection
-      footer={t(
-        'notifications.notificationDeliverySection.pauseFooter',
-        'Alerts pause after 7 days without opening this app.'
-      )}
+      footer={
+        pushEnabled
+          ? t(
+              'notifications.notificationDeliverySection.pauseFooter',
+              'Native push pauses after 7 days without opening this app.'
+            )
+          : undefined
+      }
     >
-      {row(
-        'onlyWhenDesktopAway',
-        t(
-          'notifications.notificationDeliverySection.onlyWhenAwayFromComputer',
-          'Only when I’m away'
-        ),
-        t('notifications.notificationDeliverySection.awayHint', 'Idle for 3 minutes or locked')
-      )}
+      {pushEnabled
+        ? row(
+            'onlyWhenDesktopAway',
+            t(
+              'notifications.notificationDeliverySection.onlyWhenAwayFromComputer',
+              'Push only when I’m away'
+            ),
+            t('notifications.notificationDeliverySection.awayHint', 'Idle for 3 minutes or locked')
+          )
+        : null}
       {row(
         'onlyWhenAgentNeedsInput',
         t(
@@ -51,7 +58,12 @@ export function NotificationDeliverySection({ value, disabled, onChange }: Props
         ),
         t('notifications.notificationDeliverySection.needsMeHint', 'Permissions and questions only')
       )}
-      {row('sound', t('notifications.notificationDeliverySection.sound', 'Notification sound'))}
+      {pushEnabled
+        ? row(
+            'sound',
+            t('notifications.notificationDeliverySection.sound', 'Push notification sound')
+          )
+        : null}
       {row(
         'suppressWhileViewing',
         t(

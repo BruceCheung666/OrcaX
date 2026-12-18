@@ -1,4 +1,3 @@
-// The computers New bot can make a bot on, why the others can't yet, and whose Orca account each runs under.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -21,7 +20,6 @@ import { lastVerifiedRuntimeStatus } from '../../../../shared/remote-runtime/hos
 import { useBotWslSetup, type BotWslSetup } from './use-bot-wsl-setup'
 import { useBotWslWakes } from './use-bot-wsl-wakes'
 import { useBotCreateDefaultHost } from './bot-create-default-host'
-import { useServerAccounts } from './bot-create-server-accounts'
 
 export type BotCreateHostBlock = 'offline' | 'no-bots' | 'needs-server'
 
@@ -145,12 +143,6 @@ export type BotCreateHostChoice = {
   hosts: readonly BotCreateHost[]
   host: BotCreateHost
   setHostId: (hostId: ExecutionHostId) => void
-  /** The server's own Orca account, shown when it differs from this app's: the bot runs as it. */
-  otherAccount: string | null
-  /** `otherAccount` for each listed host whose account was read. */
-  otherAccountOf: (hostId: ExecutionHostId) => string | null
-  /** The list is shown: read every ready server's account, once. */
-  setListing: (listing: boolean) => void
   /** The owner's default host when it can't take a bot now, so this computer was picked instead. */
   defaultUnavailable: BotCreateHost | null
   /** A distro picked under Add host, being set up as a host in place. */
@@ -190,9 +182,6 @@ export function useBotCreateHost(
   const sshTargetLabels = useAppStoreKey('sshTargetLabels')
   const wslHostStatuses = useAppStoreKey('wslHostStatuses')
   const settings = useAppStoreKey('settings', (settings) => settings?.hostSettingOverrides)
-  const ownEmail = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    orcaProfileAuthStatus?.state === 'connected' ? orcaProfileAuthStatus.cloud?.email : undefined
-  )
   const onlyKey = only?.join('\n')
   const t = useTranslate()
   const wakes = useBotWslWakes()
@@ -234,15 +223,10 @@ export function useBotCreateHost(
   )
   const restorePick = useCallback(() => setHostId(pickedBeforeSetup.current), [])
   const wslSetup = useBotWslSetup(pickAddedWslHost, restorePick)
-  const [listing, setListing] = useState(false)
   // An offer keeps the selected computer if its pairing disappears.
   const host =
     hosts.find((entry) => entry.hostId === hostId && entry.blocked !== 'needs-server') ??
     (offerHost ? { ...offerHost, hostId, blocked: 'offline' as const } : hosts[0])
-  const asked = hosts
-    .filter((entry) => !entry.blocked && (listing || entry.hostId === host.hostId))
-    .flatMap((entry) => (entry.environmentId ? [entry.environmentId] : []))
-  const accounts = useServerAccounts(asked, open)
   // A sleeping host picked (or picked already, or gone idle while open) is the owner using it: wake it,
   // once; a failed wake waits for a re-pick or a new sleep (`botWslMayAutoWake`).
   // The default host is never woken: opening New bot doesn't start a distro.
@@ -260,11 +244,6 @@ export function useBotCreateHost(
     }
   }, [sleepingPick, wake])
   const environmentOf = useMemo(() => serverEnvironmentIndex(hosts), [hosts])
-  const otherAccountOf = (id: ExecutionHostId): string | null => {
-    const environmentId = environmentOf.get(id)
-    const email = environmentId ? accounts.get(environmentId) : null
-    return email && email.toLowerCase() !== ownEmail?.toLowerCase() ? email : null
-  }
   return {
     hosts,
     host,
@@ -277,10 +256,7 @@ export function useBotCreateHost(
       }
       setHostId(next)
     },
-    otherAccount: host.blocked ? null : otherAccountOf(host.hostId),
     defaultUnavailable: picked || initialHostId ? null : startHost.unavailable,
-    otherAccountOf,
-    setListing,
     wslSetup: {
       ...wslSetup,
       start: (distro) => {
@@ -294,7 +270,6 @@ export function useBotCreateHost(
       wslSetup.finish()
       wakes.reset()
       setHostId(null)
-      setListing(false)
     }
   }
 }

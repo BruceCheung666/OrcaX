@@ -109,7 +109,6 @@ function mountSender(options: {
       targetSelection: options.targetSelection,
       hostSupport: {
         sendSkills: true,
-        sendsWithoutFence: false,
         switchProvider: options.switchProvider ?? false
       }
     })

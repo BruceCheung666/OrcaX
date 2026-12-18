@@ -6,12 +6,10 @@ import { toast } from 'sonner'
 import { botTarget, type BotOnHost } from '@/lib/bot-hosts'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
-import { reviewAccessRequest } from '@/lib/bot-access-requests'
 import { WorktreeHostContextBadge } from '@/components/sidebar/workspace-card/host/WorktreeHostContextBadge'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotItem } from '../../../../shared/bots/bot-items'
 import type { BotSessionActivityRow } from '../../../../shared/bots/bot-activity-model'
-import { CONNECTOR_SOURCE_NAMES } from '../../../../shared/connectors/external-conversation-link'
 import { approvalDetailChip } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-detail-chip'
 import { approvalJournalTitleTranslated } from '../native-chat/prompts/native-chat-interactive-prompt'
 import { manageConnectors } from './bot-connector-descriptions'
@@ -199,7 +197,7 @@ const NeedItem = memo(function NeedItem({
   need: BotNeedView
   itemOf: BotNeedsYouAsks['itemOf']
   onApproval: ReportApproval
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   switch (need.kind) {
     case 'chat': {
@@ -259,22 +257,8 @@ const NeedItem = memo(function NeedItem({
         />
       )
     }
-    case 'access': {
-      const { request } = need
-      return (
-        <NeedRow
-          kind="access"
-          title={t('bots.needs.access', '{{person}} asked for access', {
-            person: request.requester.name || request.requester.handle
-          })}
-          detail={`${CONNECTOR_SOURCE_NAMES[request.source]} · ${request.workspaceName}`}
-          action={{
-            label: t('bots.accessRequest.review', 'Review'),
-            onOpen: () => reviewAccessRequest(request)
-          }}
-        />
-      )
-    }
+    case 'access':
+      return null
     case 'paired-ask':
       return <PairedAskNeedRow bot={bot} card={need.card} />
   }

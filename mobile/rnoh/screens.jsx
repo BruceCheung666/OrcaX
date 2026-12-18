@@ -1,3 +1,4 @@
+import { InAppNotificationSettings } from '../src/notifications/delivery-policy/InAppNotificationSettings'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Activity, Clipboard, Laptop, ScanQrCode, SunMoon } from 'lucide-react-native'
 import { View } from 'react-native'
@@ -13,7 +14,7 @@ import { MobileSwitch } from '../src/components/controls/MobileSwitch'
 import { MobileStateView } from '../src/components/feedback/MobileStateView'
 import { useMobileTranslation, useMobileUiLocale } from '../src/i18n/use-mobile-translation'
 import { hostEndpointLabel } from '../src/transport/hosts/host-endpoint-label'
-import { directPathForEndpoint } from '../src/transport/relay/mobile-direct-endpoint-probe'
+import { directPathForEndpoint } from '../src/transport/connection/mobile-direct-endpoint-probe'
 import { ConnectionDiagnosticsScreen } from '../src/diagnostics/connection-diagnostics-screen'
 import { createNativeDiagnosticsOperations } from '../src/diagnostics/native-diagnostics-operations'
 import { formatHostKeyFingerprint } from '../src/pairing/pairing-peer-identity'
@@ -285,6 +286,7 @@ export function HarmonySettings() {
           onPress={() => router.push('/appearance-settings')}
         />
       </SettingsSection>
+      <InAppNotificationSettings />
       <SettingsSection>
         <DefaultAgentViewCard />
       </SettingsSection>

@@ -23,9 +23,7 @@ export function selectSidebarCycleOrigin(
 }
 
 /** The sidebar lists Bots, so Projects can be folded; known before the lazy Bots section mounts. */
-export function selectSidebarBotsShown(
-  state: Pick<AppState, 'sidebarBody' | 'settings' | 'orcaProfileAuthStatus'>
-): boolean {
+export function selectSidebarBotsShown(state: Pick<AppState, 'sidebarBody' | 'settings'>): boolean {
   return (
     !isSecondaryAppWindow() &&
     (state.sidebarBody ?? 'workspaces') !== 'agents' &&
