@@ -71,7 +71,7 @@ export function ProjectDirectoryField({
           <p className="text-muted-foreground">
             {t(
               'newWorkspace.naming.projectHint',
-              'Use a folder name under the workspace root or an absolute path on this host.'
+              'Enter a folder name under the default projects directory or an absolute path on this host.'
             )}
           </p>
         )}

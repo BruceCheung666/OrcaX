@@ -35874,7 +35874,7 @@
       "auto": "Deja los campos en blanco para usar el nombre del espacio de trabajo.",
       "projectDirectory": "Directorio del proyecto",
       "projectInvalid": "Introduce un nombre de carpeta o una ruta absoluta a una carpeta nueva.",
-      "projectHint": "Usa un nombre de carpeta en la raíz de los espacios de trabajo o una ruta absoluta en este host.",
+      "projectHint": "Escribe un nombre de carpeta en el directorio predeterminado de proyectos o una ruta absoluta en este host.",
       "futureOnly": "Los espacios de trabajo nuevos se crean en este directorio. Los existentes conservan su ubicación.",
       "standalone": "Proyecto independiente",
       "general": "Nombre para mostrar, directorio del proyecto, icono, proyecto de Jira y visibilidad en la barra lateral"

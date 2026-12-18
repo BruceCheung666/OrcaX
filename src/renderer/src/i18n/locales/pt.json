@@ -35879,7 +35879,7 @@
       "auto": "Deixe os campos em branco para usar o nome do espaço de trabalho.",
       "projectDirectory": "Diretório do projeto",
       "projectInvalid": "Digite um nome de pasta ou um caminho absoluto para uma nova pasta.",
-      "projectHint": "Use um nome de pasta na raiz dos espaços de trabalho ou um caminho absoluto neste host.",
+      "projectHint": "Digite um nome de pasta no diretório padrão de projetos ou um caminho absoluto neste host.",
       "futureOnly": "Os novos espaços de trabalho são criados neste diretório. Os existentes permanecem no local original.",
       "standalone": "Projeto independente",
       "general": "Nome de exibição, diretório do projeto, ícone, projeto do Jira e visibilidade na barra lateral"

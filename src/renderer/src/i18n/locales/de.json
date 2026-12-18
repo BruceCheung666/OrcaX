@@ -35255,7 +35255,7 @@
       "auto": "Leere Felder werden aus dem Namen des Arbeitsbereichs abgeleitet.",
       "projectDirectory": "Projektordner",
       "projectInvalid": "Gib einen Ordnernamen oder einen absoluten Pfad zu einem neuen Ordner ein.",
-      "projectHint": "Verwende einen Ordnernamen im Stammverzeichnis der Arbeitsbereiche oder einen absoluten Pfad auf diesem Host.",
+      "projectHint": "Gib einen Ordnernamen im Standardverzeichnis für Projekte oder einen absoluten Pfad auf diesem Host an.",
       "futureOnly": "Neue Arbeitsbereiche werden in diesem Verzeichnis erstellt. Bestehende Arbeitsbereiche bleiben an ihrem bisherigen Ort.",
       "standalone": "Eigenständiges Projekt",
       "general": "Anzeigename, Projektverzeichnis, Symbol, Jira-Projekt und Sichtbarkeit in der Seitenleiste"

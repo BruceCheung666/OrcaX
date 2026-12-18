@@ -27019,7 +27019,7 @@
       "auto": "Leave fields blank to use the workspace name.",
       "projectDirectory": "Project directory",
       "projectInvalid": "Enter a folder name or an absolute path to a new folder.",
-      "projectHint": "Use a folder name under the workspace root or an absolute path on this host.",
+      "projectHint": "Enter a folder name under the default projects directory or an absolute path on this host.",
       "futureOnly": "New workspaces use this directory. Existing workspaces stay in place.",
       "standalone": "Standalone project",
       "general": "Display name, project directory, icon, Jira project, and sidebar visibility"

@@ -35874,7 +35874,7 @@
       "auto": "Laissez les champs vides pour utiliser le nom de l’espace de travail.",
       "projectDirectory": "Répertoire du projet",
       "projectInvalid": "Saisissez un nom de dossier ou un chemin absolu vers un nouveau dossier.",
-      "projectHint": "Utilisez un nom de dossier à la racine des espaces de travail ou un chemin absolu sur cet hôte.",
+      "projectHint": "Indiquez un nom de dossier dans le répertoire par défaut des projets ou un chemin absolu sur cet hôte.",
       "futureOnly": "Les nouveaux espaces de travail sont créés dans ce répertoire. Les espaces existants restent à leur emplacement actuel.",
       "standalone": "Projet autonome",
       "general": "Nom affiché, répertoire du projet, icône, projet Jira et visibilité dans la barre latérale"

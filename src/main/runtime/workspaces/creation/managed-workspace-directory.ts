@@ -26,6 +26,7 @@ import {
 import { getManagedWorkspaceKeys } from '../../../persistence/loading-store/worktree-metadata/worktree-meta-structure-index'
 import { readWorktreeMetaForRepo } from '../../../persistence/host-qualified-worktree-meta'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import { getDefaultCreateProjectParent } from '../../repositories/default-create-project-parent'
 
 function clampSegment(segment: string): string {
   // Leave room for a collision suffix and Git's lock file.
@@ -130,12 +131,13 @@ export function resolveProjectDirectory(
   directory: string | undefined,
   preview = false
 ) {
-  const root = computeWorkspaceRoot(homedir(), store.getSettings())
   const customPath = directory?.startsWith('~/')
     ? path.join(homedir(), directory.slice(2))
     : directory
   const absolute = customPath && path.isAbsolute(customPath)
-  const parent = absolute ? path.dirname(customPath) : root
+  const parent = absolute
+    ? path.dirname(customPath)
+    : getDefaultCreateProjectParent(store.getSettings())
   const exact = absolute ? path.basename(customPath) : customPath
   if (directory !== undefined && !isProjectDirectoryInput(directory)) {
     throw new Error('Enter a folder name or an absolute path to a new project directory.')

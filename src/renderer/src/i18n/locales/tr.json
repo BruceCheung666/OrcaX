@@ -35239,7 +35239,7 @@
       "auto": "Çalışma alanının adını kullanmak için alanları boş bırakın.",
       "projectDirectory": "Proje dizini",
       "projectInvalid": "Bir klasör adı veya yeni bir klasörün mutlak yolunu girin.",
-      "projectHint": "Çalışma alanı kökünde bir klasör adı veya bu ana makinede mutlak bir yol kullanın.",
+      "projectHint": "Varsayılan proje dizininde bir klasör adı veya bu ana makinede mutlak bir yol girin.",
       "futureOnly": "Yeni çalışma alanları bu dizinde oluşturulur. Mevcut çalışma alanları kendi konumlarında kalır.",
       "standalone": "Bağımsız proje",
       "general": "Görünen ad, proje dizini, simge, Jira projesi ve kenar çubuğu görünürlüğü"
