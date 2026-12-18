@@ -41,6 +41,7 @@ export type AuthenticatedMobileSocket = {
   transcriptHashB64: string | null
   clientCapabilities: readonly RuntimeCapability[]
   capabilitySource?: RuntimeClientCapabilities
+  finishPairingNotification?: (registeredName?: string) => void
   transport: MobileSocketTransportMetadata
 }
 

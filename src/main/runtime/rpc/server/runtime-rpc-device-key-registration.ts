@@ -52,6 +52,7 @@ export function registerSocketDeviceKey(
   if (legacy.scope === 'mobile') {
     registry.refreshMobileDeviceLabel(entry.deviceId, params.deviceLabel)
     if (!refresh) {
+      socket.finishPairingNotification?.(entry.name)
       onMobileRegistered?.()
     }
   }

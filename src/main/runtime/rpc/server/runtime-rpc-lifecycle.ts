@@ -1,6 +1,7 @@
 import { stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { isPlaceholderMobileDeviceLabel } from '../../../../shared/remote-runtime/pairing/mobile-device-label'
 import { placeUnshownLiveTerminalsBestEffort } from '../../terminal/adoption/unshown-live-terminal-placement'
 import type { RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import type { RpcTransport } from '../transport'
@@ -15,10 +16,11 @@ import {
   wsFallbackPortLadder,
   writeWsFallbackPort
 } from '../transports/websocket/ws-fallback-port-store'
+import type { DeviceEntry } from './pairing/device-entry'
 import type { DeviceRegistry } from './pairing/device-registry'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import { UnpairedDeviceAuthThrottle } from '../mobile/unpaired-device-auth-throttle'
-import { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
+import { MobileSocketWiring, type AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import { createServeNetworkSourceGuard } from './serve-network-source-policy'
 import { RuntimeRpcWebSocketDispatch } from './runtime-rpc-websocket-dispatch'
 import {
@@ -40,6 +42,8 @@ import {
   loadHostDescriptor,
   publishHostDescriptor
 } from '../../hosts/platform-probe/host-descriptor'
+
+const MOBILE_LABEL_WAIT_MS = 5_000
 
 export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
   async start(): Promise<void> {
@@ -213,6 +217,38 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
     }
   }
 
+  private notifyFirstPairing(
+    socket: AuthenticatedMobileSocket,
+    { deviceId, name, scope }: DeviceEntry
+  ): void {
+    const source = socket.transport.sourceClass ?? 'private'
+    const pairing = { deviceId, scope, source, pairedAt: Date.now() }
+    const notify = (deviceName: string): void =>
+      this.emitDesktopPairingNotification({ kind: 'device-paired', ...pairing, deviceName })
+    if (scope !== 'mobile' || !isPlaceholderMobileDeviceLabel(name)) {
+      notify(name)
+    } else if (!socket.transcriptHashB64) {
+      notify('')
+    } else {
+      // Only the first socket may supply the label, even when several phones share a ticket.
+      const wiring = this.mobileSocketWiring
+      const timer = setTimeout(() => socket.finishPairingNotification?.(), MOBILE_LABEL_WAIT_MS)
+      timer.unref()
+      socket.finishPairingNotification = (label = '') => {
+        clearTimeout(timer)
+        delete socket.finishPairingNotification
+        if (
+          this.stopping ||
+          this.mobileSocketWiring !== wiring ||
+          !this.deviceRegistry?.getDevice(deviceId)
+        ) {
+          return
+        }
+        notify(isPlaceholderMobileDeviceLabel(label) ? '' : label)
+      }
+    }
+  }
+
   // Direct/relay sockets share session wiring captured by brokers; swap transports within it during rebind or relay identity/binary/revocation state is lost.
   protected ensureMobileSocketWiring(
     deviceRegistry: DeviceRegistry,
@@ -249,14 +285,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         connectionLog.record('connected', socket)
         this.authenticatedSourceRecorder.note(socket.transport.sourceClass)
         if (firstPairedDevice) {
-          this.emitDesktopPairingNotification({
-            kind: 'device-paired',
-            deviceId: firstPairedDevice.deviceId,
-            deviceName: firstPairedDevice.name,
-            scope: firstPairedDevice.scope,
-            source: socket.transport.sourceClass ?? 'private',
-            pairedAt: Date.now()
-          })
+          this.notifyFirstPairing(socket, firstPairedDevice)
         }
         if (socket.clientCapabilities.includes(AGENT_LAUNCH_RUNTIME_CAPABILITY)) {
           this.runtime.noteAgentLaunchClientReady?.()
@@ -277,6 +306,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         if (!socket) {
           return
         }
+        socket.finishPairingNotification?.()
         this.abortWebSocketDispatches(socket.ws)
         this.stagedReplies.dropSocket(socket.ws)
         this.mobileDesktopRelay?.closePhoneConnection(socket.connectionId)
