@@ -47,12 +47,13 @@ export function profileErrorMessage(
             'settings.agents.codexProfiles.directoryWritable',
             'The group or other users can write to this directory. Remove group and other write permissions on the execution host.'
           )
-        default:
-          return t(
-            'settings.agents.codexProfiles.directoryError',
-            'Cannot use this directory on the execution host. Check the path, permissions and files in the directory.'
-          )
+        case undefined:
+          break
       }
+      return t(
+        'settings.agents.codexProfiles.directoryError',
+        'Cannot use this directory on the execution host. Check the path, permissions and files in the directory.'
+      )
     }
     case 'occupied':
       return t(
