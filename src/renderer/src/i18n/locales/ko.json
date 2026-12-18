@@ -34693,6 +34693,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "저장소의 브랜치를 읽지 못했습니다. 검사를 새로 고쳐 다시 시도하세요.",
+    "noMemberReview": "이 브랜치에 해당하는 PR 또는 MR을 찾을 수 없습니다",
     "gitlabAllowedFailure": "실패 허용",
     "rerunUnsuccessful": "실패한 항목 다시 실행"
   },

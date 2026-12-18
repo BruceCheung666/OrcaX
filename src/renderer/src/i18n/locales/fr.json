@@ -35281,6 +35281,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "Impossible de lire les branches des dépôts. Actualisez les vérifications pour réessayer.",
+    "noMemberReview": "Aucune PR ou MR trouvée pour cette branche",
     "gitlabAllowedFailure": "Échec autorisé",
     "rerunUnsuccessful": "Relancer les échecs"
   },

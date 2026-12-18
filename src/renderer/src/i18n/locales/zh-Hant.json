@@ -34558,6 +34558,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "無法讀取儲存庫分支，請重新整理檢查以重試。",
+    "noMemberReview": "目前分支找不到 PR 或 MR",
     "gitlabAllowedFailure": "允許失敗",
     "rerunUnsuccessful": "重新執行未成功的檢查"
   },

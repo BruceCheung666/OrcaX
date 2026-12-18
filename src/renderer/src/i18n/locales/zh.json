@@ -34709,6 +34709,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "无法读取仓库分支，请刷新检查后重试。",
+    "noMemberReview": "当前分支未找到 PR 或 MR",
     "gitlabAllowedFailure": "允许失败",
     "rerunUnsuccessful": "重新运行未成功的检查"
   },

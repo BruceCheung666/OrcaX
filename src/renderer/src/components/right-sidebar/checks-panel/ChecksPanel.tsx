@@ -1,4 +1,7 @@
 import React from 'react'
+import { WorkspaceChecksPanel } from './workspace/WorkspaceChecksPanel'
+import { hasWorkspaceChecks } from './workspace/use-workspace-checks'
+import { useTaskFolderSourceControlRoute } from '../source-control/panel/use-task-folder-source-control-route'
 import {
   useChecksPanelControllerState,
   type ChecksPanelHostTarget
@@ -135,8 +138,35 @@ export function PullRequestTab({
   )
 }
 
-export default function ChecksPanel(): React.JSX.Element {
-  const target = useSidebarChecksPanelHostTarget()
+function SingleRepositoryChecks({ target }: { target: ChecksPanelHostTarget }): React.JSX.Element {
   const model = useChecksPanelModel(target)
   return <ChecksPanelBody model={model} />
+}
+
+export default function ChecksPanel(): React.JSX.Element {
+  const target = useSidebarChecksPanelHostTarget()
+  const workspace = target.activeWorktree
+  const grouped = hasWorkspaceChecks(workspace)
+  const route = useTaskFolderSourceControlRoute(
+    grouped ? { worktreeId: workspace.id, hostId: workspace.hostId } : null
+  )
+  const single = <SingleRepositoryChecks target={target} />
+  if (!grouped || !route) {
+    return single
+  }
+  return (
+    <WorkspaceChecksPanel
+      key={JSON.stringify([
+        route.hostId,
+        workspace.id,
+        workspace.instanceId,
+        workspace.taskFolderId,
+        workspace.taskFolderRoot
+      ])}
+      workspace={workspace}
+      route={route}
+      visible={target.isPanelVisible}
+      anchor={single}
+    />
+  )
 }

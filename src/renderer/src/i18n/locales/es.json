@@ -35281,6 +35281,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "No se pudieron leer las ramas de los repositorios. Actualiza las comprobaciones para volver a intentarlo.",
+    "noMemberReview": "No se encontró ningún PR ni MR para esta rama",
     "gitlabAllowedFailure": "Se permite que falle",
     "rerunUnsuccessful": "Volver a ejecutar los fallidos"
   },

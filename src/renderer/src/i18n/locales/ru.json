@@ -35790,6 +35790,8 @@
     "surfaceTerminal": "Терминал"
   },
   "checks": {
+    "memberStatusFailed": "Не удалось прочитать ветки репозиториев. Обновите проверки, чтобы повторить попытку.",
+    "noMemberReview": "Для этой ветки не найдено PR или MR",
     "gitlabAllowedFailure": "Допускается сбой",
     "rerunUnsuccessful": "Перезапустить неудачные"
   },

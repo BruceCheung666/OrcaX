@@ -33,6 +33,7 @@ import {
   type HostedReviewCacheEntry,
   type HostedReviewFetchOptions
 } from './hosted-review-cache-state'
+import { requestTaskFolderReview } from './task-folder-review'
 import { clearHostedReviewConflictingPrCache } from './hosted-review-pr-cache'
 import {
   canJoinHostedReviewFlight,
@@ -111,16 +112,11 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
     options
   ): Promise<HostedReviewInfo | null> => {
     if (options?.taskFolderRoute) {
-      const { target, worktreeId } = options.taskFolderRoute
-      // Task members can be path-only. Use their host's review cache, never a same-path repo on another host.
-      const args = {
-        ...hostedReviewBranchLookupArgs(branch, options),
-        taskFolderWorktreeId: worktreeId
-      }
-      const { review } = await requestHostedReviewForBranch(
-        target,
-        target.kind === 'environment' ? { repo: repoPath, ...args } : null,
-        { repoPath, ...args }
+      const { review } = await requestTaskFolderReview(
+        options.taskFolderRoute,
+        repoPath,
+        branch,
+        options
       )
       return review
     }

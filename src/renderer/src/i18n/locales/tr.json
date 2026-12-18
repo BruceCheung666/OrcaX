@@ -34455,6 +34455,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "Depo dalları okunamadı. Tekrar denemek için kontrolleri yenileyin.",
+    "noMemberReview": "Bu dal için PR veya MR bulunamadı",
     "gitlabAllowedFailure": "Başarısız olmasına izin veriliyor",
     "rerunUnsuccessful": "Başarısız olanları yeniden çalıştır"
   },

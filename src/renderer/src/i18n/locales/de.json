@@ -34690,6 +34690,8 @@
     "openDiff": "Diff öffnen"
   },
   "checks": {
+    "memberStatusFailed": "Die Repository-Branches konnten nicht gelesen werden. Aktualisiere die Prüfungen, um es erneut zu versuchen.",
+    "noMemberReview": "Kein PR oder MR für diesen Branch gefunden",
     "gitlabAllowedFailure": "Fehlschlag erlaubt",
     "rerunUnsuccessful": "Erneute Ausführung nicht erfolgreich"
   },

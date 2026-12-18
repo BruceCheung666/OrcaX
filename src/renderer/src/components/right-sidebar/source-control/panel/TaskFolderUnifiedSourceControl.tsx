@@ -179,10 +179,14 @@ export function TaskFolderUnifiedSourceControl({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col @container">
       <TaskFolderRepoFilterBar
-        repositories={repositories}
-        totalChanges={snapshot?.totalChangedFiles ?? 0}
-        selectedRepoRoot={scope}
-        onSelectRepoRoot={selectRepository}
+        repositories={repositories.map(({ rootPath, displayName, changes }) => ({
+          id: rootPath,
+          displayName,
+          detail: changes.length
+        }))}
+        total={snapshot?.totalChangedFiles ?? 0}
+        selectedRepoId={scope}
+        onSelectRepo={selectRepository}
         disabled={!!running}
         onRefresh={() => {
           setDiffRefresh((current) => current + 1)

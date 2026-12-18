@@ -1,4 +1,4 @@
-import { useSourceControlScope } from '../panel/worktree-scope'
+import { isEmbeddedSourceControlScope, useSourceControlScope } from '../panel/worktree-scope'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 import {
@@ -53,7 +53,8 @@ export function useSourceControlHostedReviewCreated({
   updateWorktreeMeta: SourceControlStoreActions['updateWorktreeMeta']
 }) {
   const scope = useSourceControlScope()
-  const checksTab = scope ? 'pr-checks' : 'checks'
+  const checksTab = isEmbeddedSourceControlScope(scope) ? 'pr-checks' : 'checks'
+  const checksMemberId = checksTab === 'checks' ? scope?.worktreeId : undefined
   const handlePullRequestCreated = useCallback(
     async (result: CreatedHostedReview, context?: HostedReviewCreatedContext): Promise<void> => {
       const repoPath = context?.repoPath ?? activeRepo?.path
@@ -69,7 +70,7 @@ export function useSourceControlHostedReviewCreated({
       )
       if (openChecks && (result.provider === 'github' || result.provider === 'gitlab')) {
         setRightSidebarOpen(true)
-        setRightSidebarTab(checksTab)
+        setRightSidebarTab(checksTab, { checksMemberId })
       }
       try {
         const createdLink = resolveCreatedHostedReviewLink(result.provider, result.number)
@@ -130,6 +131,7 @@ export function useSourceControlHostedReviewCreated({
     },
     [
       checksTab,
+      checksMemberId,
       activeRepo,
       activeWorktreeId,
       branchName,
@@ -150,8 +152,8 @@ export function useSourceControlHostedReviewCreated({
 
   const openHostedReviewInChecks = useCallback(() => {
     setRightSidebarOpen(true)
-    setRightSidebarTab(checksTab)
-  }, [checksTab, setRightSidebarOpen, setRightSidebarTab])
+    setRightSidebarTab(checksTab, { checksMemberId })
+  }, [checksTab, checksMemberId, setRightSidebarOpen, setRightSidebarTab])
 
   const handleBranchChangedByPullRequestGeneration = useCallback(async (): Promise<void> => {
     // AI detail generation may rebase; refresh moved HEAD before the user submits.

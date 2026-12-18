@@ -34709,6 +34709,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "Could not read repository branches. Refresh checks to retry.",
+    "noMemberReview": "No PR or MR found for this branch",
     "gitlabAllowedFailure": "Allowed to fail",
     "rerunUnsuccessful": "Rerun unsuccessful"
   },

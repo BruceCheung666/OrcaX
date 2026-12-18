@@ -14,6 +14,8 @@ export const HostedReviewForBranch = lazyZodSchema(() =>
     repo: requiredString('Missing repo selector'),
     branch: requiredString('Missing branch'),
     taskFolderWorktreeId: z.string().min(1).optional(),
+    taskFolderMemberId: z.string().min(1).optional(),
+    includeTaskFolderChecks: z.boolean().optional(),
     force: z.boolean().optional(),
     userRefresh: z.boolean().optional(),
     reportReadOutcome: z.boolean().optional(),

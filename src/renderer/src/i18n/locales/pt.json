@@ -35315,6 +35315,8 @@
   },
   "checks": {
     "rerunUnsuccessful": "Executar novamente as verificações malsucedidas",
+    "memberStatusFailed": "Não foi possível ler as branches dos repositórios. Atualize as verificações para tentar novamente.",
+    "noMemberReview": "Nenhum PR ou MR encontrado para esta branch",
     "gitlabAllowedFailure": "Falha permitida"
   },
   "nestedImport": {

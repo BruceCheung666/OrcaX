@@ -30598,6 +30598,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "リポジトリのブランチを読み取れませんでした。チェックを更新して再試行してください。",
+    "noMemberReview": "このブランチに対応する PR または MR はありません",
     "gitlabAllowedFailure": "失敗を許可",
     "rerunUnsuccessful": "成功しなかったチェックを再実行"
   },

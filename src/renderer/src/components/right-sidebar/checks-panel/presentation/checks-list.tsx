@@ -66,7 +66,7 @@ export function ChecksList(
   const emptyLoading = checks.length === 0 && !checksError && (loadingSkeleton ?? checksLoading)
   return (
     <>
-      {pipelineCheck && <PipelineCheckRow check={pipelineCheck} />}
+      {pipelineCheck && <ProviderCheckRow check={pipelineCheck} />}
       {checks.length > 0 && (
         <button
           type="button"
@@ -160,6 +160,9 @@ export function ChecksList(
           >
             {rows.map((row) => {
               const check = row.check
+              if (!props.onLoadCheckDetails) {
+                return <ProviderCheckRow key={row.key} check={check} />
+              }
               const expanded = expandedCheckKeys.has(row.key)
               const openUrl = check.url
               return (
@@ -283,8 +286,8 @@ function CheckStatusIcon({ check }: { check: PRCheckDetail }): React.JSX.Element
   )
 }
 
-// The parent pipeline opens on the provider; it has no inline job log to expand.
-function PipelineCheckRow({ check }: { check: PRCheckDetail }): React.JSX.Element {
+// Pipelines and workspaces without a log reader open on the provider.
+function ProviderCheckRow({ check }: { check: PRCheckDetail }): React.JSX.Element {
   const content = (
     <>
       <CheckStatusIcon check={check} />
