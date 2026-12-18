@@ -73,7 +73,7 @@ export function CodexProfilesSetting({ profiles, mutate, owner }: Props): React.
         title={title}
         description={t(
           'settings.agents.codexProfiles.description',
-          'Choose a Responses API provider in New agent. Each profile has its own history. Codex keeps using your selected ChatGPT account.'
+          'Choose a Responses API provider in New agent. Each profile keeps its own history and leaves the default Codex settings unchanged.'
         )}
         wrapAction
         action={

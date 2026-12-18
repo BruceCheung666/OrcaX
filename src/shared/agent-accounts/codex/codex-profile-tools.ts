@@ -24,7 +24,20 @@ export type CodexProfileToolProblem =
   | 'models'
   | 'unavailable'
 
+export type CodexProfileDirectoryReason =
+  | 'defaultHome'
+  | 'reserved'
+  | 'missing'
+  | 'symlink'
+  | 'owner'
+  | 'writable'
+
+export type CodexProfileToolFailure = {
+  problem: CodexProfileToolProblem
+  directoryReason?: CodexProfileDirectoryReason
+}
+
 export type CodexProfileToolResult =
-  | { problem: CodexProfileToolProblem }
+  | CodexProfileToolFailure
   | { profile: CodexProfile; path: string }
   | { models: string[] }

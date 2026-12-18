@@ -590,7 +590,13 @@
         "description": "手动启动的 Codex 会话在共享服务器上可能显示错误的状态。"
       },
       "codexProfiles": {
-        "directoryError": "请选择本机上仅自己有写入权限的独立目录，不能使用链接或官方 Codex 目录。",
+        "directoryDefaultHome": "~/.codex 是执行主机的默认目录。请用“系统默认”账户启动 Codex，或为新配置另选独立目录。",
+        "directoryReserved": "此路径与执行主机上的保留目录重叠。请另选独立目录。",
+        "directoryMissing": "执行主机上找不到此目录。请检查路径。",
+        "directorySymlink": "路径中包含符号链接。请填写执行主机上的实际目录路径。",
+        "directoryOwner": "此目录不属于执行主机上的当前用户。请选择该用户拥有的目录。",
+        "directoryWritable": "此目录允许用户组或其他用户写入。请在执行主机上取消这两项写入权限。",
+        "directoryError": "无法使用执行主机上的此目录。请检查路径、权限和目录中的文件。",
         "occupied": "此目录已存在。请关联已有目录，或填写新路径。",
         "directoryDuplicate": "其他配置已关联此目录。",
         "configError": "请检查 config.toml 中的模型、供应商和 Responses API 地址。",
@@ -615,7 +621,7 @@
         "choose": "为 {{name}} 选择模型",
         "unavailable": "配置不可用",
         "title": "Codex 配置",
-        "description": "可在“新建智能体”中选择支持 Responses API 的中转服务。每个配置独立保存历史，原有 Codex 入口继续使用所选的 ChatGPT 账户。",
+        "description": "可在“新建智能体”中选择支持 Responses API 的中转服务。每个配置独立保存历史，不影响默认 Codex 的设置。",
         "add": "新增配置",
         "edit": "编辑",
         "deleteTitle": "删除“{{name}}”？",

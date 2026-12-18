@@ -1,6 +1,9 @@
 import { constants } from 'node:fs'
 import { lstat, open } from 'node:fs/promises'
-import type { CodexProfileToolProblem } from '../../../shared/agent-accounts/codex/codex-profile-tools'
+import type {
+  CodexProfileDirectoryReason,
+  CodexProfileToolProblem
+} from '../../../shared/agent-accounts/codex/codex-profile-tools'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import {
   LOCAL_READ_OPEN_FLAGS,
@@ -8,7 +11,10 @@ import {
 } from '../../filesystem/local-file-io/local-regular-file-read'
 
 export class CodexDirectoryError extends Error {
-  constructor(readonly problem: CodexProfileToolProblem) {
+  constructor(
+    readonly problem: CodexProfileToolProblem,
+    readonly directoryReason?: CodexProfileDirectoryReason
+  ) {
     super('Cannot use this Codex directory.')
   }
 }

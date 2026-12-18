@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { ProfileError, ProfileField } from './CodexProfileFields'
+import { ProfileError, profileErrorMessage, ProfileField } from './CodexProfileFields'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -21,7 +21,7 @@ import {
 } from '../../../../../../shared/agent-accounts/codex/codex-profiles'
 import type {
   CodexProfileToolRequest,
-  CodexProfileToolProblem
+  CodexProfileToolFailure
 } from '../../../../../../shared/agent-accounts/codex/codex-profile-tools'
 
 type Source = 'managed' | 'link' | 'create'
@@ -54,13 +54,15 @@ export function CodexProfileForm({
   const [provider, setProvider] = useState('relay')
   const [modelText, setModelText] = useState(() => codexProfileModels(draft).join(', '))
   const [attempted, setAttempted] = useState(false)
-  const [problem, setProblem] = useState<CodexProfileToolProblem | null>(null)
+  const [toolFailure, setToolFailure] = useState<CodexProfileToolFailure | null>(null)
   const [working, setWorking] = useState(!!draft.linked)
   const [reviewed, setReviewed] = useState(false)
   const sourceId = useId()
   const example = (value: string) =>
     t('settings.agents.codexProfiles.example', 'e.g. {{value}}', { value })
   const busy = pending || working
+  const message = toolFailure ? profileErrorMessage(toolFailure, path, t) : false
+  const pathError = editor.create && source !== 'managed' && toolFailure?.problem === 'directory'
   const models = modelIds(modelText)
   const model = models.includes(draft.model) ? draft.model : (models[0] ?? '')
   const parsed = parseCodexProfile(
@@ -87,7 +89,7 @@ export function CodexProfileForm({
       }
       setWorking(false)
       if (!('profile' in result)) {
-        setProblem('problem' in result ? result.problem : 'directory')
+        setToolFailure('problem' in result ? result : { problem: 'directory' })
         return
       }
       const { profile } = result
@@ -106,7 +108,7 @@ export function CodexProfileForm({
     if (next !== 'managed' && next !== 'link' && next !== 'create') {
       return
     }
-    setProblem(null)
+    setToolFailure(null)
     setAttempted(false)
     setSource(next)
     setDraft({ ...editor.profile, name: draft.name })
@@ -115,11 +117,11 @@ export function CodexProfileForm({
   }
   const tool = async (request: CodexProfileToolRequest) => {
     setWorking(true)
-    setProblem(null)
+    setToolFailure(null)
     const result = await runCodexProfileTool(owner, request)
     setWorking(false)
     if ('problem' in result) {
-      setProblem(result.problem)
+      setToolFailure(result)
       return null
     }
     return result
@@ -192,10 +194,10 @@ export function CodexProfileForm({
       if (picked) {
         setPath(picked)
         setReviewed(false)
-        setProblem(null)
+        setToolFailure(null)
       }
     } catch {
-      setProblem('directory')
+      setToolFailure({ problem: 'directory' })
     }
   }
   return (
@@ -265,15 +267,18 @@ export function CodexProfileForm({
           <div className="space-y-2">
             {editor.create ? (
               <ProfileField
-                label={t('settings.agents.codexProfiles.directory', 'Codex home on this host')}
+                label={t(
+                  'settings.agents.codexProfiles.directory',
+                  'Codex home on the execution host'
+                )}
                 value={path}
                 placeholder={example('~/.codex_gorilla')}
                 onChange={(value) => {
                   setPath(value)
                   setReviewed(false)
-                  setProblem(null)
+                  setToolFailure(null)
                 }}
-                error={false}
+                error={pathError && message}
               />
             ) : (
               <p className="text-xs text-muted-foreground wrap-anywhere">{path}</p>
@@ -384,7 +389,7 @@ export function CodexProfileForm({
           </p>
         ) : null}
       </fieldset>
-      {problem ? <ProfileError problem={problem} /> : null}
+      {message && !pathError ? <ProfileError message={message} /> : null}
       {failure}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={cancel}>

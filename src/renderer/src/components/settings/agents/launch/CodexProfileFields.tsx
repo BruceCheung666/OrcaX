@@ -2,16 +2,58 @@ import { useId } from 'react'
 import { useFieldError } from '@/components/ui/field-error'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useTranslate } from '@/i18n/use-translate'
-import type { CodexProfileToolProblem } from '../../../../../../shared/agent-accounts/codex/codex-profile-tools'
+import type { Translate } from '@/i18n/use-translate'
+import type { CodexProfileToolFailure } from '../../../../../../shared/agent-accounts/codex/codex-profile-tools'
 
-function toolError(problem: CodexProfileToolProblem, t: ReturnType<typeof useTranslate>): string {
-  switch (problem) {
-    case 'directory':
-      return t(
-        'settings.agents.codexProfiles.directoryError',
-        'Choose a private, independent directory on this host. Links and the official Codex home are not allowed.'
-      )
+export function profileErrorMessage(
+  failure: CodexProfileToolFailure,
+  path: string,
+  t: Translate
+): string {
+  switch (failure.problem) {
+    case 'directory': {
+      // Older execution hosts only report "directory". Absolute paths need the host's home.
+      const reason =
+        failure.directoryReason ??
+        (/^~[\\/]\.codex[\\/]*$/.test(path.trim()) ? 'defaultHome' : undefined)
+      switch (reason) {
+        case 'defaultHome':
+          return t(
+            'settings.agents.codexProfiles.directoryDefaultHome',
+            '~/.codex is the default Codex home on the execution host. Run Codex with the “System default” account or choose a separate directory for this profile.'
+          )
+        case 'reserved':
+          return t(
+            'settings.agents.codexProfiles.directoryReserved',
+            'This path overlaps a reserved directory on the execution host. Choose a separate directory.'
+          )
+        case 'missing':
+          return t(
+            'settings.agents.codexProfiles.directoryMissing',
+            'No directory was found at this path on the execution host. Check the path and its parent directory.'
+          )
+        case 'symlink':
+          return t(
+            'settings.agents.codexProfiles.directorySymlink',
+            'The path contains a symbolic link. Enter the real directory path on the execution host.'
+          )
+        case 'owner':
+          return t(
+            'settings.agents.codexProfiles.directoryOwner',
+            'Choose a directory owned by the current user on the execution host.'
+          )
+        case 'writable':
+          return t(
+            'settings.agents.codexProfiles.directoryWritable',
+            'The group or other users can write to this directory. Remove group and other write permissions on the execution host.'
+          )
+        default:
+          return t(
+            'settings.agents.codexProfiles.directoryError',
+            'Cannot use this directory on the execution host. Check the path, permissions and files in the directory.'
+          )
+      }
+    }
     case 'occupied':
       return t(
         'settings.agents.codexProfiles.occupied',
@@ -50,11 +92,10 @@ function toolError(problem: CodexProfileToolProblem, t: ReturnType<typeof useTra
   }
 }
 
-export function ProfileError({ problem }: { problem: CodexProfileToolProblem }): React.JSX.Element {
-  const t = useTranslate()
+export function ProfileError({ message }: { message: string }): React.JSX.Element {
   return (
     <p role="alert" className="text-xs text-destructive">
-      {toolError(problem, t)}
+      {message}
     </p>
   )
 }

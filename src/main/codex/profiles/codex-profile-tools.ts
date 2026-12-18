@@ -171,7 +171,10 @@ export async function codexProfileTool(
     return { profile, path: directory.path }
   } catch (error) {
     if (error instanceof CodexDirectoryError) {
-      return { problem: error.problem }
+      return {
+        problem: error.problem,
+        ...(error.directoryReason && { directoryReason: error.directoryReason })
+      }
     }
     return { problem: request.action === 'models' ? 'models' : 'directory' }
   }

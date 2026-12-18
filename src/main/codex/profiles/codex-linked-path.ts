@@ -7,7 +7,7 @@ import { isLinkedCodexProfileId } from '../../../shared/agent-accounts/codex/cod
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
-import { readCodexProfileFile } from './codex-profile-file'
+import { CodexDirectoryError, readCodexProfileFile } from './codex-profile-file'
 
 const LINK_FOLDER = 'codex-profile-links'
 
@@ -152,20 +152,31 @@ export function expandedCodexPath(input: string): string {
   return normalize(path).replace(/[\\/]$/, '')
 }
 
+function rethrowDirectoryError(error: unknown): never {
+  if (isDefinitiveAbsence(error)) {
+    throw new CodexDirectoryError('directory', 'missing')
+  }
+  throw error
+}
+
 export async function assertIndependentCodexPath(
   path: string,
   otherAccounts: readonly string[] = [],
   userData = getProfileUserDataPath()
 ): Promise<void> {
-  if (
-    !isAbsolute(path) ||
-    dirname(path) === path ||
-    comparable(await realpath(dirname(path))) !== comparable(dirname(path))
-  ) {
-    throw new Error('Linked Codex directory parent is unsafe.')
+  const defaultHome = join(homedir(), '.codex')
+  if (comparable(path) === comparable(defaultHome)) {
+    throw new CodexDirectoryError('directory', 'defaultHome')
+  }
+  const parent = dirname(path)
+  if (!isAbsolute(path) || parent === path) {
+    throw new CodexDirectoryError('directory')
+  }
+  if (comparable(await realpath(parent).catch(rethrowDirectoryError)) !== comparable(parent)) {
+    throw new CodexDirectoryError('directory', 'symlink')
   }
   const reserved = new Set([
-    join(homedir(), '.codex'),
+    defaultHome,
     process.env.CODEX_HOME,
     process.env.ORCA_CODEX_HOME,
     userData,
@@ -176,7 +187,7 @@ export async function assertIndependentCodexPath(
       continue
     }
     if (directoryOverlaps(root, path)) {
-      throw new Error('Reserved Codex directory.')
+      throw new CodexDirectoryError('directory', 'reserved')
     }
     const actual = await realpath(root).catch((error: unknown) => {
       if (isDefinitiveAbsence(error)) {
@@ -185,21 +196,30 @@ export async function assertIndependentCodexPath(
       throw error
     })
     if (actual && directoryOverlaps(actual, path)) {
-      throw new Error('Reserved Codex directory.')
+      throw new CodexDirectoryError('directory', 'reserved')
     }
   }
 }
 
 export async function codexDirectoryIdentity(path: string): Promise<DirectoryIdentity> {
-  const stat = await lstat(path, { bigint: true })
-  const canonical = await realpath(path)
-  if (
-    !stat.isDirectory() ||
-    comparable(canonical) !== comparable(path) ||
-    (process.platform !== 'win32' &&
-      ((stat.mode & 0o022n) !== 0n || (process.getuid && stat.uid !== BigInt(process.getuid()))))
-  ) {
-    throw new Error('Unsafe Codex directory.')
+  const stat = await lstat(path, { bigint: true }).catch(rethrowDirectoryError)
+  if (stat.isSymbolicLink()) {
+    throw new CodexDirectoryError('directory', 'symlink')
+  }
+  if (!stat.isDirectory()) {
+    throw new CodexDirectoryError('directory', 'missing')
+  }
+  const canonical = await realpath(path).catch(rethrowDirectoryError)
+  if (comparable(canonical) !== comparable(path)) {
+    throw new CodexDirectoryError('directory', 'symlink')
+  }
+  if (process.platform !== 'win32') {
+    if (process.getuid && stat.uid !== BigInt(process.getuid())) {
+      throw new CodexDirectoryError('directory', 'owner')
+    }
+    if ((stat.mode & 0o022n) !== 0n) {
+      throw new CodexDirectoryError('directory', 'writable')
+    }
   }
   return { path: canonical, identity: [stat.dev, stat.ino, stat.birthtimeNs].join(':') }
 }

@@ -7,13 +7,13 @@ export function getCodexProfilesSearchEntry() {
     title: translate('settings.agents.codexProfiles.title', 'Codex profiles'),
     description: translate(
       'settings.agents.codexProfiles.description',
-      'Choose a Responses API provider in New agent. Each profile has its own history. Codex keeps using your selected ChatGPT account.'
+      'Choose a Responses API provider in New agent. Each profile keeps its own history and leaves the default Codex settings unchanged.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.lib.agent.catalog.760bc6883d', 'Codex'),
       ...translateSearchKeyword(
         'settings.agents.codexProfiles.directory',
-        'Codex home on this host',
+        'Codex home on the execution host',
         { aliases: ['CODEX_HOME'] }
       ),
       ...translateSearchKeyword(
