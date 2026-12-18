@@ -2363,7 +2363,7 @@
         "editingFiles": "ファイルを編集中",
         "usingExternalTool": "外部ツールを使用中",
         "reviewingToolResults": "ツールの結果を確認中",
-        "coordinating": "別のエージェントと連携中",
+        "coordinating": "別の Agent と連携中",
         "searchingWeb": "ウェブを検索中",
         "inspectingImage": "画像を確認中",
         "generatingImage": "画像を生成中",
