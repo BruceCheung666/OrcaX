@@ -44,6 +44,7 @@ export type CodexStructuredLaunch = CodexBotLaunchOptions & {
   args: string[]
   cwd: string
   codexHome: string | null
+  checkProfile?: (model?: string) => Promise<void>
   resumeThreadId: string | null
   /** Replace an unsaved thread created by this session; never supersede a proven resume. */
   supersedeIfUnsaved?: boolean
@@ -151,7 +152,10 @@ export type CodexStructuredSessionAdapterDeps = {
   promptSuggestions?: () => boolean
 }
 
-export type CodexSession = Pick<CodexBotLaunchOptions, 'readOnly' | 'ephemeral'> & {
+export type CodexSession = Pick<
+  CodexStructuredLaunch,
+  'readOnly' | 'ephemeral' | 'checkProfile'
+> & {
   events?: StructuredAgentSessionEventSink
   account?: AgentSessionAccountKind
   /** CODEX_HOME this app-server launched under. */
@@ -222,12 +226,7 @@ export function codexSessionLifecycle(
   fence: number,
   acquisitionGeneration: string
 ): Pick<CodexSession, 'ended' | 'fence' | 'acquisitionGeneration' | 'turnOpenWaits'> {
-  return {
-    ended: false,
-    fence,
-    acquisitionGeneration,
-    turnOpenWaits: createCodexTurnOpenWaits()
-  }
+  return { ended: false, fence, acquisitionGeneration, turnOpenWaits: createCodexTurnOpenWaits() }
 }
 
 export function assertCodexConnectionOpen(

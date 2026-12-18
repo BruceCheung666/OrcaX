@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { codexProfileMenuRows } from '@/components/agent/launch-menu/CodexProfileMenuRows'
 import { Bot, ChevronDown } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
@@ -160,7 +161,7 @@ export function LandingAgentResults({
   const catalog = getAgentCatalog()
   const matches =
     model.state === 'settled'
-      ? model.rows.filter((row) => {
+      ? [...model.rows, ...codexProfileMenuRows(model)].filter((row) => {
           if (row.kind === 'chat-unavailable') {
             return false
           }

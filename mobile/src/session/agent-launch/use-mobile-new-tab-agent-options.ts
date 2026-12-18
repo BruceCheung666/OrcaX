@@ -14,7 +14,11 @@ import {
 } from './mobile-agent-launch-queries'
 import { useMobileNewTabChatAvailability } from './mobile-workspace-chat-availability-query'
 import { newTabAgentOptionsFrom } from './mobile-new-tab-agent-loader'
-import type { MobileNewTabAgentOption } from './mobile-new-tab-agent-options'
+import {
+  withCodexProfileChoices,
+  type MobileNewTabAgentOption
+} from './mobile-new-tab-agent-options'
+import { CODEX_PROFILES_RUNTIME_CAPABILITY } from '../../../../src/shared/agent-launch/contracts/agent-launch-runtime-capability'
 import type { MobileNewTabAgentLoadState } from './mobile-agent-load-state'
 import type { AgentLaunchSurface } from '../../../../src/shared/agent-launch/contracts/agent-launch-surface'
 import { STRUCTURED_AGENT_SESSION_RUNTIME_CAPABILITY } from '../../../../src/shared/agent-session/capabilities/agent-session-runtime-capabilities'
@@ -52,6 +56,7 @@ export function useMobileNewTabAgentOptions(args: {
   hostCapabilities: readonly string[] | null | undefined
   worktreeId: string
   allowChatOnly?: boolean
+  includeCodexProfiles?: boolean
   open: boolean
   prefetch: boolean
 }): {
@@ -196,10 +201,22 @@ export function useMobileNewTabAgentOptions(args: {
     const ids = availableChatAgents
       ? [...detected.detectedAgents, ...availableChatAgents]
       : detected.detectedAgents
-    return newTabAgentOptionsFrom(settings.data?.settings, ids).map((option) =>
+    const agents = newTabAgentOptionsFrom(settings.data?.settings, ids).map((option) =>
       cli.has(option.agent) ? option : { ...option, chatOnly: true, nativeChatDefault: true }
     )
-  }, [availableChatAgents, detected, loadState, settings.data])
+    return args.includeCodexProfiles &&
+      !detected.repo?.connectionId &&
+      args.hostCapabilities?.includes(CODEX_PROFILES_RUNTIME_CAPABILITY)
+      ? withCodexProfileChoices(agents, settings.data?.settings)
+      : agents
+  }, [
+    args.includeCodexProfiles,
+    args.hostCapabilities,
+    availableChatAgents,
+    detected,
+    loadState,
+    settings.data
+  ])
   const registered = useMobileRegisteredAgents(client, connected && structuredHost && open)
   const picked = useSerializedStoredState<AgentLaunchSurface | null>(
     null,

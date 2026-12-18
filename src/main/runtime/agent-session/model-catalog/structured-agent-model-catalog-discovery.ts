@@ -23,6 +23,7 @@ export function codexModelCatalogDiscovery({
   environment
 }: StructuredAgentModelCatalogContext): AgentModelCatalogDiscovery {
   const probeDeps: CodexModelCatalogProbeDeps = {
+    resolveProfiles: () => deps.resolveAgentCommandSettings?.()?.codexProfiles ?? [],
     resolveAccountKind: deps.resolveCodexAccountKind,
     ...(deps.runCodexCatalogSession ? { runSession: deps.runCodexCatalogSession } : {}),
     resolveLaunchArgs: () => deps.resolveLaunchArgs('codex'),

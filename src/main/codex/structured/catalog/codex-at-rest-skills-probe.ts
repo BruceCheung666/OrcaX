@@ -28,6 +28,7 @@ import {
 import { createCodexSkillSourcesStamp } from './codex-skill-sources-stamp'
 import { isNativeLocalLocation as supportsCodexStructuredLocation } from '../../../../shared/execution-host/execution-host'
 import { resolveHiddenProbeCwd } from '../../../lib/hidden-probe-cwd'
+import { boundCodexProfileId } from '../../profiles/codex-profile-home'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
   resolveCodexStructuredInvocation,
@@ -74,7 +75,8 @@ export function createCodexAtRestSkillCatalog(deps: CodexAtRestSkillsDeps): AtRe
     accepts: (record) =>
       record.provider === 'codex' &&
       supportsCodexStructuredLocation(record.location) &&
-      isLegacyAgentSessionAccountHome(record.accountHome),
+      isLegacyAgentSessionAccountHome(record.accountHome) &&
+      !boundCodexProfileId(record.accountHome),
     resolveWorkspacePath: deps.resolveWorkspacePath,
     dispose,
     stamp: (record, cwd, signal) =>

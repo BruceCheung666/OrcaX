@@ -1,4 +1,5 @@
 import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { boundCodexProfileId } from '../../profiles/codex-profile-home'
 import type { CodexAppServerRpc } from '../../app-server/codex-app-server-session'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import {
@@ -42,6 +43,9 @@ export function readCodexSessionAccountUsage(
   readInvocation: () => CodexProviderInvocationDeps | undefined
 ): NonNullable<StructuredAgentSessionAdapter['readAccountUsage']> {
   return async (record, signal) => {
+    if (boundCodexProfileId(record.accountHome)) {
+      throw new CodexUsageApiKeyAuthError()
+    }
     const codexHome = requireLegacyAgentSessionAccountHome(record.accountHome).path
     const live = sessions.get(record.sessionId)
     const connection = live?.connection

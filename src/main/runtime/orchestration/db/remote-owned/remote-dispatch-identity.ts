@@ -59,15 +59,17 @@ export function ensureRemoteDispatchRecord(
          ORDER BY rank LIMIT 1
        ),
        asker AS (
-         SELECT creator_handle AS handle, creator_turn_source AS turn
+         SELECT creator_handle AS handle, creator_turn_source AS turn, requires_codex_profile
          FROM remote_placements WHERE task_id = ?5 AND conversation_id = ?2
        )
        INSERT INTO remote_dispatches (
          dispatch_id, conversation_id, run_id, environment_id, task_id, agent,
-         creator_orca_session_id, creator_pane_key, creator_handle, creator_turn_source, worktree_id
+         creator_orca_session_id, creator_pane_key, creator_handle, creator_turn_source, worktree_id,
+         requires_codex_profile
        )
        SELECT ?1, ?2, ?3, ?4, ?5, ?6, (SELECT session FROM chosen), (SELECT pane FROM chosen),
-         (SELECT handle FROM asker), (SELECT turn FROM asker), ?7
+         (SELECT handle FROM asker), (SELECT turn FROM asker), ?7,
+         COALESCE((SELECT requires_codex_profile FROM asker), 0)
        WHERE true
        ON CONFLICT(dispatch_id) DO UPDATE SET
          agent = COALESCE(remote_dispatches.agent, excluded.agent),

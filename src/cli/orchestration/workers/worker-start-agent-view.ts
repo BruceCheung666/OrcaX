@@ -8,6 +8,7 @@ import {
 import { formatLinkedItem, type WorkerStartReceipt } from './worker-output'
 
 type LaunchChoice = {
+  codexProfileId?: string
   agent?: string | null
   model?: string | null
   effort?: string | null
@@ -54,6 +55,7 @@ export function isLiveWorkerStart(value: WorkerStartAgentReceipt): boolean {
 }
 
 type WorkerStartFields = {
+  codexProfileId?: string
   dispatchId: string
   taskId: string
   runId?: string
@@ -95,6 +97,7 @@ export const WORKER_START_VIEW: OrchestrationAgentView<WorkerStartAgentReceipt, 
         state: value.state,
         agent: effective?.agent ?? requested?.agent ?? undefined,
         // Null unless requested or chosen by a fallback.
+        codexProfileId: effective?.codexProfileId ?? requested?.codexProfileId,
         model: effective?.model ?? requested?.model ?? undefined,
         effort: effective?.effort ?? requested?.effort ?? undefined,
         mode: value.mode?.mode,

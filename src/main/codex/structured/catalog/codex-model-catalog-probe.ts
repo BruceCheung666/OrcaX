@@ -46,8 +46,11 @@ import type {
   AgentModelCatalogLookup
 } from '../../../native-chat/agent-model-catalog/agent-model-catalog-discovery'
 import type { AgentModelCatalogSuccess } from '../../../native-chat/agent-model-catalog/agent-model-catalog-entry'
+import type { CodexProfile } from '../../../../shared/agent-accounts/codex/codex-profiles'
+import { codexProfileCatalog } from './codex-profile-catalog'
 
 export type CodexModelCatalogProbeDeps = CodexStructuredInvocationDeps & {
+  resolveProfiles?: () => readonly CodexProfile[]
   /** Saved preference reads must not attempt CLI recovery. */
   resolveSavedEnvironment?: () => Promise<NodeJS.ProcessEnv>
   resolveEnv?: () => Record<string, string>
@@ -82,6 +85,10 @@ export function createCodexModelCatalogProbe(
   ) => {
     assertStructuredAgentResolutionCurrent(operation)
     const accountHomePath = requireLegacyAgentSessionAccountHome(accountHome).path
+    const named = codexProfileCatalog(accountHome, deps.resolveProfiles)
+    if (named) {
+      return named
+    }
     const overlay = overlayEnvironmentVariables({}, deps.resolveEnv?.(), process.platform)
     const readEnvironment =
       lookup !== 'recover'

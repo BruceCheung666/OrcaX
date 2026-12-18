@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
   checkAgentLaunchModelPreferences,
@@ -9,12 +8,12 @@ import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../.
 import type { AgentLaunchSurface } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-surface'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 
 export type OrchestrationWorkerLaunchSelection = {
+  codexProfileId?: string
   agent: TuiAgent | null
   model: string | null
   effort: string | null
@@ -25,12 +24,28 @@ export type OrchestrationWorkerLaunchReceipt = {
   effective: OrchestrationWorkerLaunchSelection | null
 }
 
+export function structuredWorkerCreateOptions(input: {
+  agent: TuiAgent
+  codexProfileId?: string
+  options?: Readonly<Record<string, string>>
+}) {
+  return {
+    agent: input.agent,
+    ...(input.codexProfileId ? { codexProfileId: input.codexProfileId } : {}),
+    ...(input.options ? { options: input.options } : {}),
+    // Replace saved picks so another model's options cannot ride along.
+    ...(input.options?.model ? { optionsMode: 'replace-model-selection' as const } : {})
+  }
+}
+
 export function createWorkerLaunchReceipt(args: {
+  codexProfileId?: string
   agent: TuiAgent | null
   model?: string
   effort?: string
 }): OrchestrationWorkerLaunchReceipt {
   const selection = {
+    ...(args.codexProfileId ? { codexProfileId: args.codexProfileId } : {}),
     agent: args.agent,
     model: args.model ?? null,
     effort: args.effort ?? null
@@ -138,6 +153,7 @@ export function settleWorkerLaunchPreferencesForMode(
 }
 
 export function resolveWorkerLaunchPreferences(args: {
+  codexProfileId?: string
   agent: TuiAgent
   openCodeModelLaunchSupported?: boolean
   createsWorktree?: boolean
@@ -152,7 +168,7 @@ export function resolveWorkerLaunchPreferences(args: {
 } {
   const checked = checkAgentLaunchModelPreferences(args)
   if ('refusal' in checked) {
-    if (args.inheritedLaunchPreferences && (args.model || args.effort)) {
+    if (!args.codexProfileId && args.inheritedLaunchPreferences && (args.model || args.effort)) {
       return {
         preferences: undefined,
         receipt: createWorkerLaunchReceipt({ agent: args.agent }),
@@ -161,7 +177,9 @@ export function resolveWorkerLaunchPreferences(args: {
     }
     throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
   }
-  const { preferences } = checked
+  const preferences = args.codexProfileId
+    ? { ...checked.preferences, codexProfileId: args.codexProfileId }
+    : checked.preferences
   return {
     preferences,
     receipt: createWorkerLaunchReceipt({ agent: args.agent, ...preferences })
@@ -269,53 +287,7 @@ export function resolveFederatedWorkerLaunchReceipt(
     : requested
 }
 
-const RecordedStartOptions = lazyZodSchema(() =>
-  z.looseObject({
-    agent: z.string().nullish(),
-    resolvedWorktreeId: z.string().nullish(),
-    launch: z
-      .looseObject({
-        requested: z
-          .looseObject({
-            agent: z.string().nullish(),
-            model: z.string().nullish(),
-            effort: z.string().nullish()
-          })
-          .nullish()
-      })
-      .nullish()
-  })
-)
-
-export type RecordedWorkerLaunchOptions = {
-  agent?: string
-  requestedAgent?: string
-  model?: string
-  effort?: string
-  resolvedWorktreeId?: string
-}
-
-const nonEmptyOption = (value: string | null | undefined): string | undefined =>
-  value?.trim() || undefined
-
-export function parseRecordedWorkerLaunchOptions(raw: string): RecordedWorkerLaunchOptions {
-  let decoded: unknown
-  try {
-    decoded = JSON.parse(raw)
-  } catch {
-    return {}
-  }
-  const parsed = RecordedStartOptions.safeParse(decoded)
-  if (!parsed.success) {
-    return {}
-  }
-  const requested = parsed.data.launch?.requested
-  const requestedAgent = nonEmptyOption(requested?.agent)
-  return {
-    agent: nonEmptyOption(parsed.data.agent) ?? requestedAgent,
-    requestedAgent,
-    model: nonEmptyOption(requested?.model),
-    effort: nonEmptyOption(requested?.effort),
-    resolvedWorktreeId: nonEmptyOption(parsed.data.resolvedWorktreeId)
-  }
-}
+export {
+  parseRecordedWorkerLaunchOptions,
+  type RecordedWorkerLaunchOptions
+} from './recorded-worker-launch-options'

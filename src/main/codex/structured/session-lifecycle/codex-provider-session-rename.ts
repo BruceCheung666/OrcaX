@@ -1,3 +1,4 @@
+import { codexAppServerEnvironment } from '../../profiles/codex-app-server-environment'
 import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
@@ -22,9 +23,22 @@ import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
 } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
+import {
+  boundCodexProfileId,
+  isCodexProfileHome,
+  requireCodexProfile
+} from '../../profiles/codex-profile-home'
+import { verifyLinkedCodexProfile } from '../../profiles/codex-linked-config'
+import { verifyCodexProfileHome } from '../../profiles/codex-profile-launch'
+import {
+  codexProfileArgs,
+  type CodexProfile
+} from '../../../../shared/agent-accounts/codex/codex-profiles'
 import type { CodexSession } from './codex-structured-session-state'
 
 export type CodexProviderInvocationDeps = CodexStructuredInvocationDeps & {
+  resolveProfiles?: () => readonly CodexProfile[]
+  resolveBaseEnvironment?: () => Promise<NodeJS.ProcessEnv>
   resolveLaunchArgs: () => Promise<string[]> | string[]
   resolveWorkspacePath: (workspaceId: string) => Promise<string>
 }
@@ -133,17 +147,47 @@ export async function runCodexProviderAppServer<T>(
 ): Promise<T> {
   const { codexHome = requireLegacyAgentSessionAccountHome(record.accountHome).path, ...session } =
     options
+  const id = boundCodexProfileId(record.accountHome)
+  if (
+    id
+      ? codexHome !== requireLegacyAgentSessionAccountHome(record.accountHome).path
+      : isCodexProfileHome(codexHome)
+  ) {
+    throw new Error('Cannot access a conversation from another Codex profile.')
+  }
+  const profile = id
+    ? requireCodexProfile({ codexProfiles: invocation.resolveProfiles?.() }, id)
+    : undefined
+  if (profile?.linked) {
+    await verifyLinkedCodexProfile(profile)
+  } else if (profile) {
+    await verifyCodexProfileHome(codexHome)
+  }
   const cwd = await codexProviderProbeCwd(record, invocation)
   const { command, prefixArgs, environment } = await resolveCodexStructuredInvocation({
-    ...invocation,
+    ...(id
+      ? {
+          resolveEnvironment: invocation.resolveBaseEnvironment,
+          refreshEnvironmentAfterMiss: invocation.refreshEnvironmentAfterMiss
+        }
+      : invocation),
     ...(options.signal ? { signal: options.signal } : {}),
     resolveWorkingDirectory: () => cwd
   })
-  const args = codexStructuredLaunchArgs(await invocation.resolveLaunchArgs())
+  const args = id
+    ? codexProfileArgs(id, profile)
+    : codexStructuredLaunchArgs(await invocation.resolveLaunchArgs())
   const env = Object.fromEntries(
     Object.entries(environment ?? {}).filter(
       (entry): entry is [string, string] => entry[1] !== undefined
     )
+  )
+  const child = await codexAppServerEnvironment(
+    { ...env, CODEX_HOME: codexHome },
+    invocation.resolveProfiles,
+    codexHome,
+    profile,
+    'metadata'
   )
   return runCodexAppServerSession(
     {
@@ -151,8 +195,12 @@ export async function runCodexProviderAppServer<T>(
       args: [...prefixArgs, ...args, ...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS],
       cwd,
       cliPath: command,
-      env: { ...env, CODEX_HOME: codexHome },
-      envToDelete: [NATIVE_CHAT_SCRATCH_DIR_ENV, LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV],
+      env: child.env,
+      envToDelete: [
+        ...child.envToDelete,
+        NATIVE_CHAT_SCRATCH_DIR_ENV,
+        LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
+      ],
       ...session
     },
     (rpc) => body(rpc, cwd)

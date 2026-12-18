@@ -81,7 +81,7 @@ export function useTabAgentMenuLaunch({
       }
       const { agent } = row
       const entry = getCatalogEntry(agent)
-      const label = entry?.label ?? agent
+      const label = row.codexProfile?.name ?? entry?.label ?? agent
       const result = launchAgentInNewTabWithOutcome({
         requestId: createNonSecureContextUuid(),
         focusIntent: captureNativeChatComposerFocusIntent(),
@@ -92,16 +92,20 @@ export function useTabAgentMenuLaunch({
             }
           : {}),
         agent,
-        ...(draft
-          ? agentPickerFreshLaunchInputs(
-              draft,
-              {
-                surface: row.kind === 'chat' ? 'chat' : 'terminal',
-                executionHostId: row.executionHostId
-              },
-              pickerEntry
-            )
-          : {}),
+        ...(row.codexProfile
+          ? {
+              sessionOptions: { codexProfileId: row.codexProfile.id, model: row.codexProfile.model }
+            }
+          : draft
+            ? agentPickerFreshLaunchInputs(
+                draft,
+                {
+                  surface: row.kind === 'chat' ? 'chat' : 'terminal',
+                  executionHostId: row.executionHostId
+                },
+                pickerEntry
+              )
+            : {}),
         worktreeId,
         groupId,
         // A caller's prompt (notes) owns the launch; otherwise the picker panel's typed one.

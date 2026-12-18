@@ -71,6 +71,9 @@ export async function applyCodexStructuredSessionOption(
   value: string
 ): Promise<Readonly<Record<string, string>>> {
   try {
+    if (key === 'model' && session.checkProfile) {
+      await session.checkProfile(value)
+    }
     return applyValidatedCodexStructuredSessionOption(session, key, value)
   } catch (error) {
     throw new AgentSessionOptionRejectedError(error)

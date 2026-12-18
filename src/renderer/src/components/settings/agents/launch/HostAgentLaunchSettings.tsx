@@ -188,6 +188,7 @@ export function HostAgentLaunchSettings({
           settings={read.settings}
           mutate={mutate}
           detectionTarget={detectionTarget}
+          profileOwner={owner}
           hostName={hostName}
           renderPermissions={renderPermissions}
           autoSupported={read.autoSupported}

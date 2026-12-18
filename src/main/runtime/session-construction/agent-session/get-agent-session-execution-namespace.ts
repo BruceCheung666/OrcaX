@@ -87,6 +87,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
       return undefined
     }
     const options = {
+      ...(preferences.codexProfileId ? { codexProfileId: preferences.codexProfileId } : {}),
       ...(preferences.model ? { model: preferences.model } : {}),
       ...(preferences.effort ? { effort: preferences.effort } : {}),
       ...(preferences.mode ? { mode: preferences.mode } : {})

@@ -14,6 +14,7 @@ export function structuredAgentSessionCreateIntentFingerprint(params: {
   resumeFrom?: StructuredAgentSessionResumeSource
   tabId?: string
   firstMessage?: StructuredAgentSessionFirstMessage
+  codexProfileId?: string
   optionsMode?: 'replace-model-selection'
   options?: Readonly<Record<string, string>>
   userConversationName?: string
@@ -28,6 +29,7 @@ export function structuredAgentSessionCreateIntentFingerprint(params: {
       forkFrom: params.forkFrom,
       tabId: params.tabId,
       firstMessage: params.firstMessage,
+      codexProfileId: params.codexProfileId,
       optionsMode: params.optionsMode,
       options: params.options,
       userConversationName: params.userConversationName

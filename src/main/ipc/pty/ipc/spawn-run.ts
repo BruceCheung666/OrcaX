@@ -53,6 +53,8 @@ async function replacePty(
     resumeProviderSession: args.resumeProviderSession,
     command: args.command,
     launchEnv: args.env,
+    launchConfig: args.launchConfig,
+    getSettings: deps.getSettings,
     shareHistoryAcrossAccounts: deps.getSettings?.()?.codexShareHistoryAcrossAccounts !== false,
     prepareCodexResumeHome: deps.prepareCodexResumeHome,
     stop,

@@ -1,3 +1,4 @@
+import { CODEX_PROFILE_ENV } from '../../../../shared/agent-accounts/codex/codex-profiles'
 import { PLUGIN_HOOK_SPECS } from '../../../../shared/plugins/events/plugin-hook-payloads'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { isRestoreSpawnIntent } from '../../../../shared/terminal/pty/admission/spawn-admission-contract'
@@ -54,6 +55,14 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
       env: {}
     }
   )
+  const addedKeys = Object.keys(decided.env)
+  if (
+    addedKeys.some((name) => name.toUpperCase() === CODEX_PROFILE_ENV) ||
+    (args.env?.[CODEX_PROFILE_ENV] !== undefined &&
+      (decided.command !== command || addedKeys.length > 0))
+  ) {
+    throw new Error('A launch hook cannot override an isolated Codex profile.')
+  }
   if (decided.command !== command) {
     // The caller checked its own command; a plugin's must not resume a chat-owned session either.
     await assertLegacyAiVaultResumeCommandAllowed(
@@ -61,7 +70,6 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
       () => runtime?.ensureStructuredAgentSessionHost() ?? Promise.resolve()
     )
   }
-  const addedKeys = Object.keys(decided.env)
   const env = addedKeys.length > 0 ? { ...args.env, ...decided.env } : undefined
   if (env && process.platform === 'win32') {
     // wsl.exe imports only the variables WSLENV names.

@@ -1,3 +1,4 @@
+import { CODEX_PROFILE_ENV } from '../../agent-accounts/codex/codex-profiles'
 import { getAgentForkArgv, getAgentResumeArgv } from './agent-resume-argv'
 import type {
   AgentProviderSessionMetadata,
@@ -92,6 +93,7 @@ export function buildAgentResumeStartupPlan(args: {
     args.agent === 'codex' && !args.fork
       ? dropRecordedAgentPermissionArgs(args.agent, args, shell)
       : args
+  const namedCodex = args.agent === 'codex' && args.agentEnv?.[CODEX_PROFILE_ENV] !== undefined
   const resolvedAgentCommand = recorded.agentCommand?.trim()
   const overridesSession = Boolean(
     args.sessionOptionsOverrideRecordedCommand && args.sessionOptions
@@ -115,12 +117,15 @@ export function buildAgentResumeStartupPlan(args: {
         } as const)
       : resolveAgentLaunchCommand({
           agent: args.agent,
-          cmdOverrides: peeled
-            ? { ...args.cmdOverrides, [args.agent]: peeled.head }
-            : args.cmdOverrides,
+          cmdOverrides: namedCodex
+            ? {}
+            : peeled
+              ? { ...args.cmdOverrides, [args.agent]: peeled.head }
+              : args.cmdOverrides,
           platform: args.platform,
           shell,
           agentArgs: peeled ? peeled.agentArgs : recorded.agentArgs,
+          agentEnv: args.agentEnv,
           sessionOptions: args.sessionOptions,
           sessionOptionsOverrideAgentArgs: peeled ? true : args.sessionOptionsOverrideAgentArgs,
           isRemote: args.isRemote,

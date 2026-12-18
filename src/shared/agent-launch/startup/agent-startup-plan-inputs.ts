@@ -1,4 +1,11 @@
 import type { GlobalSettings } from '../../settings/global-settings-types'
+import {
+  codexProfileArgs,
+  selectedCodexModel,
+  CODEX_PROFILE_ENV,
+  CODEX_PROFILE_OPTION,
+  isCodexProfileId
+} from '../../agent-accounts/codex/codex-profiles'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
 import type { TuiAgent } from '../catalog/tui-agent'
 import {
@@ -13,6 +20,7 @@ import { resolveLocalWindowsAgentStartupShell } from '../../shell/launch/windows
 export type AgentStartupSettings = Partial<
   Pick<
     GlobalSettings,
+    | 'codexProfiles'
     | 'agentCmdOverrides'
     | 'agentDefaultArgs'
     | 'agentLaunchChoices'
@@ -55,7 +63,28 @@ export function resolveAgentStartupPlanInputs(args: {
   suppressStartupUpdatePrompt?: boolean
 }): AgentStartupPlanInputs {
   const { agent, platform, isRemote, sessionOptions } = args
-  const settings = agentLaunchPermissionSettings(agent, args.settings, sessionOptions)
+  const profileId = sessionOptions?.[CODEX_PROFILE_OPTION]
+  if (profileId !== undefined && (!isCodexProfileId(profileId) || agent !== 'codex' || isRemote)) {
+    throw new Error('Cannot use this Codex profile on this host.')
+  }
+  const profile = profileId
+    ? args.settings.codexProfiles?.find((entry) => entry.id === profileId)
+    : undefined
+  if (profileId && !profile) {
+    throw new Error('This Codex profile is no longer available on the execution host.')
+  }
+  // Official command overrides, model picks and environment may redirect the provider.
+  const settings = agentLaunchPermissionSettings<AgentStartupSettings>(
+    agent,
+    profileId
+      ? {
+          agentPermissionDefault: args.settings.agentPermissionDefault,
+          agentPermissionOverrides: args.settings.agentPermissionOverrides,
+          terminalWindowsShell: args.settings.terminalWindowsShell
+        }
+      : args.settings,
+    sessionOptions
+  )
   const shell =
     args.shell ??
     resolveLocalWindowsAgentStartupShell({
@@ -66,18 +95,30 @@ export function resolveAgentStartupPlanInputs(args: {
   const options = terminalSessionOptionInputs({
     agent,
     settings,
-    agentArgs: args.agentArgs,
-    sessionOptions,
+    agentArgs: profileId ? undefined : args.agentArgs,
+    sessionOptions: profile
+      ? {
+          model: selectedCodexModel(profile, sessionOptions?.model),
+          ...(typeof sessionOptions?.effort === 'string' ? { effort: sessionOptions.effort } : {})
+        }
+      : sessionOptions,
     yieldToAgentArgs: args.sessionOptionsYieldToAgentArgs,
     command: settings.agentCmdOverrides?.[agent],
-    extraAgentArgs: args.extraAgentArgs,
+    extraAgentArgs: profileId ? undefined : args.extraAgentArgs,
     shell: resolveStartupShell(platform, shell)
   })
+  if (profileId) {
+    options.agentArgs = [...codexProfileArgs(profileId, profile), options.agentArgs]
+      .filter(Boolean)
+      .join(' ')
+  }
   return {
     agent,
     cmdOverrides: settings.agentCmdOverrides ?? {},
     agentArgs: options.agentArgs ?? null,
-    agentEnv: resolveTuiAgentLaunchEnv(agent, settings, platform),
+    agentEnv: profileId
+      ? { [CODEX_PROFILE_ENV]: profileId }
+      : resolveTuiAgentLaunchEnv(agent, settings, platform),
     platform,
     shell,
     isRemote,

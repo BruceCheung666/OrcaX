@@ -53,6 +53,7 @@ export function structuredStatusSummariesEqual(
     a.launchDirectory === b.launchDirectory &&
     a.hostProgram === b.hostProgram &&
     a.ownLogin === b.ownLogin &&
+    a.codexProfileId === b.codexProfileId &&
     a.conversationName === b.conversationName &&
     a.conversationNameSource === b.conversationNameSource &&
     agentSessionForkNamingEqual(a.forkedFrom, b.forkedFrom) &&

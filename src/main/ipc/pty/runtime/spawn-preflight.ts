@@ -153,6 +153,8 @@ export async function prepareRuntimePtySpawn(
     })
   }
   const hostEnv = await resolvePtySpawnHostEnv({
+    launchConfig: args.launchConfig,
+    connectionId: args.connectionId,
     launchAgent: args.launchAgent,
     command: args.command,
     resumeProviderSession: args.resumeProviderSession,

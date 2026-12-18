@@ -21,6 +21,7 @@ import {
   relaunchFailedStructuredAgentSessionForMessage,
   retryStructuredAgentSessionLaunch
 } from '@/lib/agent-session/launch/structured-agent-session-launch'
+import { readStructuredAgentLaunchRecord } from '@/lib/agent-session/launch/structured-agent-session-launch-persistence'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 
 export type StructuredAgentSessionLaunchView = {
@@ -103,8 +104,18 @@ function useLaunchView(
 
 export function useNativeChatProvisionalLaunch(
   worktreeId: string | null | undefined,
-  sessionId: string
+  sessionId: string,
+  executionHostId: string
 ) {
+  // Keep the launching identity through retirement until this host publishes the record.
+  const codexProfileId = useMemo(() => {
+    const intent = getStructuredLaunchStateBySessionId(sessionId)?.intent
+    if (intent) {
+      return intent.executionHostId === executionHostId ? intent.params.codexProfileId : undefined
+    }
+    const saved = readStructuredAgentLaunchRecord(sessionId)
+    return saved?.executionHostId === executionHostId ? saved.codexProfileId : undefined
+  }, [sessionId, executionHostId])
   const lifecycle = useStructuredAgentSessionLaunchLifecycle(worktreeId ?? '', sessionId)
   const retainedInput = structuredAgentSessionLaunchHasRetainedInput(worktreeId ?? '', sessionId)
   useEffect(() => {
@@ -147,6 +158,7 @@ export function useNativeChatProvisionalLaunch(
   )
   return {
     lifecycle,
+    codexProfileId,
     launch,
     failure,
     retry,

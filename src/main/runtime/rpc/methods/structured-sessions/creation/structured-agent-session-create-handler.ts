@@ -133,6 +133,7 @@ async function resolveAndCommitStructuredAgentSessionCreate(
         ...(params.resumeFrom ? { resumeFrom: params.resumeFrom } : {}),
         ...(params.forkFrom ? { forkFrom: params.forkFrom } : {}),
         ...(params.tabId ? { tabId: params.tabId } : {}),
+        ...(params.codexProfileId !== undefined ? { codexProfileId: params.codexProfileId } : {}),
         ...(params.optionsMode ? { optionsMode: params.optionsMode } : {}),
         ...(params.options ? { options: params.options } : {}),
         ...(params.firstMessage ? { firstMessage: params.firstMessage } : {}),

@@ -93,6 +93,7 @@ export type AgentSessionClaimedSpawnResult = {
 }
 
 export type AgentLaunchPreferences = {
+  codexProfileId?: string
   model?: string
   effort?: string
   mode?: string

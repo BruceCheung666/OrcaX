@@ -98,6 +98,7 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     'claudeAccountSetupFailed',
     /** Codex's System Default ~/.codex was missing when a shared server would start in it. */
     'codexSystemHomeMissing',
+    'codexProfileUnavailable',
     /** Settings → Agents → Command names no program this host can run. */
     'agentCommandNotRunnable',
     /** The runtime Orca installs for the agent is not installed on this host. */

@@ -3,6 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { AGENT_PERMISSION_CHOICES } from '../../agent-launch/permissions/tui-agent-permission-choice'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
+import { isCodexProfileId, parseCodexProfile } from '../../agent-accounts/codex/codex-profiles'
 
 const Agent = lazyZodSchema(() =>
   z.custom<TuiAgent>((value) => typeof value === 'string' && isTuiAgent(value))
@@ -48,6 +49,35 @@ const Name = lazyZodSchema(() =>
 
 export const AgentLaunchSettingsMutation = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
+    z
+      .object({
+        type: z.literal('save-codex-profile'),
+        create: z.boolean(),
+        profile: z
+          .object({
+            id: z.string(),
+            name: z.string(),
+            model: z.string(),
+            baseUrl: z.string(),
+            apiKeyEnv: z.string(),
+            models: z.array(z.string()).max(128).optional(),
+            linked: z
+              .object({
+                provider: z.string(),
+                credentials: z.enum(['env', 'auth-json']),
+                configModel: z.string(),
+                binding: z.string()
+              })
+              .strict()
+              .optional()
+          })
+          .strict()
+          .refine((value) => 'profile' in parseCodexProfile(value))
+      })
+      .strict(),
+    z
+      .object({ type: z.literal('remove-codex-profile'), id: z.custom<string>(isCodexProfileId) })
+      .strict(),
     z
       .object({
         type: z.literal('default'),
@@ -102,3 +132,29 @@ export const AgentLaunchSettingsMutation = lazyZodSchema(() =>
     z.object({ type: z.literal('environment-remove'), agent: Agent, name: Name }).strict()
   ])
 )
+
+export const CodexProfileTool = lazyZodSchema(() => {
+  const path = z.string().min(1).max(4096)
+  const id = z.custom<string>(isCodexProfileId)
+  const binding = z.string().regex(/^[a-f0-9]{32}$/)
+  const baseUrl = z.string().max(2048)
+  const apiKeyEnv = z.string().max(128)
+  return z.discriminatedUnion('action', [
+    z.object({ action: z.literal('inspect'), path }).strict(),
+    z.object({ action: z.literal('read'), id }).strict(),
+    z.object({ action: z.literal('link'), path, binding }).strict(),
+    z
+      .object({
+        action: z.literal('create'),
+        path,
+        provider: z.string().max(64),
+        model: z.string().max(128),
+        baseUrl,
+        apiKeyEnv
+      })
+      .strict(),
+    z
+      .object({ action: z.literal('models'), id, baseUrl, apiKeyEnv, binding: binding.optional() })
+      .strict()
+  ])
+})

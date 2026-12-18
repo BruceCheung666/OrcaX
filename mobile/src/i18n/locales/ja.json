@@ -4105,6 +4105,7 @@
       "agentSwitchDropsApprovals": "{{targetAgent}} は実行前に承認を求められないため、承認待ちの間はこのチャットで引き続き {{agent}} を使用します。",
       "agentSwitchFailed": "Agent を切り替えられなかったため、このチャットでは引き続き {{agent}} を使用します。",
       "mcpServerFailed": "MCP サーバー「{{server}}」に接続できませんでした。再接続するか削除してください。",
+      "codexProfileUnavailable": "Codex プロファイル、モデル、または API キーを利用できません。このチャットを実行するホストの「設定 → エージェント」でプロファイルと認証情報を確認してください。",
       "codexSystemHomeMissing": "このチャットを開始しようとしたときに Codex の System Default フォルダーが見つかりませんでした。このチャットを実行しているコンピューターで、同じ HOME を持つターミナルを開き、対応している同じ Codex インストールで `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` を実行してください。Codex が ~/.codex を作成したら、そのコマンドを停止してチャットを再試行してください。",
       "conversationOpenElsewhere": "別の Codex ウィンドウ、ターミナル、またはチャットでこの会話が開かれています。そちらを閉じてから、もう一度お試しください。",
       "permissionCheckUnavailable": "{{agent}} はツール権限を確認できませんでした。一部の操作は実行されませんでした。このチャットで続行できます。",

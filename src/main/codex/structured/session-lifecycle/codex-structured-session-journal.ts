@@ -1,10 +1,12 @@
 import { CodexMcpAppCapture } from '../mcp-apps/codex-mcp-apps'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
-import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import type { CodexDispatchEchoes } from '../turns/codex-structured-dispatch-echo'
 import { createCodexJournalTranslator } from '../journal/codex-structured-journal-translation'
-import type { CodexJournalTranslator } from '../journal/codex-structured-journal-contracts'
+import type {
+  CodexJournalAccount,
+  CodexJournalTranslator
+} from '../journal/codex-structured-journal-contracts'
 import type { CodexSubagentExecutions } from '../background-work/codex-subagent-executions'
 import type {
   CodexAcquisitionAttempt,
@@ -17,7 +19,7 @@ import {
 
 export function createCodexSessionJournalTranslator(input: {
   sink: StructuredAgentSessionEventSink | undefined
-  account: () => AgentSessionAccountKind | undefined
+  account: () => CodexJournalAccount | undefined
   localClock: boolean
   sessionId: string
   acquisitionId: string

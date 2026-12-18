@@ -48,6 +48,9 @@ export function agentLaunchFolderWorkspaceCreator(
       startupLaunchPreferences: startupAgent
         ? toAgentLaunchPreferences(options, startupAgent)
         : undefined,
+      ...(startupAgent && typeof options?.codexProfileId === 'string'
+        ? { startupSessionOptions: { ...options, codexProfileId: options.codexProfileId } }
+        : {}),
       startupAccountEnv: accountEnv ? { ...accountEnv } : undefined,
       onWorkspaceCreated,
       onStartupTerminalCreated: (terminal) => {

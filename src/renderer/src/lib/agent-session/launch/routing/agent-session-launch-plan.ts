@@ -104,6 +104,10 @@ export type AgentSessionLaunchPlan = Readonly<AgentSessionLaunchVerdict> & {
 }
 
 function structuredLaunchOptions(verdict: AgentSessionLaunchVerdict): StructuredAgentLaunchOptions {
+  const options =
+    verdict.launchOptions?.codexProfileId !== undefined
+      ? verdict.launchOptions
+      : (verdict.chatLaunchOptions ?? verdict.launchOptions)
   return {
     requestId: verdict.requestId,
     ...(verdict.prompt !== undefined ? { prompt: verdict.prompt } : {}),
@@ -117,9 +121,7 @@ function structuredLaunchOptions(verdict: AgentSessionLaunchVerdict): Structured
     ...(verdict.promptKeptByCaller ? { promptKeptByCaller: true as const } : {}),
     ...(verdict.draftFromScope ? { draftFromScope: verdict.draftFromScope } : {}),
     ...(verdict.executionHostId ? { executionHostId: verdict.executionHostId } : {}),
-    ...(verdict.chatLaunchOptions !== undefined || verdict.launchOptions !== undefined
-      ? { launchOptions: verdict.chatLaunchOptions ?? verdict.launchOptions }
-      : {})
+    ...(options ? { launchOptions: options } : {})
   }
 }
 

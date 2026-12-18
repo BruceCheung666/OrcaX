@@ -1,4 +1,5 @@
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
+import { dispatchPtySpawn } from './spawn-provider-dispatch'
 import { noteTerminalRuntimeReleaseUser } from '../../../node-runtime/managed-runtime-release-users'
 import { ptyIncarnationById } from '../provider/ownership-state'
 import { ensureWslHookRelayForReattach } from '../../../agent-hooks/wsl-relay/wsl-hook-relay-reattach'
@@ -145,8 +146,7 @@ export async function executePtySpawn(
             if (refusal) {
               throw new SavedResumeFreshRefusal(refusal)
             }
-            validateDispatch()
-            providerResult = await ctx.provider.spawn(ctx.spawnOptions)
+            providerResult = await dispatchPtySpawn(ctx, validateDispatch)
             ctx.rejectedRegistrationCandidate = providerResult
             // Lower-owner success proves physical commit even when registration observes an early exit.
             facts.reportPtySpawnCommitted?.()
@@ -207,10 +207,12 @@ export async function executePtySpawn(
       if (!facts.attachOnlyView) {
         await chooseFresh()
       }
-      validateDispatch()
-      ctx.result = facts.attachOnlyView
-        ? await attachViewWithoutOwner(ctx.provider, ctx.spawnOptions)
-        : await ctx.provider.spawn(ctx.spawnOptions)
+      if (facts.attachOnlyView) {
+        validateDispatch()
+        ctx.result = await attachViewWithoutOwner(ctx.provider, ctx.spawnOptions)
+      } else {
+        ctx.result = await dispatchPtySpawn(ctx, validateDispatch)
+      }
       facts.reportPtySpawnCommitted?.()
       ctx.stablePaneOwner = null
       ctx.rejectedRegistrationCandidate = ctx.result

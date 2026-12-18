@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
+import { codexProfileMenuRows } from '../../agent/launch-menu/CodexProfileMenuRows'
+import type { NewTabAgentMenuModel } from '../../agent/launch-menu/new-tab-agent-menu-model'
 import {
   useAgentPickerInventoryEntries,
   type AgentPickerInventorySource
@@ -11,6 +13,7 @@ import type { BotNewChatAgent } from '../../../../../shared/bots/bot-agent-choic
 import type { Bot } from '../../../../../shared/bot-types'
 import {
   buildAgentPickerLaunchOptions,
+  buildTabAgentLaunchOptionsFromRows,
   type TabAgentLaunchOption
 } from './tab-agent-launch-options'
 import TabBarCreateEntry from './TabBarCreateEntry'
@@ -18,12 +21,14 @@ import type { TabBarCreateEntryProps } from './tab-create-entry-props'
 
 type PickerEntryProps = Omit<TabBarCreateEntryProps, 'agentPickerEntries' | 'agentOptions'> & {
   inventory: AgentPickerInventorySource
+  model?: NewTabAgentMenuModel
   hideAgents?: boolean
 }
 
 // Subscribe inside the menu so inventory updates do not re-render the tab bar.
 export function TabBarAgentPickerEntry({
   inventory,
+  model,
   hideAgents = false,
   botHome = null,
   ...props
@@ -35,8 +40,11 @@ export function TabBarAgentPickerEntry({
   const entries = useAgentPickerInventoryEntries(inventory)
   const commandOverrides = useAppStoreKey('settings', (settings) => settings?.agentCmdOverrides)
   const launchOptions = useMemo(
-    () => buildAgentPickerLaunchOptions(entries, commandOverrides),
-    [entries, commandOverrides]
+    () => [
+      ...buildAgentPickerLaunchOptions(entries, commandOverrides),
+      ...buildTabAgentLaunchOptionsFromRows(codexProfileMenuRows(model))
+    ],
+    [entries, commandOverrides, model]
   )
   if (botHome) {
     return <BotChatPickerEntry {...props} {...botHome} overrides={commandOverrides} />

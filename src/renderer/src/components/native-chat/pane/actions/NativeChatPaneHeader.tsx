@@ -1,4 +1,6 @@
 import { Fragment } from 'react'
+import { CodexProfileLabel } from '@/components/agent/CodexProfileLabel'
+import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { MessageSquarePlus, SquareSplitVertical } from 'lucide-react'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { Button } from '@/components/ui/button'
@@ -30,6 +32,34 @@ const HEADER_STYLE: React.CSSProperties & Record<'--orca-pane-title-bg', string>
 
 export type NativeChatHeaderHandOff = { open: () => void; disabled: boolean }
 
+type PaneHeaderBarProps = {
+  focused: boolean
+  colorScheme: React.CSSProperties['colorScheme']
+  codexProfile?: { id: string; executionHostId: string }
+}
+
+function PaneHeaderBar({
+  focused,
+  colorScheme,
+  codexProfile,
+  children
+}: React.PropsWithChildren<PaneHeaderBarProps>) {
+  const documentDark = useDocumentDarkTheme()
+  const light = colorScheme ? colorScheme === 'light' : !documentDark
+  return (
+    <div
+      className="pane-title-bar z-20"
+      data-chromeless=""
+      data-active-pane={focused ? '' : undefined}
+      data-pane-title-surface={light ? 'light' : 'dark'}
+      style={HEADER_STYLE}
+    >
+      {codexProfile ? <CodexProfileLabel {...codexProfile} /> : null}
+      {children}
+    </div>
+  )
+}
+
 export function NativeChatPaneHeader({
   tabId,
   worktreeId,
@@ -37,16 +67,15 @@ export function NativeChatPaneHeader({
   nativeChat,
   focused,
   colorScheme,
+  codexProfile,
   handOff
 }: {
   tabId: string
   worktreeId: string
   groupId: string
   nativeChat: NativeChatTabSession
-  focused: boolean
-  colorScheme: React.CSSProperties['colorScheme']
   handOff?: NativeChatHeaderHandOff
-}): React.JSX.Element {
+} & PaneHeaderBarProps): React.JSX.Element {
   const t = useTranslate()
   const actions = useStructuredChatPaneActions(tabId, worktreeId, groupId)
   const tabHostId = useAppStoreEntry(
@@ -71,8 +100,6 @@ export function NativeChatPaneHeader({
     'settings',
     (settings) => settings?.nativeChatContinueInTerminalButton !== false
   )
-  const documentDark = useDocumentDarkTheme()
-  const light = colorScheme ? colorScheme === 'light' : !documentDark
   const split = t('components.native-chat.splitRight', 'Split Right')
   const splitShortcutCombos = useShortcutKeyComboDetails('terminal.splitRight')
   const handOffLabel = t(
@@ -93,13 +120,7 @@ export function NativeChatPaneHeader({
           ? t('bots.share.sharedBy', 'Shared by {{name}}', { name: sharedHost.ownerName })
           : undefined
   return (
-    <div
-      className="pane-title-bar z-20"
-      data-chromeless=""
-      data-active-pane={focused ? '' : undefined}
-      data-pane-title-surface={light ? 'light' : 'dark'}
-      style={HEADER_STYLE}
-    >
+    <PaneHeaderBar focused={focused} colorScheme={colorScheme} codexProfile={codexProfile}>
       {homeOf !== null && bot ? (
         <BotHomeBanner bot={bot} note={homeNote} opensPage={sharedHost === null} />
       ) : null}
@@ -175,7 +196,7 @@ export function NativeChatPaneHeader({
         </Tooltip>
         <NativeChatSettingsButton />
       </div>
-    </div>
+    </PaneHeaderBar>
   )
 }
 
@@ -185,6 +206,7 @@ export function nativeChatPaneHeader(
     | 'tabId'
     | 'groupId'
     | 'sessionId'
+    | 'target'
     | 'agent'
     | 'isVisible'
     | 'isFocusedGroup'
@@ -192,14 +214,33 @@ export function nativeChatPaneHeader(
   >,
   worktreeId: string | null,
   colorScheme: React.CSSProperties['colorScheme'],
-  handOff?: NativeChatHandOff
+  handOff?: NativeChatHandOff,
+  codexProfileId?: string | null
 ): React.JSX.Element | null {
-  return view.isVisible && worktreeId && view.groupId && !view.contextMenuActions ? (
+  if (!view.isVisible || view.contextMenuActions) {
+    return null
+  }
+  const codexProfile =
+    view.agent === 'codex' && codexProfileId
+      ? { id: codexProfileId, executionHostId: getRuntimeTargetHostId(view.target) }
+      : undefined
+  // The host can restore the conversation before its tab group has been drawn.
+  if (!worktreeId || !view.groupId) {
+    return codexProfile ? (
+      <PaneHeaderBar
+        focused={view.isFocusedGroup}
+        colorScheme={colorScheme}
+        codexProfile={codexProfile}
+      />
+    ) : null
+  }
+  return (
     <NativeChatPaneHeader
       tabId={view.tabId}
       worktreeId={worktreeId}
       groupId={view.groupId}
       nativeChat={{ sessionId: view.sessionId, agent: view.agent }}
+      codexProfile={codexProfile}
       focused={view.isFocusedGroup}
       colorScheme={colorScheme}
       handOff={
@@ -208,5 +249,5 @@ export function nativeChatPaneHeader(
           : undefined
       }
     />
-  ) : null
+  )
 }

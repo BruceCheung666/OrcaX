@@ -18,6 +18,7 @@ import {
 } from '../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
+import { agentSettingsMutationTarget } from './codex-profile-settings-transport'
 
 export type AgentLaunchSettingsOwner = {
   environmentId: string
@@ -161,6 +162,7 @@ export function hostAgentLaunchSettingsSource(
     defaultTuiAgent: normalizeDefaultTuiAgent(snapshot.defaultTuiAgent),
     disabledTuiAgents: snapshot.disabledTuiAgents,
     agentCmdOverrides: snapshot.agentCmdOverrides,
+    codexProfiles: snapshot.codexProfiles,
     ...migrateAgentPermissionChoice(
       {
         agentDefaultArgs: choices?.userArgs ?? permission?.userArgs ?? snapshot.agentDefaultArgs,
@@ -235,6 +237,7 @@ export async function mutateHostAgentLaunchSettings(
   ) {
     throw new Error('agent_launch_settings_unsupported')
   }
+  const expectedHost = await agentSettingsMutationTarget(owner, mutation.type)
   if (
     mutation.type === 'permissions' &&
     (mutation.mode === 'auto' || mutation.agent !== undefined || mutation.exceptAuto) &&
@@ -274,7 +277,7 @@ export async function mutateHostAgentLaunchSettings(
     { kind: 'environment', environmentId: owner.environmentId },
     'settings.mutateAgentLaunch',
     mutation,
-    { expectedEnvironmentPairingRevision: owner.pairingRevision, signal, timeoutMs: 15_000 }
+    { ...expectedHost, signal, timeoutMs: 15_000 }
   )
   if (!signal?.aborted) {
     for (const [key, entry] of inFlightLaunchSettingsReads) {

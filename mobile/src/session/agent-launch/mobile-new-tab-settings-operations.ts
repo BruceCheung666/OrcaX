@@ -50,7 +50,17 @@ export const agentLaunchPolicyRead = bindDeferredRpcOperation(
               .custom<TuiAgent | 'blank'>((value) => isTuiAgent(value) || value === 'blank')
               .nullable()
           ),
-          disabledTuiAgents: z.array(z.string()).optional()
+          disabledTuiAgents: z.array(z.string()).optional(),
+          codexProfiles: z
+            .array(
+              z.object({
+                id: z.string(),
+                name: z.string(),
+                model: z.string().optional(),
+                models: z.array(z.string()).optional()
+              })
+            )
+            .optional()
         })
       })
     )
@@ -60,6 +70,7 @@ export const agentLaunchPolicyRead = bindDeferredRpcOperation(
 type AgentLaunchPolicy = {
   defaultTuiAgent?: TuiAgent | 'blank' | null
   disabledTuiAgents?: string[]
+  codexProfiles?: { id: string; name: string; model?: string; models?: string[] }[]
 }
 
 /**
@@ -68,28 +79,32 @@ type AgentLaunchPolicy = {
  */
 export async function requestServerAgentPolicy(
   client: RpcClient
-): Promise<() => AgentLaunchPolicy | null> {
+): Promise<() => AgentLaunchPolicy | 'unsupported' | null> {
   if (!client.requestRoute?.(undefined).intermediary) {
     return () => null
   }
   const reply = await agentLaunchPolicyRead.request(client)
   // A server older than the method keeps the desktop's agent order.
   if (!reply.ok && isMobileMethodUnavailableError(reply.error.code, reply.error.message)) {
-    return () => null
+    return () => 'unsupported'
   }
   return () => agentLaunchPolicyRead.interpret(reply).settings
 }
 
 export function withServerAgentPolicy(
   settings: unknown,
-  policy: AgentLaunchPolicy | null
+  policy: AgentLaunchPolicy | 'unsupported' | null
 ): unknown {
   if (!policy || typeof settings !== 'object' || settings === null) {
     return settings
   }
+  if (policy === 'unsupported') {
+    return { ...settings, codexProfileChoices: [] }
+  }
   return {
     ...settings,
     defaultTuiAgent: policy.defaultTuiAgent ?? null,
-    disabledTuiAgents: policy.disabledTuiAgents ?? []
+    disabledTuiAgents: policy.disabledTuiAgents ?? [],
+    codexProfileChoices: policy.codexProfiles ?? []
   }
 }

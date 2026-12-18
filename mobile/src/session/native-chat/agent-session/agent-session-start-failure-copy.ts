@@ -1,7 +1,7 @@
-import { AGENT_SESSION_FAILURE_COPY } from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
-import type {
-  AgentSessionFailureCopyId,
-  AgentSessionFailureCopyValues
+import {
+  AGENT_SESSION_FAILURE_COPY as COPY,
+  type AgentSessionFailureCopyId,
+  type AgentSessionFailureCopyValues
 } from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
 import type { Translate } from '../../../i18n/mobile-i18n'
 
@@ -15,10 +15,7 @@ export function startFailureCopy(t: Translate) {
       ),
     theAgent: (values) => t('session.failure.theAgent', 'The agent', values),
     claudeBackgroundSessionOwned: () =>
-      t(
-        'session.failure.claudeBackgroundSessionOwned',
-        AGENT_SESSION_FAILURE_COPY.claudeBackgroundSessionOwned
-      ),
+      t('session.failure.claudeBackgroundSessionOwned', COPY.claudeBackgroundSessionOwned),
     providerStartFailed: (values) =>
       t(
         'session.failure.providerStartFailed',
@@ -212,11 +209,10 @@ export function startFailureCopy(t: Translate) {
         'The selected Claude account could not be set up. Try again or choose another account.',
         values
       ),
+    codexProfileUnavailable: () =>
+      t('session.failure.codexProfileUnavailable', COPY.codexProfileUnavailable),
     codexSystemHomeMissing: () =>
-      t(
-        'session.failure.codexSystemHomeMissing',
-        AGENT_SESSION_FAILURE_COPY.codexSystemHomeMissing
-      ),
+      t('session.failure.codexSystemHomeMissing', COPY.codexSystemHomeMissing),
     agentCommandNotRunnable: (values) =>
       t(
         'session.failure.agentCommandNotRunnable',
@@ -236,11 +232,7 @@ export function startFailureCopy(t: Translate) {
         values
       ),
     autoPermissionUnavailable: (values) =>
-      t(
-        'session.failure.autoPermissionUnavailable',
-        AGENT_SESSION_FAILURE_COPY.autoPermissionUnavailable,
-        values
-      ),
+      t('session.failure.autoPermissionUnavailable', COPY.autoPermissionUnavailable, values),
     fullAccessAsRoot: (values) =>
       t(
         'session.failure.fullAccessAsRoot',
@@ -248,17 +240,9 @@ export function startFailureCopy(t: Translate) {
         values
       ),
     botToolsNeedStatusHooks: (values) =>
-      t(
-        'session.failure.botToolsNeedStatusHooks',
-        AGENT_SESSION_FAILURE_COPY.botToolsNeedStatusHooks,
-        values
-      ),
+      t('session.failure.botToolsNeedStatusHooks', COPY.botToolsNeedStatusHooks, values),
     botToolsGatewayOutdated: (values) =>
-      t(
-        'session.failure.botToolsGatewayOutdated',
-        AGENT_SESSION_FAILURE_COPY.botToolsGatewayOutdated,
-        values
-      ),
+      t('session.failure.botToolsGatewayOutdated', COPY.botToolsGatewayOutdated, values),
     launchPreparationFailed: (values) =>
       t(
         'session.failure.launchPreparationFailed',

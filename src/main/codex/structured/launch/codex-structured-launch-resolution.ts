@@ -48,6 +48,15 @@ import { codexArgsMcpServerNames, codexStructuredLaunchArgs } from './codex-stru
 import { codexReadOnlyThreadConfig } from '../prompts/codex-read-only-thread-config'
 import { codexOrcaHooksOffArgs } from './codex-structured-orca-hooks-off'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
+import { boundCodexProfileId } from '../../profiles/codex-profile-home'
+import {
+  codexAppServerEnvironment,
+  liveCodexProfileCheck
+} from '../../profiles/codex-app-server-environment'
+import {
+  codexProfileArgs,
+  type CodexProfile
+} from '../../../../shared/agent-accounts/codex/codex-profiles'
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
   NATIVE_CHAT_SCRATCH_DIR_ENV,
@@ -60,6 +69,7 @@ import {
 } from '../../../native-chat/agent-session-journal/journal-provider-turn-saved'
 
 export type CodexStructuredLaunchPartDeps = {
+  resolveProfiles?: () => readonly CodexProfile[]
   resolveLaunchArgs: () => Promise<string[]> | string[]
   savedSession: SavedProviderTurnReads
   /** The selected account's home, prepared for this start in `launchDirectory`; null keeps the record's. */
@@ -158,14 +168,15 @@ export function codexStructuredLaunchPart(
   return async (basis) => {
     const { record } = basis
     const recordHome = requireLegacyAgentSessionAccountHome(record.accountHome)
+    const profileId = boundCodexProfileId(recordHome)
+    const readEnv = profileId ? basis.baseEnvironment : basis.environment
     const { command, prefixArgs, configuredProgram } = await resolveCodexStructuredInvocation({
-      ...(deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
+      ...(!profileId && deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
       refreshEnvironmentAfterMiss: basis.refreshAfterMissingProgram,
       resolveWorkingDirectory: basis.launchDirectory,
-      resolveEnvironment: basis.environment
+      resolveEnvironment: readEnv
     })
-    const environment = await basis.environment()
-    const args = codexStructuredLaunchArgs(await deps.resolveLaunchArgs())
+    const environment = await readEnv()
     const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
     const resumeThreadId = head?.handle.nativeId ?? null
     // Match the first turn's model to avoid duplicate prompt injection on a model switch.
@@ -184,6 +195,13 @@ export function codexStructuredLaunchPart(
       ? requireLegacyAgentSessionAccountHome(selectedHome)
       : recordHome
     const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
+    const profile = preparedAccount?.profile
+    if (profileId !== profile?.id || profileId !== boundCodexProfileId(accountHome)) {
+      throw new Error('Cannot start this conversation under a different Codex profile.')
+    }
+    const args = profileId
+      ? codexProfileArgs(profileId, profile)
+      : codexStructuredLaunchArgs(await deps.resolveLaunchArgs())
     const launchAccount = verifyCodexLaunchAccountBinding(preparedAccount, codexHome)
     const placed = codexPooledRunOf(record.sessionId)
     const kept =
@@ -200,6 +218,7 @@ export function codexStructuredLaunchPart(
       throw new Error('Codex launch superseded')
     }
     if (
+      !profile &&
       !kept &&
       !basis.start?.passive &&
       resumeThreadId &&
@@ -259,17 +278,26 @@ export function codexStructuredLaunchPart(
           resumeThreadId,
           head.mintedAtFence
         )))
+    const env = withNativeChatVisualsEnv(
+      withSessionMcpToolsEnv(
+        { ...environment, ...(accountHome.path ? { CODEX_HOME: accountHome.path } : {}) },
+        tools
+      ),
+      visuals
+    )
+    const child = await codexAppServerEnvironment(env, deps.resolveProfiles, codexHome, profile)
     return {
       launch: {
         command,
         prefixArgs,
         // A custom command may be a wrapper that depends on its folder; it never shares a server.
-        ...(configuredProgram ? { customCommand: true } : {}),
+        ...(configuredProgram || profile ? { customCommand: true } : {}),
         // A token this app's tool relay issued for this run ends with it, so the agent does too.
         ...(tools.appBound ? { appBoundGrants: true as const } : {}),
         // Before the user's args: a later -c table replaces this one, so their hooks.state wins.
         args: [...prefixArgs, ...codexOrcaHooksOffArgs(codexHome), ...args, 'app-server'],
         codexHome: accountHome.path,
+        ...(profile ? { checkProfile: liveCodexProfileCheck(profile, deps.resolveProfiles) } : {}),
         launchAccount,
         resumeThreadId,
         ...(supersedeIfUnsaved ? { supersedeIfUnsaved } : {}),
@@ -294,16 +322,11 @@ export function codexStructuredLaunchPart(
         ...(basis.readOnly && threadConfig ? { readOnly: basis.readOnly } : {}),
         ...(basis.readOnly ? { ephemeral: true as const } : {})
       },
-      env: withNativeChatVisualsEnv(
-        withSessionMcpToolsEnv(
-          { ...environment, ...(accountHome.path ? { CODEX_HOME: accountHome.path } : {}) },
-          tools
-        ),
-        visuals
-      ),
+      env: child.env,
       commandEnv: tools.commandEnv,
       // Clear inherited scratch paths that may belong to another chat.
       inheritedEnvToDelete: [
+        ...child.envToDelete,
         ...(visuals ? [] : [NATIVE_CHAT_SCRATCH_DIR_ENV]),
         LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
       ],

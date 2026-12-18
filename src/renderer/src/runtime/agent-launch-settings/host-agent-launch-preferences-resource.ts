@@ -19,6 +19,7 @@ export type AgentLaunchPreferences = Readonly<{
   defaultTuiAgent: GlobalSettings['defaultTuiAgent'] | undefined
   disabledTuiAgents: GlobalSettings['disabledTuiAgents'] | undefined
   agentLaunchChoices?: GlobalSettings['agentLaunchChoices']
+  codexProfiles?: GlobalSettings['codexProfiles']
   agentDefaultArgs?: GlobalSettings['agentDefaultArgs']
   agentPermissionDefault?: GlobalSettings['agentPermissionDefault']
   agentPermissionOverrides?: GlobalSettings['agentPermissionOverrides']
@@ -94,6 +95,7 @@ function refresh(entry: Resource): void {
               defaultTuiAgent: settings.defaultTuiAgent,
               disabledTuiAgents: settings.disabledTuiAgents,
               agentLaunchChoices: settings.agentLaunchChoices,
+              codexProfiles: settings.codexProfiles,
               agentDefaultArgs: settings.agentDefaultArgs,
               agentPermissionDefault: settings.agentPermissionDefault,
               agentPermissionOverrides: settings.agentPermissionOverrides

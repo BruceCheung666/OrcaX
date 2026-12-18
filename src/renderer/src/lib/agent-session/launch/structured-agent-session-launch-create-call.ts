@@ -21,6 +21,7 @@ import {
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
 import { withFrameDrawnChatTabPlacement } from '../../../store/workspace-layout/frames/frame-drawn-chat-tab-placement'
 import { publishStructuredAgentSessionCreateHydration } from './structured-agent-session-create-hydration'
+import { CODEX_PROFILES_RUNTIME_CAPABILITY } from '../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { askHostCreateSupport } from './structured-agent-session-host-admission'
 import { readStructuredChatHostPermissionVerdict } from '@/runtime/native-chat/host-capabilities/structured-chat-host-permission'
 import { abandonStructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-abandon'
@@ -73,6 +74,16 @@ function definitiveStructuredAgentSessionCreateErrorCode(error: unknown): string
 async function requireHostCreateSupport(
   intent: StructuredAgentSessionLaunchIntent
 ): Promise<LaunchSeed> {
+  if (
+    intent.params.codexProfileId !== undefined &&
+    !(await structuredAgentSessionHostSupports(intent.target, CODEX_PROFILES_RUNTIME_CAPABILITY))
+  ) {
+    abandonStructuredAgentSessionLaunchIntent(intent)
+    throw new StructuredAgentSessionCreateRefusalError(
+      'structured_agent_session_unsupported',
+      'structured_agent_session_unsupported'
+    )
+  }
   const support = await askHostCreateSupport(intent.target, intent.params.worktree, intent.agent)
   if (support.kind === 'unreachable') {
     throw new StructuredAgentSessionCreateUnknownOutcomeError(
@@ -95,7 +106,7 @@ async function requireHostCreateSupport(
     const { code } = support.refusal
     throw new StructuredAgentSessionCreateRefusalError(code, code, support.refusal)
   }
-  return support.seedOptions
+  return intent.params.codexProfileId ? undefined : support.seedOptions
 }
 
 /** Refuse paired hosts that would grant more access than requested; the chat permission gate owns the explanation. */

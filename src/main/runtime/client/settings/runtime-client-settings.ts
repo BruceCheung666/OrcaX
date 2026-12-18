@@ -73,6 +73,16 @@ export class RuntimeClientSettingsController {
     return {
       ...projectHostOwnedSettings(settings, ['artifactSharingEnabled', 'agentSkillSharingEnabled']),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
+      ...(settings.codexProfiles?.length
+        ? {
+            codexProfileChoices: settings.codexProfiles.map(({ id, name, model, models }) => ({
+              id,
+              name,
+              model,
+              models
+            }))
+          }
+        : {}),
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
       disabledTuiAgents: settings.disabledTuiAgents ?? [],
@@ -192,6 +202,11 @@ export class RuntimeClientSettingsController {
     const store = this.store
     if (!store?.getSettings || !store.updateSettings || !store.runDurableMutation) {
       throw new Error('runtime_unavailable')
+    }
+    if (mutation.type === 'save-codex-profile' && mutation.profile.linked) {
+      const { verifyLinkedCodexProfile } =
+        await import('../../../codex/profiles/codex-linked-config')
+      await verifyLinkedCodexProfile(mutation.profile)
     }
     const applySettings = store.updateSettings.bind(store)
     const committed = await store.runDurableMutation(() => {

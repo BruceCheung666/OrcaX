@@ -35,6 +35,13 @@ export const WorkerStartParams = lazyZodSchema(() =>
       setup: z.enum(['run', 'skip', 'inherit']).optional(),
       terminal: OptionalString,
       agent: OptionalString,
+      codexProfile: z
+        .string()
+        .trim()
+        .min(1)
+        .max(64)
+        .regex(/^[^\p{Cc}\p{Cf}]+$/u)
+        .optional(),
       model: OptionalWorkerLaunchPreference,
       effort: OptionalWorkerLaunchPreference,
       retryOf: OptionalString,
@@ -57,6 +64,16 @@ export const WorkerStartParams = lazyZodSchema(() =>
       chatLineage: z.literal(true).optional()
     })
     .superRefine((params, ctx) => {
+      if (
+        params.codexProfile !== undefined &&
+        (params.terminal || (params.agent !== 'codex' && !(params.retryOf && !params.agent)))
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['codexProfile'],
+          message: '--codex-profile requires a new --agent codex worker.'
+        })
+      }
       if (!params.task && !params.spec) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

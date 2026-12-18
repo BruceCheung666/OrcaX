@@ -55,6 +55,8 @@ import {
   type AgentDetectionTarget
 } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { AgentLaunchDefaultsGroup } from '@/components/settings/agents/launch/AgentLaunchDefaultsGroup'
+import type { AgentLaunchSettingsOwner } from '@/runtime/agent-launch-settings/agent-launch-settings-transport'
+import { CodexProfilesSetting } from './CodexProfilesSetting'
 import { DefaultAgentSetting } from '@/components/settings/agents/launch/DefaultAgentSetting'
 import { AgentDetectionCatalog } from '@/components/settings/agents/launch/AgentDetectionCatalog'
 import type { AgentCatalogRowProps } from '@/components/settings/agents/launch/AgentCatalogRow'
@@ -80,6 +82,7 @@ export function AgentLaunchSettingsCatalog({
   settings,
   mutate,
   detectionTarget,
+  profileOwner,
   hostName,
   renderPermissions,
   refreshSettings,
@@ -92,6 +95,7 @@ export function AgentLaunchSettingsCatalog({
   settings: AgentLaunchSettings
   mutate: (mutation: AgentLaunchSettingsMutation) => Promise<void>
   detectionTarget: AgentDetectionTarget
+  profileOwner?: AgentLaunchSettingsOwner
   hostName: string | null
   renderPermissions: AgentPermissionsRenderer
   refreshSettings?: () => void
@@ -372,6 +376,14 @@ export function AgentLaunchSettingsCatalog({
           )
         }
       />
+      {settings.codexProfiles && (isLocalTarget || profileOwner) ? (
+        <CodexProfilesSetting
+          key={detectionTarget.kind === 'runtime' ? detectionTarget.environmentId : 'local'}
+          profiles={settings.codexProfiles}
+          owner={profileOwner ?? null}
+          mutate={mutate}
+        />
+      ) : null}
       <AgentDetectionCatalog
         detectedAgents={installedAgents}
         undetectedAgents={undetectedAgents}

@@ -43,6 +43,7 @@ export type WorkerFollowUpDelivery = 'follow_up' | 'reopened' | 'started_fresh'
 export type LeftoverShellRelease = { admit: () => void; requested: (dispatchId: string) => void }
 
 export type WorkerFollowUpPlacement = {
+  inheritedCodexProfileId?: string
   delivery: WorkerFollowUpDelivery
   worktreeId: string
   terminal?: string
@@ -86,6 +87,12 @@ export async function chooseWorkerFollowUpPlacement(
     )
   }
   const options = parseStartOptions(worker.start_options)
+  const bound = options.codexProfileId
+    ? {
+        inheritedCodexProfileId: options.codexProfileId,
+        ...inheritedLaunchPreferencesFor('codex', options)
+      }
+    : {}
   const resource = found && (releaseInProgress(found) ? await settledRelease(db, found) : found)
   assertWorkerFollowUpUnclaimed(db, latest.id)
   if (resource && chat) {
@@ -94,7 +101,7 @@ export async function chooseWorkerFollowUpPlacement(
     if (observeChatAssignee(chat, db).status === 'exited') {
       throw notRestartable(latest.id)
     }
-    return { delivery: 'follow_up', worktreeId, terminal: resource.terminal_handle }
+    return { ...bound, delivery: 'follow_up', worktreeId, terminal: resource.terminal_handle }
   }
   if (resource && structured) {
     refuseUnsettledWorkerTerminalRelease(resource)
@@ -102,6 +109,7 @@ export async function chooseWorkerFollowUpPlacement(
     const retainedChat = { resourceId: found.id, ownerDispatchId: found.owner_dispatch_id, handle }
     if (!released(resource) && wasOpen && chatTabOpen(db, resource)) {
       return {
+        ...bound,
         delivery: 'follow_up',
         worktreeId,
         terminal: handle,
@@ -109,6 +117,7 @@ export async function chooseWorkerFollowUpPlacement(
       }
     }
     return {
+      ...bound,
       delivery: 'reopened',
       worktreeId,
       ...(options.agent ? { agent: options.agent } : {}),
@@ -122,15 +131,16 @@ export async function chooseWorkerFollowUpPlacement(
       ? await openWorkerTerminal(runtime, db, resource, release)
       : null
   if (open) {
-    return { delivery: 'follow_up', worktreeId, terminal: open }
+    return { ...bound, delivery: 'follow_up', worktreeId, terminal: open }
   }
   // Read after any close above, which saves the conversation the pane last reported.
   const session = readWorkerResumeSession(resource && db.getWorkerTerminalResource(resource.id))
   if (session && isResumableTuiAgent(session.agent)) {
     const userTab = await userTabHoldingSession(runtime, session)
     return userTab
-      ? { delivery: 'follow_up', worktreeId, terminal: userTab }
+      ? { ...bound, delivery: 'follow_up', worktreeId, terminal: userTab }
       : {
+          ...bound,
           delivery: 'reopened',
           worktreeId,
           agent: session.agent,
@@ -145,6 +155,7 @@ export async function chooseWorkerFollowUpPlacement(
     throw notRestartable(latest.id)
   }
   return {
+    ...bound,
     delivery: 'started_fresh',
     worktreeId,
     agent: options.agent,

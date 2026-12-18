@@ -1,7 +1,13 @@
+import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import {
+  checkCodexProfileBeforeStop,
+  terminalCodexProfileId
+} from '../../../codex/profiles/codex-profile-terminal'
 import { dropAgentResumeArgvFromCommand } from '../../../../shared/agent-launch/startup/agent-resume-argv-drop'
 import {
   normalizeAgentProviderSession,
-  type AgentProviderSessionMetadata
+  type AgentProviderSessionMetadata,
+  type SleepingAgentLaunchConfig
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { readCodexPaneAccount } from '../../../codex/configuration/homes/codex-pane-account-registry'
 import { THREAD_LOCK_NAME } from '../../../codex/history/shared-store/codex-thread-lock-probe-scripts'
@@ -71,6 +77,8 @@ export async function prepareWindowsCodexAccountRestart(args: {
   resumeProviderSession: AgentProviderSessionMetadata | undefined
   command: string | undefined
   launchEnv?: NodeJS.ProcessEnv
+  launchConfig?: SleepingAgentLaunchConfig
+  getSettings?: () => GlobalSettings | undefined
   shareHistoryAcrossAccounts: boolean
   prepareCodexResumeHome: (args: PrepareCodexResumeHomeArgs) => PreparedCodexResumeHome | null
   beforeStop?: () => void
@@ -83,6 +91,18 @@ export async function prepareWindowsCodexAccountRestart(args: {
     await args.stop()
   }
   const providerSession = normalizeAgentProviderSession(args.resumeProviderSession)
+  const profileId = terminalCodexProfileId({
+    launchAgent: 'codex',
+    env: args.launchEnv,
+    launchConfig: args.launchConfig,
+    resumeProviderSession: providerSession ?? undefined
+  })
+  if (profileId) {
+    await checkCodexProfileBeforeStop(profileId, args.getSettings, args.launchConfig?.agentArgs)
+    args.beforeStop?.()
+    await runStop()
+    return { prepared: null, keptOldAccount: true }
+  }
   const owner =
     process.platform === 'win32' && args.shareHistoryAcrossAccounts && providerSession
       ? await readCodexRestartOwner(args.replacesPtyId)

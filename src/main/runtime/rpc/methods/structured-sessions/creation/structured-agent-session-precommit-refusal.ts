@@ -5,11 +5,13 @@ import {
   AGENT_SESSION_WIRE_REFUSAL_CODES,
   agentSessionRefusalFromReference,
   isAgentSessionRefusalError,
+  refuse,
   refuseUnclassified,
   type AgentSessionWireRefusal,
   type AgentSessionWireRefusalCode
 } from '../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { isAgentSessionCreateAdmissionRefusal } from '../../../../../../shared/agent-session/failures/agent-session-definitive-refusal'
+import { isAgentSessionPreSpawnError } from '../../../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { AgentConversationCopyError } from '../../../../../native-chat/conversation-adoption/agent-conversation-copy-error'
 import { tuiAgentDisplayName } from '../../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 
@@ -50,6 +52,9 @@ function precommitRefusal(error: unknown, agent?: string): AgentSessionWireRefus
       error.refusal.createAttemptRefusedBeforeCommit
       ? { ...refusal, createAttemptRefusedBeforeCommit: true }
       : refusal
+  }
+  if (isAgentSessionPreSpawnError(error) && error.reason === 'codexProfileUnavailable') {
+    return refuse('agent_session_operation_invalid', { reason: error.reason }, error.message)
   }
   const code = wireRefusalCode(error)
   if (code) {

@@ -1,6 +1,8 @@
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { useAppStore } from '@/store/index'
+import { CODEX_PROFILE_ENV } from '../../../../../shared/agent-accounts/codex/codex-profiles'
+import { buildAgentStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-startup'
 import { buildAgentResumeStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-resume-startup'
 import {
   resolveRuntimeHostReportedPlatform,
@@ -199,6 +201,44 @@ export function buildPaneAccountRestartStartup(
   // Why: a fresh agy replaces whatever runs there, so the pane must still show agy, not another agent or its shell.
   if (agent === 'antigravity' && !paneStillRunsAgent(agent, args)) {
     return null
+  }
+  if (agent === 'codex') {
+    const state = useAppStore.getState()
+    const pane = makePaneKey(args.tabId, args.leafId)
+    const entry = state.agentStatusByPaneKey.get(pane)
+    const sleeping = state.sleepingAgentSessionsByPaneKey[pane]
+    const recipe = entry
+      ? state.getAgentLaunchConfigForStatusEntry(entry)
+      : (sleeping?.launchConfig ?? state.agentLaunchConfigByPaneKey[pane]?.launchConfig)
+    if (recipe?.agentEnv[CODEX_PROFILE_ENV] !== undefined) {
+      if (entry?.providerSession || sleeping?.providerSession) {
+        return null
+      }
+      const target = resolveAccountRestartLaunchTarget(
+        state,
+        args,
+        readCachedLocalProjectRuntime(state, args.worktreeId, args.lookupCache)
+      )
+      const plan = buildAgentStartupPlan({
+        agent,
+        platform: target.platform,
+        shell: target.shell,
+        cmdOverrides: {},
+        prompt: '',
+        allowEmptyPromptLaunch: true,
+        agentEnv: recipe.agentEnv,
+        agentArgs: recipe.agentArgs
+      })
+      return plan
+        ? {
+            command: plan.launchCommand,
+            startupCommandDelivery: 'shell-ready',
+            launchAgent: agent,
+            env: plan.env,
+            launchConfig: plan.launchConfig
+          }
+        : null
+    }
   }
   return buildFreshAccountRestartStartup(agent, args)
 }

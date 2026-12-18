@@ -1,3 +1,4 @@
+import { isCodexProfileId } from '../../agent-accounts/codex/codex-profiles'
 import * as z from 'zod'
 import { AgentSessionSelectionSchema } from '../../agent-session/options/protocol/agent-session-execution-options'
 import {
@@ -149,6 +150,7 @@ export const CreateIntentParams = lazyZodSchema(() =>
         .strict()
         .optional(),
       options: AgentSessionOptions.optional(),
+      codexProfileId: z.custom<string>(isCodexProfileId).optional(),
       optionsMode: z.literal('replace-model-selection').optional()
     })
     .strict()

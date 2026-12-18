@@ -37,6 +37,7 @@ import { NativeChatPromptSlotNotices } from './composer/controls/NativeChatCompo
 import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
 import { useNativeChatInstallSlot } from './host-access/NativeChatInstallSlot'
 import { useNativeChatComposerError } from './composer/controls/use-native-chat-composer-notice'
+import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useNativeChatProvisionalLaunch } from './host-access/use-native-chat-provisional-launch'
 import { NativeChatRowActionsProvider } from './messages/actions/NativeChatRowActionsProvider'
 import { cancelStructuredPrompt } from './session/structured/writes/native-chat-structured-stop-controls'
@@ -72,7 +73,11 @@ import {
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
   const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
   const fileLinkContext = useNativeChatFileLinkContext(props.tabId)
-  const provisionalLaunch = useNativeChatProvisionalLaunch(ownerWorktreeId, props.sessionId)
+  const provisionalLaunch = useNativeChatProvisionalLaunch(
+    ownerWorktreeId,
+    props.sessionId,
+    getRuntimeTargetHostId(props.target)
+  )
   const { hostExecution, paneKey, composerRef, questionAnswerInputRef, focusComposer, controller } =
     useNativeChatStructuredSessionController(props, provisionalLaunch)
   const activeAgent = hostExecution.agent ?? props.agent
@@ -152,7 +157,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const sessionActive = hostExecution.phase === 'ready' || controller.turnId !== null
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
   const hidePreWorkSwitchUi = isPreWorkEmptyStructuredChat(historyPhase, viewState, controller)
-  const { harnessSwitch, switchScope } = useBotChatHarnessSwitch(ownerWorktreeId, {
+  const codexProfileId =
+    hostExecution.codexProfileId === undefined
+      ? provisionalLaunch.codexProfileId
+      : hostExecution.codexProfileId
+  const { harnessSwitch: hostSwitch, switchScope } = useBotChatHarnessSwitch(ownerWorktreeId, {
     sessionId: props.sessionId,
     target: props.target,
     activeAgent,
@@ -163,6 +172,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     queuedCards: submits.queuedMessages.cards,
     hidePendingSwitchNotice: hidePreWorkSwitchUi
   })
+  // The host-wide switcher uses the official account’s catalog. Keep this chat on its own models.
+  const harnessSwitch = codexProfileId ? null : hostSwitch
   const install = useNativeChatInstallSlot(activeProps, installLayout, sessionActive, harnessSwitch)
   const surface = useNativeChatSurface({
     tabId: props.tabId,
@@ -255,7 +266,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             activeProps,
             ownerWorktreeId,
             surface.appearance.colorScheme,
-            handOff
+            handOff,
+            codexProfileId
           )}
           <NativeChatWorkerAutoCloseBanner pane={activeProps} />
           <NativeChatDockTranscript>

@@ -10,17 +10,21 @@ import {
   getOrcaManagedCodexHomePath,
   getSystemCodexHomePath
 } from '../../configuration/homes/codex-home-paths'
+import { isCodexProfileHome } from '../../profiles/codex-profile-home'
 import { findCodexStoreRollout } from '../rollouts/codex-store-rollout'
 
 const CODEX_TRANSCRIPT_IMPORT = directoryTranscriptImport({
   conversationStore: ({ accountHomePath }) => join(accountHomePath, 'sessions'),
-  accountHomeCandidates: ({ settings, selectedAccountHomePath }) => [
-    selectedAccountHomePath,
-    ...(settings.codexManagedAccounts ?? []).map((account) => account.managedHomePath),
-    ...configuredAdditionalCodexHomePaths(),
-    getOrcaManagedCodexHomePath(),
-    getSystemCodexHomePath()
-  ],
+  accountHomeCandidates: ({ settings, selectedAccountHomePath }) =>
+    isCodexProfileHome(selectedAccountHomePath)
+      ? [selectedAccountHomePath]
+      : [
+          selectedAccountHomePath,
+          ...(settings.codexManagedAccounts ?? []).map((account) => account.managedHomePath),
+          ...configuredAdditionalCodexHomePaths(),
+          getOrcaManagedCodexHomePath(),
+          getSystemCodexHomePath()
+        ].filter((path) => !isCodexProfileHome(path)),
   findTranscript: ({ providerSessionId, store, strictErrors }) =>
     findCodexStoreRollout(store, providerSessionId, { strictErrors })
 })

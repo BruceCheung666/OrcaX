@@ -5,8 +5,7 @@ import type { z } from 'zod'
 import type { WorkerStartParams } from '../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import {
   ORCHESTRATION_CHAT_LINEAGE_RUNTIME_CAPABILITY,
-  ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY,
-  ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
+  ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY
 } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { startsInChatLineage } from '../../../rpc/methods/orchestration/worker/start/worker-chat-lineage'
 import { ORCHESTRATION_CONTRACT_PREFLIGHT_TIMEOUT_MS } from '../../../../../shared/orchestration/orchestration-timing-budgets'
@@ -117,6 +116,8 @@ export function serverStartOptions(params: WorkerStartInput) {
     chatLineage: _chatLineage,
     inheritedLaunchPreferences: _inheritedLaunchPreferences,
     inheritedWorktree: _inheritedWorktree,
+    inheritedCodexProfileId: _inheritedCodexProfileId,
+    requiresRemoteCodexProfile: _requiresRemoteCodexProfile,
     ...options
   } = params
   return options
@@ -150,8 +151,8 @@ export async function startRemoteOwnedWorker(
   const { params, coordinator, bindRun, helperCreator, taskDeps, existingTask, withRun } =
     await prepareWorkerStart(startParams, ctx)
   const server = await runtime.resolveOrchestrationWorkerServer(params.on!)
-  const launch = await prepareRemoteOwnedRetryLaunch(params, server.name, () =>
-    serverSupports(runtime, server, ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY)
+  const launch = await prepareRemoteOwnedRetryLaunch(params, server.name, (capability) =>
+    serverSupports(runtime, server, capability)
   )
   // Carries cross-store parent (`new-child`) and durable `botOwner` (`new-child` / `new-top-level`).
   const remoteLinkage = await resolveRemoteOwnedWorktreeLinkage(
@@ -177,6 +178,7 @@ export async function startRemoteOwnedWorker(
     requestKey: forward.key,
     retryOf: params.retryOf,
     retriesAttemptHere: attemptHere !== undefined,
+    requiresCodexProfile: Boolean(params.codexProfile || params.requiresRemoteCodexProfile),
     creator: resolveDispatchCreator(runtime, params.from, ctx.orchestrationCaller),
     create: existingTask
       ? undefined
@@ -219,7 +221,10 @@ export async function startRemoteOwnedWorker(
   let receipt: unknown
   try {
     const called = await callRemoteStartWithRetryLaunchFallback({
-      inherited: params.inheritedLaunchPreferences,
+      inherited:
+        !params.codexProfile &&
+        !params.requiresRemoteCodexProfile &&
+        params.inheritedLaunchPreferences,
       retryWorktree: params,
       model: options.model,
       effort: options.effort,

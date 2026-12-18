@@ -1,5 +1,6 @@
 /** Durable account binding: existing single-directory records or OpenCode's data context. */
 
+import { isCodexProfileId } from '../../../agent-accounts/codex/codex-profiles'
 import type { AgentSessionStoredAgent } from '../records/agent-session-stored-agent'
 import type { AgentSessionRecord } from '../agent-session-record'
 import type { StructuredAgentId } from '../provider-handles/agent-session-provider-handle'
@@ -11,6 +12,7 @@ export type LegacyAgentSessionAccountHome = {
   variable: string
   /** Host-resolved absolute path in the execution host's own path syntax. */
   path: string
+  codexProfileId?: string
 }
 
 export type OpenCodeAccountLocator =
@@ -61,6 +63,7 @@ export function agentSessionAccountHomesEqual(
     return (
       isLegacyAgentSessionAccountHome(right) &&
       left.variable === right.variable &&
+      left.codexProfileId === right.codexProfileId &&
       left.path === right.path
     )
   }
@@ -180,6 +183,8 @@ export function isAgentSessionAccountHome(value: unknown): value is AgentSession
       'variable' in value &&
       typeof value.variable === 'string' &&
       ENVIRONMENT_VARIABLE_NAME.test(value.variable) &&
+      (!('codexProfileId' in value) ||
+        (value.variable === 'CODEX_HOME' && isCodexProfileId(value.codexProfileId))) &&
       'path' in value &&
       isBoundedAccountString(value.path, MAX_PATH_LENGTH)
     )
@@ -203,4 +208,15 @@ export function isAgentSessionAccountHome(value: unknown): value is AgentSession
     )
   }
   return locator.kind === 'unmanaged'
+}
+
+export type AgentSessionAccountStatus = {
+  /** The chat runs a program the host already has, so it needs no Orca-installed runtime.
+   *  Absent from older hosts. */
+  hostProgram?: true
+  /** The chat runs on the host program's own login, which the sign-in method saved in Orca
+   *  doesn't change (an Antigravity chat on agy's own home). Absent from older hosts. */
+  ownLogin?: true
+  /** Stable binding only. Names are resolved from the owning host’s current settings. */
+  codexProfileId?: string
 }

@@ -1,3 +1,4 @@
+import { CODEX_PROFILE_ENV } from '../../agent-accounts/codex/codex-profiles'
 import { uniqueSourceArgValue } from '../choices/agent-choice-args'
 import { getAgentResumeLaunchModelArgs } from './agent-resume-argv'
 import {
@@ -85,6 +86,7 @@ export function resolveAgentLaunchCommand(args: {
   platform: NodeJS.Platform
   shell: AgentStartupShell
   agentArgs?: string | null
+  agentEnv?: Record<string, string> | null
   sessionOptions?: Record<string, SessionOptionValue>
   sessionOptionsOverrideAgentArgs?: boolean
   isRemote?: boolean
@@ -175,11 +177,18 @@ export function resolveAgentLaunchCommand(args: {
     args.agent === 'aider'
       ? insertBeforeTerminator(args.agent, initialTokens, suppressionArgs)
       : initialTokens
-  // Claude resumes keep the launch model; agy also needs it, but must not replay --effort (#39556).
-  const resumeOptionArgs = [
-    ...getAgentResumeLaunchModelArgs(args.agent, resolvedOptions.args),
-    ...(resolvedOptions.permissionArgs ?? [])
-  ]
+  const namedCodex = args.agent === 'codex' && args.agentEnv?.[CODEX_PROFILE_ENV] !== undefined
+  const requested = args.sessionOptions?.model
+  if (namedCodex && requested && requested !== resolvedOptions.appliedValues.model) {
+    return { ok: false, error: 'The selected Codex profile model could not be applied.' }
+  }
+  // A shared provider home can have several simultaneous models. Only a named Codex launch owns its picks.
+  const resumeOptionArgs = namedCodex
+    ? resolvedOptions.args
+    : [
+        ...getAgentResumeLaunchModelArgs(args.agent, resolvedOptions.args),
+        ...(resolvedOptions.permissionArgs ?? [])
+      ]
   const resumeArgs = render(insertBeforeTerminator(args.agent, keptTokens, resumeOptionArgs))
   return {
     ok: true,

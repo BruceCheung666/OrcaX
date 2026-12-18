@@ -1,3 +1,6 @@
+import type { CodexStructuredSessionAdapterDeps } from '../session-lifecycle/codex-structured-session-state'
+import type { CodexJournalAccount } from '../journal/codex-structured-journal-contracts'
+import { codexProfileIdForHome, isCodexProfileHome } from '../../profiles/codex-profile-home'
 import {
   agentSessionAccountHome,
   requireLegacyAgentSessionAccountHome,
@@ -6,6 +9,7 @@ import {
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { CodexProfile } from '../../../../shared/agent-accounts/codex/codex-profiles'
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import type { AgentSessionLaunchAccountProof } from '../../../runtime/agent-session/ownership/agent-session-owner-proof'
 import type {
@@ -16,6 +20,7 @@ import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-pat
 import { CODEX_STRUCTURED_AGENT } from './codex-structured-agent-definition'
 
 export type CodexPreparedLaunchAccount = {
+  profile?: CodexProfile
   home: AgentSessionAccountHome
   route: AgentSessionLaunchedAccountRoute
   accountId?: string
@@ -86,12 +91,28 @@ export function codexRunAccount(
   const binding = connection?.launchAccount ?? launch.launchAccount
   const codexHome = binding?.codexHome ?? launch.codexHome
   const route = binding?.route ?? 'unknown'
+  const profileId = codexHome && codexProfileIdForHome(codexHome)
   return {
     kind: 'fresh',
     route,
     ...(codexHome
-      ? { accountHome: agentSessionAccountHome(CODEX_STRUCTURED_AGENT, codexHome) }
+      ? {
+          accountHome: {
+            ...agentSessionAccountHome(CODEX_STRUCTURED_AGENT, codexHome),
+            ...(profileId ? { codexProfileId: profileId } : {})
+          }
+        }
       : {}),
     ...(route === 'managed' && binding?.accountId ? { accountId: binding.accountId } : {})
   }
+}
+
+export function codexJournalAccount(
+  home: string | null,
+  deps: CodexStructuredSessionAdapterDeps
+): CodexJournalAccount | undefined {
+  if (!home) {
+    return undefined
+  }
+  return isCodexProfileHome(home) ? 'profile' : deps.resolveAccountKind?.(home)
 }

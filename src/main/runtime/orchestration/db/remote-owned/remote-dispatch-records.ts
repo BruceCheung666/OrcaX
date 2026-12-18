@@ -32,6 +32,7 @@ export type RemoteDispatchRow = {
   created_at: string
   updated_at: string
   asker_proven: number
+  requires_codex_profile: number
   worktree_id: string | null
 } & RemoteCreatorColumns
 

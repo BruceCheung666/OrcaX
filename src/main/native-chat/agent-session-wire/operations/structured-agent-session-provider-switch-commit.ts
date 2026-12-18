@@ -59,6 +59,13 @@ export function hostSupportsTargetAgent(
   record: AgentSessionRecord,
   agent: StructuredAgentId
 ): boolean {
+  if (
+    agent !== record.provider &&
+    'codexProfileId' in record.accountHome &&
+    record.accountHome.codexProfileId
+  ) {
+    return false
+  }
   return (
     deps.agents.definition(agent) !== null &&
     adapterSupportsCreateIfDeclared(deps.adapter, record.location, agent)

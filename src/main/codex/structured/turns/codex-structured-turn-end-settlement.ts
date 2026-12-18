@@ -18,6 +18,7 @@ import {
   readCodexTurnStatus
 } from '../../app-server/codex-structured-thread-facts'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
+import { isCodexProfileHome } from '../../profiles/codex-profile-home'
 import { codexAuthenticationFailure } from '../session-lifecycle/codex-authentication-failure'
 // Turn ends release execution holds; only a user-message receipt confirms delivery.
 
@@ -128,7 +129,7 @@ export function publishCodexTurnOpened(
 }
 
 export function settleCodexSendsInEndedTurn(
-  session: Pick<CodexSession, 'threadId' | 'dispatchEchoes' | 'account'>,
+  session: Pick<CodexSession, 'threadId' | 'dispatchEchoes' | 'codexHome'>,
   frame: { sessionId: string; method: string; params: unknown }
 ): void {
   const turnId = readCodexTurnId(frame.params)
@@ -143,5 +144,11 @@ export function settleCodexSendsInEndedTurn(
   ) {
     return
   }
-  session.dispatchEchoes.endTurn(session.threadId, turnId, end)
+  const profileFailure =
+    end.status === 'failed' && session.codexHome && isCodexProfileHome(session.codexHome)
+  session.dispatchEchoes.endTurn(
+    session.threadId,
+    turnId,
+    profileFailure ? { status: 'failed' } : end
+  )
 }

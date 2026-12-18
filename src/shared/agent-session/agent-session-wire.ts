@@ -1,3 +1,4 @@
+import type { AgentSessionAccountStatus } from './lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionForkNaming } from './conversation-naming/agent-session-fork-name'
 import type { AgentSessionContextUsage } from './conversation-context/agent-session-context-usage'
 import type { AgentSessionFrameFields } from './view/live-read/agent-session-frame-fields'
@@ -299,12 +300,6 @@ export type AgentSessionStatusSummary = {
   /** The record's Sleep mark: the user's Sleep stopped this chat and nothing has been sent since.
    *  Absent from older hosts. */
   sleptAt?: number
-  /** The chat runs a program the host already has, so it needs no Orca-installed runtime.
-   *  Absent from older hosts. */
-  hostProgram?: true
-  /** The chat runs on the host program's own login, which the sign-in method saved in Orca
-   *  doesn't change (an Antigravity chat on agy's own home). Absent from older hosts. */
-  ownLogin?: true
   /** Host-path directory the session is held to regardless of its workspace's current directory
    *  (a floating chat's pinned folder). Absent means resolve the workspace id; older hosts omit it. */
   launchDirectory?: string
@@ -313,7 +308,8 @@ export type AgentSessionStatusSummary = {
   updatedAt: number
   /** Date the lead status by its own lifecycle edge, never updatedAt (child rows change it). Missing/older-host dates leave readers tracking time themselves. */
   statusStartedAt?: number
-} & AgentSessionStatusPermissionFields
+} & AgentSessionStatusPermissionFields &
+  AgentSessionAccountStatus
 
 /** `failedAt` dates the run, so a repeat failure with the same message still republishes. */
 export type AgentSessionNamingError = {

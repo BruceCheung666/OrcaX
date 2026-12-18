@@ -226,6 +226,10 @@ export function useAgentMenuObservation(
     : {
         state: 'settled',
         rows,
+        codexProfiles:
+          !unresolvedTarget && detectionTarget?.kind !== 'ssh' && answerFor('codex') !== 'wsl'
+            ? settings?.codexProfiles
+            : undefined,
         detection,
         defaultTuiAgent: settings?.defaultTuiAgent,
         terminalPending,

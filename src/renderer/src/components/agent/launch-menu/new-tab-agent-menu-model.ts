@@ -13,6 +13,7 @@ export type NewTabAgentMenuModel =
   | { state: 'loading'; placeholderCount: number }
   | {
       state: 'settled'
+      codexProfiles?: GlobalSettings['codexProfiles']
       rows: ReturnType<typeof buildNewTabAgentMenuRows>
       detection: UseDetectedAgentsResult
       /** The default these rows were ordered by, so the new-agent badge marks the same agent. */
@@ -53,6 +54,7 @@ export function sameAgentLaunchPickerModel(a: NewTabAgentMenuModel, b: NewTabAge
   return same(
     [
       a.defaultTuiAgent,
+      a.codexProfiles,
       a.terminalPending,
       x?.key,
       x?.launchCwd,
@@ -86,6 +88,7 @@ export function sameAgentLaunchPickerModel(a: NewTabAgentMenuModel, b: NewTabAge
     ],
     [
       b.defaultTuiAgent,
+      b.codexProfiles,
       b.terminalPending,
       y?.key,
       y?.launchCwd,

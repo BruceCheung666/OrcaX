@@ -69,6 +69,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     platform,
     shell,
     agentArgs: usesQuery ? null : args.agentArgs,
+    agentEnv: args.agentEnv,
     sessionOptions: args.sessionOptions,
     sessionOptionsOverrideAgentArgs: args.sessionOptionsOverrideAgentArgs,
     isRemote: args.isRemote,
@@ -251,6 +252,7 @@ export function buildAgentDraftLaunchPlan(args: {
     platform,
     shell,
     agentArgs: args.agentArgs,
+    agentEnv: args.agentEnv,
     sessionOptions: args.sessionOptions,
     sessionOptionsOverrideAgentArgs: args.sessionOptionsOverrideAgentArgs,
     isRemote: args.isRemote

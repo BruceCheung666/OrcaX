@@ -54,9 +54,14 @@ export function structuredLaunchIdentity(
     resumeFrom?: StructuredAgentSessionResumeSource
     forkFrom?: StructuredAgentSessionForkSource
     executionHostId?: string
+    codexProfileId?: string
+    codexProfileModel?: string
   } = {}
 ): string {
   const { resumeFrom, forkFrom, executionHostId = LOCAL_EXECUTION_HOST_ID } = scope
+  if (scope.codexProfileId) {
+    return `${agent}:${worktreeId}:profile:${executionHostId}:${scope.codexProfileId}:${JSON.stringify([scope.codexProfileModel, resumeFrom?.providerSessionId])}`
+  }
   if (forkFrom) {
     return `${agent}:${worktreeId}:fork:${executionHostId}:${forkFrom.sessionId}:${forkFrom.throughItemId}`
   }

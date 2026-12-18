@@ -93,7 +93,8 @@ export function createStructuredAgentSessionLaunchIntent(
   resumeFrom?: StructuredAgentSessionResumeSource,
   hostSeedOptions?: LaunchSeed,
   activate = true,
-  forkFrom?: StructuredAgentSessionForkSource
+  forkFrom?: StructuredAgentSessionForkSource,
+  codexProfileId?: string
 ): StructuredAgentSessionLaunchIntent {
   const owner = structuredAgentSessionOwnerTarget(
     worktreeId,
@@ -118,7 +119,8 @@ export function createStructuredAgentSessionLaunchIntent(
     hostSeedOptions,
     forkFrom,
     // New chats keep the legacy id until pane keys address the tab by its own id.
-    undefined
+    undefined,
+    codexProfileId
   )
 }
 
@@ -130,7 +132,8 @@ function buildStructuredAgentSessionLaunchIntent(
   resumeFrom: StructuredAgentSessionResumeSource | undefined,
   hostSeedOptions: LaunchSeed,
   forkFrom: StructuredAgentSessionForkSource | undefined,
-  tabId: string | undefined
+  tabId: string | undefined,
+  codexProfileId?: string
 ): StructuredAgentSessionLaunchIntent {
   const state = useAppStore.getState()
   return {
@@ -143,12 +146,15 @@ function buildStructuredAgentSessionLaunchIntent(
       sessionId,
       worktree: toRuntimeWorktreeSelector(worktreeId),
       agent,
+      ...(codexProfileId !== undefined ? { codexProfileId } : {}),
       ...(resumeFrom ? { resumeFrom } : {}),
       ...(forkFrom ? { forkFrom } : {}),
       ...(tabId ? { tabId } : {}),
       randomUuid: createNonSecureContextUuid
     }),
-    ...(forkFrom ? {} : launchSeedOptions(state, owner, agent, hostSeedOptions, resumeFrom))
+    ...(forkFrom || codexProfileId
+      ? {}
+      : launchSeedOptions(state, owner, agent, hostSeedOptions, resumeFrom))
   }
 }
 
@@ -181,7 +187,8 @@ export function retryStructuredAgentSessionLaunchIntent(
       fresh ? undefined : intent.params.resumeFrom,
       intent.seedOptions,
       intent.params.forkFrom,
-      intent.params.tabId
+      intent.params.tabId,
+      intent.params.codexProfileId
     ),
     forkRequiresInheritedOriginal: intent.forkRequiresInheritedOriginal,
     explicitLaunchOptions: intent.explicitLaunchOptions
@@ -204,6 +211,7 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
   explicitLaunchOptions?: Readonly<Record<string, string>>
   seedOptions?: Readonly<Record<string, string>>
   firstMessage?: StructuredAgentSessionFirstMessage
+  codexProfileId?: string
   optionsMode?: 'replace-model-selection'
   options?: Readonly<Record<string, string>>
   sendSelectionSupport?: boolean
@@ -230,6 +238,7 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
       ...(args.forkFrom ? { forkFrom: args.forkFrom } : {}),
       ...(args.tabId ? { tabId: args.tabId } : {}),
       ...(args.firstMessage ? { firstMessage: args.firstMessage } : {}),
+      ...(args.codexProfileId !== undefined ? { codexProfileId: args.codexProfileId } : {}),
       ...(args.optionsMode ? { optionsMode: args.optionsMode } : {}),
       ...(args.options ? { options: args.options } : {})
     },
@@ -238,7 +247,7 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
       : { createMessageSupport: args.createMessageSupport }),
     ...(args.createMessageSupport === undefined ? {} : { createPrepared: true as const }),
     ...(args.explicitLaunchOptions ? { explicitLaunchOptions: args.explicitLaunchOptions } : {}),
-    ...(args.forkFrom
+    ...(args.forkFrom || args.codexProfileId
       ? {}
       : args.createMessageSupport !== undefined
         ? args.seedOptions

@@ -1,3 +1,5 @@
+import { CODEX_PROFILE_ENV } from '../../../../shared/agent-accounts/codex/codex-profiles'
+import { codexProfileTranscriptId } from '../../../codex/profiles/codex-profile-home'
 import { OrcaRuntimeWithRunCreateMobileSessionTerminal } from './mobile-terminal-renderer-create'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
@@ -93,15 +95,40 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
     if (!isTuiAgentEnabled(record.agent, settings.disabledTuiAgents)) {
       return null
     }
-    const sessionOptions = this.toAgentSessionOptions(record.launchPreferences)
+    const requestedOptions = this.toAgentSessionOptions(record.launchPreferences)
     const launchRuntime = this.resolveAgentLaunchRuntime(workspace, record.agent)
     const { launchConfig } = record
+    const requestedProfile = requestedOptions?.codexProfileId
+    const savedProfile = launchConfig?.agentEnv[CODEX_PROFILE_ENV]
+    if (
+      requestedProfile &&
+      (record.agent !== 'codex' ||
+        requestedProfile !==
+          (savedProfile ??
+            (providerSession.transcriptPath &&
+              codexProfileTranscriptId(providerSession.transcriptPath))))
+    ) {
+      throw new Error('This worker cannot resume under another Codex profile.')
+    }
+    const profileInputs = requestedProfile
+      ? resolveAgentStartupPlanInputs({
+          agent: record.agent,
+          settings,
+          platform: launchRuntime.platform,
+          shell: agentLaunchQuotingShell(launchRuntime),
+          isRemote: Boolean(workspace.connectionId),
+          sessionOptions: requestedOptions
+        })
+      : undefined
+    const sessionOptions = profileInputs ? profileInputs.sessionOptions : requestedOptions
     // Throws WslHostWindowsOnlyAgentError; callers choose refusal or a plain-shell restore.
     const resumeInputs = resolveWslHostAgentResumeInputs({
       agent: record.agent,
       providerSession,
-      cmdOverrides: settings.agentCmdOverrides ?? {},
-      ...resolveResumeLaunchRecipe(launchConfig, record.agent, providerSession),
+      cmdOverrides: savedProfile || requestedProfile ? {} : (settings.agentCmdOverrides ?? {}),
+      ...(profileInputs
+        ? { agentArgs: profileInputs.agentArgs, agentEnv: profileInputs.agentEnv }
+        : resolveResumeLaunchRecipe(launchConfig, record.agent, providerSession)),
       ...(sessionOptions
         ? {
             sessionOptions,

@@ -257,7 +257,7 @@ function createCodexTranslation(
           event,
           genericFrames.appendFrameRow(event.threadId, event.params, {
             body: codexProviderRetryRowBody(
-              event.params,
+              deps.account?.() === 'profile' ? {} : event.params,
               liveRetryShown ? { liveRetryShown: true } : undefined
             ),
             classification: 'error-surface'

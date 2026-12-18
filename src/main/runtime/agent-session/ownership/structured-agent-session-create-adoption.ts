@@ -31,6 +31,8 @@ import {
 } from './structured-agent-session-adoption-transcript'
 
 export type StructuredAgentSessionCreateIntentInput = {
+  codexProfileId?: string
+  codexProfileModel?: string
   envelope: { sessionId: string; clientOperationId: string }
   worktree: string
   agent: StructuredAgentId

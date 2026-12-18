@@ -1,4 +1,6 @@
 import { decideAgentLaunchIntentMode } from '../../../../agent-launch/agent-launch-intent-mode'
+import { selectedCodexModel } from '../../../../../shared/agent-accounts/codex/codex-profiles'
+import { requireCodexProfile } from '../../../../codex/profiles/codex-profile-home'
 /** Resolve selectors and validate terminal reuse without creating a surface. */
 
 import type {
@@ -97,6 +99,18 @@ export async function resolveUnlaunchedIntent(
   early: EarlyAgentLaunchTab | null,
   modeOptions: { terminalOnly?: boolean; callerRendersStructured?: boolean } = {}
 ): Promise<{ intent: ResolvedAgentLaunchIntent; decidedMode: AgentLaunchModeReceipt }> {
+  const profileId = params.sessionOptions?.codexProfileId
+  if (
+    params.chatOptions?.codexProfileId !== undefined ||
+    (profileId !== undefined &&
+      (params.agent !== 'codex' || params.reuseTerminal || params.accountEnv))
+  ) {
+    throw new Error('Invalid Codex profile launch.')
+  }
+  if (profileId !== undefined) {
+    const profile = requireCodexProfile(runtime.requireStore().getSettings(), profileId)
+    selectedCodexModel(profile, params.sessionOptions?.model)
+  }
   // Before any workspace exists; a reused terminal already runs its agent, so only new launches refuse.
   if (!params.reuseTerminal) {
     assertTuiAgentLaunchEnabled(

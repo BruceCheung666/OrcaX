@@ -13,6 +13,7 @@ import {
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { codexProfileTrustFiles } from '../../profiles/codex-profile-home'
 import {
   clearCopiedResourceMarker,
   markCopiedResource,
@@ -58,17 +59,13 @@ export function getOrcaManagedCodexHomePath(): string {
 }
 
 /** Config files an Orca-launched local Codex reads trust from, in the hook installer's lock order. */
-export function getLocalCodexTrustConfigFiles(
-  agentHome: string,
-  launchCodexHome?: string | null
-): string[] {
-  const files = [
-    join(getOrcaManagedCodexHomePath(), 'config.toml'),
-    // Managed accounts launch on their own CODEX_HOME, the only config that launch reads (#27235).
-    ...(launchCodexHome ? [join(launchCodexHome, 'config.toml')] : []),
-    join(agentHome, '.codex', 'config.toml')
-  ]
-  return [...new Set(files)]
+export function getLocalCodexTrustConfigFiles(agentHome: string, home?: string | null): string[] {
+  const named = codexProfileTrustFiles(home)
+  if (named) {
+    return named
+  }
+  const homes = [getOrcaManagedCodexHomePath(), ...(home ? [home] : []), join(agentHome, '.codex')]
+  return [...new Set(homes)].map((path) => join(path, 'config.toml'))
 }
 
 export function getCodexSessionBackfillStateDirPath(): string {

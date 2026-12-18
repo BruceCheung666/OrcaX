@@ -82,7 +82,9 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   project, or when your workspace has no project: load
   `references/placement-and-remote.md` ("Which machine"). Otherwise your
   current workspace's project runs where you are, with no host check.
-- Add `--model` only if the user named one.
+- When the user names a Codex provider, run `ORCAX orchestration codex-profiles --json` on the execution host. Match its name or ID and pass `--agent codex --codex-profile <name-or-id>` to `worker-start`. For example, use `--agent codex --codex-profile Gorilla` for a Gorilla worker. The worker uses its own Codex home and login. Keep the brief to the task and necessary context. Never send credentials or copy the coordinator’s session.
+- The named Codex profile in Settings → Agents selects the provider. `--environment` selects the machine and Codex CLI `--profile` is a separate option. If the requested profile is missing or unsupported, report it and stop. Never retry by dropping the profile.
+- Add `--model` only if the user named one. It can be combined with `--effort` and does not select a provider. Otherwise the named profile supplies its default model.
 - If `worker-start` fails, do not rerun it; read `failedStage` and load
   `references/recovery-and-cleanup.md`.
 - To talk to a worker, use

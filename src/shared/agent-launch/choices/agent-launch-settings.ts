@@ -7,6 +7,10 @@ import { projectAgentLaunchProfile } from './agent-launch-profile'
 import type { AgentLaunchChoices, AgentChoicePatch } from './agent-launch-choices'
 import { agentEnvironmentMutationUpdates, choiceUpdate } from './agent-launch-environment-updates'
 import type { GlobalSettings } from '../../settings/global-settings-types'
+import {
+  updateCodexProfiles,
+  type CodexProfileMutation
+} from '../../agent-accounts/codex/codex-profiles'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { buildDefaultAgentSettingsUpdate } from './default-agent-settings'
 import {
@@ -48,6 +52,7 @@ export type AgentLaunchSettingsSource = Partial<
     | 'newWorkspaceSetupOnly'
     | 'disabledTuiAgents'
     | 'agentCmdOverrides'
+    | 'codexProfiles'
     | 'agentLaunchChoices'
     | 'agentDefaultArgs'
     | 'agentDefaultEnv'
@@ -59,6 +64,7 @@ export type AgentLaunchSettingsSource = Partial<
 >
 
 export type AgentLaunchSettings = {
+  codexProfiles?: GlobalSettings['codexProfiles']
   defaultTuiAgent: GlobalSettings['defaultTuiAgent']
   newWorkspaceSetupOnly?: boolean
   disabledTuiAgents: TuiAgent[]
@@ -79,6 +85,7 @@ export type AgentLaunchSettings = {
 }
 
 export type AgentLaunchSettingsMutation =
+  | CodexProfileMutation
   | { type: 'default'; agent: GlobalSettings['defaultTuiAgent']; setupOnly?: boolean }
   | { type: 'availability'; agent: TuiAgent; enabled: boolean }
   | {
@@ -128,6 +135,7 @@ export function projectAgentLaunchSettings(
     newWorkspaceSetupOnly: false,
     disabledTuiAgents: normalizeDisabledTuiAgents(settings.disabledTuiAgents),
     agentCmdOverrides: { ...settings.agentCmdOverrides },
+    codexProfiles: settings.codexProfiles ?? [],
     agentDefaultArgs: normalizeTuiAgentArgsRecord(composed.agentDefaultArgs),
     environmentNames: Object.fromEntries(
       Object.entries(composed.agentDefaultEnv).map(([agent, env]) => [
@@ -185,6 +193,9 @@ export function agentLaunchSettingsMutationUpdates(
     })
   )
   switch (mutation.type) {
+    case 'save-codex-profile':
+    case 'remove-codex-profile':
+      return { codexProfiles: updateCodexProfiles(settings.codexProfiles ?? [], mutation) }
     case 'default':
       return buildDefaultAgentSettingsUpdate(mutation.agent)
     case 'availability':

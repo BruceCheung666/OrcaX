@@ -1,3 +1,4 @@
+import { workerCodexProfile } from './worker-codex-profile'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   isTuiAgentEnabled,
@@ -95,7 +96,9 @@ export async function prepareLocalWorkerStart(args: {
   openCodeModelLaunchSupported?: boolean
 }): Promise<{ agent: TuiAgent | undefined; launch: WorkerStartLaunch }> {
   const { params, createsWorktree, runtime } = args
-  assertWorkerLaunchPreferencesCreateTerminal(params)
+  if (!params.inheritedCodexProfileId || !params.inheritedLaunchPreferences) {
+    assertWorkerLaunchPreferencesCreateTerminal(params)
+  }
   if (params.terminal && params.agent) {
     throw new OrchestrationError('invalid_argument', TERMINAL_WITH_AGENT_REFUSAL)
   }
@@ -111,13 +114,15 @@ export async function prepareLocalWorkerStart(args: {
       'Creation and setup options apply only to new-child or new-top-level worktrees.'
     )
   }
+  const profile = await workerCodexProfile(runtime, params)
   return resolveWorkerStartAgent({
     runtime,
     openCodeModelLaunchSupported: args.openCodeModelLaunchSupported,
     createsWorktree,
     terminal: params.terminal,
     agent: params.agent,
-    model: params.model,
+    codexProfileId: profile?.codexProfileId,
+    model: params.terminal ? params.model : (profile?.model ?? params.model),
     effort: params.effort,
     inheritedLaunchPreferences: params.inheritedLaunchPreferences,
     missingAgentMessage: 'A configured --agent is required when worker-start creates a terminal.'
@@ -177,6 +182,7 @@ async function resolveWorkerStartAgent(args: {
   surface?: AgentLaunchSurface
   terminal?: string
   agent?: string
+  codexProfileId?: string
   model?: string
   effort?: string
   inheritedLaunchPreferences?: boolean
@@ -219,6 +225,7 @@ async function resolveWorkerStartAgent(args: {
         openCodeModelLaunchSupported: args.openCodeModelLaunchSupported,
         createsWorktree: args.createsWorktree,
         ...(args.surface ? { surface: args.surface } : {}),
+        codexProfileId: args.codexProfileId,
         model: args.model,
         effort: args.effort,
         inheritedLaunchPreferences: args.inheritedLaunchPreferences
@@ -229,7 +236,12 @@ async function resolveWorkerStartAgent(args: {
     agent: undefined,
     launch: {
       preferences: undefined,
-      receipt: createWorkerLaunchReceipt({ agent: null })
+      receipt: createWorkerLaunchReceipt({
+        agent: args.codexProfileId ? 'codex' : null,
+        codexProfileId: args.codexProfileId,
+        model: args.model,
+        effort: args.effort
+      })
     }
   }
 }

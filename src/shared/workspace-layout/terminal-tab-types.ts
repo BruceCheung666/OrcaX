@@ -1,3 +1,4 @@
+import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { AiVaultSessionTitle } from '../ai-vault/contracts/ai-vault-session-title'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { AgentLaunchPaneOutcome } from '../agent-launch/contracts/agent-launch-pane-verdict'
@@ -53,6 +54,8 @@ export type TerminalTab = {
   aiVaultTitle?: AiVaultSessionTitle | null
   /** Mirror-only, never saved: the paired host publishes this tab's session name, so this client doesn't resolve its own. */
   sessionTitleFromHost?: true
+  /** Live launch identities for mirrored leaves. The host refreshes them on reattach. */
+  codexProfilesFromHost?: { executionHostId: ExecutionHostId; byLeafId: Record<string, string> }
   /** Stable label from the tab-bar Quick Command that created this terminal. */
   quickCommandLabel?: string | null
   customTitle: string | null

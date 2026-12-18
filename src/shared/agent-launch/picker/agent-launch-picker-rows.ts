@@ -1,5 +1,6 @@
 import type { AgentPickerEntry, AgentPickerSurface } from './agent-launch-picker'
 import type { GlobalSettings } from '../../settings/global-settings-types'
+import type { CodexProfile } from '../../agent-accounts/codex/codex-profiles'
 import {
   nativeChatPreferenceFor,
   type NativeChatDefaultSettings
@@ -59,7 +60,10 @@ export type NewTabAgentMenuRow =
     | { kind: 'chat-unavailable'; agent: TuiAgent; reason: ChatUnavailableReason }
     | { kind: 'cli'; agent: TuiAgent; chat?: true }
     | { kind: 'terminal'; agent: TuiAgent }
-  ) & { executionHostId?: ExecutionHostId }
+  ) & {
+    executionHostId?: ExecutionHostId
+    codexProfile?: Pick<CodexProfile, 'id' | 'name' | 'model' | 'models'>
+  }
 
 export function agentMenuRowSupportsChat(row: NewTabAgentMenuRow): boolean {
   return row.kind === 'chat' || (row.kind === 'cli' && row.chat === true)

@@ -1,3 +1,5 @@
+import { CODEX_PROFILES_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import { readRuntimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import {
   readHostAgentLaunchSettings,
@@ -40,6 +42,20 @@ export async function pairedAgentLaunchInputs(args: {
   agentArgs?: string | null
 }) {
   const { agent } = args
+  const profileId = args.sessionOptions?.codexProfileId
+  if (profileId !== undefined) {
+    if (
+      agent !== 'codex' ||
+      !args.complete ||
+      !(await runtimeEnvironmentSupportsCapability(
+        args.environmentId,
+        CODEX_PROFILES_RUNTIME_CAPABILITY
+      ))
+    ) {
+      throw new Error('agent_launch_codex_profiles_unsupported')
+    }
+    return { sessionOptions: { ...args.sessionOptions, codexProfileId: profileId } }
+  }
   const launchPreferences = toAgentLaunchPreferences(args.sessionOptions, agent)
   const sessionOptions =
     args.sessionOptions &&

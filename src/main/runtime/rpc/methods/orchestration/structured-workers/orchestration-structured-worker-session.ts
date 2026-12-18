@@ -1,3 +1,4 @@
+import { structuredWorkerCreateOptions } from '../worker/start/launch/worker-launch-preferences'
 import { stampWorkerChatActsFor } from '../../../../../bots/team-share/bot-share-chats'
 import {
   closeStructuredAgentSessionChild,
@@ -134,6 +135,7 @@ async function stampWorkerChat(
 }
 
 export async function createStructuredWorkerSession(args: {
+  codexProfileId?: string
   runtime: OrcaRuntimeService
   worktreeId: string
   agent: TuiAgent
@@ -179,12 +181,8 @@ export async function createStructuredWorkerSession(args: {
         payloadFingerprint: ''
       },
       worktree: `id:${args.worktreeId}`,
-      agent: args.agent,
       person: args.person,
-      // Absent, the host seeds the user's saved selection — the same fallback a chat gets.
-      ...(args.options ? { options: args.options } : {}),
-      // A named model replaces the saved selection so another model's options cannot ride along.
-      ...(args.options?.model ? { optionsMode: 'replace-model-selection' as const } : {}),
+      ...structuredWorkerCreateOptions(args),
       // Dispatching a worker is background work; it must not pull the surface away from the user.
       atRest: true,
       activate: false

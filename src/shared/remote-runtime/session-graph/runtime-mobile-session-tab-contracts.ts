@@ -40,6 +40,7 @@ export type RuntimeMobileSessionTerminalTab = {
   launchAgent?: TuiAgent
   /** Whether the host's launch owner attests that the Orca launch it admitted still runs here; older hosts omit it. */
   launchAttested?: boolean
+  codexProfileId?: string
   startupCwd?: string
   parentLayout?: TerminalLayoutSnapshot
   color?: string | null

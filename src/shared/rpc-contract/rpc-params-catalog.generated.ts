@@ -140,7 +140,10 @@ import {
   AgentWaitParams
 } from './agent-conversation-params'
 import { AgentLaunch, AgentLaunchReplay } from './agent-launch/agent-launch-params'
-import { AgentLaunchSettingsMutation } from './agent-launch/agent-launch-settings-params'
+import {
+  AgentLaunchSettingsMutation,
+  CodexProfileTool
+} from './agent-launch/agent-launch-settings-params'
 import {
   AiVaultDeleteSessionParams,
   AiVaultListSessionsParams,
@@ -2310,6 +2313,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'session.tabs.unsubscribe': SessionTabsUnsubscribe,
   'session.tabs.unsubscribeAll': SessionTabsUnsubscribeAllParams,
   'session.tabs.updatePaneLayout': UpdatePaneLayout,
+  'settings.codexProfile': CodexProfileTool,
   'settings.get': null,
   'settings.getAgentLaunch': null,
   'settings.getTerminalQuickCommands': null,

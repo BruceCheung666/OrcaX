@@ -113,6 +113,9 @@ export function agentLaunchWorkspaceFactory(
             : {}),
           ...(paneKey ? { startupPaneKey: paneKey } : {}),
           ...(startupLaunchPreferences ? { startupLaunchPreferences } : {}),
+          ...(startupAgent && typeof options?.codexProfileId === 'string'
+            ? { startupSessionOptions: { ...options, codexProfileId: options.codexProfileId } }
+            : {}),
           ...(startupDraft && startupAgent ? { startupDraftAgent: startupAgent } : {}),
           ...(accountEnv ? { startupAccountEnv: { ...accountEnv } } : {}),
           // Record the launch's agent on the workspace even when it has no startup terminal.

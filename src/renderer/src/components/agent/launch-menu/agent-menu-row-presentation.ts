@@ -63,6 +63,17 @@ export function entrySetupLabel(
   return row ? rowStatusLabel(row, t) : undefined
 }
 
+/** Keep the execution host and the profile when choosing the other surface. */
+export function otherSurfaceRow(
+  row: NewTabAgentMenuRow,
+  detectedIds: readonly NewTabAgentMenuRow['agent'][] | null
+): NewTabAgentMenuRow | null {
+  if (row.kind === 'chat') {
+    return detectedIds?.includes(row.agent) ? { ...row, kind: 'cli' } : null
+  }
+  return row.kind === 'cli' && row.chat ? { ...row, kind: 'chat' } : null
+}
+
 export function rowTitle(row: NewTabAgentMenuRow, label: string, t: Translate = translate): string {
   return row.kind === 'chat'
     ? t('auto.components.tab.bar.QuickLaunchButton.startChat', 'Start a chat with {{value0}}', {
@@ -76,6 +87,9 @@ export function rowTitle(row: NewTabAgentMenuRow, label: string, t: Translate = 
 }
 
 export function rowLabel(row: NewTabAgentMenuRow, t: Translate = translate): string {
+  if (row.codexProfile) {
+    return `Codex · ${row.codexProfile.name}`
+  }
   const label = getAgentCatalog().find((entry) => entry.id === row.agent)?.label ?? row.agent
   return row.kind === 'cli'
     ? `${label} ${t('auto.components.tab.bar.QuickLaunchButton.cliTag', '(CLI)')}`
@@ -83,5 +97,6 @@ export function rowLabel(row: NewTabAgentMenuRow, t: Translate = translate): str
 }
 
 export function rowId(row: NewTabAgentMenuRow): string {
-  return `${row.kind === 'chat-unavailable' ? 'chat' : row.kind}:${row.agent}`
+  const id = `${row.kind === 'chat-unavailable' ? 'chat' : row.kind}:${row.agent}`
+  return row.codexProfile ? `${id}:${row.codexProfile.id}` : id
 }

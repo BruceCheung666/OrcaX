@@ -14,6 +14,8 @@ import type { CodexThreadItem } from '../items/codex-thread-item-identity'
 import type { CodexHelperName } from '../items/codex-collab-agent-item-translation'
 import type { StructuredAgentSessionCommandRun } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 
+export type CodexJournalAccount = AgentSessionAccountKind | 'profile'
+
 export type CodexJournalItemNotification = Pick<
   Extract<CodexStructuredSessionEvent, { type: 'notification' }>,
   'threadId' | 'method' | 'params' | 'observedAt' | 'dispatchSequenceAtReceipt'
@@ -31,7 +33,7 @@ export type CodexActiveJournalItem = {
 }
 
 export type CodexJournalTranslatorDeps = {
-  account?: () => AgentSessionAccountKind | undefined
+  account?: () => CodexJournalAccount | undefined
   /** Codex runs on this machine (not WSL or another host), so a local time its text names is ours. */
   localClock?: boolean
   sink: StructuredAgentSessionEventSink

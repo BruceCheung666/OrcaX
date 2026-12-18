@@ -112,6 +112,22 @@ export async function prepareCodexMessageDispatch(
     checkAbort()
     throw error
   })
+  if (session.checkProfile) {
+    const model =
+      turnOptions?.model ?? session.options.get('model') ?? session.reportedOptions.model
+    try {
+      await waitForPromiseWithSignal(session.checkProfile(model), input.signal)
+    } catch {
+      checkAbort()
+      throw new StructuredAgentSessionInputNotAdmitted({
+        state: 'rejected',
+        ...codexDispatchRejection({
+          ...agentSessionFailureFact('codexProfileUnavailable'),
+          neverReachedAgent: true
+        })
+      })
+    }
+  }
   checkAbort()
   return {
     ...input,

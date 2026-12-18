@@ -1,3 +1,4 @@
+import { CODEX_PROFILE_ENV } from '../../../../shared/agent-accounts/codex/codex-profiles'
 import type { RuntimeAccountController } from '../../agent-session/environment/runtime-account-controller'
 import { applyRemoteViewerLaunchEnv } from './remote-viewer-launch-env'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
@@ -305,7 +306,10 @@ export async function prepareHostAgentTerminalLaunch(
   accounts: Pick<RuntimeAccountController, 'prepareHostAgentLaunch' | 'hostLaunchEnvFor'>
 ): Promise<TerminalCreateOptions> {
   // An SSH workspace's shell runs on that machine, where this distro's account paths mean nothing.
-  if (workspace.connectionId) {
+  if (
+    workspace.connectionId ||
+    resolvedLaunch.launchConfig?.agentEnv[CODEX_PROFILE_ENV] !== undefined
+  ) {
     return applyRemoteViewerLaunchEnv(resolvedLaunch, opts.terminalImageViewerSupported)
   }
   if (resolvedLaunch.launchAgent) {

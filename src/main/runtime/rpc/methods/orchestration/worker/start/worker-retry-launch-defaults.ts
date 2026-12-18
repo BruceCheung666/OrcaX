@@ -1,5 +1,5 @@
+import { assertCodexRetryHost, rejectProfileTerminalRetry } from './launch/worker-codex-profile'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
@@ -11,7 +11,6 @@ import {
   formatDroppedInheritedLaunchWarning,
   joinWorkerStartWarnings,
   parseRecordedWorkerLaunchOptions,
-  resolveFederatedWorkerLaunchPreferences,
   type OrchestrationWorkerLaunchReceipt,
   type RecordedWorkerLaunchOptions
 } from './launch/worker-launch-preferences'
@@ -34,6 +33,7 @@ export async function withRetryWorkerLaunchDefaults<
     on?: string
     worktree?: string
     retryOf?: string
+    codexProfile?: string
     terminal?: string
     agent?: string
     model?: string
@@ -46,8 +46,19 @@ export async function withRetryWorkerLaunchDefaults<
   db: OrchestrationDb,
   taskId: string | undefined,
   params: T
-): Promise<T & { inheritedLaunchPreferences?: boolean; inheritedWorktree?: boolean }> {
-  if (!params.retryOf || params.terminal) {
+): Promise<
+  T & {
+    inheritedLaunchPreferences?: boolean
+    inheritedWorktree?: boolean
+    inheritedCodexProfileId?: string
+    requiresRemoteCodexProfile?: true
+  }
+> {
+  if (!params.retryOf) {
+    return params
+  }
+  if (params.terminal) {
+    rejectProfileTerminalRetry(db, params.retryOf)
     return params
   }
   const priorContext = db.getDispatchContextById(params.retryOf)
@@ -55,6 +66,10 @@ export async function withRetryWorkerLaunchDefaults<
     const remotePrior = getRemoteDispatch(db, params.retryOf)
     if (!remotePrior || (taskId !== undefined && remotePrior.task_id !== taskId)) {
       return params
+    }
+    const named = Boolean(remotePrior.requires_codex_profile)
+    if (named) {
+      assertCodexRetryHost(params, true)
     }
     const agent = params.agent ?? remotePrior.agent ?? undefined
     const inherited =
@@ -66,10 +81,15 @@ export async function withRetryWorkerLaunchDefaults<
             peerResolvesMissing: true
           })
         : {}
-    if (agent === params.agent && inherited.worktree === undefined) {
+    if (!named && agent === params.agent && inherited.worktree === undefined) {
       return params
     }
-    return { ...params, ...(agent !== undefined ? { agent } : {}), ...inherited }
+    return {
+      ...params,
+      ...(agent !== undefined ? { agent } : {}),
+      ...inherited,
+      ...(named ? { requiresRemoteCodexProfile: true as const } : {})
+    }
   }
   if (taskId !== undefined && priorContext.task_id !== taskId) {
     return params
@@ -82,6 +102,9 @@ export async function withRetryWorkerLaunchDefaults<
     return params
   }
   const prior = parseRecordedWorkerLaunchOptions(priorWorker.start_options)
+  if (prior.codexProfileId) {
+    assertCodexRetryHost(params, false)
+  }
   const federatedPrior = db.getFederatedDispatch(params.retryOf)
   let inherited: { worktree?: string; inheritedWorktree?: true } = {}
   if (params.worktree === undefined) {
@@ -104,57 +127,26 @@ export async function withRetryWorkerLaunchDefaults<
   const callerSpecifiedPreferences = params.model !== undefined || params.effort !== undefined
   const inheritPreferences =
     !callerSpecifiedPreferences && sameAgent && Boolean(prior.model || prior.effort)
-  if (agent === params.agent && !inheritPreferences && inherited.worktree === undefined) {
+  if (
+    !prior.codexProfileId &&
+    agent === params.agent &&
+    !inheritPreferences &&
+    inherited.worktree === undefined
+  ) {
     return params
   }
   return {
     ...params,
     ...inherited,
     ...(agent !== undefined ? { agent } : {}),
+    ...(prior.codexProfileId ? { inheritedCodexProfileId: prior.codexProfileId } : {}),
     ...(inheritPreferences && prior.model !== undefined ? { model: prior.model } : {}),
     ...(inheritPreferences && prior.effort !== undefined ? { effort: prior.effort } : {}),
     ...(inheritPreferences ? { inheritedLaunchPreferences: true } : {})
   }
 }
 
-export async function prepareRemoteOwnedRetryLaunch<
-  T extends {
-    agent?: string
-    model?: string
-    effort?: string
-    worktree?: string
-    inheritedLaunchPreferences?: boolean
-  }
->(
-  params: T,
-  serverName: string,
-  supportsLaunchPreferences: () => Promise<boolean>
-): Promise<{ params: T; warning?: string }> {
-  if (!params.model && !params.effort) {
-    return { params }
-  }
-  const capabilities = (await supportsLaunchPreferences())
-    ? [ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY]
-    : []
-  const createsWorktree = params.worktree === 'new-top-level' || params.worktree === 'new-child'
-  try {
-    const plan = resolveFederatedWorkerLaunchPreferences({
-      params,
-      createsWorktree,
-      capabilities,
-      serverName
-    })
-    return {
-      params: { ...params, model: plan.model, effort: plan.effort },
-      ...(plan.warning ? { warning: plan.warning } : {})
-    }
-  } catch (error) {
-    if (error instanceof OrchestrationError) {
-      throw new OrchestrationError(error.code, error.message, { effectsApplied: false })
-    }
-    throw error
-  }
-}
+export { prepareRemoteOwnedRetryLaunch } from './remote-worker-launch-preferences'
 
 export async function callRemoteStartWithRetryLaunchFallback<T>(args: {
   inherited?: boolean

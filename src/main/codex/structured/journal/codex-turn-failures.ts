@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 import {
   readCodexErrorInfo,
   readCodexTurnId,
@@ -16,6 +15,7 @@ import {
 } from '../../../native-chat/agent-session-wire/providers/unhandled-provider-frame'
 import {
   CODEX_JOURNAL_ADMITTED,
+  type CodexJournalAccount,
   type CodexJournalTranslationAdmission
 } from './codex-structured-journal-contracts'
 import { MAX_CODEX_GENERIC_TURN_BUCKETS } from './codex-structured-journal-limits'
@@ -66,7 +66,7 @@ export class CodexTurnFailures {
 
   constructor(
     private readonly deps: {
-      account?: () => AgentSessionAccountKind | undefined
+      account?: () => CodexJournalAccount | undefined
       localClock?: boolean
       activeTurn: (threadId: string) => string | null
       /** When the frame being handled was received. */
@@ -88,7 +88,9 @@ export class CodexTurnFailures {
     threadId: string,
     ifAbsent?: true
   ): CodexJournalTranslationAdmission {
-    const translated = unhandledProviderFrameJournalItem('codex', kind, payload, undefined, {
+    // A relay can echo authorization data in its error body.
+    const safePayload = this.deps.account?.() === 'profile' ? {} : payload
+    const translated = unhandledProviderFrameJournalItem('codex', kind, safePayload, undefined, {
       reportsFailure: true
     })
     if (!translated) {
@@ -188,12 +190,18 @@ export class CodexTurnFailures {
         codexErrorInfo: info ? { [info.error]: { httpStatusCode: info.status } } : undefined
       }
     }
-    const existing =
-      this.usageLimits.failure(effective, failureAt) ??
-      codexAuthenticationFailure(effective, this.deps.account?.())
-    if (existing) {
-      // Sign-in advice must not quote provider text; the bounded frame retains diagnostics.
-      return existing.kind === 'notSignedIn' ? { ...existing, detail: undefined } : existing
+    const account = this.deps.account?.()
+    const profile = account === 'profile'
+    const auth = codexAuthenticationFailure(effective, profile ? undefined : account)
+    if (profile && (auth || info?.status === 403)) {
+      return agentSessionFailureFact('codexProfileUnavailable')
+    }
+    const usage = this.usageLimits.failure(effective, failureAt)
+    if (usage) {
+      return profile ? agentSessionFailureFact('providerUnavailable') : usage
+    }
+    if (auth) {
+      return { ...auth, detail: undefined }
     }
     switch (info?.error ?? 'other') {
       case 'modelNotFound':

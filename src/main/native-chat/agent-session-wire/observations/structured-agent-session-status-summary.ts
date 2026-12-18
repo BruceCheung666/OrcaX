@@ -121,20 +121,27 @@ export function structuredAgentSessionStatusSummary({
     ...childWork,
     ...(providerSession ? { providerSession } : {}),
     ...(launchDirectory ? { launchDirectory } : {}),
-    ...structuredSummaryHostProgram(record),
+    ...structuredSummaryAccountBinding(record),
     ...structuredSummaryConversationNaming(record, namingFailure),
     ...(typeof record?.sleptAt === 'number' ? { sleptAt: record.sleptAt } : {}),
     updatedAt: lastActivityAt || now()
   }
 }
 
-/** Marks chats whose pinned account runs a host program, which need no managed install. */
-export function structuredSummaryHostProgram(
+/** Publish the account’s identity without its directory or credentials. */
+export function structuredSummaryAccountBinding(
   record: Pick<
     AgentSessionConversationView,
     'provider' | 'accountHome' | 'providerHandleChain'
   > | null
-): Pick<AgentSessionStatusSummary, 'hostProgram' | 'ownLogin'> {
+): Pick<AgentSessionStatusSummary, 'hostProgram' | 'ownLogin' | 'codexProfileId'> {
+  if (
+    record?.provider === 'codex' &&
+    'codexProfileId' in record.accountHome &&
+    record.accountHome.codexProfileId
+  ) {
+    return { codexProfileId: record.accountHome.codexProfileId }
+  }
   const definition = record && structuredAgentRuntimeMetadata(record.provider)?.definition
   if (!record || !definition?.runsHostProgram?.(record.accountHome)) {
     return {}

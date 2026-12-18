@@ -216,6 +216,7 @@ export async function openCodexStructuredSession(
     events: input.events,
     account: start.account,
     codexHome: launch.codexHome,
+    ...(launch.checkProfile ? { checkProfile: launch.checkProfile } : {}),
     launchedCli,
     connection,
     ...codexSessionLifecycle(input.fence, generation),

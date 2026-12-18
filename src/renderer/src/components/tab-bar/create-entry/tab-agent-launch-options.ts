@@ -110,12 +110,17 @@ export function buildTabAgentLaunchOptionsFromRows(
     return {
       ...base,
       agent: row.agent,
-      aliases: base?.aliases ?? [],
+      aliases: row.codexProfile
+        ? [row.codexProfile.name, row.codexProfile.model, rowLabel(row, t)].flatMap((text) => [
+            normalizeAgentAlias(text),
+            compactAgentAlias(text)
+          ])
+        : (base?.aliases ?? []),
       label: rowLabel(row, t),
       disabled: row.kind === 'chat-unavailable',
       reason: rowStatusLabel(row, t),
       row,
-      id: row.kind === 'terminal' ? `agent:${row.agent}` : rowId(row)
+      id: row.kind === 'terminal' && !row.codexProfile ? `agent:${row.agent}` : rowId(row)
     }
   })
 }

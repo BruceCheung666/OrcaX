@@ -9,7 +9,14 @@ import {
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type { RuntimeClient } from '../../runtime/client'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../../../shared/orchestration/orchestration-runtime-capabilities'
+import {
+  codexProfileModels,
+  type CodexProfile
+} from '../../../shared/agent-accounts/codex/codex-profiles'
+import {
+  ORCHESTRATION_CODEX_PROFILES_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
+} from '../../../shared/orchestration/orchestration-runtime-capabilities'
 import { callOrchestrationMutation } from '../recovery/mutation-request'
 import { getOptionalPositiveIntegerValueFlag } from '../numeric-flags'
 import { isDevCliInvocation } from '../recovery/runtime-compatibility'
@@ -32,7 +39,33 @@ import { readTextOrFileFlag } from '../../arguments/command-body-input'
 import { refuseAgentServerRoute } from '../identity/agent-server-route'
 import { readWorkerStartWakeNote } from './worker-start-wake-note'
 
+function requireProfileSupport(status: RuntimeStatus): void {
+  if (!status.capabilities?.includes(ORCHESTRATION_CODEX_PROFILES_RUNTIME_CAPABILITY)) {
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      'This execution host cannot start Codex workers by profile. Update or restart OrcaX.'
+    )
+  }
+}
+
 export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler> = {
+  'orchestration codex-profiles': async ({ client, json }) => {
+    requireProfileSupport((await client.call<RuntimeStatus>('status.get')).result)
+    const response = await client.call<{ settings: { codexProfiles?: CodexProfile[] } }>(
+      'settings.getAgentLaunch'
+    )
+    const profiles = (response.result.settings.codexProfiles ?? []).map((profile) => ({
+      id: profile.id,
+      name: profile.name,
+      model: profile.model,
+      models: codexProfileModels(profile)
+    }))
+    printResult({ ...response, result: { profiles } }, json, ({ profiles }) =>
+      profiles.length
+        ? profiles.map((row) => [row.name, row.id, row.models.join(', ')].join('\t')).join('\n')
+        : 'No named Codex profiles on this host.'
+    )
+  },
   'orchestration worker-start': async (ctx) => {
     const { flags, client, cwd, json } = ctx
     // Read first, while the starting turn still runs, so a later turn this start wakes is told where
@@ -40,11 +73,24 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const wakeNote = await readWorkerStartWakeNote(client)
     await refuseAgentServerRoute('worker-start', ctx)
     const terminal = getPresentStringFlag(flags, 'terminal')
-    const model = getOptionalStringFlag(flags, 'model')
-    const effort = getOptionalStringFlag(flags, 'effort')
-    if (model || effort) {
+    const codexProfile = getPresentNonBlankStringFlag(flags, 'codex-profile')
+    const readChoice = codexProfile ? getPresentStringFlag : getOptionalStringFlag
+    const model = readChoice(flags, 'model')
+    const effort = readChoice(flags, 'effort')
+    const agent = readChoice(flags, 'agent')
+    if (codexProfile && (terminal || (agent !== 'codex' && !(flags.has('retry-of') && !agent)))) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--codex-profile requires --agent codex and cannot reuse --terminal.'
+      )
+    }
+    if (model || effort || codexProfile) {
       const status = await client.call<RuntimeStatus>('status.get')
+      if (codexProfile) {
+        requireProfileSupport(status.result)
+      }
       if (
+        (model || effort) &&
         !status.result.capabilities?.includes(
           ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
         )
@@ -81,7 +127,8 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       displayName: getOptionalStringFlag(flags, 'display-name'),
       comment: getOptionalStringFlag(flags, 'comment'),
       setup: getOptionalStringFlag(flags, 'setup'),
-      agent: getOptionalStringFlag(flags, 'agent'),
+      agent,
+      ...(codexProfile ? { codexProfile } : {}),
       model,
       effort,
       terminal,

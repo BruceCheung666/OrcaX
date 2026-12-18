@@ -83,7 +83,11 @@ export function TabAgentSurfaceChoiceRow({
         surface={other.kind === 'chat' ? 'chat' : 'terminal'}
         title={rowTitle(other, label, t)}
         reason={terminalPendingReason(terminalPending, other, t)}
-        className="hover:bg-accent focus-visible:bg-accent [[data-highlighted]_&]:opacity-100"
+        className={
+          row.codexProfile
+            ? 'opacity-100 hover:bg-accent focus-visible:bg-accent'
+            : 'hover:bg-accent focus-visible:bg-accent [[data-highlighted]_&]:opacity-100'
+        }
         onKeyDown={(event) => {
           // Stopped so the row's own Enter handling does not start the row's surface instead.
           if (event.key === 'Enter' || event.key === ' ') {

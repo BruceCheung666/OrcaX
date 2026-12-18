@@ -46,6 +46,7 @@ export function restorePersistedStructuredLaunchState(
       ...(record.tabId ? { tabId: record.tabId } : {}),
       ...(record.seedOptions ? { seedOptions: record.seedOptions } : {}),
       ...(record.firstMessage ? { firstMessage: record.firstMessage } : {}),
+      ...(record.codexProfileId !== undefined ? { codexProfileId: record.codexProfileId } : {}),
       ...(record.optionsMode ? { optionsMode: record.optionsMode } : {}),
       ...(record.options ? { options: record.options } : {}),
       ...(record.explicitLaunchOptions
@@ -65,7 +66,10 @@ export function restorePersistedStructuredLaunchState(
   // Saved openings are passive correlation; reading them never resubmits their envelope.
   const callers: StructuredLaunchCallerGroup = createStructuredLaunchCallerGroup({ kind: 'retry' })
   const state: StructuredLaunchState = {
-    identity: structuredLaunchIdentity(worktreeId, record.agent, record),
+    identity: structuredLaunchIdentity(worktreeId, record.agent, {
+      ...record,
+      codexProfileModel: record.explicitLaunchOptions?.model
+    }),
     intent: {
       ...intent,
       ...(record.surfaceAddress ? { surfaceAddress: record.surfaceAddress } : {})

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { ActivityIndicator } from 'react-native'
 import { FileText, Globe, SquareTerminal, UserRound } from 'lucide-react-native'
 import {
@@ -107,16 +107,48 @@ export function MobileNewTabSheet({
     action()
   }
   const showAgentRows = bot === null && agentStatusRow === null && agentOptions.length > 0
+  const [choosingId, setChoosingId] = useState<string | null>(null)
+  const choosing =
+    showAgentRows && choosingId
+      ? agentOptions.find((option) => option.codexProfileId === choosingId)
+      : undefined
   const iconColor = colors.textSecondary
+  const afterClose = () => {
+    const run = afterCloseRef.current
+    afterCloseRef.current = null
+    setChoosingId(null)
+    run?.()
+  }
+  if (choosing?.codexProfileModels) {
+    return (
+      <BottomDrawer
+        visible={visible}
+        onClose={onClose}
+        onAfterClose={afterClose}
+        dragContentToDismiss
+      >
+        <SheetHeader title={choosing.label} />
+        <ListGroup style={styles.actions}>
+          <ListRow title={t('common.back', 'Back')} onPress={() => setChoosingId(null)} />
+          {choosing.codexProfileModels.map((model) => (
+            <ListRow
+              key={model}
+              title={model}
+              selected={model === choosing.codexProfileModel}
+              onPress={() =>
+                closeAndRun(() => onCreateAgent({ ...choosing, codexProfileModel: model }))
+              }
+            />
+          ))}
+        </ListGroup>
+      </BottomDrawer>
+    )
+  }
   return (
     <BottomDrawer
       visible={visible}
       onClose={onClose}
-      onAfterClose={() => {
-        const run = afterCloseRef.current
-        afterCloseRef.current = null
-        run?.()
-      }}
+      onAfterClose={afterClose}
       dragContentToDismiss
     >
       <SheetHeader
@@ -182,7 +214,7 @@ export function MobileNewTabSheet({
         {showAgentRows
           ? agentOptions.map((option) => (
               <ListRow
-                key={option.agent}
+                key={option.codexProfileId ?? option.agent}
                 title={option.label}
                 leading={<MobileAgentIcon agentId={option.agent} size={AGENT_MARK_SIZE} />}
                 value={
@@ -192,7 +224,13 @@ export function MobileNewTabSheet({
                       ? t('session.sheets.cliOnly', 'CLI only')
                       : undefined
                 }
-                onPress={() => closeAndRun(() => onCreateAgent(option))}
+                subtitle={option.codexProfileModel}
+                navigates={(option.codexProfileModels?.length ?? 0) > 1}
+                onPress={() =>
+                  option.codexProfileId && (option.codexProfileModels?.length ?? 0) > 1
+                    ? setChoosingId(option.codexProfileId)
+                    : closeAndRun(() => onCreateAgent(option))
+                }
               />
             ))
           : null}

@@ -94,6 +94,9 @@ export async function launchAgentInWebHostTab(args: {
           return { capable: false, complete: false }
         })
       : { capable: false, complete: false }
+    if (args.sessionOptions?.codexProfileId !== undefined && !environmentId) {
+      throw new Error(failureMessage)
+    }
     const inputs = environmentId
       ? await pairedAgentLaunchInputs({ ...args, environmentId, complete, capable })
       : { preparedAgentCommand: true }
@@ -130,6 +133,9 @@ export async function launchAgentInWebHostTab(args: {
         : {}),
       ...hostedAgentPromptRequest(startup, prompt, promptDelivery),
       legacyAgentLaunch: async () => {
+        if (args.sessionOptions?.codexProfileId !== undefined) {
+          throw new Error(failureMessage)
+        }
         if (
           !Object.keys(args.sessionOptions ?? {}).length &&
           args.actionAgentArgs === undefined &&

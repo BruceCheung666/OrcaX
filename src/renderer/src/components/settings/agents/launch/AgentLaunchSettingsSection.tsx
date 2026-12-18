@@ -6,6 +6,7 @@ import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui
 import { wholeAgentEnvironmentUpdates } from '../../../../../../shared/agent-launch/choices/agent-launch-permission-updates'
 import { useRef } from 'react'
 import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import {
   agentLaunchSettingsMutationUpdates,
   projectAgentLaunchSettings,
@@ -115,7 +116,7 @@ function LocalAgentLaunchSettings({
         const updates = compute(latest, window.api.platform.get().platform)
         let acknowledged = latest
         if (Object.keys(updates).length) {
-          await useAppStore.getState().updateSettingsOrThrow(updates, (settings) => {
+          await appStoreActions.updateSettingsOrThrow(updates, (settings) => {
             acknowledged = settings
           })
         }
@@ -146,19 +147,23 @@ function LocalAgentLaunchSettings({
         failed(agent)(error)
       } finally {
         if (attempted) {
-          await useAppStore.getState().fetchSettings({ deferOwnerWorktreeVisibilityDefaults: true })
+          await appStoreActions.fetchSettings({ deferOwnerWorktreeVisibilityDefaults: true })
         }
       }
     })
   const mutate = (mutation: AgentLaunchSettingsMutation): Promise<void> =>
     enqueue(async () => {
       const before = permissions()
-      if (mutation.type === 'launch-choices') {
+      if (
+        mutation.type === 'launch-choices' ||
+        mutation.type === 'save-codex-profile' ||
+        mutation.type === 'remove-codex-profile'
+      ) {
         try {
           await callRuntimeRpc(LOCAL_DETECTION_TARGET, 'settings.mutateAgentLaunch', mutation)
-          await useAppStore.getState().fetchSettings({ deferOwnerWorktreeVisibilityDefaults: true })
+          await appStoreActions.fetchSettings({ deferOwnerWorktreeVisibilityDefaults: true })
         } catch (error) {
-          failed(mutation.agent)(error)
+          failed('agent' in mutation ? mutation.agent : 'codex')(error)
         }
         return
       }

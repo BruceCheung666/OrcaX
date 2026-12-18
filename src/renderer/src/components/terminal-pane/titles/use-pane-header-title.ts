@@ -18,6 +18,13 @@ import { terminalTabActivityToAgentDotState } from '@/components/tab-bar/termina
 import { agentRowDisplayDotState } from '../../../../../shared/agent-row-dot-state'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { isProgramStatusRow } from '../../../../../shared/program-status/program-status-row'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
+import {
+  CODEX_PROFILE_ENV,
+  isCodexProfileId
+} from '../../../../../shared/agent-accounts/codex/codex-profiles'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
   resolvePaneHeaderTitle,
@@ -33,11 +40,13 @@ export type PaneHeaderTabSources = {
   sessionTitle: AiVaultSessionTitle | null
   shell: string | undefined
   defaultTitle: string | undefined
+  codexProfilesFromHost?: TerminalTab['codexProfilesFromHost']
   leafAgentTypes: Readonly<Record<string, AgentType | undefined>>
 }
 
 export type PaneHeaderTitleView = PaneHeaderTitleResult & {
   agentType: AgentType | null
+  codexProfile?: { id: string; executionHostId: string }
   isProgramStatus: boolean
   /** Null while idle: the header shows a glyph only for live or settled agent states. */
   dotState: AgentDotState | null
@@ -68,9 +77,21 @@ export function usePaneHeaderTabSources(tabId: string, worktreeId: string): Pane
   const defaultTitle = useAppStateValue(
     (s) => s.tabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)?.defaultTitle
   )
+  const codexProfilesFromHost = useAppStoreEntry(
+    'tabsByWorktree',
+    worktreeId,
+    (tabs) => tabs?.find((tab) => tab.id === tabId)?.codexProfilesFromHost
+  )
   return useMemo(
-    () => ({ autoGenerateTitle, sessionTitle, shell, defaultTitle, leafAgentTypes }),
-    [autoGenerateTitle, sessionTitle, shell, defaultTitle, leafAgentTypes]
+    () => ({
+      autoGenerateTitle,
+      sessionTitle,
+      shell,
+      defaultTitle,
+      leafAgentTypes,
+      codexProfilesFromHost
+    }),
+    [autoGenerateTitle, sessionTitle, shell, defaultTitle, leafAgentTypes, codexProfilesFromHost]
   )
 }
 
@@ -101,6 +122,45 @@ export function usePaneHeaderTitle({
 
   const agentType = row?.agentType ?? tabSources.leafAgentTypes[leafId] ?? null
   const status = row?.entry ?? null
+  const mirrored = tabSources.codexProfilesFromHost
+  const executionHostId = mirrored?.executionHostId ?? LOCAL_EXECUTION_HOST_ID
+  const mirroredProfileId = mirrored?.byLeafId[leafId]
+  const localKey =
+    executionHostId === LOCAL_EXECUTION_HOST_ID && !mirroredProfileId ? paneKey : null
+  const registered = useAppStoreEntry('agentLaunchConfigByPaneKey', localKey, (entry) => {
+    if (!entry) {
+      return undefined
+    }
+    const { agentType, providerSession, terminalHandle } = entry.identity
+    if (
+      (agentType && agentType !== 'codex') ||
+      (providerSession &&
+        status?.providerSession &&
+        providerSession.id !== status.providerSession.id) ||
+      (terminalHandle && status?.terminalHandle && terminalHandle !== status.terminalHandle)
+    ) {
+      return null
+    }
+    return entry.launchConfig.agentEnv[CODEX_PROFILE_ENV] ?? null
+  })
+  // Even an official registration supersedes the pane's last sleeping launch.
+  const sleeping = useAppStoreEntry(
+    'sleepingAgentSessionsByPaneKey',
+    registered === undefined ? localKey : null,
+    (entry) =>
+      entry?.agent === 'codex' &&
+      (!status || status.launchAttested || entry.providerSession.id === status.providerSession?.id)
+        ? entry.launchConfig?.agentEnv[CODEX_PROFILE_ENV]
+        : undefined
+  )
+  const profileId = mirroredProfileId ?? (registered === undefined ? sleeping : registered)
+  const codexProfile =
+    isCodexProfileId(profileId) &&
+    status?.launchAttested !== false &&
+    !status?.resumeRetired &&
+    (!agentType || agentType === 'codex' || agentType === 'unknown')
+      ? { id: profileId, executionHostId }
+      : undefined
   // A conversation name belongs to one agent session; a new agent or session must not inherit it.
   const conversationIdentity = agentType
     ? `${agentType}\0${status?.providerSession?.id ?? ''}`
@@ -156,6 +216,7 @@ export function usePaneHeaderTitle({
 
   return {
     ...resolved,
+    codexProfile,
     agentType,
     isProgramStatus: Boolean(row && isProgramStatusRow(row.entry)),
     dotState: displayDotState ? terminalTabActivityToAgentDotState(displayDotState) : null,

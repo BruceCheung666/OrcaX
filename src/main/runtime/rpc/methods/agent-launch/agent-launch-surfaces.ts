@@ -69,24 +69,28 @@ export function agentLaunchSurfaceFactory(
       signal
     }) => {
       const sessionId = requested ?? createOrcaSessionId(randomUUID)
+      const profileId = options?.codexProfileId
       const supported = supportedStructuredSeedOptions(
         agent,
         narrowStructuredLaunchSeedOptions(options)
       )
-      const seeded =
-        chatOptions ??
-        (supported.model
-          ? supportedStructuredSeedOptions(
-              agent,
-              structuredLaunchModelSeedOptions(
-                context.runtime.requireStore().getSettings(),
+      const seeded = profileId
+        ? supported.model
+          ? supported
+          : undefined
+        : (chatOptions ??
+          (supported.model
+            ? supportedStructuredSeedOptions(
                 agent,
-                { ...supported, model: supported.model }
+                structuredLaunchModelSeedOptions(
+                  context.runtime.requireStore().getSettings(),
+                  agent,
+                  { ...supported, model: supported.model }
+                )
               )
-            )
-          : Object.keys(supported).length > 0
-            ? supported
-            : undefined)
+            : Object.keys(supported).length > 0
+              ? supported
+              : undefined))
       // A client that creates chats without starting them starts this one on its first message.
       const atRest =
         firstMessage !== undefined ||
@@ -117,6 +121,7 @@ export function agentLaunchSurfaceFactory(
         },
         worktree: `id:${worktreeId}`,
         agent,
+        ...(typeof profileId === 'string' ? { codexProfileId: profileId } : {}),
         person: callerTabPerson(context.callerScope),
         stampsActsFor: true,
         author: chatAuthorOf(context.callerScope),
@@ -189,6 +194,9 @@ export function agentLaunchSurfaceFactory(
         ...(signal ? { signal } : {}),
         // Let the runtime build the configured launcher: agent ids are not commands (cursor uses cursor-agent).
         startupAgent: agent,
+        ...(typeof options?.codexProfileId === 'string'
+          ? { sessionOptions: { ...options, codexProfileId: options.codexProfileId } }
+          : {}),
         terminalImageViewerSupported: terminalImageViewerSupported(context),
         // The runtime reports typed-line prompt carry; paste only when the command did not carry it.
         ...(commandPrompt

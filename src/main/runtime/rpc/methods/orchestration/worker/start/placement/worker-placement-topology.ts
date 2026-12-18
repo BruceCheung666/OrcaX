@@ -139,15 +139,17 @@ export async function createStructuredWorkerSessionForWorktree(args: {
 }): Promise<Awaited<ReturnType<typeof createStructuredWorkerSession>>> {
   const settings = args.runtime.requireStore().getSettings()
   const requested = narrowStructuredLaunchSeedOptions(args.launchPreferences)
-  const selection = requested?.model
-    ? supportedStructuredSeedOptions(
-        args.agent,
-        structuredLaunchModelSeedOptions(settings, args.agent, {
-          ...requested,
-          model: requested.model
-        })
-      )
-    : requested
+  const codexProfileId = args.launchPreferences?.codexProfileId
+  const selection =
+    !codexProfileId && requested?.model
+      ? supportedStructuredSeedOptions(
+          args.agent,
+          structuredLaunchModelSeedOptions(settings, args.agent, {
+            ...requested,
+            model: requested.model
+          })
+        )
+      : requested
   const support = agentChatPermissionModes(args.agent)
   const inheritedMode = workerChatPermissionMode(args.parentPermission, args.agent, settings)
   // Auto its agent turns out not to offer on this account becomes Ask at first start.
@@ -164,6 +166,7 @@ export async function createStructuredWorkerSessionForWorktree(args: {
     agent: args.agent,
     dispatchId: args.dispatchId,
     person: args.person,
+    ...(codexProfileId ? { codexProfileId } : {}),
     ...(options ? { options } : {})
   })
   args.effects.push({

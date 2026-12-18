@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { CodexProfileLabel } from '@/components/agent/CodexProfileLabel'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { ShellIcon } from '@/components/terminal/shells/ShellIcon'
@@ -44,7 +45,7 @@ export const PaneHeaderTitle = memo(function PaneHeaderTitle({
   onStartRename
 }: PaneHeaderTitleProps): React.JSX.Element {
   const t = useTranslate()
-  const { title, subLabel, agentType, isProgramStatus, dotState, progress, unread } =
+  const { title, subLabel, agentType, codexProfile, isProgramStatus, dotState, progress, unread } =
     usePaneHeaderTitle({
       tabId,
       leafId,
@@ -59,7 +60,7 @@ export const PaneHeaderTitle = memo(function PaneHeaderTitle({
     agentType && !isProgramStatus
       ? t('auto.components.tab.bar.TerminalTabLeadingIcon.7ab2964bea', 'Unread agent completion')
       : t('sidebar.cardSlot.unread', 'Unread result')
-  const detail = notice ?? subLabel
+  const detail = notice ?? (codexProfile ? null : subLabel)
   const statusPill = unread ? null : statusPillForDotState(dotState)
   const leadDotState = statusPill ? null : dotState
   // Attention/failure pills live on inactive split panes and dismiss naturally when the user focuses the pane.
@@ -94,6 +95,7 @@ export const PaneHeaderTitle = memo(function PaneHeaderTitle({
           )}
         </span>
       </span>
+      {codexProfile ? <CodexProfileLabel {...codexProfile} /> : null}
       <span className="pane-title-labels">
         <button
           type="button"

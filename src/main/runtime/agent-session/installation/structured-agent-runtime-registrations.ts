@@ -61,7 +61,10 @@ function savedProviderTurns(context: StructuredAgentAdapterContext): SavedProvid
 
 function createCodexAdapter(context: StructuredAgentAdapterContext): StructuredAgentRuntimeAdapter {
   const { deps, followUps, host } = context
+  const resolveProfiles = () => deps.resolveAgentCommandSettings?.()?.codexProfiles ?? []
   const providerInvocation = {
+    resolveProfiles,
+    resolveBaseEnvironment: context.environment.resolveBaseEnvironment,
     resolveLaunchArgs: () => deps.resolveLaunchArgs('codex'),
     resolveWorkspacePath: deps.resolveWorkspacePath,
     resolveEnvironment: () => context.environment.resolveAgentEnvironment('codex'),
@@ -83,6 +86,7 @@ function createCodexAdapter(context: StructuredAgentAdapterContext): StructuredA
         CODEX_STRUCTURED_AGENT,
         structuredAgentLaunchSources(context),
         codexStructuredLaunchPart({
+          resolveProfiles,
           resolveLaunchArgs: () => deps.resolveLaunchArgs('codex'),
           savedSession: savedProviderTurns(context),
           ...(deps.prepareLaunchAccountHome

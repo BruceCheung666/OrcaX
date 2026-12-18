@@ -174,7 +174,12 @@ function structuredAgentLaunchState(
   agent: TuiAgent,
   options: StructuredAgentLaunchOptions
 ): StructuredLaunchStateResult {
-  const identity = structuredLaunchIdentity(worktreeId, agent, options)
+  const { codexProfileId, ...launchOptions } = options.launchOptions ?? {}
+  const identity = structuredLaunchIdentity(worktreeId, agent, {
+    ...options,
+    codexProfileId,
+    codexProfileModel: launchOptions.model
+  })
   const existing = getJoinableStructuredLaunchState(identity, options.requestId)
   const joined = existing && joinStructuredLaunchState(existing, options)
   if (joined) {
@@ -188,11 +193,16 @@ function structuredAgentLaunchState(
     options.resumeFrom,
     options.hostSeedOptions,
     options.activate,
-    options.forkFrom
+    options.forkFrom,
+    codexProfileId
   )
   // A fork inherits its source's options.
   intent.explicitLaunchOptions =
-    !options.forkFrom && options.launchOptions ? { ...options.launchOptions } : undefined
+    !options.forkFrom &&
+    options.launchOptions &&
+    (!codexProfileId || Object.keys(launchOptions).length > 0)
+      ? launchOptions
+      : undefined
   intent.forkRequiresInheritedOriginal = options.forkRequiresInheritedOriginal
   intent.beforeCreate = options.beforeCreate
   intent.createAfter = options.createAfter

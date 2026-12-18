@@ -7,6 +7,7 @@ import {
 } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import React from 'react'
 import { TabAgentSurfaceChoiceRow } from './TabAgentSurfaceChoiceRow'
+import { CodexProfileMenuRows, codexProfileMenuRows } from './CodexProfileMenuRows'
 import { OpenAgentSettingsMenuItem } from './OpenAgentSettingsMenuItem'
 import {
   DropdownMenuItem,
@@ -16,11 +17,7 @@ import {
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useAgentMenuShortcutLabels } from './agent-menu-shortcut-labels'
 import type { AgentPickerEntry } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import {
-  agentMenuRowReady,
-  type NewTabAgentMenuRow
-} from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import { agentMenuRowReady } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import type { AgentPickerInventorySource } from '../agent-picker-inventory-source'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -30,6 +27,7 @@ import type { NewTabAgentMenuModel } from './new-tab-agent-menu-model'
 import { useAgentDetectionTargetForWorktree } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
 import {
   chatUnavailableLabel,
+  otherSurfaceRow,
   rowStatusLabel,
   rowTitle,
   rowLabel,
@@ -200,6 +198,14 @@ export function ProjectedAgentMenuItems({
                   {rowContent}
                 </DropdownMenuItem>
               )}
+              {agent === 'codex' ? (
+                <CodexProfileMenuRows
+                  model={model}
+                  rows={codexProfileMenuRows(model)}
+                  disabled={disabled}
+                  runLaunch={runLaunch}
+                />
+              ) : null}
             </React.Fragment>
           )
         })
@@ -207,18 +213,6 @@ export function ProjectedAgentMenuItems({
       <OpenAgentSettingsMenuItem />
     </>
   )
-}
-
-/** The same agent on the other surface: a chat's detected CLI, or a CLI-set agent's chat. */
-function otherSurfaceRow(
-  row: Exclude<NewTabAgentMenuRow, { kind: 'chat-unavailable' }>,
-  detectedIds: readonly TuiAgent[] | null
-): NewTabAgentMenuRow | null {
-  const { agent, executionHostId } = row
-  if (row.kind === 'chat') {
-    return detectedIds?.includes(agent) ? { kind: 'cli', agent, executionHostId } : null
-  }
-  return row.kind === 'cli' && row.chat ? { kind: 'chat', agent, executionHostId } : null
 }
 
 export const QuickLaunchAgentMenuItems = React.memo(QuickLaunchAgentMenuItemsInner)

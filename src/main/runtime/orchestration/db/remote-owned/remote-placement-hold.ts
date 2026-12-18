@@ -1,5 +1,6 @@
 import { OrchestrationError } from '../../orchestration-error'
-import type { TaskStatus } from '../orchestration-records'
+import type { RemoteRunLinkRow } from './remote-run-links'
+import type { TaskRow, TaskStatus } from '../orchestration-records'
 import { everyColumnOf } from '../row-column-lists'
 import type { OrchestrationDb } from '../orchestration-db'
 import {
@@ -23,6 +24,7 @@ export type RemotePlacementRow = {
   never_sent_at: string | null
   send_attempt: number
   asker_unproven: number
+  requires_codex_profile: number
 } & RemoteCreatorColumns
 
 /** Who started a server's attempt, as a local Dispatch records its creator. */
@@ -49,7 +51,8 @@ const REMOTE_PLACEMENT_COLUMNS = everyColumnOf<RemotePlacementRow>()([
   'creator_pane_key',
   'creator_handle',
   'creator_turn_source',
-  'asker_unproven'
+  'asker_unproven',
+  'requires_codex_profile'
 ])
 
 export function getRemotePlacement(
@@ -106,7 +109,7 @@ function getLocalDispatchCreator(
 }
 
 /** Creator identity for a remote placement, inheriting `'connector'` on same-creator retries. */
-export function resolveRemotePlacementCreator(
+function resolveRemotePlacementCreator(
   db: OrchestrationDb,
   runId: string,
   params: {
@@ -125,6 +128,54 @@ export function resolveRemotePlacementCreator(
   return inheritConnectorTurnSource(creator, [predecessor])
 }
 
+export function writeRemoteReservation(
+  db: OrchestrationDb,
+  link: RemoteRunLinkRow,
+  task: TaskRow,
+  params: {
+    creator: DispatchCreator
+    requestKey: string
+    retryOf?: string
+    retriesAttemptHere?: boolean
+    requiresCodexProfile?: boolean
+  }
+): void {
+  const { retryOf, retriesAttemptHere } = params
+  const creator = resolveRemotePlacementCreator(db, link.run_id, params)
+  db.db
+    .prepare(
+      `INSERT INTO remote_placements (
+           task_id, run_id, environment_id, conversation_id, state, request_key, prior_task_status,
+           dispatch_id, send_attempt, creator_orca_session_id, creator_pane_key, creator_handle,
+           creator_turn_source, requires_codex_profile
+         ) VALUES (?, ?, ?, ?, 'reserved', ?, ?, ?, 1, ?, ?, ?, ?, ?)
+         ON CONFLICT(task_id) DO UPDATE SET
+           run_id = excluded.run_id, environment_id = excluded.environment_id,
+           conversation_id = excluded.conversation_id, state = 'reserved',
+           request_key = excluded.request_key, prior_task_status = excluded.prior_task_status,
+           dispatch_id = excluded.dispatch_id, never_sent_at = NULL, send_attempt = 1,
+           creator_orca_session_id = excluded.creator_orca_session_id,
+           creator_pane_key = excluded.creator_pane_key, creator_handle = excluded.creator_handle,
+           creator_turn_source = excluded.creator_turn_source, asker_unproven = 0,
+           requires_codex_profile = excluded.requires_codex_profile`
+    )
+    .run(
+      task.id,
+      link.run_id,
+      link.environment_id,
+      link.conversation_id,
+      params.requestKey,
+      task.status,
+      // An attempt that ran here is not the server's, so a refusal there leaves no placement.
+      retriesAttemptHere ? null : (retryOf ?? null),
+      creator.creatorOrcaSessionId,
+      creator.creatorPaneKey,
+      creator.creatorHandle,
+      creator.creatorTurnSource,
+      params.requiresCodexProfile ? 1 : 0
+    )
+}
+
 /** A same-key retry sends again. The server may already hold, or have forgotten, an earlier send
  *  under the key, even one this Orca marked never sent: its next answer proves the recorded asker
  *  only if they ask again. */
@@ -132,8 +183,15 @@ export function resendRemoteReservation(
   db: OrchestrationDb,
   existing: RemotePlacementRow,
   creator: DispatchCreator,
-  retry?: { retryOf?: string; retriesAttemptHere?: boolean }
+  retry?: { retryOf?: string; retriesAttemptHere?: boolean; requiresCodexProfile?: boolean }
 ): void {
+  if (Boolean(existing.requires_codex_profile) !== Boolean(retry?.requiresCodexProfile)) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      'The retry must retain the original Codex profile selection.',
+      { effectsApplied: false }
+    )
+  }
   const asker = resolveRemotePlacementCreator(db, existing.run_id, {
     creator,
     retryOf: retry?.retryOf,

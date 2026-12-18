@@ -427,6 +427,34 @@
   opacity: 0.78;
 }
 
+.pane-codex-profile {
+  max-width: 45%;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--orca-pane-title-active-fg);
+  pointer-events: auto;
+}
+
+.pane-title-bar[data-pane-header] .pane-codex-profile {
+  border-inline-end: 1px solid var(--orca-pane-title-separator);
+  padding-inline-end: calc(var(--spacing) * 1.5);
+}
+
+.pane-title-bar[data-chromeless]:has(.pane-codex-profile) {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pane-title-bar[data-chromeless] .pane-codex-profile {
+  margin-inline-start: calc(var(--spacing) * 1.5);
+  padding-inline: var(--spacing);
+  background: var(--orca-pane-title-bg);
+  border-radius: var(--radius-sm);
+  flex-shrink: 1;
+}
+
 .pane-title-sub {
   /* Wraps onto the clipped second line once fewer than 48px remain, so the sub-label drops out whole instead of shrinking to a stub or stealing space from the title. */
   flex: 1 0 calc(var(--spacing) * 12);
@@ -482,6 +510,12 @@
   background: var(--destructive);
 }
 
+@container (max-width: 240px) {
+  .pane-codex-profile > span {
+    display: none;
+  }
+}
+
 @container (max-width: 120px) {
   .pane-title-sub,
   .pane-title-actions,
@@ -492,7 +526,7 @@
 }
 
 @container (max-width: 64px) {
-  .pane-title-bar[data-pane-header] .pane-title-lead + .pane-title-labels,
+  .pane-title-bar[data-pane-header] .pane-title-lead ~ .pane-title-labels,
   .pane-title-bar[data-pane-header] .pane-title-drag-handle {
     display: none;
   }

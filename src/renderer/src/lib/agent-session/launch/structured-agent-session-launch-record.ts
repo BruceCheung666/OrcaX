@@ -1,3 +1,4 @@
+import { isCodexProfileId } from '../../../../../shared/agent-accounts/codex/codex-profiles'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isAgentSessionOptions } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
 import { SendBodyStructure } from '../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
@@ -61,6 +62,7 @@ export type StructuredAgentLaunchPersistedRecord = {
   tabId?: string
   firstMessage?: StructuredAgentSessionFirstMessage
   explicitLaunchOptions?: Readonly<Record<string, string>>
+  codexProfileId?: string
   optionsMode?: 'replace-model-selection'
   options?: Readonly<Record<string, string>>
   createMessageSupport?: boolean
@@ -74,8 +76,16 @@ export function structuredAgentLaunchRecordFor(
   intent: StructuredAgentSessionLaunchIntent,
   lifecycle: StructuredAgentLaunchPersistedLifecycle
 ): StructuredAgentLaunchPersistedRecord {
-  const { envelope, resumeFrom, forkFrom, tabId, firstMessage, optionsMode, options } =
-    intent.params
+  const {
+    envelope,
+    resumeFrom,
+    forkFrom,
+    tabId,
+    firstMessage,
+    codexProfileId,
+    optionsMode,
+    options
+  } = intent.params
   // A local launch re-reads this machine's settings on reload; only a paired server's seed is kept.
   const pairedSeed = intent.target.kind === 'local' ? undefined : intent.seedOptions
   return {
@@ -91,6 +101,7 @@ export function structuredAgentLaunchRecordFor(
     ...(forkFrom ? { forkFrom } : {}),
     ...(tabId ? { tabId } : {}),
     ...(firstMessage ? { firstMessage } : {}),
+    ...(codexProfileId !== undefined ? { codexProfileId } : {}),
     ...(optionsMode ? { optionsMode } : {}),
     ...(options ? { options } : {}),
     ...(intent.explicitLaunchOptions
@@ -153,6 +164,7 @@ export function validRecord(value: unknown): value is Omit<
     (failedAt === undefined || Number.isFinite(failedAt)) &&
     (tabId === undefined || isAgentSessionSurfaceTabId(tabId)) &&
     (firstMessage === undefined || validFirstMessage(firstMessage)) &&
+    (!('codexProfileId' in value) || isCodexProfileId(value.codexProfileId)) &&
     (optionsMode === undefined || optionsMode === 'replace-model-selection') &&
     (options === undefined || isAgentSessionOptions(options)) &&
     (!('explicitLaunchOptions' in value) ||

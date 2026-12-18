@@ -71,7 +71,9 @@ export function createTables(this: OrchestrationDb): void {
   }
   for (const [table, column] of [
     ['remote_placements', 'asker_unproven'],
-    ['remote_dispatches', 'asker_proven']
+    ['remote_dispatches', 'asker_proven'],
+    ['remote_placements', 'requires_codex_profile'],
+    ['remote_dispatches', 'requires_codex_profile']
   ] as const) {
     if (!this.hasColumn(table, column)) {
       this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 0`)

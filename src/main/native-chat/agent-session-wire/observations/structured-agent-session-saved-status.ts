@@ -18,7 +18,7 @@ import type {
 import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
 import {
   structuredSummaryConversationNaming,
-  structuredSummaryHostProgram
+  structuredSummaryAccountBinding
 } from './structured-agent-session-status-summary'
 import { agentSessionPinnedLaunchDirectory } from '../../../runtime/agent-session/records/agent-session-record-launch-directory'
 import {
@@ -63,7 +63,7 @@ export function savedStructuredAgentSessionStatus(
       ? { permissionMode: record.permissionMode }
       : {}),
     ...(launchDirectory ? { launchDirectory } : {}),
-    ...structuredSummaryHostProgram(record),
+    ...structuredSummaryAccountBinding(record),
     ...structuredSummaryConversationNaming(record, undefined),
     ...(typeof record.sleptAt === 'number' ? { sleptAt: record.sleptAt } : {}),
     updatedAt: at ?? record.createdAt

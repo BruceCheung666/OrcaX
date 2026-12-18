@@ -33,6 +33,7 @@ const DISPATCH_FIELDS = [
   'creator_handle',
   'creator_turn_source',
   'asker_proven',
+  'requires_codex_profile',
   'worktree_id'
 ] as const
 export const REMOTE_DISPATCH_COLUMNS = everyColumnOf<RemoteDispatchRow>()(DISPATCH_FIELDS)

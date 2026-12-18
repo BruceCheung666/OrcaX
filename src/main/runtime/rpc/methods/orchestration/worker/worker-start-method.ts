@@ -29,7 +29,7 @@ import { checkedWorkerOrigin, withCheckedWorkerOrigin } from '../../bots-items-w
 import { decideStartMode, noteTerminalFallbackOnItem } from './start/worker-chat-lineage'
 import { withKeepOpenDefault } from './start/worker-keep-open-default'
 import { withRetryWorkerLaunchDefaults } from './start/worker-retry-launch-defaults'
-import type { WorkerStartInput } from './start/worker-start-input'
+import { legacyWorkerParams, type WorkerStartInput } from './start/worker-start-input'
 import { withTerminalUsage } from './start/worker-start-terminal-usage'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
@@ -102,7 +102,7 @@ export async function startWorker(
   if (params.on) {
     // Remote workers are terminal-only; carry the mode receipt to explain structured-preference fallback.
     const receipt = await startFederatedWorker({
-      params: linkedParams,
+      params: legacyWorkerParams(linkedParams),
       runtime,
       db,
       bindRunId: () => bindRun().run.id,

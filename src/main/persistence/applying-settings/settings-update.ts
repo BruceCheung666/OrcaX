@@ -1,4 +1,5 @@
 import { resolvePushGatewayOrigin } from '../../../shared/network/cloud-service-url'
+import { validatedCodexProfiles } from '../../../shared/agent-accounts/codex/codex-profiles'
 import { publishSettingsUpdate } from './settings-update-effects'
 import { legacyChatPermissionWrite } from './legacy-chat-permission-write'
 import { stampDefaultOnMigrationGuards } from './default-on-migration-guards'
@@ -62,6 +63,9 @@ export function updateSettings(
   options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
 ): GlobalSettings {
   const sanitizedUpdates = normalizeWorkspaceDirSetting(stripRetiredGlobalSettings(updates))
+  if ('codexProfiles' in updates) {
+    sanitizedUpdates.codexProfiles = validatedCodexProfiles(updates.codexProfiles)
+  }
   applyProviderAccountOrderUpdate(operations.state.settings, sanitizedUpdates)
   applyAutomaticAccountSwitchSettingsUpdate(operations.state.settings, updates, sanitizedUpdates)
   if (

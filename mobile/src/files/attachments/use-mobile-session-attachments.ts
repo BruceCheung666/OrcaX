@@ -174,6 +174,7 @@ export function useMobileSessionAttachments(scope: MobileSessionAccessorySelecti
   }, [clipboardContents, selectModeActive, setCanPaste])
 
   const createTabAgents = useMobileNewTabAgentOptions({
+    includeCodexProfiles: true,
     client,
     connState,
     hostId,

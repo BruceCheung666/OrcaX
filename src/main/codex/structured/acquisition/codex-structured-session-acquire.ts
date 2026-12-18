@@ -1,6 +1,5 @@
 import { agentSessionAccountHomePath } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
-import { codexRunAccount } from '../launch/codex-structured-launch-resolution'
+import { codexRunAccount, codexJournalAccount } from '../launch/codex-structured-launch-account'
 import {
   CODEX_STRUCTURED_HANDLE_NAMESPACE,
   isAgentSessionProviderHandleInNamespace
@@ -87,7 +86,7 @@ export async function acquireCodexStructuredSession(input: {
         codexEchoedSend(sessionId, clientMessageId, providerIdentity, dispatchEchoes)
       )
   )
-  let account: AgentSessionAccountKind | undefined
+  let journalAccount: ReturnType<typeof codexJournalAccount>
   // Frame row identities include this generation.
   const acquisitionGeneration = mintCodexAcquisitionGeneration(deps)
   acquisitions.endings.admit(sessionId, acquisitionGeneration)
@@ -95,7 +94,7 @@ export async function acquireCodexStructuredSession(input: {
   let exitedOnItsOwn: Error | undefined
   const translator = createCodexSessionJournalTranslator({
     sink: acquireInput.events,
-    account: () => account,
+    account: () => journalAccount,
     localClock:
       acquireInput.launch?.location.executionHostId === 'local' &&
       acquireInput.launch.location.wslDistro === null,
@@ -260,13 +259,13 @@ export async function acquireCodexStructuredSession(input: {
         launchAccount.kind === 'kept'
           ? agentSessionAccountHomePath(openInput.accountHome ?? null)
           : launch.codexHome
-      account = codexHome ? deps.resolveAccountKind?.(codexHome) : undefined
+      journalAccount = codexJournalAccount(codexHome, deps)
       return openCodexStructuredSession(
         {
           input: acquireInput,
           deps,
           launch: { ...launch, codexHome },
-          account,
+          account: journalAccount === 'profile' ? undefined : journalAccount,
           sessions,
           acquisitions,
           attempt,

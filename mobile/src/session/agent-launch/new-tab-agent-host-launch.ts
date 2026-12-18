@@ -1,7 +1,10 @@
 import type { MobileQuickCommandLaunch } from '../../terminal/quick-commands/quick-commands'
 import type { MobileSessionTab } from '../tabs/mobile-session-tabs'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
-import { AGENT_LAUNCH_PLACEMENT_RUNTIME_CAPABILITY } from '../../../../src/shared/agent-launch/contracts/agent-launch-runtime-capability'
+import {
+  AGENT_LAUNCH_PLACEMENT_RUNTIME_CAPABILITY,
+  CODEX_PROFILES_RUNTIME_CAPABILITY
+} from '../../../../src/shared/agent-launch/contracts/agent-launch-runtime-capability'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { triggerError } from '../../platform/haptics/haptics'
 import {
@@ -31,6 +34,8 @@ export type NewTabAgentLaunchOptions = MobileQuickCommandLaunch['options'] & {
   /** Show the tab as a terminal even when the agent it runs would open as a chat. */
   terminalView?: boolean
   chatOnly?: boolean
+  codexProfileId?: string
+  codexProfileModel?: string
 }
 
 // Shell commands and unsent drafts require plain terminals rather than agent.launch.
@@ -69,6 +74,13 @@ export async function launchNewTabAgentThroughHost(args: {
   setCreateError: (message: string) => void
 }): Promise<boolean> {
   const { options, pendingSelectionRef, showToast } = args
+  if (
+    options?.codexProfileId &&
+    !args.hostCapabilities?.includes(CODEX_PROFILES_RUNTIME_CAPABILITY)
+  ) {
+    args.reportCreateFailure(AGENT_LAUNCH_UPDATE_REQUIRED_MESSAGE)
+    return true
+  }
   const prompt = options?.agentPrompt ?? options?.initialPrompt
   const reservation = reserveMobileAgentLaunch(args.agent, args.hostCapabilities, randomV4Uuid)
   const afterTabId = args.hostCapabilities?.includes(AGENT_LAUNCH_PLACEMENT_RUNTIME_CAPABILITY)
@@ -85,6 +97,14 @@ export async function launchNewTabAgentThroughHost(args: {
     worktreeId: args.worktreeId,
     agent: args.agent,
     surface: options?.chatOnly ? 'chat' : undefined,
+    ...(options?.codexProfileId
+      ? {
+          sessionOptions: {
+            codexProfileId: options.codexProfileId,
+            ...(options.codexProfileModel ? { model: options.codexProfileModel } : {})
+          }
+        }
+      : {}),
     nativeChatDefault: args.nativeChatDefault,
     reservation,
     ...(afterTabId ? { placement: { afterTabId } } : {}),
@@ -97,7 +117,7 @@ export async function launchNewTabAgentThroughHost(args: {
   })
   if (launched.kind === 'unsupported') {
     pendingSelectionRef.current = withoutUnansweredLaunch(pendingSelectionRef.current, args.lock)
-    if (options?.chatOnly) {
+    if (options?.chatOnly || options?.codexProfileId) {
       args.reportCreateFailure(AGENT_LAUNCH_UPDATE_REQUIRED_MESSAGE)
       return true
     }

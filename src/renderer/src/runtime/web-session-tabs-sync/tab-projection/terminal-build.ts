@@ -1,3 +1,8 @@
+import { isCodexProfileId } from '../../../../../shared/agent-accounts/codex/codex-profiles'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  toRuntimeExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type {
   TerminalLayoutSnapshot,
@@ -205,6 +210,11 @@ export function buildMirroredTerminalTabs(
     const isPinned = existing
       ? existing.isPinned === true
       : surfaces.some((surface) => surface.isPinned)
+    const profiles = surfaces.flatMap((surface) =>
+      isCodexProfileId(surface.codexProfileId)
+        ? [[surface.leafId, surface.codexProfileId] as const]
+        : []
+    )
     // Why: viewMode echoes back through host snapshots, so prefer the client's record during the echo window and adopt the host value only without a prior tab.
     const hostViewModeSurface = surfaces.find((surface) => surface.viewMode)
     const viewMode = existing ? existing.viewMode : hostViewModeSurface?.viewMode
@@ -219,6 +229,17 @@ export function buildMirroredTerminalTabs(
         ...(existing?.generatedTitle ? { generatedTitle: existing.generatedTitle } : {}),
         ...(sessionTitle ? { aiVaultTitle: sessionTitle } : {}),
         ...(hostResolvesSessionTitle ? { sessionTitleFromHost: true as const } : {}),
+        ...(terminalPtyMode === 'remote' || profiles.length
+          ? {
+              codexProfilesFromHost: {
+                executionHostId:
+                  terminalPtyMode === 'local'
+                    ? LOCAL_EXECUTION_HOST_ID
+                    : toRuntimeExecutionHostId(environmentId),
+                byLeafId: Object.fromEntries(profiles)
+              }
+            }
+          : {}),
         // Host omits client recovery ledger; preserve it or every snapshot rearms remount allowance (b5cfc6ca).
         ...(existing?.recovery ? { recovery: existing.recovery } : {}),
         // Host omits the client remount counter; dropping it remounts the pane and loses its held keys.

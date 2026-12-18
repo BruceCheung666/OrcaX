@@ -166,6 +166,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
       {!terminalOnly && onOpenEntry ? (
         <>
           <TabBarAgentPickerEntry
+            model={agentMenu}
             inventory={agentPickerInventory}
             terminalPending={agentMenu.state === 'settled' && agentMenu.terminalPending}
             worktreeId={worktreeId}

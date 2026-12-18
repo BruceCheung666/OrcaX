@@ -51,6 +51,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'claudeAccountSetupFailed',
   /** Codex's System Default ~/.codex was missing when a shared server would start in it. */
   'codexSystemHomeMissing',
+  'codexProfileUnavailable',
   'agentCommandNotRunnable',
   'runtimeNotInstalled',
   /** AGY lists its available permission modes and omits Auto on this host or account. */
@@ -134,9 +135,7 @@ export type SubmissionRejectionKind = Exclude<
 >
 
 export function isSubmissionRejectionKind(key: unknown): key is SubmissionRejectionKind {
-  return (
-    isAgentSessionFailureKind(key) && !STATUS_ROW_ONLY_FAILURE_KINDS.some((kind) => kind === key)
-  )
+  return isAgentSessionFailureKind(key) && !STATUS_ROW_ONLY_FAILURE_KINDS.some((k) => k === key)
 }
 
 /** `person`: written by the provider for whoever reads the chat, shown inline. `log`: a stderr

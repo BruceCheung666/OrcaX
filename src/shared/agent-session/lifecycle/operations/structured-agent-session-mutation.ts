@@ -52,6 +52,7 @@ export function structuredAgentSessionCreateFingerprint(input: {
   resumeFrom?: StructuredAgentSessionResumeSource
   tabId?: string
   firstMessage?: StructuredAgentSessionFirstMessage
+  codexProfileId?: string
   optionsMode?: 'replace-model-selection'
   options?: Readonly<Record<string, string>>
 }): string {
@@ -67,6 +68,7 @@ export function structuredAgentSessionCreateFingerprint(input: {
       // Include tabId in the host digest; retries replay its recorded host-owned ID.
       tabId: input.tabId,
       firstMessage: input.firstMessage,
+      codexProfileId: input.codexProfileId,
       optionsMode: input.optionsMode,
       options: input.options
     }

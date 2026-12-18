@@ -1,3 +1,4 @@
+import { boundCodexProfileId } from '../../codex/profiles/codex-profile-home'
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
@@ -16,7 +17,14 @@ export async function prepareCodexAdoption(
   prepare: NativeCodexResumePreparation | undefined,
   recognizedHomes: readonly AgentSessionAccountHome[]
 ): Promise<StructuredAgentSessionAdoption> {
-  if (!prepare || !isLegacyAgentSessionAccountHome(source.accountHome)) {
+  if (!isLegacyAgentSessionAccountHome(source.accountHome)) {
+    return source
+  }
+  const codexProfileId = boundCodexProfileId(source.accountHome)
+  if (codexProfileId) {
+    return { ...source, accountHome: { ...source.accountHome, codexProfileId } }
+  }
+  if (!prepare) {
     return source
   }
   const nativeSystemHomePath = getSystemCodexHomePath()

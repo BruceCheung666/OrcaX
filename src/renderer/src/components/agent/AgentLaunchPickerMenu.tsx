@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ComponentProps, type Ref } from 'react'
+import { Fragment, useEffect, useRef, useState, type ComponentProps, type Ref } from 'react'
+import { CodexProfileMenuRows, codexProfileMenuRows } from './launch-menu/CodexProfileMenuRows'
 import { useAppStore } from '@/store/index'
 import { agentPickerDraftTargetAlive } from './agent-picker-draft-liveness'
 import { Input } from '@/components/ui/input'
@@ -112,6 +113,16 @@ export function AgentLaunchPickerMenu({
   const setups = setupDisabled ? [] : searchAgentPickerSetups(entries, query)
   const zeroReady = !query.trim() && isAgentMenuZeroReady(model)
   const visible = zeroReady ? [] : listAgentPickerEntries(entries, query, [value?.agent, agent])
+  const profileRows = mode !== 'select' ? codexProfileMenuRows(model, query) : []
+  const profiles =
+    model && profileRows.length ? (
+      <CodexProfileMenuRows
+        model={model}
+        rows={profileRows}
+        disabled={disabled}
+        runLaunch={runLaunch}
+      />
+    ) : null
   // Filtering changes presentation; an active owner survives its result row disappearing.
   if (activeSetup) {
     const entry = entries.find((entry) => entry.agent === activeSetup.agent)
@@ -241,27 +252,30 @@ export function AgentLaunchPickerMenu({
               {visible.map((entry) => {
                 const source = draftForEntry?.(entry)
                 return (
-                  <AgentPickerMenuRow
-                    key={entry.agent}
-                    draftScope={draftScope}
-                    entry={entry}
-                    mode={mode}
-                    searchDefault={showSearchDefault && entry === firstEntry}
-                    source={source}
-                    selected={value?.agent === entry.agent ? value : undefined}
-                    setupDisabled={setupDisabled}
-                    openSetup={openSetup}
-                    onSetupOpenChange={setActiveSetup}
-                    disabled={disabled}
-                    terminalBlocked={terminalBlocked}
-                    runLaunch={runLaunch}
-                    onSelectAgent={onSelectAgent}
-                    isDefault={defaultAgent === entry.agent}
-                    onSetDefault={onSetDefault}
-                    shortcut={mode !== 'select' ? shortcutLabels?.get(entry.agent) : undefined}
-                  />
+                  <Fragment key={entry.agent}>
+                    <AgentPickerMenuRow
+                      draftScope={draftScope}
+                      entry={entry}
+                      mode={mode}
+                      searchDefault={showSearchDefault && entry === firstEntry}
+                      source={source}
+                      selected={value?.agent === entry.agent ? value : undefined}
+                      setupDisabled={setupDisabled}
+                      openSetup={openSetup}
+                      onSetupOpenChange={setActiveSetup}
+                      disabled={disabled}
+                      terminalBlocked={terminalBlocked}
+                      runLaunch={runLaunch}
+                      onSelectAgent={onSelectAgent}
+                      isDefault={defaultAgent === entry.agent}
+                      onSetDefault={onSetDefault}
+                      shortcut={mode !== 'select' ? shortcutLabels?.get(entry.agent) : undefined}
+                    />
+                    {entry.agent === 'codex' ? profiles : null}
+                  </Fragment>
                 )
               })}
+              {!visible.some((entry) => entry.agent === 'codex') ? profiles : null}
               {setups.map((setup) => {
                 const source = draftForEntry?.(setup.entry)
                 return (
@@ -298,6 +312,7 @@ export function AgentLaunchPickerMenu({
           {!zeroReady &&
           !showBlankTerminal &&
           !visible.length &&
+          !profileRows.length &&
           !setups.length &&
           !shownChoices.length ? (
             <DropdownMenuItem disabled>
