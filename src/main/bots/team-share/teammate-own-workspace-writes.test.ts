@@ -11,21 +11,16 @@ import {
   physicalReload,
   root
 } from '../../runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support'
-import { ORCHESTRATION_CONTRACT_VERSION } from '../../../shared/orchestration/orchestration-runtime-capabilities'
 import { personWorkspaceKey } from '../../../shared/workspace/identity/person-workspace-key'
 import { createExistingWorktreeWorkerTerminal } from '../../runtime/rpc/methods/orchestration/worker/start/placement/worker-placement-topology'
 import { readBotConversationActsFor } from '../bot-conversation-acts-for'
 import { ownerWindowProbe } from './owner-window-probe.test-support'
 import { makePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import { structuredWorkerIdentities } from '../../runtime/orchestration/terminal-authority/structured-sessions/structured-worker-identity'
-import { observeStructuredWorker } from '../../runtime/orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import {
   B,
   C,
   O,
-  OTHER,
   rig,
-  sessions,
   settleTeammateRig,
   stubUserData,
   TEAMMATE,
@@ -107,7 +102,7 @@ it("opens a teammate's terminal in their own workspace, shown to their devices a
       worktreeId: K
     })
     expect(tabIds(await r.list('owner-desk', `id:${r.home}`))).toEqual([ownersTerminal.id])
-    expect(sessions(await r.list('other-desk', `id:${r.home}`))).toEqual([r.homeOf(OTHER)])
+    expect((await r.list('other-desk', `id:${r.home}`)).tabs).toEqual([])
     expect(probe.relays).toEqual([])
     expect(await probe.ownerState()).toBe(before)
   } finally {
@@ -461,98 +456,6 @@ it("offers a teammate a Windows host's own shells and opens their pick in their 
   }
 })
 
-it("starts a worker from a teammate's terminal in the Home in their own workspace, never the owner's", async () => {
-  const { r, K, probe, openTerminal, ownersTerminal } = await teammateHome()
-  const asker = await openTerminal('mate-desk')
-  await chatTabCommandsSettled()
-  try {
-    const before = await probe.ownerState()
-    // The agent in their terminal asks for a worker, as the CLI there does.
-    // Its reply waits on the agent's first report, which this rig's terminals never send.
-    void r.send(
-      'owner-desk',
-      'orchestration.workerStart',
-      {
-        from: asker.terminal,
-        spec: 'Check the build',
-        worktree: 'current',
-        agent: 'codex'
-      },
-      undefined,
-      ORCHESTRATION_CONTRACT_VERSION
-    )
-    await vi.waitFor(
-      () => expect(r.runtime['mobileSessionTabsByWorktree'].get(K)?.tabs).toHaveLength(2),
-      { timeout: 10_000 }
-    )
-    await chatTabCommandsSettled()
-
-    expect(tabIds(await r.list('owner-desk', `id:${r.home}`))).toEqual([ownersTerminal.id])
-    expect(probe.relays).toEqual([])
-    expect(await probe.ownerState()).toBe(before)
-  } finally {
-    probe.close()
-  }
-})
-
-it("keeps a teammate's chat worker in the Home, resting in their own workspace, held by its worker", async () => {
-  const { r, K, probe, openTerminal, ownersTerminal } = await teammateHome()
-  r.profile.updateSettings({ agentDefaultSurface: 'chat' })
-  const asker = await openTerminal('mate-desk')
-  await chatTabCommandsSettled()
-  try {
-    const before = await probe.ownerState()
-    void r.send(
-      'owner-desk',
-      'orchestration.workerStart',
-      { from: asker.terminal, spec: 'Check the build', worktree: 'current', agent: 'codex' },
-      undefined,
-      ORCHESTRATION_CONTRACT_VERSION
-    )
-    const chat = await vi.waitFor(
-      () => {
-        const chats = (r.runtime['mobileSessionTabsByWorktree'].get(K)?.tabs ?? []).flatMap((tab) =>
-          tab.type === 'agent-session' ? [tab] : []
-        )
-        expect(chats).toHaveLength(1)
-        return chats[0]!
-      },
-      { timeout: 10_000 }
-    )
-    // Its chat rests with no host tab row; only its own list holds it.
-    const worker = structuredWorkerIdentities.getBySessionId(chat.sessionId)
-    expect(worker).not.toBeNull()
-    expect(r.runtime.getOrchestrationDispatchAuthority(worker!.handle)).toMatchObject({
-      paneKey: worker!.paneKey
-    })
-    // Before its agent first starts, it reads as resting, not exited.
-    expect(observeStructuredWorker({ sessionId: chat.sessionId }).status).not.toBe('exited')
-    await chatTabCommandsSettled()
-
-    // The unawaited start binds its Dispatch to the worker once custody holds it.
-    const db = r.runtime.getOrchestrationDb()
-    const run = await vi.waitFor(
-      () => {
-        const latest = db.getLatestDispatchForTerminal(worker!.handle, worker!.paneKey)
-        expect(latest).toBeDefined()
-        return latest!
-      },
-      { timeout: 10_000 }
-    )
-    expect(db.getWorkerDispatch(run.id)).toMatchObject({ last_error: null })
-    expect(tabIds(await r.list('owner-desk', `id:${r.home}`))).toEqual([ownersTerminal.id])
-    // Its acts-for stamp tells every window to reread the agents list; no tab moves.
-    expect(probe.relays.filter((relay) => relay.name !== 'botsChanged')).toEqual([])
-    expect(await probe.ownerState()).toBe(before)
-
-    // Its teammate closing the tab lets it go, as the owner's close does.
-    await r.closeMine(chat.sessionId)
-    expect(r.runtime.getOrchestrationDispatchAuthority(worker!.handle)).toBeNull()
-  } finally {
-    probe.close()
-  }
-})
-
 it("starts a teammate's saved terminal again in their own workspace when they open it after a restart", async () => {
   const { r, K, probe, openTerminal, ownersTerminal } = await teammateHome()
   probe.close()
@@ -633,24 +536,24 @@ it("launches a teammate's chat agent in the Home in their own workspace, never t
   }
 })
 
-it("starts a terminal worker from a teammate's chat in the Home in their own workspace, never the owner's", async () => {
+it("refuses a terminal worker from an unshared chat without touching the owner's workspace", async () => {
   const { r, K, probe, ownersTerminal } = await teammateHome()
   try {
     const before = await probe.ownerState()
     // As a dispatch places it: the starting chat's person.
-    await createExistingWorktreeWorkerTerminal({
-      runtime: r.runtime,
-      worktreeId: r.home,
-      agent: 'codex',
-      taskId: 'task-1',
-      effects: [],
-      person: r.runtime.chatTabPersonOf(C)
-    })
+    await expect(
+      createExistingWorktreeWorkerTerminal({
+        runtime: r.runtime,
+        worktreeId: r.home,
+        agent: 'codex',
+        taskId: 'task-1',
+        effects: [],
+        person: r.runtime.chatTabPersonOf(C)
+      })
+    ).rejects.toMatchObject({ code: 'worker_starter_unknown' })
     await chatTabCommandsSettled()
 
-    expect(r.runtime['mobileSessionTabsByWorktree'].get(K)?.tabs).toMatchObject([
-      { type: 'terminal' }
-    ])
+    expect(r.runtime['mobileSessionTabsByWorktree'].get(K)?.tabs ?? []).toEqual([])
     expect(tabIds(await r.list('owner-desk', `id:${r.home}`))).toEqual([ownersTerminal.id])
     expect(probe.relays.filter((relay) => relay.name !== 'sleepingMailChanged')).toEqual([])
     expect(await probe.ownerState()).toBe(before)
@@ -683,28 +586,18 @@ it("moves a teammate's device to the terminal it opens selected, as a paired ser
   ])
 })
 
-it("keeps a teammate's own Home pinned and their side chats unpinned in their own workspace", async () => {
+it("keeps the local owner's Home pinned and side chats unpinned", async () => {
   const r = await rig()
-  const bot = r.runtime.bots.list()[0]!
-  // O is the owner's Home, C Mate's.
-  r.profile.saveBot({
-    ...bot,
-    chatSessionId: O,
-    shares: bot.shares?.map((share) =>
-      share.kind === 'account' && share.accountId === TEAMMATE.accountId
-        ? { ...share, homeSessionId: C }
-        : share
-    )
-  })
-  await r.reveal('mate-desk', B)
-  await r.reveal('mate-desk', C)
+  r.profile.saveBot({ ...r.runtime.bots.list()[0]!, chatSessionId: O })
+  await r.reveal('owner-desk', B)
+  await r.reveal('owner-desk', O)
   const worktree = `id:${r.workspace}`
   for (const [sessionId, isPinned] of [
     [B, true],
-    [C, false]
+    [O, false]
   ] as const) {
     expect(
-      await r.send('mate-desk', 'session.tabs.setTabProps', {
+      await r.send('owner-desk', 'session.tabs.setTabProps', {
         worktree,
         tabId: `agent-session:${sessionId}`,
         isPinned

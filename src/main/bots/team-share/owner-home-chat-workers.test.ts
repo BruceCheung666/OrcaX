@@ -1,6 +1,6 @@
 // Every chat a person creates in an agent's Home is stamped, as it is created, with whom it acts
 // for; so a worker it starts lands in that person's tabs. The owner's own: a New chat, a fork, a
-// launch (the shortcut, a menu, a Quick Command, the CLI). A teammate's: theirs.
+// launch (the shortcut, a menu, a Quick Command, the CLI).
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it } from 'vitest'
 import { structuredAgentSessionCreateFingerprint } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
@@ -9,7 +9,7 @@ import { OWNER_ACTS_FOR } from '../../../shared/bots/bot-acts-for'
 import { readBotConversationActsFor } from '../bot-conversation-acts-for'
 import { seedFinishedTurn } from './seed-finished-turn.test-support'
 import { sessionCreator, startWorker } from './home-worker-start.test-support'
-import { C, O, rig, settleTeammateRig, stubUserData, TEAMMATE } from './teammate-tabs.test-support'
+import { C, O, rig, settleTeammateRig, stubUserData } from './teammate-tabs.test-support'
 
 afterEach(settleTeammateRig)
 
@@ -57,7 +57,7 @@ async function ownerLaunch(r: Rig): Promise<string> {
   return launched[0]!
 }
 
-it('lands the workers of every chat the owner creates in his shared agent’s Home in his tabs', async () => {
+it('lands the workers of every chat the owner creates in his agent’s Home in his tabs', async () => {
   const r = await rig({
     chats: {
       [C]: {
@@ -83,18 +83,6 @@ it('lands the workers of every chat the owner creates in his shared agent’s Ho
     expect(r.host.isSessionTabVisible(worker), chat).toBe(true)
   }
   expect(r.mine().chats).toEqual([])
-})
-
-it('lands the workers of a chat a teammate creates in their Home in their own list', async () => {
-  const r = await rig()
-  await r.reveal('owner-desk', O)
-  const created = await r.create('mate-desk')
-
-  const worker = (await startWorker(r, sessionCreator(created))).sessionId
-
-  expect(r.mine().chats).toEqual([created, worker])
-  expect(await r.hostChats()).toEqual([O])
-  expect(r.host.isSessionTabVisible(worker)).toBe(false)
 })
 
 /** A chat attached at a location the caller names, as a phone's create and `agentSession.ensure`
@@ -127,26 +115,6 @@ function attachAt(
     ...fields
   }
 }
-
-it('stamps a teammate’s chat attached at a location they name, so its workers land in their list', async () => {
-  const r = await rig()
-  await r.reveal('owner-desk', O)
-  stubUserData()
-
-  for (const method of ['agentSession.create', 'agentSession.ensure']) {
-    const chat = randomUUID()
-    // The rig runs no agent, so the attach ends refused once its chat is founded; the chat stays.
-    await r.call('mate-desk', method, attachAt(chat, r.workspace))
-    expect(r.host.deps.store.getRecord(chat)?.location.workspaceId, method).toBe(r.workspace)
-    expect(readBotConversationActsFor(r.runtime, chat)?.actsFor, method).toMatchObject([
-      { kind: 'person', source: 'orca', userId: TEAMMATE.accountId }
-    ])
-    expect(r.host.isSessionTabVisible(chat), method).toBe(false)
-    const worker = (await startWorker(r, sessionCreator(chat))).sessionId
-    expect(r.mine().chats, method).toContain(worker)
-    expect(await r.hostChats(), method).toEqual([O])
-  }
-})
 
 it('never stamps an owner’s old Home chat a teammate attaches to, so its workers stay his', async () => {
   const r = await rig()

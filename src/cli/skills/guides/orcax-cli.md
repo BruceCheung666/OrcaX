@@ -370,13 +370,13 @@ Search rules:
 
 This guide covers worktrees, terminals, and handoffs on its own. At a gate below, run `ORCAX skills get orcax-cli --reference references/<file>.md` and read only that document; `--references` lists the names. If the CLI rejects `--reference`, run `ORCAX skills get orcax-cli --full` once instead: it returns this guide plus every reference this CLI build serves on this host, so read only the named one. If `--full` is rejected too, the CLI predates bundled references: use `ORCAX <command> --help`, keep the rules above, and do not guess flags.
 
-| Action gate                                                                                                                  | Reference                         |
-| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Driving OrcaX's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries             | `references/browser.md`           |
-| Creating, editing, running, or inspecting scheduled automations                                                              | `references/automations.md`       |
-| Running a local bot, sending replies, using Google or setting up automations | `references/bots.md`              |
-| Using or setting up an app through Composio with the owner’s key                                       | `references/composio.md`          |
-| Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                               | `references/google-setup.md`      |
-| Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan     | `references/bot-import.md`        |
-| Creating, loading, installing, updating, approving, or publishing an OrcaX plugin, or adding a plugin catalog                | `references/plugins.md`           |
-| Mobile emulator taps, gestures, typing, buttons, camera, or permissions                                                      | invoke the `orcax-emulator` skill |
+| Action gate                                                                                                              | Reference                         |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| Driving OrcaX's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries         | `references/browser.md`           |
+| Creating, editing, running, or inspecting scheduled automations                                                          | `references/automations.md`       |
+| Running a local bot, sending replies, using Google or setting up automations                                             | `references/bots.md`              |
+| Using or setting up an app through Composio with the owner’s key                                                         | `references/composio.md`          |
+| Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                           | `references/google-setup.md`      |
+| Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan | `references/bot-import.md`        |
+| Creating, loading, installing, updating, approving, or publishing an OrcaX plugin, or adding a plugin catalog            | `references/plugins.md`           |
+| Mobile emulator taps, gestures, typing, buttons, camera, or permissions                                                  | invoke the `orcax-emulator` skill |

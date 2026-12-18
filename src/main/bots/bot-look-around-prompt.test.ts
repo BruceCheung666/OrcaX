@@ -33,7 +33,7 @@ describe('the look prompt on Windows', () => {
         focus: '',
         history: { open: [], started: [], dismissed: [] }
       })
-      expect(prompt.includes('permission denied reading Orca runtime metadata')).toBe(told)
+      expect(prompt.includes('permission denied reading OrcaX runtime metadata')).toBe(told)
       expect(prompt.includes('with escalated permissions')).toBe(told)
     }
   )

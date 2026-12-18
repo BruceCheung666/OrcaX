@@ -424,7 +424,7 @@ it('keeps a finished agent in a teammate’s terminal off the owner’s sidebar 
   }
 })
 
-it('sleeps a teammate’s own chats alone in their Home, and every chat there for the owner', async () => {
+it('refuses a former teammate access to sleeping chats while the owner can sleep the whole Home', async () => {
   const r = await rig()
   const slept = async (deviceId: string) => {
     const result = z
@@ -443,11 +443,8 @@ it('sleeps a teammate’s own chats alone in their Home, and every chat there fo
     ]
   }
 
-  const mates = await slept('mate-desk')
-  expect(mates).not.toContain(O)
-  expect(mates.length).toBeGreaterThan(0)
-  expect(mates.every((sessionId) => [B, C].includes(sessionId))).toBe(true)
-  expect(await slept('owner-desk')).toContain(O)
+  expect(await slept('mate-desk')).toEqual([])
+  expect((await slept('owner-desk')).sort()).toEqual([B, C, O].sort())
 })
 
 it('sizes a teammate’s terminal as a paired server does, and never holds the owner’s resizes for it', async () => {

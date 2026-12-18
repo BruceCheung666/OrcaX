@@ -13,6 +13,7 @@ import { TEAMMATE_HOMES_SESSION_PARTITION } from '../../../../shared/workspace-s
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { ownerWindowProbe } from '../../../bots/team-share/owner-window-probe.test-support'
 import {
+  C,
   O,
   rig,
   settleTeammateRig,
@@ -52,7 +53,7 @@ const SplitSnapshot = z.looseObject({
 describe('headless chat split save and host restart restore', () => {
   for (const moved of ['terminal', 'chat'] as const) {
     it(`keeps a teammate shared-workspace split with a chat on one side across a host restart (${moved} moved)`, async () => {
-      const r = await rig({ firstOpen: true })
+      const r = await rig()
       startTerminalsOnTheHost(r)
       const K = personWorkspaceKey({
         folderWorkspaceId: r.home.slice('folder:'.length),
@@ -77,8 +78,8 @@ describe('headless chat split save and host restart restore', () => {
       let chatSessionId: string
       let termParentId: string
       try {
-        // First list opens the teammate's Home chat in their own workspace; create a terminal too.
-        await r.list('mate-desk', worktree)
+        // Open an existing chat without requiring a hosted Home.
+        await r.reveal('mate-desk', C)
         const term = Terminal.parse(
           await r.call('mate-desk', 'session.tabs.createTerminal', { worktree })
         ).tab
@@ -91,7 +92,7 @@ describe('headless chat split save and host restart restore', () => {
         const [initialGroup] = before.tabGroups ?? []
         const chatTab = before.tabs.find((tab) => tab.type === 'agent-session')
         expect(initialGroup).toBeDefined()
-        expect(chatTab?.sessionId).toBeDefined()
+        expect(chatTab?.sessionId).toBe(C)
         chatTabId = chatTab!.id
         chatSessionId = chatTab!.sessionId!
 
@@ -218,12 +219,12 @@ describe('headless chat split save and host restart restore', () => {
   })
 
   it('loads old-format saved layouts with legacy agent-session:<id> group references and stale groupIds', async () => {
-    const r = await rig({ firstOpen: true })
+    const r = await rig()
     startTerminalsOnTheHost(r)
     const K = personWorkspaceKey({ folderWorkspaceId: r.home.slice('folder:'.length), ...TEAMMATE })
     const worktree = `id:${r.home}`
 
-    await r.list('mate-desk', worktree)
+    await r.reveal('mate-desk', C)
     const term = Terminal.parse(
       await r.call('mate-desk', 'session.tabs.createTerminal', { worktree })
     ).tab

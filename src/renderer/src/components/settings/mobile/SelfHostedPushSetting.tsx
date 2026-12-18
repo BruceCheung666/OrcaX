@@ -26,12 +26,16 @@ export function SelfHostedPushSetting({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const entry = getSelfHostedPushSearchEntry()
+  const updateFailedMessage = t(
+    'settings.mobile.pushFailed',
+    'Could not save the push service address.'
+  )
   const { setting, readOnly, update } = useHostSetting({
     owner,
     settingKey: 'selfHostedPushUrl',
     localSettings: { selfHostedPushUrl: local },
     updateLocalSettings: (patch) => appStoreActions.updateSettingsOrThrow(patch),
-    updateFailedMessage: t('settings.mobile.pushFailed', 'Could not save the push service address.')
+    updateFailedMessage
   })
   if (setting.state !== 'ready' || readOnly) {
     return null
@@ -57,9 +61,10 @@ export function SelfHostedPushSetting({
     try {
       await update(url)
       setDraft(null)
-    } finally {
-      setSaving(false)
+    } catch {
+      setError(updateFailedMessage)
     }
+    setSaving(false)
   }
 
   return (

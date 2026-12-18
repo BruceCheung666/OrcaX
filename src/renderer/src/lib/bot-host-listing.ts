@@ -131,7 +131,11 @@ export function syncBotHostListing(input: BotHostListingInput, webClient: boolea
   let keptHostIds: readonly ExecutionHostId[] | undefined
   let droppedHostIds: ReadonlySet<ExecutionHostId> = NO_DROPPED_HOSTS
   const repairedMachines = new Set<string>()
-  if (input.runtimeEnvironmentCatalogHydrated && (input.sharedBotHostsHydrated ?? true)) {
+  if (
+    !webClient &&
+    input.runtimeEnvironmentCatalogHydrated &&
+    (input.sharedBotHostsHydrated ?? true)
+  ) {
     const machines = new Map(
       (input.runtimeEnvironments ?? []).map((env): [string, string] => [
         env.id,

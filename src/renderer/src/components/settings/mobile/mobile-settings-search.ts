@@ -87,7 +87,10 @@ export const getSelfHostedPushSearchEntry = createLocalizedCatalog((): SettingsS
     'settings.mobile.pushDescription',
     'Enter your server URL for mobile notifications. Leave blank to turn off push.'
   ),
-  keywords: ['push', 'URL']
+  keywords: [
+    ...translateSearchKeyword('settings.mobile.pushKeyword', 'push'),
+    ...translateSearchKeyword('settings.mobile.pushUrlKeyword', 'URL')
+  ]
 }))
 
 export function getMobileSettingsPaneSearchEntries(local = true): SettingsSearchEntry[] {

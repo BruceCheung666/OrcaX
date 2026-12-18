@@ -2,7 +2,7 @@ import { isAppLinkProtocol } from '../app-lifecycle/identity/app-links'
 // Lightweight pure-scalar connector return-link contract (zero runtime dependencies) so WebView
 // boot code can validate and parse `orcax://<source>/link?t=<token>` without pulling cloud schemas.
 
-/** The services a person connects in one browser trip (checked against the cloud contract by connector-mirrored-constants.test.ts). */
+/** The services a person connects in one browser trip. */
 export const CONNECTOR_CONNECT_SOURCES = ['linear', 'github', 'slack', 'discord'] as const
 export type ConnectorConnectSource = (typeof CONNECTOR_CONNECT_SOURCES)[number]
 export type ConnectorLinkSource = ConnectorConnectSource

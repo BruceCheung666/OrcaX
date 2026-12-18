@@ -1,5 +1,3 @@
-// A paired machine reached over Relay has only a `relay:` pseudo-address: its relayed-host socket
-// must dial its Relay link, never that address directly; a direct pairing dials its endpoint.
 import { expect, it, vi } from 'vitest'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { runtimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
@@ -53,14 +51,14 @@ const directPairing: PairedRuntimeConnection = {
   credential
 }
 
-it('dials a Relay-paired machine over its Relay link, and a direct one directly, with channels', () => {
-  relayedWslHostConnection('windows-over-relay', relayPairing)
+it('rejects a retired relay endpoint before dialing and keeps direct channels available', () => {
+  expect(() => relayedWslHostConnection('windows-over-relay', relayPairing)).toThrow(
+    /direct address/
+  )
+  expect(built).toHaveLength(0)
   relayedWslHostConnection('windows-on-lan', directPairing)
-  expect(built).toHaveLength(2)
   expect(built[0]).toMatchObject({ binaryChannels: true })
-  expect(built[0]!.openChannel).toBeTypeOf('function')
-  expect(built[1]).toMatchObject({ binaryChannels: true })
-  expect(built[1]!.openChannel).toBeUndefined()
+  expect(built[0]!.openChannel).toBeUndefined()
 })
 
 // The machine keeps announcing relayHostsChanged only while a reader that hears it holds its

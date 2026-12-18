@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../schema/lazy-zod-schema'
 import {
   codePointLength,
   SLACK_CARD_BLOCK_TYPES,
@@ -185,65 +186,67 @@ function checkBlockMultiplicity(value: unknown, ctx: z.RefinementCtx): void {
   }
 }
 
-export const SlackCardSchema = z
-  .object({
-    title: trimmedString(SLACK_CARD_LIMITS.maxTitleChars, 'title'),
-    subtitle: trimmedString(SLACK_CARD_LIMITS.maxSubtitleChars, 'subtitle').optional(),
-    blocks: z
-      .unknown()
-      .superRefine((value, ctx) => {
-        if (!Array.isArray(value)) {
-          ctx.addIssue({ code: 'custom', message: 'expected an array' })
-          return
-        }
-        if (value.length < 1) {
-          ctx.addIssue({ code: 'custom', message: 'must have at least 1 block' })
-          return
-        }
-        if (value.length > SLACK_CARD_LIMITS.maxBlocks - 1) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `at most ${SLACK_CARD_LIMITS.maxBlocks - 1} blocks (at most ${SLACK_CARD_LIMITS.maxBlocks} including title and optional subtitle)`
-          })
-          return
-        }
-        checkBlockMultiplicity(value, ctx)
-      })
-      .pipe(z.array(SlackCardBlockSchema))
-  })
-  .strict()
-  .superRefine((card, ctx) => {
-    if (!Array.isArray(card.blocks) || card.blocks.length >= SLACK_CARD_LIMITS.maxBlocks) {
-      return
-    }
-    const compiledBlocks = 1 + (card.subtitle !== undefined ? 1 : 0) + card.blocks.length
-    if (compiledBlocks > SLACK_CARD_LIMITS.maxBlocks) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['blocks'],
-        message: `card compiles to ${compiledBlocks} blocks; at most ${SLACK_CARD_LIMITS.maxBlocks} (including title and optional subtitle)`
-      })
-    }
-
-    let tables = 0
-    let charts = 0
-    for (const block of card.blocks) {
-      if (
-        (block?.type === 'table' && ++tables > SLACK_CARD_LIMITS.maxTables) ||
-        (block?.type === 'chart' && ++charts > SLACK_CARD_LIMITS.maxCharts)
-      ) {
+export const SlackCardSchema = lazyZodSchema(() =>
+  z
+    .object({
+      title: trimmedString(SLACK_CARD_LIMITS.maxTitleChars, 'title'),
+      subtitle: trimmedString(SLACK_CARD_LIMITS.maxSubtitleChars, 'subtitle').optional(),
+      blocks: z
+        .unknown()
+        .superRefine((value, ctx) => {
+          if (!Array.isArray(value)) {
+            ctx.addIssue({ code: 'custom', message: 'expected an array' })
+            return
+          }
+          if (value.length < 1) {
+            ctx.addIssue({ code: 'custom', message: 'must have at least 1 block' })
+            return
+          }
+          if (value.length > SLACK_CARD_LIMITS.maxBlocks - 1) {
+            ctx.addIssue({
+              code: 'custom',
+              message: `at most ${SLACK_CARD_LIMITS.maxBlocks - 1} blocks (at most ${SLACK_CARD_LIMITS.maxBlocks} including title and optional subtitle)`
+            })
+            return
+          }
+          checkBlockMultiplicity(value, ctx)
+        })
+        .pipe(z.array(SlackCardBlockSchema))
+    })
+    .strict()
+    .superRefine((card, ctx) => {
+      if (!Array.isArray(card.blocks) || card.blocks.length >= SLACK_CARD_LIMITS.maxBlocks) {
         return
       }
-    }
+      const compiledBlocks = 1 + (card.subtitle !== undefined ? 1 : 0) + card.blocks.length
+      if (compiledBlocks > SLACK_CARD_LIMITS.maxBlocks) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['blocks'],
+          message: `card compiles to ${compiledBlocks} blocks; at most ${SLACK_CARD_LIMITS.maxBlocks} (including title and optional subtitle)`
+        })
+      }
 
-    const fallbackLength = estimateFallbackTextLength(card)
-    if (fallbackLength > SLACK_CARD_LIMITS.maxFallbackTextChars) {
-      ctx.addIssue({
-        code: 'custom',
-        message: `card text exceeds ${SLACK_CARD_LIMITS.maxFallbackTextChars} characters (estimated ${fallbackLength})`
-      })
-    }
-  })
+      let tables = 0
+      let charts = 0
+      for (const block of card.blocks) {
+        if (
+          (block?.type === 'table' && ++tables > SLACK_CARD_LIMITS.maxTables) ||
+          (block?.type === 'chart' && ++charts > SLACK_CARD_LIMITS.maxCharts)
+        ) {
+          return
+        }
+      }
+
+      const fallbackLength = estimateFallbackTextLength(card)
+      if (fallbackLength > SLACK_CARD_LIMITS.maxFallbackTextChars) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `card text exceeds ${SLACK_CARD_LIMITS.maxFallbackTextChars} characters (estimated ${fallbackLength})`
+        })
+      }
+    })
+)
 
 export type SlackCard = z.infer<typeof SlackCardSchema>
 

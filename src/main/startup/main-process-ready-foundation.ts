@@ -143,7 +143,7 @@ export async function initializeReadyFoundation(): Promise<void> {
     state.managedWslCliReconciliationReady = Promise.resolve()
     state.managedWslCliStartupBarrierReady = Promise.resolve()
   }
-  retireCloudState(getProfileUserDataPath())
+  await retireCloudState(getProfileUserDataPath())
   const profile = ensureActiveOrcaProfile()
   state.activeOrcaProfile = profile
   // Read durable browser hosting ID before window argv stamps it or renderer and lease ownership diverge.

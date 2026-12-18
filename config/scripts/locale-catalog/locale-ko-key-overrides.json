@@ -1643,9 +1643,6 @@
   "auto.components.settings.DefaultWindowsProjectRuntimeSetting.wslUnavailable": {
     "ko": "WSL을 사용할 수 없습니다. WSL을 상속하는 프로젝트는 복구가 필요합니다."
   },
-  "auto.components.settings.DevToolsPane.orcaCloudDescription": {
-    "ko": "자사 클라우드 로그인의 개발자 전용 미리보기. 프로덕션에서는 숨겨집니다. 개발 환경에서는 ORCA_CLOUD_API_URL과 ORCA_CLOUD_CLIENT_ID가 설정되면 사이드바 계정 전환기에도 표시됩니다."
-  },
   "auto.components.settings.DeveloperPermissionsPane.16381e040a": {
     "ko": "마이크"
   },
@@ -4856,38 +4853,8 @@
   "auto.components.settings.BrowserTerminalLinkActionsSetting.defaultBehaviorLabel": {
     "ko": "기본 동작 사용"
   },
-  "auto.components.settings.shareSkills.description": {
-    "ko": "공개 목록에 표시되지 않는 링크로 스킬을 공유하세요. 링크가 있는 사람은 누구나 설치할 수 있습니다."
-  },
-  "auto.components.settings.shareSkills.allowAgentPublishing": {
-    "ko": "에이전트와 Orca CLI의 스킬 링크 게시 허용"
-  },
-  "auto.components.settings.shareSkills.allowAgentPublishingDescription": {
-    "ko": "명령에서 이름을 지정한 스킬을 게시하도록 허용합니다. 폴더에 스크립트, 설정 또는 시크릿이 포함될 수 있어 기본적으로 꺼져 있습니다."
-  },
-  "auto.components.settings.shareSkills.selectTitle": {
-    "ko": "스킬을 하나 이상 선택하세요."
-  },
-  "auto.components.settings.shareSkills.copyTitle": {
-    "ko": "공개 목록에 표시되지 않는 링크 복사"
-  },
-  "auto.components.settings.shareSkills.copyDescription": {
-    "ko": "링크가 있는 사람은 누구나 로그인하지 않고 전체 또는 선택한 스킬을 살펴보고 설치할 수 있습니다."
-  },
-  "auto.components.settings.shareSkills.signInTitle": {
-    "ko": "스킬을 공유하려면 로그인하세요."
-  },
-  "auto.components.settings.shareSkills.howToTitle": {
-    "ko": "스킬 공유 방법"
-  },
   "auto.components.settings.shareSkills.openSkills": {
     "ko": "스킬 열기"
-  },
-  "auto.components.settings.shareSkills.searchDescription": {
-    "ko": "공개 목록에 표시되지 않는 링크로 스킬을 공유하세요. 링크가 있는 사람은 누구나 설치할 수 있습니다."
-  },
-  "auto.components.settings.shareSkills.showButton": {
-    "ko": "스킬 버튼 표시"
   },
   "auto.components.settings.shareSkills.manageInSkills": {
     "ko": "스킬에서 관리"
@@ -5060,15 +5027,6 @@
   "auto.components.settings.artifacts.showButton": {
     "ko": "아티팩트 버튼 표시"
   },
-  "auto.components.settings.artifacts.keywordPublish": {
-    "ko": "게시"
-  },
-  "auto.components.settings.artifacts.keywordPublic": {
-    "ko": "공개"
-  },
-  "auto.components.settings.artifacts.keywordPermission": {
-    "ko": "권한"
-  },
   "auto.components.settings.OrchestrationPane.coordinatorApprovalsKeywordPermission": {
     "ko": "권한"
   },
@@ -5099,12 +5057,6 @@
   "auto.components.settings.terminal.search.e989914ad6": {
     "ko": "글꼴 패밀리"
   },
-  "auto.components.settings.orcaAccount.keywordRelay": {
-    "ko": "릴레이"
-  },
-  "auto.components.settings.orcaAccount.keywordCloud": {
-    "ko": "클라우드"
-  },
   "auto.components.skills.SkillFreshnessStatusPill.needsAttention": {
     "ko": "스킬 검토"
   },
@@ -5116,12 +5068,6 @@
   },
   "auto.components.settings.Settings.c6c01ac209": {
     "ko": "휴대폰에서 터미널과 에이전트를 제어하세요."
-  },
-  "auto.components.settings.MobileRelayBetaNotice.notice": {
-    "ko": "Orca Relay는 베타 버전입니다."
-  },
-  "auto.components.settings.MobilePairingConnectionOptions.relaySignInDetail": {
-    "ko": "이 데스크톱에서 Orca에 로그인하고 휴대폰 연결을 Orca 서버를 통해 전달합니다. LAN 연결에는 계정이 필요하지 않습니다."
   },
   "auto.components.settings.SshPassphraseDialog.ce4fdf7914": {
     "ko": "다음 연결 대상에 사용할 SSH 키의 암호 문구를 입력하세요:"
@@ -5297,9 +5243,6 @@
   "auto.components.right.sidebar.source.control.branch.line.total.chip.c8d5b21e07": {
     "ko": "소스 코드"
   },
-  "auto.components.artifacts.ArtifactListTableHeader.actions": {
-    "ko": "작업"
-  },
   "auto.components.activity.clearCompleted.undo": {
     "ko": "실행 취소"
   },
@@ -5311,9 +5254,6 @@
   },
   "rendererRecovery.quit": {
     "ko": "종료"
-  },
-  "auto.components.skills.install.rowNew": {
-    "ko": "새 스킬"
   },
   "auto.components.skills.SkillDelete.placementJoin": {
     "ko": "와 "
@@ -5366,24 +5306,6 @@
   "auto.components.settings.mobile.pane.search.905c65a308": {
     "ko": "해제"
   },
-  "auto.components.settings.shareSkills.manageTitle": {
-    "ko": "링크 관리 또는 무효화"
-  },
-  "auto.components.settings.shareSkills.manageDescription": {
-    "ko": "링크를 무효화하면 이후 액세스가 차단됩니다. 다른 컴퓨터에 이미 설치된 스킬은 그대로 유지됩니다."
-  },
-  "auto.components.settings.shareSkills.linkRevoked": {
-    "ko": "링크를 무효화했습니다."
-  },
-  "auto.components.settings.shareSkills.revokeFailed": {
-    "ko": "Orca가 이 링크를 무효화하지 못했습니다."
-  },
-  "auto.components.settings.shareSkills.keywordRevoke": {
-    "ko": "무효화"
-  },
-  "auto.components.skills.install.shareUnavailable": {
-    "ko": "이 공유를 사용할 수 없습니다. 링크가 유효하지 않거나 만료되었거나 무효화되었을 수 있습니다."
-  },
   "auto.components.sidebar.AddRemoteHostDialog.identityFile": {
     "ko": "개인 키 파일"
   },
@@ -5409,9 +5331,6 @@
     "ko": "새 기능"
   },
   "bots.chats.newTag": {
-    "ko": "신규"
-  },
-  "bots.github.setup.new": {
     "ko": "신규"
   },
   "components.contextualTours.badgeNew": {

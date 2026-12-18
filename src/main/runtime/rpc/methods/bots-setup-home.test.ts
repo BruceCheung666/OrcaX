@@ -17,12 +17,9 @@ const SETUP_ENTRY_POINTS: Record<string, string> = {
   'bots.googleSetup.read': 'withBlocker(',
   'bots.composio.startSetup': 'startComposioSetupHome(',
   'bots.composio.setup': 'startComposioSetupHome(',
-  'bots.composio.events': 'startComposioSetupHome(',
   'bots.composio.setKey': 'requireSetupCaller(',
   'bots.composio.declineKey': 'requireSetupCaller(',
-  'bots.composio.connect': 'requireSetupCaller(',
-  'bots.composio.setUpEvents': 'requireSetupCaller(',
-  'bots.composio.eventsByHand': 'requireSetupCaller('
+  'bots.composio.connect': 'requireSetupCaller('
 }
 /** Setup-family methods that post no setup card or turn. */
 const POSTS_NOTHING = new Set([
@@ -33,7 +30,6 @@ const POSTS_NOTHING = new Set([
   'bots.composio.checkLimit',
   'bots.composio.connections',
   'bots.composio.disconnect',
-  'bots.composio.eventsStatus',
   'bots.composio.key',
   'bots.composio.remove',
   'bots.composio.removeKey',

@@ -37,7 +37,7 @@ import { FakeTelegramServer } from '../../../../telegram/__tests__/fake-telegram
 import { TelegramBotApiClient } from '../../../../telegram/telegram-bot-api'
 import { TelegramBridge } from '../../../../telegram/telegram-bridge'
 import { TelegramStateStore } from '../../../../telegram/telegram-state-store'
-import { CONNECTOR_REPLY_CLOUD_FILES } from '../../../../../shared/rpc-contract/connectors/connector-params'
+import { InvalidArgumentError } from '../../core'
 import { mapRuntimeError } from '../../responses/rpc-response'
 import { CONNECTOR_METHODS } from './connector'
 
@@ -304,7 +304,6 @@ function reply(
         place: `the ${rig.key.source} chat`
       })
     }),
-    getConnectorCloud: () => null,
     ...rig.drainers
   }
   return handler({ sessionId, replyId, text }, { runtime })
@@ -516,13 +515,14 @@ it('happy path background follow-up: queued reply suppresses trailing prose so n
   }
 })
 
-it('redirects cloud (Slack/Discord) --file replies even in a bot Chat while keeping bot_chat_reply for text and local files', async () => {
+it('rejects non-local targets and refuses bot Chat replies even on a local connector', async () => {
   const invoke = (
     key: { source: 'slack' | 'discord' | 'lark'; externalId: string },
-    params: { text?: string; files?: { path: string; name: string }[] }
+    params: { text?: string; files?: { path: string; name: string }[] },
+    kind: 'bot' | 'bot-chat'
   ) =>
     replyHandler(
-      { sessionId: CHAT, replyId: 'rep-cloud-chat', ...params },
+      { sessionId: CHAT, replyId: 'rep-refused', ...params },
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: narrow runtime stub for connector.reply refusal ordering
       {
         runtime: {
@@ -533,7 +533,7 @@ it('redirects cloud (Slack/Discord) --file replies even in a bot Chat while keep
               place: `the ${key.source} chat`,
               turnId: 1,
               worktreeId: folderWorkspaceKey(BOT.folderWorkspaceId),
-              bot: { kind: 'bot-chat', botId: BOT.id }
+              bot: { kind, botId: BOT.id }
             })
           })
         }
@@ -545,17 +545,16 @@ it('redirects cloud (Slack/Discord) --file replies even in a bot Chat while keep
     { source: 'slack' as const, externalId: 'T1:D1:1712.1:UBOT' },
     { source: 'discord' as const, externalId: 'G1:C1:M1:UBOT' }
   ]) {
-    const redirected = await invoke(key, { files: file }).catch((e: unknown) => e)
-    expect(mapRuntimeError('req-1', { runtimeId: 'rt-1' }, redirected)).toMatchObject({
-      ok: false,
-      error: { code: CONNECTOR_REPLY_CLOUD_FILES }
-    })
-    await expect(invoke(key, { text: 'plain update' })).rejects.toThrow('bot_chat_reply')
+    for (const kind of ['bot', 'bot-chat'] as const) {
+      await expect(invoke(key, { files: file }, kind)).rejects.toBeInstanceOf(InvalidArgumentError)
+      await expect(invoke(key, { text: 'plain update' }, kind)).rejects.toBeInstanceOf(
+        InvalidArgumentError
+      )
+    }
   }
-  await expect(
-    invoke(
-      { source: 'lark', externalId: larkConversationExternalId('app-1', 'oc-1') },
-      { files: file }
-    )
-  ).rejects.toThrow('bot_chat_reply')
+  const local = { source: 'lark' as const, externalId: larkConversationExternalId('app-1', 'oc-1') }
+  await expect(invoke(local, { files: file }, 'bot-chat')).rejects.toThrow('bot_chat_reply')
+  await expect(invoke(local, { text: 'plain update' }, 'bot-chat')).rejects.toThrow(
+    'bot_chat_reply'
+  )
 })

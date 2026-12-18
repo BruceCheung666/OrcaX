@@ -1,11 +1,9 @@
-// A terminal worker opens as its starter's tab, so one whose starter shares no agent here has nowhere
-// to open and is refused; its chat worker runs with no tab. The owner's work always names him, so his
-// never reaches the refusal, whatever the window is doing or wherever his call came from.
 import { afterEach, expect, it } from 'vitest'
+import { createExistingWorktreeWorkerTerminal } from '../../runtime/rpc/methods/orchestration/worker/start/placement/worker-placement-topology'
 import { startingDispatchCreator } from '../../runtime/rpc/methods/orchestration/runs/dispatch-creator'
 import type { DispatchCreator } from '../../runtime/orchestration/db/dispatch-depth'
 import { toAppSshPtyId } from '../../../shared/remote-runtime/ssh/ssh-pty-id'
-import { workerTabPerson } from './chat-tab-person'
+import { starterTabPerson, workerTabPerson } from './chat-tab-person'
 import {
   hostChatsOf,
   sessionCreator,
@@ -14,7 +12,7 @@ import {
   startWorker
 } from './home-worker-start.test-support'
 import { openTerminal, startTerminalsOnTheHost } from './teammate-terminals.test-support'
-import { O, OTHER, rig, SCOPE, settleTeammateRig, TEAMMATE } from './teammate-tabs.test-support'
+import { C, O, OTHER, rig, settleTeammateRig, TEAMMATE } from './teammate-tabs.test-support'
 import { showBotSessionTab } from '../bot-session-tab-show'
 import { RpcDispatcher } from '../../runtime/rpc/dispatcher'
 import { ORCHESTRATION_RESET_METHODS } from '../../runtime/rpc/methods/orchestration/runs/reset-methods'
@@ -61,28 +59,27 @@ it('never refuses the owner’s terminal worker: every way his work starts names
   }
 })
 
-it('starts no one’s work from a removed teammate’s chat in a Home still shared with another', async () => {
-  const r = await rig({ home: 'other' })
+it('does not give the owner a former teammate’s chat or a terminal for their saved dispatch', async () => {
+  const r = await rig()
   startTerminalsOnTheHost(r)
-  const theirs = await r.create('mate-desk', `id:${r.home}`)
-  await r.runtime.bots.update(TEAMMATE.botId, (saved) => ({
-    shares: saved.shares?.filter(
-      (share) => share.kind !== 'account' || share.accountId !== TEAMMATE.accountId
-    )
-  }))
-  const creator = sessionCreator(theirs)
+  const bot = r.runtime.bots.list()[0]!
+  const dispatch = stampedDispatch(r, { kind: 'system', starter: `account:${TEAMMATE.accountId}` })
+  const person = starterTabPerson(bot, dispatch.starter_person!)
+  expect(person).toBe('no-one')
+  await expect(
+    createExistingWorktreeWorkerTerminal({
+      runtime: r.runtime,
+      worktreeId: r.home,
+      agent: 'codex',
+      taskId: dispatch.task_id,
+      effects: [],
+      person
+    })
+  ).rejects.toMatchObject({ code: 'worker_starter_unknown' })
 
-  expect(stampedDispatch(r, creator).starter_person).toBe(`account:${TEAMMATE.accountId}`)
-  const worker = await startWorker(r, creator, r.home)
-  expect(await hostChatsOf(r, r.home)).not.toContain(worker.sessionId)
-  expect(r.host.isSessionTabVisible(worker.sessionId)).toBe(false)
-  await expect(startTerminalWorker(r, creator, r.home)).rejects.toMatchObject({
-    code: 'worker_starter_unknown'
-  })
-  // Their chat itself is no one's tab in the Home: the agent showing it opens none of the owner's.
-  expect(r.runtime.chatTabPersonOf(theirs)).toBe('no-one')
-  await showBotSessionTab(r.runtime, r.runtime.bots.list()[0]!, theirs)
-  expect(await hostChatsOf(r, r.home)).not.toContain(theirs)
+  expect(r.runtime.chatTabPersonOf(C)).toBe('no-one')
+  await showBotSessionTab(r.runtime, bot, C)
+  expect(await hostChatsOf(r, r.home)).not.toContain(C)
 })
 
 /** `orca orchestration reset --all`, through its method. */
@@ -131,16 +128,6 @@ it('keeps the owner’s kept-open worker chat his after orchestration.reset', as
   expect(r.runtime.isOwnerPtyId(terminal.ptyId!)).toBe(true)
   const chat = await startWorker(r, fromWorkerChat(keptOpen), r.home)
   expect(await hostChatsOf(r, r.home)).toContain(chat.sessionId)
-})
-
-it('keeps a teammate’s kept-open worker chat theirs after orchestration.reset: its work lands in their own workspace', async () => {
-  const r = await rig({ home: 'other' })
-  const keptOpen = await startWorker(r, sessionCreator(await r.create('mate-desk')), r.home, SCOPE)
-  await resetAll(r)
-
-  const worker = await startWorker(r, fromWorkerChat(keptOpen), r.home)
-  expect(r.mine().chats).toEqual([keptOpen.sessionId, worker.sessionId])
-  expect(await hostChatsOf(r, r.home)).not.toContain(worker.sessionId)
 })
 
 it('reads a worker chat whose Run is gone by its own stamp: the owner’s stays his', async () => {

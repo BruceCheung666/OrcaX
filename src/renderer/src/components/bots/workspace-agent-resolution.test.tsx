@@ -21,7 +21,6 @@ import { TabBarAgentPickerEntry } from '../tab-bar/create-entry/TabBarAgentPicke
 import { findPinnedHomeTabId } from '../tab-bar/model/pinned-home-tab'
 import type { TabBarItem } from '../tab-bar/model/tab-bar-item-model'
 import { canCloseChatPane } from '../native-chat/pane/actions/use-structured-chat-pane-actions'
-import BotChatsPanel from './BotChatsPanel'
 import { BotHomeChat } from './BotHomeChat'
 import { useViewedTeammateName } from './people/use-viewed-teammate-name'
 import { displayedTabOrder, homeBotLookupFor } from './bot-home-tab-order'
@@ -459,7 +458,7 @@ describe('workspace-scoped agent resolution', () => {
     }
   })
 
-  it('routes TabBar, search picker, and Chats panel actions in K through the view environment', async () => {
+  it('routes TabBar and search picker actions in K through the view environment', async () => {
     seedOwnerHomeInStore()
     const envCalls: { selector: string; method: string; params: unknown }[] = []
     const localCalls: { method: string; params: unknown }[] = []
@@ -651,41 +650,6 @@ describe('workspace-scoped agent resolution', () => {
         })
       )
       picker.unmount()
-
-      // 3. Real BotChatsPanel rendered while viewing K: clicking rows routes through view environment and stays in K.
-      const chatsPanel = render(
-        <TooltipProvider>
-          <BotChatsPanel />
-        </TooltipProvider>
-      )
-      // Chats opens on the viewer's own; Maya's show under Everyone.
-      fireEvent.pointerDown(await chatsPanel.findByRole('button', { name: /Filter by person/ }), {
-        button: 0,
-        pointerType: 'mouse'
-      })
-      fireEvent.click(await chatsPanel.findByRole('menuitem', { name: 'Everyone' }))
-      const unopenedButton = await chatsPanel.findByRole('button', { name: /Unopened side chat/i })
-      const envCountBeforePanel = envCalls.length
-      fireEvent.click(unopenedButton)
-      await vi.waitFor(() =>
-        expect(envCalls.slice(envCountBeforePanel)).toContainEqual({
-          selector: VIEW_ENV_ID,
-          method: 'agentSession.reveal',
-          // As a teammate's device asks: only its own window moves, never the owner's.
-          params: { sessionId: 'mate-unopened-side', navigation: 'caller' }
-        })
-      )
-
-      const envCountBeforeHomeRow = envCalls.length
-      fireEvent.click(chatsPanel.getByRole('button', { name: /Maya Home/i }))
-      await vi.waitFor(() =>
-        expect(envCalls.slice(envCountBeforeHomeRow)).toContainEqual({
-          selector: VIEW_ENV_ID,
-          method: 'bots.chat.open',
-          params: { botId: AGENT_ID }
-        })
-      )
-      chatsPanel.unmount()
 
       // Zero write/chat RPCs hit the local owner host, and owner's Home remained completely untouched.
       const localWriteMethods = localCalls

@@ -1,11 +1,12 @@
-import { lstatSync, readFileSync, readdirSync, unlinkSync } from 'node:fs'
+import { lstat, readFile, readdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { writeDurableSecureJsonFile } from '../../shared/secure-storage/secure-file'
+import { stageCredentialFile } from '../credentials/credential-file-io'
+import { fileStatSignature } from '../filesystem/file-stat-signature'
 import { getOrcaProfileIndexPath, getOrcaProfilesDirectory } from './profile-storage-paths'
 
-function bestEffort(work: () => void): void {
+async function bestEffort(work: () => Promise<void>): Promise<void> {
   try {
-    work()
+    await work()
   } catch (error) {
     const code = error instanceof Error && 'code' in error ? error.code : undefined
     if (code !== 'ENOENT') {
@@ -14,15 +15,16 @@ function bestEffort(work: () => void): void {
   }
 }
 
-function unlinkFile(path: string): void {
-  bestEffort(() => unlinkSync(path))
+function unlinkFile(path: string): Promise<void> {
+  return bestEffort(() => unlink(path))
 }
 
-function cleanProfileIndex(path: string): void {
-  if (!lstatSync(path).isFile()) {
+async function cleanProfileIndex(path: string): Promise<void> {
+  const original = await lstat(path, { bigint: true })
+  if (!original.isFile()) {
     return
   }
-  const raw: unknown = JSON.parse(readFileSync(path, 'utf8'))
+  const raw: unknown = JSON.parse(await readFile(path, 'utf8'))
   if (!raw || typeof raw !== 'object' || !('profiles' in raw) || !Array.isArray(raw.profiles)) {
     return
   }
@@ -39,24 +41,24 @@ function cleanProfileIndex(path: string): void {
     }
   }
   if (changed) {
-    writeDurableSecureJsonFile(path, raw)
+    await stageCredentialFile(path, JSON.stringify(raw, null, 2), {
+      createDirectory: true,
+      durable: true,
+      shouldPublish: async () =>
+        fileStatSignature(await lstat(path, { bigint: true })) === fileStatSignature(original)
+    })
   }
 }
 
-function cleanProfile(directory: string): void {
-  for (const file of [
-    'account-session.json.enc',
-    'artifact-cloud-cleanup.json',
-    'artifact-shares.json'
-  ]) {
-    unlinkFile(join(directory, file))
-  }
+async function cleanProfile(directory: string): Promise<void> {
+  const files = ['account-session.json.enc', 'artifact-cloud-cleanup.json', 'artifact-shares.json']
+  await Promise.all(files.map((file) => unlinkFile(join(directory, file))))
   const intents = join(directory, 'artifact-create-intents')
-  bestEffort(() => {
-    if (lstatSync(intents).isDirectory()) {
-      for (const name of readdirSync(intents)) {
+  await bestEffort(async () => {
+    if ((await lstat(intents)).isDirectory()) {
+      for (const name of await readdir(intents)) {
         if (/^[0-9a-f]{64}\.json$/.test(name)) {
-          unlinkFile(join(intents, name))
+          await unlinkFile(join(intents, name))
         }
       }
     }
@@ -64,11 +66,11 @@ function cleanProfile(directory: string): void {
 }
 
 /** Never follow a profile symlink or derive a deletion path from untrusted index data. */
-export function retireCloudState(userDataPath: string): void {
+export async function retireCloudState(userDataPath: string): Promise<void> {
   const index = getOrcaProfileIndexPath(userDataPath)
-  bestEffort(() => cleanProfileIndex(index))
-  bestEffort(() => cleanProfileIndex(`${index}.bak`))
-  for (const name of [
+  await bestEffort(() => cleanProfileIndex(index))
+  await bestEffort(() => cleanProfileIndex(`${index}.bak`))
+  const files = [
     'connector-host-key.json',
     'connector-turn-outbox.json',
     'webhook-host.json',
@@ -80,15 +82,14 @@ export function retireCloudState(userDataPath: string): void {
     'bot-share-picks.json',
     'mobile-relay-revoke-outbox.json',
     'orca-relay-region-preference.json'
-  ]) {
-    unlinkFile(join(userDataPath, name))
-  }
+  ]
+  await Promise.all(files.map((name) => unlinkFile(join(userDataPath, name))))
   const profiles = getOrcaProfilesDirectory(userDataPath)
-  bestEffort(() => {
-    if (lstatSync(profiles).isDirectory()) {
-      for (const entry of readdirSync(profiles, { withFileTypes: true })) {
+  await bestEffort(async () => {
+    if ((await lstat(profiles)).isDirectory()) {
+      for (const entry of await readdir(profiles, { withFileTypes: true })) {
         if (entry.isDirectory()) {
-          cleanProfile(join(profiles, entry.name))
+          await cleanProfile(join(profiles, entry.name))
         }
       }
     }

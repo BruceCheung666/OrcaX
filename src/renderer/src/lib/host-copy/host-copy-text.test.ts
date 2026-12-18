@@ -28,9 +28,7 @@ const zhHant: Record<string, string> = {
   'hostCopy.transcriptUnavailable': '無法取得對話紀錄',
   'hostCopy.antigravityKeychainDenied': 'Orca 遭拒存取鑰匙圈中 agy 的登入資訊。',
   'hostCopy.skillSourceClaudePlugin': 'Claude 外掛 {{plugin}}',
-  'hostCopy.skillSourceClaudePlugins': 'Claude 外掛',
-  'hostCopy.orcaAccountOrgPolicyInvalid': '此裝置的組織原則無效（{{error}}）。',
-  'hostCopy.orcaAccountOrgNotApproved': '此裝置由你的組織管理。'
+  'hostCopy.skillSourceClaudePlugins': 'Claude 外掛'
 }
 const t: Translate = (key, fallback, options) =>
   (zhHant[key] ?? fallback).replace(/\{\{(\w+)\}\}/g, (_slot, name: string) =>
@@ -62,8 +60,6 @@ describe('host copy readers', () => {
       gitAmInProgress: HOST_COPY.gitAmInProgress,
       noMergeInProgress: HOST_COPY.noMergeInProgress,
       ...ANTIGRAVITY_HOST_COPY,
-      orcaAccountOrgPolicyInvalid: HOST_COPY.orcaAccountOrgPolicyInvalid,
-      orcaAccountOrgNotApproved: HOST_COPY.orcaAccountOrgNotApproved,
       ...GOOGLE_HOST_COPY
     })
   })

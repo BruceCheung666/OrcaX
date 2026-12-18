@@ -3,7 +3,6 @@
 // running chat keeps running. Through the real dispatcher, runtime, chat host and record store.
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, vi } from 'vitest'
-import { z } from 'zod'
 import { structuredAgentSessionCreateFingerprint } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import {
   physicalReload,
@@ -85,7 +84,7 @@ it('opens the owner’s chat in a teammate’s list without moving the owner’s
   await ownerUntouchedBy(r, () => r.reveal('mate-desk', O))
   await ownerUntouchedBy(r, () => showBotSessionTab(r.runtime, r.runtime.bots.list()[0]!, C))
 
-  expect(r.mine().chats).toEqual([O, C])
+  expect(r.mine().chats).toEqual([O])
   expect(r.host.isSessionTabVisible(O)).toBe(true)
   expect(r.host.isSessionTabVisible(C)).toBe(false)
 })
@@ -124,50 +123,16 @@ it('restores a teammate’s chats into their own list after a restart, never int
   expect([B, C].filter((id) => fresh.host.isSessionTabVisible(id))).toEqual([])
 })
 
-const Opened = z.object({ sessionId: z.string() })
-
-it('opens a teammate’s Home Chat in their own list, its host tab row left unset', async () => {
+it('refuses to open a Home for a removed account without changing owner tabs', async () => {
   const r = await rig()
   await r.reveal('owner-desk', O)
-  stubUserData()
-  let home = ''
-
-  await ownerUntouchedBy(r, async () => {
-    home = Opened.parse(
-      await r.call('mate-desk', 'bots.chat.open', { botId: TEAMMATE.botId })
-    ).sessionId
-    await r.reveal('mate-desk', home)
+  const before = await r.ownerView()
+  expect(await r.send('mate-desk', 'bots.chat.open', { botId: TEAMMATE.botId })).toMatchObject({
+    ok: false,
+    error: { code: 'runtime_error', message: 'bot_not_shared' }
   })
-
-  expect(r.mine().chats).toEqual([home])
-  expect(r.host.isSessionTabVisible(home)).toBe(false)
-})
-
-it('replaces a teammate’s Home Chat in their own list alone, the owner’s open tab of it kept', async () => {
-  const r = await rig()
-  stubUserData()
-  const home = Opened.parse(
-    await r.call('mate-desk', 'bots.chat.open', { botId: TEAMMATE.botId })
-  ).sessionId
-  await r.reveal('mate-desk', home)
-  // The owner opened the teammate's Home Chat in his own tabs.
-  await r.reveal('owner-desk', home)
-  let reset = ''
-
-  await ownerUntouchedBy(
-    r,
-    async () => {
-      reset = Opened.parse(
-        await r.call('mate-desk', 'bots.chat.reset', { botId: TEAMMATE.botId })
-      ).sessionId
-    },
-    { ends: true }
-  )
-
-  expect(reset).not.toBe(home)
-  expect(r.host.isSessionTabVisible(home)).toBe(true)
-  expect(await r.hostChats()).toEqual([home])
-  expect(r.mine().chats).not.toContain(home)
+  expect(r.mine().chats).toEqual([])
+  expect(await r.ownerView()).toBe(before)
 })
 
 it('closes a deleted chat in a teammate’s list, the owner’s list left as it was', async () => {

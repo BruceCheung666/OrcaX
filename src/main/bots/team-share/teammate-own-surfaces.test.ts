@@ -10,15 +10,7 @@ import { physicalReload } from '../../runtime/agent-session/lifecycle/structured
 import { chatTabCommandsSettled } from '../../runtime/terminal/layout/session-layout-apply.test-fixture'
 import { getRuntimeBrowserPageRegistry } from '../../runtime/browser/client-pages/runtime-browser-page-registry'
 import { getBrowserHostLeaseRegistry } from '../../runtime/browser-host/leases/browser-host-lease-registry-instance'
-import {
-  O,
-  OTHER,
-  rig,
-  sessions,
-  settleTeammateRig,
-  TEAMMATE,
-  type Tabs
-} from './teammate-tabs.test-support'
+import { O, rig, settleTeammateRig, TEAMMATE, type Tabs } from './teammate-tabs.test-support'
 import { TEAMMATE_HOMES_SESSION_PARTITION } from '../../../shared/workspace-session/teammate-homes-session-partition'
 import { ownerWindowProbe } from './owner-window-probe.test-support'
 import { personWorkspaceKey } from '../../../shared/workspace/identity/person-workspace-key'
@@ -42,7 +34,6 @@ import { BROWSER_CLIENT_AUTOMATION_HOST_CAPABILITY } from '../../../shared/brows
 import { BROWSER_CLIENT_PAGE_INITIALIZATION_CAPABILITY } from '../../../shared/browser/client-hosting/browser-client-host-protocol'
 import { installHookStatusSessionTabsRepublish } from '../../agent-hooks/runtime/hook-status-session-tabs-republish'
 import type { AgentHookStatusRowMutation } from '../../agent-hooks/server/server-types'
-import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
 
 afterEach(async () => {
   setRuntimeBrowserCommandsFactory(null)
@@ -96,7 +87,7 @@ it('opens a teammate’s terminal, page and file in their own list alone, each s
   expect(mates.tabs.at(-1)).toMatchObject({ type: 'markdown', relativePath: 'notes/plan.md' })
   expect((await r.list('mate-desk')).activeTabId).toBe(file)
   expect(await ownersSide(r)).toBe(before)
-  expect(sessions(await r.list('other-desk'))).toEqual([r.homeOf(OTHER)])
+  expect((await r.list('other-desk')).tabs).toEqual([])
   // The owner's census never names the teammate's terminal, so no window of the owner's adopts it.
   const census = z
     .object({ terminals: z.array(z.looseObject({ ptyId: z.string().nullable() })) })
@@ -261,12 +252,11 @@ function hookStatusRows(r: Rig): {
   return { report: (after) => mutate?.({ before: null, after }), uninstall }
 }
 
-it('keeps a hook status from a teammate’s terminal or chat out of the owner’s list', async () => {
+it('keeps hook statuses from legacy teammate terminals and unknown panes out of the owner’s list', async () => {
   const r = await rig()
   startTerminalsOnTheHost(r)
   await openTerminal(r, 'owner-desk')
   const matesTerminal = await openTerminal(r, 'mate-desk')
-  const matesChat = await r.create('mate-desk')
   await chatTabCommandsSettled()
   const hooks = hookStatusRows(r)
   const ownersFrames = await r.subscribe('owner-phone')
@@ -278,15 +268,8 @@ it('keeps a hook status from a teammate’s terminal or chat out of the owner’
 
   // An agent in Mate's terminal reports as a hook script does: its pane and workspace, no handle.
   const [tabId, leafId] = matesTerminal.id.split('::')
-  let matesBefore = matesFrames.length
+  const matesBefore = matesFrames.length
   hooks.report({ paneKey: makePaneKey(tabId!, leafId!), worktreeId: r.workspace })
-  await vi.waitFor(() => expect(matesFrames.length).toBeGreaterThan(matesBefore))
-  // Mate's chat runs a turn.
-  matesBefore = matesFrames.length
-  hooks.report({
-    paneKey: chatPaneKey(matesChat),
-    worktreeId: r.workspace
-  })
   await vi.waitFor(() => expect(matesFrames.length).toBeGreaterThan(matesBefore))
   // A row no chat, terminal or pane here names (its terminal long gone) reaches no list.
   hooks.report({ paneKey: makePaneKey(randomUUID(), randomUUID()), worktreeId: r.workspace })

@@ -53,7 +53,7 @@ export async function createOrcadProfileStateStartup(
 ): Promise<OrcadProfileStateStartup> {
   const wsl = desktopCoreWslStartup
   initOrcaProfilePaths()
-  retireCloudState(userDataPath)
+  await retireCloudState(userDataPath)
   const profile = ensureActiveOrcaProfile(userDataPath)
   await wsl?.beforeDriveAnswers(profile.profile.id)
   // As main does: install the access gate's mapped-drive checks, then seed saved drive answers,

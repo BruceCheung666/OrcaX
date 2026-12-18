@@ -1,7 +1,4 @@
-// A teammate's own workspace in a shared agent's Home lives as long as their share: removing it ends
-// their terminals and pages and drops their list and saved row, and leaves the owner's as they were.
-// It is main's to end, whatever the owner's window is doing, and a share gone while Orca was off
-// ends at startup.
+// Legacy workspaces must be cleared without touching the owner's tabs or processes.
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, vi } from 'vitest'
 import { toAppSshPtyId } from '../../../shared/remote-runtime/ssh/ssh-pty-id'
@@ -20,9 +17,6 @@ import {
   servePagesHeadless
 } from './teammate-browser-pages.test-support'
 import { ownerWindowProbe } from './owner-window-probe.test-support'
-import { withTeamSharingOn } from './team-sharing-switch.test-fixture'
-
-withTeamSharingOn()
 
 afterEach(async () => {
   setRuntimeBrowserCommandsFactory(null)
@@ -55,10 +49,7 @@ it('ends a removed teammate’s terminals and pages and drops their own workspac
   })
   const ownerBefore = await probe.ownerState()
   try {
-    await r.call('owner-desk', 'bots.teamShares.remove', {
-      botId: TEAMMATE.botId,
-      shareId: `share-${TEAMMATE.accountId}`
-    })
+    await r.runtime.endUnsharedTeammateWorkspaces()
     await chatTabCommandsSettled()
 
     expect(r.runtime['ptysById'].get(terminal.ptyId)?.connected ?? false).toBe(false)
@@ -82,10 +73,7 @@ it('ends a removed teammate’s terminals in main while the owner’s window rel
   await chatTabCommandsSettled()
   // A renderer restart begins: the window's graph is not ready to read.
   r.runtime['beginGraphReload'](r.runtime['authoritativeWindowId'] ?? 1)
-  await r.call('owner-desk', 'bots.teamShares.remove', {
-    botId: TEAMMATE.botId,
-    shareId: `share-${TEAMMATE.accountId}`
-  })
+  await r.runtime.endUnsharedTeammateWorkspaces()
 
   expect(r.runtime['ptysById'].get(terminal.ptyId)?.connected ?? false).toBe(false)
   expect(r.runtime['mobileSessionTabsByWorktree'].get(homeKey(r))).toBeUndefined()
@@ -111,8 +99,6 @@ it('ends at startup a teammate’s workspace whose share went while Orca was off
     ],
     kill: (ptyId) => (killed.push(ptyId), controller.kill(ptyId))
   })
-  // The share is gone with no teardown, as when it was removed from another of the owner's computers.
-  await r.runtime.bots.update(TEAMMATE.botId, () => ({ shares: [] }))
   const saved = () => r.runtime['store']?.getWorkspaceSession?.(TEAMMATE_HOMES_SESSION_PARTITION)
   expect(saved()?.unifiedTabs?.[K]).toHaveLength(1)
 
@@ -123,33 +109,6 @@ it('ends at startup a teammate’s workspace whose share went while Orca was off
   )
   await vi.waitFor(() => expect(saved()?.unifiedTabs?.[K] ?? []).toEqual([]))
   expect(r.runtime['mobileSessionTabsByWorktree'].get(K)).toBeUndefined()
-})
-
-it('keeps at startup a teammate’s workspace shared again while the hosts are still listing', async () => {
-  const r = await rig()
-  startTerminalsOnTheHost(r)
-  const K = homeKey(r)
-  const terminal = await openTerminal(r, 'mate-desk')
-  await chatTabCommandsSettled()
-  const shares = r.runtime.bots.list().find((bot) => bot.id === TEAMMATE.botId)!.shares
-  await r.runtime.bots.update(TEAMMATE.botId, () => ({ shares: [] }))
-  const controller = r.runtime['ptyController']!
-  const killed: string[] = []
-  r.runtime.setPtyController({
-    ...controller,
-    // The owner shares the agent with them again while the hosts' inventory is in flight.
-    listProcesses: async () => {
-      await r.runtime.bots.update(TEAMMATE.botId, () => ({ shares }))
-      return []
-    },
-    kill: (ptyId) => (killed.push(ptyId), controller.kill(ptyId))
-  })
-
-  await r.runtime.endUnsharedTeammateWorkspaces({ inventory: true })
-
-  expect(killed).toEqual([])
-  expect(r.runtime['ptysById'].get(terminal.ptyId)?.connected).toBe(true)
-  expect(r.runtime['mobileSessionTabsByWorktree'].get(K)?.tabs).toHaveLength(1)
 })
 
 it('drops a removed teammate’s workspace held only in fields beside its tabs (S-8)', async () => {
@@ -168,7 +127,6 @@ it('drops a removed teammate’s workspace held only in fields beside its tabs (
     },
     TEAMMATE_HOMES_SESSION_PARTITION
   )
-  await r.runtime.bots.update(TEAMMATE.botId, () => ({ shares: [] }))
 
   await r.runtime.endUnsharedTeammateWorkspaces()
 

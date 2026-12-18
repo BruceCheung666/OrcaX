@@ -9,7 +9,6 @@ import {
 import { showBotSessionTab } from '../bot-session-tab-show'
 import { chatTabCommandsSettled } from '../../runtime/terminal/layout/session-layout-apply.test-fixture'
 import { bindPaneFirst } from '../../runtime/terminal/layout/bind-first-pane.test-fixture'
-import { botShareAsker } from './bot-share-chats'
 import { readBotConversationActsFor } from '../bot-conversation-acts-for'
 import { setRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import { ownerWindowProbe } from './owner-window-probe.test-support'
@@ -22,10 +21,8 @@ import {
   O,
   OTHER,
   rig,
-  SCOPE,
   sessions,
   settleTeammateRig,
-  SHARED,
   stubUserData,
   Tabs,
   TEAMMATE
@@ -211,26 +208,28 @@ it('never returns to a closed tab when it opens again, after a restart too (#502
   expect(fresh.mine().chats).toEqual([B, C])
 })
 
-it('lists a teammate’s chats in the owner’s chat list under their name; the owner opening one changes only the owner’s list', async () => {
+it('keeps legacy chat attribution out of the local tree and opens the chat only for the owner', async () => {
   const r = await rig()
-  // Their New chat acts for them, so it lists under their name once it holds a turn; an empty chat
-  // lists for no one (the seeded C stands in for one that has talked).
-  // The new chat's agent home is made under the app's data folder: the test's own.
   stubUserData()
   const started = z
     .object({ sessionId: z.string() })
     .parse(await r.call('mate-desk', 'bots.session.start', { botId: TEAMMATE.botId }))
   expect(readBotConversationActsFor(r.runtime, started.sessionId)?.actsFor).toEqual([
-    botShareAsker(SHARED, SCOPE)
+    {
+      kind: 'person',
+      source: 'orca',
+      userId: TEAMMATE.accountId,
+      name: 'Teammate',
+      role: 'member',
+      workspaceId: null
+    }
   ])
   const Tree = z.object({
     chats: z.array(z.looseObject({ chatId: z.string(), person: z.unknown().optional() }))
   })
   const tree = Tree.parse(await r.call('owner-desk', 'bots.chatTree', { botId: TEAMMATE.botId }))
-  expect(tree.chats.find((chat) => chat.chatId === C)?.person).toEqual({
-    accountId: TEAMMATE.accountId,
-    name: 'Mate'
-  })
+  expect(tree.chats.map((chat) => chat.chatId)).toContain(C)
+  expect(tree.chats.every((chat) => chat.person === undefined)).toBe(true)
   await r.reveal('mate-desk', C)
   // Their tab lists; who sends as which pane is the workspace's, and the owner's open adds C's.
   const mates = async () => JSON.stringify([r.mine(), r.mineSaved()])
@@ -312,19 +311,19 @@ it('never opens a tab in the host’s window for a teammate’s terminal with no
   }
 })
 
-it('shows a teammate’s chat the agent publishes during its turn in their list, never the owner’s', async () => {
+it('keeps a removed account’s published chat out of both lists', async () => {
   const r = await rig()
   const bot = r.runtime.bots.list()[0]!
   // The agent's own publish (a turn's, a request's): no one called, so the chat's stamp decides.
   await showBotSessionTab(r.runtime, bot, C)
   await chatTabCommandsSettled()
 
-  expect(r.mine().chats).toEqual([C])
+  expect(r.mine().chats).toEqual([])
   expect(await r.hostChats()).toEqual([])
   // The owner's own chat goes to the owner's list.
   await showBotSessionTab(r.runtime, bot, O)
   expect(await r.hostChats()).toEqual([O])
-  expect(r.mine().chats).toEqual([C])
+  expect(r.mine().chats).toEqual([])
 })
 
 it('publishes an owner’s turn after a teammate’s call to the owner’s list alone', async () => {
@@ -360,30 +359,6 @@ it('restores the owner’s Home on a cold start a teammate’s first call begins
   expect(fresh.mine().chats).toEqual([C])
   expect(await fresh.hostChats()).toEqual([O])
   expect(sessions(await fresh.list('owner-desk'))).toEqual([O])
-})
-
-it('leaves the owner’s list as it was when a teammate starts a new Home Chat', async () => {
-  const r = await rig()
-  const Opened = z.object({ sessionId: z.string() })
-  stubUserData()
-  const home = Opened.parse(
-    await r.call('mate-desk', 'bots.chat.open', { botId: TEAMMATE.botId })
-  ).sessionId
-  // The owner opens the teammate's Home Chat in the owner's own list.
-  await r.reveal('owner-desk', home)
-  await r.reveal('mate-desk', home)
-  expect(r.mine().chats).toContain(home)
-  const before = await r.list('owner-desk')
-
-  const reset = Opened.parse(
-    await r.call('mate-desk', 'bots.chat.reset', { botId: TEAMMATE.botId })
-  ).sessionId
-  await chatTabCommandsSettled()
-
-  expect(reset).not.toBe(home)
-  expect(sessions(await r.list('owner-desk'))).toEqual(sessions(before))
-  expect(await r.hostChats()).toEqual([home])
-  expect(r.mine().chats).not.toContain(home)
 })
 
 it('renames a teammate’s terminal in a worker workspace through the host window, as for anyone', async () => {
@@ -456,8 +431,7 @@ describe('a teammate’s devices, once their reads come from their own workspace
     expect(sessions(phone)).toEqual([B, C])
     expect(desk.activeTabId).toBe(`agent-session:${C}`)
     expect(phone.activeTabId).toBe(`agent-session:${B}`)
-    // Another teammate of the same agent has their own list: their Home alone.
-    expect(sessions(await r.list('other-desk'))).toEqual([r.homeOf(OTHER)])
+    expect((await r.list('other-desk')).tabs).toEqual([])
   })
 
   it('lists a teammate’s Home in listAll and subscribeAll with no host tab there (#50219 round 1, 1)', async () => {

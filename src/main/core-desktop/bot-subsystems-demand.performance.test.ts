@@ -4,10 +4,6 @@ import { composeWorktreeHostIdentity } from '../../shared/worktree/host-qualifie
 import { hasWorktreeConversationLinks } from '../persistence/loading-store/worktree-metadata/worktree-host-meta-projection'
 import { profileUsesBotSubsystems } from './bot-subsystems-demand'
 
-const auth = vi.hoisted(() => ({ signedIn: false }))
-vi.mock('../orca-profiles/cloud-auth/active-team-capabilities', () => ({
-  getActiveOrcaProfileAccount: () => (auth.signedIn ? {} : null)
-}))
 vi.mock('../imessage/imessage-switch', () => ({ imessageConnectorOn: () => false }))
 vi.mock('../orca-profiles/profile-storage-paths', () => ({
   getProfileUserDataPath: () => '/missing-profile-29967'
@@ -53,9 +49,6 @@ it('bounds startup metadata reads independently of host count', async () => {
       expect(reads).toBeLessThanOrEqual(budget)
     }
     await demand(false, 500)
-    auth.signedIn = true
-    await demand(true, 0)
-    auth.signedIn = false
     for (linkAt of [0, 499]) {
       hostId = 'local'
       await demand(true, 500)

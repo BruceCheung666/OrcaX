@@ -37,7 +37,7 @@ export const CONNECTOR_CONTRACT_VERSION = 1
 export { CONNECTOR_PATHS } from './connector-cloud-paths'
 
 /** The services a person connects in one browser trip (subset of connect-messages.ts in the
- *  cloud contract; checked by connector-mirrored-constants.test.ts). */
+ *  cloud contract). */
 export { CONNECTOR_CONNECT_SOURCES, type ConnectorConnectSource } from './connector-return-link-url'
 
 /** An operation fenced to an Orca account that is no longer active. */

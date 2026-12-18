@@ -5,6 +5,7 @@ import {
   linkSync,
   mkdtempSync,
   readFileSync,
+  symlinkSync,
   unlinkSync,
   writeFileSync,
   mkdirSync,
@@ -147,21 +148,45 @@ describe('profile index store', () => {
     const folder = join(testState.dir, 'profiles', 'work')
     mkdirSync(folder, { recursive: true })
     writeFileSync(path, JSON.stringify(index))
-    writeFileSync(`${path}.bak`, JSON.stringify(index))
+    const backup = { ...index, profiles: [{ ...profile, name: 'Previous' }] }
+    writeFileSync(`${path}.bak`, JSON.stringify(backup))
     writeFileSync(join(folder, 'account-session.json.enc'), 'old')
     writeFileSync(join(folder, 'provider-token.enc'), 'local')
     writeFileSync(join(testState.dir, 'connector-host-key.json'), 'old')
 
-    retireCloudState(testState.dir)
+    await retireCloudState(testState.dir)
     const active = ensureActiveOrcaProfile()
 
     expect(active.profile).toMatchObject({ id: 'work', kind: 'local' })
     expect(active.profile.cloud).toBeUndefined()
     expect(readJson(path)).toEqual(active.index)
-    expect(readJson(`${path}.bak`)).toEqual(active.index)
+    expect(readJson(`${path}.bak`)).toEqual({
+      ...active.index,
+      profiles: [{ ...active.profile, name: 'Previous' }]
+    })
     expect(existsSync(join(folder, 'account-session.json.enc'))).toBe(false)
     expect(existsSync(join(testState.dir, 'connector-host-key.json'))).toBe(false)
     expect(readFileSync(join(folder, 'provider-token.enc'), 'utf8')).toBe('local')
+  })
+
+  it('never deletes credentials or intents through linked directories during retirement', async () => {
+    const { retireCloudState } = await import('./retire-cloud-state')
+    const profiles = join(testState.dir, 'profiles')
+    const local = join(profiles, 'local')
+    const outside = join(testState.dir, 'outside')
+    mkdirSync(local, { recursive: true })
+    mkdirSync(outside)
+    const session = join(outside, 'account-session.json.enc')
+    const intent = join(outside, `${'a'.repeat(64)}.json`)
+    writeFileSync(session, 'keep')
+    writeFileSync(intent, 'keep')
+    symlinkSync(outside, join(profiles, 'linked'), 'junction')
+    symlinkSync(outside, join(local, 'artifact-create-intents'), 'junction')
+
+    await retireCloudState(testState.dir)
+
+    expect(readFileSync(session, 'utf8')).toBe('keep')
+    expect(readFileSync(intent, 'utf8')).toBe('keep')
   })
 
   const posixIt = process.platform === 'win32' ? it.skip : it

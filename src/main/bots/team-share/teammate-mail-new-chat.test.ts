@@ -1,6 +1,3 @@
-// A teammate's agent mails the shared agent over the share: with `--chat new` the chat that opens is
-// the teammate's own everywhere (their list, the Chats person, their work, their workers' tabs),
-// whoever else their sending turn was answering.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import { EVENT_ONLY_SCHEDULE } from '../../../shared/automation-event-triggers'
@@ -15,25 +12,13 @@ import { runtimeBotChats } from '../bot-chat-session'
 import { botHomeOfChat, readBotConversationActsFor } from '../bot-conversation-acts-for'
 import { closeMemberChat } from '../bot-mail-chat'
 import { runtimeBotWaits } from '../bot-waits'
-import { teammateTabListKey } from './teammate-rules'
-import { bot, sessionCreator, stampedDispatch } from './home-worker-start.test-support'
-import {
-  O,
-  rig,
-  SCOPE,
-  settleTeammateRig,
-  stubUserData,
-  TEAMMATE
-} from './teammate-tabs.test-support'
-import { botShareChatIsTheirs } from './bot-share-chats'
-import { workerTabPerson } from './chat-tab-person'
-import { readWorkPeople } from './work-person'
+import { bot, sessionCreator } from './home-worker-start.test-support'
+import { O, rig, settleTeammateRig, stubUserData, TEAMMATE } from './teammate-tabs.test-support'
 
 afterEach(settleTeammateRig)
 
 type Rig = Awaited<ReturnType<typeof rig>>
 
-const MATE_LIST = teammateTabListKey(TEAMMATE)
 // Someone in Slack the teammate's agent is answering while it sends.
 const GUEST = { kind: 'person', source: 'slack', userId: 'U-guest', workspaceId: 'T-1', role: null }
 
@@ -70,95 +55,21 @@ async function mail(
   return to.slice('orca_session_id:'.length)
 }
 
-it("lists a teammate's `--chat new` chat as theirs, whoever else their agent was answering", async () => {
+it('refuses a removed teammate’s Home without delivering their request to the owner', async () => {
   const r = await rig()
   await r.reveal('owner-desk', O)
-  const hostBefore = await r.hostChats()
-
-  const plain = await mail(r, TEAMMATE, 'new', [{ kind: 'owner' }])
-  const mixed = await mail(r, TEAMMATE, 'new', [{ kind: 'owner' }, GUEST])
-  const home = await mail(r, TEAMMATE, undefined, [{ kind: 'owner' }, GUEST])
-  const owners = await mail(r, null, 'new', [{ kind: 'owner' }])
-
-  const person = (chat: string) => r.runtime.chatTabPersonOf(chat)
-  expect({ plain: person(plain), mixed: person(mixed), owners: person(owners) }).toEqual({
-    plain: MATE_LIST,
-    mixed: MATE_LIST,
-    owners: 'owner'
-  })
-  expect(home).toBe(r.homeOf())
-  expect(r.mine().chats).toEqual([plain, mixed])
-  expect(r.mineSaved()).toEqual([plain, mixed])
-  expect(await r.hostChats()).toEqual([...hostBefore, owners])
-  // The Slack person still gets their answer: the chat acts for them beside the teammate.
-  expect(readBotConversationActsFor(r.runtime, mixed)?.actsFor).toEqual([
-    {
-      kind: 'person',
-      source: 'orca',
-      userId: TEAMMATE.accountId,
-      name: 'Mate',
-      role: 'member',
-      workspaceId: null
-    },
-    GUEST
-  ])
-  expect(readBotConversationActsFor(r.runtime, owners)).toEqual({ actsFor: [{ kind: 'owner' }] })
-
-  // A mixed chat from before requests named their sender: as it was, the owner's.
-  const old = 'chat-old-mixed-0001'
-  r.runtime.getOrchestrationDb().recordBotConversationActsFor(old, {
-    actsFor: readBotConversationActsFor(r.runtime, mixed)!.actsFor
-  })
-  const MATE = { accountId: TEAMMATE.accountId }
-  const chats = [plain, mixed, owners, old]
-  /** Whose each chat is to every reader: the Chats person and the status row (`readWorkPeople`), the
-   *  teammate's "mine" filter and Activity, and the tab of a worker the chat starts. */
-  const whose = () => {
-    const people = readWorkPeople(r.runtime, { chats: chats.map((chatId) => ({ chatId })) }).chats
-    const mine = botShareChatIsTheirs(r.runtime, SCOPE)
-    return Object.fromEntries(
-      chats.map((chatId) => [
-        chatId,
-        {
-          person: people.get(chatId),
-          mine: mine(chatId),
-          workerTab:
-            chatId === old
-              ? undefined
-              : workerTabPerson(
-                  r.runtime.bots.list(),
-                  stampedDispatch(r, sessionCreator(chatId)),
-                  r.workspace
-                )
-        }
-      ])
-    )
-  }
-  const theirs = { person: MATE, mine: true, workerTab: MATE_LIST }
-  const ownerOwn = { person: 'owner', mine: false, workerTab: 'owner' }
-  expect(whose()).toEqual({
-    [plain]: theirs,
-    [mixed]: theirs,
-    [owners]: ownerOwn,
-    [old]: { person: 'owner', mine: false, workerTab: undefined }
-  })
-
-  // Their share removed: the mixed chat falls back as their plain one does.
-  r.profile.saveBot({
-    ...bot(r),
-    shares: bot(r).shares?.filter(
-      (share) => share.kind !== 'account' || share.accountId !== TEAMMATE.accountId
-    )
-  })
-  const removed = { person: MATE, mine: true, workerTab: 'no-one' }
-  expect(whose()).toMatchObject({ [plain]: removed, [mixed]: removed, [owners]: ownerOwn })
-  expect({ plain: person(plain), mixed: person(mixed) }).toEqual({
-    plain: 'no-one',
-    mixed: 'no-one'
-  })
+  const before = await r.ownerView()
+  await expect(mail(r, TEAMMATE, undefined, [{ kind: 'owner' }, GUEST])).rejects.toThrow(
+    'bot_not_shared'
+  )
+  expect(r.homeOf()).toBeNull()
+  expect(await r.ownerView()).toBe(before)
+  expect(
+    r.runtime.getOrchestrationDb().getMessageById(`msg_${String(sequence).padStart(12, '0')}`)
+  ).toBeUndefined()
 })
 
-describe("closed mixed chat's fallback mail lands in the teammate's Home", () => {
+describe('closed chats fall back to the local owner’s Home', () => {
   type FallbackChat = 'plain' | 'mixed' | 'owners' | 'old'
 
   const FALLBACK_CHATS: readonly FallbackChat[] = ['plain', 'mixed', 'owners', 'old']
@@ -166,15 +77,11 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
   async function setupClosedFallbackRig() {
     const r = await rig()
     const agent = bot(r)
-    const mateHome = await runtimeBotChats(r.runtime).ensure(agent.id, {
-      accountId: TEAMMATE.accountId
-    })
     const ownerHome = await runtimeBotChats(r.runtime).ensure(agent.id, 'owner')
-    expect(mateHome).not.toBe(ownerHome)
-
     const plain = await mail(r, TEAMMATE, 'new', [{ kind: 'owner' }])
     const mixed = await mail(r, TEAMMATE, 'new', [{ kind: 'owner' }, GUEST])
     const owners = await mail(r, null, 'new', [{ kind: 'owner' }])
+    expect(readBotConversationActsFor(r.runtime, owners)).toEqual({ actsFor: [{ kind: 'owner' }] })
     // A mixed chat created before requests recorded list_holder: keeps falling back to owner's Home.
     const old = await mail(r, TEAMMATE, 'new', [{ kind: 'owner' }, GUEST])
     r.runtime
@@ -184,12 +91,12 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
 
     const chats: Record<FallbackChat, string> = { plain, mixed, owners, old }
     const expectedHome: Record<FallbackChat, string> = {
-      plain: mateHome,
-      mixed: mateHome,
+      plain: ownerHome,
+      mixed: ownerHome,
       owners: ownerHome,
       old: ownerHome
     }
-    return { r, mateHome, ownerHome, chats, expectedHome }
+    return { r, ownerHome, chats, expectedHome }
   }
 
   /** Closes the chat so it no longer takes mail, handing over any Runs bound to it. */
@@ -209,7 +116,7 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
     return ids
   }
 
-  it("routes a closed mixed chat's worker report to the teammate's Home", async () => {
+  it("routes a closed mixed chat's worker report to the owner's Home", async () => {
     const { r, chats, expectedHome } = await setupClosedFallbackRig()
     const db = r.runtime.getOrchestrationDb()
     const agentId = bot(r).id
@@ -266,20 +173,13 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
 
     expect(results).toEqual(expectedHome)
 
-    // Share removed: mixed chat falls back to owner's Home, same as a plain teammate chat.
-    r.profile.saveBot({
-      ...bot(r),
-      shares: bot(r).shares?.filter(
-        (share) => share.kind !== 'account' || share.accountId !== TEAMMATE.accountId
-      )
-    })
     expect({
       plain: botHomeOfChat(r.runtime, bot(r), chats.plain),
       mixed: botHomeOfChat(r.runtime, bot(r), chats.mixed)
     }).toEqual({ plain: 'owner', mixed: 'owner' })
   })
 
-  it("routes a closed mixed chat's item mail to the teammate's Home", async () => {
+  it("routes a closed mixed chat's item mail to the owner's Home", async () => {
     const { r, chats, expectedHome } = await setupClosedFallbackRig()
     const db = r.runtime.getOrchestrationDb()
     const agentId = bot(r).id
@@ -317,8 +217,8 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
     }
   })
 
-  it("routes a wait made in a closed mixed chat to the teammate's Home", async () => {
-    const { r, mateHome, ownerHome, chats } = await setupClosedFallbackRig()
+  it("routes a wait made in a closed mixed chat to the owner's Home", async () => {
+    const { r, ownerHome, chats } = await setupClosedFallbackRig()
     const agentId = bot(r).id
     const waitTrigger = {
       ...EVENT_ONLY_SCHEDULE,
@@ -357,8 +257,8 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
     }
 
     expect(stampedHomes).toEqual({
-      plain: TEAMMATE.accountId,
-      mixed: TEAMMATE.accountId,
+      plain: undefined,
+      mixed: undefined,
       owners: undefined,
       old: undefined
     })
@@ -384,26 +284,11 @@ describe("closed mixed chat's fallback mail lands in the teammate's Home", () =>
     }
 
     await vi.waitFor(async () => {
-      const mateCards = await readWaitEndedIds(r, mateHome)
-      const ownerCards = await readWaitEndedIds(r, ownerHome)
-      expect(mateCards.length + ownerCards.length).toBe(8)
+      expect(await readWaitEndedIds(r, ownerHome)).toHaveLength(8)
     })
 
-    expect(new Set(await readWaitEndedIds(r, mateHome))).toEqual(
-      new Set([
-        created.get('plain')!.id,
-        unstamped.get('plain')!.id,
-        created.get('mixed')!.id,
-        unstamped.get('mixed')!.id
-      ])
-    )
     expect(new Set(await readWaitEndedIds(r, ownerHome))).toEqual(
-      new Set([
-        created.get('owners')!.id,
-        unstamped.get('owners')!.id,
-        created.get('old')!.id,
-        unstamped.get('old')!.id
-      ])
+      new Set([...created.values(), ...unstamped.values()].map((wait) => wait.id))
     )
   })
 })

@@ -24,14 +24,6 @@ const PAIRED_WORKSPACE = folderWorkspaceKey('paired-workspace-1')
 
 const LOCAL_WORKSPACE = folderWorkspaceKey('owner-local-workspace-1')
 
-const EMPTY_LOCAL_SESSION: WorkspaceSessionState = {
-  activeRepoId: null,
-  activeWorktreeId: null,
-  activeTabId: null,
-  tabsByWorktree: {},
-  terminalLayoutsByTabId: {}
-}
-
 function makeSplitPartition(args: {
   workspaceKey: WorkspaceKey
   hostId: ExecutionHostId
@@ -196,128 +188,6 @@ describe('listRuntimeSessionHostsForStartup', () => {
     resetTabStore()
   })
 
-  it('restores a teammate saved split when paired environments are empty and the host is only in shared hosts', async () => {
-    // Matches the teammate startup input shape: empty paired-environment store, local repos only,
-    // and the shared workspace host listed only through the shared-hosts registry.
-    vi.stubGlobal('window', {
-      api: {
-        runtimeEnvironments: {
-          list: async () => []
-        },
-        sharedBotHosts: {
-          list: async () => ({
-            hosts: [
-              {
-                environmentId: SHARED_ENV_ID,
-                shareId: 'share-1',
-                botId: 'agent-1',
-                botName: 'Workspace Agent',
-                ownerName: 'Owner',
-                link: 'offline' as const,
-                holds: false,
-                held: []
-              }
-            ],
-            sharing: true
-          })
-        }
-      }
-    })
-
-    const sharedPartition = makeSplitPartition({
-      workspaceKey: SHARED_WORKSPACE,
-      hostId: SHARED_HOST_ID,
-      leftGroupId: 'group-left',
-      rightGroupId: 'group-right',
-      chatTabId: 'structured-agent-session-8f2b018e-a050-40b2-bee1-2cbd2a75a6cc',
-      chatSessionId: '8f2b018e-a050-40b2-bee1-2cbd2a75a6cc',
-      terminalTabId: 'web-terminal-81384d9c-255e-4cb5-ae4d-038ff255fd0d'
-    })
-    const localRepos = [
-      { id: 'local-repo-1', connectionId: null, executionHostId: undefined },
-      { id: 'local-repo-2', connectionId: null, executionHostId: undefined }
-    ]
-    const partitionsRead: string[] = []
-    const sessionApi = {
-      get: async (hostId?: ExecutionHostId) => {
-        partitionsRead.push(hostId ?? 'local')
-        return hostId === SHARED_HOST_ID ? sharedPartition : EMPTY_LOCAL_SESSION
-      }
-    }
-
-    const startupHosts = await listRuntimeSessionHostsForStartup()
-    const sessionRead = await fetchWorkspaceSessionWithRuntimeHostOwners(
-      sessionApi,
-      localRepos,
-      startupHosts.hostIds,
-      startupHosts.sshHostIdByRuntimeHostId
-    )
-    const options = {
-      additionalValidWorkspaceKeys: collectFolderWorkspaceKeysFromSession(sessionRead.session)
-    }
-    useAppStore.getState().hydrateWorkspaceSession(sessionRead.session, {
-      ...sessionRead,
-      ...options
-    })
-    useAppStore.getState().hydrateTabsSession(sessionRead.session, options)
-
-    const state = useAppStore.getState()
-    expect(partitionsRead).toEqual(['local', SHARED_HOST_ID])
-    expect(sessionRead.hydratedRuntimeSessionHostIds).toEqual([SHARED_HOST_ID])
-    expect(sessionRead.runtimeHostIdByWorkspaceSessionKey[SHARED_WORKSPACE]).toBe(SHARED_HOST_ID)
-    expect(
-      state.groupsByWorktree[SHARED_WORKSPACE]?.map((group) => ({
-        id: group.id,
-        tabOrder: group.tabOrder
-      }))
-    ).toEqual([
-      {
-        id: 'group-left',
-        tabOrder: ['structured-agent-session-8f2b018e-a050-40b2-bee1-2cbd2a75a6cc']
-      },
-      {
-        id: 'group-right',
-        tabOrder: ['web-terminal-81384d9c-255e-4cb5-ae4d-038ff255fd0d']
-      }
-    ])
-    expect(state.layoutByWorktree[SHARED_WORKSPACE]).toEqual({
-      type: 'split',
-      direction: 'horizontal',
-      first: { type: 'leaf', groupId: 'group-left' },
-      second: { type: 'leaf', groupId: 'group-right' },
-      ratio: 0.5
-    })
-  })
-
-  it('omits shared hosts at startup when team sharing is off or unknown', async () => {
-    for (const sharing of [false, null] as const) {
-      vi.stubGlobal('window', {
-        api: {
-          runtimeEnvironments: { list: async () => [] },
-          sharedBotHosts: {
-            list: async () => ({
-              hosts: [
-                {
-                  environmentId: SHARED_ENV_ID,
-                  shareId: 'share-1',
-                  botId: 'agent-1',
-                  botName: 'Workspace Agent',
-                  ownerName: 'Owner',
-                  link: 'offline' as const,
-                  holds: false,
-                  held: []
-                }
-              ],
-              sharing
-            })
-          }
-        }
-      })
-      const startupHosts = await listRuntimeSessionHostsForStartup()
-      expect(startupHosts.hostIds).toEqual([])
-    }
-  })
-
   it('keeps owner local and paired-server startup restore byte-identical with and without shared hosts', async () => {
     const localPartition = makeSplitPartition({
       workspaceKey: LOCAL_WORKSPACE,
@@ -426,7 +296,7 @@ describe('listRuntimeSessionHostsForStartup', () => {
     const withShared = await runStartupRestore(true)
 
     expect(baseline.hostIds).toEqual([PAIRED_HOST_ID])
-    expect(withShared.hostIds).toEqual([PAIRED_HOST_ID, SHARED_HOST_ID])
+    expect(withShared.hostIds).toEqual([PAIRED_HOST_ID])
     expect(withShared.sshHostMapping).toEqual(baseline.sshHostMapping)
     expect(withShared.sshHostMapping).toEqual([[PAIRED_HOST_ID, 'ssh:ssh-target-1']])
 
@@ -448,14 +318,7 @@ describe('listRuntimeSessionHostsForStartup', () => {
       ratio: 0.5
     })
 
-    // Shared workspace split is restored only when shared hosts are included.
     expect(baseline.sharedWorkspace.layout).toBeUndefined()
-    expect(withShared.sharedWorkspace.layout).toEqual({
-      type: 'split',
-      direction: 'horizontal',
-      first: { type: 'leaf', groupId: 'shared-left' },
-      second: { type: 'leaf', groupId: 'shared-right' },
-      ratio: 0.5
-    })
+    expect(withShared.sharedWorkspace.layout).toBeUndefined()
   })
 })

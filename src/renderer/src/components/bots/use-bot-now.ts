@@ -60,12 +60,12 @@ export function useBotNow(bot: Bot | null): BotNowView {
   const pairedAsks = usePairedServerAsks(bot)
   return useMemo(
     () =>
-      botNowForReader(
+      botNowForReader<BotConnectorEntry, HostAccessRequest>(
         {
           activity,
           chatState,
           connectors,
-          accessRequests: [] as HostAccessRequest[],
+          accessRequests: [],
           waitingChats,
           pairedAsks
         },

@@ -1,6 +1,4 @@
-// A person's paired desktop or web stream viewer, driven through the host's real RPC dispatcher and
-// team Browser Use policy: viewing stays open to people, while agent callers stay refused.
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as HostMachine from '../../../src/main/runtime/hosts/platform-probe/runtime-host-machine'
 import type * as ServerUpdater from '../../../src/main/runtime/hosts/management/remote-server-updater'
 
@@ -35,12 +33,7 @@ import { STATUS_METHODS } from '../../../src/main/runtime/rpc/methods/host-manag
 import { LOCAL_CLI_RPC_CALLER } from '../../../src/main/runtime/rpc/callers/rpc-caller-identity'
 import type { OrcaRuntimeService } from '../../../src/main/runtime/orca-runtime'
 import { BrowserError } from '../../../src/main/browser/browser-error'
-import {
-  initializeActiveTeamProfile,
-  observeActiveTeamSession
-} from '../../../src/main/orca-profiles/cloud-auth/active-team-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../../src/shared/orca-profiles/orca-profiles'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../src/shared/orca-profiles/orca-cloud-team-policy'
+import { setAgentBrowserUseEnabledResolver } from '../../../src/main/browser/browser-team-policy'
 import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../src/shared/remote-runtime/cli-agent-caller-capability'
 import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import { WEB_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/web-runtime-client-capabilities'
@@ -85,35 +78,6 @@ const LOCAL_CLI: Transport = { caller: LOCAL_CLI_RPC_CALLER }
 // No declared client and no device: the runtime socket's default, the local orca CLI.
 const UNDECLARED_LOCAL: Transport = {}
 const SAVED_PAGE = 'host-saved-page'
-
-const TEAM_ROOT = '/orca-browser-stream-policy-test'
-function setTeamBrowserUse(allowed: boolean | undefined): void {
-  const cloud = {
-    userId: 'user_fixture',
-    cloudProfileId: 'cloud_fixture',
-    email: 'member@example.test',
-    linkedAt: 1,
-    activeOrgId: 'org_fixture'
-  }
-  const finish = initializeActiveTeamProfile(TEAM_ROOT, {
-    ...createDefaultLocalOrcaProfile(1),
-    cloud
-  })
-  finish({
-    accessToken: 'access-fixture',
-    refreshToken: 'refresh-fixture',
-    expiresAt: 2,
-    identity: cloud,
-    capabilities: {
-      flags: {
-        team_settings: true,
-        ...(allowed === undefined ? {} : { [ORCA_CLOUD_TEAM_POLICY_FLAGS.browserUse]: allowed })
-      },
-      teamPolicy: { orgIds: ['org_fixture'] },
-      refreshedAt: 1
-    }
-  })
-}
 
 /** A seeded host: the runtime calls each browser method reaches, with no real browser behind it. */
 function createHost(options: { advertiseScreencast?: boolean; tabShowError?: Error } = {}) {
@@ -297,9 +261,7 @@ afterEach(async () => {
   } catch (error) {
     errors.push(error)
   } finally {
-    const profile = createDefaultLocalOrcaProfile(1)
-    initializeActiveTeamProfile(TEAM_ROOT, profile)(undefined)
-    observeActiveTeamSession(TEAM_ROOT, profile.id, undefined)
+    setAgentBrowserUseEnabledResolver(null)
   }
   if (errors.length === 1) {
     throw errors[0]
@@ -309,12 +271,17 @@ afterEach(async () => {
   }
 })
 
-describe('stream viewer with team Browser Use off', () => {
+function disableAgentBrowserUse(): void {
+  setAgentBrowserUseEnabledResolver(() => false)
+}
+
+describe('stream viewer with Agent Browser Use disabled in Settings', () => {
+  beforeEach(disableAgentBrowserUse)
+
   it.each([
     ['paired desktop', PAIRED_DESKTOP],
     ['web client', WEB_CLIENT]
   ])('streams a fresh tab on the %s', async (_name, transport) => {
-    setTeamBrowserUse(false)
     const host = createHost()
     const viewer = connectViewer(host, transport)
     await openViewer(viewer)
@@ -328,7 +295,6 @@ describe('stream viewer with team Browser Use off', () => {
     ['paired desktop', PAIRED_DESKTOP],
     ['web client', WEB_CLIENT]
   ])('streams a saved tab on the %s', async (_name, transport) => {
-    setTeamBrowserUse(false)
     const host = createHost()
     const viewer = connectViewer(host, transport)
     viewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: SAVED_PAGE })
@@ -337,7 +303,7 @@ describe('stream viewer with team Browser Use off', () => {
       environmentId: 'env-1',
       remotePageId: SAVED_PAGE
     })
-    expect(host.reached.tabCreate).toBe(0)
+    expect(host.reached).toEqual({ tabShow: 1, tabCreate: 0, screencast: 1 })
     expect(viewer.failures).toEqual([])
   })
 
@@ -346,7 +312,6 @@ describe('stream viewer with team Browser Use off', () => {
     ['the local CLI', LOCAL_CLI],
     ['an undeclared local client', UNDECLARED_LOCAL]
   ])('refuses %s before any browser handler runs', async (_name, transport) => {
-    setTeamBrowserUse(false)
     const fresh = createHost()
     const freshViewer = connectViewer(fresh, transport)
     await openViewer(freshViewer, () =>
@@ -377,7 +342,6 @@ describe('stream viewer with team Browser Use off', () => {
   })
 
   it('goes live when the host says ready before the subscribe returns', async () => {
-    setTeamBrowserUse(false)
     const host = createHost()
     const viewer = connectViewer(host, PAIRED_DESKTOP)
     await openViewer(viewer)
@@ -385,7 +349,6 @@ describe('stream viewer with team Browser Use off', () => {
   })
 
   it("ends the host's stream when the pane's open teardown runs", async () => {
-    setTeamBrowserUse(false)
     const host = createHost()
     const viewer = connectViewer(host, WEB_CLIENT)
     const close = await openViewer(viewer)
@@ -394,15 +357,13 @@ describe('stream viewer with team Browser Use off', () => {
     await vi.waitFor(() => expect(host.streams.ended).toBe(1), OUTCOME_WAIT)
   })
 
-  it('treats a declared client with no identity as a person, as before', async () => {
-    setTeamBrowserUse(false)
+  it('streams for a declared runtime client without a device identity', async () => {
     const host = createHost()
     const viewer = connectViewer(host, { clientKind: 'runtime' })
     await openViewer(viewer)
   })
 
   it('closes a saved tab whose page the host no longer has, without making a new one', async () => {
-    setTeamBrowserUse(false)
     const host = createHost()
     const viewer = connectViewer(host, PAIRED_DESKTOP)
     viewer.harness.seedStoredHandle({ environmentId: 'env-1', remotePageId: 'host-gone-page' })
@@ -418,7 +379,6 @@ describe('stream viewer with team Browser Use off', () => {
   })
 
   it('keeps a saved tab and shows the stopped notice when the host fails another way', async () => {
-    setTeamBrowserUse(false)
     const host = createHost({
       tabShowError: new BrowserError('browser_navigation_failed', 'The page could not load.')
     })
@@ -436,7 +396,6 @@ describe('stream viewer with team Browser Use off', () => {
   })
 
   it('shows the unsupported notice when the host does not advertise streaming', async () => {
-    setTeamBrowserUse(false)
     const host = createHost({ advertiseScreencast: false })
     const viewer = connectViewer(host, PAIRED_DESKTOP)
     await openViewer(viewer, () => expect(viewer.harness.currentStatusKind).toBe('stopped'))
@@ -445,7 +404,9 @@ describe('stream viewer with team Browser Use off', () => {
   })
 })
 
-describe('host dispatcher seam with team Browser Use off', () => {
+describe('browser stream RPC access with Agent Browser Use disabled in Settings', () => {
+  beforeEach(disableAgentBrowserUse)
+
   const screencastRequest = {
     id: 'stream-direct',
     authToken: 'fixture',
@@ -454,7 +415,6 @@ describe('host dispatcher seam with team Browser Use off', () => {
   }
 
   it('streams to a person and refuses an agent on the same streaming path', async () => {
-    setTeamBrowserUse(false)
     const host = createHost()
     const person = new AbortController()
     const personEnvelopes: RpcResponse[] = []
@@ -491,7 +451,6 @@ describe('host dispatcher seam with team Browser Use off', () => {
   })
 
   it('keeps tab details off the phone allowlist while the phone still streams', async () => {
-    setTeamBrowserUse(false)
     const host = createHost()
     const phone: Transport = {
       pairedDeviceId: 'device-phone',
@@ -530,32 +489,31 @@ describe('host dispatcher seam with team Browser Use off', () => {
       controller.abort()
       await waitForStreamDispatch(stream, 'mobile screencast dispatch after abort')
     }
+    expect(host.streams.ended).toBe(1)
   })
 
   it('refuses a request without a page before the handler runs', async () => {
-    setTeamBrowserUse(false)
     const host = createHost()
     const response = await host.dispatcher.dispatch(
       { id: 'no-page', authToken: 'fixture', method: 'browser.tabShow', params: {} },
       PAIRED_DESKTOP
     )
-    expect(response.ok).toBe(false)
-    expect(response.ok === false && response.error.code).not.toBe('browser_use_disabled')
+    expect(response).toMatchObject({ ok: false, error: { code: 'invalid_argument' } })
     expect(host.reached.tabShow).toBe(0)
   })
 })
 
-describe('stream viewer when the team allows Browser Use', () => {
-  it.each([
-    ['allowed', true],
-    ['unset', undefined]
-  ])('lets agent transports through when the policy is %s', async (_name, allowed) => {
-    setTeamBrowserUse(allowed)
-    for (const transport of [AGENT_ON_PAIRING, LOCAL_CLI]) {
-      const host = createHost()
-      const viewer = connectViewer(host, transport)
-      await openViewer(viewer)
-      expect(viewer.failures).toEqual([])
-    }
-  })
+it.each([
+  ['enabled', true],
+  ['unset', undefined]
+])('streams for agent callers when Agent Browser Use is %s', async (_name, enabled) => {
+  if (enabled) {
+    setAgentBrowserUseEnabledResolver(() => true)
+  }
+  for (const transport of [AGENT_ON_PAIRING, LOCAL_CLI, UNDECLARED_LOCAL]) {
+    const host = createHost()
+    const viewer = connectViewer(host, transport)
+    await openViewer(viewer)
+    expect(viewer.failures).toEqual([])
+  }
 })
