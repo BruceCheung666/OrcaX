@@ -7,6 +7,8 @@
     "start": "node scripts/start-expo.mjs",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "harmony": "npm --prefix rnoh run build",
+    "harmony:bundle": "npm --prefix rnoh run bundle",
     "native": "node scripts/native-client.mjs",
     "postinstall": "node scripts/build-terminal-webview-engine.mjs && node scripts/build-katex-page-style.mjs && node scripts/build-terminal-document-script.mjs && node scripts/build-compressed-locale-catalogs.mjs",
     "test": "vitest run",

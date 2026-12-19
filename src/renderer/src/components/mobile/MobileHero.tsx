@@ -8,7 +8,7 @@ import { MobileHeroPairingStep } from './MobileHeroPairingStep'
 import { MobileAndroidInstallHelp } from './MobileAndroidInstallHelp'
 import { useTranslate } from '@/i18n/use-translate'
 
-export type Platform = 'ios' | 'android'
+export type Platform = 'ios' | 'android' | 'harmonyos'
 export type StepIndex = 0 | 1
 
 type HeroFlowProps = {
@@ -147,6 +147,14 @@ export function HeroFlow({
                 >
                   <AndroidLogo />
                   {t('auto.components.mobile.MobileHero.ac1eb64952', 'Android')}
+                </button>
+                <button
+                  type="button"
+                  className={cn(platform === 'harmonyos' && 'is-active')}
+                  aria-pressed={platform === 'harmonyos'}
+                  onClick={() => onPlatformChange('harmonyos')}
+                >
+                  {t('distribution.harmonyos', 'HarmonyOS')}
                 </button>
               </div>
               <div className="mp-inline-actions">

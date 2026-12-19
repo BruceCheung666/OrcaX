@@ -1,4 +1,5 @@
 import {
+  type ActiveMobileDeviceKeyRecord,
   deleteHostDeviceKey,
   hasLoadedHostDeviceKey,
   onHostDeviceKeyMutated,
@@ -36,12 +37,18 @@ export function clearMobileDeviceKeyBearerFallback(hostId?: string): void {
 
 export function prepareMobileDeviceKeyAuthSession(args: {
   hostId?: string
+  /** A fresh pairing can sign in before the user has saved this host. */
+  sessionKey?: Pick<ActiveMobileDeviceKeyRecord, 'deviceId' | 'secretKeyB64'>
   allowDeviceKey: boolean
   deviceToken: string
 }): MobileDeviceKeyAuthSession {
   const fallbackLatched = args.hostId !== undefined && bearerFallbackHosts.has(args.hostId)
   const useDeviceKey = args.allowDeviceKey && !fallbackLatched
-  const activeKey = useDeviceKey && args.hostId ? peekActiveHostDeviceKey(args.hostId) : null
+  const activeKey = useDeviceKey
+    ? args.hostId
+      ? peekActiveHostDeviceKey(args.hostId)
+      : args.sessionKey
+    : null
   if (!activeKey && useDeviceKey && args.hostId) {
     void readHostDeviceKey(args.hostId).catch(() => null)
   }

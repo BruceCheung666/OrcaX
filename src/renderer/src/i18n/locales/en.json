@@ -1,7 +1,8 @@
 {
   "distribution": {
     "githubReleases": "GitHub Releases",
-    "githubIssues": "Open GitHub Issues"
+    "githubIssues": "Open GitHub Issues",
+    "harmonyos": "HarmonyOS"
   },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",

@@ -1,7 +1,8 @@
 {
   "distribution": {
     "githubReleases": "GitHub 發佈頁",
-    "githubIssues": "前往 GitHub 回報問題"
+    "githubIssues": "前往 GitHub 回報問題",
+    "harmonyos": "鴻蒙"
   },
   "agentLaunch": {
     "connectSsh": "連線至此工作區的 SSH 主機，然後再試一次。",

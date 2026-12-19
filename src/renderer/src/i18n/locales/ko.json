@@ -1,7 +1,8 @@
 {
   "distribution": {
     "githubReleases": "GitHub 릴리스",
-    "githubIssues": "GitHub 이슈 열기"
+    "githubIssues": "GitHub 이슈 열기",
+    "harmonyos": "HarmonyOS"
   },
   "agentLaunch": {
     "connectSsh": "이 워크스페이스의 SSH 호스트에 연결한 후 다시 시도하세요.",

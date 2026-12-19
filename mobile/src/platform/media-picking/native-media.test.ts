@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { CLIPBOARD_IMAGE_MAX_SOURCE_BYTES } from '../../../../src/shared/clipboard/clipboard-image'
 import {
   mediaNameResultSchema,
@@ -7,21 +7,7 @@ import {
 } from '../../mobile-web-shell/bridge/native-capabilities/bridge-media-verbs'
 import { BridgeNativeVerbRefusedError } from '../../mobile-web-shell/host-bridge/bridge-host-errors'
 import { MediaHandleRegistry } from '../../mobile-web-shell/native-capabilities/media-handle-registry'
-
-vi.mock('expo-file-system', () => ({ FileMode: { ReadOnly: 'r' } }))
-
 import { createNativeMediaVerbServer } from './native-media'
-
-function fakeFile(size: number) {
-  return {
-    size,
-    open: () => ({
-      offset: 0,
-      readBytes: async () => new Uint8Array(0),
-      close: () => {}
-    })
-  }
-}
 
 describe('createNativeMediaVerbServer', () => {
   it('stages valid items in a mixed multi-select, discards only owned failures, and keeps provider URIs untouched', async () => {
@@ -42,17 +28,16 @@ describe('createNativeMediaVerbServer', () => {
         ]
       }),
       launchFiles: async () => ({ canceled: true, assets: [] }),
-      readClipboardImage: async () => null,
-      stageBase64: () => 'file:///clip.png',
-      openFile: (uri) => {
+      fileSize: (uri) => {
         if (uri === 'file:///too-large.jpg') {
-          return fakeFile(CLIPBOARD_IMAGE_MAX_SOURCE_BYTES + 1)
+          return CLIPBOARD_IMAGE_MAX_SOURCE_BYTES + 1
         }
         if (uri === 'content://provider/unreadable.jpg') {
-          return fakeFile(0)
+          return 0
         }
-        return fakeFile(uri === 'file:///good-1.jpg' ? 512 : 1024)
+        return uri === 'file:///good-1.jpg' ? 512 : 1024
       },
+      readBase64: async () => '',
       ownsStagedUri: (uri) => uri.startsWith('file:'),
       copyIntoCache: (uri) => uri,
       discard: (uri) => discarded.push(uri),
@@ -94,9 +79,8 @@ describe('createNativeMediaVerbServer', () => {
         ]
       }),
       launchFiles: async () => ({ canceled: true, assets: [] }),
-      readClipboardImage: async () => null,
-      stageBase64: () => 'file:///clip.png',
-      openFile: () => fakeFile(CLIPBOARD_IMAGE_MAX_SOURCE_BYTES + 1),
+      fileSize: () => CLIPBOARD_IMAGE_MAX_SOURCE_BYTES + 1,
+      readBase64: async () => '',
       ownsStagedUri: (uri) => uri.startsWith('file:'),
       copyIntoCache: (uri) => uri,
       discard: (uri) => discarded.push(uri),
@@ -138,10 +122,9 @@ describe('createNativeMediaVerbServer', () => {
         ]
       }),
       launchFiles: async () => ({ canceled: true, assets: [] }),
-      readClipboardImage: async () => null,
-      stageBase64: () => 'file:///clip.png',
-      openFile: (uri) =>
-        fakeFile(uri === 'file:///too-large.jpg' ? CLIPBOARD_IMAGE_MAX_SOURCE_BYTES + 1 : 512),
+      fileSize: (uri) =>
+        uri === 'file:///too-large.jpg' ? CLIPBOARD_IMAGE_MAX_SOURCE_BYTES + 1 : 512,
+      readBase64: async () => '',
       ownsStagedUri: (uri) => uri.startsWith('file:'),
       copyIntoCache: (uri) => uri,
       discard: (uri) => discarded.push(uri),
@@ -177,9 +160,8 @@ describe('createNativeMediaVerbServer', () => {
         ]
       }),
       launchFiles: async () => ({ canceled: true, assets: [] }),
-      readClipboardImage: async () => null,
-      stageBase64: () => 'file:///clip.png',
-      openFile: () => fakeFile(512),
+      fileSize: () => 512,
+      readBase64: async () => '',
       ownsStagedUri: (uri) => uri.startsWith('file:'),
       copyIntoCache: (uri) => uri,
       discard: () => {},

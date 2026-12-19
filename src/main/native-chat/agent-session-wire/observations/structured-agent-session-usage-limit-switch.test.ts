@@ -5,6 +5,11 @@ import type { AgentSessionStatusSummary } from '../../../../shared/agent-session
 import { heldStatusSummaries } from './structured-agent-session-status-summary'
 
 const ROOT = join(__dirname, '../../../../..')
+const HARMONY_OUTPUTS = new Set([
+  join(ROOT, 'mobile/rnoh/generated'),
+  join(ROOT, 'mobile/rnoh/harmony/entry/build'),
+  join(ROOT, 'mobile/rnoh/harmony/entry/src/main/resources/rawfile')
+])
 // The field explains a held chat to renderer display only; it must never steer main, plugins or mobile.
 const ALLOWED = new Set([
   'src/shared/agent-session/agent-session-wire.ts',
@@ -20,9 +25,12 @@ function* sources(dir: string): Generator<string> {
       continue
     }
     const path = join(dir, entry.name)
+    if (HARMONY_OUTPUTS.has(path)) {
+      continue
+    }
     if (entry.isDirectory()) {
       yield* sources(path)
-    } else if (/\.(ts|tsx|mts|js|mjs)$/.test(entry.name) && !/\.test\./.test(entry.name)) {
+    } else if (/\.(?:[jt]sx?|[cm][jt]s|ets)$/.test(entry.name) && !/\.test\./.test(entry.name)) {
       yield path
     }
   }

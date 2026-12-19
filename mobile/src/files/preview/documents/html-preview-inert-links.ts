@@ -1,9 +1,7 @@
-// Remove a/area hrefs so links become text: no underline, pointer, tab stop or dead activation (ruling 37.2); preserve all other rendering.
-// Use inert DOMParser (no script/fetch/layout), never regex; compensate lossy round-trip details below and test both structure and browser rendering.
-// Remove fragment links too: srcdoc’s inherited base resolves them away from about:srcdoc; Chromium 147/WebKit 26.4 block frame navigation rather than scroll, sometimes replacing artifact.
-// Granted path has same existing fragment bug, tracked in followup-html-preview-fragment-links.md.
-// Also remove sandbox’s allow-top-navigation-by-user-activation: parser hides affordance, sandbox blocks any missed navigation; neither fence replaces other.
+import { cancelledShellNavigationTarget } from '../../../mobile-web-shell/routing/cancelled-navigation-target'
 
+// Only an activated top-frame link reaches native confirmation. A subframe navigation is blocked by CSP.
+// Inert links lose all affordances, including tab stops, without changing the original source.
 /** `Node.TEXT_NODE`, named here so this module reads one global fewer. */
 const TEXT_NODE = 3
 
@@ -42,20 +40,28 @@ function restoreLeadingNewlines(root: Document | DocumentFragment): void {
 
 // Recurse template.content, which querySelectorAll skips: DOMParser leaves declarative shadowroot templates intact, but frame parser renders their links.
 // Templates can nest; missed links would remain dead navigation affordances under sandbox.
-function inertLinksIn(root: Document | DocumentFragment): void {
+function applyLinkPolicy(root: Document | DocumentFragment, linksOpen: boolean): void {
   for (const link of root.querySelectorAll('a, area')) {
+    const href = link.getAttribute('href') ?? link.getAttributeNS(XLINK_NAMESPACE, 'href')
+    const url = linksOpen ? cancelledShellNavigationTarget(href) : null
     link.removeAttribute('href')
     link.removeAttributeNS(XLINK_NAMESPACE, 'href')
     link.removeAttribute('target')
+    link.removeAttribute('ping')
+    link.removeAttribute('download')
+    if (url) {
+      link.setAttribute('href', url)
+      link.setAttribute('target', '_top')
+    }
   }
   restoreLeadingNewlines(root)
   for (const template of root.querySelectorAll('template')) {
-    inertLinksIn(template.content)
+    applyLinkPolicy(template.content, linksOpen)
   }
 }
 
-export function htmlPreviewWithInertLinks(html: string): string {
+export function htmlPreviewWithLinkPolicy(html: string, linksOpen: boolean): string {
   const doc = new DOMParser().parseFromString(html, 'text/html')
-  inertLinksIn(doc)
+  applyLinkPolicy(doc, linksOpen)
   return `${serializeDoctype(doc.doctype)}${doc.documentElement.outerHTML}`
 }

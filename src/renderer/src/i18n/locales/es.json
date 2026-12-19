@@ -1,7 +1,8 @@
 {
   "distribution": {
     "githubReleases": "GitHub Releases",
-    "githubIssues": "Abrir GitHub Issues"
+    "githubIssues": "Abrir GitHub Issues",
+    "harmonyos": "HarmonyOS"
   },
   "agentLaunch": {
     "connectSsh": "Conéctate al host SSH de este espacio de trabajo e inténtalo de nuevo.",

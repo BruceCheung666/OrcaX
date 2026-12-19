@@ -2,7 +2,30 @@
 // Assert absent link semantics (underline/pointer/dead anchor, ruling 37.2); real Chromium/WebKit rendering lives in mobile-web-app-html-preview-render.test.mjs.
 // happy-dom has no UA styles/cursor; browser rig cannot identify removed attributes, so both suites are needed.
 import { describe, expect, it } from 'vitest'
-import { htmlPreviewWithInertLinks } from './html-preview-inert-links'
+import { htmlPreviewWithLinkPolicy } from './html-preview-inert-links'
+
+function htmlPreviewWithInertLinks(html: string): string {
+  return htmlPreviewWithLinkPolicy(html, false)
+}
+
+it('routes only absolute external links through the shell and never leaves a download or ping', () => {
+  const html =
+    '<a href="https://example.test" download ping="https://example.test/track">open</a>' +
+    '<a href="javascript:alert(1)" target="_top">script</a><a href="file:///tmp/private">file</a>'
+  const doc = new DOMParser().parseFromString(htmlPreviewWithLinkPolicy(html, true), 'text/html')
+  expect(
+    Array.from(doc.querySelectorAll('a'), (link) => [
+      link.getAttribute('href'),
+      link.getAttribute('target'),
+      link.hasAttribute('download'),
+      link.hasAttribute('ping')
+    ])
+  ).toEqual([
+    ['https://example.test/', '_top', false, false],
+    [null, null, false, false],
+    [null, null, false, false]
+  ])
+})
 
 /** The rewritten document, re-parsed, so every case reads a tree rather than a string. */
 function inert(html: string): Document {

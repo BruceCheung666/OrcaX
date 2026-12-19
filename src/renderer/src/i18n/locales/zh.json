@@ -1,7 +1,8 @@
 {
   "distribution": {
     "githubReleases": "GitHub 发布页",
-    "githubIssues": "前往 GitHub 反馈"
+    "githubIssues": "前往 GitHub 反馈",
+    "harmonyos": "鸿蒙"
   },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",

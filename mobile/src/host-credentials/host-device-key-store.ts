@@ -55,7 +55,7 @@ export function hasLoadedHostDeviceKey(hostId: string): boolean {
   return Platform.OS === 'web' || keyCache.has(hostId)
 }
 
-function storageKey(hostId: string): string {
+export function hostDeviceKeyStorageKey(hostId: string): string {
   return `${DEVICE_KEY_PREFIX}${hostId}`
 }
 
@@ -87,7 +87,10 @@ export function peekActiveHostDeviceKey(hostId: string): ActiveMobileDeviceKeyRe
   return cached?.state === 'active' ? cached : null
 }
 
-export async function readHostDeviceKey(hostId: string): Promise<MobileDeviceKeyRecord | null> {
+export async function readHostDeviceKey(
+  hostId: string,
+  embeddedKey?: string | null
+): Promise<MobileDeviceKeyRecord | null> {
   if (Platform.OS === 'web') {
     return null
   }
@@ -98,7 +101,12 @@ export async function readHostDeviceKey(hostId: string): Promise<MobileDeviceKey
   if (inFlight) {
     return inFlight
   }
-  const load = readPairingKeychainItem(storageKey(hostId))
+  // Harmony stores the key alongside the host, so a catalog read already has the secure value.
+  const stored =
+    embeddedKey === undefined
+      ? readPairingKeychainItem(hostDeviceKeyStorageKey(hostId))
+      : Promise.resolve(embeddedKey)
+  const load = stored
     .then((raw) => {
       const record = parseRecord(raw)
       keyCache.set(hostId, record)
@@ -135,7 +143,7 @@ export async function getOrCreatePendingHostDeviceKey(
     publicKeyB64: pair.publicKeyB64,
     secretKeyB64: pair.secretKeyB64
   }
-  await writePairingKeychainItem(storageKey(hostId), JSON.stringify(pending))
+  await writePairingKeychainItem(hostDeviceKeyStorageKey(hostId), JSON.stringify(pending))
   keyCache.set(hostId, pending)
   return pending
 }
@@ -152,7 +160,7 @@ export async function activateHostDeviceKey(
     secretKeyB64: record.secretKeyB64,
     deviceId
   }
-  await writePairingKeychainItem(storageKey(hostId), JSON.stringify(active))
+  await writePairingKeychainItem(hostDeviceKeyStorageKey(hostId), JSON.stringify(active))
   keyCache.set(hostId, active)
   keyMutationListeners.forEach((listener) => listener(hostId))
   return active
@@ -165,7 +173,7 @@ export async function deleteHostDeviceKey(hostId: string): Promise<void> {
     await deleteReportedDeviceLabel(hostId)
     return
   }
-  await deletePairingKeychainItem(storageKey(hostId))
+  await deletePairingKeychainItem(hostDeviceKeyStorageKey(hostId))
   keyCache.set(hostId, null)
   await deleteReportedDeviceLabel(hostId)
 }

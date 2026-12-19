@@ -76,6 +76,8 @@ export type BridgeHostOptions = {
   pageRouteGrants?: readonly { pathname: string; grants: readonly string[] }[]
   // Grant only this route’s implemented capabilities plus protocol fault; another route’s clipboard grant must not widen this session.
   routeGrants: readonly string[]
+  /** Shells implementing a subset opt in to each shell-wide capability they support. */
+  supportedShellGrants?: readonly string[]
   ownsHostArea?: boolean
   /** The status this connection's verdict proved for the document, read at each frame; null holds
    *  desktop-bound requests and subscriptions and reports `handshaking` until it opens. */

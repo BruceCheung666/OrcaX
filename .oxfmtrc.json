@@ -6,6 +6,7 @@
   "trailingComma": "none",
   "ignorePatterns": [
     "push/**",
+    "mobile/rnoh/harmony/oh-package-lock.json5",
     "resources/licenses/**",
     "resources/plugins/launch/*/**",
     ".anti-slop-plugin/**",
