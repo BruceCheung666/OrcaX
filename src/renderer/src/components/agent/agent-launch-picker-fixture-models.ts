@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import type { NewTabAgentMenuModel } from './launch-menu/new-tab-agent-menu-model'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
@@ -56,7 +57,9 @@ export const claudeModels = [
   model('claude-fable-5', 'Fable 5', CLAUDE_EFFORTS),
   model('claude-haiku-5-5', 'Haiku 5.5', CLAUDE_EFFORTS.slice(0, 3))
 ]
-export const fastTier = [{ value: 'fast', label: 'Fast' }]
+export const fastTier = [
+  { value: 'fast', label: translate('components.native-chat.composer.optionValue.fast', 'Fast') }
+]
 export const codexModels = [
   ['gpt-6.1-sol', 'GPT-6.1-Sol'],
   ['gpt-6.1-terra', 'GPT-6.1-Terra'],
