@@ -330,11 +330,12 @@ function forEachStoredRow(
   visit: (key: string, seq: number, json: string) => void
 ): number {
   let maxSeq = 0
+  // Some node:sqlite versions truncate TEXT at embedded NULs in composite keys.
   for (const { key, seq, value } of db
-    .prepare('SELECT key, seq, value FROM rows ORDER BY seq')
+    .prepare('SELECT CAST(key AS BLOB) AS key, seq, value FROM rows ORDER BY seq')
     .iterate()) {
-    if (typeof key === 'string' && typeof seq === 'number' && typeof value === 'string') {
-      visit(key, seq, value)
+    if (ArrayBuffer.isView(key) && typeof seq === 'number' && typeof value === 'string') {
+      visit(Buffer.from(key.buffer, key.byteOffset, key.byteLength).toString('utf8'), seq, value)
       maxSeq = Math.max(maxSeq, seq)
     }
   }
