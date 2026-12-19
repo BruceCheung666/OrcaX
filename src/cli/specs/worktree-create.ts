@@ -3,10 +3,10 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 export const WORKTREE_CREATE_COMMAND_SPEC: CommandSpec = {
   path: ['worktree', 'create'],
-  repeatableFlags: ['reference'],
+  repeatableFlags: ['reference', 'member', 'member-base', 'existing-member'],
   summary: 'Create a new Orca-managed worktree',
   usage:
-    'orca worktree create --name <name> [--repo <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] [--agent <id>] [--prompt <text>] [--model <id>] [--effort <level>] [--surface chat|terminal] [--setup run|skip|inherit] [--base-branch <ref>] [--branch <name>] [--reference <url-or-jira-key>...] [--reference-site <id>] [--issue <number>] [--pr <number>] [--linear-issue <identifier-or-url>] [--gitlab-issue <number-or-url>] [--gitlab-mr <number-or-url>] [--comment <text>] [--parent-worktree <selector> [--parent-environment <environment>]] [--no-parent] [--run-hooks] [--activate] [--retry-launch <operationId>] [--retry-request <id>] [--json]',
+    'orca worktree create --name <name> [--repo <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] [--agent <id>] [--prompt <text>] [--model <id>] [--effort <level>] [--surface chat|terminal] [--setup run|skip|inherit] [--existing-member <id>...] [--member <id>[=<branch>]... [--member-base <id>=<ref>...] | --empty] [--base-branch <ref>] [--branch <name>] [--reference <url-or-jira-key>...] [--reference-site <id>] [--issue <number>] [--pr <number>] [--linear-issue <identifier-or-url>] [--gitlab-issue <number-or-url>] [--gitlab-mr <number-or-url>] [--comment <text>] [--parent-worktree <selector> [--parent-environment <environment>]] [--no-parent] [--run-hooks] [--activate] [--retry-launch <operationId>] [--retry-request <id>] [--json]',
   allowedFlags: [
     ...GLOBAL_FLAGS,
     'repo',
@@ -21,6 +21,10 @@ export const WORKTREE_CREATE_COMMAND_SPEC: CommandSpec = {
     'surface',
     'retry-launch',
     'retry-request',
+    'member',
+    'existing-member',
+    'member-base',
+    'empty',
     'base-branch',
     'branch',
     'reference',
@@ -38,9 +42,10 @@ export const WORKTREE_CREATE_COMMAND_SPEC: CommandSpec = {
     'run-hooks',
     'activate'
   ],
-  booleanFlags: ['no-parent'],
+  booleanFlags: ['no-parent', 'empty'],
   notes: [
     'Repeat --reference to attach full issue or review URLs, or Jira issue keys, before setup or agent startup. Use --reference-site to choose the Jira site for keys. Other providers require full URLs. Cannot combine with legacy link flags.',
+    'Select project resources with --member <id>[=<branch>] and optionally --member-base <id>=<ref>. Find member IDs in orca project list --json. Use --empty for a workspace without checkouts.',
     'This creates a new checkout. For a fresh agent in an existing worktree, use `orca agent launch` instead.',
     'By default, Orca records the new worktree as a child of the caller context when it can infer one from the Orca terminal or current directory.',
     'If --repo is omitted, Orca infers the repo from the current Orca-managed worktree.',
@@ -75,3 +80,108 @@ export const WORKTREE_CREATE_COMMAND_SPEC: CommandSpec = {
     'orca worktree create --repo id:<repoId> --name independent-task --no-parent --json'
   ]
 }
+
+export const WORKSPACE_SPECS: CommandSpec[] = [
+  {
+    path: ['project', 'create'],
+    summary: 'Create a standalone project from zero or more registered resources',
+    usage: 'orca project create --name <name> [--directory <folder>] [--repo <id>...] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'name', 'directory', 'repo'],
+    repeatableFlags: ['repo'],
+    examples: ['orca project create --name Store --directory mall --repo api --repo web']
+  },
+  {
+    path: ['project', 'resources'],
+    summary: 'List project resource IDs and saved workspace templates',
+    usage: 'orca project resources --project <id> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'project'],
+    examples: ['orca project resources --project <id>']
+  },
+  {
+    path: ['project', 'member'],
+    summary: 'Change project resources for future workspaces',
+    usage:
+      'orca project member --project <id> (--action add --repo <id> | --action remove --member <id>) [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'project', 'action', 'repo', 'member'],
+    examples: [
+      'orca project member --project <id> --action add --repo api',
+      'orca project member --project <id> --action remove --member api'
+    ]
+  },
+  {
+    path: ['workspace', 'create'],
+    summary: 'Create a managed workspace in a project',
+    usage:
+      'orca workspace create --project <id> --name <name> [--directory <folder>] [--branch <name>] [--template <name>] [--member <id>[=<branch>]...] [--member-base <id>=<ref>...] [--existing-member <id>...] [--empty] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'name',
+      'project',
+      'directory',
+      'branch',
+      'template',
+      'member',
+      'member-base',
+      'existing-member',
+      'empty'
+    ],
+    repeatableFlags: ['member', 'member-base', 'existing-member'],
+    booleanFlags: ['empty'],
+    examples: [
+      'orca workspace create --project <id> --name Billing --directory billing-v2 --branch feature/billing --member web --member api=billing-server'
+    ],
+    notes: [
+      'Use --directory for an exact folder name inside the project. --branch sets the default new branch. A branch on --member takes precedence.',
+      'Defaults to all project resources. Use --template to reuse a saved selection or --empty to start with none. An existing checkout shares writes with the original directory. This command creates the workspace without running setup scripts.'
+    ]
+  },
+  {
+    path: ['workspace', 'list'],
+    summary: 'List workspaces with their resources on this host',
+    usage: 'orca workspace list [--project <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'project'],
+    examples: ['orca workspace list --json']
+  },
+  {
+    path: ['workspace', 'show'],
+    summary: 'Show a workspace and its members by workspace ID',
+    usage: 'orca workspace show --workspace-id <id> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'workspace-id'],
+    examples: ['orca workspace show --workspace-id <id>']
+  },
+  {
+    path: ['workspace', 'archive'],
+    summary: 'Mark a managed workspace archived and keep all checkouts and files',
+    usage: 'orca workspace archive --workspace-id <id> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'workspace-id'],
+    examples: ['orca workspace archive --workspace-id <id>']
+  },
+  {
+    path: ['workspace', 'restore'],
+    summary: 'Restore an archived managed workspace',
+    usage: 'orca workspace restore --workspace-id <id> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'workspace-id'],
+    examples: ['orca workspace restore --workspace-id <id>']
+  },
+  {
+    path: ['workspace', 'member'],
+    summary: 'Attach, retry or detach a resource in an existing managed workspace',
+    usage:
+      'orca workspace member --workspace-id <id> --action attach|retry|detach --member <id> [--mode worktree|existing|shared] [--branch <name>] [--base-branch <ref>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'workspace-id',
+      'action',
+      'member',
+      'mode',
+      'branch',
+      'base-branch'
+    ],
+    notes: [
+      'Use the workspaceId from worktree show --json. Detaching removes a clean managed checkout and preserves its branch. Shared sources stay on disk.'
+    ],
+    examples: [
+      'orca workspace member --workspace-id <id> --action attach --member <id> --branch feature/api'
+    ]
+  }
+]

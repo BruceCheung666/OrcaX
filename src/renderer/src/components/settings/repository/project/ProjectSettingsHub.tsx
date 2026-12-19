@@ -95,8 +95,9 @@ export function ProjectSettingsHub({
   removeSection
 }: ProjectSettingsHubProps): React.JSX.Element {
   const t = useTranslate()
-  const isFolder = isFolderRepo(repo)
-  const memberCount = project?.members && project.members.length > 0 ? project.members.length : 1
+  const memberCount = project?.isStandalone
+    ? (project.members?.length ?? 0)
+    : project?.members?.length || 1
   const envCount = Object.keys(project?.config?.envVars ?? {}).length
   const secretCount = new Set([
     ...(yamlHooks?.secrets ?? []).map((s) => s.name),
@@ -130,10 +131,17 @@ export function ProjectSettingsHub({
         <SettingsNavigationRow
           icon={<Settings2 className="size-4" />}
           title={t('settings.project.hub.general', 'General')}
-          description={t(
-            'settings.project.hub.generalDesc',
-            'Display name, icon, Jira project, and sidebar visibility'
-          )}
+          description={
+            repo.workspaceProjectId
+              ? t(
+                  'newWorkspace.naming.general',
+                  'Display name, project directory, icon, Jira project, and sidebar visibility'
+                )
+              : t(
+                  'settings.project.hub.generalDesc',
+                  'Display name, icon, Jira project, and sidebar visibility'
+                )
+          }
           onClick={() => onOpenSubpage('general')}
         />
       </SettingsGroup>
@@ -229,7 +237,7 @@ export function ProjectSettingsHub({
           )}
           onClick={() => onOpenSubpage('agents')}
         />
-        {!isFolder ? (
+        {!isFolderRepo(repo) ? (
           <SettingsNavigationRow
             icon={<GitBranch className="size-4" />}
             title={t('settings.project.hub.sourceControl', 'Source Control & GitHub')}

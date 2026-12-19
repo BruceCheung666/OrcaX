@@ -1,3 +1,4 @@
+import { createWorkspaceProject } from '../../runtime/workspaces/creation/project-workspace-host'
 import type { BrowserWindow } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import fs from 'node:fs/promises'
@@ -35,8 +36,8 @@ export function registerProjectWorkspaceHandlers(
 ): void {
   const secretStore = getHostProjectSecretBindingStore()
 
-  ipc.handle('projects:create', (_event, args: ProjectCreateArgs): Project => {
-    const project = store.createProject(args)
+  ipc.handle('projects:create', async (_event, args: ProjectCreateArgs): Promise<Project> => {
+    const project = await createWorkspaceProject(store, args)
     notifyReposChanged(mainWindow)
     return project
   })

@@ -5,7 +5,11 @@ import path from 'node:path'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
-import type { Store } from '../../../persistence/loading-store/store'
+import {
+  resolveResources,
+  type WorkspacePlanStore,
+  type ResolvedWorkspaceResource
+} from './workspace-plan'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type {
   TaskFolderMemberCheckout,
@@ -24,16 +28,7 @@ import {
 } from './task-folder-git'
 import { linkNestedCompanion } from './link-nested-companion'
 
-export type ResolvedWorktreeMember = {
-  memberId: string
-  displayName: string
-  kind: 'git' | 'folder'
-  sourcePath: string
-  repoId?: string
-  defaultRemote?: string
-  defaultBaseBranch?: string
-  segment: string
-}
+export type ResolvedWorktreeMember = ResolvedWorkspaceResource
 
 export type ProjectMultiMemberWorktreePlan = {
   projectId: string
@@ -41,41 +36,9 @@ export type ProjectMultiMemberWorktreePlan = {
   companions: ResolvedWorktreeMember[]
 }
 
-function sanitizeSegment(name: string, fallback: string): string {
-  const cleaned = name
-    .trim()
-    .replaceAll(/[\\/]+/g, '-')
-    .replaceAll(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/^\.+/, '')
-    .replace(/^-+|-+$/g, '')
-  return !cleaned || cleaned === '.git' ? fallback : cleaned
-}
-
-function assignUniqueSegments(
-  members: Omit<ResolvedWorktreeMember, 'segment'>[]
-): ResolvedWorktreeMember[] {
-  const used = new Set<string>()
-  return members.map((member, index) => {
-    const base = sanitizeSegment(member.displayName, `member-${index + 1}`)
-    let candidate = base
-    let suffix = 2
-    while (used.has(candidate.toLowerCase())) {
-      candidate = `${base}-${suffix}`
-      suffix += 1
-    }
-    used.add(candidate.toLowerCase())
-    return { ...member, segment: candidate }
-  })
-}
-
 /** Returns a multi-member plan for Git-rooted projects with 2+ members, or plain-folder projects with 1+ Git member. */
 export function resolveProjectPrimaryMembersForWorktree(
-  store: {
-    getProjects?: Store['getProjects']
-    getProjectHostSetups?: Store['getProjectHostSetups']
-    getRepos?: Store['getRepos']
-    getRepo: Store['getRepo']
-  },
+  store: WorkspacePlanStore,
   repo: Repo,
   { selectedGitMemberIds }: { selectedGitMemberIds?: readonly string[] } = {}
 ): ProjectMultiMemberWorktreePlan | null {
@@ -84,7 +47,7 @@ export function resolveProjectPrimaryMembersForWorktree(
     .getProjectHostSetups?.()
     .find((entry) => entry.repoId === repo.id && (!entry.hostId || entry.hostId === anchorHostId))
   const project = setup && store.getProjects?.().find((entry) => entry.id === setup.projectId)
-  const members = selectTaskMembers(repo, project?.members, selectedGitMemberIds)
+  const members = selectTaskMembers(project?.members ?? [], selectedGitMemberIds)
   const folderAnchor = isFolderRepo(repo)
   if (!project || !members || (!folderAnchor && members.length <= 1 && !selectedGitMemberIds)) {
     return null
@@ -93,68 +56,33 @@ export function resolveProjectPrimaryMembersForWorktree(
     return null
   }
 
-  const resolved: Omit<ResolvedWorktreeMember, 'segment'>[] = []
-  let anchorIndex = -1
-
+  const withSegments = resolveResources(store, repo, members)
   const normalizedRepoPath = normalizeRuntimePathForComparison(repo.path)
-  for (const member of members) {
-    const linkedRepo = member.repoId
-      ? (store
-          .getRepos?.()
-          .find(
-            (candidate) =>
-              candidate.id === member.repoId && getRepoExecutionHostId(candidate) === anchorHostId
-          ) ?? store.getRepo(member.repoId))
-      : undefined
-    if (member.repoId && !linkedRepo) {
-      throw new Error(
-        `Project member "${member.displayName}" (${member.repoId}) is not registered on this host`
-      )
-    }
-    if (linkedRepo && getRepoExecutionHostId(linkedRepo) !== anchorHostId) {
-      throw new Error(
-        `Project member "${member.displayName}" belongs to a different host than "${repo.displayName}"`
-      )
-    }
-    if (!linkedRepo && member.sourcePath && member.sourceHostId !== anchorHostId) {
-      throw new Error(
-        `Project member "${member.displayName}" is a disk path not bound to this host`
-      )
-    }
-    const sourcePath = linkedRepo ? linkedRepo.path : member.sourcePath
-    if (!sourcePath) {
-      throw new Error(`Project member "${member.displayName}" could not be resolved on this host`)
-    }
-    const isAnchor =
-      member.repoId === repo.id ||
-      normalizeRuntimePathForComparison(sourcePath) === normalizedRepoPath
-    if (isAnchor && anchorIndex === -1) {
-      anchorIndex = resolved.length
-    }
-    const memberDefaultBase = member.defaultBaseBranch ?? linkedRepo?.worktreeBaseRef
-    resolved.push({
-      memberId: member.id,
-      displayName: member.displayName,
-      kind: member.kind,
-      sourcePath,
-      ...(member.repoId ? { repoId: member.repoId } : {}),
-      ...(member.defaultRemote ? { defaultRemote: member.defaultRemote } : {}),
-      ...(memberDefaultBase ? { defaultBaseBranch: memberDefaultBase } : {})
-    })
-  }
-
+  let anchorIndex = withSegments.findIndex(
+    (entry) =>
+      entry.repoId === repo.id ||
+      normalizeRuntimePathForComparison(entry.sourcePath) === normalizedRepoPath
+  )
   if (anchorIndex === -1) {
+    if (selectedGitMemberIds) {
+      throw new Error('This checkout operation requires its source repository.')
+    }
     anchorIndex = 0
-    resolved.unshift({
-      memberId: repo.id,
-      displayName: repo.displayName,
-      kind: folderAnchor ? 'folder' : 'git',
-      sourcePath: repo.path,
-      repoId: repo.id
-    })
+    withSegments.splice(
+      0,
+      withSegments.length,
+      ...resolveResources(store, repo, [
+        {
+          id: repo.id,
+          displayName: repo.displayName,
+          kind: folderAnchor ? 'folder' : 'git',
+          repoId: repo.id
+        },
+        ...members
+      ])
+    )
   }
 
-  const withSegments = assignUniqueSegments(resolved)
   const anchor = withSegments[anchorIndex]
   const companions = withSegments.filter((_, idx) => idx !== anchorIndex)
   if (companions.length === 0 && !selectedGitMemberIds) {
@@ -231,7 +159,7 @@ export async function materializeCompanionMembersForWorktree(args: {
         continue
       }
 
-      await addTaskFolderGitMember({
+      const baseRef = await addTaskFolderGitMember({
         repoPath: companion.sourcePath,
         memberDisplayName: companion.displayName,
         memberOverrideBase: memberBaseBranches?.[companion.memberId],
@@ -273,6 +201,7 @@ export async function materializeCompanionMembersForWorktree(args: {
         relativePath: companion.segment,
         ...(companion.repoId ? { repoId: companion.repoId } : {}),
         branch: branchName,
+        ...(baseRef ? { baseRef } : {}),
         ...(gitdirPath ? { gitdirPath } : {}),
         ...(gitMarkerInode ? { gitMarkerInode, gitMarkerIdentityOrigin: 'creation' as const } : {}),
         branchCreatedByOrca: true

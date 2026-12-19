@@ -99,6 +99,15 @@ function applyWorktreeMetaUpdateForHost(
   // Only the first known host owns the legacy locator projection.
   if (!legacy || legacy.hostId === executionHostId) {
     state.worktreeMeta[worktreeId] = updated
+    if (
+      legacy?.workspaceId !== updated.workspaceId ||
+      (updated.workspaceId &&
+        (legacy?.taskFolderRoot !== updated.taskFolderRoot ||
+          legacy?.taskFolderMembers !== updated.taskFolderMembers ||
+          legacy?.hostId !== updated.hostId))
+    ) {
+      invalidateWorktreeMetaStructureIndex(state.worktreeMeta)
+    }
   }
   const preservesWorktreeMetaKeys =
     hadLegacyKey || Boolean(legacy && legacy.hostId !== executionHostId)

@@ -1,3 +1,5 @@
+import { workspaceOf } from '../../../shared/workspace/workspace'
+import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
   parseWorkspaceKey,
   worktreeWorkspaceKey
@@ -139,11 +141,28 @@ export abstract class OrcaRuntimeWithListManagedWorktrees extends RuntimeWorkspa
       requiredHostId,
       matchFolders: options.matchFolders
     })
+    const repo = this.store
+      ?.getRepos()
+      .find(
+        (entry) =>
+          entry.id === worktree.repoId &&
+          (!worktree.hostId || getRepoExecutionHostId(entry) === worktree.hostId)
+      )
+    const projectId =
+      worktree.projectId ??
+      (repo &&
+        this.store
+          ?.getProjectHostSetups?.()
+          .find(
+            (setup) => setup.repoId === repo.id && setup.hostId === getRepoExecutionHostId(repo)
+          )?.projectId)
+    const project = this.store?.getProjects?.().find((entry) => entry.id === projectId)
     const childKey = worktreeWorkspaceKey(worktree.id)
     const crossStoreLineage = this.store?.getCrossStoreWorkspaceLineage?.(childKey)
     const workspaceLineage = this.store?.getWorkspaceLineage?.(childKey)
     return {
       ...worktree,
+      ...(repo && project ? { workspace: workspaceOf(worktree, repo, project) } : {}),
       linkedItems: getWorkspaceAttachments(worktree),
       // This row's same-store parent record (a folder parent has no worktree lineage); a same-path
       // twin's record reads as none.

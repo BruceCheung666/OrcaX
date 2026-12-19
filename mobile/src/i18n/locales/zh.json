@@ -1981,6 +1981,8 @@
       "addProject": "添加项目…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "资源",
+      "shared": "修改会同步到原始文件。",
       "project": "项目",
       "runOn": "运行于",
       "selectProject": "选择项目",
@@ -3347,6 +3349,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "工作区目录",
+      "branch": "默认新分支",
+      "invalid": "请填写有效的单个文件夹名称，不含路径。",
+      "invalidBranch": "请输入有效的 Git 分支名。",
+      "forMember": "{{name}} 的新分支"
+    },
     "hostPicker": {
       "newWorkspaceOn": "选择创建工作区的主机"
     },

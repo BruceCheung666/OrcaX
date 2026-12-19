@@ -13,7 +13,8 @@ import { translate } from '@/i18n/i18n'
 import { loadChunkWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import {
   clearComposerMemberBaseBranches,
-  getComposerMemberDraft
+  getComposerMemberDraft,
+  type MemberDraft
 } from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
 import { buildQuickCreationRequest, type QuickSubmitOptions } from './quick-creation-request'
 import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
@@ -67,14 +68,12 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       repoId: string,
       options?: QuickSubmitOptions,
       handoff?: ComposerCreateHandoff,
-      memberDraft?: Pick<WorktreeCreationRequest, 'memberBaseBranches' | 'selectedGitMemberIds'>
+      memberDraft?: MemberDraft
     ): Promise<void> => {
-      const activeProjectId =
-        workspaceRunContext?.projectId ??
-        (selectedWorkspaceTarget.status === 'ready'
-          ? selectedWorkspaceTarget.target.projectId
-          : null)
-      const { memberBaseBranches, selectedGitMemberIds } =
+      const target =
+        selectedWorkspaceTarget.status === 'ready' ? selectedWorkspaceTarget.target : null
+      const activeProjectId = workspaceRunContext?.projectId ?? target?.projectId ?? null
+      const { memberBaseBranches, selectedGitMemberIds, workspacePlan } =
         memberDraft ?? getComposerMemberDraft(activeProjectId)
       const prepared = await prepareQuickSubmit(
         smartGitHubResolution,
@@ -136,14 +135,14 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
 
       const activeEphemeralVmRecipeId = ephemeralVmsEnabled ? selectedEphemeralVmRecipeId : null
 
-      if (activeEphemeralVmRecipeId && selectedWorkspaceTarget.status === 'ready') {
+      if (activeEphemeralVmRecipeId && target) {
         const selectedRecipe = ephemeralVmRecipes.find(
           (recipe) => recipe.id === activeEphemeralVmRecipeId
         )
         ephemeralVmRecipe = {
           sourceRepoId: repoId,
           recipeId: activeEphemeralVmRecipeId,
-          projectId: selectedWorkspaceTarget.target.projectId,
+          projectId: target.projectId,
           ...(selectedRecipe?.checkoutMode ? { checkoutMode: selectedRecipe.checkoutMode } : {})
         }
       }
@@ -208,6 +207,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         baseBranch: submitBaseBranch,
         memberBaseBranches,
         selectedGitMemberIds,
+        workspacePlan,
         compareBaseRef: submitCompareBaseRef,
         setupDecision: effectiveSetupDecision,
         sparseDirectories: selectedRepoIsGit && sparseEnabled ? normalizedSparseDirectories : null,

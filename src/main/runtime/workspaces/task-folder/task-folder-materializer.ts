@@ -108,6 +108,7 @@ async function materializeMember(
       checkoutPath: member.checkoutPath,
       relativePath: member.relativePath,
       ...(member.repoId ? { repoId: member.repoId } : {}),
+      ...(!existingBranch && member.baseRef ? { baseRef: member.baseRef } : {}),
       branch: branchName
     },
     rollback

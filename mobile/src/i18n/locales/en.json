@@ -1703,6 +1703,8 @@
       "addProject": "Add project…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "Resources",
+      "shared": "Edits affect the original files.",
       "project": "Project",
       "selectProject": "Select a project",
       "runOn": "Run on",
@@ -5758,6 +5760,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "Workspace directory",
+      "branch": "Default new branch",
+      "invalid": "Enter a single valid folder name without a path.",
+      "invalidBranch": "Enter a valid Git branch name.",
+      "forMember": "New branch for {{name}}"
+    },
     "hostPicker": {
       "newWorkspaceOn": "New workspace on"
     },

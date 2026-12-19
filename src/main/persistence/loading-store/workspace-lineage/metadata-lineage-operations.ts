@@ -25,6 +25,7 @@ import {
   setWorktreeMetaBatchForHost as setWorktreeMetaBatchForHostOperation,
   setWorktreeMetaForHost as setWorktreeMetaForHostOperation
 } from '../worktree-metadata/worktree-identity-metadata'
+import { getManagedWorkspaceKeys } from '../worktree-metadata/worktree-meta-structure-index'
 import type { WorktreeMetaUpdateInput } from '../worktree-metadata/worktree-meta-write-normalization'
 import * as saved from '../../profile-save-domains'
 import { releaseMatchingLineage } from './workspace-lineage-release'
@@ -76,6 +77,12 @@ export class MetadataLineageOperations {
   ): WorktreeMeta | undefined {
     const { runtime, scheduling } = this[metadataLineageOperationsContext]
     return getWorktreeMetaForHostOperation(runtime, scheduling, worktreeId, executionHostId)
+  }
+
+  getManagedWorkspaceKeys(): readonly string[] {
+    return getManagedWorkspaceKeys(
+      this[metadataLineageOperationsContext].runtime.state.worktreeMeta
+    )
   }
 
   getAllWorktreeMeta(): Record<string, WorktreeMeta> {

@@ -2101,6 +2101,8 @@
       "addProject": "Добавить проект…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "Ресурсы",
+      "shared": "Изменения затронут исходные файлы.",
       "project": "Проект",
       "runOn": "Запустить на",
       "selectProject": "Выберите проект",
@@ -3513,6 +3515,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "Каталог рабочего пространства",
+      "branch": "Новая ветка по умолчанию",
+      "invalid": "Введите одно допустимое имя папки без пути.",
+      "invalidBranch": "Введите допустимое имя ветки Git.",
+      "forMember": "Новая ветка для {{name}}"
+    },
     "hostPicker": {
       "newWorkspaceOn": "Где создать рабочее пространство"
     },

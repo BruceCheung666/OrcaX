@@ -5,6 +5,7 @@ import { HOST_CAPABILITY_METHODS } from './host-management/host-capabilities'
 import { RUNTIME_CLIENT_CAPABILITY_METHODS } from './client-events/runtime-client-capabilities'
 import { SIDEBAR_REPO_ICON_METHODS } from './sidebar-inputs/sidebar-repo-icons'
 import { REPO_METHODS } from './projects/repo'
+import { WORKSPACE_METHODS } from './workspaces/workspace-methods'
 import { WORKTREE_METHODS } from './workspaces/worktree'
 import { SESSION_TAB_METHODS } from './session-tabs/session-tabs'
 import { BOT_RPC_METHODS } from './bot-rpc-methods'
@@ -99,6 +100,7 @@ const CORE_RPC_METHODS = [
   ...DESKTOP_WINDOW_METHODS,
   ...AGENT_HOOK_METHODS,
   ...REPO_METHODS,
+  ...WORKSPACE_METHODS,
   ...WORKTREE_METHODS,
   ...AUTOMATION_METHODS,
   ...CONNECTOR_METHODS,

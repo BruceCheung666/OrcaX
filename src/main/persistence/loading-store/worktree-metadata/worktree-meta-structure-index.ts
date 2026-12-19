@@ -22,6 +22,7 @@ import {
 } from '../../../../shared/worktree/host-qualified-identity'
 
 type WorktreeMetaStructureIndex = {
+  readonly managedWorkspaceKeys: string[]
   readonly folderInstancesByRoot: Map<string, string[]>
   readonly worktreeIdsByRepoPrefix: Map<string, string[]>
   readonly normalizedWorktreeIdsByRepoId: Map<string, string[]>
@@ -127,12 +128,16 @@ function getWorktreeMetaStructureIndex(
   if (cached) {
     return cached
   }
+  const managedWorkspaceKeys: string[] = []
   const folderInstancesByRoot = new Map<string, string[]>()
   const worktreeIdsByRepoPrefix = new Map<string, string[]>()
   const normalizedWorktreeIdsByRepoId = new Map<string, string[]>()
   for (const worktreeId in worktreeMeta) {
     if (!Object.hasOwn(worktreeMeta, worktreeId)) {
       continue
+    }
+    if (worktreeMeta[worktreeId]?.workspaceId) {
+      managedWorkspaceKeys.push(worktreeId)
     }
     // Index every separator occurrence so folder roots containing `::workspace:` keep their instances.
     let idx = worktreeId.indexOf(FOLDER_WORKSPACE_INSTANCE_SEPARATOR)
@@ -159,6 +164,7 @@ function getWorktreeMetaStructureIndex(
     }
   }
   const index: WorktreeMetaStructureIndex = {
+    managedWorkspaceKeys,
     folderInstancesByRoot,
     worktreeIdsByRepoPrefix,
     normalizedWorktreeIdsByRepoId
@@ -204,6 +210,12 @@ function buildWorktreeIdentityAliasesIndex(
     }
   }
   return { byHostId, byHostRepoPrefix, byWorktreeId, worktreeIdsByRepoId }
+}
+
+export function getManagedWorkspaceKeys(metadata: Record<string, WorktreeMeta>): readonly string[] {
+  return trackedRecords.has(metadata)
+    ? getWorktreeMetaStructureIndex(metadata).managedWorkspaceKeys
+    : Object.keys(metadata).filter((key) => metadata[key]?.workspaceId)
 }
 
 /** Returns indexed folder instance IDs for Store-tracked metadata records, or null for untracked mocks. */

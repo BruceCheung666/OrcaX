@@ -1,3 +1,4 @@
+import type { Workspace } from '../../workspace/workspace'
 import type { DictationTerm } from '../../speech/dictation/dictation-dictionary'
 import type { SmartTier } from '../../sidebar-list/sorting/sort-stamps'
 import type {
@@ -214,6 +215,7 @@ export const UNCACHED_LINKED_PR_STATE = 'unknown'
 export type RuntimeWorktreeStatus = 'active' | 'working' | 'permission' | 'done' | 'inactive'
 
 export type RuntimeWorktreeRecord = Worktree & {
+  workspace?: Workspace
   parentWorktreeId: string | null
   childWorktreeIds: string[]
   lineage: WorktreeLineage | null

@@ -1,3 +1,4 @@
+import type { WorkspacePlan } from '../../../../shared/workspace/workspace'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
@@ -37,6 +38,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   navigation?: RuntimeNavigationTarget
   baseBranch?: string
   memberBaseBranches?: Record<string, string>
+  workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
   compareBaseRef?: string
   branchNameOverride?: string

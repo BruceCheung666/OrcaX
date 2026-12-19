@@ -174,7 +174,7 @@ export function RepositoryPane({
     projectRuntime: projectRuntimeEntries,
     removeProject: removeProjectEntry,
     sidebarVisibility: sidebarVisibilityEntry
-  } = getRepositoryPaneSearchMetadata(repo, { isLocalWindowsProject }, t)
+  } = getRepositoryPaneSearchMetadata(repo, { isLocalWindowsProject, project }, t)
 
   const hooksSection =
     hooksSupported &&
@@ -209,9 +209,13 @@ export function RepositoryPane({
             )}
             <span className="block">
               {t('auto.components.settings.RepositoryPane.323debba71', 'Type:')}{' '}
-              <span className="text-foreground">{getRepoKindLabel(repo)}</span>
+              <span className="text-foreground">
+                {repo.workspaceProjectId
+                  ? t('newWorkspace.naming.standalone', 'Standalone project')
+                  : getRepoKindLabel(repo)}
+              </span>
             </span>
-            {isFolder ? (
+            {isFolder && !repo.workspaceProjectId ? (
               <span className="block">
                 {t(
                   'auto.components.settings.RepositoryPane.ee5a290616',

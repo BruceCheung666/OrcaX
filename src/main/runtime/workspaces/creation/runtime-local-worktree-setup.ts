@@ -1,3 +1,7 @@
+import {
+  resolveManagedWorkspaceSetup,
+  type ManagedWorkspaceSetup
+} from '../task-folder/managed-workspace-setup'
 import type {
   CreateWorktreeResult,
   SetupDecision,
@@ -45,6 +49,7 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   warning?: string
   /** Required for folder workspaces, whose shared directory can't name the workspace. */
   identity?: HookWorkspaceIdentity
+  workspace?: ManagedWorkspaceSetup
 }): Promise<{
   setup?: CreateWorktreeResult['setup']
   defaultTabs?: CreateWorktreeResult['defaultTabs']
@@ -58,16 +63,17 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   const { request, repo, worktreePath, settings } = args
   let warning = args.warning
   let setup: CreateWorktreeResult['setup']
-  const yamlHooks = scopeHooksToRepoKind(repo, await loadHooksAsync(worktreePath))
-  // One parse feeds both the trust check and the runner, so approved bytes are the bytes that run.
-  const hooks = getEffectiveHooksFromConfig(repo, yamlHooks)
   const effectiveDecision = resolveRuntimeSetupDecision(request)
-  const setupTrustMismatch = checkCreatedWorktreeSetupTrust(
-    repo,
-    yamlHooks,
-    effectiveDecision,
-    request
-  )
+  const managed = args.workspace
+    ? await resolveManagedWorkspaceSetup(worktreePath, args.workspace, effectiveDecision, request)
+    : undefined
+  const yamlHooks = managed ? null : scopeHooksToRepoKind(repo, await loadHooksAsync(worktreePath))
+  // One parse feeds both the trust check and the runner, so approved bytes are the bytes that run.
+  const hooks = managed
+    ? { scripts: { setup: managed.script } }
+    : getEffectiveHooksFromConfig(repo, yamlHooks)
+  const setupTrustMismatch =
+    managed?.mismatch ?? checkCreatedWorktreeSetupTrust(repo, yamlHooks, effectiveDecision, request)
   const lacksFolderApproval =
     isFolderRepo(repo) &&
     folderSharedSetupLacksApproval(repo, yamlHooks, effectiveDecision, request)
@@ -79,7 +85,7 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   }
   if (lacksFolderApproval) {
     const skipped =
-      'orca.yaml setup skipped for this folder workspace because it was not approved; pass --setup run to run it.'
+      'orcax.yaml setup skipped for this folder workspace because it was not approved; pass --setup run to run it.'
     warning = warning ? `${warning} Also ${skipped}` : skipped
   }
   let defaultTabs: CreateWorktreeResult['defaultTabs']
@@ -96,7 +102,7 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   let shouldRunSetup = false
   if (hooks?.scripts.setup) {
     try {
-      shouldRunSetup = shouldRunSetupForCreate(repo, runDecision)
+      shouldRunSetup = managed ? runDecision !== 'skip' : shouldRunSetupForCreate(repo, runDecision)
     } catch {
       // A new branch may introduce an unapproved hook; worktree already exists, so skip/warn below rather than fail the create.
     }
@@ -133,7 +139,7 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
       })
     }
   } else if (hooks?.scripts.setup && runDecision !== 'skip') {
-    const skipped = `orca.yaml setup hook skipped for ${worktreePath}; pass --setup run to run it.`
+    const skipped = `orcax.yaml setup hook skipped for ${worktreePath}; pass --setup run to run it.`
     warning = warning ? `${warning} Also ${skipped}` : skipped
     console.warn(`[hooks] ${skipped}`)
   }

@@ -1985,6 +1985,8 @@
       "addProject": "Projekt hinzufügen…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "Ressourcen",
+      "shared": "Änderungen wirken sich auf die Originaldateien aus.",
       "project": "Projekt",
       "runOn": "Ausführen auf",
       "selectProject": "Projekt auswählen",
@@ -3351,6 +3353,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "Arbeitsbereichsordner",
+      "branch": "Standard für neue Branches",
+      "invalid": "Gib einen gültigen Ordnernamen ohne Pfad ein.",
+      "invalidBranch": "Gib einen gültigen Git-Branch-Namen ein.",
+      "forMember": "Neuer Branch für {{name}}"
+    },
     "hostPicker": {
       "newWorkspaceOn": "Arbeitsbereich auf Host erstellen"
     },

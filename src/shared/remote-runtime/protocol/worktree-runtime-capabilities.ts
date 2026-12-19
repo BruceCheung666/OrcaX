@@ -1,3 +1,4 @@
+import type { WorkspaceNaming } from '../../workspace/workspace'
 import { WORKSPACE_ATTACHMENT_RUNTIME_CAPABILITIES } from '../../workspace-attachments/workspace-attachment-capabilities'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../sidebar-list/feed/sidebar-inputs-switch'
 
@@ -15,6 +16,14 @@ export const WORKTREE_OPEN_EXISTING_BRANCH_V2_RUNTIME_CAPABILITY =
   'worktree.open-existing-branch.v2' as const
 export const WORKTREE_OPEN_EXISTING_BRANCH_V2_REQUEST_RUNTIME_CAPABILITY =
   'worktree.open-existing-branch.v2-request.v1' as const
+
+export const WORKSPACE_NAMING_RUNTIME_CAPABILITY = 'workspace.naming.v1' as const
+export const WORKSPACE_RESOURCES_RUNTIME_CAPABILITY = 'workspace.resources.v1' as const
+export function workspacePlanCapabilities(plan: WorkspaceNaming): readonly string[] {
+  return plan.branch || plan.directory
+    ? [WORKSPACE_RESOURCES_RUNTIME_CAPABILITY, WORKSPACE_NAMING_RUNTIME_CAPABILITY]
+    : [WORKSPACE_RESOURCES_RUNTIME_CAPABILITY]
+}
 
 export const PROJECT_HOST_SETUP_RUNTIME_CAPABILITY = 'project-host-setup.v1' as const
 // Older hosts require a matching Git identity when importing an existing folder.
@@ -145,6 +154,8 @@ export const WORKTREE_RUNTIME_CAPABILITIES = [
   WORKTREE_OPEN_EXISTING_BRANCH_RUNTIME_CAPABILITY,
   WORKTREE_OPEN_EXISTING_BRANCH_V2_RUNTIME_CAPABILITY,
   WORKTREE_OPEN_EXISTING_BRANCH_V2_REQUEST_RUNTIME_CAPABILITY,
+  WORKSPACE_NAMING_RUNTIME_CAPABILITY,
+  WORKSPACE_RESOURCES_RUNTIME_CAPABILITY,
   PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
   PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY,
   PROJECT_HOST_SETUP_HOST_TARGET_RUNTIME_CAPABILITY,

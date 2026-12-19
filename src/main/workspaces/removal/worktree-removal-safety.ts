@@ -39,6 +39,13 @@ const ORCA_OWNED_PROVENANCE_META_KEYS = [
   'cliProvenance',
   'orchestrationProvenance',
   'creatorProvenance',
+  'workspaceId',
+  'workspaceBranch',
+  'workspaceBranchPrefix',
+  'workspaceFailures',
+  'taskFolderId',
+  'taskFolderRoot',
+  'taskFolderMembers',
   'botOwner'
 ] as const
 type UnregisteredOrcaCleanupMeta = Pick<

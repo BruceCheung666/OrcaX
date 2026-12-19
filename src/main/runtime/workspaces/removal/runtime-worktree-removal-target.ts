@@ -134,6 +134,7 @@ export async function captureCheckoutGuardForRemovalTarget(
     hostId !== LOCAL_EXECUTION_HOST_ID ||
     getRepoExecutionHostId(repo) !== hostId ||
     isFolderRepo(repo) ||
+    removalTargetMeta(store, target.id, hostId)?.workspaceId ||
     target.registered?.git.isMainWorktree ||
     areWorktreePathsEqual(repo.path, target.path) ||
     (allowTrashOnlyBypass && Boolean(failedWorktreeRemovals.get(target.id)?.trashPath))

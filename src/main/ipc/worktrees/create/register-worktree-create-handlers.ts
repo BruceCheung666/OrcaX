@@ -1,3 +1,4 @@
+import { resolveManagedWorkspacePlan } from '../../../runtime/workspaces/task-folder/workspace-plan'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { getLocalWorktreeCatalogVersion } from '../../../workspaces/catalog/local-worktree-scan-generation'
 import type {
@@ -123,11 +124,14 @@ export function registerWorktreeCreateHandlers(
             repoId: repo.id,
             keyOf: (worktreeId) => workspaceLifecycleKey(getRepoExecutionHostId(repo), worktreeId)
           })
+          let managed = false
           try {
             // Track operational failures; malformed IPC rejected above is outside the creation funnel.
-            if (isFolderRepo(repo)) {
+            const plan = resolveManagedWorkspacePlan(store, repo, createArgs)
+            managed = !!plan
+            if (isFolderRepo(repo) || plan) {
               // Folder creation registers metadata; its setup prep checks ownership itself.
-              result = await createFolderWorkspace(createArgs, repo, store)
+              result = await createFolderWorkspace(createArgs, repo, store, plan)
             } else {
               // Resolve executionHostId-only SSH ownership before any local Git operation.
               const createRoute = requireWorktreeCreateRoute(repo)
@@ -158,7 +162,7 @@ export function registerWorktreeCreateHandlers(
 
           telemetry.succeeded(result.timing, result.worktree)
 
-          if (isFolderRepo(repo)) {
+          if (isFolderRepo(repo) || managed) {
             notifyWorktreesChanged(mainWindow, repo.id)
           }
 

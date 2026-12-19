@@ -217,7 +217,7 @@ export function buildProjectSettingsSections(
       const searchEntries = getRepositoryPaneSearchEntries(
         representativeRepo,
         // Local projects live on this desktop, whichever host the Settings scope shows.
-        { windowsRuntimeSupported: isLocalWindowsHost },
+        { windowsRuntimeSupported: isLocalWindowsHost, project },
         t
       )
       return {

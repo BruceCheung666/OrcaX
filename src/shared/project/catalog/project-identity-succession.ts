@@ -21,6 +21,14 @@ function carryUserState(projected: Project, previous: Project): Project {
   }
   return {
     ...projected,
+    ...(previous.isStandalone
+      ? {
+          sourceRepoIds: previous.sourceRepoIds,
+          displayName: previous.displayName,
+          badgeColor: previous.badgeColor,
+          createdAt: previous.createdAt
+        }
+      : {}),
     ...(previous.localWindowsRuntimePreference !== undefined
       ? { localWindowsRuntimePreference: previous.localWindowsRuntimePreference }
       : {}),
@@ -50,7 +58,9 @@ export function carryProjectStateThroughIdentityChange(
   const previousById = new Map(previousProjects.map((project) => [project.id, project]))
   const projectedIds = new Set(projectedProjects.map((project) => project.id))
   // Why: a prior row that still exists under its own id is live, not a predecessor.
-  const orphanedPrevious = previousProjects.filter((project) => !projectedIds.has(project.id))
+  const orphanedPrevious = previousProjects.filter(
+    (project) => !project.isStandalone && !projectedIds.has(project.id)
+  )
   const unmatched = projectedProjects.filter((project) => !previousById.has(project.id))
   const previousIndicesByRepo = new Map<string, number[]>()
   if (unmatched.length > 0) {

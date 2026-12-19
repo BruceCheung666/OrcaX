@@ -1148,6 +1148,18 @@ import {
   FolderWorkspaceUpdate
 } from './workspaces/folder-workspace-params'
 import {
+  ProjectResourceChangeParams,
+  ProjectResourcesParams,
+  ProjectSetDirectoryParams,
+  WorkspaceCreateParams,
+  WorkspaceListParams,
+  WorkspaceMemberChangeParams,
+  WorkspacePreviewParams,
+  WorkspaceProjectCreateParams,
+  WorkspaceSetArchivedParams,
+  WorkspaceShowParams
+} from './workspaces/workspace-params'
+import {
   WorkspacePortKillHostParams,
   WorkspacePortKillParams,
   WorkspacePortProbePageParams,
@@ -2213,11 +2225,15 @@ export const RPC_PARAMS_BY_METHOD = {
     PreflightDetectRemoteWindowsTerminalCapabilities,
   'preflight.installedAgents': PreflightAgentDetection,
   'preflight.refreshAgents': PreflightAgentRefresh,
+  'project.changeResource': ProjectResourceChangeParams,
   'project.checkSecretsReadiness': ProjectSecretsReadinessCheck,
+  'project.create': WorkspaceProjectCreateParams,
   'project.deleteSecretBinding': ProjectSecretBindingDelete,
   'project.list': ProjectList,
   'project.listSecretBindings': ProjectSecretBindingsList,
   'project.readInlineIcons': ProjectReadInlineIcons,
+  'project.resources': ProjectResourcesParams,
+  'project.setDirectory': ProjectSetDirectoryParams,
   'project.setSecretBinding': ProjectSecretBindingSet,
   'project.update': ProjectUpdate,
   'projectGroup.checkHooks': ProjectGroupHooksCheck,
@@ -2420,6 +2436,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'window.list': null,
   'window.moveTabs': WindowMoveTabsParams,
   'window.release': WindowReleaseParams,
+  'workspace.changeMember': WorkspaceMemberChangeParams,
+  'workspace.create': WorkspaceCreateParams,
+  'workspace.list': WorkspaceListParams,
+  'workspace.preview': WorkspacePreviewParams,
+  'workspace.setArchived': WorkspaceSetArchivedParams,
+  'workspace.show': WorkspaceShowParams,
   'workspaceCleanup.applyRules': WorkspaceCleanupApplyRulesParams,
   'workspaceCleanup.codexHistoryDiskUsage': WorkspaceCleanupCodexHistoryDiskUsageParams,
   'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldOrcaChatsParams,

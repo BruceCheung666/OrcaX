@@ -187,6 +187,10 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
       (await import('./workspaces/worktree-auto-name-methods')).WORKTREE_AUTO_NAME_METHODS,
     { exactNames: Object.values(AUTO_NAME_RPC_METHODS) }
   ),
+  group(
+    ['workspace.'],
+    async () => (await import('./workspaces/workspace-methods')).WORKSPACE_METHODS
+  ),
   group(['worktree.'], async () => (await import('./workspaces/worktree')).WORKTREE_METHODS),
   group(
     ['workspaceCleanup.'],

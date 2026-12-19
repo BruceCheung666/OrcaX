@@ -1,7 +1,7 @@
 import type { AppState } from '@/store/types'
 import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import { getIndexedWorktreeMap } from '@/store/slices/worktrees/listing/worktree-catalog-index'
-import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
+import { workspaceHasGit } from '../../../../../shared/workspace/workspace'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 
@@ -78,12 +78,5 @@ export function rightSidebarShowsPullRequestData(
   const activeRepo = activeWorktree
     ? getIndexedRepoMap(state.repos).get(activeWorktree.repoId)
     : null
-  const hasMultiRepoGitMembers =
-    Boolean(activeWorktree?.taskFolderRoot) &&
-    (activeWorktree?.taskFolderMembers?.some((member) => member.kind === 'git') ?? false)
-  if (!activeRepo || (isFolderRepo(activeRepo) && !hasMultiRepoGitMembers)) {
-    return false
-  }
-
-  return true
+  return !!activeRepo && workspaceHasGit(activeRepo, activeWorktree)
 }

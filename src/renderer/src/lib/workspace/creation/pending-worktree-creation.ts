@@ -1,3 +1,4 @@
+import type { WorkspacePlan } from '../../../../../shared/workspace/workspace'
 import type { LaunchAgentStartupPromptPlan } from '@/lib/agent-session/launch/prompt/launch-agent-startup-prompt-plan'
 import type { agentPickerLaunchInputs } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -119,6 +120,7 @@ export type WorktreeCreationRequest = {
   branchNameOverride?: string
   branchIntent?: CreateWorktreeArgs['branchIntent']
   memberBaseBranches?: Record<string, string>
+  workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
   /** Parent picked in the composer's Advanced drawer. Sidebar nesting only, no git effect. */
   parentWorktreeId?: string

@@ -150,6 +150,21 @@ export class ProjectHostPersistenceOperations {
   }
 
   deleteStandaloneProject(target: { projectId: string }): Project | null {
+    const project = this.state.projects.find((entry) => entry.id === target.projectId)
+    const host = this.state.repos.find((entry) => entry.workspaceProjectId === target.projectId)
+    if (project?.isStandalone && host) {
+      if (
+        this.state.projectHostSetups.some(
+          (entry) => entry.projectId === project.id && entry.repoId && entry.repoId !== host.id
+        )
+      ) {
+        throw new Error('Remove this project from its other hosts before deleting it.')
+      }
+      this.removeProjectForHost(host)
+      if (!this.state.projects.some((entry) => entry.id === project.id)) {
+        return { ...project }
+      }
+    }
     const removed = removeStandaloneProjectRecord(this.state, target.projectId)
     if (!removed) {
       return null

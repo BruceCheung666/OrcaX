@@ -1,3 +1,4 @@
+import type { WorkspaceTemplate } from '../workspace/workspace'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { GitRemoteIdentity } from '../git/remotes/git-remote-identity'
 import type { ProjectProviderIdentity } from './project-types'
@@ -79,6 +80,9 @@ export type ProjectSecretConnectorsConfig = {
 }
 
 export type ProjectConfig = {
+  /** Explicit catalogs may omit the original repository, including an entirely empty catalog. */
+  workspaceMode?: 'managed'
+  workspaceTemplates?: WorkspaceTemplate[]
   /** Sparse per-name overrides: `false` disables an inherited server, `true` enables, object overrides/adds. */
   mcpServers?: Record<string, ProjectMcpServerEntry>
   /** Sparse per-name overrides: `true` disables an inherited skill, `false` re-enables it. */

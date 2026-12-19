@@ -51,6 +51,8 @@ export type Repo = {
   upstream?: GitHubRepositoryIdentity | null
   addedAt: number
   kind?: RepoKind
+  /** Compatibility route for a standalone project’s workspace directory, never a project member. */
+  workspaceProjectId?: string
   /** Older clients may still hold workspaces from this registration's Git catalog. */
   hadGitWorktreeCatalog?: true
   /** Git root proven during folder upgrade; keeps the original checkout locator stable. */

@@ -1976,6 +1976,8 @@
       "addProject": "프로젝트 추가…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "리소스",
+      "shared": "편집 내용이 원본 파일에 적용됩니다.",
       "project": "프로젝트",
       "runOn": "실행 위치",
       "selectProject": "프로젝트 선택",
@@ -3353,6 +3355,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "작업 공간 디렉터리",
+      "branch": "기본 새 브랜치",
+      "invalid": "경로 없이 유효한 폴더 이름 하나를 입력하세요.",
+      "invalidBranch": "올바른 Git 브랜치 이름을 입력하세요.",
+      "forMember": "{{name}}의 새 브랜치"
+    },
     "hostPicker": {
       "newWorkspaceOn": "워크스페이스 생성 호스트"
     },

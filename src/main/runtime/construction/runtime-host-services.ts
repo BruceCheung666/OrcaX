@@ -254,8 +254,15 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
 
   protected readonly mobileSpeechOwners = createLazyMobileSpeechOwners(() => this.store)
 
-  protected readonly projectHostSetups = new RuntimeProjectHostSetupController({
+  private readonly repositoryCatalogDeps = {
     getStore: () => this.store,
+    invalidateResolvedWorktrees: () => this.invalidateResolvedWorktreeCache(),
+    invalidateWorktreeScan: (repoId: string) => this.invalidateWorktreeScanCacheForRepo(repoId),
+    notifyReposChanged: () => this.notifyReposChanged()
+  }
+
+  protected readonly projectHostSetups = new RuntimeProjectHostSetupController({
+    ...this.repositoryCatalogDeps,
     listRepos: () => this.listRepos(),
     addRepo: (path, kind, hostId) =>
       this.repositoryRegistrations.add(path, kind, hostId, undefined, {
@@ -265,9 +272,6 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
       this.repositoryClones.clone(args.url, args.destination, args.hostId, args.folderName),
     resolveRepositoryMetadata: (repo) => this.repositoryForkBackfill.resolve(repo),
     enqueueRepositoryMetadata: (repos) => void this.repositoryForkBackfill.enqueue(repos),
-    invalidateResolvedWorktrees: () => this.invalidateResolvedWorktreeCache(),
-    invalidateWorktreeScan: (repoId) => this.invalidateWorktreeScanCacheForRepo(repoId),
-    notifyReposChanged: () => this.notifyReposChanged(),
     countLiveTerminalsForRepo: (repo) =>
       countRepoTerminalsNotKnownExited(repo, this.ptysById.values(), (ptyId) =>
         this.isPtyKnownExited(ptyId)
@@ -299,13 +303,6 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
       (await import('../../bots/bot-group-runtime')).isBotGroupHomeFolderWorkspace(this, id)
   })
 
-  private readonly repositoryCatalogDeps = {
-    getStore: () => this.store,
-    invalidateResolvedWorktrees: () => this.invalidateResolvedWorktreeCache(),
-    invalidateWorktreeScan: (repoId: string) => this.invalidateWorktreeScanCacheForRepo(repoId),
-    notifyReposChanged: () => this.notifyReposChanged()
-  }
-
   protected readonly nestedRepoImport = new Lazy.LazyRuntimeNestedRepoImport(
     this.repositoryCatalogDeps
   )
@@ -330,7 +327,9 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
   })
 
   protected readonly repositoryRefQueries = new Lazy.LazyRuntimeRepositoryRefQueries({
-    resolveRepo: (selector) => this.resolveRepoSelector(selector)
+    resolveRepo: (selector) => this.resolveRepoSelector(selector),
+    getStore: () => this.requireStore(),
+    resolveWorktree: (id, host) => this.resolveGitWorktreeSelector(id, host)
   })
 
   protected readonly serverEnvironment = new Lazy.LazyRuntimeServerEnvironmentCommands()

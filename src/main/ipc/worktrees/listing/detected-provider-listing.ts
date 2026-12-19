@@ -1,3 +1,4 @@
+import { workspaceCatalogRows } from '../../../workspaces/catalog/managed-workspace-rows'
 import {
   projectPendingWorktreeRemovals,
   snapshotPendingWorktreeRemovals,
@@ -179,10 +180,9 @@ export async function listDetectedWorktreesForCapturedRepo(
           return supersedeOrStop()
         }
         const { gitWorktrees, fresh: freshScan, sideEffectToken, metadataPrune, hygieneDue } = scan
-        const localRows = await withUnregisteredRemovalCheckouts(
-          activeRepo.id,
-          withoutInFlightWorktreeCreates(activeRepo.id, gitWorktrees)
-        )
+        const available = withoutInFlightWorktreeCreates(activeRepo.id, gitWorktrees)
+        const rows = workspaceCatalogRows(store, activeRepo, available)
+        const localRows = await withUnregisteredRemovalCheckouts(activeRepo.id, rows)
         const aborted = abortedResult()
         if (aborted || !isCurrent()) {
           return { superseded: false, result: aborted ?? null }

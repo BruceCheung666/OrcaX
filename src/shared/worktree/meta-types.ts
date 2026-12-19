@@ -1,3 +1,6 @@
+import type { WorkspaceGitReviews } from '../workspace/workspace-git-review'
+import type { BranchPrefixSettings } from '../git/branches/branch-prefix'
+import type { WorkspaceFailure } from '../workspace/workspace'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { TaskSourceContext } from '../work-items/task-source-context'
 import type { EphemeralVmCheckoutMode } from '../workspace-setup/orca-yaml-hook-types'
@@ -37,12 +40,18 @@ export type WorktreeMeta = {
   projectHostSetupId?: string
   /** Owning multi-repo TaskFolder workspace ID; prevents duplicate per-repo rows & false pruning. */
   taskFolderId?: string
+  /** Independent managed workspace, whose root is not a Git checkout. */
+  workspaceId?: string
+  workspaceBranch?: string
+  workspaceBranchPrefix?: BranchPrefixSettings
+  workspaceFailures?: WorkspaceFailure[]
   /** Member ID inside the owning TaskFolder workspace. */
   taskFolderMemberId?: string
   /** Multi-repo TaskFolder root directory (parent of sibling member checkouts) used as terminal/agent CWD. */
   taskFolderRoot?: string
   /** Materialized member checkouts inside taskFolderRoot. */
   taskFolderMembers?: TaskFolderMemberCheckout[]
+  workspaceGitReviews?: WorkspaceGitReviews
   /** See Worktree.ephemeralVmCheckoutMode. */
   ephemeralVmCheckoutMode?: EphemeralVmCheckoutMode
   /** See Worktree.creatorProvenance. */

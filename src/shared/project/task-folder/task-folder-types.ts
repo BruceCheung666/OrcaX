@@ -1,3 +1,5 @@
+import type { WorkspaceMember } from '../../workspace/workspace'
+
 export type TaskFolderMemberKind = 'git' | 'folder'
 
 export type TaskFolderMemberInput = {
@@ -32,25 +34,7 @@ export type TaskFolderLayoutPlan = {
   extraRoots: string[]
 }
 
-export type TaskFolderMemberCheckout = {
-  memberId: string
-  displayName: string
-  kind: TaskFolderMemberKind
-  sourcePath: string
-  checkoutPath: string
-  relativePath: string
-  repoId?: string
-  branch?: string
-  /** Canonical Git administrative directory (`git rev-parse --git-dir`) captured when created; verified before teardown. */
-  gitdirPath?: string
-  /** Device+inode stamp (`dev:ino`) of the checkout's `.git` marker file captured at creation; only the inode is compared because st_dev changes across reboots/remounts. */
-  gitMarkerInode?: string
-  /** Proves `gitMarkerInode` was captured at worktree creation rather than inferred during teardown. */
-  gitMarkerIdentityOrigin?: 'creation'
-  /** True only when Orca created `branch` for this companion checkout; undefined/false preserves pre-existing branches on teardown. */
-  branchCreatedByOrca?: boolean
-  attachedDynamically?: boolean
-}
+export type TaskFolderMemberCheckout = WorkspaceMember
 
 export type TaskFolderRecord = {
   id: string

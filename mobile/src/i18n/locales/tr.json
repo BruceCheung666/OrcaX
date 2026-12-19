@@ -1985,6 +1985,8 @@
       "addProject": "Proje ekle…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "Kaynaklar",
+      "shared": "Değişiklikler özgün dosyaları etkiler.",
       "project": "Proje",
       "runOn": "Çalıştırma yeri",
       "selectProject": "Bir proje seçin",
@@ -3351,6 +3353,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "Çalışma alanı dizini",
+      "branch": "Varsayılan yeni dal",
+      "invalid": "Yol içermeyen tek bir geçerli klasör adı girin.",
+      "invalidBranch": "Geçerli bir Git dalı adı girin.",
+      "forMember": "{{name}} için yeni dal"
+    },
     "hostPicker": {
       "newWorkspaceOn": "Çalışma Alanı İçin Sunucu"
     },

@@ -1,3 +1,4 @@
+import type { Project } from '../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepositoryPresenceSearchEntries } from './repository-project-presence-search'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
@@ -6,6 +7,7 @@ import type { SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { searchKeywordTranslator } from '../search/settings-search-keywords'
+import { githubEntry } from './source-control/repository-forge-search'
 import { getRepositoryGitAuthorSearchEntries } from './source-control/repository-git-author-search-entries'
 import { getRepositoryMcpConfigSearchEntries } from './mcp/mcp-config-search'
 import { getRepositoryGitHooksSearchEntries } from './hooks/repository-git-hooks-search-entries'
@@ -19,8 +21,20 @@ import { getRepositoryBrowserProfileSearchEntry } from './RepositoryBrowserProfi
 import { getRepositoryWorkspaceCleanupSearchEntries } from './workspace-cleanup/repository-workspace-cleanup-search'
 
 type RepositoryPaneSearchOptions = {
+  project?: Project | null
   isLocalWindowsProject?: boolean
   windowsRuntimeSupported?: boolean
+}
+
+export function projectDirectoryEntry(repo: Repo, t: Translate) {
+  return {
+    title: t('newWorkspace.naming.projectDirectory', 'Project directory'),
+    description: t(
+      'newWorkspace.naming.futureOnly',
+      'New workspaces use this directory. Existing workspaces stay in place.'
+    ),
+    keywords: [repo.displayName, repo.path, repo.worktreeBasePath ?? '']
+  }
 }
 
 function getRepositorySearchParts(
@@ -97,32 +111,6 @@ function getRepositorySearchParts(
       ...translateSearchKeyword('auto.components.settings.repository.search.27733eb6c1', 'favicon')
     ]
   }
-  const github = !isFolder
-    ? {
-        title: t('auto.components.settings.repository.search.eefc3e51ef', 'GitHub account'),
-        description: t(
-          'auto.components.settings.repository.search.githubAccountDescription',
-          'Bind a keyring gh login for this project’s GitHub API calls.'
-        ),
-        keywords: [
-          repo.displayName,
-          ...translateSearchKeyword(
-            'auto.components.settings.repository.search.9dc60d7f6d',
-            'github'
-          ),
-          ...translateSearchKeyword(
-            'auto.components.settings.repository.search.githubAccountKeyword',
-            'github account'
-          ),
-          ...translateSearchKeyword(
-            'auto.components.settings.repository.search.ghAccount',
-            'gh account'
-          ),
-          ...translateSearchKeyword('auto.components.settings.repository.search.login', 'login'),
-          ...translateSearchKeyword('auto.components.settings.repository.search.token', 'token')
-        ]
-      }
-    : undefined
   const fork =
     repo.upstream && !isFolder
       ? {
@@ -203,8 +191,9 @@ function getRepositorySearchParts(
     browserProfile: getRepositoryBrowserProfileSearchEntry(t),
     jira,
     displayName,
+    directory: repo.workspaceProjectId ? projectDirectoryEntry(repo, t) : undefined,
     icon,
-    github,
+    github: githubEntry(repo, t),
     fork,
     projectRuntime,
     sidebarVisibility,
@@ -234,7 +223,7 @@ export function getRepositoryPaneSearchEntries(
   }
   add('worktrees', getRepositoryFormatterSearchEntry(t))
   add('agents', parts.agentTrust, parts.browserProfile)
-  add('general', parts.jira, parts.displayName, parts.icon)
+  add('general', parts.jira, parts.displayName, parts.directory, parts.icon)
   add('source-control', parts.github, parts.fork)
   add('hosts', parts.projectRuntime)
   if (!isFolderRepo(repo)) {
@@ -263,6 +252,9 @@ export function getRepositoryPaneSearchMetadata(
     parts.displayName,
     parts.icon
   ]
+  if (parts.directory) {
+    identity.push(parts.directory)
+  }
   if (parts.github) {
     identity.push(parts.github)
   }

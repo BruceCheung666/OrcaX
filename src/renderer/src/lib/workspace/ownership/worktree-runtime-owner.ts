@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '../../../../../shared/workspace/workspace-git-member'
+import { workspaceGitMemberRow } from './workspace-git-member-row'
 import {
   getRepoExecutionHostId,
   parseExecutionHostId,
@@ -51,6 +53,9 @@ export function getKnownExecutionHostIdForWorktree(
 ): ExecutionHostId | null {
   if (!worktreeId) {
     return 'local'
+  }
+  if (isWorkspaceGitMemberId(worktreeId)) {
+    return workspaceGitMemberRow(state, worktreeId)?.hostId ?? null
   }
   const fixedRoute = getFixedWorkspaceOperationRoute(worktreeId)
   if (fixedRoute) {

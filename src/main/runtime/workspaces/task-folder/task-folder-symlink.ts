@@ -171,6 +171,7 @@ async function readRealManifestFile(manifestPath: string): Promise<string | null
 
 /** Parses pending member IDs and linked root entries from a real (non-symlink) manifest file. */
 export async function readPendingManifestState(manifestPath: string): Promise<{
+  workspaceId?: string
   pendingIds: Set<string>
   cleanupPending: boolean
   linkedRootEntries: string[]
@@ -190,12 +191,7 @@ export async function readPendingManifestState(manifestPath: string): Promise<{
     }
     const ids = new Set<string>()
     for (const entry of membersVal) {
-      if (
-        entry &&
-        typeof entry === 'object' &&
-        'memberId' in entry &&
-        typeof entry.memberId === 'string'
-      ) {
+      if (entry && typeof entry.memberId === 'string') {
         ids.add(entry.memberId)
       }
     }
@@ -204,7 +200,12 @@ export async function readPendingManifestState(manifestPath: string): Promise<{
       'linkedRootEntries' in parsed && Array.isArray(parsed.linkedRootEntries)
         ? parsed.linkedRootEntries.filter((entry): entry is string => typeof entry === 'string')
         : []
-    return { pendingIds: ids, cleanupPending, linkedRootEntries: rawLinked }
+    return {
+      ...('id' in parsed && typeof parsed.id === 'string' ? { workspaceId: parsed.id } : {}),
+      pendingIds: ids,
+      cleanupPending,
+      linkedRootEntries: rawLinked
+    }
   } catch {
     return null
   }

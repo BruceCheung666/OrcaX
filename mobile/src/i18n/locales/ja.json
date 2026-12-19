@@ -1981,6 +1981,8 @@
       "addProject": "プロジェクトを追加…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "リソース",
+      "shared": "編集内容は元のファイルにも反映されます。",
       "project": "プロジェクト",
       "runOn": "実行先",
       "selectProject": "プロジェクトを選択",
@@ -3347,6 +3349,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "ワークスペースのディレクトリ",
+      "branch": "既定の新規ブランチ",
+      "invalid": "パスを含まない有効なフォルダー名を 1 つ入力してください。",
+      "invalidBranch": "有効な Git ブランチ名を入力してください。",
+      "forMember": "{{name}} の新規ブランチ"
+    },
     "hostPicker": {
       "newWorkspaceOn": "ワークスペースの作成先ホスト"
     },

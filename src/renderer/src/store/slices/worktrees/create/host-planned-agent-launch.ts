@@ -4,6 +4,7 @@ import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibilit
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
+  workspacePlanCapabilities,
   WORKTREE_CREATE_AGENT_OPTIONS_RUNTIME_CAPABILITY,
   WORKTREE_CREATE_HOST_OWNED_SETTINGS_RUNTIME_CAPABILITY
 } from '../../../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
@@ -24,6 +25,13 @@ export async function createWorktreeOnRuntimeHost(
   attempt: WorktreeCreateAttempt,
   clientCreateSettings: ClientWorktreeCreateSettings
 ): Promise<CreatedWorktreeResult> {
+  if (request.options?.workspacePlan) {
+    for (const capability of workspacePlanCapabilities(request.options.workspacePlan)) {
+      if (!(await hostSupportsCapability(environmentId, capability))) {
+        throw new Error('Update OrcaX on the workspace host to use these workspace options.')
+      }
+    }
+  }
   // A host that owns these settings is edited from Settings; sending ours would override what the user set there.
   const hostOwnsCreateSettings = await hostSupportsCapability(
     environmentId,

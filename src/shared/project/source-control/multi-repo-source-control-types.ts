@@ -25,6 +25,7 @@ export type MultiRepoRepositoryStatus = {
   displayName: string
   memberId?: string
   statusToken?: string
+  head?: string
   branch: string | null
   upstream: string | null
   ahead: number
@@ -35,6 +36,8 @@ export type MultiRepoRepositoryStatus = {
 
 export type MultiRepoWorkspaceStatusSnapshot = {
   workspaceRoot: string
+  /** Only hosts that resolve member IDs for Git actions advertise this. */
+  memberGit?: true
   repositories: MultiRepoRepositoryStatus[]
   totalChangedFiles: number
   scannedAt: number

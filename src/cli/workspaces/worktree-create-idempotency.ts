@@ -1,3 +1,4 @@
+import { requireWorkspaceResources } from './workspace-plan'
 import { randomUUID } from 'node:crypto'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { WORKTREE_CREATE_REPLAY_ONLY_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
@@ -65,8 +66,9 @@ export async function createWorktreeIdempotently(args: {
     clientMutationId,
     ...(args.retryRequestId ? { clientMutationReplayOnly: true as const } : {})
   }
-  let dispatched = args.retryRequestId === undefined
-  const callOptions = args.retryRequestId
+  const checkStatus = !!(args.retryRequestId || args.create.workspacePlan)
+  let dispatched = !checkStatus
+  const callOptions = checkStatus
     ? {
         // Gate replay-only support on the same socket/WebSocket so a restarted or older host never runs a fresh create.
         requestSelection: {
@@ -79,7 +81,13 @@ export async function createWorktreeIdempotently(args: {
                 { effectsApplied: false, requestSent: false }
               )
             }
-            if (!capabilities.includes(WORKTREE_CREATE_REPLAY_ONLY_RUNTIME_CAPABILITY)) {
+            if (args.create.workspacePlan) {
+              requireWorkspaceResources(capabilities)
+            }
+            if (
+              args.retryRequestId &&
+              !capabilities.includes(WORKTREE_CREATE_REPLAY_ONLY_RUNTIME_CAPABILITY)
+            ) {
               const cli = resolveOrchestrationCliExecutable()
               throw new RuntimeClientError(
                 'incompatible_runtime',

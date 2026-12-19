@@ -31,6 +31,7 @@ import { RepositoryForkSyncSection } from '../source-control/RepositoryForkSyncS
 import { RepositoryGitHubAccountSection } from '../source-control/RepositoryGitHubAccountSection'
 import { RepositorySourceControlAiSection } from '../source-control/RepositorySourceControlAiSection'
 import type { ProjectRuntimeSessionSummary } from '../runtime/repository-runtime-session-summary'
+import { ProjectWorkspaceDirectorySetting } from './ProjectWorkspaceDirectorySetting'
 import { ProjectMembersSection } from './ProjectMembersSection'
 import { ProjectEnvVarsSection } from './ProjectEnvVarsSection'
 import {
@@ -100,6 +101,14 @@ export function ProjectSettingsSubpageView(
                 className="h-9 text-sm"
               />
             </div>
+            {repo.workspaceProjectId && (
+              <ProjectWorkspaceDirectorySetting
+                key={`project-directory:${selectedHostId}:${repo.id}`}
+                repo={repo}
+                hostId={selectedHostId}
+                forceVisible
+              />
+            )}
             <div
               data-settings-row=""
               className="space-y-2 py-3.5"

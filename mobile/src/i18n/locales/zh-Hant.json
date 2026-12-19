@@ -1981,6 +1981,8 @@
       "addProject": "新增專案…"
     },
     "newWorktreeProjectTargetFields": {
+      "resources": "資源",
+      "shared": "修改會同步到原始檔案。",
       "project": "專案",
       "runOn": "執行於",
       "selectProject": "選擇專案",
@@ -3347,6 +3349,13 @@
     }
   },
   "newWorkspace": {
+    "naming": {
+      "directory": "工作區目錄",
+      "branch": "預設新分支",
+      "invalid": "請輸入有效的單一資料夾名稱，不含路徑。",
+      "invalidBranch": "請輸入有效的 Git 分支名稱。",
+      "forMember": "{{name}} 的新分支"
+    },
     "hostPicker": {
       "newWorkspaceOn": "選擇建立工作區的主機"
     },

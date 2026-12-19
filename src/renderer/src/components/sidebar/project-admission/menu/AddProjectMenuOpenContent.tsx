@@ -1,5 +1,6 @@
+import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { FolderOpen, Globe, Plus, type LucideIcon } from 'lucide-react'
+import { FolderOpen, Globe, Layers, Plus, type LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenuContent,
@@ -49,6 +50,7 @@ const ACTION_ITEMS: readonly {
 export function AddProjectMenuOpenContent({
   defaultHostId,
   onOpenEntryRequest,
+  onCreateWorkspaceProject,
   onBeforeLaunchAction,
   onOpenRemoteHostDialog,
   onNavigateBack,
@@ -62,6 +64,7 @@ export function AddProjectMenuOpenContent({
   rowVariant = 'default'
 }: {
   defaultHostId: ExecutionHostId | null
+  onCreateWorkspaceProject?: (host: ExecutionHostId) => void
   onOpenEntryRequest: (request: AddRepoDialogEntryRequest) => void
   onBeforeLaunchAction?: () => void
   onOpenRemoteHostDialog: (mode: AddRemoteHostMode) => void
@@ -184,6 +187,24 @@ export function AddProjectMenuOpenContent({
           {showShortcut ? <DropdownMenuShortcut>↵</DropdownMenuShortcut> : null}
         </DropdownMenuItem>
       ))}
+      {onCreateWorkspaceProject && ipcOrRuntimeTargetForHostId(hostSelection.selectedHostId) && (
+        <DropdownMenuItem
+          variant={isComboboxRows ? 'combobox' : 'default'}
+          onPointerMove={closeHostSubmenu}
+          onSelect={() => {
+            const host = hostSelection.selectedHostId
+            if (host) {
+              onCloseMenu()
+              onCreateWorkspaceProject(host)
+            }
+          }}
+        >
+          <Layers className={isComboboxRows ? 'size-3.5 text-muted-foreground' : undefined} />
+          <span className="truncate">
+            {t('newWorkspace.memberBaseBranches.projectTitle', 'Create standalone project')}
+          </span>
+        </DropdownMenuItem>
+      )}
     </DropdownMenuContent>
   )
 }

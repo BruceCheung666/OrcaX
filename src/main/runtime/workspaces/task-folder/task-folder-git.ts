@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { isSafeGitRefName } from '../../../../shared/git/status/git-status-upstream-ref'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { resolveRemoteTrackingBase } from '../../repositories/remote-tracking-base-resolution'
 import { runRemoteTrackingBaseFetch } from '../../repositories/runtime-remote-tracking-base-fetch'
@@ -151,6 +152,24 @@ type MemberBase = {
   onWarning?: (warning: string) => void
 }
 
+export async function resolveMemberBranchRef(
+  cwd: string,
+  ref: string
+): Promise<string | undefined> {
+  const full = await runTaskFolderGit(cwd, [
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    '--symbolic-full-name',
+    '--end-of-options',
+    ref
+  ]).catch(() => '')
+  return (full.startsWith('refs/heads/') || full.startsWith('refs/remotes/')) &&
+    isSafeGitRefName(full)
+    ? full
+    : undefined
+}
+
 async function resolveTaskFolderMemberBaseRef(args: MemberBase): Promise<string | undefined> {
   const rawRemote = args.memberDefaultRemote?.trim()
   const remote = assertSafeGitArg(rawRemote || 'origin', 'remote')
@@ -214,6 +233,9 @@ async function resolveTaskFolderMemberBaseRef(args: MemberBase): Promise<string 
       }
       return base.ref
     }
+    if (!candidate.startsWith('refs/') || candidate.endsWith('/HEAD')) {
+      return (await resolveMemberBranchRef(args.repoPath, candidate)) ?? candidate
+    }
     return candidate
   }
   const required = override || projectBase
@@ -230,7 +252,7 @@ export async function addTaskFolderGitMember(
     branchName: string
     checkoutPath: string
   }
-): Promise<void> {
+): Promise<string | undefined> {
   const branch = assertSafeGitArg(args.branchName, 'branch')
   if (await taskFolderBranchExists(args.repoPath, branch)) {
     throw new Error(
@@ -260,4 +282,5 @@ export async function addTaskFolderGitMember(
       { ...options, remoteTrackingBase: remoteTrackingBase ?? undefined }
     )
   }
+  return base === 'HEAD' || base === '@' ? undefined : base
 }

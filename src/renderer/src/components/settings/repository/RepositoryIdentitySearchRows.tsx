@@ -12,6 +12,7 @@ import type { RepositoryPaneRepoUpdate } from './repository-pane-repo-update'
 import { getRepositoryIconSectionId } from './repository-settings-targets'
 import { RepositoryIconPicker } from './identity/RepositoryIconPicker'
 import { RepoSettingsDraftInput } from './RepositorySettingsDraftInput'
+import { ProjectWorkspaceDirectorySetting } from './project/ProjectWorkspaceDirectorySetting'
 import { RepositoryJiraProjectSection } from './RepositoryJiraProjectSection'
 import { RepositoryAgentTrustSection } from './RepositoryAgentTrustSection'
 import { RepositoryBrowserProfileSection } from './RepositoryBrowserProfileSection'
@@ -86,6 +87,15 @@ export function RepositoryIdentitySearchRows(
           className="h-9 text-sm"
         />
       </SearchableSetting>
+
+      {repo.workspaceProjectId && (
+        <ProjectWorkspaceDirectorySetting
+          key={`project-directory:${selectedHostId}:${repo.id}`}
+          repo={repo}
+          hostId={selectedHostId}
+          forceVisible={forceVisible}
+        />
+      )}
 
       <SearchableSetting
         title={t('auto.components.settings.RepositoryPane.e856e61455', 'Project icon')}

@@ -1,3 +1,5 @@
+import { withWorkspaceMutation } from './workspace-mutation'
+import { runWithGitWorktreeOperationLock } from '../../../../shared/git/worktrees/git-worktree-operation-lock'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import {
@@ -17,6 +19,10 @@ import { assertSafeGitArg, runTaskFolderGit } from './task-folder-git'
 import { readUntrackedTextPreview } from './companion-untracked-text-preview'
 
 const MAX_DIFF_PREVIEW_BYTES = 48_000
+const DIFF_CONFIG = ['core.quotePath=false', 'diff.mnemonicPrefix=false', 'diff.noprefix=false']
+const DIFF_FLAGS = ['--no-ext-diff', '--no-textconv', '--no-color']
+const DIFF_ARGS = [...DIFF_CONFIG.flatMap((setting) => ['-c', setting]), 'diff', ...DIFF_FLAGS]
+
 // Desktop Store or a host runtime's store: both answer host-qualified worktree metadata.
 type CompanionMetaStore = Parameters<typeof readWorktreeMetaForHost>[0]
 
@@ -29,8 +35,28 @@ export function findCompanionGitMember(
   const members =
     readWorktreeMetaForHost(store, worktreeId, LOCAL_EXECUTION_HOST_ID)?.taskFolderMembers ?? []
   const targetPath = path.resolve(memberRootPath)
-  return members.find(
-    (entry) => entry.kind === 'git' && path.resolve(entry.checkoutPath) === targetPath
+  const matching = members.filter(
+    (entry) =>
+      entry.kind === 'git' &&
+      entry.mode !== 'shared' &&
+      path.resolve(entry.checkoutPath) === targetPath
+  )
+  return matching.length === 1 ? matching[0] : undefined
+}
+
+export async function runCompanionMutation<T>(
+  store: CompanionMetaStore,
+  worktreeId: string,
+  memberRootPath: string,
+  run: (member: TaskFolderMemberCheckout) => Promise<T>
+): Promise<T> {
+  const meta = readWorktreeMetaForHost(store, worktreeId, LOCAL_EXECUTION_HOST_ID)
+  const member = findCompanionGitMember(store, worktreeId, memberRootPath)
+  if (!member || !meta || meta.isArchived) {
+    throw new Error('Companion repository not found in this workspace')
+  }
+  return withWorkspaceMutation(meta.workspaceId ?? worktreeId, () =>
+    runWithGitWorktreeOperationLock(member.checkoutPath, undefined, () => run(member))
   )
 }
 
@@ -47,16 +73,13 @@ export async function commitCompanionMember(args: {
   if (!trimmedMessage) {
     throw new Error('Commit message is required')
   }
-  const member = findCompanionGitMember(args.store, args.worktreeId, args.memberRootPath)
-  if (!member) {
-    throw new Error('Companion repository not found in this workspace')
-  }
-
-  const committedStagedOnly = await prepareReviewedCommit(member, args)
-  await assertMemberIdentity(member)
-  await runTaskFolderGit(member.checkoutPath, ['commit', '-m', trimmedMessage])
-  const hash = await runTaskFolderGit(member.checkoutPath, ['rev-parse', '--short', 'HEAD'])
-  return { commitHash: hash, committedStagedOnly }
+  return runCompanionMutation(args.store, args.worktreeId, args.memberRootPath, async (member) => {
+    const committedStagedOnly = await prepareReviewedCommit(member, args)
+    await assertMemberIdentity(member)
+    await runTaskFolderGit(member.checkoutPath, ['commit', '-m', trimmedMessage])
+    const hash = await runTaskFolderGit(member.checkoutPath, ['rev-parse', '--short', 'HEAD'])
+    return { commitHash: hash, committedStagedOnly }
+  })
 }
 
 async function readGitConfigValue(checkoutPath: string, key: string): Promise<string> {
@@ -119,84 +142,82 @@ export async function pushCompanionMember(args: {
   memberRootPath: string
   expectedStatus?: string
 }): Promise<{ branch: string; remote: string; compareUrl: string | null }> {
-  const member = findCompanionGitMember(args.store, args.worktreeId, args.memberRootPath)
-  if (!member) {
-    throw new Error('Companion repository not found in this workspace')
-  }
-  await assertMemberIdentity(member)
-  const runMemberGit = async (gitArgs: string[]): Promise<{ stdout: string }> => ({
-    stdout: await runTaskFolderGit(member.checkoutPath, gitArgs)
-  })
-  const branch = await getGitCurrentBranchNameStrict(runMemberGit)
-  if (!branch) {
-    throw new Error('Cannot push detached HEAD; checkout a branch first')
-  }
-
-  const resolution = await resolveConfiguredGitPushTarget(runMemberGit)
-  if (resolution.kind === 'rejected') {
-    throw new Error(resolution.message)
-  }
-
-  const status = await reviewedStatus(member, args.expectedStatus)
-  if (branch !== status.branch) {
-    throw new Error('The branch changed. Refresh before pushing.')
-  }
-  const sourceRef = `refs/heads/${branch}`
-  let effectiveRemote: string
-  const pushFlags: string[] = []
-  let destinationBranch = assertSafeGitArg(branch, 'branch')
-  if (resolution.kind === 'target') {
-    effectiveRemote = assertSafeGitArg(resolution.remote, 'remote')
-    const safeRefspec = assertSafeGitArg(resolution.refspec, 'refspec')
-    destinationBranch = extractDestinationBranch(safeRefspec, destinationBranch)
-  } else {
-    effectiveRemote = assertSafeGitArg(
-      resolution.remote ??
-        (await resolveFirstPublishRemote(member.checkoutPath, destinationBranch)),
-      'remote'
-    )
-    const shouldSetUpstream =
-      Boolean(resolution.remote) ||
-      !(await hasConfiguredUpstream(member.checkoutPath, destinationBranch))
-    if (shouldSetUpstream) {
-      pushFlags.push('-u')
+  return runCompanionMutation(args.store, args.worktreeId, args.memberRootPath, async (member) => {
+    await assertMemberIdentity(member)
+    const runMemberGit = async (gitArgs: string[]): Promise<{ stdout: string }> => ({
+      stdout: await runTaskFolderGit(member.checkoutPath, gitArgs)
+    })
+    const branch = await getGitCurrentBranchNameStrict(runMemberGit)
+    if (!branch) {
+      throw new Error('Cannot push detached HEAD; checkout a branch first')
     }
-    if (resolution.requireAbsentRemoteBranch) {
-      pushFlags.push(`--force-with-lease=refs/heads/${resolution.requireAbsentRemoteBranch}:`)
+
+    const resolution = await resolveConfiguredGitPushTarget(runMemberGit)
+    if (resolution.kind === 'rejected') {
+      throw new Error(resolution.message)
     }
-  }
-  await assertMemberIdentity(member)
-  await runTaskFolderGit(member.checkoutPath, [
-    'push',
-    ...pushFlags,
-    '--end-of-options',
-    effectiveRemote,
-    `${sourceRef}:refs/heads/${destinationBranch}`
-  ])
-  const pushUrl = (
+
+    const status = await reviewedStatus(member, args.expectedStatus)
+    if (branch !== status.branch) {
+      throw new Error('The branch changed. Refresh before pushing.')
+    }
+    const sourceRef = `refs/heads/${branch}`
+    let effectiveRemote: string
+    const pushFlags: string[] = []
+    let destinationBranch = assertSafeGitArg(branch, 'branch')
+    if (resolution.kind === 'target') {
+      effectiveRemote = assertSafeGitArg(resolution.remote, 'remote')
+      const safeRefspec = assertSafeGitArg(resolution.refspec, 'refspec')
+      destinationBranch = extractDestinationBranch(safeRefspec, destinationBranch)
+    } else {
+      effectiveRemote = assertSafeGitArg(
+        resolution.remote ??
+          (await resolveFirstPublishRemote(member.checkoutPath, destinationBranch)),
+        'remote'
+      )
+      const shouldSetUpstream =
+        Boolean(resolution.remote) ||
+        !(await hasConfiguredUpstream(member.checkoutPath, destinationBranch))
+      if (shouldSetUpstream) {
+        pushFlags.push('-u')
+      }
+      if (resolution.requireAbsentRemoteBranch) {
+        pushFlags.push(`--force-with-lease=refs/heads/${resolution.requireAbsentRemoteBranch}:`)
+      }
+    }
+    await assertMemberIdentity(member)
     await runTaskFolderGit(member.checkoutPath, [
-      'remote',
-      'get-url',
-      '--push',
-      '--',
-      effectiveRemote
-    ]).catch(() => '')
-  ).trim()
-  const remoteUrl =
-    pushUrl ||
-    (
+      'push',
+      ...pushFlags,
+      '--end-of-options',
+      effectiveRemote,
+      `${pushFlags.includes('-u') ? sourceRef : (status.head ?? sourceRef)}:refs/heads/${destinationBranch}`
+    ])
+    const pushUrl = (
       await runTaskFolderGit(member.checkoutPath, [
         'remote',
         'get-url',
+        '--push',
         '--',
         effectiveRemote
       ]).catch(() => '')
     ).trim()
-  return {
-    branch: destinationBranch,
-    remote: effectiveRemote,
-    compareUrl: remoteUrl ? buildComparePrUrl(remoteUrl, destinationBranch) : null
-  }
+    const remoteUrl =
+      pushUrl ||
+      (
+        await runTaskFolderGit(member.checkoutPath, [
+          'remote',
+          'get-url',
+          '--',
+          effectiveRemote
+        ]).catch(() => '')
+      ).trim()
+    return {
+      branch: destinationBranch,
+      remote: effectiveRemote,
+      compareUrl: remoteUrl ? buildComparePrUrl(remoteUrl, destinationBranch) : null
+    }
+  })
 }
 
 function checkedDiffPath(filePath: string, root: string): string {
@@ -260,35 +281,8 @@ export async function getCompanionFileDiff(args: {
     )
   }
   const [stagedDiff, unstagedDiff] = await Promise.all([
-    runTaskFolderGit(member.checkoutPath, [
-      '-c',
-      'core.quotePath=false',
-      '-c',
-      'diff.mnemonicPrefix=false',
-      '-c',
-      'diff.noprefix=false',
-      'diff',
-      '--no-ext-diff',
-      '--no-textconv',
-      '--no-color',
-      '--cached',
-      '--',
-      ...stagedPaths
-    ]),
-    runTaskFolderGit(member.checkoutPath, [
-      '-c',
-      'core.quotePath=false',
-      '-c',
-      'diff.mnemonicPrefix=false',
-      '-c',
-      'diff.noprefix=false',
-      'diff',
-      '--no-ext-diff',
-      '--no-textconv',
-      '--no-color',
-      '--',
-      pathspec
-    ])
+    runTaskFolderGit(member.checkoutPath, [...DIFF_ARGS, '--cached', '--', ...stagedPaths]),
+    runTaskFolderGit(member.checkoutPath, [...DIFF_ARGS, '--', pathspec])
   ])
   const diff =
     stagedDiff.trim() && unstagedDiff.trim()

@@ -1,4 +1,10 @@
 export const FLAG_HELP_TEXT: Record<string, string> = {
+  'workspace-id': '--workspace-id <id>    Stable ID from orca workspace list',
+  'member-base': '--member-base <id>=<ref>  Base for a selected member. Repeat for other members.',
+  'existing-member':
+    '--existing-member <id>  Share edits with a registered checkout. Repeat to include more.',
+  member: '--member <id>[=<branch>]  Include a project resource. Repeat to include more.',
+  empty: '--empty                Create without any resources',
   org: '--org <id|name>        Organization to use when your Orca account has more than one',
   switch: '--switch               Replace the Orca account this host is already signed in to',
   'external-worktree-visibility':
