@@ -1,3 +1,8 @@
+import {
+  HOSTED_REVIEW_LINK_FIELDS,
+  HOSTED_REVIEW_LINK_KEYS,
+  type HostedReviewLinkKey
+} from '../../../../../../shared/worktree/hosted-review/hosted-review-links'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -22,13 +27,7 @@ export function isCachedMergedBranchPRCurrentForWorktree(
   )
 }
 
-type LinkedReviewNumbers = {
-  linkedPR: number | null
-  linkedGitLabMR: number | null
-  linkedBitbucketPR: number | null
-  linkedAzureDevOpsPR: number | null
-  linkedGiteaPR: number | null
-}
+type LinkedReviewNumbers = Pick<Worktree, HostedReviewLinkKey>
 
 export type WorktreeCardPrDisplay =
   | HostedReviewInfo
@@ -47,24 +46,6 @@ type WorktreeCardPrDisplayOptions = {
   /** GitHub PR number proven by a branch-scoped lookup. */
   branchLookupGitHubPRNumber?: number | null
   suppressedGitHubPR?: number | null
-}
-
-function getLinkedReviewNumber(
-  provider: LinkedReviewMetadataProvider,
-  links: LinkedReviewNumbers
-): number | null {
-  switch (provider) {
-    case 'github':
-      return links.linkedPR
-    case 'gitlab':
-      return links.linkedGitLabMR
-    case 'bitbucket':
-      return links.linkedBitbucketPR
-    case 'azure-devops':
-      return links.linkedAzureDevOpsPR
-    case 'gitea':
-      return links.linkedGiteaPR
-  }
 }
 
 function makeLinkedReviewFallback(
@@ -96,27 +77,19 @@ function makeLinkedReviewFallback(
 
 export function getWorktreeCardPrDisplay(
   review: HostedReviewInfo | null | undefined,
-  linkedPR: number | null,
-  linkedGitLabMR: number | null = null,
-  linkedBitbucketPR: number | null = null,
-  linkedAzureDevOpsPR: number | null = null,
-  linkedGiteaPR: number | null = null,
+  links: LinkedReviewNumbers,
   options: WorktreeCardPrDisplayOptions = {},
   t?: Translate
 ): WorktreeCardPrDisplay | null {
-  const links = {
+  const {
     linkedPR,
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
-    linkedGiteaPR
-  }
-  const hasLinkedReview =
-    linkedPR !== null ||
-    linkedGitLabMR !== null ||
-    linkedBitbucketPR !== null ||
-    linkedAzureDevOpsPR !== null ||
-    linkedGiteaPR !== null
+    linkedGiteaPR,
+    linkedCodeCommitPR
+  } = links
+  const hasLinkedReview = HOSTED_REVIEW_LINK_KEYS.some((field) => links[field] != null)
   if (
     review?.provider === 'github' &&
     isGitHubPRSuppressed(
@@ -130,7 +103,7 @@ export function getWorktreeCardPrDisplay(
     if (review.provider === 'unsupported') {
       return review
     }
-    const linkedReviewNumber = getLinkedReviewNumber(review.provider, links)
+    const linkedReviewNumber = links[HOSTED_REVIEW_LINK_FIELDS[review.provider]] ?? null
     if (linkedReviewNumber === null) {
       if (review.provider !== 'github' && review.provider !== 'gitlab') {
         return review
@@ -157,19 +130,22 @@ export function getWorktreeCardPrDisplay(
     return makeLinkedReviewFallback('github', linkedPR, review, t)
   }
 
-  if (linkedGitLabMR !== null) {
+  if (linkedGitLabMR != null) {
     return makeLinkedReviewFallback('gitlab', linkedGitLabMR, review, t)
   }
 
-  if (linkedBitbucketPR !== null) {
+  if (linkedBitbucketPR != null) {
     return makeLinkedReviewFallback('bitbucket', linkedBitbucketPR, review, t)
   }
 
-  if (linkedAzureDevOpsPR !== null) {
+  if (linkedAzureDevOpsPR != null) {
     return makeLinkedReviewFallback('azure-devops', linkedAzureDevOpsPR, review, t)
   }
 
-  if (linkedGiteaPR !== null) {
+  if (linkedCodeCommitPR != null) {
+    return makeLinkedReviewFallback('codecommit', linkedCodeCommitPR, review, t)
+  }
+  if (linkedGiteaPR != null) {
     return makeLinkedReviewFallback('gitea', linkedGiteaPR, review, t)
   }
 

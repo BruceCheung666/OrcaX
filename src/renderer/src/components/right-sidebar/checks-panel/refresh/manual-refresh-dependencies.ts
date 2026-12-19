@@ -50,6 +50,7 @@ export type ChecksPanelManualRefreshInput = Pick<
     | 'linkedAzureDevOpsPR'
     | 'linkedBitbucketPR'
     | 'linkedGiteaPR'
+    | 'linkedCodeCommitPR'
     | 'linkedGitLabMR'
     | 'linkedPR'
     | 'pr'

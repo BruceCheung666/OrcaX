@@ -64,6 +64,7 @@ export function buildManagedWorktreeCreateArgs(
     linkedBitbucketPR: params.linkedBitbucketPR,
     linkedAzureDevOpsPR: params.linkedAzureDevOpsPR,
     linkedGiteaPR: params.linkedGiteaPR,
+    linkedCodeCommitPR: params.linkedCodeCommitPR,
     linkedWorkItem: params.linkedWorkItem,
     linkedItems: params.linkedItems,
     linkedTaskSourceContext: params.linkedTaskSourceContext,

@@ -1,3 +1,4 @@
+import { hostedReviewProviderSupportsDraft } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { resolveSourceControlAiPrCreationDefaults } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
@@ -32,6 +33,7 @@ import {
 } from './create-pr-intent-flow'
 import { hasConfiguredSourceControlTextGenerationDefaults } from '../ai/text-generation-defaults'
 import {
+  clearCodeCommitDraft,
   createPrIntentRunIsCurrent,
   setCreatePrIntentNotice
 } from '../panel/worktree-operation-store'
@@ -40,6 +42,7 @@ import { runWithFinally } from '@/lib/run-with-finally'
 
 /** Resolve unattended review fields without a composer; reveal only while the run owns the foreground worktree. */
 export function useSourceControlCreatePrIntentReview({
+  expectedCodeCommitTarget,
   activeRepo,
   createHostedReview,
   getCreatePrIntentOperationTarget,
@@ -207,18 +210,26 @@ export function useSourceControlCreatePrIntentReview({
         async () => {
           try {
             const result = await createHostedReview(activeRepo.path, {
+              ...(eligibility.codeCommitTarget && {
+                expectedCodeCommitTarget:
+                  expectedCodeCommitTarget ?? eligibility.codeCommitTarget.key
+              }),
+              repoOwnerExecutionHostId: getRepoExecutionHostId(activeRepo),
               repoId: activeRepo.id,
               provider: eligibility.provider,
               base: fields.base,
               head: normalizeHostedReviewHeadRef(token.branch),
               title,
               body: fields.body,
-              draft: fields.draft,
+              draft: fields.draft && hostedReviewProviderSupportsDraft(eligibility.provider),
               worktreePath: token.worktreePath,
               useTemplate: currentDefaults.useTemplate
             })
 
             if (result.ok) {
+              if (eligibility.provider === 'codecommit') {
+                clearCodeCommitDraft(operationStore, token.branch)
+              }
               const openChecks = createPrIntentIsForeground()
               await handlePullRequestCreated(
                 {
@@ -281,6 +292,7 @@ export function useSourceControlCreatePrIntentReview({
     [
       activeRepo,
       createHostedReview,
+      expectedCodeCommitTarget,
       getCreatePrIntentOperationTarget,
       handlePullRequestCreated,
       hostedReviewCreateCopy.reviewLabel,

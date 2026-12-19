@@ -140,7 +140,15 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
       )
     const cached = get().hostedReviewCache[cacheKey]
     const hintKey = linkedReviewHintKey(options)
-    const requestKey = hostedReviewRequestKey(cacheKey, hintKey)
+    const settingsKey = JSON.stringify(repo?.codeCommit)
+    const requestKey = hostedReviewRequestKey(
+      cacheKey,
+      settingsKey ? `${hintKey}\0${settingsKey}` : hintKey
+    )
+    const ownsSettings = () =>
+      repos === get().repos ||
+      JSON.stringify(resolveHostedReviewRoute(get().repos, repoPath, options)?.repo?.codeCommit) ===
+        settingsKey
     const linkedRefetch = shouldRefetchForLinkedHint(cached, hintKey)
     const scopedResultRefetch = shouldRefetchGitHubScopedResultForNoHint(cached, hintKey)
     const staleMergedHeadRefetch = isStaleMergedGitHubReviewForHead(cached, options?.currentHeadOid)
@@ -156,6 +164,9 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
       options
     )
     const startRequest = (): Promise<HostedReviewInfo | null> => {
+      if (!ownsSettings()) {
+        return Promise.resolve(null)
+      }
       const generation = nextLookupGeneration()
       const requestStartedAt = Date.now()
       requestGenerations.set(cacheKey, generation)
@@ -177,6 +188,9 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
             { repoPath, ...hostedReviewOwnerIpcArgs(options), ...args },
             options?.background
           )
+          if (!ownsSettings()) {
+            return null
+          }
           if (requestGenerations.get(cacheKey) === generation) {
             set((state) => {
               if (
@@ -218,7 +232,8 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
                   options?.linkedGitLabMR == null &&
                   options?.linkedBitbucketPR == null &&
                   options?.linkedAzureDevOpsPR == null &&
-                  options?.linkedGiteaPR == null
+                  options?.linkedGiteaPR == null &&
+                  options?.linkedCodeCommitPR == null
                     ? { branchLookupGitHubPRNumber: review.number }
                     : {})
                 })

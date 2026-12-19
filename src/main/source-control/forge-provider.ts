@@ -1,3 +1,4 @@
+import { resolveCodeCommitTarget } from '../codecommit/repository-ref'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type {
   CreateHostedReviewInput,
@@ -296,8 +297,21 @@ const giteaForgeProvider = {
     (await import('../gitea/pull-request-creation')).createGiteaPullRequest(...args)
 } satisfies ForgeProvider
 
+const codeCommitForgeProvider = {
+  id: 'codecommit',
+  supportsReviewCreation: true,
+  resolveRepository: resolveCodeCommitTarget,
+  getReviewForBranch: async (input) =>
+    (await import('../codecommit/pull-request-lookup')).getCodeCommitPullRequestForBranch(input),
+  getReviewByNumber: async (input) =>
+    (await import('../codecommit/pull-request-lookup')).getCodeCommitPullRequest(input),
+  createReview: async (...args) =>
+    (await import('../codecommit/pull-request-creation')).createCodeCommitPullRequest(...args)
+} satisfies ForgeProvider
+
 // Preserve precedence when multiple providers can interpret a remote.
 export const FORGE_PROVIDERS = [
+  codeCommitForgeProvider,
   gitLabForgeProvider,
   gitHubForgeProvider,
   bitbucketForgeProvider,

@@ -267,6 +267,8 @@ export function useChecksPanelControllerState(target: ChecksPanelHostTarget) {
     linkedBitbucketPR: activeWorktree?.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: activeWorktree?.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: activeWorktree?.linkedGiteaPR ?? null,
+    linkedCodeCommitPR: activeWorktree?.linkedCodeCommitPR ?? null,
+    codeCommit: repo?.codeCommit,
     runtimeEnvironmentId,
     repoConnectionId,
     localExecutionScope,

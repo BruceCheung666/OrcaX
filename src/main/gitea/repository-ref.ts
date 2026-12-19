@@ -101,7 +101,8 @@ export function parseGiteaRepoRef(remoteUrl: string): GiteaRepoRef | null {
     return null
   }
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
-    const scpLike = trimmed.match(/^(?:[^@/:]+@)?([^:\s/]+):([^\s]+?)(?:\.git)?$/)
+    // A double colon selects a Git remote helper, e.g. codecommit::us-west-2://profile@repo.
+    const scpLike = trimmed.match(/^(?:[^@/:]+@)?([^:\s/]+):(?!:)([^\s]+?)(?:\.git)?$/)
     if (scpLike) {
       const host = scpLike[1]
       const path = scpLike[2]

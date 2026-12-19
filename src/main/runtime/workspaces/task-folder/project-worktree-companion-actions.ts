@@ -1,3 +1,4 @@
+import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { withWorkspaceMutation } from './workspace-mutation'
 import { runWithGitWorktreeOperationLock } from '../../../../shared/git/worktrees/git-worktree-operation-lock'
 import fs from 'node:fs/promises'
@@ -11,7 +12,8 @@ import { gitReportedPath, literalPathspec } from '../../../git/source-control/gi
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { getGitCurrentBranchNameStrict } from '../../../../shared/git/refs/git-current-branch'
 import { resolveConfiguredGitPushTarget } from '../../../../shared/git/remotes/git-push-target-resolution'
-import { buildComparePrUrl } from './companion-compare-url'
+import { companionCompareUrl } from './companion-compare-url'
+import { memberReviewKey } from '../../../../shared/workspace/workspace-git-review'
 import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
 import type { TaskFolderMemberCheckout } from '../../../../shared/project/task-folder/task-folder-types'
 import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
@@ -24,7 +26,8 @@ const DIFF_FLAGS = ['--no-ext-diff', '--no-textconv', '--no-color']
 const DIFF_ARGS = [...DIFF_CONFIG.flatMap((setting) => ['-c', setting]), 'diff', ...DIFF_FLAGS]
 
 // Desktop Store or a host runtime's store: both answer host-qualified worktree metadata.
-type CompanionMetaStore = Parameters<typeof readWorktreeMetaForHost>[0]
+type CompanionMetaStore = Parameters<typeof readWorktreeMetaForHost>[0] &
+  Pick<RuntimeStore, 'getRepoForHost'>
 
 /** A Git member checkout recorded in this host's Task Folder workspace, matched by its root path. */
 export function findCompanionGitMember(
@@ -212,10 +215,26 @@ export async function pushCompanionMember(args: {
           effectiveRemote
         ]).catch(() => '')
       ).trim()
+    const overrides = readWorktreeMetaForHost(args.store, args.worktreeId, LOCAL_EXECUTION_HOST_ID)
+      ?.workspaceGitReviews?.[memberReviewKey(member)]
+    const repo =
+      member.repoId && effectiveRemote === 'origin'
+        ? args.store.getRepoForHost?.(member.repoId, LOCAL_EXECUTION_HOST_ID)
+        : undefined
     return {
       branch: destinationBranch,
       remote: effectiveRemote,
-      compareUrl: remoteUrl ? buildComparePrUrl(remoteUrl, destinationBranch) : null
+      compareUrl: remoteUrl
+        ? await companionCompareUrl(
+            remoteUrl,
+            destinationBranch,
+            effectiveRemote,
+            runMemberGit,
+            member.checkoutPath,
+            overrides?.baseRef === undefined ? member.baseRef : overrides.baseRef,
+            repo?.path === member.sourcePath ? repo.codeCommit : undefined
+          )
+        : null
     }
   })
 }

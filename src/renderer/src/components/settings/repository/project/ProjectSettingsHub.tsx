@@ -14,6 +14,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import { worktreeSettingsMembers } from '../worktrees/worktree-settings-members'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { hasCodeCommitRepositories } from '../source-control/repository-forge-search'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { SettingsNavigationRow } from '../../form-controls/SettingsNavigationRow'
@@ -72,7 +73,7 @@ export function getProjectSubPageTitle(subpage: ProjectSettingsSubpage, t: Trans
     case 'mcp':
       return t('settings.project.hub.mcp', 'MCP servers')
     case 'source-control':
-      return t('settings.project.hub.sourceControl', 'Source Control & GitHub')
+      return t('settings.project.hub.sourceControl', 'Source Control')
   }
 }
 
@@ -242,13 +243,13 @@ export function ProjectSettingsHub({
           )}
           onClick={() => onOpenSubpage('agents')}
         />
-        {!isFolderRepo(repo) ? (
+        {hasCodeCommitRepositories(repo, project) ? (
           <SettingsNavigationRow
             icon={<GitBranch className="size-4" />}
-            title={t('settings.project.hub.sourceControl', 'Source Control & GitHub')}
+            title={t('settings.project.hub.sourceControl', 'Source Control')}
             description={t(
               'settings.project.hub.sourceControlDesc',
-              'Fork sync, GitHub account, and AI commit settings'
+              'GitHub, AWS CodeCommit and AI commit settings'
             )}
             onClick={() => onOpenSubpage('source-control')}
           />

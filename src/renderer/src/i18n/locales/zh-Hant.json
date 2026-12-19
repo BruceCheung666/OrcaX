@@ -3150,7 +3150,7 @@
         "worktreesDesc": "共用路徑、稀疏檢出預設與格式化工具",
         "hostsDesc": "主機設定與本機執行環境偏好設定",
         "agentsDesc": "資料夾信任原則與共用瀏覽器設定檔",
-        "sourceControlDesc": "Fork 同步、GitHub 帳戶與 AI 提交設定"
+        "sourceControlDesc": "GitHub、AWS CodeCommit 與 AI 提交設定"
       },
       "general": {
         "identityDesc": "名稱、圖示與全專案預設值。"
@@ -26345,7 +26345,11 @@
       "baseHeadTitleRequired": "必須提供基底分支、來源分支和標題。",
       "authRequiredGitea": "Gitea 尚未通過身分驗證。下一步：在此環境中，於「設定 > 整合」設定 ORCAX_GITEA_TOKEN 和你的 Gitea 伺服器 URL（或 ORCAX_GITEA_API_BASE_URL）。",
       "signInHintGitea": "在「設定 > 整合」中設定 ORCAX_GITEA_TOKEN 和你的 Gitea 伺服器 URL",
-      "baseAndTitleRequired": "必須提供基底分支和標題。"
+      "baseAndTitleRequired": "必須提供基底分支和標題。",
+      "authRequiredCodeCommit": "請檢查此主機上的 AWS CLI v2、目前的 AWS 設定檔與 CodeCommit 權限。",
+      "signInHintCodeCommit": "在此主機上為 CodeCommit 設定 AWS CLI v2",
+      "codeCommitBranchMismatch": "CodeCommit 分支與本機提交不一致。請檢查 AWS 設定檔，推送分支後重新整理。",
+      "codeCommitTextLimit": "CodeCommit 的標題最多 150 個字元，描述最多 10,240 個字元。"
     },
     "model": {
       "auto": "自動",
@@ -27733,7 +27737,8 @@
         "jira_task_url": "Jira 任務（URL）",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -33750,6 +33755,20 @@
       "hostAsleep": "{{host}} 已休眠。喚醒後，這些轉送將恢復正常：在其上開啟終端機即可喚醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，這些轉送才能正常運作。"
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "僅用於此儲存庫的 CodeCommit 提取要求。留空的欄位會依序從 origin、執行環境和 AWS CLI 設定讀取。",
+    "repository": "儲存庫",
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "automatic": "自動選擇",
+    "useAutomatic": "恢復自動選擇",
+    "invalidProfile": "請輸入 AWS CLI 設定檔名稱，例如 team-dev。",
+    "invalidRegion": "請輸入區域代碼，例如 us-west-2。",
+    "saveFailed": "無法儲存 CodeCommit 設定，請檢查執行環境版本後再試。",
+    "unresolved": "無法判定",
+    "targetChanged": "CodeCommit 儲存庫、AWS Profile 或 Region 已變更。請重新整理並確認目標後再建立 PR。"
   },
   "rightSidebar": {
     "loadingNamedPanel": "正在載入「{{panel}}」…",

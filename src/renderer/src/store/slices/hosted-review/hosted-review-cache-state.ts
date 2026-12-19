@@ -104,7 +104,7 @@ export function isFreshHostedReview<T>(
 }
 
 type HostedReviewRoute = {
-  repo: Pick<Repo, 'id' | 'connectionId' | 'executionHostId'> | undefined
+  repo: Pick<Repo, 'id' | 'connectionId' | 'executionHostId' | 'codeCommit'> | undefined
   target: RuntimeClientTarget
   rpc: { repo: string; worktree?: string } | null
 }
@@ -283,7 +283,8 @@ export function hostedReviewBranchLookupArgs(
     linkedGitLabMR: options?.linkedGitLabMR ?? null,
     linkedBitbucketPR: options?.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: options?.linkedAzureDevOpsPR ?? null,
-    linkedGiteaPR: options?.linkedGiteaPR ?? null
+    linkedGiteaPR: options?.linkedGiteaPR ?? null,
+    linkedCodeCommitPR: options?.linkedCodeCommitPR ?? null
   }
 }
 

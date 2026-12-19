@@ -9376,5 +9376,11 @@
     "clearFilters": "フィルターをクリア",
     "emptyBody": "ワークスペースを作成すると、ここに表示されます。",
     "search": "ワークスペースを検索"
+  },
+  "codeCommit": {
+    "profile": "AWS プロファイル",
+    "region": "AWS リージョン",
+    "unresolved": "未解決",
+    "targetChanged": "CodeCommit の対象が変更されました。プルリクエストの作成画面を開き直し、プロファイルとリージョンを確認してください。"
   }
 }

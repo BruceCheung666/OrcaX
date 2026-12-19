@@ -3,6 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { normalizeRepoSourceControlAiOverrides } from '../../source-control/ai/settings/source-control-ai-repo-settings'
 import { normalizeRepoBadgeColor } from '../../repository/appearance/repo-badge-color'
 import { sanitizeRepoIcon } from '../../repository/appearance/repo-icon'
+import { normalizeCodeCommitSettings } from '../../git/remotes/codecommit-settings'
 import { normalizeGhAccountBinding } from '../../github/accounts/account-binding'
 import { normalizeJiraProjectReference } from '../../jira/jira-project-reference'
 import {
@@ -71,6 +72,11 @@ export function createRepoUpdateSchema<T extends Readonly<Record<string, z.ZodTy
       dictationTerms: z.unknown().transform(normalizeDictationTerms).optional(),
       issueSourcePreference: z.enum(['auto', 'upstream', 'origin']).optional(),
       defaultJiraProject: z.unknown().optional().transform(normalizeJiraProjectReference),
+      codeCommit: z
+        .object({ profile: z.string().optional(), region: z.string().optional() })
+        .transform(normalizeCodeCommitSettings)
+        .refine((settings) => settings !== undefined)
+        .nullish(),
       ghAccount: z
         .unknown()
         .optional()

@@ -2146,7 +2146,7 @@
         "worktreesDesc": "Rutas compartidas, ajustes preestablecidos de sparse checkout y formateador",
         "hostsDesc": "Configuración de hosts y preferencias locales del entorno de ejecución",
         "agentsDesc": "Política de confianza de carpetas y perfil compartido del navegador",
-        "sourceControlDesc": "Sincronización de forks, cuenta de GitHub y configuración de commits con IA",
+        "sourceControlDesc": "Configuración de GitHub, AWS CodeCommit y commits con IA",
         "memberCount_many": "{{count}} miembros",
         "secretCount_many": "{{count}} secretos"
       },
@@ -27582,7 +27582,11 @@
         "stackRegistrationFailed": "El pull request se creó, pero GitHub no pudo añadirlo a la pila. Vuelve a intentarlo para completar el registro en la pila."
       },
       "baseHeadTitleRequired": "se requieren la rama base, la rama head y el título.",
-      "baseAndTitleRequired": "la rama base y el título son obligatorios."
+      "baseAndTitleRequired": "la rama base y el título son obligatorios.",
+      "authRequiredCodeCommit": "Comprueba AWS CLI v2, el perfil de AWS activo y los permisos de CodeCommit en este equipo.",
+      "signInHintCodeCommit": "Configura AWS CLI v2 para CodeCommit en este equipo",
+      "codeCommitBranchMismatch": "la rama de CodeCommit difiere del commit local. Revisa el perfil de AWS, sube la rama y actualiza.",
+      "codeCommitTextLimit": "CodeCommit admite hasta 150 caracteres en el título y 10,240 en la descripción."
     },
     "model": {
       "auto": "Automático",
@@ -28362,7 +28366,8 @@
         "jira_task_url": "Tarea de Jira (URL)",
         "bitbucket_pr": "PR de Bitbucket",
         "azure_devops_pr": "PR de Azure DevOps",
-        "gitea_pr": "PR de Gitea"
+        "gitea_pr": "PR de Gitea",
+        "codecommit_pr": "PR de AWS CodeCommit"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -34356,6 +34361,20 @@
       "hostAsleep": "{{host}} está en reposo. Estos reenvíos volverán a funcionar cuando se reactive: abre una terminal en él para reactivarlo.",
       "hostNeedsUpdate": "{{host}} necesita una actualización en {{machine}} antes de que estos reenvíos funcionen."
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "Estos ajustes se aplican a las solicitudes de extracción de CodeCommit de este repositorio. Los campos vacíos se resuelven según origin, el entorno de ejecución y la configuración de AWS CLI, en ese orden.",
+    "repository": "Repositorio",
+    "profile": "Perfil de AWS",
+    "region": "Región de AWS",
+    "automatic": "Automático",
+    "useAutomatic": "Usar configuración automática",
+    "invalidProfile": "Escribe un nombre de perfil de AWS CLI, como team-dev.",
+    "invalidRegion": "Escribe un código de región, como us-west-2.",
+    "saveFailed": "No se pudo guardar la configuración de CodeCommit. Comprueba la versión del entorno de ejecución y vuelve a intentarlo.",
+    "unresolved": "Sin determinar",
+    "targetChanged": "cambió el repositorio de CodeCommit, el perfil de AWS o la región. Actualiza y comprueba el destino antes de crear la solicitud."
   },
   "rightSidebar": {
     "loadingNamedPanel": "Cargando {{panel}}…",

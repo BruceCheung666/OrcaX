@@ -9334,6 +9334,12 @@
     "commandNotStarted": "命令尚未開始執行。",
     "piDialogTooLarge": "Pi 要求的對話方塊過大，或超過可同時開啟的對話方塊上限，因此 Orca 已將其取消。"
   },
+  "codeCommit": {
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "unresolved": "無法判定",
+    "targetChanged": "CodeCommit 目標已變更。請重新開啟建立 PR 頁面，確認 AWS Profile 和 Region。"
+  },
   "workspaceRepos": {
     "defaults": "專案預設值",
     "load": "無法載入存放庫。建立時會使用專案預設值。",

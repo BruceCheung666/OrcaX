@@ -8,6 +8,7 @@ export type LinkedReviewHints = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedCodeCommitPR?: number | null
 }
 
 export function getLinkedReviewHints(
@@ -18,6 +19,7 @@ export function getLinkedReviewHints(
     linkedGitLabMR: worktree.linkedGitLabMR ?? null,
     linkedBitbucketPR: worktree.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: worktree.linkedAzureDevOpsPR ?? null,
-    linkedGiteaPR: worktree.linkedGiteaPR ?? null
+    linkedGiteaPR: worktree.linkedGiteaPR ?? null,
+    linkedCodeCommitPR: worktree.linkedCodeCommitPR ?? null
   }
 }

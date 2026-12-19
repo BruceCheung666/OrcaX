@@ -2,6 +2,7 @@ import { githubCreationImageUploadAddress } from '@/components/github/github-cre
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
+import { CodeCommitTargetDetails } from '../../hosted-review/creation/CodeCommitTargetDetails'
 import { CreateHostedReviewComposer } from '../../hosted-review/creation/CreateHostedReviewComposer'
 import {
   getChecksPanelReviewState,
@@ -54,8 +55,6 @@ export function ChecksPanelEmptyContent({
     handleCreatePullRequest,
     handleGeneratePullRequestFields,
     handleLinkSuppressedPullRequest,
-    handlePrBaseChange,
-    handlePrTitleChange,
     handlePublishBranch,
     handleRefresh,
     handleSyncBranch,
@@ -80,29 +79,16 @@ export function ChecksPanelEmptyContent({
     orcaRebase,
     panelContextKey,
     prAiGenerationEnabled,
-    prBase,
-    prBaseQuery,
-    prBaseResults,
-    prBaseSearchError,
-    prBaseSearchPending,
-    prBody,
-    prDraft,
     prGenerateDisabled,
     prGenerateDisabledReason,
     prGenerateError,
     prGenerating,
     prNumber,
-    prRepoDefaultBaseRef,
     prStackedCreationSupported,
-    prTitle,
     prRefreshState,
     publishActionHasUncommittedChanges,
     publishActionRemoteStatus,
     setEmptyRefreshing,
-    setPrBaseQuery,
-    setPrBaseResults,
-    setPrBody,
-    setPrDraft,
     sourceControlAiActionsVisible,
     stackParentReview,
     suppressedGitHubPR
@@ -281,6 +267,13 @@ export function ChecksPanelEmptyContent({
         {!refreshFailure && reviewStateAutoRetryText ? (
           <div className="mt-1 text-xs text-muted-foreground">{reviewStateAutoRetryText}</div>
         ) : null}
+        {!createComposerOpen &&
+        hostedReviewCreation?.codeCommitTarget &&
+        !hostedReviewCreation.review ? (
+          <div className="mt-3">
+            <CodeCommitTargetDetails target={hostedReviewCreation.codeCommitTarget} />
+          </div>
+        ) : null}
         {!operationInProgress && createComposerOpen ? (
           <div className="mt-4 border-t border-border pt-3">
             <CreateHostedReviewComposer
@@ -294,24 +287,25 @@ export function ChecksPanelEmptyContent({
                 model.onPrImageUploadPending
               )}
               provider={hostedReviewCreateProvider}
+              codeCommitTarget={hostedReviewCreation?.codeCommitTarget}
               branch={branch}
-              base={prBase}
-              repoDefaultBase={prRepoDefaultBaseRef}
-              setBase={handlePrBaseChange}
-              title={prTitle}
-              setTitle={handlePrTitleChange}
-              body={prBody}
-              setBody={setPrBody}
-              draft={prDraft}
-              setDraft={setPrDraft}
+              base={model.prBase}
+              repoDefaultBase={model.prRepoDefaultBaseRef}
+              setBase={model.handlePrBaseChange}
+              title={model.prTitle}
+              setTitle={model.handlePrTitleChange}
+              body={model.prBody}
+              setBody={model.setPrBody}
+              draft={model.prDraft}
+              setDraft={model.setPrDraft}
               stackedCreationSupported={prStackedCreationSupported}
               stackParentReview={stackParentReview}
-              baseQuery={prBaseQuery}
-              setBaseQuery={setPrBaseQuery}
-              baseResults={prBaseResults}
-              setBaseResults={setPrBaseResults}
-              baseSearchPending={prBaseSearchPending}
-              baseSearchError={prBaseSearchError}
+              baseQuery={model.prBaseQuery}
+              setBaseQuery={model.setPrBaseQuery}
+              baseResults={model.prBaseResults}
+              setBaseResults={model.setPrBaseResults}
+              baseSearchPending={model.prBaseSearchPending}
+              baseSearchError={model.prBaseSearchError}
               aiGenerationEnabled={sourceControlAiActionsVisible && prAiGenerationEnabled}
               generating={prGenerating}
               generateDisabled={prGenerateDisabled}

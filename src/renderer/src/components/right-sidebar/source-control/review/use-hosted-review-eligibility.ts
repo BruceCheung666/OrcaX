@@ -1,3 +1,4 @@
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
   buildLocalBlockerHostedReviewCreationEligibility,
@@ -11,6 +12,7 @@ import type { SourceControlLinkedReviews } from './use-linked-reviews'
 import type { SourceControlHostedReviewProviderHint } from './use-hosted-review-provider-hint'
 
 export function useSourceControlHostedReviewEligibility({
+  codeCommit,
   activeRepoConnectionId,
   activeRepoExecutionHostId,
   activeRepoId,
@@ -31,6 +33,7 @@ export function useSourceControlHostedReviewEligibility({
   linkedGitHubPR,
   linkedGitLabMR,
   linkedGiteaPR,
+  linkedCodeCommitPR,
   prGenerating,
   provisionalHostedReviewProvider,
   remoteStatus,
@@ -39,6 +42,7 @@ export function useSourceControlHostedReviewEligibility({
   setHostedReviewCreationState,
   worktreePath
 }: {
+  codeCommit?: NonNullable<SourceControlWorktreeContext['activeRepo']>['codeCommit']
   activeRepoConnectionId: SourceControlWorktreeContext['activeRepoConnectionId']
   activeRepoExecutionHostId: SourceControlWorktreeContext['activeRepoExecutionHostId']
   activeRepoId: SourceControlWorktreeContext['activeRepoId']
@@ -59,6 +63,7 @@ export function useSourceControlHostedReviewEligibility({
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
+  linkedCodeCommitPR: SourceControlLinkedReviews['linkedCodeCommitPR']
   prGenerating: boolean
   provisionalHostedReviewProvider: SourceControlHostedReviewProviderHint['provisionalHostedReviewProvider']
   remoteStatus: SourceControlWorktreeContext['remoteStatus']
@@ -113,6 +118,10 @@ export function useSourceControlHostedReviewEligibility({
     void getHostedReviewCreationEligibility({
       repoPath: activeRepoPath,
       repoId: activeRepoId,
+      repoOwnerExecutionHostId: getRepoExecutionHostId({
+        executionHostId: activeRepoExecutionHostId,
+        connectionId: activeRepoConnectionId
+      }),
       ...(worktreePath ? { worktreePath } : {}),
       branch: branchName,
       base: effectiveBaseRef ?? null,
@@ -126,6 +135,7 @@ export function useSourceControlHostedReviewEligibility({
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       currentHeadOid: currentHeadOidRef.current
     })
       .then((result) => {
@@ -179,6 +189,8 @@ export function useSourceControlHostedReviewEligibility({
     }
   }, [
     // Metadata replacement must not restart a hung probe’s timeout.
+    codeCommit?.profile,
+    codeCommit?.region,
     activeRepoConnectionId,
     activeRepoExecutionHostId,
     activeRepoId,
@@ -199,6 +211,7 @@ export function useSourceControlHostedReviewEligibility({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     prGenerating,
     remoteStatus?.ahead,
     remoteStatus?.behind,

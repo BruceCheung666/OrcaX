@@ -72,6 +72,7 @@ export function mergeRuntimeFolderWorkspace(
     linkedBitbucketPR: meta.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: meta.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: meta.linkedGiteaPR ?? null,
+    linkedCodeCommitPR: meta.linkedCodeCommitPR ?? null,
     linkedWorkItem: meta.linkedWorkItem ?? null,
     ...(meta.linkedItems !== undefined ? { linkedItems: meta.linkedItems } : {}),
     linkedTaskSourceContext: meta.linkedTaskSourceContext ?? null,

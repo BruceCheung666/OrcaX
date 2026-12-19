@@ -9376,5 +9376,11 @@
     "clearFilters": "清除筛选",
     "emptyBody": "创建工作区后会显示在这里。",
     "search": "搜索工作区"
+  },
+  "codeCommit": {
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "unresolved": "未能确定",
+    "targetChanged": "CodeCommit 目标已更改。请重新打开创建 PR 页面，核对 AWS Profile 和 Region。"
   }
 }

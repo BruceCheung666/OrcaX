@@ -5,6 +5,14 @@ import { salvagedOptional } from '../../../../../src/shared/validation/zod-salva
 // Provider round-trips on create, so enum fallback would corrupt the host’s token; gate support at the UI.
 export const hostedReviewEligibilitySchema = z.looseObject({
   provider: z.string(),
+  codeCommitTarget: salvagedOptional(
+    'codeCommitTarget',
+    z.object({
+      profile: z.string().min(1),
+      region: z.string().nullable(),
+      key: z.string().regex(/^[a-f0-9]{64}$/)
+    })
+  ),
   canCreate: salvagedOptional('canCreate', z.boolean()),
   blockedReason: salvagedOptional('blockedReason', z.string().nullable()),
   nextAction: salvagedOptional('nextAction', z.string().nullable()),

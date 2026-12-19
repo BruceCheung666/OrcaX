@@ -12,7 +12,7 @@ import {
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import { readWorktreeMetaForHost } from '../persistence/host-qualified-worktree-meta'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { getLocalProjectGhExecOptions } from '../workspaces/execution-host/project-runtime-git-options'
+import { getProjectHostedReviewGitOptions } from '../workspaces/execution-host/project-runtime-git-options'
 import { guardWslUncPathAccess } from '../wsl/filesystem/wsl-unc-access-gate'
 import { readHostedReviewForBranch } from './hosted-review'
 
@@ -20,7 +20,7 @@ import { readHostedReviewForBranch } from './hosted-review'
 async function readMemberChecks(
   repoPath: string,
   review: HostedReviewInfo,
-  options: ReturnType<typeof getLocalProjectGhExecOptions>,
+  options: ReturnType<typeof getProjectHostedReviewGitOptions>,
   userRefresh: boolean
 ): Promise<HostedReviewForBranchOutcome['taskFolderChecks']> {
   if (review.provider === 'github') {
@@ -96,9 +96,9 @@ export async function readTaskFolderReview(
     throw new Error('Access denied: repository registration changed')
   }
   // Disk members share the workspace runtime, but never borrow the anchor's account.
-  const localGitExecOptions = getLocalProjectGhExecOptions(
+  const localGitExecOptions = getProjectHostedReviewGitOptions(
     store,
-    repo ?? { ...owner, path: member.sourcePath, ghAccount: undefined }
+    repo ?? { ...owner, path: member.sourcePath, ghAccount: undefined, codeCommit: undefined }
   )
   const saved = meta.workspaceGitReviews?.[memberReviewKey(member)]
   const linked =

@@ -36,6 +36,7 @@ export function useWorktreeCardLifecycleEffects({
   linkedBitbucketPR,
   linkedAzureDevOpsPR,
   linkedGiteaPR,
+  linkedCodeCommitPR,
   branch,
   fetchHostedReviewForBranch,
   shouldRefreshHostedReview,
@@ -58,6 +59,7 @@ export function useWorktreeCardLifecycleEffects({
     | 'linkedBitbucketPR'
     | 'linkedAzureDevOpsPR'
     | 'linkedGiteaPR'
+    | 'linkedCodeCommitPR'
     | 'branch'
     | 'issueCacheKey'
     | 'linearSourceContext'
@@ -109,6 +111,7 @@ export function useWorktreeCardLifecycleEffects({
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       staleWhileRevalidate: true
     })
   }, [
@@ -125,6 +128,7 @@ export function useWorktreeCardLifecycleEffects({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     fetchHostedReviewForBranch,
     branch,
     hostedReviewCacheKey,

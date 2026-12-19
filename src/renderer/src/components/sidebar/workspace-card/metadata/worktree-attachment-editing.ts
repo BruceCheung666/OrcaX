@@ -1,3 +1,6 @@
+import { parseCodeCommitRemote } from '../../../../../../shared/git/remotes/codecommit-remote'
+import { parseCodeCommitPullRequestUrl } from '../../../../../../shared/source-control/hosted-review/codecommit-console'
+import { HOSTED_REVIEW_LINK_FIELDS } from '../../../../../../shared/worktree/hosted-review/hosted-review-links'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { WorkspaceAttachmentMutation } from '../../../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import { translate } from '@/i18n/i18n'
@@ -46,6 +49,10 @@ export const ATTACHMENT_INPUT_KINDS = [
     value: 'azure-devops-pr',
     label: () => translate('workspace.links.kind.azure_devops_pr', 'Azure DevOps PR')
   },
+  {
+    value: 'codecommit-pr',
+    label: () => translate('workspace.links.kind.codecommit_pr', 'AWS CodeCommit PR')
+  },
   { value: 'gitea-pr', label: () => translate('workspace.links.kind.gitea_pr', 'Gitea PR') }
 ] as const
 export type AttachmentInputKind = (typeof ATTACHMENT_INPUT_KINDS)[number]['value']
@@ -62,6 +69,7 @@ export function workspaceAttachmentProviderLabel(item: WorkspaceAttachment): str
     jira: 'Jira',
     bitbucket: 'Bitbucket',
     'azure-devops': 'Azure DevOps',
+    codecommit: 'AWS CodeCommit',
     gitea: 'Gitea'
   }
   return labels[item.provider]
@@ -142,6 +150,9 @@ export function parseWorkspaceAttachmentInput(
   if (kind === 'gitlab-mr' || kind === 'gitlab-issue') {
     return { provider: 'gitlab', type: kind === 'gitlab-mr' ? 'mr' : 'issue', number }
   }
+  if (kind === 'codecommit-pr') {
+    return { provider: 'codecommit', type: 'pr', number }
+  }
   if (kind === 'bitbucket-pr' || kind === 'azure-devops-pr' || kind === 'gitea-pr') {
     const provider =
       kind === 'bitbucket-pr' ? 'bitbucket' : kind === 'gitea-pr' ? 'gitea' : 'azure-devops'
@@ -166,18 +177,12 @@ export function getActiveWorkspaceReviewKey(worktree: Worktree | undefined): str
   if (!worktree) {
     return null
   }
-  const active = getWorkspaceAttachments(worktree).find((item) =>
-    item.provider === 'github' && item.type === 'pr'
-      ? worktree.linkedPR === item.number
-      : item.provider === 'gitlab' && item.type === 'mr'
-        ? worktree.linkedGitLabMR === item.number
-        : item.provider === 'bitbucket'
-          ? worktree.linkedBitbucketPR === item.number
-          : item.provider === 'azure-devops'
-            ? worktree.linkedAzureDevOpsPR === item.number
-            : item.provider === 'gitea'
-              ? worktree.linkedGiteaPR === item.number
-              : false
+  const active = getWorkspaceAttachments(worktree).find(
+    (item) =>
+      item.type !== 'issue' &&
+      item.provider !== 'jira' &&
+      item.provider !== 'linear' &&
+      worktree[HOSTED_REVIEW_LINK_FIELDS[item.provider]] === item.number
   )
   return active ? getWorkspaceAttachmentKey(active) : null
 }
@@ -191,6 +196,10 @@ function parseOtherReviewUrl(value: string): WorkspaceAttachment | null {
   }
   if (url.username || url.password) {
     return null
+  }
+  if (url.pathname.startsWith('/codesuite/codecommit/')) {
+    const parsed = parseCodeCommitPullRequestUrl(value)
+    return parsed ? { provider: 'codecommit', type: 'pr', number: parsed.number, url: value } : null
   }
   // Why: links copied from a review's Diff, Files or Commits tab carry that tab after the number.
   const match = /\/(pull-requests|pullrequest|pulls)\/(\d+)(?:\/.*)?$/.exec(url.pathname)
@@ -221,19 +230,21 @@ export function canUseWorkspaceReviewForChecks(
   const host = repo?.gitRemoteIdentity?.canonicalKey.split('/')[0].toLowerCase()
   const provider =
     knownProvider ??
-    (host === 'github.com'
-      ? 'github'
-      : host === 'gitlab.com'
-        ? 'gitlab'
-        : host === 'bitbucket.org'
-          ? 'bitbucket'
-          : host === 'dev.azure.com' ||
-              host === 'ssh.dev.azure.com' ||
-              host?.endsWith('.visualstudio.com')
-            ? 'azure-devops'
-            : host === 'codeberg.org'
-              ? 'gitea'
-              : undefined)
+    (parseCodeCommitRemote(repo?.gitRemoteIdentity?.remoteUrl ?? '')
+      ? 'codecommit'
+      : host === 'github.com'
+        ? 'github'
+        : host === 'gitlab.com'
+          ? 'gitlab'
+          : host === 'bitbucket.org'
+            ? 'bitbucket'
+            : host === 'dev.azure.com' ||
+                host === 'ssh.dev.azure.com' ||
+                host?.endsWith('.visualstudio.com')
+              ? 'azure-devops'
+              : host === 'codeberg.org'
+                ? 'gitea'
+                : undefined)
   if (provider && item.provider !== provider) {
     return false
   }
@@ -248,6 +259,17 @@ export function isWorkspaceRepositoryAttachment(
 ): boolean {
   if (!item.url) {
     return true
+  }
+  if (item.provider === 'codecommit') {
+    const remote = parseCodeCommitRemote(repo?.gitRemoteIdentity?.remoteUrl ?? '')
+    const link = parseCodeCommitPullRequestUrl(item.url)
+    return !!(
+      remote &&
+      link &&
+      link.number === item.number &&
+      remote.repositoryName === link.repositoryName &&
+      remote.region === link.region
+    )
   }
   const remoteKey = repo?.gitRemoteIdentity?.canonicalKey
   if (!remoteKey) {

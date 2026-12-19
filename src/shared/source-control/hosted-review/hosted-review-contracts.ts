@@ -16,13 +16,14 @@ export type HostedReviewProvider =
   | 'bitbucket'
   | 'azure-devops'
   | 'gitea'
+  | 'codecommit'
   | 'unsupported'
 
 export type HostedReviewState = 'open' | 'closed' | 'merged' | 'draft'
 
-// Bitbucket Cloud has no draft API; offering the toggle would publish live or fail.
+// Offering draft mode without provider support could accidentally publish a live PR.
 export function hostedReviewProviderSupportsDraft(provider: string): boolean {
-  return provider !== 'bitbucket'
+  return provider !== 'bitbucket' && provider !== 'codecommit'
 }
 
 /** A linked review is identified by a positive integer PR/MR number. */
@@ -76,6 +77,7 @@ export type HostedReviewForBranchArgs = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedCodeCommitPR?: number | null
   // The worktree's checked-out HEAD oid (GitHub merged-at-head visibility).
   currentHeadOid?: string | null
   /** Only selected-worktree surfaces set active: O(1) checks refresh per minute; O(N) lists refresh more slowly within the shared API budget (#11532). */
@@ -131,6 +133,8 @@ export type CreateHostedReviewInput = {
   draft?: boolean
   worktreePath?: string
   useTemplate?: boolean
+  /** Compare the preview with the host's current target. Never supplies AWS options. */
+  expectedCodeCommitTarget?: string
 }
 
 export type CreateHostedReviewArgs = CreateHostedReviewInput & {
@@ -162,11 +166,14 @@ export type CreateHostedReviewErrorCode =
 export type CreateHostedReviewFailureReason =
   | NonNullable<HostedReviewCreationBlockedReason>
   | 'branch_changed'
+  | 'codecommit_target_changed'
+  | 'codecommit_branch_mismatch'
+  | 'codecommit_text_limit'
   | 'branch_status_unverified'
   | 'review_lookup_unavailable'
   | 'provider_not_supported'
   | 'same_base_branch'
-  /** Bitbucket, Azure DevOps and Gitea need a base branch, head branch and title. */
+  /** Bitbucket, Azure DevOps, CodeCommit and Gitea need a base branch, head branch and title. */
   | 'base_head_title_required'
   /** GitHub and GitLab need a base branch and title. */
   | 'base_and_title_required'
@@ -237,8 +244,15 @@ export type HostedReviewCreationNextAction =
 /** Only accepted provider lookups yield found/not_found. Unavailable marks skipped/swallowed lookups and cannot prove no review exists. */
 export type HostedReviewLookupOutcome = 'found' | 'not_found' | 'unavailable'
 
+export type CodeCommitReviewTarget = {
+  profile: string
+  region: string | null
+  key: string
+}
+
 export type HostedReviewCreationEligibility = {
   provider: HostedReviewProvider
+  codeCommitTarget?: CodeCommitReviewTarget
   review: HostedReviewSummary | null
   canCreate: boolean
   blockedReason: HostedReviewCreationBlockedReason
@@ -270,6 +284,7 @@ export type HostedReviewCreationEligibilityArgs = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedCodeCommitPR?: number | null
   /** Worktree HEAD; a merged review whose head differs is not the branch's review. */
   currentHeadOid?: string | null
   /** The user's Create PR: it may start the repo's stopped WSL distro (E9). */

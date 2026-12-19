@@ -1,5 +1,6 @@
 import { useStore } from 'zustand'
 import { githubCreationImageUploadAddress } from '@/components/github/github-creation-image-upload-address'
+import { CodeCommitTargetDetails } from '../../hosted-review/creation/CodeCommitTargetDetails'
 import { CreateHostedReviewComposer } from '../../hosted-review/creation/CreateHostedReviewComposer'
 import { CommitArea } from '../commit/commit-area'
 import { localizedDivergedTwinsNextStep } from '../review/source-control-primary-action'
@@ -108,6 +109,7 @@ export function SourceControlCommitSurface({
           model.onPrImageUploadPending
         )}
         provider={hostedReviewCreateProvider}
+        codeCommitTarget={model.hostedReviewCreation?.codeCommitTarget}
         branch={branchName}
         base={prBase}
         repoDefaultBase={prRepoDefaultBaseRef}
@@ -147,55 +149,67 @@ export function SourceControlCommitSurface({
     )
   }
 
+  const preview = model.hostedReviewCreation?.codeCommitTarget
   return (
-    <CommitArea
-      worktreeId={activeWorktreeId}
-      connectionId={activeConnectionId}
-      repoId={activeRepo.id}
-      launchPlatform={activeSourceControlLaunchPlatform}
-      commitMessage={commitMessage}
-      commitError={commitError}
-      commitFailureRecoveryPrompt={commitFailureRecoveryPrompt}
-      pushRecovery={pushRecovery}
-      remoteActionError={
-        pushRecovery || hideTwinsSyncStop ? null : (remoteActionError?.message ?? null)
-      }
-      divergedTwinsNotice={divergedTwinsNotice}
-      createPrIntentNotice={createPrIntentNotice}
-      isCommitting={isCommitting}
-      isFixingCommitFailureWithAI={isLaunchingCommitFailureAgent}
-      isFixingPushFailureWithAI={isLaunchingPushFailureAgent}
-      isCreatingPr={isCreatingPr || isCreatePrIntentInFlight}
-      isCreatePrIntentInFlight={isCreatePrIntentInFlight}
-      groupId={activeGroupId ?? activeWorktreeId}
-      showComposer={!showGenericEmptyState}
-      sourceControlAiActionsVisible={sourceControlAiActionsVisible}
-      aiAgentConfigured={resolvedCommitMessageAi?.ok === true}
-      isGenerating={isGenerating}
-      generateError={generateError}
-      stagedCount={grouped.staged.length}
-      hasPartiallyStagedChanges={hasPartiallyStagedChanges}
-      hasUnresolvedConflicts={unresolvedConflicts.length > 0}
-      isRemoteOperationActive={isRemoteOperationActive || isAbortingOperation}
-      inFlightRemoteOpKind={inFlightRemoteOpKind}
-      primaryAction={primaryAction}
-      dropdownItems={dropdownItems}
-      fixCommitFailureRecipe={getLaunchActionRecipe('fixCommitFailure')}
-      fixPushFailureRecipe={getLaunchActionRecipe('fixPushFailure')}
-      onCommitMessageChange={(value) => {
-        if (!activeWorktreeId) {
-          return
+    <>
+      {preview &&
+      !model.hostedReviewCreation?.review &&
+      (model.createPrHeaderAction ||
+        !preview.region ||
+        model.hostedReviewCreation?.reviewLookupOutcome === 'unavailable') ? (
+        <div className="px-3 pb-2">
+          <CodeCommitTargetDetails target={preview} />
+        </div>
+      ) : null}
+      <CommitArea
+        worktreeId={activeWorktreeId}
+        connectionId={activeConnectionId}
+        repoId={activeRepo.id}
+        launchPlatform={activeSourceControlLaunchPlatform}
+        commitMessage={commitMessage}
+        commitError={commitError}
+        commitFailureRecoveryPrompt={commitFailureRecoveryPrompt}
+        pushRecovery={pushRecovery}
+        remoteActionError={
+          pushRecovery || hideTwinsSyncStop ? null : (remoteActionError?.message ?? null)
         }
-        updateCommitDraft(value)
-      }}
-      onGenerate={handleGenerateCommitMessageClick}
-      onCancelGenerate={handleCancelGenerate}
-      onSaveLaunchActionDefault={saveLaunchActionDefault}
-      onOpenSourceControlAiSettings={openSourceControlAiSettings}
-      onFixCommitFailureWithAI={handleFixCommitFailureWithAI}
-      onFixPushFailureWithAI={handleFixPushFailureWithAI}
-      onPrimaryAction={handlePrimaryClick}
-      onDropdownAction={handleActionInvoke}
-    />
+        divergedTwinsNotice={divergedTwinsNotice}
+        createPrIntentNotice={createPrIntentNotice}
+        isCommitting={isCommitting}
+        isFixingCommitFailureWithAI={isLaunchingCommitFailureAgent}
+        isFixingPushFailureWithAI={isLaunchingPushFailureAgent}
+        isCreatingPr={isCreatingPr || isCreatePrIntentInFlight}
+        isCreatePrIntentInFlight={isCreatePrIntentInFlight}
+        groupId={activeGroupId ?? activeWorktreeId}
+        showComposer={!showGenericEmptyState}
+        sourceControlAiActionsVisible={sourceControlAiActionsVisible}
+        aiAgentConfigured={resolvedCommitMessageAi?.ok === true}
+        isGenerating={isGenerating}
+        generateError={generateError}
+        stagedCount={grouped.staged.length}
+        hasPartiallyStagedChanges={hasPartiallyStagedChanges}
+        hasUnresolvedConflicts={unresolvedConflicts.length > 0}
+        isRemoteOperationActive={isRemoteOperationActive || isAbortingOperation}
+        inFlightRemoteOpKind={inFlightRemoteOpKind}
+        primaryAction={primaryAction}
+        dropdownItems={dropdownItems}
+        fixCommitFailureRecipe={getLaunchActionRecipe('fixCommitFailure')}
+        fixPushFailureRecipe={getLaunchActionRecipe('fixPushFailure')}
+        onCommitMessageChange={(value) => {
+          if (!activeWorktreeId) {
+            return
+          }
+          updateCommitDraft(value)
+        }}
+        onGenerate={handleGenerateCommitMessageClick}
+        onCancelGenerate={handleCancelGenerate}
+        onSaveLaunchActionDefault={saveLaunchActionDefault}
+        onOpenSourceControlAiSettings={openSourceControlAiSettings}
+        onFixCommitFailureWithAI={handleFixCommitFailureWithAI}
+        onFixPushFailureWithAI={handleFixPushFailureWithAI}
+        onPrimaryAction={handlePrimaryClick}
+        onDropdownAction={handleActionInvoke}
+      />
+    </>
   )
 }

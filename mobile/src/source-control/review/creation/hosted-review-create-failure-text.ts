@@ -24,6 +24,12 @@ export function hostedReviewCreateFailureText(
   provider: string | undefined,
   t: Translate
 ): string {
+  if (reply.reason === 'codecommit_target_changed') {
+    return t(
+      'codeCommit.targetChanged',
+      'The CodeCommit target changed. Reopen the pull request form to check the profile and region.'
+    )
+  }
   const detail = hostedReviewCreateFailureDetail(reply, t)
   return detail === null
     ? reply.error

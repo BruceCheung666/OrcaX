@@ -3150,7 +3150,7 @@
         "worktreesDesc": "Paylaşılan yollar, sparse checkout ön ayarları ve biçimlendirici",
         "hostsDesc": "Ana makine kurulumları ve yerel çalışma zamanı tercihleri",
         "agentsDesc": "Klasör güven ilkesi ve paylaşılan tarayıcı profili",
-        "sourceControlDesc": "Fork eşitleme, GitHub hesabı ve yapay zekâ ile commit ayarları"
+        "sourceControlDesc": "GitHub, AWS CodeCommit ve yapay zekâ destekli commit ayarları"
       },
       "general": {
         "identityDesc": "Ad, simge ve proje genelindeki varsayılanlar."
@@ -26328,7 +26328,11 @@
         "stackRegistrationFailed": "Pull request oluşturuldu, ancak GitHub bunu yığına ekleyemedi. Yığın kaydını tamamlamak için yeniden deneyin."
       },
       "baseHeadTitleRequired": "temel branch, head branch ve başlık gereklidir.",
-      "baseAndTitleRequired": "temel dal ve başlık gereklidir."
+      "baseAndTitleRequired": "temel dal ve başlık gereklidir.",
+      "authRequiredCodeCommit": "Bu makinede AWS CLI v2, etkin AWS profili ve CodeCommit izinlerini kontrol edin.",
+      "signInHintCodeCommit": "Bu makinede CodeCommit için AWS CLI v2 yapılandırın",
+      "codeCommitBranchMismatch": "CodeCommit dalı yerel işleme ile eşleşmiyor. AWS profilini kontrol edin, dalı gönderin ve yenileyin.",
+      "codeCommitTextLimit": "CodeCommit başlıkta en fazla 150, açıklamada ise 10.240 karaktere izin verir."
     },
     "model": {
       "auto": "Otomatik",
@@ -27714,7 +27718,8 @@
         "jira_task_url": "Jira görevi (URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR’ı"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -33731,6 +33736,20 @@
       "hostAsleep": "{{host}} uyku modunda. Uyandırıldığında bu yönlendirmeler tekrar çalışır: uyandırmak için üzerinde bir terminal açın.",
       "hostNeedsUpdate": "Bu yönlendirmelerin çalışması için {{machine}} üzerinde {{host}} güncellenmelidir."
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "Bu ayarlar bu depodaki CodeCommit çekme istekleri için geçerlidir. Boş alanlar için sırasıyla origin, çalışma ortamı ve AWS CLI ayarları kullanılır.",
+    "repository": "Depo",
+    "profile": "AWS Profili",
+    "region": "AWS Bölgesi",
+    "automatic": "Otomatik",
+    "useAutomatic": "Otomatik ayarları kullan",
+    "invalidProfile": "team-dev gibi bir AWS CLI profil adı girin.",
+    "invalidRegion": "us-west-2 gibi bir bölge kodu girin.",
+    "saveFailed": "CodeCommit ayarları kaydedilemedi. Çalışma zamanı sürümünü kontrol edip yeniden deneyin.",
+    "unresolved": "Belirlenemedi",
+    "targetChanged": "CodeCommit deposu, AWS profili veya bölgesi değişti. Çekme isteğini oluşturmadan önce yenileyip hedefi kontrol edin."
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} yükleniyor…",

@@ -1,3 +1,7 @@
+import {
+  HOSTED_REVIEW_LINK_FIELDS,
+  HOSTED_REVIEW_LINK_KEYS
+} from '../../../../../../shared/worktree/hosted-review/hosted-review-links'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
@@ -25,20 +29,18 @@ export function canUseParentPrChecksHostedReviewCacheEntry(
   ) {
     return false
   }
-  const linkedReviewNumber = getLinkedReviewNumberForProvider(worktree, review.provider)
-  if (hasLinkedReview(worktree)) {
-    return linkedReviewNumber === review.number
+  if (HOSTED_REVIEW_LINK_KEYS.some((field) => worktree[field] != null)) {
+    return (
+      review.provider !== 'unsupported' &&
+      worktree[HOSTED_REVIEW_LINK_FIELDS[review.provider]] === review.number
+    )
   }
   if ((entry.linkedReviewHintKey ?? '') !== '') {
     return false
   }
   const display = getWorktreeCardPrDisplay(
     review,
-    worktree.linkedPR,
-    worktree.linkedGitLabMR ?? null,
-    worktree.linkedBitbucketPR ?? null,
-    worktree.linkedAzureDevOpsPR ?? null,
-    worktree.linkedGiteaPR ?? null,
+    worktree,
     {
       reviewHintKey: entry.linkedReviewHintKey,
       suppressedGitHubPR: worktree.suppressedGitHubPR ?? null
@@ -46,34 +48,4 @@ export function canUseParentPrChecksHostedReviewCacheEntry(
     t
   )
   return display?.provider === review.provider && display.number === review.number
-}
-
-function getLinkedReviewNumberForProvider(
-  worktree: Worktree,
-  provider: HostedReviewInfo['provider']
-): number | null {
-  switch (provider) {
-    case 'github':
-      return worktree.linkedPR
-    case 'gitlab':
-      return worktree.linkedGitLabMR ?? null
-    case 'bitbucket':
-      return worktree.linkedBitbucketPR ?? null
-    case 'azure-devops':
-      return worktree.linkedAzureDevOpsPR ?? null
-    case 'gitea':
-      return worktree.linkedGiteaPR ?? null
-    case 'unsupported':
-      return null
-  }
-}
-
-function hasLinkedReview(worktree: Worktree): boolean {
-  return (
-    worktree.linkedPR != null ||
-    worktree.linkedGitLabMR != null ||
-    worktree.linkedBitbucketPR != null ||
-    worktree.linkedAzureDevOpsPR != null ||
-    worktree.linkedGiteaPR != null
-  )
 }

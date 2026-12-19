@@ -593,6 +593,7 @@ type SelectedReviewBranchInput = Pick<
   | 'linkedBitbucketPR'
   | 'linkedAzureDevOpsPR'
   | 'linkedGiteaPR'
+  | 'linkedCodeCommitPR'
   | 'pushTarget'
 >
 
@@ -613,6 +614,9 @@ function getSelectedReviewBranch(args: SelectedReviewBranchInput): SelectedRevie
   }
   if (typeof args.linkedAzureDevOpsPR === 'number') {
     return { provider: 'azure-devops', number: args.linkedAzureDevOpsPR }
+  }
+  if (typeof args.linkedCodeCommitPR === 'number') {
+    return { provider: 'codecommit', number: args.linkedCodeCommitPR }
   }
   if (typeof args.linkedGiteaPR === 'number') {
     return { provider: 'gitea', number: args.linkedGiteaPR }
@@ -664,18 +668,20 @@ function getSelectedReviewLookupHints(args: SelectedReviewBranchInput): {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedCodeCommitPR?: number | null
 } {
   return {
     linkedGitHubPR: args.linkedPR ?? null,
     linkedGitLabMR: args.linkedGitLabMR ?? null,
     linkedBitbucketPR: args.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
-    linkedGiteaPR: args.linkedGiteaPR ?? null
+    linkedGiteaPR: args.linkedGiteaPR ?? null,
+    linkedCodeCommitPR: args.linkedCodeCommitPR ?? null
   }
 }
 
 async function getSelectedHostedReviewForBranch(
-  repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId'>,
+  repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId' | 'codeCommit'>,
   branchName: string,
   args: SelectedReviewBranchInput
 ): Promise<{ matchesSelected: boolean; number: number } | null> {
@@ -688,6 +694,7 @@ async function getSelectedHostedReviewForBranch(
     repoPath: repo.path,
     executionHostId: getStoredRepoExecutionHostId(repo),
     branch: branchName,
+    ...(repo.codeCommit && { localGitExecOptions: { codeCommit: repo.codeCommit } }),
     ...getSelectedReviewLookupHints(args)
   })
   if (!review) {
@@ -1963,6 +1970,9 @@ async function performLocalWorktreeCreate(
       ? { linkedAzureDevOpsPR: args.linkedAzureDevOpsPR }
       : {}),
     ...(args.linkedGiteaPR !== undefined ? { linkedGiteaPR: args.linkedGiteaPR } : {}),
+    ...(args.linkedCodeCommitPR !== undefined
+      ? { linkedCodeCommitPR: args.linkedCodeCommitPR }
+      : {}),
     ...(args.linkedWorkItem !== undefined ? { linkedWorkItem: args.linkedWorkItem } : {}),
     ...(args.linkedItems !== undefined ? { linkedItems: args.linkedItems } : {}),
     ...(args.linkedTaskSourceContext !== undefined

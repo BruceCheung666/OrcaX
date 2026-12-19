@@ -9380,5 +9380,11 @@
     "clearFilters": "Filtreleri temizle",
     "emptyBody": "Bir çalışma alanı oluşturun, burada görünür.",
     "search": "Çalışma alanlarında ara"
+  },
+  "codeCommit": {
+    "profile": "AWS Profili",
+    "region": "AWS Bölgesi",
+    "unresolved": "Belirlenemedi",
+    "targetChanged": "CodeCommit hedefi değişti. Profili ve bölgeyi kontrol etmek için çekme isteği formunu yeniden açın."
   }
 }

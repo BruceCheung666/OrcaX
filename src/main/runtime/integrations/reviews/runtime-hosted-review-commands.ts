@@ -38,6 +38,7 @@ import { detectHostedReviewProvider } from '../../../source-control/forge-provid
 import { readHostedReviewForBranch } from '../../../source-control/hosted-review'
 import { getStoredRepoExecutionHostId } from '../../../workspaces/execution-host/repo-execution-host'
 import { hostedReviewSshConnectionId } from '../../../source-control/hosted-review-execution-host'
+import { hostedReviewCreateInput } from '../../../source-control/hosted-review-create-input'
 import {
   createHostedReview,
   getHostedReviewCreationEligibility
@@ -201,6 +202,7 @@ export class RuntimeHostedReviewCommands {
     linkedBitbucketPR?: number | null
     linkedAzureDevOpsPR?: number | null
     linkedGiteaPR?: number | null
+    linkedCodeCommitPR?: number | null
   }): Promise<HostedReviewForBranchReply> {
     const { repo, repoPath } = await this.deps.resolveTarget({ repoSelector: args.repoSelector })
     const executionOptions = this.deps.getExecutionOptions(repo, args.admissionTier ?? 'background')
@@ -218,6 +220,7 @@ export class RuntimeHostedReviewCommands {
       linkedBitbucketPR: args.linkedBitbucketPR ?? null,
       linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
       linkedGiteaPR: args.linkedGiteaPR ?? null,
+      linkedCodeCommitPR: args.linkedCodeCommitPR ?? null,
       ...executionOptions
     })
     const review = read.review
@@ -251,6 +254,7 @@ export class RuntimeHostedReviewCommands {
           linkedBitbucketPR: args.linkedBitbucketPR ?? null,
           linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
           linkedGiteaPR: args.linkedGiteaPR ?? null,
+          linkedCodeCommitPR: args.linkedCodeCommitPR ?? null,
           currentHeadOid: args.currentHeadOid ?? null,
           ...executionOptions
         }),
@@ -266,15 +270,7 @@ export class RuntimeHostedReviewCommands {
   ): Promise<CreateHostedReviewResult> {
     const { repo, repoPath } = await this.deps.resolveTarget(args)
     const executionOptions = this.deps.getExecutionOptions(repo, 'interactive')
-    const input = {
-      provider: args.provider,
-      base: args.base,
-      head: args.head,
-      title: args.title,
-      body: args.body,
-      draft: args.draft,
-      ...(args.useTemplate !== undefined ? { useTemplate: args.useTemplate } : {})
-    }
+    const input = hostedReviewCreateInput(args)
     const executionHostId = getStoredRepoExecutionHostId(repo)
     const result = executionOptions
       ? await createHostedReview(repoPath, input, executionHostId, executionOptions)

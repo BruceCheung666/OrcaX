@@ -9338,6 +9338,12 @@
     "commandNotStarted": "Der Befehl wurde noch nicht gestartet.",
     "piDialogTooLarge": "Pi hat einen Dialog angefordert, der zu groß war oder das Limit für offene Dialoge überschritten hat, daher hat Orca ihn abgebrochen."
   },
+  "codeCommit": {
+    "profile": "AWS-Profil",
+    "region": "AWS-Region",
+    "unresolved": "Nicht ermittelt",
+    "targetChanged": "Das CodeCommit-Ziel hat sich geändert. Öffne das Pull-Request-Formular erneut und prüfe Profil und Region."
+  },
   "workspaceRepos": {
     "defaults": "Projektstandards",
     "load": "Repos konnten nicht geladen werden. Beim Erstellen werden die Projektstandards verwendet.",

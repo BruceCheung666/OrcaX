@@ -1,4 +1,5 @@
 import type { RepoProjectHostSetupMethod } from '../../../shared/project/project-types'
+import { normalizeCodeCommitSettings } from '../../../shared/git/remotes/codecommit-settings'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-formatter'
 import type { GitRemoteIdentity } from '../../../shared/git/remotes/git-remote-identity'
@@ -88,6 +89,7 @@ export function sanitizeRepoUpdatesForPersistence<
     >
   > & {
     ghAccount?: GhAccountBinding | null
+    codeCommit?: Repo['codeCommit'] | null
     browserProfileId?: string | null
   }
 >(updates: T): T {
@@ -173,6 +175,14 @@ export function sanitizeRepoUpdatesForPersistence<
     (typeof sanitized.browserProfileId !== 'string' || !sanitized.browserProfileId.trim())
   ) {
     delete sanitized.browserProfileId
+  }
+  if ('codeCommit' in sanitized && sanitized.codeCommit !== null) {
+    const settings = normalizeCodeCommitSettings(sanitized.codeCommit)
+    if (settings) {
+      sanitized.codeCommit = settings
+    } else {
+      delete sanitized.codeCommit
+    }
   }
   // Null explicitly clears ghAccount; only malformed shapes are discarded.
   if ('ghAccount' in sanitized && sanitized.ghAccount != null) {

@@ -2095,7 +2095,7 @@
         "worktreesDesc": "공유 경로, 스파스 체크아웃 사전 설정 및 포매터",
         "hostsDesc": "호스트 설정 및 로컬 런타임 기본 설정",
         "agentsDesc": "폴더 신뢰 정책 및 공유 브라우저 프로필",
-        "sourceControlDesc": "포크 동기화, GitHub 계정 및 AI 커밋 설정"
+        "sourceControlDesc": "GitHub, AWS CodeCommit 및 AI 커밋 설정"
       },
       "general": {
         "identityDesc": "이름, 아이콘 및 프로젝트 전체 기본값입니다."
@@ -26329,7 +26329,11 @@
         "stackRegistrationFailed": "PR이 생성되었지만 GitHub가 스택에 추가하지 못했습니다. 다시 시도하여 스택 등록을 완료하세요."
       },
       "baseHeadTitleRequired": "기준 브랜치, 헤드 브랜치, 제목이 필요합니다.",
-      "baseAndTitleRequired": "베이스 브랜치와 제목이 필요합니다."
+      "baseAndTitleRequired": "베이스 브랜치와 제목이 필요합니다.",
+      "authRequiredCodeCommit": "이 호스트의 AWS CLI v2, 활성 AWS 프로필 및 CodeCommit 권한을 확인하세요.",
+      "signInHintCodeCommit": "이 호스트에서 CodeCommit용 AWS CLI v2 구성",
+      "codeCommitBranchMismatch": "CodeCommit 브랜치가 로컬 커밋과 일치하지 않습니다. AWS 프로필을 확인한 후 브랜치를 푸시하고 새로 고치세요.",
+      "codeCommitTextLimit": "CodeCommit에서는 제목에 최대 150자, 설명에 최대 10,240자를 사용할 수 있습니다."
     },
     "model": {
       "auto": "자동",
@@ -27733,7 +27737,8 @@
         "jira_task_url": "Jira 작업(URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -33750,6 +33755,20 @@
       "hostAsleep": "{{host}}이(가) 절전 상태입니다. 깨우면 이 포워딩이 다시 작동합니다. 깨우려면 해당 호스트에서 터미널을 여세요.",
       "hostNeedsUpdate": "이 포워딩이 작동하려면 {{machine}}에서 {{host}}을(를) 업데이트해야 합니다."
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "이 저장소의 CodeCommit 풀 요청에 적용됩니다. 빈 필드는 origin, 런타임 환경, AWS CLI 설정 순으로 확인합니다.",
+    "repository": "저장소",
+    "profile": "AWS 프로필",
+    "region": "AWS 리전",
+    "automatic": "자동",
+    "useAutomatic": "자동 설정 사용",
+    "invalidProfile": "team-dev와 같은 AWS CLI 프로필 이름을 입력하세요.",
+    "invalidRegion": "us-west-2와 같은 리전 코드를 입력하세요.",
+    "saveFailed": "CodeCommit 설정을 저장할 수 없습니다. 런타임 버전을 확인하고 다시 시도하세요.",
+    "unresolved": "확인 불가",
+    "targetChanged": "CodeCommit 저장소, AWS 프로필 또는 리전이 변경되었습니다. 새로 고침 후 대상을 확인하고 풀 요청을 만드세요."
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} 로드 중…",

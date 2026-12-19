@@ -9588,5 +9588,11 @@
     "clearFilters": "Limpar filtros",
     "emptyBody": "Crie um espaço de trabalho e ele aparecerá aqui.",
     "search": "Buscar espaços de trabalho"
+  },
+  "codeCommit": {
+    "profile": "Perfil da AWS",
+    "region": "Região da AWS",
+    "unresolved": "Indefinido",
+    "targetChanged": "O destino do CodeCommit mudou. Reabra o formulário do pull request para conferir o perfil e a região."
   }
 }

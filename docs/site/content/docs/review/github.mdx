@@ -18,12 +18,34 @@ Connect the provider your repository uses from [Settings → Integrations](/docs
 
 Bitbucket Cloud connects in-app from the same pane — **Connect** with **Email & API token** or an **Access token**. Orca verifies the credential before saving and can create pull requests from Source Control. Bitbucket Cloud has no draft PRs, so the composer hides the Draft toggle. `ORCA_BITBUCKET_*` environment variables still win over a saved credential. Azure DevOps and Gitea pull requests appear in the worktree sidebar and the Checks panel alongside GitHub, GitLab, and Bitbucket — the worktree creation flow checks them for remote conflicts before pushing.
 
+### AWS CodeCommit
+
+Orca reads the `origin` remote of each repository. It recognizes CodeCommit HTTPS and SSH URLs and [git-remote-codecommit](https://docs.aws.amazon.com/codecommit/latest/userguide/setting-up-git-remote-codecommit.html) addresses such as `codecommit::us-west-2://team@Orders` and `codecommit://team@Orders`.
+
+1. Configure AWS CLI v2 on the host running the Orca runtime, or in the WSL distribution that owns the checkout. For an SSH connection that only forwards Git commands, configure the CLI on the Orca side.
+2. In **Settings → Projects → your project → Source Control → AWS CodeCommit**, select the Git repository. Enter an **AWS Profile** name, an **AWS Region** code, or both, then select **Save**. Use a profile that can access the same repository as Git. **Use automatic settings** clears both fields when you save.
+3. Grant the profile `codecommit:ListPullRequests` and `codecommit:GetPullRequest` for lookup, plus `codecommit:GetBranch` and `codecommit:CreatePullRequest` for creation. Git push access is separate.
+4. Push your branch and select its repository in **Source Control**. Check the displayed **AWS Profile** and **AWS Region** along with the destination branch, title and description before you choose **Create PR**. If the target changes, refresh and confirm the new values. Orca also checks for an open PR with those branches and verifies that the source commit in CodeCommit matches the checkout.
+
+Orca resolves each field independently on the host running the AWS CLI.
+
+| Field       | Precedence, highest first                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| AWS Profile | Repository setting → profile in the CodeCommit helper URL → `AWS_PROFILE` → `AWS_DEFAULT_PROFILE` → `default`                        |
+| AWS Region  | Repository setting → region in the Git remote → `AWS_REGION` → `AWS_DEFAULT_REGION` → region configured for the selected CLI profile |
+
+For example, setting only the profile to `staging` for `codecommit::us-west-2://team@Orders` uses `staging` in `us-west-2`. The settings apply to CodeCommit PR lookup and creation across this repository's worktrees on the selected host. They leave Git remotes, push authentication and shared AWS configuration untouched. When neither the repository nor the remote selects a profile, Orca keeps the CLI's normal credential chain. The displayed profile name does not verify an AWS account ID.
+
+To check the profile and region, run `aws codecommit list-pull-requests --repository-name Orders --pull-request-status OPEN --profile team --region us-west-2` on the same host. If you use IAM Identity Center, renew an expired session with `aws sso login --profile team`. Refresh Source Control after signing in.
+
+Select the PR number to open the AWS console for review and merging. CodeCommit PRs use the regular creation flow. Drafts, stacks and inline build checks are unavailable.
+
 ## Reviews
 
 - Open a hosted review from the Source Control panel once a worktree has been pushed — confirm the base branch, title, description, and draft state before creating it.
 - Source Control keeps the current branch visible in the branch context row while you create or open a hosted review, so the Create PR action never replaces the branch label.
 - Linked reviews show up in the sidebar with status so you can tell whether the branch is still open, merged, or closed.
-- The branch context row shows a compact **Open review page in browser** link when Orca has a URL for the linked PR / MR — one click jumps to the review on GitHub, GitLab, Bitbucket, Azure DevOps, or Gitea without opening the internal PR view.
+- The branch context row shows a compact **Open review page in browser** link when Orca has a URL for the linked PR / MR — one click jumps to the review on GitHub, GitLab, Bitbucket, Azure DevOps, Gitea, or AWS CodeCommit without opening the internal PR view.
 - From a linked review or issue's overflow menu, choose **Open in Orca browser** to open its URL in the current worktree's browser tab without leaving your terminal or task view.
 - For GitHub pull requests, use the PR actions menu in the sidebar to copy the review link, close the review, or reopen it after confirming the state change.
 - For draft GitHub pull requests and GitLab merge requests, use the sidebar actions to **Mark ready for review** or **Close**. GitLab's action removes its Draft/WIP state; merge and auto-merge remain unavailable while the review is still a draft.

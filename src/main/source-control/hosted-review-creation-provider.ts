@@ -83,6 +83,14 @@ export function reviewCopy(provider: HostedReviewProvider): {
   providerName: string
   authInstruction: string
 } {
+  if (provider === 'codecommit') {
+    return {
+      shortLabel: 'PR',
+      reviewLabel: 'pull request',
+      providerName: 'AWS CodeCommit',
+      authInstruction: 'Configure AWS CLI v2 and check CodeCommit access'
+    }
+  }
   if (provider === 'gitlab') {
     return {
       shortLabel: 'MR',
@@ -127,8 +135,14 @@ export async function isProviderAuthenticated(
   provider: HostedReviewCreationProvider,
   repoPath: string,
   executionHostId: ExecutionHostId,
-  options: HostedReviewExecutionOptions = {}
+  options: HostedReviewExecutionOptions = {},
+  lookupError?: unknown
 ): Promise<boolean> {
+  if (provider === 'codecommit') {
+    // ListPullRequests already uses the target profile. Do not require extra STS permissions.
+    const { CodeCommitError } = await import('../codecommit/codecommit-cli')
+    return !(lookupError instanceof CodeCommitError && lookupError.kind === 'auth')
+  }
   if (provider === 'azure-devops') {
     return (
       await import('../azure-devops/pull-request-creation')

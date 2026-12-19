@@ -13,7 +13,7 @@ import {
   getRepoExecutionHostId,
   getRepoSshConnectionId
 } from '../../../shared/execution-host/execution-host'
-import { getLocalProjectGhExecOptions } from '../../workspaces/execution-host/project-runtime-git-options'
+import { getProjectHostedReviewGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
 import { getStoredRepoExecutionHostId } from '../../workspaces/execution-host/repo-execution-host'
 import { guardWslUncPathAccess } from '../../wsl/filesystem/wsl-unc-access-gate'
 
@@ -82,7 +82,7 @@ export function registerHostedReviewForBranchHandler(
     }
     const repo = assertRegisteredRepoForBranch(args, store)
     const localGitOptions = {
-      ...getLocalProjectGhExecOptions(store, repo),
+      ...getProjectHostedReviewGitOptions(store, repo),
       admissionTier: args.admissionTier ?? ('background' as const)
     }
     // Sidebar cards and the checks panel poll this for every provider; gh/glab in WSL boot it (E9).
@@ -101,6 +101,7 @@ export function registerHostedReviewForBranchHandler(
           linkedBitbucketPR: args.linkedBitbucketPR ?? null,
           linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
           linkedGiteaPR: args.linkedGiteaPR ?? null,
+          linkedCodeCommitPR: args.linkedCodeCommitPR ?? null,
           currentHeadOid: args.currentHeadOid ?? null,
           ...(args.active === true ? { active: true } : {}),
           ...(args.force === true ? { force: true } : {}),

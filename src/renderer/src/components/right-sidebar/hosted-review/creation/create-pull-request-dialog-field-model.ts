@@ -1,3 +1,4 @@
+import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { WorkspaceAttachmentMetadata } from '../../../../../../shared/workspace-attachments/workspace-attachment-legacy'
 import type { SourceControlAiSettingsInput } from '../../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -29,10 +30,10 @@ export type UseCreatePullRequestDialogFieldsOptions = {
   worktreeId: string | null
   worktreePath: string
   branch: string
-  workspace?: WorkspaceAttachmentMetadata | null
+  workspace?: (WorkspaceAttachmentMetadata & Pick<Worktree, 'hostId' | 'instanceId'>) | null
   eligibility: HostedReviewCreationEligibility | null
   currentBaseRef?: string | null
-  repo?: Pick<Repo, 'sourceControlAi'> | null
+  repo?: Pick<Repo, 'sourceControlAi' | 'executionHostId' | 'connectionId'> | null
   /** Generation preferences; routing comes from `target`. */
   settings: SourceControlAiSettingsInput | null
   /** The worktree owner's transport. */

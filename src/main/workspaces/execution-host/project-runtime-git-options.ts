@@ -82,6 +82,16 @@ export function getLocalProjectGhExecOptions(
   }
 }
 
+export function getProjectHostedReviewGitOptions(
+  store: ProjectRuntimeResolutionStore,
+  repo: Repo
+): LocalProjectGhExecOptions & Pick<Repo, 'codeCommit'> {
+  return {
+    ...getLocalProjectGhExecOptions(store, repo),
+    ...(repo.codeCommit ? { codeCommit: repo.codeCommit } : {})
+  }
+}
+
 /** Speculative prefetch falls back to host Git for unresolved runtimes instead of raising a repair error. */
 export function getWorktreeCreatePrefetchGitOptions(
   store: ProjectRuntimeResolutionStore,

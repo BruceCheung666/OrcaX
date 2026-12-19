@@ -105,7 +105,8 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     linkedBitbucketPR,
     linkedGitHubPR,
     linkedGitLabMR,
-    linkedGiteaPR
+    linkedGiteaPR,
+    linkedCodeCommitPR
   } = linkedReviews
   // The folder summary has a separate host route and never populates the repository cache.
   const memberHead = activeWorktree?.head
@@ -129,9 +130,12 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
-      linkedGiteaPR
+      linkedGiteaPR,
+      linkedCodeCommitPR
     }).catch(() => undefined)
   }, [
+    activeRepo?.codeCommit?.profile,
+    activeRepo?.codeCommit?.region,
     activeRepoId,
     activeRepoPath,
     branchName,
@@ -140,6 +144,7 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     isBranchVisible,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
+    linkedCodeCommitPR,
     linkedGiteaPR,
     linkedGitHubPR,
     linkedGitLabMR,
@@ -162,7 +167,8 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     linkedBitbucketPR,
     linkedGitHubPR,
     linkedGitLabMR,
-    linkedGiteaPR
+    linkedGiteaPR,
+    linkedCodeCommitPR
   })
   useSourceControlReviewPushTarget({
     activeWorktree,

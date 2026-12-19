@@ -118,7 +118,8 @@ export function getPullRequestTabLabel(
       worktree.linkedPR ??
       worktree.linkedBitbucketPR ??
       worktree.linkedAzureDevOpsPR ??
-      worktree.linkedGiteaPR
+      worktree.linkedGiteaPR ??
+      worktree.linkedCodeCommitPR
     if (linked != null) {
       return `PR #${linked}`
     }

@@ -21,6 +21,7 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import {
   getLocalProjectGhExecOptions,
+  getProjectHostedReviewGitOptions,
   type LocalProjectGhExecOptions
 } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
@@ -272,7 +273,7 @@ export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce exten
 
   protected getHostedReviewExecutionOptions(repo: Repo, admissionTier?: GitAdmissionTier) {
     const localGitOptions = {
-      ...this.getLocalGitExecutionOptionArgs(repo)[0],
+      ...getProjectHostedReviewGitOptions(this.requireStore(), repo),
       ...(admissionTier && { admissionTier })
     }
     return Object.keys(localGitOptions).length > 0

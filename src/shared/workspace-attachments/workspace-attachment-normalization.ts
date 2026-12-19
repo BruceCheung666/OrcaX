@@ -32,7 +32,8 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
     provider !== 'jira' &&
     provider !== 'bitbucket' &&
     provider !== 'azure-devops' &&
-    provider !== 'gitea'
+    provider !== 'gitea' &&
+    provider !== 'codecommit'
   ) {
     return null
   }
@@ -41,6 +42,9 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
     return null
   }
   if ((provider === 'linear' || provider === 'jira') && type !== 'issue') {
+    return null
+  }
+  if (provider === 'codecommit' && type !== 'pr') {
     return null
   }
   if (type === 'mr' && provider !== 'gitlab') {

@@ -2095,7 +2095,7 @@
         "worktreesDesc": "共享路径、稀疏检出预设与格式化工具",
         "hostsDesc": "各主机的环境准备与本地运行时偏好",
         "agentsDesc": "文件夹信任策略与共享浏览器配置",
-        "sourceControlDesc": "Fork 同步、GitHub 账户与 AI 提交设置"
+        "sourceControlDesc": "GitHub、AWS CodeCommit 和 AI 提交设置"
       },
       "general": {
         "identityDesc": "名称、图标以及项目级默认值。"
@@ -26312,7 +26312,11 @@
         "stackRegistrationFailed": "PR 已创建，但 GitHub 无法将其添加到堆栈。请重试以完成堆栈注册"
       },
       "baseHeadTitleRequired": "必须提供基础分支、源分支和标题",
-      "baseAndTitleRequired": "必须提供基础分支和标题。"
+      "baseAndTitleRequired": "必须提供基础分支和标题。",
+      "authRequiredCodeCommit": "请检查此主机上的 AWS CLI v2、当前 AWS 配置和 CodeCommit 权限。",
+      "signInHintCodeCommit": "在此主机上为 CodeCommit 配置 AWS CLI v2",
+      "codeCommitBranchMismatch": "CodeCommit 分支和本地提交不一致。请核对 AWS 配置，推送分支后刷新。",
+      "codeCommitTextLimit": "CodeCommit 的标题最多 150 个字符，描述最多 10,240 个字符。"
     },
     "model": {
       "auto": "自动",
@@ -27714,7 +27718,8 @@
         "jira_task_url": "Jira 任务（URL）",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -33731,6 +33736,20 @@
       "hostAsleep": "{{host}} 已休眠。唤醒后，这些转发将恢复正常：在其上打开终端即可唤醒。",
       "hostNeedsUpdate": "需要先在 {{machine}} 上更新 {{host}}，这些转发才能正常工作。"
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "仅用于此仓库的 CodeCommit 拉取请求。留空的字段依次从 origin、运行环境和 AWS CLI 配置中读取。",
+    "repository": "仓库",
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "automatic": "自动选择",
+    "useAutomatic": "恢复自动选择",
+    "invalidProfile": "请输入 AWS CLI 配置名称，例如 team-dev。",
+    "invalidRegion": "请输入区域代码，例如 us-west-2。",
+    "saveFailed": "无法保存 CodeCommit 设置，请检查运行端版本后重试。",
+    "unresolved": "未能确定",
+    "targetChanged": "CodeCommit 仓库、AWS Profile 或 Region 已更改。请刷新并核对目标后再创建 PR。"
   },
   "rightSidebar": {
     "loadingNamedPanel": "正在加载 {{panel}}…",

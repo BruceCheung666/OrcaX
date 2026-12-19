@@ -12,11 +12,16 @@ import {
   XCircle
 } from 'lucide-react'
 import type { TaskFolderSourceControlRoute } from '@/runtime/source-control/git/runtime-task-folder-client'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../../../../shared/execution-host/execution-host'
 import type { TaskFolderMemberCheckout } from '../../../../../../shared/project/task-folder/task-folder-types'
 import type { MultiRepoRepositoryStatus } from '../../../../../../shared/project/source-control/multi-repo-source-control-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { CheckStatus } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
@@ -82,6 +87,7 @@ export function TaskFolderPrStatusBadge({
     return map
   }, [members])
 
+  const repos = useAppStoreKey('repos')
   const targets = useMemo(
     () =>
       repositories
@@ -106,7 +112,17 @@ export function TaskFolderPrStatusBadge({
       key={JSON.stringify([
         route.hostId,
         route.worktreeId,
-        targets.map(({ rootPath, sourcePath, branch }) => [rootPath, sourcePath, branch])
+        targets.map(({ rootPath, sourcePath, branch }) => {
+          const id = memberByCheckoutPath.get(rootPath)?.repoId
+          const repo = id
+            ? repos.find(
+                (entry) =>
+                  entry.id === id &&
+                  getRepoExecutionHostId(entry) === (route.hostId ?? LOCAL_EXECUTION_HOST_ID)
+              )
+            : undefined
+          return [rootPath, sourcePath, branch, repo?.codeCommit]
+        })
       ])}
       route={route}
       targets={targets}

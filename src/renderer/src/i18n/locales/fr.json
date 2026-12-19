@@ -2775,7 +2775,7 @@
         "worktreesDesc": "Chemins partagés, préréglages de sparse checkout et formateur",
         "hostsDesc": "Configurations d’hôtes et préférences locales de runtime",
         "agentsDesc": "Politique de confiance des dossiers et profil de navigateur partagé",
-        "sourceControlDesc": "Synchronisation de fork, compte GitHub et paramètres de commit IA",
+        "sourceControlDesc": "Paramètres GitHub, AWS CodeCommit et commits assistés par IA",
         "memberCount_many": "{{count}} membres",
         "secretCount_many": "{{count}} secrets"
       },
@@ -26791,7 +26791,11 @@
         "stackRegistrationFailed": "La pull request a été créée, mais GitHub n'a pas pu l'ajouter à la stack. Réessayez pour terminer l'enregistrement dans la stack."
       },
       "baseHeadTitleRequired": "la branche de base, la branche source et le titre sont requis.",
-      "baseAndTitleRequired": "la branche de base et le titre sont obligatoires."
+      "baseAndTitleRequired": "la branche de base et le titre sont obligatoires.",
+      "authRequiredCodeCommit": "Vérifiez AWS CLI v2, le profil AWS actif et les autorisations CodeCommit sur cet hôte.",
+      "signInHintCodeCommit": "Configurez AWS CLI v2 pour CodeCommit sur cet hôte",
+      "codeCommitBranchMismatch": "la branche CodeCommit diffère du commit local. Vérifiez le profil AWS, poussez la branche et actualisez.",
+      "codeCommitTextLimit": "CodeCommit accepte jusqu’à 150 caractères pour le titre et 10 240 pour la description."
     },
     "thinking": {
       "off": "Désactivé",
@@ -28362,7 +28366,8 @@
         "jira_task_url": "Tâche Jira (URL)",
         "bitbucket_pr": "PR Bitbucket",
         "azure_devops_pr": "PR Azure DevOps",
-        "gitea_pr": "PR Gitea"
+        "gitea_pr": "PR Gitea",
+        "codecommit_pr": "PR AWS CodeCommit"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -34356,6 +34361,20 @@
       "hostAsleep": "{{host}} est en veille. Ces redirections fonctionneront à nouveau dès son réveil : ouvrez un terminal dessus pour le réveiller.",
       "hostNeedsUpdate": "{{host}} doit être mis à jour sur {{machine}} pour que ces redirections fonctionnent."
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "Ces réglages s’appliquent aux pull requests CodeCommit de ce dépôt. Les champs vides sont renseignés à partir d’origin, puis de l’environnement d’exécution et des paramètres AWS CLI.",
+    "repository": "Dépôt",
+    "profile": "Profil AWS",
+    "region": "Région AWS",
+    "automatic": "Automatique",
+    "useAutomatic": "Rétablir les réglages automatiques",
+    "invalidProfile": "Saisissez un nom de profil AWS CLI, par exemple team-dev.",
+    "invalidRegion": "Saisissez un code de région, par exemple us-west-2.",
+    "saveFailed": "Impossible d’enregistrer les paramètres CodeCommit. Vérifiez la version du moteur d’exécution et réessayez.",
+    "unresolved": "Indéterminé",
+    "targetChanged": "le dépôt CodeCommit, le profil AWS ou la région a changé. Actualisez et vérifiez la cible avant de créer la pull request."
   },
   "rightSidebar": {
     "loadingNamedPanel": "Chargement de {{panel}}…",

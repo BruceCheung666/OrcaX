@@ -8,7 +8,7 @@ import {
   normalizeCreateReviewBaseSearchResults
 } from '../../../../../src/shared/source-control/hosted-review/hosted-review-refs'
 import { TEXT_GENERATION_CLIENT_TIMEOUT_MS } from '../../../../../src/shared/text-generation/text-generation-client-timeout'
-import type { HostedReviewProvider } from '../../../../../src/shared/source-control/hosted-review/hosted-review-contracts'
+import { HOSTED_REVIEW_CREATION_PROVIDERS } from '../../../../../src/shared/source-control/hosted-review/hosted-review-creation-providers'
 import type { MobileGitStatusHostPayload as MobileGitStatusResult } from '../../git/git-status-reply-schema'
 import { fetchMobileGitHistory } from '../../history/mobile-git-history'
 import type {
@@ -35,14 +35,6 @@ export type MobilePrCreateDraft = {
   base: string
 }
 
-const HOSTED_PROVIDERS: readonly HostedReviewProvider[] = [
-  'github',
-  'gitlab',
-  'bitbucket',
-  'azure-devops',
-  'gitea'
-]
-
 // The host's prefill decides provider, base and blockers; the branch's commits seed the text.
 export async function loadMobilePrCreateDraft(
   client: UnvalidatedRpcRequestPort,
@@ -64,7 +56,7 @@ export async function loadMobilePrCreateDraft(
   const seed = resolveCreateReviewSeedFromCommits({
     branch: input.branch,
     eligibility: {
-      provider: HOSTED_PROVIDERS.find((value) => value === prefill.provider),
+      provider: HOSTED_REVIEW_CREATION_PROVIDERS.find((value) => value === prefill.provider),
       title: prefill.title,
       body: prefill.body
     },
@@ -91,7 +83,7 @@ export async function generateMobilePrFields(
   worktreeId: string,
   input: { base: string; title: string; body: string; draft: boolean; provider: string }
 ): Promise<MobileGeneratePullRequestFieldsResult> {
-  const provider = HOSTED_PROVIDERS.find((value) => value === input.provider)
+  const provider = HOSTED_REVIEW_CREATION_PROVIDERS.find((value) => value === input.provider)
   const reply = await gitGeneratePullRequestFieldsRun.request(
     client,
     {

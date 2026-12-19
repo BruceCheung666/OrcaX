@@ -5,6 +5,7 @@ import type {
   HostedReviewProvider
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
+import { codeCommitCreateFailureDetail } from './codecommit-create-failure-copy'
 import { needsSyncDetail } from './hosted-review-needs-sync-copy'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -111,6 +112,10 @@ function createFailureCopy(
               "the base branch hasn't been pushed to the remote. Choose a pushed base or push it first."
             )
       )
+    case 'codecommit_target_changed':
+    case 'codecommit_branch_mismatch':
+    case 'codecommit_text_limit':
+      return detail(codeCommitCreateFailureDetail(reason, t))
     case 'branch_changed':
       return detail(
         t(

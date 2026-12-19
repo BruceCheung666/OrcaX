@@ -9404,5 +9404,11 @@
     "clearFilters": "Clear filters",
     "emptyBody": "Create a workspace and it shows up here.",
     "search": "Search workspaces"
+  },
+  "codeCommit": {
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "unresolved": "Unresolved",
+    "targetChanged": "The CodeCommit target changed. Reopen the pull request form to check the profile and region."
   }
 }

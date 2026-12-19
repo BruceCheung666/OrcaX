@@ -41,6 +41,7 @@ export const GitSetMemberReview = lazyZodSchema(() => {
       linkedBitbucketPR: fields.linkedBitbucketPR,
       linkedAzureDevOpsPR: fields.linkedAzureDevOpsPR,
       linkedGiteaPR: fields.linkedGiteaPR,
+      linkedCodeCommitPR: fields.linkedCodeCommitPR,
       suppressedGitHubPR: fields.suppressedGitHubPR,
       pushTarget: fields.pushTarget
     })

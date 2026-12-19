@@ -25,6 +25,7 @@ export type ChecksPanelCreatedReviewInput = Pick<
     | 'linkedAzureDevOpsPR'
     | 'linkedBitbucketPR'
     | 'linkedGiteaPR'
+    | 'linkedCodeCommitPR'
     | 'linkedGitLabMR'
     | 'linkedPR'
   > &
@@ -42,6 +43,7 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     linkedGitLabMR,
     linkedPR,
     refreshLinkedGitHubPullRequest,
@@ -81,6 +83,7 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
           linkedGiteaPR,
+          linkedCodeCommitPR,
           ...createdLink.lookup
         }
         if (result.provider === 'gitlab') {
@@ -129,6 +132,7 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       linkedGitLabMR,
       linkedPR,
       refreshLinkedGitHubPullRequest,

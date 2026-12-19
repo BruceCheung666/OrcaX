@@ -38,6 +38,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     openPullRequestGenerationDialog,
     operationStore,
     provisionalHostedReviewProvider,
@@ -69,6 +70,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     refreshActiveGitStatusAfterMutation,
     setRightSidebarOpen,
     setRightSidebarTab,
@@ -119,6 +121,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
   const { prBase, prBody, prDraft, prGenerating, prTitle } = createReviewComposer
 
   useSourceControlHostedReviewEligibility({
+    codeCommit: activeRepo?.codeCommit,
     activeRepoConnectionId,
     activeRepoExecutionHostId,
     activeRepoId,
@@ -139,6 +142,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     prGenerating,
     provisionalHostedReviewProvider,
     remoteStatus,

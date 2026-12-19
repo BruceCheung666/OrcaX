@@ -1,3 +1,5 @@
+import { parseCodeCommitRemote } from '../../../../../../shared/git/remotes/codecommit-remote'
+import { codeCommitConsoleUrl } from '../../../../../../shared/source-control/hosted-review/codecommit-console'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { normalizeForgeWebHost } from '../../../../../../shared/git/remotes/git-remote-host-alias'
 import { isAzureDevOpsOrganizationName } from '../../../../../../shared/git/remotes/azure-devops-organization-name'
@@ -150,6 +152,14 @@ export function parseRemoteRepo(
     return null
   }
 
+  const codeCommit = parseCodeCommitRemote(trimmed)
+  if (codeCommit) {
+    return {
+      provider: 'codecommit',
+      path: codeCommit.repositoryName,
+      webBaseUrl: codeCommitConsoleUrl(codeCommit)
+    }
+  }
   const azure = parseAzureDevOpsRemote(trimmed)
   if (azure && (providerHint == null || providerHint === 'azure-devops')) {
     return azure

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { MobileHostedReviewPrefill } from '../../creation/mobile-hosted-review-service'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 import { spacing } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
@@ -46,38 +47,13 @@ import { MessageBox } from '../../../../components/composer-input/MessageBox'
 import { groupFieldStylesSheet } from '../../../../components/composer-input/composer-input-styles'
 import { workspaceDraftRowKey } from '../../../../drafts/durable-draft-rows'
 import {
-  updateDurableDraftField,
-  useDurableDraftField
-} from '../../../../drafts/durable-draft-fields'
+  keepCreateField,
+  keepCreateFields,
+  useKeptCreateFields,
+  type Fields
+} from './use-kept-create-fields'
 import { useWorkspaceExecutionHost } from '../../../../navigation/workspace-execution-host'
 
-// The provider rides along so a kept draft reopens without asking the host again.
-type Fields = { title: string; body: string; base: string; draft: boolean; provider: string }
-
-function keepCreateField(key: string, patch: Partial<Fields>): void {
-  for (const [name, value] of Object.entries(patch)) {
-    updateDurableDraftField(key, name, value === true ? 'yes' : value === false ? '' : value)
-  }
-}
-
-// The first edit keeps the whole form. The provider is never empty, so it is what marks a kept draft.
-function keepCreateFields(key: string, fields: Fields | null): void {
-  keepCreateField(key, fields ?? { provider: '', title: '', body: '', base: '', draft: false })
-}
-
-function useKeptCreateFields(key: string | null): Fields | null {
-  const [provider] = useDurableDraftField(key, 'provider')
-  const [title] = useDurableDraftField(key, 'title')
-  const [body] = useDurableDraftField(key, 'body')
-  const [base] = useDurableDraftField(key, 'base')
-  const [draft] = useDurableDraftField(key, 'draft')
-  return useMemo(
-    () => (provider ? { title, body, base, draft: draft === 'yes', provider } : null),
-    [base, body, draft, provider, title]
-  )
-}
-
-// One Create flow for every entry point and all five providers: seed from commits, push if needed, land on the PR tab.
 export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
   const styles = useThemedStyles(stylesSheet)
   const sheetStyles = useThemedStyles(sheetStylesSheet)
@@ -95,7 +71,9 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
   const kept = useKeptCreateFields(keptKey)
   const [seeded, setSeeded] = useState<Fields | null>(null)
   const [seedError, setSeedError] = useState<string | null>(null)
+  const [awsTarget, setAwsTarget] = useState<MobileHostedReviewPrefill['codeCommitTarget']>()
   const fields = kept ?? seeded
+  const checkingTarget = fields?.provider === 'codecommit' && !seeded
   const [pickingBase, setPickingBase] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
@@ -115,8 +93,8 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
   useLayoutEffect(() => {
     commitsAheadRef.current = tab.commitsAhead
   })
-  // Seed once per open, and not over a kept draft: a reconnect or a status reload must not overwrite what was typed.
-  const seedRef = useRef(kept !== null)
+  // Reopen CodeCommit drafts with a fresh host target while preserving all edited fields.
+  const seedRef = useRef(kept !== null && kept.provider !== 'codecommit')
 
   useEffect(() => {
     if (!client || !gitBranch || seedRef.current) {
@@ -131,6 +109,7 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
       .then((loaded) => {
         if (!cancelled) {
           seedRef.current = true
+          setAwsTarget(loaded.prefill.codeCommitTarget)
           setSeeded({
             title: loaded.title,
             body: loaded.body,
@@ -223,7 +202,14 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
   // A second tap can land before `creating` re-renders, so a ref guards the push-and-create.
   const createInFlightRef = useRef(false)
   const create = async () => {
-    if (!client || !gitBranch || !fields || creating || createInFlightRef.current) {
+    if (
+      !client ||
+      !gitBranch ||
+      !fields ||
+      checkingTarget ||
+      creating ||
+      createInFlightRef.current
+    ) {
       return
     }
     createInFlightRef.current = true
@@ -239,6 +225,7 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
         branch: gitBranch,
         title: fields.title,
         fields,
+        expectedCodeCommitTarget: awsTarget?.key,
         status: statusRef.current,
         commitMessage: tab.readCommitMessage?.(),
         readCommitMessage: tab.readCommitMessage,
@@ -317,7 +304,11 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
                 label: t('pullRequest.createSheet.create', 'Create'),
                 onPress: () => void create(),
                 busy: creating,
-                disabled: fields.title.trim().length === 0 || !fields.base.trim() || generating
+                disabled:
+                  checkingTarget ||
+                  fields.title.trim().length === 0 ||
+                  !fields.base.trim() ||
+                  generating
               }
             }
           : {})}
@@ -373,7 +364,22 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
               disabled={creating}
             />
           </ListGroup>
+          {checkingTarget && seedError ? <Text style={sheetStyles.error}>{seedError}</Text> : null}
           <ListGroup>
+            {fields.provider === 'codecommit' && awsTarget ? (
+              <ListRow
+                key="aws-profile"
+                title={t('codeCommit.profile', 'AWS Profile')}
+                value={awsTarget.profile}
+              />
+            ) : null}
+            {fields.provider === 'codecommit' && awsTarget ? (
+              <ListRow
+                key="aws-region"
+                title={t('codeCommit.region', 'AWS Region')}
+                value={awsTarget.region ?? t('codeCommit.unresolved', 'Unresolved')}
+              />
+            ) : null}
             <ListRow
               key="base"
               title={t('pullRequest.createSheet.base', 'Base')}

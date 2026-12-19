@@ -1,3 +1,4 @@
+import { HOSTED_REVIEW_CREATION_PROVIDERS } from '../../../../../src/shared/source-control/hosted-review/hosted-review-creation-providers'
 import * as z from 'zod'
 import { translate } from '../../../i18n/mobile-i18n'
 import type {
@@ -30,14 +31,7 @@ import {
   prText
 } from '../github-operations/github-pr-entity-reply-schema'
 
-export const HOSTED_REVIEW_PROVIDERS = [
-  'github',
-  'gitlab',
-  'bitbucket',
-  'azure-devops',
-  'gitea',
-  'unsupported'
-] as const
+export const HOSTED_REVIEW_PROVIDERS = [...HOSTED_REVIEW_CREATION_PROVIDERS, 'unsupported'] as const
 
 const HOSTED_REVIEW_STATE = ['open', 'closed', 'merged', 'draft'] as const
 const MR_STATES = ['opened', 'closed', 'merged', 'locked', 'draft'] as const

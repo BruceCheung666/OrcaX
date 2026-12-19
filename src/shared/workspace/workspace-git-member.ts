@@ -146,6 +146,7 @@ export function projectWorkspaceGitMember(
     linkedBitbucketPR: linked?.linkedBitbucketPR,
     linkedAzureDevOpsPR: linked?.linkedAzureDevOpsPR,
     linkedGiteaPR: linked?.linkedGiteaPR,
+    linkedCodeCommitPR: linked?.linkedCodeCommitPR,
     isBare: false,
     isMainWorktree: member.mode === 'existing',
     comment: '',

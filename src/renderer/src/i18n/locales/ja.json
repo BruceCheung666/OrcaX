@@ -2095,7 +2095,7 @@
         "worktreesDesc": "共有パス、スパースチェックアウトのプリセット、フォーマッタ",
         "hostsDesc": "ホストのセットアップとローカルランタイムの設定",
         "agentsDesc": "フォルダーの信頼ポリシーと共有ブラウザープロファイル",
-        "sourceControlDesc": "フォーク同期、GitHub アカウント、AI コミット設定"
+        "sourceControlDesc": "GitHub、AWS CodeCommit、AI コミットの設定"
       },
       "general": {
         "identityDesc": "名前、アイコン、プロジェクト全体のデフォルト設定。"
@@ -26312,7 +26312,11 @@
         "stackRegistrationFailed": "PR は作成されましたが、GitHub がスタックに追加できませんでした。再試行してスタックへの登録を完了してください。"
       },
       "baseHeadTitleRequired": "ベースブランチ、ヘッドブランチ、タイトルは必須です。",
-      "baseAndTitleRequired": "ベースブランチとタイトルは必須です。"
+      "baseAndTitleRequired": "ベースブランチとタイトルは必須です。",
+      "authRequiredCodeCommit": "このホストの AWS CLI v2、使用中の AWS プロファイル、CodeCommit の権限を確認してください。",
+      "signInHintCodeCommit": "このホストで CodeCommit 用に AWS CLI v2 を設定してください",
+      "codeCommitBranchMismatch": "CodeCommit のブランチがローカルのコミットと一致しません。AWS プロファイルを確認し、ブランチをプッシュしてから更新してください。",
+      "codeCommitTextLimit": "CodeCommit ではタイトルは 150 文字、説明は 10,240 文字までです。"
     },
     "model": {
       "auto": "自動",
@@ -27714,7 +27718,8 @@
         "jira_task_url": "Jira タスク (URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -33731,6 +33736,20 @@
       "hostAsleep": "{{host}} はスリープ中です。スリープを解除すると、これらの転送は再び機能します。解除するには、そのホストでターミナルを開いてください。",
       "hostNeedsUpdate": "これらの転送を機能させるには、{{machine}} で {{host}} を更新する必要があります。"
     }
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "このリポジトリの CodeCommit プルリクエストに使用します。空欄の項目は origin、実行環境、AWS CLI の設定の順に参照します。",
+    "repository": "リポジトリ",
+    "profile": "AWS プロファイル",
+    "region": "AWS リージョン",
+    "automatic": "自動",
+    "useAutomatic": "自動設定に戻す",
+    "invalidProfile": "AWS CLI のプロファイル名を入力してください（例：team-dev）。",
+    "invalidRegion": "リージョンコードを入力してください（例：us-west-2）。",
+    "saveFailed": "CodeCommit の設定を保存できません。ランタイムのバージョンを確認して再試行してください。",
+    "unresolved": "未解決",
+    "targetChanged": "CodeCommit リポジトリ、AWS プロファイル、またはリージョンが変更されました。更新して対象を確認してからプルリクエストを作成してください。"
   },
   "rightSidebar": {
     "loadingNamedPanel": "{{panel}} を読み込み中…",
