@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronRight, GitPullRequest } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronRight, GitPullRequest } from 'lucide-react'
 import type { MultiRepoRepositoryStatus } from '../../../../../../shared/project/source-control/multi-repo-source-control-types'
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { basename, dirname } from '@/lib/path'
+import { localizedBranchStatus } from '@/lib/source-control/remote/localized-branch-status'
 import { STATUS_COLORS } from '@/lib/source-control/paths/git-path-decoration'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -15,6 +16,7 @@ import { TaskFolderInlineDiff } from './TaskFolderInlineDiff'
 type TaskFolderRepoCardProps = {
   route: TaskFolderSourceControlRoute
   repo: MultiRepoRepositoryStatus
+  onOpenRepo?: () => void
   showIncludeToggle: boolean
   included: boolean
   onToggleInclude: () => void
@@ -48,6 +50,7 @@ function statusDecorationColor(statusChar: string): string {
 export function TaskFolderRepoCard({
   route,
   repo,
+  onOpenRepo,
   showIncludeToggle,
   included,
   onToggleInclude,
@@ -67,6 +70,10 @@ export function TaskFolderRepoCard({
   const isExpanded = expandedOverride ?? defaultExpanded
   const branch =
     repo.branch ?? (!repo.error ? t('sourceControl.multiRepo.detachedHead', 'Detached HEAD') : null)
+  const upstreamStatus =
+    repo.upstream && (repo.ahead > 0 || repo.behind > 0)
+      ? localizedBranchStatus({ hasUpstream: true, ahead: repo.ahead, behind: repo.behind }, t)
+      : null
   return (
     <section>
       <div className="group/repo flex items-center gap-1.5 bg-muted/20 px-3 py-1.5 hover:bg-accent/40">
@@ -84,7 +91,7 @@ export function TaskFolderRepoCard({
         <button
           type="button"
           aria-expanded={isExpanded}
-          title={[repo.rootPath, branch].filter(Boolean).join(' · ')}
+          title={[repo.rootPath, branch, repo.upstream, upstreamStatus].filter(Boolean).join(' · ')}
           onClick={() => setExpandedOverride(!isExpanded)}
           className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
         >
@@ -100,7 +107,7 @@ export function TaskFolderRepoCard({
             {branch ? (
               <span
                 title={branch}
-                className="flex min-w-0 items-center gap-1 text-2xs text-muted-foreground @min-[260px]:max-w-1/2"
+                className="flex min-w-0 items-center gap-1 text-2xs text-muted-foreground @min-[260px]:max-w-2/3"
               >
                 <span aria-hidden className="hidden @min-[260px]:inline">
                   ·
@@ -109,16 +116,25 @@ export function TaskFolderRepoCard({
               </span>
             ) : null}
           </span>
+          {upstreamStatus && (
+            <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
+              <span className="sr-only">{upstreamStatus}</span>
+              <span aria-hidden className="flex gap-1">
+                {repo.ahead > 0 && <span>↑{repo.ahead}</span>}
+                {repo.behind > 0 && <span>↓{repo.behind}</span>}
+              </span>
+            </span>
+          )}
         </button>
 
         {showIncludeToggle && !included ? (
-          <span className="shrink-0 text-2xs text-muted-foreground">
+          <span className="shrink-0 text-2xs text-muted-foreground @max-[280px]:sr-only">
             {t('sourceControl.multiRepo.excluded', 'Excluded')}
           </span>
         ) : null}
 
         {showIncludeToggle && !pushDisabled && (
-          <span className="opacity-0 transition-opacity group-hover/repo:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
+          <span className="hidden @min-[280px]:block opacity-0 transition-opacity group-hover/repo:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -141,6 +157,31 @@ export function TaskFolderRepoCard({
         <span className="min-w-4 shrink-0 rounded bg-muted px-1 text-center text-2xs font-medium tabular-nums text-muted-foreground">
           {repo.changes.length}
         </span>
+        {onOpenRepo && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                disabled={selectionDisabled}
+                onClick={onOpenRepo}
+                aria-label={t(
+                  'sourceControl.multiRepo.openRepository',
+                  'Open source control for {{name}}',
+                  { name: repo.displayName }
+                )}
+              >
+                <ArrowRight className="size-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="left">
+              {t('sourceControl.multiRepo.openRepository', 'Open source control for {{name}}', {
+                name: repo.displayName
+              })}
+            </TooltipContent>
+          </Tooltip>
+        )}
       </div>
 
       {isExpanded && repo.error ? (

@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
 import type { SourceControlPanelState } from '../panel/use-panel-state'
 import { useSourceControlBaseRefs } from '../sync/use-base-refs'
 import { useSourceControlBranchCompare } from '../sync/use-branch-compare'
@@ -16,11 +18,13 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     activeRepoConnectionId,
     activeRepoExecutionHostId,
     activeRepoId,
+    activeRepoPath,
     activeRepoTarget,
     activeWorktree,
     activeWorktreeId,
     branchName,
     ensureHostedReviewPushTarget,
+    fetchHostedReviewForBranch,
     hostedReviewCacheKey,
     hostedReviewEntry,
     hostedReviewEntryData,
@@ -50,10 +54,13 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     hostedReviewCreation,
     hostedReviewCreationProviderHintRef
   } = hostedReviewState
+  const member = isWorkspaceGitMemberId(activeWorktreeId)
   const baseRefs = useSourceControlBaseRefs({
     activeRepoConnectionId,
-    activeRepoExecutionHostId,
-    activeRepoId,
+    activeRepoExecutionHostId: member
+      ? (activeWorktree?.hostId ?? null)
+      : activeRepoExecutionHostId,
+    activeRepoId: member ? activeWorktreeId : activeRepoId,
     activeRepoWorktreeBaseRef: activeRepo?.worktreeBaseRef,
     activeWorktreeBaseRef: activeWorktree?.baseRef,
     hostedReview,
@@ -100,6 +107,45 @@ export function useSourceControlReviewContext(panelState: SourceControlPanelStat
     linkedGitLabMR,
     linkedGiteaPR
   } = linkedReviews
+  // The folder summary has a separate host route and never populates the repository cache.
+  const memberHead = activeWorktree?.head
+  useEffect(() => {
+    if (
+      !member ||
+      !isBranchVisible ||
+      !activeRepoPath ||
+      !activeRepoId ||
+      !branchName ||
+      branchName === 'HEAD'
+    ) {
+      return
+    }
+    void fetchHostedReviewForBranch(activeRepoPath, branchName, {
+      repoId: activeRepoId,
+      active: true,
+      currentHeadOid: memberHead,
+      linkedGitHubPR,
+      fallbackGitHubPR: fallbackGitHubPRNumber,
+      linkedGitLabMR,
+      linkedBitbucketPR,
+      linkedAzureDevOpsPR,
+      linkedGiteaPR
+    }).catch(() => undefined)
+  }, [
+    activeRepoId,
+    activeRepoPath,
+    branchName,
+    fallbackGitHubPRNumber,
+    fetchHostedReviewForBranch,
+    isBranchVisible,
+    linkedAzureDevOpsPR,
+    linkedBitbucketPR,
+    linkedGiteaPR,
+    linkedGitHubPR,
+    linkedGitLabMR,
+    member,
+    memberHead
+  ])
   const providerHint = useSourceControlHostedReviewProviderHint({
     activeRepo,
     activeRepoId,

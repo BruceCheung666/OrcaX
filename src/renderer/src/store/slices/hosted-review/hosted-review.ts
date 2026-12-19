@@ -16,7 +16,7 @@ import {
   type LinkedReviewHints
 } from './hosted-review-cache-identity'
 import {
-  findHostedReviewRepoForFetch,
+  resolveHostedReviewRoute,
   hasNewerHostedReviewCacheEntry,
   hostedReviewOwnerIpcArgs,
   hostedReviewCallerSettlement,
@@ -24,7 +24,6 @@ import {
   isFreshHostedReview,
   requestHostedReviewForBranch,
   isStaleMergedGitHubReviewForHead,
-  hostedReviewRepoOwnerTarget,
   shouldRefetchForLinkedHint,
   shouldRefetchGitHubScopedResultForNoHint,
   withCreationEligibilityTimeout,
@@ -34,6 +33,7 @@ import {
   type HostedReviewCacheEntry,
   type HostedReviewFetchOptions
 } from './hosted-review-cache-state'
+import { requestTaskFolderReview } from './task-folder-review'
 import { clearHostedReviewConflictingPrCache } from './hosted-review-pr-cache'
 import {
   canJoinHostedReviewFlight,
@@ -71,20 +71,23 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
   hostedReviewCache: {},
 
   getHostedReviewCreationEligibility: async (args) => {
-    const repo = findHostedReviewRepoForFetch(get().repos, args.repoPath, args)
-    const target = hostedReviewRepoOwnerTarget(repo)
-    if (target.kind === 'environment') {
-      const { repoOwnerExecutionHostId: _ownerHostId, ...requestArgs } = args
-      const { repoPath: _repoPath, worktreePath, ...runtimeArgs } = requestArgs
-      void _repoPath
+    const route = resolveHostedReviewRoute(get().repos, args.repoPath, args)
+    if (!route) {
+      throw new Error('Unknown hosted review repository owner')
+    }
+    const { repo, target, rpc } = route
+    if (rpc) {
+      const {
+        repoOwnerExecutionHostId: _ownerHostId,
+        repoPath: _repoPath,
+        repoId: _repoId,
+        worktreePath: _worktreePath,
+        ...runtimeArgs
+      } = args
       return callRuntimeRpc<HostedReviewCreationEligibility>(
         target,
         'hostedReview.getCreationEligibility',
-        {
-          repo: repo?.id ?? args.repoPath,
-          ...(worktreePath ? { worktree: `path:${worktreePath}` } : {}),
-          ...runtimeArgs
-        },
+        { ...runtimeArgs, ...rpc },
         { timeoutMs: 30_000 }
       )
     }
@@ -109,24 +112,20 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
     options
   ): Promise<HostedReviewInfo | null> => {
     if (options?.taskFolderRoute) {
-      const { target, worktreeId } = options.taskFolderRoute
-      // Task members can be path-only. Use their host's review cache, never a same-path repo on another host.
-      const args = {
-        ...hostedReviewBranchLookupArgs(branch, options),
-        taskFolderWorktreeId: worktreeId
-      }
-      const { review } = await requestHostedReviewForBranch(
-        target,
-        { repo: repoPath, ...args },
-        { repoPath, ...args }
+      const { review } = await requestTaskFolderReview(
+        options.taskFolderRoute,
+        repoPath,
+        branch,
+        options
       )
       return review
     }
-    const repo = findHostedReviewRepoForFetch(get().repos, repoPath, options)
-    if (repo === null) {
+    const repos = get().repos
+    const route = resolveHostedReviewRoute(repos, repoPath, options)
+    if (!route) {
       return null
     }
-    const target = hostedReviewRepoOwnerTarget(repo)
+    const { repo, target, rpc } = route
     const cacheKey =
       options?.exactReviewKey ??
       getHostedReviewCacheKey(
@@ -174,7 +173,7 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
           const args = hostedReviewBranchLookupArgs(branch, options)
           const { review, readOutcome } = await requestHostedReviewForBranch(
             target,
-            { repo: repo?.id ?? options?.repoId ?? repoPath, repoPath, ...args },
+            rpc ? { ...args, ...rpc } : null,
             { repoPath, ...hostedReviewOwnerIpcArgs(options), ...args },
             options?.background
           )

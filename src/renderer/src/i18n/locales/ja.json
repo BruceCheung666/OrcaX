@@ -2076,7 +2076,7 @@
         "hosts": "ホストとランタイム",
         "agents": "Agent の信頼とブラウザー",
         "mcp": "MCP サーバー",
-        "sourceControl": "ソース管理と GitHub",
+        "sourceControl": "ソース管理",
         "memberCount_one": "{{count}} 件のメンバー",
         "memberCount_other": "{{count}} 件のメンバー",
         "envCount": "{{count}} 個の環境変数",
@@ -26179,6 +26179,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "{{name}} のソース管理を開く",
+      "batchSync": "同期（{{count}}）",
+      "batchPush": "プッシュ（{{count}}）",
+      "batchSynced": "{{repos}} を同期しました",
+      "syncHint": "未コミットの変更がなく、同名のリモートブランチを追跡するリポジトリを同期します。早送りプルと通常のプッシュのみ実行できます。",
+      "stageByHunk": "ハンクごとにステージ",
+      "unstageByHunk": "ハンクごとにステージ解除",
+      "stageHunk": "このハンクをステージ",
+      "unstageHunk": "このハンクをステージ解除",
+      "noHunks": "対象のテキストハンクがありません。更新するか、ファイル全体を操作してください。",
       "otherReposUnreadable": "このタスクフォルダー内の他のリポジトリを読み込めませんでした: {{reason}}",
       "statusReadFailed": "このタスクフォルダー内のリポジトリを読み込めませんでした。再読み込みに成功するまで、コミットとプッシュは無効です。",
       "updateHost": "ここにこのタスクフォルダーの全リポジトリを表示するには、{{host}} と、そのホストへの接続に使うコンピューターの両方で Orca を更新してください。",
@@ -26221,6 +26231,7 @@
       "unavailableWarning": "続行するには、利用できないリポジトリを更新するか除外してください。",
       "detached": "コミットまたはプッシュする前にブランチをチェックアウトしてください。",
       "hasConflicts": "コミットまたはプッシュする前にマージの競合を解決してください。",
+      "changedMemberBranch": "ブランチが変更されました。そのリポジトリを選択するか、作成時に指定したブランチに戻してください。",
       "mixedBranches": "ブランチが異なります。続行するには、リポジトリを 1 つ選択するかブランチを揃えてください。",
       "missingCheckout": "{{path}} の元のチェックアウトを復元してから更新してください。",
       "stagedCount": "{{count}} 件（ステージのみ）",
@@ -29785,6 +29796,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "リポジトリのブランチを読み取れませんでした。チェックを更新して再試行してください。",
+    "noMemberReview": "このブランチに対応する PR または MR はありません",
     "gitlabAllowedFailure": "失敗を許可",
     "rerunUnsuccessful": "成功しなかったチェックを再実行"
   },

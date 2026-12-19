@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
+import { updateMemberGitIdentity } from './workspace-member-view'
 import { runtimeTargetForWorktreeOwner } from '../listing/worktree-owner-target'
 import type { WorktreeSliceGet, WorktreeSliceSet } from '../listing/worktree-slice-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
@@ -103,6 +105,10 @@ export function createUpdateWorktreeGitIdentity(
     const nextHeadFor = (worktree: Worktree): string => identity.head ?? worktree.head
     const nextBranchFor = (worktree: Worktree): string =>
       identity.branch === null ? '' : (identity.branch ?? worktree.branch)
+    if (isWorkspaceGitMemberId(worktreeId)) {
+      updateMemberGitIdentity(get(), set, worktreeId, identity, ownerHostId)
+      return
+    }
     const initialTargets = gitIdentityTargets(get(), worktreeId, ownerHostId)
     const anyTargetChanges = [...initialTargets.rows].some(
       (worktree) =>

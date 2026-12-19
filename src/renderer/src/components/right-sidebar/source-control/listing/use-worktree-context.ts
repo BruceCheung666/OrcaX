@@ -46,10 +46,9 @@ export type SourceControlRenderSettings = Readonly<
 const EMPTY_GIT_STATUS_ENTRIES: GitStatusEntry[] = []
 const EMPTY_BRANCH_CHANGE_ENTRIES: GitBranchChangeEntry[] = []
 
-export function useSourceControlWorktreeContext() {
+export function useSourceControlSelection() {
   const scope = useSourceControlScope()
   const scopeOwner = useSourceControlScopeOwner()
-  const sectionActive = useSourceControlSectionActive()
   const selectedWorktree = useSourceControlState((s) =>
     !scope && s.activeWorktreeId
       ? (s.getKnownWorktreeById(
@@ -61,6 +60,16 @@ export function useSourceControlWorktreeContext() {
   const selectedWorktreeId = useSourceControlState((s) => (scope ? null : s.activeWorktreeId))
   const activeWorktree = scopeOwner?.worktree ?? selectedWorktree
   const activeWorktreeId = scope?.worktreeId ?? selectedWorktreeId
+  const selectedRepo = useSourceControlState((s) =>
+    scope ? null : selectRepoByIdForActiveWorkspace(s, activeWorktree?.repoId ?? null)
+  )
+  const activeRepo = scopeOwner?.repo ?? selectedRepo
+  return { scope, activeWorktree, activeWorktreeId, activeRepo }
+}
+
+export function useSourceControlWorktreeContext() {
+  const { scope, activeWorktree, activeWorktreeId, activeRepo } = useSourceControlSelection()
+  const sectionActive = useSourceControlSectionActive()
   const activeWorktreeInstanceId = activeWorktree?.instanceId
   const placementWorkspaceId = scope?.placementWorkspaceId ?? activeWorktreeId
   const activeGroupId = useSourceControlState((s) =>
@@ -76,10 +85,6 @@ export function useSourceControlWorktreeContext() {
     scopeWorktreeId ? scopedWorktrees : getIndexedWorktreeMap(selectWorktreesByRepo(s))
   )
   const rightSidebarTab = useSourceControlState((s) => s.rightSidebarTab)
-  const selectedRepo = useSourceControlState((s) =>
-    scope ? null : selectRepoByIdForActiveWorkspace(s, activeWorktree?.repoId ?? null)
-  )
-  const activeRepo = scopeOwner?.repo ?? selectedRepo
   const activeRepoId = activeRepo?.id ?? null
   const activeRepoPath = activeRepo?.path ?? null
   const activeRepoConnectionId = activeRepo?.connectionId ?? null
@@ -218,7 +223,8 @@ export function useSourceControlWorktreeContext() {
     activeRepoTarget?.kind === 'environment' ? activeRepoTarget.environmentId : null
   const rightSidebarOpen = useSourceControlState((s) => s.rightSidebarOpen)
 
-  const isFolder = activeRepo ? isFolderRepo(activeRepo) : false
+  const isFolder =
+    Boolean(activeWorktree?.workspaceId) || (activeRepo ? isFolderRepo(activeRepo) : false)
   const worktreePath = activeWorktree?.path ?? null
   const activeConnectionId = activeWorktreeId
     ? scope

@@ -12,6 +12,7 @@ import {
 } from '../../../shared/git/refs/repo-search-limits'
 import type { RepoSearchRefSelectorForm } from '../../git/refs/resolution/legacy-ref-selectors'
 import { isWorkspaceGitMemberId } from '../../../shared/workspace/workspace-git-member'
+import type { WorkspaceMember } from '../../../shared/workspace/workspace'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import type { ResolvedWorktree } from '../workspaces/catalog/runtime-worktree-path-identity'
 import {
@@ -34,7 +35,9 @@ export class RuntimeRepositoryRefQueries {
 
   private async resolveRefSource(
     selector: string
-  ): Promise<Pick<Repo, 'path' | 'connectionId' | 'executionHostId' | 'kind'>> {
+  ): Promise<
+    Pick<Repo, 'path' | 'connectionId' | 'executionHostId' | 'kind'> & { member?: WorkspaceMember }
+  > {
     if (!isWorkspaceGitMemberId(selector)) {
       return this.deps.resolveRepo(selector)
     }
@@ -44,10 +47,10 @@ export class RuntimeRepositoryRefQueries {
     }
     const { resolveWorkspaceMemberGitTarget } =
       await import('../workspaces/source-control/workspace-member-git-target')
-    const { worktree } = await resolveWorkspaceMemberGitTarget(getStore(), selector, (id) =>
+    const { worktree, member } = await resolveWorkspaceMemberGitTarget(getStore(), selector, (id) =>
       resolveWorktree(`id:${id}`, LOCAL_EXECUTION_HOST_ID)
     )
-    return { path: worktree.path, kind: 'git', executionHostId: LOCAL_EXECUTION_HOST_ID }
+    return { path: worktree.path, kind: 'git', executionHostId: LOCAL_EXECUTION_HOST_ID, member }
   }
 
   async search(
@@ -124,10 +127,19 @@ export class RuntimeRepositoryRefQueries {
       import('../../git/refs/resolution/repo-default-base-ref'),
       import('../../git/remotes/repo-remote-queries')
     ])
-    const [defaultBaseRef, remoteCount] = await Promise.all([
+    const member = repo.member
+    const [defaultBaseRef, remoteCount, memberCreationBaseRef] = await Promise.all([
       getBaseRefDefault(repo.path),
-      getRemoteCount(repo.path)
+      getRemoteCount(repo.path),
+      member &&
+        import('../workspaces/source-control/member-creation-base').then(
+          ({ readMemberCreationBase }) => readMemberCreationBase(member)
+        )
     ])
-    return { defaultBaseRef, remoteCount }
+    return {
+      defaultBaseRef,
+      remoteCount,
+      ...(memberCreationBaseRef ? { memberCreationBaseRef } : {})
+    }
   }
 }

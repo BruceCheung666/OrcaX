@@ -218,8 +218,11 @@ export function ComposerMemberBaseBranchesSection({
             {resources.map((member) => {
               const choice = selected.get(member.id)
               return (
-                <div key={member.id} className="flex min-w-0 items-center justify-between gap-2">
-                  <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium">
+                <div
+                  key={member.id}
+                  className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+                >
+                  <label className="flex min-w-0 flex-1 basis-40 items-start gap-2 text-xs font-medium wrap-anywhere">
                     {selectable && (
                       <Checkbox
                         aria-label={t(
@@ -239,13 +242,15 @@ export function ComposerMemberBaseBranchesSection({
                       />
                     )}
                     <span
-                      className={choice ? 'truncate' : 'truncate text-muted-foreground'}
+                      className={choice ? undefined : 'text-muted-foreground'}
                       title={member.sourcePath ?? member.displayName}
                     >
                       {member.displayName}
                     </span>
                   </label>
-                  <div className={selectable ? 'w-2/3 min-w-0' : 'w-1/2 min-w-0'}>
+                  <div
+                    className={selectable ? 'min-w-0 flex-1 basis-52' : 'min-w-0 flex-1 basis-40'}
+                  >
                     <WorkspaceResourceFields
                       member={member}
                       baseOnly={!selectable}

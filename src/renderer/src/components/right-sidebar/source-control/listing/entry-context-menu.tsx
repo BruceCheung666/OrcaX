@@ -1,6 +1,6 @@
 import { useSourceControlScope, useSourceControlState } from '../panel/worktree-scope'
 import React, { useCallback } from 'react'
-import { Copy, ExternalLink, Eye, FolderOpen } from 'lucide-react'
+import { Copy, ExternalLink, Eye, FolderOpen, ListFilter } from 'lucide-react'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -37,6 +37,7 @@ type SourceControlEntryContextMenuProps = {
   /** False for a deleted entry: there is no file for the OS file manager to show. */
   hasWorkingTreeFile: boolean
   connectionId?: string | null
+  hunkAction?: { label: string; open: () => void }
   onView?: () => void
   conflictResolutions?: readonly ConflictResolution[]
   onResolveConflict?: (resolution: ConflictResolution) => void
@@ -52,6 +53,7 @@ export function SourceControlEntryContextMenu({
   hasWorkingTreeFile,
   connectionId,
   onView,
+  hunkAction,
   conflictResolutions,
   onResolveConflict,
   onRevealInExplorer,
@@ -125,6 +127,12 @@ export function SourceControlEntryContextMenu({
           <Eye className="size-3.5" />
           {t('auto.components.right.sidebar.SourceControlEntryContextMenu.a1f2c8d901', 'View')}
         </ContextMenuItem>
+        {hunkAction && (
+          <ContextMenuItem onSelect={hunkAction.open}>
+            <ListFilter className="size-3.5" />
+            {hunkAction.label}
+          </ContextMenuItem>
+        )}
         {view === 'page' && absolutePath ? (
           <OpenPageMenuItem
             worktreeId={currentWorktreeId}

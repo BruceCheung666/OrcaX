@@ -2127,7 +2127,7 @@
         "hosts": "Hosts y entorno de ejecución",
         "agents": "Confianza de agentes y navegador",
         "mcp": "Servidores MCP",
-        "sourceControl": "Control de código fuente y GitHub",
+        "sourceControl": "Control de código fuente",
         "memberCount_one": "{{count}} miembro",
         "memberCount_other": "{{count}} miembros",
         "envCount": "{{count}} env",
@@ -27445,6 +27445,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "Abrir el control de código fuente de {{name}}",
+      "batchSync": "Sincronizar ({{count}})",
+      "batchPush": "Enviar ({{count}})",
+      "batchSynced": "Sincronizados {{repos}}",
+      "syncHint": "Los repositorios deben estar limpios y seguir una rama remota del mismo nombre. Solo se permiten avances rápidos y envíos normales.",
+      "stageByHunk": "Preparar por bloques",
+      "unstageByHunk": "Quitar de preparación por bloques",
+      "stageHunk": "Preparar bloque",
+      "unstageHunk": "Quitar bloque de preparación",
+      "noHunks": "No hay bloques de texto disponibles. Actualiza o actúa sobre todo el archivo.",
       "otherReposUnreadable": "No se pudieron leer los demás repositorios de esta carpeta de tareas: {{reason}}",
       "statusReadFailed": "No se pudieron leer los repositorios de esta carpeta de tareas. El commit y el push quedan deshabilitados hasta que se puedan actualizar los datos.",
       "updateHost": "Actualiza Orca en {{host}} y en el equipo a través del que te conectas al host para ver aquí todos los repositorios de esta carpeta de tareas.",
@@ -27488,6 +27498,7 @@
       "unavailableWarning": "Actualiza o excluye los repositorios no disponibles para continuar.",
       "detached": "Cambia a una rama antes de hacer commit o push.",
       "hasConflicts": "Resuelve los conflictos de fusión antes de hacer commit o push.",
+      "changedMemberBranch": "Una rama ha cambiado. Selecciona ese repositorio o vuelve a la rama prevista.",
       "mixedBranches": "Las ramas difieren. Selecciona un repositorio o alinea las ramas para continuar.",
       "missingCheckout": "Restaura el checkout original en {{path}} y luego actualiza.",
       "stagedCount": "{{count}} solo preparados",
@@ -33495,6 +33506,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "No se pudieron leer las ramas de los repositorios. Actualiza las comprobaciones para volver a intentarlo.",
+    "noMemberReview": "No se encontró ningún PR ni MR para esta rama",
     "gitlabAllowedFailure": "Se permite que falle",
     "rerunUnsuccessful": "Volver a ejecutar los fallidos"
   },

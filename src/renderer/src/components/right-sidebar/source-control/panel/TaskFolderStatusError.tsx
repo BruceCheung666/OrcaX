@@ -11,10 +11,12 @@ import type { TaskFolderStatusFailure } from './use-task-folder-status'
 export function TaskFolderStatusError({
   route,
   failure,
+  failedMessage,
   inline = false
 }: {
   route: TaskFolderSourceControlRoute
   failure: TaskFolderStatusFailure
+  failedMessage?: string
   /** A one-line hint above a view that still works, rather than a warning card. */
   inline?: boolean
 }): React.JSX.Element {
@@ -63,10 +65,11 @@ export function TaskFolderStatusError({
           <span className="min-w-0 flex-1 text-xs text-foreground">
             {failure.kind === 'outdated-host'
               ? updateMessage
-              : t(
+              : (failedMessage ??
+                t(
                   'sourceControl.multiRepo.statusReadFailed',
                   "Couldn't read this Task Folder's repositories. Commit and push are off until a refresh succeeds."
-                )}
+                ))}
           </span>
         </div>
         {failure.kind === 'failed' ? (

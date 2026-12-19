@@ -15,6 +15,7 @@ import { useMobileSourceControlRefresh } from './panel/use-mobile-source-control
 import { useMobileSourceControlActionSheet } from './workflows/use-mobile-source-control-action-sheet'
 import { MobileSourceControlHeader } from './panel/MobileSourceControlHeader'
 import { MobileSourceControlContent } from './changes/MobileSourceControlContent'
+import { MobileManagedSourceControl } from './folder/MobileManagedSourceControl'
 import {
   buildMobileSourceControlPrimaryAction,
   resolveMobileSourceControlReviewInputs
@@ -107,7 +108,8 @@ export function MobileSourceControlPanel({
     branchCompareResult
   } = state
   const ioBusy = busyAction !== null
-  const ready = screenState.kind === 'ready'
+  const managedId = status?.managedWorkspaceId
+  const ready = screenState.kind === 'ready' && !managedId
 
   // Retain branch/head through status unloads so the PR controller does not reset to a cold start.
   const lastPrBranchRef = useRef<string | null>(null)
@@ -132,7 +134,7 @@ export function MobileSourceControlPanel({
   // The hub always shows the PR's summary; its body and comments load once the PR tab or Comments is up.
   const prController = useMobilePrSidebarController({
     hostId,
-    client,
+    client: managedId ? null : client,
     connState,
     worktreeId,
     branch: prBranch,
@@ -242,6 +244,22 @@ export function MobileSourceControlPanel({
   // Embedded close dismisses the dock; route Back pops. The dock column owns safe-area chrome.
   const onBack = () => router.back()
   const onClose = onRequestClose ?? (() => router.back())
+  if (managedId) {
+    return (
+      <MobileManagedSourceControl
+        key={`${hostId}:${managedId}`}
+        workspaceId={managedId}
+        client={client}
+        hostId={hostId}
+        worktreeId={worktreeId}
+        name={name || worktreeLabel}
+        embedded={embedded}
+        onBack={onBack}
+        onClose={onClose}
+        bottomInset={insets.bottom}
+      />
+    )
+  }
   const prWebUrl =
     activeTab === 'pr' &&
     prController.prSidebarState.kind === 'ready' &&

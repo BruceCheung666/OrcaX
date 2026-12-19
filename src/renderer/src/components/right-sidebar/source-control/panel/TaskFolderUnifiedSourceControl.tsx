@@ -1,53 +1,50 @@
+import type { Worktree } from '../../../../../../shared/worktree/types'
+import { WorkspaceGitMemberPanel } from './WorkspaceGitMemberPanel'
 import { useCallback, useMemo, useState } from 'react'
 import { useStore } from 'zustand'
-import { AlertTriangle, GitCommitHorizontal, GitPullRequest, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { AlertTriangle } from 'lucide-react'
+import { WorkspaceBatchActions } from './WorkspaceBatchActions'
+import { workspaceSyncTarget } from '../../../../../../shared/project/source-control/workspace-git-sync'
+import { runWorkspaceBatch } from './workspace-batch-action'
 import type { TaskFolderMemberCheckout } from '../../../../../../shared/project/task-folder/task-folder-types'
 import type { MultiRepoRepositoryStatus } from '../../../../../../shared/project/source-control/multi-repo-source-control-types'
-import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
-import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { TaskFolderSelectionSummary } from './TaskFolderSelectionSummary'
-import { TaskFolderRecoveryNotice } from './TaskFolderRecoveryNotice'
+import { TaskFolderRecoveryNotice, TaskFolderRetrySession } from './TaskFolderRecoveryNotice'
 import { TaskFolderPrStatusBadge } from './TaskFolderPrStatusBadge'
 import { TaskFolderRepoCard } from './TaskFolderRepoCard'
 import { TaskFolderRepoFilterBar } from './TaskFolderRepoFilterBar'
 import { TaskFolderStatusError } from './TaskFolderStatusError'
 import { useTaskFolderStatus } from './use-task-folder-status'
 import {
-  type TaskFolderError,
-  recordTaskFolderResult,
+  type WorkspaceBatchAction,
   canPublishMember,
   taskFolderReviewSession,
   taskFolderReviewPlan
 } from './task-folder-review-session'
 import { useSourceControlSectionActive } from './worktree-scope'
-import {
-  commitTaskFolderMember,
-  pushTaskFolderMember,
-  type TaskFolderSourceControlRoute
-} from '@/runtime/source-control/git/runtime-task-folder-client'
+import type { TaskFolderSourceControlRoute } from '@/runtime/source-control/git/runtime-task-folder-client'
 
 type TaskFolderUnifiedSourceControlProps = {
+  workspace?: Worktree
   route: TaskFolderSourceControlRoute
   taskFolderId?: string
   taskFolderRoot: string
   members: readonly TaskFolderMemberCheckout[]
   anchorCheckoutPath: string
   anchorContent: React.ReactNode
-  anchorRetry?: 'commit' | 'push' | null
 }
 
 export function TaskFolderUnifiedSourceControl({
+  workspace,
   route,
   taskFolderId,
   taskFolderRoot,
   members,
   anchorCheckoutPath,
-  anchorContent,
-  anchorRetry
+  anchorContent
 }: TaskFolderUnifiedSourceControlProps): React.JSX.Element {
   const t = useTranslate()
   const session = useMemo(
@@ -82,6 +79,15 @@ export function TaskFolderUnifiedSourceControl({
     () => taskFolderReviewPlan(members, snapshot, { scope, excluded, omitted }, t),
     [members, snapshot, scope, excluded, omitted, t]
   )
+  const member =
+    !batch && snapshot?.memberGit && !failure && !targets[0]?.error
+      ? members.find(
+          (entry) =>
+            entry.kind === 'git' &&
+            entry.checkoutPath === scope &&
+            entry.memberId === targets[0]?.memberId
+        )
+      : undefined
   const blocked = Boolean(running || failure || !snapshot || refreshing || legacy)
   const draft = drafts[scope]
   const message = draft?.message ?? ''
@@ -119,86 +125,38 @@ export function TaskFolderUnifiedSourceControl({
       return { omitted: { ...prev.omitted, [root]: paths } }
     })
 
+  function selectRepository(next: string) {
+    session.setState({ scope: next })
+    loadStatus()
+  }
+
+  const supportsSync = batch && snapshot?.memberGit === true
+  const syncDisabled = !supportsSync || pushDisabled || !targets.every(workspaceSyncTarget)
   const run = async (
-    action: 'commit' | 'push',
+    action: WorkspaceBatchAction,
     single?: MultiRepoRepositoryStatus
   ): Promise<void> => {
     if (blocked || session.getState().running) {
       return
     }
-    if (single ? !canPublishMember(single) : action === 'commit' ? commitDisabled : pushDisabled) {
+    const disabled =
+      action === 'commit' ? commitDisabled : action === 'sync' ? syncDisabled : pushDisabled
+    if (single ? !canPublishMember(single) : disabled) {
       return
     }
-    const committing = action === 'commit'
-    const jobs = committing
-      ? plan
-      : (single ? [single] : pushTargets).map((repo) => ({ repo, paths: [] }))
-    const attempted = jobs.map(({ repo }) => repo.rootPath)
+    const jobs =
+      action === 'commit'
+        ? plan
+        : (single ? [single] : pushTargets).map((repo) => ({ repo, paths: [] }))
     session.setState({ running: action })
-    recordTaskFolderResult(session, action, attempted, [])
-    const succeeded: string[] = []
-    const errors: TaskFolderError[] = []
-    const execute = async (): Promise<void> => {
-      for (const { repo, paths } of jobs) {
-        try {
-          if (committing) {
-            const result = await commitTaskFolderMember(route, {
-              memberRootPath: repo.rootPath,
-              message: message.trim(),
-              stageAllIfIndexEmpty: !stagedOnly,
-              expectedStatus: repo.statusToken,
-              ...(!stagedOnly ? { selectedPaths: paths } : {})
-            })
-            succeeded.push(`${repo.displayName} (${result.commitHash})`)
-          } else {
-            const result = await pushTaskFolderMember(route, repo.rootPath, repo.statusToken)
-            succeeded.push(`${repo.displayName} → ${result.remote}/${result.branch}`)
-            if (result.compareUrl) {
-              await openSystemHttpLink(result.compareUrl)
-            }
-          }
-        } catch (error) {
-          errors.push({
-            root: repo.rootPath,
-            name: repo.displayName,
-            action,
-            message: readIpcErrorDetail(error) ?? String(error)
-          })
-        }
-      }
-      if (succeeded.length) {
-        if (committing && !errors.length) {
-          updateMessage('')
-        }
-        toast.success(
-          committing
-            ? t('sourceControl.multiRepo.batchCommitted', 'Committed {{summary}}', {
-                summary: succeeded.join(', ')
-              })
-            : t('sourceControl.multiRepo.batchPushed', 'Pushed {{repos}}', {
-                repos: succeeded.join(', ')
-              })
-        )
-      }
-      if (errors.length) {
-        recordTaskFolderResult(session, action, attempted, errors)
-      }
+    const success = await runWorkspaceBatch(
+      { action, route, session, jobs, message, stagedOnly },
+      t
+    ).finally(() => session.setState({ running: null }))
+    if (action === 'commit' && success) {
+      updateMessage('')
     }
-    await execute().finally(() => {
-      // Re-enable the mounted observer even if a different panel started the action.
-      session.setState({ running: null })
-    })
   }
-
-  const notice = (
-    <TaskFolderRecoveryNotice
-      session={session}
-      scope={scope}
-      members={members}
-      anchor={anchorCheckoutPath}
-      anchorRetry={anchorRetry}
-    />
-  )
 
   if (anchorContent && failure && snapshot === null) {
     return (
@@ -219,43 +177,66 @@ export function TaskFolderUnifiedSourceControl({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col @container">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col @container">
       <TaskFolderRepoFilterBar
-        repositories={repositories}
-        totalChanges={snapshot?.totalChangedFiles ?? 0}
-        selectedRepoRoot={scope}
-        onSelectRepoRoot={(next) => session.setState({ scope: next })}
+        repositories={repositories.map(({ rootPath, displayName, changes }) => ({
+          id: rootPath,
+          displayName,
+          detail: changes.length
+        }))}
+        total={snapshot?.totalChangedFiles ?? 0}
+        selectedRepoId={scope}
+        onSelectRepo={selectRepository}
+        disabled={!!running}
         onRefresh={() => {
           setDiffRefresh((current) => current + 1)
           loadStatus()
         }}
         refreshing={refreshing || !!running}
         rightSlot={
-          <TaskFolderPrStatusBadge
-            route={route}
-            repositories={repositories}
-            members={members}
-            onPushAndPr={
-              blocked
-                ? undefined
-                : (root) => {
-                    const repo = repositories.find((item) => item.rootPath === root)
-                    if (repo) {
-                      void run('push', repo)
+          batch && (
+            <TaskFolderPrStatusBadge
+              route={route}
+              repositories={repositories}
+              members={members}
+              onPushAndPr={
+                blocked
+                  ? undefined
+                  : (root) => {
+                      const repo = repositories.find((item) => item.rootPath === root)
+                      if (repo) {
+                        void run('publish', repo)
+                      }
                     }
-                  }
-            }
-          />
+              }
+            />
+          )
         }
       />
       {failure ? <TaskFolderStatusError route={route} failure={failure} /> : null}
-      {scope === anchorCheckoutPath && targets.length > 0 && !targets[0]?.error ? (
-        <>
-          <div className="px-3">{notice}</div>
-          {anchorContent}
-        </>
+      <TaskFolderRecoveryNotice session={session} scope={scope} members={members} />
+      {!snapshot ? (
+        !failure && (
+          <p role="status" className="px-3 py-2 text-xs text-muted-foreground">
+            {t('sourceControl.multiRepo.loadingOverview', 'Checking repositories…')}
+          </p>
+        )
+      ) : scope === anchorCheckoutPath && targets.length > 0 && !targets[0]?.error ? (
+        <TaskFolderRetrySession value={session}>
+          <div className="min-h-0 flex-1">{anchorContent}</div>
+        </TaskFolderRetrySession>
+      ) : member && workspace ? (
+        <TaskFolderRetrySession value={session}>
+          <div className="min-h-0 flex-1">
+            <WorkspaceGitMemberPanel
+              workspace={workspace}
+              member={member}
+              refreshTick={diffRefresh}
+            />
+          </div>
+        </TaskFolderRetrySession>
       ) : (
-        <>
+        <div className="flex-1 overflow-auto scrollbar-sleek">
           <div className="space-y-2 border-b border-border/60 px-3 py-2.5">
             <Input
               density="compact"
@@ -277,51 +258,17 @@ export function TaskFolderUnifiedSourceControl({
               placeholder={commitPlaceholder}
               disabled={!!running || !!failure || !snapshot}
             />
-            <div className="grid grid-cols-2 gap-1.5">
-              <Button
-                type="button"
-                variant="composer-primary"
-                size="xs-tight"
-                className="min-w-0 w-full"
-                disabled={commitDisabled}
-                onClick={() => void run('commit')}
-              >
-                {running === 'commit' ? (
-                  <Loader2 className="size-3 motion-safe:animate-spin" />
-                ) : (
-                  <GitCommitHorizontal className="hidden size-3.5 @min-[280px]:block" />
-                )}
-                <span className="truncate">
-                  {batch
-                    ? t('sourceControl.multiRepo.batchCommit', 'Commit ({{count}})', {
-                        count: plan.length
-                      })
-                    : t('sourceControl.multiRepo.commit', 'Commit')}
-                </span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="xs-tight"
-                className="min-w-0 w-full"
-                disabled={pushDisabled}
-                onClick={() => void run('push')}
-              >
-                {running === 'push' ? (
-                  <Loader2 className="size-3 motion-safe:animate-spin" />
-                ) : (
-                  <GitPullRequest className="hidden size-3 @min-[280px]:block" />
-                )}
-                <span className="truncate">
-                  {batch
-                    ? t('sourceControl.multiRepo.batchPushPr', 'Push & PR ({{count}})', {
-                        count: pushTargets.length
-                      })
-                    : t('sourceControl.multiRepo.pushPr', 'Push & PR')}
-                </span>
-              </Button>
-            </div>
-            {notice}
+            <WorkspaceBatchActions
+              running={running}
+              commitDisabled={commitDisabled}
+              syncDisabled={syncDisabled}
+              pushDisabled={pushDisabled}
+              batch={batch}
+              supportsSync={supportsSync}
+              commitCount={plan.length}
+              repoCount={targets.length}
+              onRun={(action) => void run(action)}
+            />
             {warning ? (
               <div
                 role="status"
@@ -371,6 +318,9 @@ export function TaskFolderUnifiedSourceControl({
                 route={route}
                 repo={repo}
                 showIncludeToggle={batch}
+                onOpenRepo={
+                  batch && !repo.error ? () => selectRepository(repo.rootPath) : undefined
+                }
                 included={!batch || !excluded[repo.rootPath]}
                 onToggleInclude={() =>
                   session.setState((prev) => ({
@@ -380,7 +330,7 @@ export function TaskFolderUnifiedSourceControl({
                 defaultExpanded={!batch || repo.changes.length > 0 || !!repo.error}
                 pushDisabled={blocked || !canPublishMember(repo)}
                 onDiffPending={onDiffPending}
-                onPushAndPr={() => void run('push', repo)}
+                onPushAndPr={() => void run('publish', repo)}
                 diffRefresh={diffRefresh}
                 selectionDisabled={!!running}
                 stagedOnly={stagedOnly}
@@ -389,7 +339,7 @@ export function TaskFolderUnifiedSourceControl({
               />
             ))}
           </div>
-        </>
+        </div>
       )}
     </div>
   )

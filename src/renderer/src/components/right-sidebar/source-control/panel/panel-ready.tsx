@@ -1,3 +1,5 @@
+import { useTaskFolderRetry } from './TaskFolderRecoveryNotice'
+import { IndexHunksProvider } from './IndexHunks'
 import { SourceControlBranchPicker } from '../branches/SourceControlBranchPicker'
 import { BulkActionBar } from '../commit/bulk-action-bar'
 import { SourceControlHeaderToolbar } from './header-toolbar'
@@ -14,12 +16,40 @@ import {
   SourceControlHeaderOverflowMenu,
   type SourceControlPanelActions
 } from './header-overflow-menu'
-import { useSourceControlScope } from './worktree-scope'
+import { isEmbeddedSourceControlScope, useSourceControlScope } from './worktree-scope'
 import { SourceControlViewModeToggle } from './view-mode-toggle'
 import { SourceControlOperationRow } from './panel-operation-row'
-import { TaskFolderUnifiedSourceControl } from './TaskFolderUnifiedSourceControl'
-import { useTaskFolderSourceControlRoute } from './use-task-folder-source-control-route'
+import { useSourceControlPanelModel } from './use-panel-model'
 import { ProjectSecretsMissingBanner } from './ProjectSecretsMissingBanner'
+
+export function GitSourceControlPanel() {
+  const model = useSourceControlPanelModel()
+  const { activeWorktree, activeRepo, worktreePath, isCommitting, inFlightRemoteOpKind } = model
+  const pushing =
+    inFlightRemoteOpKind === 'push' ||
+    inFlightRemoteOpKind === 'force_push' ||
+    inFlightRemoteOpKind === 'publish'
+  useTaskFolderRetry(worktreePath, isCommitting ? 'commit' : pushing ? 'push' : null)
+  if (!activeRepo || !activeWorktree || !worktreePath) {
+    return null
+  }
+  return (
+    <IndexHunksProvider
+      key={JSON.stringify([activeWorktree.hostId, activeWorktree.id, activeWorktree.instanceId])}
+      worktreeId={activeWorktree.id}
+      refresh={model.refreshActiveGitStatusAfterMutation}
+      target={model.activeConnectionId ? null : model.activeRepoTarget}
+    >
+      <SourceControlPanelReady
+        activeRepo={activeRepo}
+        activeWorktree={activeWorktree}
+        currentWorktreeId={activeWorktree.id}
+        model={model}
+        worktreePath={worktreePath}
+      />
+    </IndexHunksProvider>
+  )
+}
 
 export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
   const { currentWorktreeId, model, worktreePath } = props
@@ -70,15 +100,9 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
   const graphSupport = useGitGraphSupport(currentWorktreeId, isGitHistoryVisible)
   // A folder card's header owns filter, Graph and overflow; the selected panel's file-list header does.
   const scope = useSourceControlScope()
-  const embedded = scope !== null
+  const embedded = isEmbeddedSourceControlScope(scope)
   // A folder card's Graph opens in the folder workspace that shows the card.
   const placementWorkspaceId = scope?.placementWorkspaceId
-  const { activeWorktree } = props
-  const taskFolderRoute = useTaskFolderSourceControlRoute(
-    activeWorktree.taskFolderRoot && (activeWorktree.taskFolderMembers?.length ?? 0) > 1
-      ? { worktreeId: activeWorktree.id, hostId: activeWorktree.hostId }
-      : null
-  )
   const openGraph = (event?: SourceControlRowOpenEvent): void => {
     void openGitGraph(
       currentWorktreeId,
@@ -130,7 +154,7 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
       <div
         ref={setSourceControlRoot}
         className={
-          model.scope
+          embedded
             ? 'relative flex flex-col overflow-hidden'
             : 'relative flex h-full flex-col overflow-hidden'
         }
@@ -205,34 +229,7 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
             projectId={props.activeWorktree.projectId}
             hostId={props.activeWorktree.hostId}
           />
-          {taskFolderRoute && props.activeWorktree.taskFolderRoot ? (
-            <TaskFolderUnifiedSourceControl
-              key={JSON.stringify([
-                taskFolderRoute.hostId,
-                props.activeWorktree.id,
-                props.activeWorktree.taskFolderId
-              ])}
-              taskFolderId={props.activeWorktree.taskFolderId}
-              route={taskFolderRoute}
-              taskFolderRoot={props.activeWorktree.taskFolderRoot}
-              members={props.activeWorktree.taskFolderMembers ?? []}
-              anchorCheckoutPath={worktreePath}
-              anchorRetry={
-                model.isCommitting
-                  ? 'commit'
-                  : model.inFlightRemoteOpKind === 'push' ||
-                      model.inFlightRemoteOpKind === 'force_push' ||
-                      model.inFlightRemoteOpKind === 'publish'
-                    ? 'push'
-                    : null
-              }
-              anchorContent={
-                <SourceControlPanelContent {...props} fileListHeader={fileListHeader} />
-              }
-            />
-          ) : (
-            <SourceControlPanelContent {...props} fileListHeader={fileListHeader} />
-          )}
+          <SourceControlPanelContent {...props} fileListHeader={fileListHeader} />
         </div>
 
         {selectedKeys.size > 0 && (

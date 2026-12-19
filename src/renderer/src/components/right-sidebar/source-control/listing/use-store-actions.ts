@@ -2,6 +2,8 @@ import { basename, getRelativePathInsideRoot } from '@/lib/path'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
 import type { AppState } from '@/store/types'
 import { useSourceControlScope } from '../panel/worktree-scope'
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
+import { splitWorktreeId } from '../../../../../../shared/worktree/id'
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { sourceControlRouting } from './source-control-file-open-actions'
@@ -73,8 +75,13 @@ const commands = {
 
 /** Read fixed-identity actions via getState; key section wrappers on primitive routing so store writes never rebuild them. */
 export function useSourceControlStoreActions() {
+  const scope = useSourceControlScope()
   const { executionHostId, placementWorkspaceId, runtimeEnvironmentId } =
-    sourceControlRouting(useSourceControlScope())
+    sourceControlRouting(scope)
+  const memberPath =
+    scope && isWorkspaceGitMemberId(scope.repoId)
+      ? splitWorktreeId(scope.worktreeId)?.worktreePath
+      : undefined
 
   return useMemo(() => {
     const options = { placementWorkspaceId, executionHostId, runtimeEnvironmentId }
@@ -95,6 +102,7 @@ export function useSourceControlStoreActions() {
     ) =>
       useAppStore.getState().fetchHostedReviewForBranch(path, branch, {
         ...options,
+        ...(memberPath && { worktreePath: memberPath }),
         ...(executionHostId ? { repoOwnerExecutionHostId: executionHostId } : {})
       })
     const fetchPRForBranch: AppState['fetchPRForBranch'] = (path, branch, options) =>
@@ -192,7 +200,7 @@ export function useSourceControlStoreActions() {
       updateWorktreeGitIdentity: commands.updateWorktreeGitIdentity,
       updateWorktreeMeta
     }
-  }, [executionHostId, placementWorkspaceId, runtimeEnvironmentId])
+  }, [executionHostId, memberPath, placementWorkspaceId, runtimeEnvironmentId])
 }
 
 export type SourceControlStoreActions = ReturnType<typeof useSourceControlStoreActions>

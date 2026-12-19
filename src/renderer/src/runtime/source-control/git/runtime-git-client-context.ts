@@ -1,3 +1,4 @@
+import { isWorkspaceGitMemberId } from '../../../../../shared/workspace/workspace-git-member'
 import type {
   CommitMessageAgentCapability,
   CommitMessageModelCapability
@@ -75,6 +76,11 @@ export type RuntimeGenerateCommitMessageOverrides = {
 }
 
 export type RuntimeGeneratePullRequestFieldsOverrides = RuntimeGenerateCommitMessageOverrides
+
+// Path-only IPC cannot revalidate a workspace member. Use its owner runtime even on this computer.
+export function canUsePathBasedGitIpc(context: RuntimeGitContext): boolean {
+  return context.target.kind === 'local' && !isWorkspaceGitMemberId(context.worktreeId)
+}
 
 export function resolveLocalWorktreePath(context: RuntimeGitContext): string {
   return context.worktreeId

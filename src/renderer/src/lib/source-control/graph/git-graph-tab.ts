@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '../../../../../shared/workspace/workspace-git-member'
+import { workspaceGitMemberRow } from '@/lib/workspace/ownership/workspace-git-member-row'
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import { captureWorktreeOperationGenerationSnapshot } from '../../workspace/ownership/worktree-operation-generation'
@@ -66,9 +68,11 @@ export function gitGraphScope(
   const route = executionHostId
     ? resolveWorktreeOperationRouteForHost(state, worktreeId, executionHostId)
     : resolveWorktreeOperationRoute(state, worktreeId)
-  const worktree = route?.executionHostId
-    ? findIndexedWorktreeOwnerForHost(worktrees, worktreeId, route.executionHostId)
-    : findFirstIndexedWorktree(worktrees, worktreeId)
+  const worktree = isWorkspaceGitMemberId(worktreeId)
+    ? workspaceGitMemberRow(state, worktreeId, executionHostId)
+    : route?.executionHostId
+      ? findIndexedWorktreeOwnerForHost(worktrees, worktreeId, route.executionHostId)
+      : findFirstIndexedWorktree(worktrees, worktreeId)
   const repo =
     worktree &&
     route?.executionHostId &&

@@ -11,6 +11,11 @@ import {
 } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import { composeWorktreeId } from '../../../../../shared/worktree/id'
+import {
+  isWorkspaceGitMemberId,
+  parseWorkspaceGitMemberId
+} from '../../../../../shared/workspace/workspace-git-member'
 import type { PRInfo } from '../../../../../shared/github/pull-requests/pull-request-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -30,6 +35,7 @@ export type HostedReviewCache = Record<string, HostedReviewCacheEntry<HostedRevi
 
 export type HostedReviewFetchOptions = {
   taskFolderRoute?: { target: RuntimeClientTarget; worktreeId: string }
+  worktreePath?: string
   /** Source-qualified exact lookup; does not replace the branch’s selected review. */
   exactReviewKey?: string
   force?: boolean
@@ -97,37 +103,52 @@ export function isFreshHostedReview<T>(
   return entry !== undefined && Date.now() - entry.fetchedAt < CACHE_TTL_MS
 }
 
-export function findHostedReviewRepoByPath(
+type HostedReviewRoute = {
+  repo: Pick<Repo, 'id' | 'connectionId' | 'executionHostId'> | undefined
+  target: RuntimeClientTarget
+  rpc: { repo: string; worktree?: string } | null
+}
+
+export function resolveHostedReviewRoute(
   repos: readonly Repo[] | undefined,
   repoPath: string,
-  repoId?: string | null,
-  repoOwnerExecutionHostId?: string
-): Repo | undefined {
+  {
+    repoId,
+    repoOwnerExecutionHostId,
+    worktreePath
+  }: {
+    repoId?: string | null
+    repoOwnerExecutionHostId?: string
+    worktreePath?: string
+  } = {}
+): HostedReviewRoute | null {
+  if (repoId && isWorkspaceGitMemberId(repoId)) {
+    // Retain the cache identity, but only the complete member ID can select a checkout on its host.
+    const selector = worktreePath && composeWorktreeId(repoId, worktreePath)
+    const member = selector && parseWorkspaceGitMemberId(selector)
+    if (!selector || !member || member.hostId !== repoOwnerExecutionHostId) {
+      return null
+    }
+    const repo = { id: repoId, executionHostId: member.hostId }
+    return { repo, target: hostedReviewRepoOwnerTarget(repo), rpc: { repo: selector } }
+  }
   const matches = repos?.filter(
     (candidate) =>
       (repoId ? candidate.id === repoId : candidate.path === repoPath) &&
       (!repoOwnerExecutionHostId || candidate.path === repoPath)
   )
-  if (repoOwnerExecutionHostId) {
-    return matches?.find(
-      (candidate) => getRepoExecutionHostId(candidate) === repoOwnerExecutionHostId
-    )
+  const repo = repoOwnerExecutionHostId
+    ? matches?.find((candidate) => getRepoExecutionHostId(candidate) === repoOwnerExecutionHostId)
+    : (matches?.find((candidate) => candidate.path === repoPath) ?? matches?.[0])
+  if (repoOwnerExecutionHostId && !repo) {
+    return null
   }
-  return matches?.find((candidate) => candidate.path === repoPath) ?? matches?.[0]
-}
-
-export function findHostedReviewRepoForFetch(
-  repos: readonly Repo[] | undefined,
-  repoPath: string,
-  options: HostedReviewFetchOptions | undefined
-): Repo | null | undefined {
-  const repo = findHostedReviewRepoByPath(
-    repos,
-    repoPath,
-    options?.repoId,
-    options?.repoOwnerExecutionHostId
-  )
-  return options?.repoOwnerExecutionHostId && !repo ? null : repo
+  const target = hostedReviewRepoOwnerTarget(repo)
+  const rpc =
+    target.kind === 'environment'
+      ? { repo: repo?.id ?? repoPath, ...(worktreePath && { worktree: `path:${worktreePath}` }) }
+      : null
+  return { repo, target, rpc }
 }
 
 export function hostedReviewOwnerIpcArgs(options: HostedReviewFetchOptions | undefined): {
@@ -268,12 +289,12 @@ export function hostedReviewBranchLookupArgs(
 
 export async function requestHostedReviewForBranch(
   target: RuntimeClientTarget,
-  runtimeParams: Record<string, unknown>,
+  runtimeParams: Record<string, unknown> | null,
   ipcArgs: HostedReviewForBranchArgs,
   background?: boolean
 ): Promise<HostedReviewForBranchOutcome> {
   return hostedReviewForBranchOutcome(
-    target.kind === 'environment'
+    runtimeParams
       ? await callRuntimeRpc<HostedReviewForBranchReply>(
           target,
           'hostedReview.forBranch',

@@ -124,6 +124,7 @@ export type Repo = {
 /** Shared IPC shape for repos:getBaseRefDefault across main/preload/renderer; remoteCount avoids a second hint lookup. */
 export type BaseRefDefaultResult = {
   defaultBaseRef: string | null
+  memberCreationBaseRef?: string
   remoteCount: number
   /** This stopped (or unverifiable) WSL distro refused the read (E9); re-ask once it runs. */
   refusedWslDistro?: string

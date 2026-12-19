@@ -3118,7 +3118,7 @@
         "hosts": "Hosts & runtime",
         "agents": "Agent trust & browser",
         "mcp": "MCP servers",
-        "sourceControl": "Source Control & GitHub",
+        "sourceControl": "Source Control",
         "memberCount_one": "{{count}} member",
         "memberCount_other": "{{count}} members",
         "envCount": "{{count}} env",
@@ -26587,6 +26587,16 @@
       "updateHost": "Update Orca on {{host}} to switch branches from here."
     },
     "multiRepo": {
+      "openRepository": "Open source control for {{name}}",
+      "batchSync": "Sync ({{count}})",
+      "batchPush": "Push ({{count}})",
+      "batchSynced": "Synced {{repos}}",
+      "syncHint": "Sync clean repositories tracking a same-name remote branch. Only fast-forward pulls and regular pushes are allowed.",
+      "stageByHunk": "Stage by hunk",
+      "unstageByHunk": "Unstage by hunk",
+      "stageHunk": "Stage hunk",
+      "unstageHunk": "Unstage hunk",
+      "noHunks": "No text hunks are available. Refresh or use the whole-file action.",
       "heading": "Workspace repositories ({{count}})",
       "updateHost": "Update Orca on {{host}} (and on the computer it's reached through) to see all of this Task Folder's repositories here",
       "statusReadFailed": "Couldn't read this Task Folder's repositories. Commit and push are off until a refresh succeeds.",
@@ -26629,6 +26639,7 @@
       "unavailableWarning": "Refresh or exclude unavailable repositories to continue.",
       "detached": "Check out a branch before committing or pushing.",
       "hasConflicts": "Resolve merge conflicts before committing or pushing.",
+      "changedMemberBranch": "A branch changed. Select that repository or return to its planned branch.",
       "mixedBranches": "Branches differ. Select one repository or align the branches to continue.",
       "missingCheckout": "Restore the original checkout at {{path}}, then refresh.",
       "stagedCount_other": "{{count}} staged only",
@@ -32920,6 +32931,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "Could not read repository branches. Refresh checks to retry.",
+    "noMemberReview": "No PR or MR found for this branch",
     "gitlabAllowedFailure": "Allowed to fail",
     "rerunUnsuccessful": "Rerun unsuccessful"
   },

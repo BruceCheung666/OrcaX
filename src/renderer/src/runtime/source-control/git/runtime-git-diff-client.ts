@@ -3,7 +3,11 @@ import type {
   GitCommitCompareResult,
   GitDiffResult
 } from '../../../../../shared/git/diff/git-diff-compare-types'
-import { resolveLocalWorktreePath, type RuntimeGitContext } from './runtime-git-client-context'
+import {
+  canUsePathBasedGitIpc,
+  resolveLocalWorktreePath,
+  type RuntimeGitContext
+} from './runtime-git-client-context'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { GIT_DIFF_TOO_LARGE_CODE } from '../../../../../shared/git/diff/git-diff-transport-budget'
@@ -67,7 +71,7 @@ export async function getRuntimeGitDiff(
   options?: GitDiffReadOptions & { taskFolderWorktreeId?: string }
 ): Promise<GitDiffResult> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     return orTooLargeForConnection(
       window.api.git.diff({
         worktreePath: resolveLocalWorktreePath(context),
@@ -104,7 +108,7 @@ export async function getRuntimeGitBranchCompare(
   admissionTier: 'interactive' | 'background' = 'interactive'
 ): Promise<GitBranchCompareResult> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     return window.api.git.branchCompare({
       worktreePath: resolveLocalWorktreePath(context),
       baseRef,
@@ -129,7 +133,7 @@ export async function getRuntimeGitCommitCompare(
   commitId: string
 ): Promise<GitCommitCompareResult> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     return window.api.git.commitCompare({
       worktreePath: resolveLocalWorktreePath(context),
       commitId,
@@ -154,7 +158,7 @@ export async function getRuntimeGitBranchDiff(
   options?: GitDiffReadOptions
 ): Promise<GitDiffResult> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     return orTooLargeForConnection(
       window.api.git.branchDiff({
         worktreePath: resolveLocalWorktreePath(context),
@@ -192,7 +196,7 @@ export async function getRuntimeGitCommitDiff(
   options?: GitDiffReadOptions
 ): Promise<GitDiffResult> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     return orTooLargeForConnection(
       window.api.git.commitDiff({
         worktreePath: resolveLocalWorktreePath(context),

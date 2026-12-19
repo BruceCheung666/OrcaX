@@ -3131,7 +3131,7 @@
         "hosts": "Hosts & Laufzeit",
         "agents": "Agenten-Vertrauen & Browser",
         "mcp": "MCP-Server",
-        "sourceControl": "Quellcodeverwaltung & GitHub",
+        "sourceControl": "Quellcodeverwaltung",
         "memberCount_one": "{{count}} Mitglied",
         "memberCount_other": "{{count}} Mitglieder",
         "envCount": "{{count}} Env",
@@ -26209,6 +26209,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "Quellcodeverwaltung für {{name}} öffnen",
+      "batchSync": "Synchronisieren ({{count}})",
+      "batchPush": "Push ({{count}})",
+      "batchSynced": "{{repos}} synchronisiert",
+      "syncHint": "Die Repositories müssen sauber sein und einem gleichnamigen Remote-Branch folgen. Nur Fast-Forward-Pulls und normale Pushes sind erlaubt.",
+      "stageByHunk": "Blockweise stagen",
+      "unstageByHunk": "Blockweise aus Staging entfernen",
+      "stageHunk": "Block stagen",
+      "unstageHunk": "Block aus Staging entfernen",
+      "noHunks": "Keine Textblöcke verfügbar. Aktualisieren oder die ganze Datei bearbeiten.",
       "otherReposUnreadable": "Die anderen Repositorys dieses Aufgabenordners konnten nicht gelesen werden: {{reason}}",
       "statusReadFailed": "Die Repositorys dieses Aufgabenordners konnten nicht gelesen werden. Committen und Pushen sind erst nach erfolgreicher Aktualisierung wieder möglich.",
       "updateHost": "Aktualisiere Orca auf {{host}} und auf dem Computer, über den du diesen Host erreichst, damit hier alle Repositorys dieses Aufgabenordners angezeigt werden.",
@@ -26251,6 +26261,7 @@
       "unavailableWarning": "Aktualisiere oder schließe nicht verfügbare Repositorys aus, um fortzufahren.",
       "detached": "Wechsle vor dem Committen oder Pushen auf einen Branch.",
       "hasConflicts": "Löse Merge-Konflikte vor dem Committen oder Pushen.",
+      "changedMemberBranch": "Ein Branch wurde gewechselt. Wähle das Repository einzeln aus oder wechsle zurück zum geplanten Branch.",
       "mixedBranches": "Branches weichen ab. Wähle ein Repository aus oder gleiche die Branches an, um fortzufahren.",
       "missingCheckout": "Stelle den ursprünglichen Checkout unter {{path}} wieder her und aktualisiere dann.",
       "stagedCount": "{{count}} nur gestaged",
@@ -32916,6 +32927,8 @@
     "openDiff": "Diff öffnen"
   },
   "checks": {
+    "memberStatusFailed": "Die Repository-Branches konnten nicht gelesen werden. Aktualisiere die Prüfungen, um es erneut zu versuchen.",
+    "noMemberReview": "Kein PR oder MR für diesen Branch gefunden",
     "gitlabAllowedFailure": "Fehlschlag erlaubt",
     "rerunUnsuccessful": "Erneute Ausführung nicht erfolgreich"
   },

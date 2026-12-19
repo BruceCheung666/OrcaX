@@ -3131,7 +3131,7 @@
         "hosts": "Ana makineler ve çalışma zamanı",
         "agents": "Ajan güveni ve tarayıcı",
         "mcp": "MCP sunucuları",
-        "sourceControl": "Kaynak Denetimi ve GitHub",
+        "sourceControl": "Kaynak denetimi",
         "memberCount_one": "{{count}} üye",
         "memberCount_other": "{{count}} üye",
         "envCount": "{{count}} env",
@@ -26195,6 +26195,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "{{name}} için kaynak denetimini aç",
+      "batchSync": "Eşitle ({{count}})",
+      "batchPush": "Gönder ({{count}})",
+      "batchSynced": "{{repos}} eşitlendi",
+      "syncHint": "Temiz ve aynı adlı uzak dalı izleyen depoları eşitleyin. Yalnızca hızlı ileri çekmeye ve normal göndermeye izin verilir.",
+      "stageByHunk": "Bloklara göre hazırla",
+      "unstageByHunk": "Bloklara göre hazırlıktan çıkar",
+      "stageHunk": "Bu bloğu hazırla",
+      "unstageHunk": "Bu bloğu hazırlıktan çıkar",
+      "noHunks": "Metin bloğu yok. Yenileyin veya dosyanın tamamında işlem yapın.",
       "otherReposUnreadable": "Bu Görev Klasöründeki diğer repository'ler okunamadı: {{reason}}",
       "statusReadFailed": "Bu Görev Klasöründeki repository'ler okunamadı. Yenileme başarılı olana kadar commit ve push devre dışı.",
       "updateHost": "Bu Görev Klasöründeki tüm repository'leri burada görmek için {{host}} üzerindeki (ve erişim sağlanan bilgisayardaki) Orca'yı güncelleyin",
@@ -26237,6 +26247,7 @@
       "unavailableWarning": "Devam etmek için kullanılamayan repository'leri yenileyin veya hariç tutun.",
       "detached": "Commit veya push yapmadan önce bir branch’e geçin.",
       "hasConflicts": "Commit veya push yapmadan önce birleştirme çakışmalarını çözün.",
+      "changedMemberBranch": "Bir dal değişti. Bu depoyu seçin veya planlanan dala dönün.",
       "mixedBranches": "Branch’ler farklı. Devam etmek için tek bir repository seçin veya branch’leri eşitleyin.",
       "missingCheckout": "{{path}} konumundaki özgün checkout’u geri yükleyin ve yenileyin.",
       "stagedCount": "Yalnızca stage edilmiş {{count}}",
@@ -32681,6 +32692,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "Depo dalları okunamadı. Tekrar denemek için kontrolleri yenileyin.",
+    "noMemberReview": "Bu dal için PR veya MR bulunamadı",
     "gitlabAllowedFailure": "Başarısız olmasına izin veriliyor",
     "rerunUnsuccessful": "Başarısız olanları yeniden çalıştır"
   },

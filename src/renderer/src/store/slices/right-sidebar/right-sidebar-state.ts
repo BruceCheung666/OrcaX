@@ -22,6 +22,7 @@ export type RightSidebarState = {
   rightSidebarRouteRequestId: number
   /** Whether the latest route asked Agents to focus its search box (keyboard activation of its tab). */
   rightSidebarRouteFocusesVaultSearch: boolean
+  rightSidebarChecksMemberId: string | null
   /** Set to ask the Agent Session Search panel to widen to all computers and focus its box. */
   aiVaultSearchFocusRequested: boolean
   rightSidebarTabByWorktree: Record<string, ActiveRightSidebarTab>
@@ -39,7 +40,10 @@ export type RightSidebarState = {
   toggleRightSidebar: () => void
   setRightSidebarOpen: (open: boolean) => void
   setRightSidebarWidth: (width: number) => void
-  setRightSidebarTab: (tab: ActiveRightSidebarTab, options?: { focusVaultSearch?: boolean }) => void
+  setRightSidebarTab: (
+    tab: ActiveRightSidebarTab,
+    options?: { focusVaultSearch?: boolean; checksMemberId?: string }
+  ) => void
   showRightSidebarFiles: () => void
   showRightSidebarSearch: (payload?: {
     query?: string | null
@@ -61,6 +65,7 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
     rightSidebarExplorerView: 'files',
     rightSidebarRouteRequestId: 0,
     rightSidebarRouteFocusesVaultSearch: false,
+    rightSidebarChecksMemberId: null,
     aiVaultSearchFocusRequested: false,
     rightSidebarTabByWorktree: {},
     rightSidebarExplorerViewByWorktree: {},
@@ -80,6 +85,7 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
         rightSidebarTab: tab,
         rightSidebarRouteRequestId: s.rightSidebarRouteRequestId + 1,
         rightSidebarRouteFocusesVaultSearch: tab === 'vault' && options?.focusVaultSearch === true,
+        rightSidebarChecksMemberId: tab === 'checks' ? (options?.checksMemberId ?? null) : null,
         ...(tab === 'explorer' ? { rightSidebarExplorerView: 'files' as const } : {})
       })),
     showRightSidebarFiles: () =>

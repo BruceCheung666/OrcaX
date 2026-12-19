@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react'
+import { createContext, memo, useContext, useEffect } from 'react'
 import { useStore } from 'zustand'
 import { Check, Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,17 @@ import {
 
 type ReviewSession = ReturnType<typeof taskFolderReviewSession>
 type Action = TaskFolderError['action']
+
+export const TaskFolderRetrySession = createContext<ReviewSession | null>(null)
+
+export function useTaskFolderRetry(root: string | null, action: Action | null): void {
+  const session = useContext(TaskFolderRetrySession)
+  useEffect(() => {
+    if (session && root && action) {
+      recordTaskFolderResult(session, action, [root], [])
+    }
+  }, [session, root, action])
+}
 
 function CopyError({ text, dialog }: { text: string; dialog?: boolean }) {
   const t = useTranslate()
@@ -72,23 +83,14 @@ function describe({ name, message, action }: TaskFolderError) {
 export const TaskFolderRecoveryNotice = memo(function TaskFolderRecoveryNotice({
   session,
   scope,
-  members,
-  anchor,
-  anchorRetry
+  members
 }: {
   session: ReviewSession
   scope: string
   members: readonly TaskFolderMemberCheckout[]
-  anchor: string
-  anchorRetry?: Action | null
 }) {
   const t = useTranslate()
   const failures = useStore(session, (state) => state.actionFailures)
-  useEffect(() => {
-    if (anchor && anchorRetry) {
-      recordTaskFolderResult(session, anchorRetry, [anchor], [])
-    }
-  }, [session, anchor, anchorRetry])
   return (['commit', 'push'] as const).map((action) => {
     const visible = failures.filter(
       (error) =>

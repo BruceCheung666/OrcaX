@@ -1,3 +1,4 @@
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
 import React from 'react'
 import { GitGraph, MessageSquare, MoreHorizontal, RefreshCw, Settings2, Unlink } from 'lucide-react'
 import type { Worktree } from '../../../../../../shared/worktree/types'
@@ -41,7 +42,8 @@ export function SourceControlHeaderOverflowMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const scopeOwner = useSourceControlScopeOwner()
-  const ownerWorktree = worktree ?? scopeOwner?.worktree
+  const ownerWorktree =
+    worktree ?? (isWorkspaceGitMemberId(scopeOwner?.worktreeId) ? undefined : scopeOwner?.worktree)
 
   return (
     <DropdownMenu>

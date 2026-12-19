@@ -113,6 +113,19 @@ export function pushTaskFolderMember(
   )
 }
 
+export function syncTaskFolderMember(
+  route: TaskFolderSourceControlRoute,
+  memberRootPath: string,
+  expectedStatus: string | undefined
+): Promise<{ action: 'current' | 'pulled' | 'pushed' }> {
+  return callRuntimeRpc(
+    route.target,
+    'git.taskFolderSyncMember',
+    { worktree: toRuntimeWorktreeSelector(route.worktreeId), memberRootPath, expectedStatus },
+    { timeoutMs: 180_000 }
+  )
+}
+
 export function getTaskFolderMemberDiff(
   route: TaskFolderSourceControlRoute,
   args: { memberRootPath: string; filePath: string; untracked: boolean }

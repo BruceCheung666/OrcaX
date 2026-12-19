@@ -4,6 +4,7 @@ import { localizeTextGenerationResult } from '@/lib/text-generation/text-generat
 import { antigravityGenerationCompatibilityError } from './antigravity-generation-compatibility'
 import {
   getRuntimeCommitMessageSettings,
+  canUsePathBasedGitIpc,
   resolveLocalWorktreePath,
   type RuntimeGenerateCommitMessageOverrides,
   type RuntimeGenerateCommitMessageResult,
@@ -20,7 +21,7 @@ export async function generateRuntimeCommitMessage(
   overrides?: RuntimeGenerateCommitMessageOverrides
 ): Promise<RuntimeGenerateCommitMessageResult> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     const result = await window.api.git.generateCommitMessage({
       worktreePath: resolveLocalWorktreePath(context),
       // Why: the workspace suffix is part of the worktree metadata key.
@@ -44,12 +45,14 @@ export async function generateRuntimeCommitMessage(
     ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
     ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
   }
-  const compatibilityError = await antigravityGenerationCompatibilityError(
-    target.environmentId,
-    'commitMessage',
-    rpcParams,
-    context.repo
-  )
+  const compatibilityError =
+    target.kind === 'environment' &&
+    (await antigravityGenerationCompatibilityError(
+      target.environmentId,
+      'commitMessage',
+      rpcParams,
+      context.repo
+    ))
   if (compatibilityError) {
     return { success: false, error: compatibilityError }
   }
@@ -66,7 +69,7 @@ export async function cancelRuntimeGenerateCommitMessage(
   context: RuntimeGitContext
 ): Promise<void> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     await window.api.git.cancelGenerateCommitMessage({
       worktreePath: resolveLocalWorktreePath(context),
       connectionId: context.connectionId
@@ -87,7 +90,7 @@ export async function generateRuntimePullRequestFields(
   overrides?: RuntimeGeneratePullRequestFieldsOverrides
 ): Promise<RuntimeGeneratePullRequestFieldsResult> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     const result = await window.api.git.generatePullRequestFields({
       worktreePath: resolveLocalWorktreePath(context),
       // Why: the workspace suffix is part of the worktree metadata key.
@@ -113,12 +116,14 @@ export async function generateRuntimePullRequestFields(
     ...(overrides?.sourceControlAi ? { sourceControlAi: overrides.sourceControlAi } : {}),
     ...(overrides?.agentCmdOverrides ? { agentCmdOverrides: overrides.agentCmdOverrides } : {})
   }
-  const compatibilityError = await antigravityGenerationCompatibilityError(
-    target.environmentId,
-    'pullRequest',
-    rpcParams,
-    context.repo
-  )
+  const compatibilityError =
+    target.kind === 'environment' &&
+    (await antigravityGenerationCompatibilityError(
+      target.environmentId,
+      'pullRequest',
+      rpcParams,
+      context.repo
+    ))
   if (compatibilityError) {
     return { success: false, error: compatibilityError }
   }
@@ -135,7 +140,7 @@ export async function cancelRuntimeGeneratePullRequestFields(
   context: RuntimeGitContext
 ): Promise<void> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     await window.api.git.cancelGeneratePullRequestFields({
       worktreePath: resolveLocalWorktreePath(context),
       connectionId: context.connectionId

@@ -202,10 +202,10 @@ export class RuntimeHostedReviewCommands {
     linkedAzureDevOpsPR?: number | null
     linkedGiteaPR?: number | null
   }): Promise<HostedReviewForBranchReply> {
-    const repo = await this.deps.resolveRepo(args.repoSelector)
+    const { repo, repoPath } = await this.deps.resolveTarget({ repoSelector: args.repoSelector })
     const executionOptions = this.deps.getExecutionOptions(repo, args.admissionTier ?? 'background')
     const read = await readHostedReviewForBranch({
-      repoPath: repo.path,
+      repoPath,
       executionHostId: getStoredRepoExecutionHostId(repo),
       branch: args.branch,
       currentHeadOid: args.currentHeadOid ?? null,

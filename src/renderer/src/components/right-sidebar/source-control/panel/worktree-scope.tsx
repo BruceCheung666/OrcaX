@@ -1,3 +1,4 @@
+import { isWorkspaceGitMemberId } from '../../../../../../shared/workspace/workspace-git-member'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { StoreApi } from 'zustand'
 import {
@@ -14,6 +15,7 @@ import type { AttachedWorktreeOwner } from '../../folder-workspaces/folder-works
 export type SourceControlScope = AttachedWorktreeOwner & {
   repo: Repo
   placementWorkspaceId: string
+  recoverMemberBase?: boolean
 }
 /** Routing fields only, so worktree record churn (activity, unread, metadata) cannot refire scoped Git work. */
 export type SourceControlScopeRouting = Pick<
@@ -91,6 +93,9 @@ export function SourceControlScopeProvider({
       </WorktreeScope.Provider>
     </WorktreeScopeOwner.Provider>
   )
+}
+export function isEmbeddedSourceControlScope(scope: SourceControlScopeRouting | null): boolean {
+  return !!scope && !isWorkspaceGitMemberId(scope.worktreeId)
 }
 export function useSourceControlScope(): SourceControlScopeRouting | null {
   return useContext(WorktreeScope)

@@ -32,9 +32,11 @@ function makeSnapshot(options?: {
       displayName: name,
       statusToken: 'fixture-revision',
       branch: 'feat/demo-sync',
-      upstream: null,
-      ahead: 0,
-      behind: 0,
+      memberId: name,
+      head: 'a'.repeat(40),
+      upstream: 'origin/feat/demo-sync',
+      ahead: index === 0 ? 2 : 0,
+      behind: index === 1 ? 1 : 0,
       changes: isDirty
         ? [
             {
@@ -51,6 +53,7 @@ function makeSnapshot(options?: {
   })
   return {
     workspaceRoot: '/home/dev/workspaces/demo-task',
+    memberGit: true,
     repositories,
     totalChangedFiles: dirtyCount,
     scannedAt: 1
@@ -166,23 +169,23 @@ function buildFixture(options: {
       const input = frame.querySelector<HTMLElement>('input[data-slot="input"]')
       const actionRow = frame.querySelector<HTMLElement>('input[data-slot="input"] + div')
       const buttons = actionRow ? Array.from(actionRow.querySelectorAll('button')) : []
-      if (!headerRow || !input || !actionRow || buttons.length !== 2) {
-        throw new Error('Expected header, commit input, and two action buttons')
+      if (!headerRow || !input || !actionRow || !buttons.length) {
+        throw new Error('Missing workspace action area')
       }
 
       const headerRect = headerRow.getBoundingClientRect()
       const inputRect = input.getBoundingClientRect()
       const rowRect = actionRow.getBoundingClientRect()
-      const triggerRect = headerRow
-        .querySelector<HTMLElement>('[data-slot="dropdown-menu-trigger"]')
-        ?.getBoundingClientRect()
-      const refreshButton = headerRow.querySelector<HTMLElement>('button[aria-label]')
+      const firstActionRect = headerRow.querySelector('button')?.getBoundingClientRect()
+      const refreshButton = Array.from(
+        headerRow.querySelectorAll<HTMLElement>('button[aria-label]')
+      ).at(-1)
       const refreshRect = refreshButton?.getBoundingClientRect()
 
       if (
-        !triggerRect ||
+        !firstActionRect ||
         !refreshRect ||
-        Math.abs(triggerRect.left - inputRect.left) > 1.5 ||
+        Math.abs(firstActionRect.left - inputRect.left) > 1.5 ||
         Math.abs(rowRect.left - inputRect.left) > 1.5 ||
         Math.abs(refreshRect.right - inputRect.right) > 1.5 ||
         Math.abs(rowRect.right - inputRect.right) > 1.5
@@ -194,16 +197,6 @@ function buildFixture(options: {
         throw new Error('Header must stay one line without horizontal overflow')
       }
 
-      const [commitRect, pushRect] = buttons.map((button) => button.getBoundingClientRect())
-      if (Math.abs(commitRect.top - pushRect.top) > 1.5) {
-        throw new Error('Commit and Push buttons must stay on one row')
-      }
-      if (Math.abs(commitRect.width - pushRect.width) > 1.5) {
-        throw new Error('Commit and Push buttons must have equal width')
-      }
-      if (commitRect.right > pushRect.left + 0.5) {
-        throw new Error('Commit and Push buttons overlap horizontally')
-      }
       for (const button of buttons) {
         const rect = button.getBoundingClientRect()
         if (rect.left < rowRect.left - 0.5 || rect.right > rowRect.right + 0.5) {
@@ -221,8 +214,7 @@ function buildFixture(options: {
         const buttonLabels = buttons.map((button) => button.querySelector<HTMLElement>('span'))
         const clipped = [
           { name: 'menu', el: menuLabel },
-          { name: 'commit', el: buttonLabels[0] },
-          { name: 'push', el: buttonLabels[1] }
+          ...buttonLabels.map((el) => ({ name: 'action', el }))
         ]
           .filter(({ el }) => el && el.scrollWidth > el.clientWidth + 1)
           .map(

@@ -894,6 +894,7 @@ import {
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
   GitAbortOperation,
+  GitApplyIndexHunk,
   GitBlame,
   GitBranchCompare,
   GitBranchDiff,
@@ -906,6 +907,7 @@ import {
   GitDiff,
   GitFilePath,
   GitHistory,
+  GitIndexHunks,
   GitRefs,
   GitResolveConflict,
   GitSequencer,
@@ -934,6 +936,7 @@ import {
   GitUpstreamStatusParams
 } from './source-control/git-params'
 import {
+  GitSetMemberReview,
   GitTaskFolderCommitMember,
   GitTaskFolderMember,
   GitTaskFolderMemberDiff
@@ -1779,6 +1782,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'folderWorkspace.update': FolderWorkspaceUpdate,
   'git.abortMerge': GitAbortOperation,
   'git.abortRebase': GitAbortOperation,
+  'git.applyIndexHunk': GitApplyIndexHunk,
   'git.atRiskLocalFiles': WorktreeSelectorOfGitCoreParams,
   'git.blame': GitBlame,
   'git.branchCompare': GitBranchCompare,
@@ -1807,6 +1811,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.generateCommitMessage': GitGenerateCommitMessage,
   'git.generatePullRequestFields': GitGeneratePullRequestFields,
   'git.history': GitHistory,
+  'git.indexHunks': GitIndexHunks,
   'git.localBaseBranchSyncStatus': GitLocalBaseBranchSyncOperation,
   'git.localBranches': WorktreeSelectorOfGitCoreParams,
   'git.mutationInFlight': WorktreeSelectorOfGitCoreParams,
@@ -1821,6 +1826,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.revert': GitCommitAction,
   'git.sequencerAbort': GitSequencer,
   'git.sequencerContinue': GitSequencer,
+  'git.setMemberReview': GitSetMemberReview,
   'git.stage': GitFilePath,
   'git.status': GitStatusParams,
   'git.submoduleStatus': GitSubmoduleStatus,
@@ -1830,6 +1836,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.taskFolderMemberDiff': GitTaskFolderMemberDiff,
   'git.taskFolderPushMember': GitTaskFolderMember,
   'git.taskFolderStatus': WorktreeSelectorOfGitCoreParams,
+  'git.taskFolderSyncMember': GitTaskFolderMember,
   'git.undoLocalBaseBranchSync': GitLocalBaseBranchSyncOperation,
   'git.unstage': GitFilePath,
   'git.upstreamStatus': GitUpstreamStatusParams,

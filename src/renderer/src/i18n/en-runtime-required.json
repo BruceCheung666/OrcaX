@@ -3681,7 +3681,8 @@
         "memberCount_one": "{{count}} member",
         "memberCount_other": "{{count}} members",
         "secretCount_one": "{{count}} secret",
-        "secretCount_other": "{{count}} secrets"
+        "secretCount_other": "{{count}} secrets",
+        "sourceControl": "Source Control"
       },
       "members": {
         "refreshAdded_one": "Added {{count}} repository from folder",

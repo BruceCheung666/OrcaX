@@ -58,6 +58,19 @@ export const GitFilePath = lazyZodSchema(() =>
   })
 )
 
+export const GitIndexHunks = lazyZodSchema(() =>
+  GitFilePath.extend({
+    area: z.enum(['unstaged', 'staged'])
+  })
+)
+
+export const GitApplyIndexHunk = lazyZodSchema(() =>
+  GitIndexHunks.extend({
+    fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
+    index: z.number().int().nonnegative()
+  })
+)
+
 export const GitResolveConflict = lazyZodSchema(() =>
   GitFilePath.extend({
     resolution: z.enum(CONFLICT_RESOLUTIONS)

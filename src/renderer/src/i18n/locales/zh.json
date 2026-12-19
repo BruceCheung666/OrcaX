@@ -2076,7 +2076,7 @@
         "hosts": "主机与运行时",
         "agents": "智能体信任与浏览器",
         "mcp": "MCP 服务器",
-        "sourceControl": "源代码管理与 GitHub",
+        "sourceControl": "源代码管理",
         "memberCount_one": "{{count}} 项",
         "memberCount_other": "{{count}} 项",
         "envCount": "{{count}} 个环境变量",
@@ -26179,6 +26179,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "打开 {{name}} 的源代码管理",
+      "batchSync": "同步（{{count}}）",
+      "batchPush": "推送（{{count}}）",
+      "batchSynced": "已同步 {{repos}}",
+      "syncHint": "所选仓库需没有未提交的更改，并跟踪同名远程分支。批量同步仅允许快进拉取和普通推送。",
+      "stageByHunk": "按代码块暂存",
+      "unstageByHunk": "按代码块取消暂存",
+      "stageHunk": "暂存此代码块",
+      "unstageHunk": "取消暂存此代码块",
+      "noHunks": "没有可单独操作的文本块。请刷新或对整个文件操作。",
       "otherReposUnreadable": "无法读取此任务文件夹中的其他仓库：{{reason}}",
       "statusReadFailed": "无法读取此任务文件夹中的仓库。刷新成功后才能提交和推送。",
       "updateHost": "请在 {{host}} 和用于访问该主机的中转电脑上更新 Orca，以在此处查看此任务文件夹中的所有仓库。",
@@ -26221,6 +26231,7 @@
       "unavailableWarning": "请刷新或排除不可用的仓库以继续。",
       "detached": "请在提交或推送前检出一个分支。",
       "hasConflicts": "请在提交或推送前解决合并冲突。",
+      "changedMemberBranch": "有仓库切换了分支。请单独选择该仓库，或切回创建工作区时选定的分支。",
       "mixedBranches": "分支不一致。请选择单个仓库或对齐分支以继续。",
       "missingCheckout": "请先在 {{path}} 恢复原始检出，然后刷新。",
       "stagedCount": "仅提交已暂存的内容（{{count}} 个文件）",
@@ -32935,6 +32946,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "无法读取仓库分支，请刷新检查后重试。",
+    "noMemberReview": "当前分支未找到 PR 或 MR",
     "gitlabAllowedFailure": "允许失败",
     "rerunUnsuccessful": "重新运行未成功的检查"
   },

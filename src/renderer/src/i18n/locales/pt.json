@@ -46,6 +46,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "Abrir controle de código-fonte de {{name}}",
+      "batchSync": "Sincronizar ({{count}})",
+      "batchPush": "Enviar ({{count}})",
+      "batchSynced": "{{repos}} sincronizados",
+      "syncHint": "Sincronize repositórios limpos que acompanham um branch remoto com o mesmo nome. Apenas pulls com avanço rápido e pushes normais são permitidos.",
+      "stageByHunk": "Preparar por bloco",
+      "unstageByHunk": "Remover da preparação por bloco",
+      "stageHunk": "Preparar bloco",
+      "unstageHunk": "Remover bloco da preparação",
+      "noHunks": "Nenhum bloco de texto disponível. Atualize ou use a ação para o arquivo inteiro.",
       "otherReposUnreadable": "Não foi possível ler os outros repositórios desta pasta de tarefas: {{reason}}",
       "statusReadFailed": "Não foi possível ler os repositórios desta pasta de tarefas. As ações Commit e Push ficam desativadas até que a atualização seja concluída com sucesso.",
       "updateHost": "Atualize o Orca em {{host}} e no computador usado para acessar esse host para ver aqui todos os repositórios desta pasta de tarefas.",
@@ -89,6 +99,7 @@
       "unavailableWarning": "Atualize ou exclua os repositórios indisponíveis para continuar.",
       "detached": "Faça checkout de uma branch antes de fazer commit ou push.",
       "hasConflicts": "Resolva os conflitos de mesclagem antes de fazer commit ou push.",
+      "changedMemberBranch": "Uma branch mudou. Selecione esse repositório ou volte para a branch planejada.",
       "mixedBranches": "As branches são diferentes. Selecione um repositório ou alinhe as branches para continuar.",
       "missingCheckout": "Restaure o checkout original em {{path}} e atualize.",
       "stagedCount": "{{count}} apenas em stage",
@@ -4223,7 +4234,7 @@
         "hosts": "Hosts e runtime",
         "agents": "Confiança de agentes e navegador",
         "mcp": "Servidores MCP",
-        "sourceControl": "Controle de código-fonte e GitHub",
+        "sourceControl": "Controle de código-fonte",
         "memberCount_one": "{{count}} membro",
         "memberCount_other": "{{count}} membros",
         "envCount": "{{count}} env",
@@ -33531,6 +33542,8 @@
   },
   "checks": {
     "rerunUnsuccessful": "Executar novamente as verificações malsucedidas",
+    "memberStatusFailed": "Não foi possível ler as branches dos repositórios. Atualize as verificações para tentar novamente.",
+    "noMemberReview": "Nenhum PR ou MR encontrado para esta branch",
     "gitlabAllowedFailure": "Falha permitida"
   },
   "nestedImport": {

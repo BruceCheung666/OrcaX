@@ -6,6 +6,7 @@ import {
   resolveSourceControlPickerBaseRef
 } from '../../../../../../shared/source-control/decisions/source-control-base-ref-resolution'
 import { useSourceControlBaseRefDefault } from './use-base-ref-default'
+import { useSourceControlScopeOwner } from '../panel/worktree-scope'
 
 export function useSourceControlBaseRefs({
   activeRepoConnectionId,
@@ -30,7 +31,8 @@ export function useSourceControlBaseRefs({
   remoteStatus: SourceControlWorktreeContext['remoteStatus']
   settings: SourceControlWorktreeContext['settings']
 }) {
-  const defaultBaseRef = useSourceControlBaseRefDefault({
+  const recoverMemberBase = useSourceControlScopeOwner()?.recoverMemberBase
+  const defaults = useSourceControlBaseRefDefault({
     activeRepoConnectionId,
     activeRepoExecutionHostId,
     activeRepoId,
@@ -38,25 +40,32 @@ export function useSourceControlBaseRefs({
     isFolder
   })
 
-  const normalizedWorktreeBaseRef = activeWorktreeBaseRef?.trim() || null
+  const defaultBaseRef = defaults?.defaultBaseRef ?? null
+  const pendingMemberBase = recoverMemberBase && !defaults
+  const creationBase = recoverMemberBase ? defaults?.memberCreationBaseRef : undefined
+  const normalizedWorktreeBaseRef = creationBase || activeWorktreeBaseRef?.trim() || null
   const normalizedRepoBaseRef = activeRepoWorktreeBaseRef?.trim() || null
   const baseRefOwnedByWorktree = normalizedWorktreeBaseRef !== null
   const pinnedBaseRef = normalizedWorktreeBaseRef ?? normalizedRepoBaseRef
 
-  const effectiveBaseRef = resolveSourceControlBaseRef({
-    worktreeBaseRef: normalizedWorktreeBaseRef,
-    reviewBaseRefName: hostedReview?.baseRefName,
-    repoBaseRef: normalizedRepoBaseRef,
-    defaultBaseRef
-  })
+  const effectiveBaseRef = pendingMemberBase
+    ? null
+    : resolveSourceControlBaseRef({
+        worktreeBaseRef: normalizedWorktreeBaseRef,
+        reviewBaseRefName: hostedReview?.baseRefName,
+        repoBaseRef: normalizedRepoBaseRef,
+        defaultBaseRef
+      })
   // Keep comparison separate from the effectiveBaseRef used for PR/rebase targets.
-  const compareBaseRef = resolveSourceControlCompareBaseRef({
-    enabled: settings?.sourceControlCompareAgainstUpstream ?? false,
-    worktreeBaseRef: normalizedWorktreeBaseRef,
-    repoBaseRef: normalizedRepoBaseRef,
-    upstreamName: remoteStatus?.upstreamName ?? null,
-    fallbackBaseRef: effectiveBaseRef
-  })
+  const compareBaseRef = pendingMemberBase
+    ? null
+    : resolveSourceControlCompareBaseRef({
+        enabled: settings?.sourceControlCompareAgainstUpstream ?? false,
+        worktreeBaseRef: normalizedWorktreeBaseRef,
+        repoBaseRef: normalizedRepoBaseRef,
+        upstreamName: remoteStatus?.upstreamName ?? null,
+        fallbackBaseRef: effectiveBaseRef
+      })
   const pickerBaseRef = resolveSourceControlPickerBaseRef({
     pinnedBaseRef,
     effectiveBaseRef

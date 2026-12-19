@@ -10,6 +10,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host
 import { subscribeWorktreeCommitDraftRetirement } from '@/lib/source-control/drafts/source-control-commit-draft-session'
 import type { TaskFolderSourceControlRoute } from '@/runtime/source-control/git/runtime-task-folder-client'
 
+export type WorkspaceBatchAction = 'commit' | 'sync' | 'push' | 'publish'
 export type TaskFolderError = {
   action: 'commit' | 'push'
   root: string
@@ -23,7 +24,7 @@ type ReviewSession = {
   drafts: Record<string, { message: string; reviewed: string }>
   excluded: Record<string, boolean>
   omitted: Record<string, Set<string>>
-  running: 'commit' | 'push' | null
+  running: WorkspaceBatchAction | null
 }
 
 // Sidebar changes unmount the panel. Keep selections and in-flight locks with the task.
@@ -129,7 +130,7 @@ export function taskFolderReviewPlan(
     .filter((entry) => entry.paths.length > 0)
   const fileCount = plan.reduce((sum, entry) => sum + entry.paths.length, 0)
   const legacy = repositories.some((repo) => !repo.error && !repo.statusToken)
-  const warning = reviewWarning(legacy, targets, t)
+  const warning = reviewWarning(legacy, targets, members, t)
   const fingerprint = JSON.stringify(
     plan.map(({ repo, paths }) => [repo.rootPath, repo.statusToken, paths])
   )
@@ -139,6 +140,7 @@ export function taskFolderReviewPlan(
 function reviewWarning(
   legacy: boolean,
   targets: MultiRepoRepositoryStatus[],
+  members: readonly TaskFolderMemberCheckout[],
   t: Translate
 ): string | null {
   if (legacy) {
@@ -162,7 +164,24 @@ function reviewWarning(
       'Resolve merge conflicts before committing or pushing.'
     )
   }
-  if (new Set(targets.map((repo) => repo.branch)).size > 1) {
+  const planned = new Map(
+    members
+      .filter((entry) => entry.mode === 'worktree')
+      .map((entry) => [entry.checkoutPath, entry.branch])
+  )
+  if (
+    targets.length > 1 &&
+    targets.some((repo) => planned.has(repo.rootPath) && planned.get(repo.rootPath) !== repo.branch)
+  ) {
+    return t(
+      'sourceControl.multiRepo.changedMemberBranch',
+      'A branch changed. Select that repository or return to its planned branch.'
+    )
+  }
+  if (
+    new Set(targets.map((repo) => repo.branch)).size > 1 &&
+    !targets.every((repo) => planned.get(repo.rootPath) === repo.branch)
+  ) {
     return t(
       'sourceControl.multiRepo.mixedBranches',
       'Branches differ. Select one repository or align the branches to continue.'

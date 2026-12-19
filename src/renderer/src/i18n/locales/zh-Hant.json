@@ -3131,7 +3131,7 @@
         "hosts": "主機與執行環境",
         "agents": "代理程式信任與瀏覽器",
         "mcp": "MCP 伺服器",
-        "sourceControl": "原始碼控制與 GitHub",
+        "sourceControl": "原始碼管理",
         "memberCount_one": "{{count}} 項",
         "memberCount_other": "{{count}} 項",
         "envCount": "{{count}} 個環境變數",
@@ -26212,6 +26212,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "開啟 {{name}} 的原始檔控制",
+      "batchSync": "同步（{{count}}）",
+      "batchPush": "推送（{{count}}）",
+      "batchSynced": "已同步 {{repos}}",
+      "syncHint": "選取的儲存庫須無未提交的變更，且追蹤同名的遠端分支。批次同步僅允許快進拉取與一般推送。",
+      "stageByHunk": "按區塊暫存",
+      "unstageByHunk": "按區塊取消暫存",
+      "stageHunk": "暫存此區塊",
+      "unstageHunk": "取消暫存此區塊",
+      "noHunks": "沒有可用的文字區塊。請重新整理或對整個檔案操作。",
       "otherReposUnreadable": "無法讀取此任務資料夾中的其他儲存庫：{{reason}}",
       "statusReadFailed": "無法讀取此任務資料夾中的儲存庫。重新整理成功後才能提交和推送。",
       "updateHost": "請在 {{host}} 和用來連線至該主機的中繼電腦上更新 Orca，才能在此看到此任務資料夾中的所有儲存庫。",
@@ -26254,6 +26264,7 @@
       "unavailableWarning": "請重新整理或排除無法使用的存放庫以繼續。",
       "detached": "請在提交或推送前檢出一個分支。",
       "hasConflicts": "請在提交或推送前解決合併衝突。",
+      "changedMemberBranch": "有儲存庫切換了分支。請單獨選取該儲存庫，或切回建立工作區時選定的分支。",
       "mixedBranches": "分支不一致。請選取單一存放庫或對齊分支以繼續。",
       "missingCheckout": "請先在 {{path}} 還原原始檢出，然後重新整理。",
       "stagedCount": "僅提交已暫存的內容（{{count}} 個檔案）",
@@ -32784,6 +32795,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "無法讀取儲存庫分支，請重新整理檢查以重試。",
+    "noMemberReview": "目前分支找不到 PR 或 MR",
     "gitlabAllowedFailure": "允許失敗",
     "rerunUnsuccessful": "重新執行未成功的檢查"
   },

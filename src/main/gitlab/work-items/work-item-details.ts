@@ -52,6 +52,12 @@ type GitLabRawMR = Parameters<typeof mapMRToWorkItem>[0] & {
   reviewers?: GitLabRawUser[] | null
 }
 
+type DetailOptions = {
+  includeReviewDetails?: boolean
+  markViewerComments?: boolean
+  pipelineOnly?: boolean
+}
+
 /** Return null for unresolved/unloadable items; include discussion, pipeline and optional review metadata. */
 export async function getWorkItemDetails(
   repoPath: string,
@@ -61,7 +67,7 @@ export async function getWorkItemDetails(
   connectionId?: string | null,
   projectRefOverride?: ProjectRef | null,
   localGitOptions: LocalGitExecOptions = {},
-  options: { includeReviewDetails?: boolean; markViewerComments?: boolean } = {}
+  options: DetailOptions = {}
 ): Promise<GitLabWorkItemDetails | null> {
   // Retain the list row's selected project to avoid same-number fork/upstream collisions.
   const projectRef =
@@ -148,7 +154,7 @@ async function fetchMRDetails(
   iid: number,
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {},
-  options: { includeReviewDetails?: boolean; markViewerComments?: boolean } = {}
+  options: DetailOptions = {}
 ): Promise<GitLabWorkItemDetails | null> {
   // Discussion can overlap MR details; child jobs need its head_pipeline ID.
   const [mrRes, comments] = await Promise.all([
@@ -160,16 +166,18 @@ async function fetchMRDetails(
       ],
       glabRepoExecOptions(repoPath, connectionId, localGitOptions)
     ),
-    fetchDiscussionComments(
-      repoPath,
-      projectRef,
-      'mr',
-      iid,
-      connectionId,
-      localGitOptions,
-      // Checks polling never reads viewerDidAuthor, so it skips the viewer lookup with the other review details.
-      options.markViewerComments ?? options.includeReviewDetails !== false
-    )
+    options.pipelineOnly
+      ? []
+      : fetchDiscussionComments(
+          repoPath,
+          projectRef,
+          'mr',
+          iid,
+          connectionId,
+          localGitOptions,
+          // Checks polling never reads viewerDidAuthor, so it skips the viewer lookup with the other review details.
+          options.markViewerComments ?? options.includeReviewDetails !== false
+        )
   ])
   const mrRaw = JSON.parse(mrRes.stdout) as GitLabRawMR
   const item: Omit<GitLabWorkItem, 'repoId'> = (() => {
@@ -189,14 +197,14 @@ async function fetchMRDetails(
           localGitOptions
         ).catch((error: unknown) => {
           // A partial job list must fail the read so Checks and the dialog keep what they showed.
-          if (error instanceof GitLabIncompletePaginationError) {
+          if (options.pipelineOnly || error instanceof GitLabIncompletePaginationError) {
             throw error
           }
           return []
         })
       : undefined
   // Checks needs pipeline/discussion data without the dialog's optional review enrichment.
-  const includeReviewDetails = options.includeReviewDetails !== false
+  const includeReviewDetails = !options.pipelineOnly && options.includeReviewDetails !== false
   const [reviewers, approvalState, files] = await Promise.all([
     includeReviewDetails
       ? fetchMRReviewers(repoPath, projectRef, iid, connectionId, localGitOptions).catch(() =>

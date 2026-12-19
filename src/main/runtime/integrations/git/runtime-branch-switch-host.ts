@@ -1,3 +1,4 @@
+import { isWorkspaceGitMemberId } from '../../../../shared/workspace/workspace-git-member'
 import type { AgentProcessVerdict } from '../../../../shared/agent-status/process/agent-process-presence'
 import type { Worktree } from '../../../../shared/worktree/types'
 import {
@@ -134,6 +135,10 @@ export function createBranchSwitchHost<P extends ConnectedPty>(
       worktree: Pick<Worktree, 'id' | 'hostId' | 'repoId'>,
       detached = false
     ) => {
+      if (isWorkspaceGitMemberId(worktree.id)) {
+        sources.notifyBranchChanged(worktree.repoId)
+        return
+      }
       const store = sources.getStore()
       try {
         const target = store ? worktreeRowTarget(store, worktree) : undefined

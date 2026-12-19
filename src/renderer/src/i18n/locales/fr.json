@@ -2756,7 +2756,7 @@
         "hosts": "Hôtes et runtime",
         "agents": "Confiance des agents et navigateur",
         "mcp": "Serveurs MCP",
-        "sourceControl": "Contrôle de code source et GitHub",
+        "sourceControl": "Contrôle de code source",
         "memberCount_one": "{{count}} membre",
         "memberCount_other": "{{count}} membres",
         "envCount": "{{count}} env",
@@ -26654,6 +26654,16 @@
   },
   "sourceControl": {
     "multiRepo": {
+      "openRepository": "Ouvrir le contrôle de code source de {{name}}",
+      "batchSync": "Synchroniser ({{count}})",
+      "batchPush": "Pousser ({{count}})",
+      "batchSynced": "{{repos}} synchronisés",
+      "syncHint": "Les dépôts doivent être propres et suivre une branche distante du même nom. Seuls les tirages en avance rapide et les envois normaux sont autorisés.",
+      "stageByHunk": "Indexer par bloc",
+      "unstageByHunk": "Désindexer par bloc",
+      "stageHunk": "Indexer ce bloc",
+      "unstageHunk": "Désindexer ce bloc",
+      "noHunks": "Aucun bloc de texte disponible. Actualisez ou agissez sur le fichier entier.",
       "otherReposUnreadable": "Impossible de lire les autres dépôts de ce dossier de tâches : {{reason}}",
       "statusReadFailed": "Impossible de lire les dépôts de ce dossier de tâches. Les actions Commit et Push restent indisponibles jusqu’à ce que l’actualisation réussisse.",
       "updateHost": "Mettez Orca à jour sur {{host}} et sur l’ordinateur par lequel vous accédez à cet hôte pour voir ici tous les dépôts de ce dossier de tâches.",
@@ -26697,6 +26707,7 @@
       "unavailableWarning": "Actualisez ou excluez les dépôts indisponibles pour continuer.",
       "detached": "Basculez sur une branche avant de commiter ou de pousser.",
       "hasConflicts": "Résolvez les conflits de fusion avant de commiter ou de pousser.",
+      "changedMemberBranch": "Une branche a changé. Sélectionnez ce dépôt ou revenez à la branche prévue.",
       "mixedBranches": "Les branches diffèrent. Sélectionnez un seul dépôt ou alignez les branches pour continuer.",
       "missingCheckout": "Restaurez le checkout d’origine à {{path}}, puis actualisez.",
       "stagedCount": "{{count}} uniquement indexés",
@@ -33495,6 +33506,8 @@
     }
   },
   "checks": {
+    "memberStatusFailed": "Impossible de lire les branches des dépôts. Actualisez les vérifications pour réessayer.",
+    "noMemberReview": "Aucune PR ou MR trouvée pour cette branche",
     "gitlabAllowedFailure": "Échec autorisé",
     "rerunUnsuccessful": "Relancer les échecs"
   },

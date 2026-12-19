@@ -23,12 +23,14 @@ export type CollectMultiRepoStatusOptions = {
 const MAX_STATUS_CONCURRENCY = 4
 
 function parsePorcelainV2Status(stdout: string): {
+  head?: string
   branch: string | null
   upstream: string | null
   ahead: number
   behind: number
   changes: MultiRepoFileChange[]
 } {
+  let head: string | undefined
   let branch: string | null = null
   let upstream: string | null = null
   let ahead = 0
@@ -39,6 +41,13 @@ function parsePorcelainV2Status(stdout: string): {
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]
     if (!token) {
+      continue
+    }
+    if (token.startsWith('# branch.oid ')) {
+      const value = token.slice('# branch.oid '.length).trim()
+      if (/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(value)) {
+        head = value
+      }
       continue
     }
     if (token.startsWith('# branch.head ')) {
@@ -96,7 +105,7 @@ function parsePorcelainV2Status(stdout: string): {
     }
   }
 
-  return { branch, upstream, ahead, behind, changes }
+  return { head, branch, upstream, ahead, behind, changes }
 }
 
 async function statusToken(
@@ -174,6 +183,7 @@ async function queryRepoStatus(
         'status',
         '--porcelain=v2',
         '--branch',
+        '--ahead-behind',
         '-uall',
         '-z'
       ],
