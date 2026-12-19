@@ -12,6 +12,7 @@ import {
 import type { Project } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import { worktreeSettingsMembers } from '../worktrees/worktree-settings-members'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
@@ -211,10 +212,14 @@ export function ProjectSettingsHub({
         <SettingsNavigationRow
           icon={<GitFork className="size-4" />}
           title={t('settings.project.hub.worktrees', 'Worktrees & files')}
-          description={t(
-            'settings.project.hub.worktreesDesc',
-            'Shared paths, sparse checkout presets, and formatter'
-          )}
+          description={
+            isFolderRepo(repo) && !worktreeSettingsMembers(repo, project).length
+              ? t('settings.repositoryFormatter.710343e374', 'Formatter command')
+              : t(
+                  'settings.project.hub.worktreesDesc',
+                  'Shared paths, sparse checkout presets, and formatter'
+                )
+          }
           onClick={() => onOpenSubpage('worktrees')}
         />
         {isLocalWindowsProject ? (

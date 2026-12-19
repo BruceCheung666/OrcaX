@@ -3,8 +3,11 @@ import { toast } from 'sonner'
 import type { AppState } from '../types'
 import type { Project } from '../../../../shared/project/project-types'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
-import { runtimeEnvironmentSupportsCapability } from '../../runtime/rpc/compatibility/runtime-capability-proof'
-import { WORKSPACE_RESOURCES_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
+import { runtimeEnvironmentSupportsCapabilities } from '../../runtime/rpc/compatibility/runtime-capability-proof'
+import {
+  WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY,
+  workspacePlanCapabilities
+} from '../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import { notifyInstalledAgentSkillsChanged } from '@/hooks/skills/discovery/installed-agent-skill-discovery'
 import type { RepoSlice } from '../repos/repo-state'
 import { getProjectSetupRuntimeTarget } from './project-host-routing'
@@ -26,17 +29,28 @@ import { translate } from '@/i18n/i18n'
 
 async function checkWorkspaceConfigSupport(
   target: ReturnType<typeof getProjectSetupRuntimeTarget>,
-  config: Project['config']
+  config: Project['config'],
+  members?: Project['members']
 ): Promise<void> {
-  if (
-    target.kind === 'environment' &&
-    (config?.workspaceMode || config?.workspaceTemplates) &&
-    !(await runtimeEnvironmentSupportsCapability(
-      target.environmentId,
-      WORKSPACE_RESOURCES_RUNTIME_CAPABILITY
-    ))
-  ) {
-    throw new Error('Update Orca on the project host to save workspace settings.')
+  if (target.kind !== 'environment') {
+    return
+  }
+  const memberWorktrees = members?.some(
+    (member) => member.sparsePresets || member.worktreeSharedPaths
+  )
+  if (!memberWorktrees && !config?.workspaceMode && !config?.workspaceTemplates) {
+    return
+  }
+  const resources = config?.workspaceTemplates?.flatMap((template) => template.resources)
+  const required = new Set(workspacePlanCapabilities({ resources }))
+  if (memberWorktrees) {
+    required.add(WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY)
+  }
+  const supported = await runtimeEnvironmentSupportsCapabilities(target.environmentId, [
+    ...required
+  ])
+  if (supported.includes(false)) {
+    throw new Error('Update OrcaX on the project host to save workspace settings.')
   }
 }
 
@@ -49,8 +63,8 @@ export function createProjectUpdateActions(
       try {
         // Why: the caller names the host whose project row it edits; focus never picks it.
         const target = getProjectSetupRuntimeTarget(hostId)
-        if (target.kind === 'environment' && updates.config) {
-          await checkWorkspaceConfigSupport(target, updates.config)
+        if (target.kind === 'environment') {
+          await checkWorkspaceConfigSupport(target, updates.config, updates.members)
         }
         const outboundUpdates =
           target.kind !== 'local' && updates.members

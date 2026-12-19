@@ -17,6 +17,7 @@ export type {
 } from './cloud/project-cloud-target-types'
 
 export type {
+  MemberSparsePreset,
   ProjectAgentDefaults,
   ProjectAwsSecretsManagerConnector,
   ProjectConfig,

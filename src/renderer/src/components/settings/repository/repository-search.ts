@@ -15,6 +15,7 @@ import {
   getRepositoryGitWorktreeSearchEntries,
   getRepositoryGitWorktreeSearchMetadata
 } from './worktrees/repository-git-worktree-search-entries'
+import { worktreeSettingsMembers } from './worktrees/worktree-settings-members'
 import { getRepositoryFormatterSearchEntry } from './RepositoryFormatterSection'
 import { getRepositoryAgentTrustSearchEntry } from './RepositoryAgentTrustSection'
 import { getRepositoryBrowserProfileSearchEntry } from './RepositoryBrowserProfileSection'
@@ -229,6 +230,9 @@ export function getRepositoryPaneSearchEntries(
   if (!isFolderRepo(repo)) {
     add('worktrees', ...getRepositoryGitWorktreeSearchEntries(repo, t))
     add('hooks', ...getRepositoryWorkspaceCleanupSearchEntries(repo, t))
+  } else if (worktreeSettingsMembers(repo, options.project).length > 0) {
+    const { sharedPaths, sparsePresets } = getRepositoryGitWorktreeSearchMetadata(repo, t)
+    add('worktrees', ...sharedPaths, ...sparsePresets)
   }
   add('general', parts.sidebarVisibility)
   entries.push(parts.removeProject)
@@ -244,7 +248,10 @@ export function getRepositoryPaneSearchMetadata(
   t: Translate = translate
 ) {
   const parts = getRepositorySearchParts(repo, options, t)
-  const worktrees = isFolderRepo(repo) ? undefined : getRepositoryGitWorktreeSearchMetadata(repo, t)
+  const worktrees =
+    !isFolderRepo(repo) || worktreeSettingsMembers(repo, options.project).length > 0
+      ? getRepositoryGitWorktreeSearchMetadata(repo, t)
+      : undefined
   const identity = [
     parts.agentTrust,
     parts.browserProfile,
@@ -264,7 +271,7 @@ export function getRepositoryPaneSearchMetadata(
   if (parts.projectRuntime) {
     identity.push(parts.projectRuntime)
   }
-  if (worktrees) {
+  if (worktrees && !isFolderRepo(repo)) {
     identity.push(...worktrees.identity)
   }
   return {

@@ -1,6 +1,6 @@
+import CreateWorkspaceProjectDialog from '@/components/sidebar/project-admission/menu/CreateWorkspaceProjectDialog'
 import { getRepositoryPresenceSearchEntries } from '@/components/settings/repository/repository-project-presence-search'
 import { ProjectSettingsSubpageView } from '@/components/settings/repository/project/ProjectSettingsSubpageView'
-import CreateWorkspaceProjectDialog from '@/components/sidebar/project-admission/menu/CreateWorkspaceProjectDialog'
 import { defineFixture } from '@/component-fixtures/component-fixture'
 import { WorkspaceResources } from '@/components/right-sidebar/source-control/panel/WorkspaceResources'
 import { makeWorktree } from '@/components/worktree-jump/worktree-jump-palette-test-fixtures'
@@ -24,10 +24,26 @@ const project: Project = {
   createdAt: 0,
   updatedAt: 0,
   members: [
-    { id: 'web', repoId: 'web', kind: 'git', displayName: 'web' },
+    {
+      id: 'web',
+      repoId: 'web',
+      kind: 'git',
+      displayName: 'web',
+      worktreeSharedPaths: ['.env.local', 'tools/cache'],
+      sparsePresets: [
+        {
+          id: 'checkout',
+          name: 'Checkout UI',
+          directories: ['apps/checkout', 'packages/ui'],
+          createdAt: 1_760_000_000_000,
+          updatedAt: 1_760_000_000_000
+        }
+      ]
+    },
     {
       id: 'api',
-      repoId: 'api',
+      sourcePath: '/projects/payments-api',
+      sourceHostId: 'local',
       kind: 'git',
       displayName: 'payments-api',
       defaultBaseBranch: 'develop'
@@ -71,8 +87,8 @@ export const create = defineFixture({
     setComposerWorkspacePlan(
       project.id,
       [
-        { resourceId: 'web', baseRef: 'main' },
-        { resourceId: 'api', branch: 'feature/order-api' },
+        { resourceId: 'web', baseRef: 'main', sparsePresetId: 'checkout' },
+        { resourceId: 'api', mode: 'existing-branch', branch: 'feature/order-api' },
         { resourceId: 'docs' }
       ],
       { directory: 'order-integration', branch: 'feature/order-ui' }
@@ -94,36 +110,43 @@ export const create = defineFixture({
   }
 })
 
-export const general = defineFixture({
-  width: 520,
-  setup: () => {
-    Object.assign(window.api, {
-      jira: { ...window.api.jira, status: async () => ({ connected: false, viewer: null }) }
-    })
-  },
-  store: { projects: [{ ...project, isStandalone: true }], repos: [host, repo] },
-  render: () => (
-    <ProjectSettingsSubpageView
-      subpage="general"
-      repo={host}
-      project={{ ...project, isStandalone: true }}
-      yamlHooks={null}
-      selectedHostId="local"
-      settings={null}
-      repoOwnerSettings={null}
-      isLocalWindowsProject={false}
-      wslAvailable={false}
-      wslDistros={[]}
-      wslCapabilitiesLoading={false}
-      runtimeSessionSummary={{ liveTerminalCount: 0, activeTaskCount: 0 }}
-      projectRuntimeEntries={[]}
-      sidebarVisibilityEntry={getRepositoryPresenceSearchEntries(host).sidebarVisibility}
-      hooksSection={null}
-      updateSelectedRepo={() => {}}
-      refreshRepoWorktrees={() => {}}
-    />
-  )
-})
+function projectSettings(subpage: 'general' | 'worktrees') {
+  return defineFixture({
+    width: 520,
+    setup: () => {
+      Object.assign(window.api, {
+        jira: { ...window.api.jira, status: async () => ({ connected: false, viewer: null }) }
+      })
+    },
+    store: { projects: [{ ...project, isStandalone: true }], repos: [host, repo] },
+    render: () => (
+      <ProjectSettingsSubpageView
+        subpage={subpage}
+        repo={host}
+        project={{ ...project, isStandalone: true }}
+        yamlHooks={null}
+        selectedHostId="local"
+        settings={null}
+        repoOwnerSettings={null}
+        isLocalWindowsProject={false}
+        wslAvailable={false}
+        wslDistros={[]}
+        wslCapabilitiesLoading={false}
+        runtimeSessionSummary={{ liveTerminalCount: 0, activeTaskCount: 0 }}
+        projectRuntimeEntries={[]}
+        sidebarVisibilityEntry={getRepositoryPresenceSearchEntries(host).sidebarVisibility}
+        hooksSection={null}
+        updateProject={async () => true}
+        updateSelectedRepo={() => {}}
+        refreshRepoWorktrees={() => {}}
+      />
+    )
+  })
+}
+
+export const general = projectSettings('general')
+export const worktrees = projectSettings('worktrees')
+
 const worktree = makeWorktree('billing', 'Billing', {
   workspaceId: 'billing',
   projectId: project.id,

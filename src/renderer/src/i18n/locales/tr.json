@@ -3150,6 +3150,10 @@
         "identityDesc": "Ad, simge ve proje genelindeki varsayılanlar."
       },
       "worktrees": {
+        "member": "Üye depo",
+        "scope": "Bu projedeki yeni çalışma ağaçlarına uygulanır.",
+        "single": "Tek depo için checkout",
+        "invalidPath": "Bu depo içinde göreli bir yol girin.",
         "defaultsTitle": "Worktree varsayılanları",
         "defaultsDesc": "Yeni worktree'ler için varsayılan branch, dizin ve görünürlük."
       },
@@ -33455,6 +33459,8 @@
       "general": "Görünen ad, proje dizini, simge, Jira projesi ve kenar çubuğu görünürlüğü"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "{{name}} için checkout ön ayarı",
+      "missingPreset": "Ön ayar kullanılamıyor",
       "templates": "Şablonlar",
       "saveTemplate": "Şablon olarak kaydet",
       "templateName": "Şablon adı",
@@ -33487,8 +33493,7 @@
       "include": "{{name}} dahil et",
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
-      "selected_other": "{{count}} / {{total}}",
-      "isolated": "Yeni çalışma ağacı"
+      "selected_other": "{{count}} / {{total}}"
     }
   },
   "orchestration": {

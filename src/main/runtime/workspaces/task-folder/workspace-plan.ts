@@ -18,7 +18,7 @@ import {
 import type { CreateWorktreeArgs } from '../../../../shared/worktree/create-types'
 import type { Store } from '../../../persistence/loading-store/store'
 import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
-import { selectTaskMembers } from './select-task-members'
+import { memberWorktreeFiles, selectTaskMembers } from './select-task-members'
 
 export type WorkspacePlanStore = Pick<Store, 'getRepo'> &
   Partial<Pick<Store, 'getProjects' | 'getProjectHostSetups' | 'getRepos'>>
@@ -36,6 +36,9 @@ export type ResolvedWorkspaceResource = {
   branch?: string
   baseRef?: string
   relativePath?: string
+  worktreeSharedPaths?: string[]
+  sparsePresetId?: string
+  sparseDirectories?: string[]
 }
 
 export type ManagedWorkspacePlan = WorkspaceNaming & {
@@ -62,7 +65,8 @@ function segmentFor(name: string, index: number): string {
 export function resolveResources(
   store: WorkspacePlanStore,
   repo: Repo,
-  resources: readonly ProjectMember[]
+  resources: readonly ProjectMember[],
+  choices?: ReadonlyMap<string, WorkspaceResourceChoice>
 ): ResolvedWorkspaceResource[] {
   const host = getRepoExecutionHostId(repo)
   const repos = store.getRepos?.()
@@ -130,6 +134,7 @@ export function resolveResources(
       ...(resource.repoId ? { repoId: resource.repoId } : {}),
       ...(resource.relativePath ? { relativePath: resource.relativePath } : {}),
       ...(resource.defaultRemote ? { defaultRemote: resource.defaultRemote } : {}),
+      ...memberWorktreeFiles(resource, choices?.get(resource.id)),
       defaultBaseBranch: resource.defaultBaseBranch ?? linked?.worktreeBaseRef
     }
   })
@@ -232,7 +237,7 @@ export function resolveManagedWorkspacePlan(
       'The project resources changed. Reopen the workspace and select resources again.'
     )
   }
-  const resolved = resolveResources(store, repo, selected)
+  const resolved = resolveResources(store, repo, selected, choices)
   for (const resource of resolved) {
     const choice = choices.get(resource.memberId)
     const original =
@@ -244,7 +249,7 @@ export function resolveManagedWorkspacePlan(
       choice?.mode &&
       (resource.kind === 'folder'
         ? choice.mode !== 'shared'
-        : !['worktree', 'existing'].includes(choice.mode))
+        : !['worktree', 'existing-branch', 'existing'].includes(choice.mode))
     ) {
       throw new Error('Invalid workspace resource mode')
     }
@@ -252,7 +257,7 @@ export function resolveManagedWorkspacePlan(
     if (resource.mode === 'existing' && !resource.repoId) {
       throw new Error('Only registered repositories can use their existing checkout')
     }
-    if (resource.mode !== 'worktree') {
+    if (resource.mode === 'existing' || resource.mode === 'shared') {
       if (base || choice?.branch) {
         throw new Error('Shared resources cannot have branch overrides')
       }
@@ -261,8 +266,14 @@ export function resolveManagedWorkspacePlan(
     if (choice?.branch !== undefined) {
       resource.branch = gitRef(choice.branch)
       if (!validWorkspaceBranch(resource.branch)) {
-        throw new Error(`Invalid new branch for ${resource.displayName}.`)
+        throw new Error(`Invalid branch for ${resource.displayName}.`)
       }
+    }
+    if (resource.mode === 'existing-branch') {
+      if (!resource.branch || base !== undefined) {
+        throw new Error(`Choose an existing branch without a base for ${resource.displayName}.`)
+      }
+      continue
     }
     if (base !== undefined) {
       resource.baseRef = gitRef(base)

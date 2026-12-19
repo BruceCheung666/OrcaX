@@ -1,7 +1,11 @@
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
-import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
+import {
+  isFolderWorkspaceInstanceId,
+  splitWorktreeIdForFilesystem
+} from '../../../../shared/worktree/id'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import { beginTerminalInstall } from '../../../workspaces/removal/watcher-removal-gate'
+import type { PtySpawnOperationState } from '../spawn/spawn-operation-state'
 
 export function isClaudeLaunchCommand(command: string | undefined): boolean {
   if (!command) {
@@ -28,12 +32,17 @@ export function recoverFreshSpawnProviderRouting(
 }
 
 export function beginPtySpawnForWorktree(
-  worktreeId: string | undefined,
+  { worktreeId, connectionId }: Pick<PtySpawnOperationState['args'], 'worktreeId' | 'connectionId'>,
   cwd: string | undefined,
-  connectionId: string | null | undefined
+  resolveStartupCwd: PtySpawnOperationState['deps']['resolvePtySpawnStartupCwd']
 ): () => void {
+  // A folder instance ID encodes the shared project path, even when it owns a separate directory.
+  const folderRoot =
+    worktreeId && isFolderWorkspaceInstanceId(worktreeId)
+      ? resolveStartupCwd(worktreeId, '.', undefined, connectionId)
+      : undefined
   const worktreePath = worktreeId
-    ? splitWorktreeIdForFilesystem(worktreeId)?.worktreePath
+    ? (folderRoot ?? splitWorktreeIdForFilesystem(worktreeId)?.worktreePath)
     : undefined
   const installPaths = new Map<string, string>()
   for (const candidate of [worktreePath, cwd]) {

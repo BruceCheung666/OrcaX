@@ -214,8 +214,8 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
     const help: Record<string, string> = {
       action: '--action <action>      attach, detach or retry a resource',
       member: '--member <id>          Project resource ID',
-      mode: '--mode <mode>          worktree, existing or shared',
-      branch: '--branch <name>        New branch for this resource'
+      mode: '--mode <mode>          worktree, existing-branch, existing or shared',
+      branch: '--branch <name>        Branch to create or check out with --mode existing-branch'
     }
     if (Object.hasOwn(help, flag)) {
       return help[flag]

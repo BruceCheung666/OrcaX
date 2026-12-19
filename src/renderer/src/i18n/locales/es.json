@@ -2148,6 +2148,10 @@
         "identityDesc": "Nombre, icono y valores predeterminados del proyecto."
       },
       "worktrees": {
+        "member": "Repositorio miembro",
+        "scope": "Se aplica a los nuevos árboles de trabajo de este proyecto.",
+        "single": "Extracción de un solo repositorio",
+        "invalidPath": "Introduce una ruta relativa dentro de este repositorio.",
         "defaultsTitle": "Valores predeterminados de worktrees",
         "defaultsDesc": "Rama predeterminada, directorio y visibilidad para nuevos worktrees."
       },
@@ -34078,6 +34082,8 @@
       "general": "Nombre para mostrar, directorio del proyecto, icono, proyecto de Jira y visibilidad en la barra lateral"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "Preajuste de extracción para {{name}}",
+      "missingPreset": "Preajuste no disponible",
       "templates": "Plantillas",
       "saveTemplate": "Guardar como plantilla",
       "templateName": "Nombre de la plantilla",
@@ -34111,8 +34117,7 @@
       "selected": "{{count}} de {{total}}",
       "selected_one": "{{count}} de {{total}}",
       "selected_many": "{{count}} de {{total}}",
-      "selected_other": "{{count}} de {{total}}",
-      "isolated": "Nuevo árbol de trabajo"
+      "selected_other": "{{count}} de {{total}}"
     }
   },
   "orchestration": {

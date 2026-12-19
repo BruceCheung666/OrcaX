@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus, RefreshCcw } from 'lucide-react'
-import type { SparsePreset } from '../../../../../../shared/worktree/create-types'
+import type { MemberSparsePreset } from '../../../../../../shared/project/project-types'
+import type { SparsePresetsLoadStatus } from '@/store/slices/worktrees/create/sparse-presets'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   parseSparsePresetDirectories,
@@ -18,12 +19,13 @@ import { appStoreActions } from '@/store/actions'
 
 type SparsePresetSettingsSectionProps = {
   repoId: string
+  onEditingChange?: (editing: boolean) => void
 }
 
 export function SparsePresetSettingsSection({
-  repoId
+  repoId,
+  onEditingChange
 }: SparsePresetSettingsSectionProps): React.JSX.Element {
-  const t = useTranslate()
   const repo = useAppStoreKey('repos', (repos) => repos.find((entry) => entry.id === repoId))
   const presets = useAppStoreEntry('sparsePresetsByRepo', repoId)
   const loadStatus = useAppStoreEntry(
@@ -32,10 +34,52 @@ export function SparsePresetSettingsSection({
     (entry) => entry ?? 'idle'
   )
   const loadError = useAppStoreEntry('sparsePresetsErrorByRepo', repoId)
-  const fetchSparsePresets = appStoreActions.fetchSparsePresets
-  const saveSparsePreset = appStoreActions.saveSparsePreset
-  const removeSparsePreset = appStoreActions.removeSparsePreset
+  const reload = useCallback(() => appStoreActions.fetchSparsePresets(repoId), [repoId])
+  return (
+    <SparsePresetList
+      presets={presets}
+      onEditingChange={onEditingChange}
+      loadStatus={loadStatus}
+      loadError={loadError}
+      reload={reload}
+      repoRootPath={repo?.path}
+      repoConnectionId={repo?.connectionId ?? undefined}
+      savePreset={(values) => appStoreActions.saveSparsePreset({ ...values, repoId })}
+      removePreset={(presetId) => appStoreActions.removeSparsePreset({ repoId, presetId })}
+    />
+  )
+}
 
+type SparsePresetListProps = {
+  presets: readonly MemberSparsePreset[] | undefined
+  loadStatus?: SparsePresetsLoadStatus
+  loadError?: string
+  reload?: () => Promise<void>
+  repoRootPath?: string
+  repoConnectionId?: string
+  savePreset: (values: {
+    id?: string
+    name: string
+    directories: string[]
+  }) => Promise<MemberSparsePreset | null>
+  removePreset: (presetId: string) => Promise<void>
+  onEditingChange?: (editing: boolean) => void
+  disabled?: boolean
+}
+
+export function SparsePresetList({
+  presets,
+  loadStatus,
+  loadError,
+  reload,
+  repoRootPath,
+  repoConnectionId,
+  savePreset,
+  removePreset,
+  onEditingChange,
+  disabled
+}: SparsePresetListProps): React.JSX.Element {
+  const t = useTranslate()
   const [draft, setDraft] = useState<SparsePresetDraft | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
@@ -45,6 +89,15 @@ export function SparsePresetSettingsSection({
   const sectionRef = useRef<HTMLElement | null>(null)
   const returnPresetIdRef = useRef<string | null>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
+  const editing = draft !== null
+  useEffect(() => {
+    if (!editing || !onEditingChange) {
+      return
+    }
+    onEditingChange(true)
+    return () => onEditingChange(false)
+  }, [editing, onEditingChange])
+
   const closeDraft = (): void => {
     setDraft(null)
     setOperationError(null)
@@ -70,13 +123,13 @@ export function SparsePresetSettingsSection({
 
   useEffect(() => {
     if (presets === undefined && loadStatus === 'idle') {
-      void fetchSparsePresets(repoId).catch((error: unknown) => {
+      void reload?.().catch((error: unknown) => {
         if (mountedRef.current) {
           setOperationError(readIpcErrorDetail(error) ?? 'Failed to load sparse presets.')
         }
       })
     }
-  }, [fetchSparsePresets, loadStatus, mountedRef, presets, repoId])
+  }, [reload, loadStatus, mountedRef, presets])
 
   const sortedPresets = presets ?? []
   const parsedDirectories = draft ? parseSparsePresetDirectories(draft.directoriesText, t) : null
@@ -88,6 +141,7 @@ export function SparsePresetSettingsSection({
     !!draft &&
     presets !== undefined &&
     !submitting &&
+    !disabled &&
     !nameError &&
     parsedDirectories !== null &&
     !parsedDirectories.error
@@ -108,7 +162,7 @@ export function SparsePresetSettingsSection({
     })
   }
 
-  const startEditPreset = (preset: SparsePreset): void => {
+  const startEditPreset = (preset: MemberSparsePreset): void => {
     if (draft || presets === undefined || deletingPresetId) {
       return
     }
@@ -131,8 +185,7 @@ export function SparsePresetSettingsSection({
     setSubmitting(true)
     setOperationError(null)
     try {
-      const saved = await saveSparsePreset({
-        repoId,
+      const saved = await savePreset({
         id: draft.presetId,
         name: trimmedName,
         directories: parsedDirectories.directories
@@ -158,7 +211,7 @@ export function SparsePresetSettingsSection({
     }
   }
 
-  const handleDeletePreset = async (preset: SparsePreset): Promise<void> => {
+  const handleDeletePreset = async (preset: MemberSparsePreset): Promise<void> => {
     if (draft || deletingPresetId) {
       return
     }
@@ -170,7 +223,7 @@ export function SparsePresetSettingsSection({
     setOperationError(null)
     try {
       // SSH persistence can fail after confirmation; retain edit state until removal succeeds.
-      await removeSparsePreset({ repoId, presetId: preset.id })
+      await removePreset(preset.id)
       if (mountedRef.current) {
         setConfirmingDeleteId(null)
       }
@@ -203,8 +256,8 @@ export function SparsePresetSettingsSection({
       onCancel={closeDraft}
       submitting={submitting}
       onSave={() => void handleSaveDraft()}
-      repoRootPath={repo?.path}
-      repoConnectionId={repo?.connectionId ?? undefined}
+      repoRootPath={repoRootPath}
+      repoConnectionId={repoConnectionId}
     />
   ) : null
 
@@ -227,7 +280,7 @@ export function SparsePresetSettingsSection({
             variant="outline"
             size="sm"
             onClick={startNewPreset}
-            disabled={!!draft || presets === undefined || deletingPresetId !== null}
+            disabled={disabled || !!draft || presets === undefined || deletingPresetId !== null}
           >
             <Plus className="size-3.5" />
             {t('auto.components.settings.SparsePresetSettingsSection.683e781027', 'New preset')}
@@ -265,7 +318,7 @@ export function SparsePresetSettingsSection({
                   disabled={loadStatus === 'loading'}
                   onClick={() => {
                     setOperationError(null)
-                    void fetchSparsePresets(repoId).catch((error: unknown) => {
+                    void reload?.().catch((error: unknown) => {
                       if (mountedRef.current) {
                         setOperationError(
                           readIpcErrorDetail(error) ?? 'Failed to load sparse presets.'
@@ -300,7 +353,7 @@ export function SparsePresetSettingsSection({
                   preset={preset}
                   confirmingDeleteId={confirmingDeleteId}
                   deletingPresetId={deletingPresetId}
-                  submitting={submitting || !!draft}
+                  submitting={disabled || submitting || !!draft}
                   onEdit={startEditPreset}
                   onDelete={handleDeletePreset}
                   onClearDeleteConfirm={() => setConfirmingDeleteId(null)}

@@ -2095,6 +2095,10 @@
         "identityDesc": "이름, 아이콘 및 프로젝트 전체 기본값입니다."
       },
       "worktrees": {
+        "member": "멤버 저장소",
+        "scope": "이 프로젝트에서 새로 만드는 작업 트리에 적용됩니다.",
+        "single": "단일 저장소 체크아웃",
+        "invalidPath": "저장소 내부의 상대 경로를 입력하세요.",
         "defaultsTitle": "워크트리 기본값",
         "defaultsDesc": "새 워크트리의 기본 브랜치, 디렉터리 및 표시 여부입니다."
       },
@@ -33482,6 +33486,8 @@
       "general": "표시 이름, 프로젝트 디렉터리, 아이콘, Jira 프로젝트 및 사이드바 표시 여부"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "{{name}}의 체크아웃 프리셋",
+      "missingPreset": "사용할 수 없는 프리셋",
       "templates": "템플릿",
       "saveTemplate": "템플릿으로 저장",
       "templateName": "템플릿 이름",
@@ -33514,8 +33520,7 @@
       "include": "{{name}} 포함",
       "selected": "{{total}}개 중 {{count}}개",
       "selected_one": "{{total}}개 중 {{count}}개",
-      "selected_other": "{{total}}개 중 {{count}}개",
-      "isolated": "새 워크트리"
+      "selected_other": "{{total}}개 중 {{count}}개"
     }
   },
   "orchestration": {

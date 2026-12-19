@@ -70,7 +70,11 @@ export async function prepareFolderWorktreeSetup(args: {
       settings: args.settings,
       runtimeTarget: args.runtimeTarget(),
       shouldUseSetupRunner: args.shouldUseSetupRunner,
-      identity: { worktreeId: worktree.id, displayName: worktree.displayName }
+      identity: {
+        worktreeId: worktree.id,
+        displayName: worktree.displayName,
+        managed: !!worktree.workspaceId
+      }
     })
   } catch (error) {
     console.error(`[hooks] setup preparation failed for ${worktree.path}:`, error)

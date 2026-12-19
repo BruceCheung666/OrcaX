@@ -1,4 +1,32 @@
 import type { ProjectMember } from '../../../../shared/project/project-types'
+import { memberWorktreePath } from '../../../../shared/workspace/member-worktree-path'
+import type { WorkspaceResourceChoice } from '../../../../shared/workspace/workspace'
+import { normalizeSparsePresetDirectories } from '../../../ipc/repos/sparse-preset-validation'
+
+export function memberWorktreeFiles(member: ProjectMember, choice?: WorkspaceResourceChoice) {
+  const { sparsePresetId, mode } = choice ?? {}
+  if (member.kind !== 'git' || mode === 'existing' || mode === 'shared') {
+    if (sparsePresetId !== undefined) {
+      throw new Error('Sparse checkout requires a new Git worktree.')
+    }
+    return {}
+  }
+  const paths = member.worktreeSharedPaths?.length
+    ? { worktreeSharedPaths: member.worktreeSharedPaths }
+    : {}
+  if (sparsePresetId === undefined) {
+    return paths
+  }
+  const preset = member.sparsePresets?.find((entry) => entry.id === sparsePresetId)
+  if (!preset || preset.directories.some((dir) => memberWorktreePath(dir) !== dir)) {
+    throw new Error(`Choose an available sparse checkout preset for ${member.displayName}.`)
+  }
+  return {
+    ...paths,
+    sparsePresetId,
+    sparseDirectories: normalizeSparsePresetDirectories(preset.directories)
+  }
+}
 
 export function selectTaskMembers(
   members: readonly ProjectMember[],

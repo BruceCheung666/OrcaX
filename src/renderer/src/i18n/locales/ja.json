@@ -2095,6 +2095,10 @@
         "identityDesc": "名前、アイコン、プロジェクト全体のデフォルト設定。"
       },
       "worktrees": {
+        "member": "メンバーリポジトリ",
+        "scope": "このプロジェクトで新規作成するワークツリーに適用されます。",
+        "single": "単一リポジトリのチェックアウト",
+        "invalidPath": "リポジトリ内の相対パスを入力してください。",
         "defaultsTitle": "ワークツリーのデフォルト",
         "defaultsDesc": "新しいワークツリーのデフォルトブランチ、ディレクトリ、表示設定。"
       },
@@ -33455,6 +33459,8 @@
       "general": "表示名、プロジェクトディレクトリ、アイコン、Jira プロジェクト、サイドバーの表示設定"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "{{name}} のチェックアウトプリセット",
+      "missingPreset": "プリセットを利用できません",
       "templates": "テンプレート",
       "saveTemplate": "テンプレートとして保存",
       "templateName": "テンプレート名",
@@ -33487,8 +33493,7 @@
       "include": "{{name}} を含める",
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
-      "selected_other": "{{count}} / {{total}}",
-      "isolated": "新規ワークツリー"
+      "selected_other": "{{count}} / {{total}}"
     }
   },
   "orchestration": {

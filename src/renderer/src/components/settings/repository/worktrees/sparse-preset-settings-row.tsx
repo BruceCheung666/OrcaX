@@ -1,5 +1,5 @@
 import { Bookmark, LoaderCircle, Pencil, Trash2 } from 'lucide-react'
-import type { SparsePreset } from '../../../../../../shared/worktree/create-types'
+import type { MemberSparsePreset } from '../../../../../../shared/project/project-types'
 import { cn } from '@/lib/class-names'
 import { Button } from '../../../ui/button'
 import { formatSparsePresetUpdatedAt } from './sparse-preset-date'
@@ -7,12 +7,12 @@ import { SparsePresetDirectoryPreview } from './sparse-preset-directory-preview'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 
 type SparsePresetSettingsRowProps = {
-  preset: SparsePreset
+  preset: MemberSparsePreset
   confirmingDeleteId: string | null
   deletingPresetId: string | null
   submitting: boolean
-  onEdit: (preset: SparsePreset) => void
-  onDelete: (preset: SparsePreset) => void
+  onEdit: (preset: MemberSparsePreset) => void
+  onDelete: (preset: MemberSparsePreset) => void
   onClearDeleteConfirm: () => void
 }
 
@@ -33,14 +33,16 @@ export function SparsePresetSettingsRow({
 
   return (
     <div data-settings-row="" className="py-3">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
         <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-muted/30">
           <Bookmark className="size-4 text-muted-foreground" />
         </div>
-        <div className="min-w-0 flex-1 space-y-2">
+        <div className="min-w-0 flex-1 basis-40 space-y-2">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h4 className="min-w-0 truncate text-sm font-medium">{preset.name}</h4>
-            <span className="text-[11px] text-muted-foreground">
+            <h4 className="min-w-0 truncate text-sm font-medium" title={preset.name}>
+              {preset.name}
+            </h4>
+            <span className="text-2xs text-muted-foreground">
               {preset.directories.length === 1
                 ? t(
                     'auto.components.settings.SparsePresetSettingsSection.9d3c087fc0',
@@ -52,7 +54,7 @@ export function SparsePresetSettingsRow({
                     { value0: preset.directories.length }
                   )}
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-2xs text-muted-foreground">
               {updatedLabel
                 ? t(
                     'auto.components.settings.SparsePresetSettingsSection.568d7e1e49',
@@ -67,7 +69,7 @@ export function SparsePresetSettingsRow({
           </div>
           <SparsePresetDirectoryPreview directories={preset.directories} />
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <Button
             type="button"
             variant="ghost"

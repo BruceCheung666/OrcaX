@@ -13,6 +13,31 @@ import { gitExecOptions } from '../worktree-operation-options'
 import { removeWorktree } from '../removal/worktree-removal'
 import { invalidateSparseCheckoutState } from '../sparse-checkout/worktree-sparse-checkout-cache'
 
+export async function checkoutSparseWorktree(
+  repoPath: string,
+  worktreePath: string,
+  branch: string,
+  directories: string[],
+  options: GitWorktreeExecOptions
+): Promise<void> {
+  const [checkoutWorkersArgs] = await Promise.all([
+    checkoutWorkersGitArgs(worktreePath, options),
+    // Why: init is a multi-step config migration that skips itself once begun, so it is never retried.
+    gitExecFileAsync(['sparse-checkout', 'init', '--cone'], gitExecOptions(worktreePath, options))
+  ])
+  await retryOnGitLockContention(() =>
+    gitExecFileAsync(['sparse-checkout', 'set', '--', ...directories], {
+      ...gitExecOptions(worktreePath, options),
+      admissionClass: 'checkout'
+    })
+  )
+  invalidateSparseCheckoutState(repoPath, worktreePath)
+  await gitExecFileAsync([...checkoutWorkersArgs, 'checkout', branch], {
+    ...gitExecOptions(worktreePath, options),
+    admissionClass: 'checkout'
+  })
+}
+
 export async function addSparseWorktree(
   repoPath: string,
   worktreePath: string,
@@ -36,22 +61,7 @@ export async function addSparseWorktree(
     )
     addResult = added.result
     created = true
-    const [checkoutWorkersArgs] = await Promise.all([
-      checkoutWorkersGitArgs(worktreePath, options),
-      // Why: init is a multi-step config migration that skips itself once begun, so it is never retried.
-      gitExecFileAsync(['sparse-checkout', 'init', '--cone'], gitExecOptions(worktreePath, options))
-    ])
-    await retryOnGitLockContention(() =>
-      gitExecFileAsync(['sparse-checkout', 'set', '--', ...directories], {
-        ...gitExecOptions(worktreePath, options),
-        admissionClass: 'checkout'
-      })
-    )
-    invalidateSparseCheckoutState(repoPath, worktreePath)
-    await gitExecFileAsync([...checkoutWorkersArgs, 'checkout', branch], {
-      ...gitExecOptions(worktreePath, options),
-      admissionClass: 'checkout'
-    })
+    await checkoutSparseWorktree(repoPath, worktreePath, branch, directories, options)
     added.updateCheckedOutLocalBase?.()
     return addResult
   } catch (error) {

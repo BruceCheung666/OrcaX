@@ -62,17 +62,22 @@ export async function runApprovedCreatedWorktreeSetup(
   if (!repo || !hooksRoot || (isFolderRepo(repo) && !isRepoOnCatalogHost(repo))) {
     return { status: 'not_configured' }
   }
+  const runtimeTarget = storedRepo
+    ? getLocalProjectWorktreeGitOptions(store, storedRepo)
+    : undefined
   const managed = worktree.workspaceId
-    ? await resolveManagedWorkspaceSetup(
-        hooksRoot,
-        {
+    ? await resolveManagedWorkspaceSetup({
+        project: repo,
+        rootPath: hooksRoot,
+        runtimeTarget,
+        workspace: {
           workspaceId: worktree.workspaceId,
           members: worktree.taskFolderMembers ?? [],
           getRegisteredMemberRepo: (id) => store.getRepo(id)
         },
-        'run',
-        { approvedSetupHash }
-      )
+        decision: 'run',
+        approved: { approvedScriptHash: approvedSetupHash }
+      })
     : undefined
   const yamlHooks = managed ? null : scopeHooksToRepoKind(repo, await loadHooksAsync(hooksRoot))
   const mismatch =
@@ -89,10 +94,15 @@ export async function runApprovedCreatedWorktreeSetup(
         repo,
         hooksRoot,
         setupScript,
-        storedRepo ? getLocalProjectWorktreeGitOptions(store, storedRepo) : undefined,
+        runtimeTarget,
         await resolveSetupRunnerShellAsync(store.getSettings()),
-        yamlHooks?.setupAgentStartupPolicy,
-        { worktreeId: worktree.id, displayName: worktree.displayName, workspacePath: worktree.path }
+        managed?.setupAgentStartupPolicy ?? yamlHooks?.setupAgentStartupPolicy,
+        {
+          worktreeId: worktree.id,
+          displayName: worktree.displayName,
+          workspacePath: worktree.path,
+          managed: !!managed
+        }
       )
     : undefined
   // The create already opened the command-less default tabs.

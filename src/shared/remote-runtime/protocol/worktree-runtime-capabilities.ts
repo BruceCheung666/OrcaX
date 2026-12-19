@@ -1,4 +1,4 @@
-import type { WorkspaceNaming } from '../../workspace/workspace'
+import type { WorkspacePlan } from '../../workspace/workspace'
 import { WORKSPACE_ATTACHMENT_RUNTIME_CAPABILITIES } from '../../workspace-attachments/workspace-attachment-capabilities'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../sidebar-list/feed/sidebar-inputs-switch'
 
@@ -19,10 +19,22 @@ export const WORKTREE_OPEN_EXISTING_BRANCH_V2_REQUEST_RUNTIME_CAPABILITY =
 
 export const WORKSPACE_NAMING_RUNTIME_CAPABILITY = 'workspace.naming.v1' as const
 export const WORKSPACE_RESOURCES_RUNTIME_CAPABILITY = 'workspace.resources.v1' as const
-export function workspacePlanCapabilities(plan: WorkspaceNaming): readonly string[] {
-  return plan.branch || plan.directory
-    ? [WORKSPACE_RESOURCES_RUNTIME_CAPABILITY, WORKSPACE_NAMING_RUNTIME_CAPABILITY]
-    : [WORKSPACE_RESOURCES_RUNTIME_CAPABILITY]
+export const WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY =
+  'workspace.member-worktrees.v1' as const
+export const WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY =
+  'workspace.member-existing-branch.v1' as const
+export function workspacePlanCapabilities(plan: WorkspacePlan): readonly string[] {
+  const required: string[] = [WORKSPACE_RESOURCES_RUNTIME_CAPABILITY]
+  if (plan.branch || plan.directory) {
+    required.push(WORKSPACE_NAMING_RUNTIME_CAPABILITY)
+  }
+  if (plan.resources?.some((entry) => entry.sparsePresetId)) {
+    required.push(WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY)
+  }
+  if (plan.resources?.some((entry) => entry.mode === 'existing-branch')) {
+    required.push(WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY)
+  }
+  return required
 }
 
 export const PROJECT_HOST_SETUP_RUNTIME_CAPABILITY = 'project-host-setup.v1' as const
@@ -156,6 +168,8 @@ export const WORKTREE_RUNTIME_CAPABILITIES = [
   WORKTREE_OPEN_EXISTING_BRANCH_V2_REQUEST_RUNTIME_CAPABILITY,
   WORKSPACE_NAMING_RUNTIME_CAPABILITY,
   WORKSPACE_RESOURCES_RUNTIME_CAPABILITY,
+  WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY,
+  WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY,
   PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
   PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY,
   PROJECT_HOST_SETUP_HOST_TARGET_RUNTIME_CAPABILITY,

@@ -20,8 +20,7 @@ import { RepositoryJiraProjectSection } from '../RepositoryJiraProjectSection'
 import { RepositorySidebarVisibilitySection } from '../RepositorySidebarVisibilitySection'
 import { RepositoryWorkspaceCleanupSection } from '../workspace-cleanup/RepositoryWorkspaceCleanupSection'
 import { RepositoryWorktreeDefaultsSection } from '../worktrees/RepositoryWorktreeDefaultsSection'
-import { WorktreeSymlinksSection } from '../worktrees/WorktreeSymlinksSection'
-import { SparsePresetSettingsSection } from '../worktrees/SparsePresetSettingsSection'
+import { ProjectWorktreeFiles } from '../worktrees/ProjectWorktreeFiles'
 import { RepositoryFormatterSection } from '../RepositoryFormatterSection'
 import { RepositoryWindowsRuntimeSection } from '../runtime/RepositoryWindowsRuntimeSection'
 import { RepositoryAgentTrustSection } from '../RepositoryAgentTrustSection'
@@ -201,10 +200,13 @@ export function ProjectSettingsSubpageView(
               />
             </SettingsGroup>
           ) : null}
-          {!isFolder && !repo.connectionId ? (
-            <WorktreeSymlinksSection repo={repo} updateRepo={updateSelectedRepo} />
-          ) : null}
-          {!isFolder ? <SparsePresetSettingsSection repoId={repo.id} /> : null}
+          <ProjectWorktreeFiles
+            key={`worktree-files:${selectedHostId}:${repo.id}`}
+            repo={repo}
+            project={project}
+            updateProject={updateProject}
+            updateRepo={updateSelectedRepo}
+          />
           <RepositoryFormatterSection repo={repo} updateRepo={updateSelectedRepo} forceVisible />
         </>
       )

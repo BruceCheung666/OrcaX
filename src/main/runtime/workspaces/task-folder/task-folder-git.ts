@@ -1,11 +1,16 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { isMissingRemoteRefGitError } from '../../../../shared/git/refs/git-missing-remote-ref'
+import { isShowRefNoMatchError } from '../../../../shared/git/refs/git-show-ref-no-match'
 import { isSafeGitRefName } from '../../../../shared/git/status/git-status-upstream-ref'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
+import { isFullGitObjectId } from '../../../git/refs/resolution/commit-object-ref'
+import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
+import { probeLocalExactCommitRef } from '../../../git/worktrees/creation/worktree-base-ref-probe'
+import type { RemoteTrackingBase } from '../../repositories/runtime-remote-fetch-controller'
 import { resolveRemoteTrackingBase } from '../../repositories/remote-tracking-base-resolution'
 import { runRemoteTrackingBaseFetch } from '../../repositories/runtime-remote-tracking-base-fetch'
-import { trackSameNameRemoteBase } from '../../../git/worktrees/creation/worktree-add'
 import { removeSymlinkOrJunction } from './task-folder-symlink'
 import { refuseWslHostWindowsDrivePath } from '../../terminal/launch/wsl-host-windows-drive-guard'
 
@@ -129,19 +134,15 @@ export async function taskFolderBranchExists(
     return false
   }
   try {
-    await runTaskFolderGit(repoPath, [
-      'show-ref',
-      '--verify',
-      '--quiet',
-      `refs/heads/${branchName}`
-    ])
+    const ref = `refs/heads/${branchName}`
+    await runTaskFolderGit(repoPath, ['show-ref', '--verify', '--quiet', ref])
     return true
   } catch {
     return false
   }
 }
 
-type MemberBase = {
+export type MemberBase = {
   repoPath: string
   memberDisplayName: string
   memberOverrideBase?: string
@@ -170,7 +171,74 @@ export async function resolveMemberBranchRef(
     : undefined
 }
 
-async function resolveTaskFolderMemberBaseRef(args: MemberBase): Promise<string | undefined> {
+async function fetchMemberBase(
+  args: MemberBase,
+  tracking: RemoteTrackingBase,
+  options: LocalGitExecOptions,
+  reason: 'refresh' | 'missing'
+): Promise<string | undefined> {
+  let base = tracking
+  if (tracking.branch === 'HEAD') {
+    const target = await runTaskFolderGit(args.repoPath, [
+      'symbolic-ref',
+      '--quiet',
+      tracking.ref
+    ]).catch(() => null)
+    const resolved = target && (await resolveRemoteTrackingBase(args.repoPath, target, options))
+    if (!resolved || resolved.remote !== tracking.remote || resolved.branch === 'HEAD') {
+      throw new Error(
+        `Choose a base branch for "${args.memberDisplayName}". Could not resolve ${tracking.base}.`
+      )
+    }
+    base = resolved
+  }
+  try {
+    const timeout = reason === 'missing' ? 60_000 : 30_000
+    await runRemoteTrackingBaseFetch(args.repoPath, base, options, timeout)
+  } catch (error) {
+    if (reason === 'refresh') {
+      args.onWarning?.(
+        `Could not refresh ${base.base} in "${args.memberDisplayName}". Using the cached base, which may be out of date.`
+      )
+      return base.ref
+    }
+    if (isMissingRemoteRefGitError(error)) {
+      return
+    }
+    throw new Error(
+      `Could not fetch "${base.base}" for "${args.memberDisplayName}". Check the remote, network and repository access.`,
+      { cause: error }
+    )
+  }
+  const fetched = await probeLocalExactCommitRef(args.repoPath, base.ref, options)
+  if (fetched.status !== 'present') {
+    throw new Error(
+      `Could not verify "${base.base}" after fetching it for "${args.memberDisplayName}".`
+    )
+  }
+  return base.ref
+}
+
+export async function resolveMemberTrackingRef(
+  args: MemberBase,
+  base: RemoteTrackingBase,
+  options: LocalGitExecOptions,
+  missing: 'fetch' | 'defer'
+): Promise<string | undefined> {
+  assertSafeGitArg(base.remote, 'remote')
+  const probe = await probeLocalExactCommitRef(args.repoPath, base.ref, options)
+  if (probe.status === 'unknown') {
+    throw new Error(`Could not verify "${base.base}" in "${args.memberDisplayName}".`)
+  }
+  if (probe.status === 'absent') {
+    return missing === 'fetch' ? fetchMemberBase(args, base, options, 'missing') : undefined
+  }
+  return args.refreshRemoteBase ? fetchMemberBase(args, base, options, 'refresh') : base.ref
+}
+
+export async function resolveTaskFolderMemberBaseRef(
+  args: MemberBase
+): Promise<string | undefined> {
   const rawRemote = args.memberDefaultRemote?.trim()
   const remote = assertSafeGitArg(rawRemote || 'origin', 'remote')
   const expand = (ref: string | undefined): string[] => {
@@ -187,56 +255,52 @@ async function resolveTaskFolderMemberBaseRef(args: MemberBase): Promise<string 
   }
   const override = args.memberOverrideBase?.trim()
   const projectBase = args.memberDefaultBase?.trim() || (rawRemote && `${remote}/HEAD`)
-  const candidates = override
-    ? expand(override)
-    : [...expand(args.requestedBaseBranch), ...expand(projectBase)]
+  const bases = override ? [override] : [args.requestedBaseBranch?.trim(), projectBase]
   const wslDistro = parseWslUncPath(args.repoPath)?.distro
   const options = wslDistro ? { wslDistro } : {}
-  for (const ref of candidates) {
-    const tracking = await resolveRemoteTrackingBase(args.repoPath, ref, options)
-    const candidate = tracking?.ref ?? ref
-    try {
-      await runTaskFolderGit(args.repoPath, [
-        'rev-parse',
-        '--verify',
-        '--quiet',
-        '--end-of-options',
-        `${candidate}^{commit}`
-      ])
-    } catch {
-      // A member may have a local main but no origin/main.
-      continue
-    }
-    if (tracking && args.refreshRemoteBase) {
-      assertSafeGitArg(tracking.remote, 'remote')
-      const target =
-        tracking.branch === 'HEAD'
-          ? await runTaskFolderGit(args.repoPath, ['symbolic-ref', '--quiet', tracking.ref]).catch(
-              () => null
-            )
-          : tracking.ref
-      const base =
-        target === tracking.ref
-          ? tracking
-          : target && (await resolveRemoteTrackingBase(args.repoPath, target, options))
-      if (!base || base.remote !== tracking.remote || base.branch === 'HEAD') {
-        throw new Error(
-          `Choose a base branch for "${args.memberDisplayName}". Could not resolve ${ref}.`
-        )
+  for (const requested of new Set(bases)) {
+    let missing: RemoteTrackingBase | undefined
+    for (const ref of expand(requested)) {
+      const tracking = await resolveRemoteTrackingBase(args.repoPath, ref, options)
+      const candidate = tracking
+        ? await resolveMemberTrackingRef(args, tracking, options, 'defer')
+        : ref
+      if (!candidate) {
+        if (
+          tracking &&
+          !['HEAD', '@'].includes(tracking.branch) &&
+          !isFullGitObjectId(tracking.branch)
+        ) {
+          missing = tracking
+        }
+        if (ref === requested) {
+          break
+        }
+        continue
       }
-      try {
-        await runRemoteTrackingBaseFetch(args.repoPath, base, options, 30_000)
-      } catch {
-        args.onWarning?.(
-          `Could not refresh ${base.base} in "${args.memberDisplayName}". Using the cached base, which may be out of date.`
-        )
+      if (!tracking) {
+        try {
+          const verify = ['rev-parse', '--verify', '--quiet', '--end-of-options']
+          await runTaskFolderGit(args.repoPath, [...verify, `${candidate}^{commit}`])
+        } catch (error) {
+          if (!isShowRefNoMatchError(error)) {
+            throw error
+          }
+          continue
+        }
       }
-      return base.ref
+      if (!candidate.startsWith('refs/') || candidate.endsWith('/HEAD')) {
+        return (await resolveMemberBranchRef(args.repoPath, candidate)) ?? candidate
+      }
+      return candidate
     }
-    if (!candidate.startsWith('refs/') || candidate.endsWith('/HEAD')) {
-      return (await resolveMemberBranchRef(args.repoPath, candidate)) ?? candidate
+    // Prefer an available local spelling before fetching an uncached remote branch.
+    if (missing) {
+      const fetched = await fetchMemberBase(args, missing, options, 'missing')
+      if (fetched) {
+        return fetched
+      }
     }
-    return candidate
   }
   const required = override || projectBase
   if (required) {
@@ -245,42 +309,4 @@ async function resolveTaskFolderMemberBaseRef(args: MemberBase): Promise<string 
     )
   }
   return undefined
-}
-
-export async function addTaskFolderGitMember(
-  args: MemberBase & {
-    branchName: string
-    checkoutPath: string
-  }
-): Promise<string | undefined> {
-  const branch = assertSafeGitArg(args.branchName, 'branch')
-  if (await taskFolderBranchExists(args.repoPath, branch)) {
-    throw new Error(
-      `Branch "${branch}" already exists in "${args.memberDisplayName}". Choose a different branch name.`
-    )
-  }
-  const base = await resolveTaskFolderMemberBaseRef(args)
-  await runTaskFolderGit(args.repoPath, [
-    'worktree',
-    'add',
-    '--no-track',
-    '-b',
-    branch,
-    '--end-of-options',
-    args.checkoutPath,
-    ...(base ? [base] : [])
-  ])
-  if (base?.startsWith('refs/remotes/')) {
-    const wslDistro = parseWslUncPath(args.checkoutPath)?.distro
-    const options = wslDistro ? { wslDistro } : {}
-    const remoteTrackingBase = await resolveRemoteTrackingBase(args.repoPath, base, options)
-    await trackSameNameRemoteBase(
-      args.checkoutPath,
-      branch,
-      base.slice('refs/remotes/'.length),
-      base,
-      { ...options, remoteTrackingBase: remoteTrackingBase ?? undefined }
-    )
-  }
-  return base === 'HEAD' || base === '@' ? undefined : base
 }

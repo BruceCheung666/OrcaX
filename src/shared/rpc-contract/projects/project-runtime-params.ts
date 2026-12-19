@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { MAX_CATALOG_ICONS_PER_READ } from '../../repository/appearance/deferred-catalog-icons'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalPlainString, OptionalString, requiredString } from '../rpc-param-primitives'
-import { workspaceTemplatesSchema } from '../workspaces/workspace-params'
+import {
+  projectMemberWorktreeFields,
+  workspaceTemplatesSchema
+} from '../workspaces/workspace-params'
 import { OptionalExecutionHostId } from '../workspaces/worktree-params'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -84,6 +87,7 @@ const ProjectMemberRpc = lazyZodSchema(() =>
       .optional(),
     defaultRemote: OptionalString,
     defaultBaseBranch: OptionalString,
+    ...projectMemberWorktreeFields(),
     relativePath: OptionalString,
     description: OptionalString
   })

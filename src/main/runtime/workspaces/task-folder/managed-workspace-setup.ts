@@ -1,17 +1,26 @@
 import path from 'node:path'
+import { scopeHooksToRepoKind } from '../../../../shared/folder-workspaces/folder-workspace-hooks'
+import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import type { WorkspaceMember } from '../../../../shared/workspace/workspace'
 import type { WorkspaceHookOwner } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
+import type {
+  OrcaHooks,
+  SetupAgentStartupPolicy
+} from '../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { ApprovedSetupHashes } from '../../../../shared/worktree/creation/approved-setup-hashes'
 import type { SetupDecision, SetupTrustMismatch } from '../../../../shared/worktree/create-types'
 import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { getSetupTrustContent } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
 import {
   getEffectiveHooksFromConfig,
-  getEffectiveSetupRunPolicy,
-  shouldRunSetupForCreate
+  getEffectiveSetupRunPolicy
 } from '../../../workspace-hooks/effective-hook-config'
 import { hashOrcaHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
 import { loadHooksAsync } from '../../../workspace-hooks/hooks'
+import {
+  getHookWslContext,
+  type HookRuntimeTarget
+} from '../../../workspace-hooks/hook-runtime-target'
 import {
   buildChainedTaskFolderSetupScript,
   type CompanionSetupStep
@@ -28,12 +37,19 @@ export type ManagedWorkspaceSetup = {
   getRegisteredMemberRepo: (id: string) => WorkspaceHookOwner | undefined
 }
 
-export async function resolveManagedWorkspaceSetup(
-  rootPath: string,
-  workspace: ManagedWorkspaceSetup,
-  decision: SetupDecision,
-  approved: ApprovedSetupHashes
-): Promise<{ script?: string; mismatch?: SetupTrustMismatch }> {
+export async function resolveManagedWorkspaceSetup(args: {
+  rootPath: string
+  runtimeTarget?: HookRuntimeTarget
+  project: WorkspaceHookOwner
+  workspace: ManagedWorkspaceSetup
+  decision: SetupDecision
+  approved: ApprovedSetupHashes | { approvedScriptHash: string }
+}): Promise<{
+  script?: string
+  mismatch?: SetupTrustMismatch
+  setupAgentStartupPolicy?: SetupAgentStartupPolicy
+}> {
+  const { rootPath, project, workspace, decision, approved } = args
   if (decision === 'skip') {
     return {}
   }
@@ -44,8 +60,52 @@ export async function resolveManagedWorkspaceSetup(
     throw new Error('The workspace directory changed before setup.')
   }
   const steps: CompanionSetupStep[] = []
-  const hashes = new Set([approved.approvedSetupHash, ...(approved.approvedSetupHashes ?? [])])
-  let needsApproval = false
+  // After a prompt the entire script must still match, even if its last shared hook disappeared.
+  const rechecking = 'approvedScriptHash' in approved
+  const hashes = new Set(
+    rechecking
+      ? [approved.approvedScriptHash]
+      : [approved.approvedSetupHash, ...(approved.approvedSetupHashes ?? [])]
+  )
+  let needsApproval = rechecking
+  const shouldInclude = (owner: WorkspaceHookOwner) =>
+    decision === 'run' || getEffectiveSetupRunPolicy(owner) === 'run-by-default'
+
+  function addStep(
+    owner: WorkspaceHookOwner,
+    step: Omit<CompanionSetupStep, 'script'>,
+    yaml: OrcaHooks | null
+  ): void {
+    const script = getEffectiveHooksFromConfig(owner, yaml)?.scripts.setup
+    if (!script) {
+      return
+    }
+    const shared = getSetupTrustContent(yaml)
+    const policy = resolveHookCommandSourcePolicy(owner.hookSettings?.commandSourcePolicy, {
+      hasLocalScript: Boolean(owner.hookSettings?.scripts.setup?.trim())
+    })
+    if (shared && policy !== 'local-only' && !hashes.has(hashOrcaHookTrustContent(shared))) {
+      needsApproval = true
+    }
+    steps.push({ ...step, script })
+  }
+
+  // Folder and standalone projects own the root. A Git project runs only in its selected checkout.
+  let projectHooks: OrcaHooks | null = null
+  if (isFolderRepo(project) && shouldInclude(project)) {
+    projectHooks = scopeHooksToRepoKind(project, await loadHooksAsync(project.path))
+    addStep(
+      project,
+      {
+        memberId: project.id,
+        displayName: project.displayName,
+        sourcePath: project.path,
+        checkoutPath: root.rootPath
+      },
+      projectHooks
+    )
+  }
+
   for (const member of workspace.members) {
     if (member.kind !== 'git' || member.mode === 'existing') {
       continue
@@ -55,31 +115,17 @@ export async function resolveManagedWorkspaceSetup(
       registered && registered.path === member.sourcePath
         ? registered
         : { id: member.memberId, path: member.sourcePath, displayName: member.displayName }
-    if (decision === 'inherit' && getEffectiveSetupRunPolicy(owner) === 'ask') {
-      continue
-    }
-    if (!shouldRunSetupForCreate(owner, decision)) {
-      continue
-    }
     if (!(await verifyGitMemberCheckoutDir(root, member.checkoutPath, member.displayName))) {
       throw new Error(`Missing workspace checkout: ${member.displayName}`)
     }
-    const yaml = await loadHooksAsync(member.checkoutPath)
-    const script = getEffectiveHooksFromConfig(owner, yaml)?.scripts.setup
-    if (!script) {
+    if (!shouldInclude(owner)) {
       continue
     }
-    const shared = getSetupTrustContent(yaml)
-    const policy = resolveHookCommandSourcePolicy(owner.hookSettings?.commandSourcePolicy, {
-      hasLocalScript: Boolean(owner.hookSettings?.scripts.setup?.trim())
-    })
-    if (shared && policy !== 'local-only' && !hashes.has(hashOrcaHookTrustContent(shared))) {
-      needsApproval = true
-    }
-    steps.push({ ...member, script })
+    addStep(owner, member, await loadHooksAsync(member.checkoutPath))
   }
   const script = buildChainedTaskFolderSetupScript({
     anchorScript: undefined,
+    wsl: Boolean(getHookWslContext(root.rootPath, args.runtimeTarget)),
     companionSteps: steps
   })
   if (script && needsApproval) {
@@ -88,5 +134,5 @@ export async function resolveManagedWorkspaceSetup(
       return { mismatch: { scriptContent: script, contentHash } }
     }
   }
-  return { script }
+  return { script, setupAgentStartupPolicy: projectHooks?.setupAgentStartupPolicy }
 }

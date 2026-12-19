@@ -5,8 +5,8 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { WorkspaceMember } from '../../../../shared/workspace/workspace'
 import type { ResolvedWorkspaceResource } from './workspace-plan'
+import { addTaskFolderGitMember } from './add-task-folder-git-member'
 import {
-  addTaskFolderGitMember,
   rollbackTaskFolderItems,
   runTaskFolderGit,
   type TaskFolderRollbackItem
@@ -135,7 +135,7 @@ export async function provisionWorkspaceMember(args: {
     }
   }
   const prefix = args.prefixSettings
-  const branch =
+  const branchName =
     resource.branch ??
     (prefix
       ? computeValidatedBranchName(
@@ -144,8 +144,13 @@ export async function provisionWorkspaceMember(args: {
           prefix.branchPrefix === 'git-username' ? await resolveLocalGitUsername(sourcePath) : null
         )
       : args.branchName)
-  const creationBase = await addTaskFolderGitMember({
+  const {
+    branch,
+    baseRef: creationBase,
+    rollback
+  } = await addTaskFolderGitMember({
     repoPath: sourcePath,
+    checkoutExistingBranch: resource.mode === 'existing-branch',
     memberDisplayName: displayName,
     memberOverrideBase: baseRef,
     memberDefaultBase: resource.defaultBaseBranch,
@@ -154,11 +159,11 @@ export async function provisionWorkspaceMember(args: {
     refreshRemoteBase: args.refreshRemoteBase,
     onWarning: args.onWarning,
     checkoutPath,
-    branchName: branch
+    sparseDirectories: resource.sparseDirectories,
+    branchName
   })
-  const rollback = { kind: 'git' as const, sourcePath, checkoutPath, createdBranch: branch }
   try {
-    await copyCompanionIncludedFiles(sourcePath, checkoutPath)
+    await copyCompanionIncludedFiles(sourcePath, checkoutPath, resource.worktreeSharedPaths)
     const gitdirPath = path.resolve(
       checkoutPath,
       await runTaskFolderGit(checkoutPath, ['rev-parse', '--git-dir'])
@@ -174,11 +179,18 @@ export async function provisionWorkspaceMember(args: {
         mode: 'worktree',
         checkoutPath,
         branch,
+        ...(resource.sparseDirectories
+          ? {
+              sparsePresetId: resource.sparsePresetId,
+              sparseDirectories: resource.sparseDirectories
+            }
+          : {}),
         ...(creationBase ? { baseRef: creationBase } : {}),
         gitdirPath,
         gitMarkerInode: `${marker.dev}:${marker.ino}`,
         gitMarkerIdentityOrigin: 'creation',
-        branchCreatedByOrca: true
+        branchCreatedByOrca:
+          resource.mode !== 'existing-branch' && rollback.createdBranch !== undefined
       },
       rollback
     }

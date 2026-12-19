@@ -65,7 +65,14 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   let setup: CreateWorktreeResult['setup']
   const effectiveDecision = resolveRuntimeSetupDecision(request)
   const managed = args.workspace
-    ? await resolveManagedWorkspaceSetup(worktreePath, args.workspace, effectiveDecision, request)
+    ? await resolveManagedWorkspaceSetup({
+        project: repo,
+        rootPath: worktreePath,
+        runtimeTarget: args.runtimeTarget,
+        workspace: args.workspace,
+        decision: effectiveDecision,
+        approved: request
+      })
     : undefined
   const yamlHooks = managed ? null : scopeHooksToRepoKind(repo, await loadHooksAsync(worktreePath))
   // One parse feeds both the trust check and the runner, so approved bytes are the bytes that run.
@@ -117,13 +124,13 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
           hooks.scripts.setup,
           args.runtimeTarget,
           await resolveSetupRunnerShellAsync(settings),
-          yamlHooks?.setupAgentStartupPolicy,
+          managed?.setupAgentStartupPolicy ?? yamlHooks?.setupAgentStartupPolicy,
           args.identity
         )
       } catch (error) {
         console.error(`[hooks] Failed to prepare setup runner for ${worktreePath}:`, error)
-        if (isFolderRepo(repo)) {
-          const failed = `Setup did not run: Orca could not write its setup file in ${worktreePath}.`
+        if (managed || isFolderRepo(repo)) {
+          const failed = `Setup did not run: Orca could not write its setup file in ${managed ? repo.path : worktreePath}.`
           warning = warning ? `${warning} Also ${failed}` : failed
         }
       }

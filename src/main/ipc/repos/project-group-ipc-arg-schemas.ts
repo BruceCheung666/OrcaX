@@ -2,6 +2,10 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { WorkspaceHookSettingsSchema } from '../../../shared/workspace-setup/hooks/workspace-hook-settings-schema'
 import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
+import {
+  projectMemberWorktreeFields,
+  workspaceTemplatesSchema
+} from '../../../shared/rpc-contract/workspaces/workspace-params'
 
 export const ProjectGroupCreateArgs = lazyZodSchema(() =>
   z.object({
@@ -87,6 +91,7 @@ const ProjectMemberIpcArgs = lazyZodSchema(() =>
       .optional(),
     defaultRemote: z.string().trim().min(1).max(256).optional(),
     defaultBaseBranch: z.string().trim().min(1).max(256).optional(),
+    ...projectMemberWorktreeFields(),
     relativePath: z.string().min(1).optional(),
     description: z.string().optional()
   })
@@ -124,6 +129,8 @@ const ProjectSecretConnectorsIpcArgs = lazyZodSchema(() =>
 
 const ProjectConfigIpcArgs = lazyZodSchema(() =>
   z.object({
+    workspaceMode: z.literal('managed').optional(),
+    workspaceTemplates: workspaceTemplatesSchema().optional(),
     instructionsPath: z.string().optional(),
     disabledSkills: z.record(z.string(), z.boolean()).optional(),
     envVars: z.record(z.string(), z.string()).optional(),

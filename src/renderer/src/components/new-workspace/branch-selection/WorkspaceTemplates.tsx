@@ -17,9 +17,11 @@ import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { Project, ProjectMember } from '../../../../../shared/project/project-types'
-import type {
-  WorkspaceResourceChoice,
-  WorkspaceTemplate
+import { validWorkspaceBranch } from '../../../../../shared/workspace/naming/workspace-directory'
+import {
+  workspaceTemplateIssue,
+  type WorkspaceResourceChoice,
+  type WorkspaceTemplate
 } from '../../../../../shared/workspace/workspace'
 import { setComposerWorkspacePlan } from './composer-member-base-branches-draft'
 
@@ -39,9 +41,12 @@ export function WorkspaceTemplates({
   const [removing, setRemoving] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const templates = project.config?.workspaceTemplates ?? []
-  const ids = new Set(resources.map((entry) => entry.id))
+  const members = new Map(resources.map((entry) => [entry.id, entry]))
   const valid = (entries: WorkspaceTemplate['resources']) =>
-    entries.every((entry) => ids.has(entry.resourceId))
+    !workspaceTemplateIssue(members, entries) &&
+    entries.every(
+      (entry) => entry.mode !== 'existing-branch' || validWorkspaceBranch(entry.branch ?? '')
+    )
   const apply = (entries: WorkspaceTemplate['resources']) =>
     setComposerWorkspacePlan(project.id, entries)
   const templateName = name?.trim() ?? ''
@@ -57,9 +62,11 @@ export function WorkspaceTemplates({
           ...templates,
           {
             name: templateName,
-            resources: choices.map(({ resourceId, mode, baseRef }) => ({
+            resources: choices.map(({ resourceId, mode, baseRef, branch, sparsePresetId }) => ({
               resourceId,
               mode,
+              ...(mode === 'existing-branch' ? { branch } : {}),
+              sparsePresetId,
               baseRef
             }))
           }
@@ -130,7 +137,7 @@ export function WorkspaceTemplates({
           <p className="text-2xs text-muted-foreground">
             {t(
               'newWorkspace.memberBaseBranches.templateHint',
-              'Saves resources, modes and base branches. New branch names are set each time.'
+              'Saves resources, modes, base branches and sparse checkout presets. New branch names are set each time.'
             )}
           </p>
         )}
@@ -159,15 +166,23 @@ export function WorkspaceTemplates({
           {templates.length > 0 && (
             <>
               <DropdownMenuSeparator />
-              {templates.map((entry) => (
-                <DropdownMenuItem
-                  disabled={!valid(entry.resources)}
-                  key={entry.name}
-                  onSelect={() => apply(entry.resources)}
-                >
-                  <span className="max-w-56 truncate">{entry.name}</span>
-                </DropdownMenuItem>
-              ))}
+              {templates.map((entry) => {
+                const issue = workspaceTemplateIssue(members, entry.resources)
+                return (
+                  <DropdownMenuItem
+                    disabled={!!issue}
+                    key={entry.name}
+                    onSelect={() => apply(entry.resources)}
+                  >
+                    <span className="max-w-56 truncate">{entry.name}</span>
+                    {issue === 'preset' && (
+                      <span className="text-xs text-muted-foreground">
+                        {t('newWorkspace.memberBaseBranches.missingPreset', 'Preset unavailable')}
+                      </span>
+                    )}
+                  </DropdownMenuItem>
+                )
+              })}
               <DropdownMenuSeparator />
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>{t('common.delete', 'Delete')}</DropdownMenuSubTrigger>

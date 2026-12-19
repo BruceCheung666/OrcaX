@@ -3150,6 +3150,10 @@
         "identityDesc": "Name, Symbol und projektweite Standards."
       },
       "worktrees": {
+        "member": "Projekt-Repository",
+        "scope": "Gilt für neue Worktrees in diesem Projekt.",
+        "single": "Einzelnes Repository auschecken",
+        "invalidPath": "Gib einen relativen Pfad innerhalb dieses Repositorys ein.",
         "defaultsTitle": "Worktree-Standards",
         "defaultsDesc": "Standard-Branch, Verzeichnis und Sichtbarkeit für neue Worktrees."
       },
@@ -33471,6 +33475,8 @@
       "general": "Anzeigename, Projektverzeichnis, Symbol, Jira-Projekt und Sichtbarkeit in der Seitenleiste"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "Checkout-Voreinstellung für {{name}}",
+      "missingPreset": "Voreinstellung nicht verfügbar",
       "templates": "Vorlagen",
       "saveTemplate": "Als Vorlage speichern",
       "templateName": "Vorlagenname",
@@ -33503,8 +33509,7 @@
       "include": "{{name}} einschließen",
       "selected": "{{count}} von {{total}}",
       "selected_one": "{{count}} von {{total}}",
-      "selected_other": "{{count}} von {{total}}",
-      "isolated": "Neuer Worktree"
+      "selected_other": "{{count}} von {{total}}"
     }
   },
   "orchestration": {

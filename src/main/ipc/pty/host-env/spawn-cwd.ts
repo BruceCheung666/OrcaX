@@ -3,17 +3,24 @@ import { resolveQualifiedFolderWorkspaceResult } from '../../../../shared/folder
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import {
   getConnectionExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
+import {
+  isRuntimePathAbsolute,
+  resolveRuntimePath
+} from '../../../../shared/file-access/cross-platform-path'
+import { areRuntimePathsEqual } from '../../../../shared/worktree/visibility/ownership'
+import {
+  isFolderWorkspaceInstanceId,
+  splitWorktreeIdForFilesystem
+} from '../../../../shared/worktree/id'
 import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
 import { stat } from 'node:fs/promises'
-import path from 'node:path'
 import type { Store } from '../../../persistence/loading-store/store'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import {
+  resolveTerminalStartupCwd,
   resolveTerminalStartupCwdForWorkspace,
   type TerminalStartupCwdMissingDirFallback
 } from '../../../../shared/shell/launch/terminal-startup-cwd'
@@ -184,15 +191,25 @@ export function resolvePtySpawnStartupCwd(
   connectionId?: string | null
 ): string | undefined {
   let effectiveCwd = cwd
-  if (!connectionId && store && worktreeId) {
-    const meta = readWorktreeMetaForHost(store, worktreeId, LOCAL_EXECUTION_HOST_ID)
+  const folderInstance = worktreeId && isFolderWorkspaceInstanceId(worktreeId)
+  if (store && worktreeId && (!connectionId || folderInstance)) {
+    const meta = readWorktreeMetaForHost(
+      store,
+      worktreeId,
+      getConnectionExecutionHostId(connectionId)
+    )
     if (meta?.taskFolderRoot) {
       const worktreeCheckoutPath = splitWorktreeIdForFilesystem(worktreeId)?.worktreePath
       if (
-        !effectiveCwd ||
-        (worktreeCheckoutPath && path.resolve(effectiveCwd) === path.resolve(worktreeCheckoutPath))
+        !cwd ||
+        (worktreeCheckoutPath &&
+          isRuntimePathAbsolute(cwd) &&
+          areRuntimePathsEqual(resolveRuntimePath(worktreeCheckoutPath, cwd), worktreeCheckoutPath))
       ) {
         effectiveCwd = meta.taskFolderRoot
+      }
+      if (folderInstance) {
+        return resolveTerminalStartupCwd(meta.taskFolderRoot, effectiveCwd, missingDirFallback)
       }
     }
   }

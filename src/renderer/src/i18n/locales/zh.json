@@ -2095,6 +2095,10 @@
         "identityDesc": "名称、图标以及项目级默认值。"
       },
       "worktrees": {
+        "member": "成员仓库",
+        "scope": "以下设置仅应用于本项目中新建的工作树。",
+        "single": "单仓库检出",
+        "invalidPath": "请输入仓库内的相对路径。",
         "defaultsTitle": "工作树默认值",
         "defaultsDesc": "新工作树的默认分支、目录和可见性。"
       },
@@ -33455,6 +33459,8 @@
       "general": "显示名称、项目目录、图标、Jira 项目和侧边栏可见性"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "{{name}} 的检出预设",
+      "missingPreset": "预设不可用",
       "templates": "模板",
       "saveTemplate": "存为模板",
       "templateName": "模板名称",
@@ -33487,8 +33493,7 @@
       "include": "包含 {{name}}",
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
-      "selected_other": "{{count}} / {{total}}",
-      "isolated": "新建工作树"
+      "selected_other": "{{count}} / {{total}}"
     }
   },
   "orchestration": {

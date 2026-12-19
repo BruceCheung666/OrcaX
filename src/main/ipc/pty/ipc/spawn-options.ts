@@ -107,7 +107,11 @@ export async function buildPtyIpcSpawnOptions(
     throw new Error('terminal_pane_identity_changed')
   }
   ctx.paneSpawnReservationKey = resolvedPaneSpawnReservationKey
-  ctx.finishTerminalInstall = beginPtySpawnForWorktree(args.worktreeId, ctx.cwd, args.connectionId)
+  ctx.finishTerminalInstall = beginPtySpawnForWorktree(
+    args,
+    ctx.cwd,
+    ctx.deps.resolvePtySpawnStartupCwd
+  )
   ctx.initiallyHidden = args.initiallyHidden === true
   // Mark daemon PTYs hidden before early output; renderer reset can still clear this attachment-owned mark after preflight.
   ctx.preSpawnHiddenMarkId =

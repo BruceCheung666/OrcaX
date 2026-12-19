@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { hashOrcaHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
+import { resolveManagedWorkspaceSetup } from './managed-workspace-setup'
 import {
   buildChainedTaskFolderSetupScript,
   resolveTrustedCompanionSetupSteps
@@ -19,6 +20,58 @@ async function makeTempDir(prefix: string): Promise<string> {
   tempDirs.push(dir)
   return dir
 }
+
+it('binds approval of a managed setup to the project script as well as the member script', async () => {
+  const projectPath = await makeTempDir('orca-managed-setup-')
+  const rootPath = path.join(projectPath, 'task')
+  const member = {
+    memberId: 'api',
+    displayName: 'api',
+    kind: 'git' as const,
+    sourcePath: path.join(projectPath, 'original'),
+    checkoutPath: path.join(rootPath, 'api'),
+    relativePath: 'api'
+  }
+  await fs.mkdir(member.checkoutPath, { recursive: true })
+  await fs.writeFile(
+    path.join(rootPath, '.orca-task-folder.json'),
+    JSON.stringify({ id: 'task', members: [member] })
+  )
+  await fs.writeFile(
+    path.join(member.checkoutPath, 'orca.yaml'),
+    'scripts:\n  setup: echo member\n'
+  )
+
+  const resolve = (setup: string, approvedScriptHash?: string) =>
+    resolveManagedWorkspaceSetup({
+      rootPath,
+      project: {
+        id: 'project',
+        kind: 'folder',
+        path: projectPath,
+        displayName: 'Project',
+        hookSettings: { mode: 'auto', scripts: { setup, archive: '' } }
+      },
+      workspace: {
+        workspaceId: 'task',
+        members: [member],
+        getRegisteredMemberRepo: () => undefined
+      },
+      decision: 'run',
+      approved: approvedScriptHash ? { approvedScriptHash } : {}
+    })
+  const pending = await resolve('echo original')
+  expect(pending.script).toBeUndefined()
+  const approved = pending.mismatch!.contentHash
+  expect((await resolve('echo original', approved)).script).toBe(pending.mismatch!.scriptContent)
+  const changed = await resolve('echo changed', approved)
+  expect(changed.script).toBeUndefined()
+  expect(changed.mismatch!.contentHash).not.toBe(approved)
+  await fs.unlink(path.join(member.checkoutPath, 'orca.yaml'))
+  const removed = await resolve('echo original', approved)
+  expect(removed.script).toBeUndefined()
+  expect(removed.mismatch!.contentHash).not.toBe(approved)
+})
 
 describe('companion-setup-script', () => {
   it('fails closed when approval hashes are supplied and a companion setup script is unapproved', async () => {

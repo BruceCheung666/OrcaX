@@ -4244,6 +4244,10 @@
         "identityDesc": "Nome, ícone e padrões para todo o projeto."
       },
       "worktrees": {
+        "member": "Repositório do projeto",
+        "scope": "Aplica-se às novas árvores de trabalho neste projeto.",
+        "single": "Checkout de um único repositório",
+        "invalidPath": "Digite um caminho relativo dentro deste repositório.",
         "defaultsTitle": "Padrões de worktree",
         "defaultsDesc": "Branch padrão, diretório e visibilidade para novas worktrees."
       },
@@ -34085,6 +34089,8 @@
       "general": "Nome de exibição, diretório do projeto, ícone, projeto do Jira e visibilidade na barra lateral"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "Predefinição de checkout para {{name}}",
+      "missingPreset": "Predefinição indisponível",
       "templates": "Modelos",
       "saveTemplate": "Salvar como modelo",
       "templateName": "Nome do modelo",
@@ -34118,8 +34124,7 @@
       "selected": "{{count}} de {{total}}",
       "selected_one": "{{count}} de {{total}}",
       "selected_many": "{{count}} de {{total}}",
-      "selected_other": "{{count}} de {{total}}",
-      "isolated": "Nova árvore de trabalho"
+      "selected_other": "{{count}} de {{total}}"
     }
   },
   "orchestration": {

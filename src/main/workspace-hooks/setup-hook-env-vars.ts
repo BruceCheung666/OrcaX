@@ -9,6 +9,7 @@ export type HookWorkspaceIdentity = {
   /** Names a folder workspace; a worktree's name is its directory's. */
   displayName?: string
   workspacePath?: string
+  managed?: boolean
 }
 
 // Path-valued keys only, so WSL and posix-shell launches translate them; names are not paths.
@@ -18,6 +19,7 @@ export const SETUP_RUNNER_PATH_ENV_KEYS = [
   'ORCAX_WORKSPACE_ROOT',
   'ORCA_ROOT_PATH',
   'ORCA_WORKTREE_PATH',
+  'ORCA_WORKSPACE_ROOT',
   'CONDUCTOR_ROOT_PATH',
   'CONDUCTOR_WORKSPACE_PATH',
   'GHOSTX_ROOT_PATH'
@@ -30,7 +32,7 @@ export function getSetupEnvVars(
 ): Record<string, string> {
   worktreePath = identity?.workspacePath ?? worktreePath
   const workspaceName =
-    identity?.displayName && isFolderRepo(repo)
+    identity?.displayName && (identity.managed || isFolderRepo(repo))
       ? identity.displayName
       : getRuntimePathBasename(worktreePath)
   return {
@@ -40,6 +42,7 @@ export function getSetupEnvVars(
     ORCAX_WORKSPACE_NAME: workspaceName,
     ORCA_ROOT_PATH: repo.path,
     ORCA_WORKTREE_PATH: worktreePath,
+    ORCA_WORKSPACE_ROOT: worktreePath,
     ORCA_WORKSPACE_NAME: workspaceName,
     // Same values a pane sets, so `orca worktree create` in the hook attaches to this workspace.
     ...(identity

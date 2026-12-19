@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import * as z from 'zod'
 import { getProjectIdentityKey } from '../../../../../src/shared/project/host-setup/project-host-setup-projection'
 import { editWorkspacePlan } from '../../../../../src/shared/workspace/naming/workspace-directory'
-import type { WorkspaceNaming, WorkspacePlan } from '../../../../../src/shared/workspace/workspace'
+import {
+  WORKSPACE_RESOURCE_MODES,
+  type WorkspaceNaming,
+  type WorkspacePlan
+} from '../../../../../src/shared/workspace/workspace'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../../transport/rpc/rpc-operation-result-reader'
@@ -19,6 +23,16 @@ const catalogSchema = z.object({
       id: z.string(),
       displayName: z.string(),
       kind: z.enum(['git', 'folder']),
+      defaultBaseBranch: z.string().optional(),
+      sparsePresets: z
+        .array(
+          z.object({
+            id: z.string(),
+            name: z.string(),
+            directories: z.array(z.string())
+          })
+        )
+        .optional(),
       repoId: z.string().optional()
     })
   ),
@@ -28,7 +42,9 @@ const catalogSchema = z.object({
       resources: z.array(
         z.object({
           resourceId: z.string(),
-          mode: z.enum(['worktree', 'existing', 'shared']).optional(),
+          sparsePresetId: z.string().optional(),
+          mode: z.enum(WORKSPACE_RESOURCE_MODES).optional(),
+          branch: z.string().optional(),
           baseRef: z.string().optional()
         })
       )
@@ -68,7 +84,7 @@ export function useWorkspacePickers(
     client,
     planRepo,
     visible && capabilities.resourcesSupported,
-    capabilities.namingSupported,
+    capabilities,
     lockAutoSelection
   )
   // Source-based creates and older hosts take repo choices instead of a workspace plan.
@@ -89,7 +105,13 @@ export function useWorkspaceResources(
   client: RpcClient | null,
   repo: MobileWorkspaceRepo | null,
   enabled: boolean,
-  namingSupported: boolean,
+  {
+    namingSupported,
+    memberExistingBranchSupported
+  }: Pick<
+    ReturnType<typeof useNewWorktreeRuntimeCapabilities>,
+    'namingSupported' | 'memberExistingBranchSupported'
+  >,
   lockAutoSelection: () => void
 ) {
   const [selection, setSelection] = useState<Selection | null>(null)
@@ -145,6 +167,7 @@ export function useWorkspaceResources(
   return {
     plan: selection.plan,
     namingSupported,
+    memberExistingBranchSupported,
     showBranch: repo.kind === 'folder' && resources.some((entry) => entry.kind === 'git'),
     workspaceRoot: selection.catalog.workspaceRoot,
     resources,

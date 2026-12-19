@@ -5,16 +5,40 @@ import { isFolderRepo } from '../repository/repo-kind'
 import type { Repo } from '../repository/repo-types'
 import type { Worktree } from '../worktree/types'
 
+export const WORKSPACE_RESOURCE_MODES = [
+  'worktree',
+  'existing-branch',
+  'existing',
+  'shared'
+] as const
+
 export type WorkspaceResourceChoice = {
   resourceId: string
-  mode?: 'worktree' | 'existing' | 'shared'
+  mode?: (typeof WORKSPACE_RESOURCE_MODES)[number]
   baseRef?: string
   branch?: string
+  sparsePresetId?: string
 }
 
 export type WorkspaceTemplate = {
   name: string
-  resources: Omit<WorkspaceResourceChoice, 'branch'>[]
+  resources: WorkspaceResourceChoice[]
+}
+
+export function workspaceTemplateIssue(
+  resources: ReadonlyMap<string, { sparsePresets?: readonly { id: string }[] }>,
+  choices: readonly WorkspaceResourceChoice[]
+): 'resource' | 'preset' | undefined {
+  for (const { resourceId, sparsePresetId } of choices) {
+    const member = resources.get(resourceId)
+    if (!member) {
+      return 'resource'
+    }
+    if (sparsePresetId && !member.sparsePresets?.some((preset) => preset.id === sparsePresetId)) {
+      return 'preset'
+    }
+  }
+  return undefined
 }
 
 export type WorkspaceNaming = {
@@ -42,6 +66,8 @@ export type WorkspaceMember = {
   displayName: string
   kind: 'git' | 'folder'
   sourcePath: string
+  sparsePresetId?: string
+  sparseDirectories?: string[]
   /** Host-resolved target retained while a folder chosen from disk remains mounted. */
   sharedFolderRoot?: string
   checkoutPath: string
@@ -181,5 +207,6 @@ export type WorkspaceMemberChange = {
   // An omitted retry value keeps the failed plan. Null restores the workspace default.
   branch?: string | null
   baseRef?: string | null
+  sparsePresetId?: string | null
   mode?: WorkspaceResourceChoice['mode']
 }

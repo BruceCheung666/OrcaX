@@ -3137,6 +3137,10 @@
         "identityDesc": "Name, icon, and project-wide defaults."
       },
       "worktrees": {
+        "member": "Member repository",
+        "scope": "Applies to new worktrees in this project.",
+        "single": "Single-repository checkout",
+        "invalidPath": "Enter a relative path inside this repository.",
         "defaultsTitle": "Worktree defaults",
         "defaultsDesc": "Default branch, directory, and visibility for new worktrees."
       },
@@ -26234,6 +26238,8 @@
       "general": "Display name, project directory, icon, Jira project, and sidebar visibility"
     },
     "memberBaseBranches": {
+      "checkoutPreset": "Checkout preset for {{name}}",
+      "missingPreset": "Preset unavailable",
       "templates": "Templates",
       "saveTemplate": "Save as template",
       "templateName": "Template name",
@@ -26266,8 +26272,7 @@
       "include": "Include {{name}}",
       "selected_other": "{{count}} of {{total}}",
       "selected_one": "{{count}} of {{total}}",
-      "selected": "{{count}} of {{total}}",
-      "isolated": "New worktree"
+      "selected": "{{count}} of {{total}}"
     }
   },
   "sourceControl": {
