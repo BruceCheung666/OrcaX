@@ -14,6 +14,22 @@ OrcaX 从 `1.0.0` 开始独立编号。桌面端、CLI、内置服务和独立�
 
 插件兼容性单独跟踪上游 Orca。设置和“关于”会显示 [`ORCA_PLUGIN_COMPATIBILITY_VERSION`](../src/shared/plugins/compatibility/orca-plugin-sdk.ts)，插件清单的 `engines.orca`、目录的 `minimumOrca`、安装、升级和 CLI 验证都以它为准。只有同步上游插件能力时才调整该值。
 
+## 同步上游 Orca
+
+在干净的 `main` 上执行以下命令。版本号可以带 `v`，也可以跳过中间版本。
+
+```sh
+pnpm sync:orca 1.4.315
+```
+
+脚本会从 `origin` 快进本地分支，从 `upstream` 读取指定的稳定版标签，并在临时分支上合并。成功后，本地 `main` 保留 OrcaX 的定制和独立版本号，`vendor/orca` 的文件树与上游版本完全相同。默认不会推送，也不会创建 OrcaX 发布标签。
+
+- **遇到冲突时**，留在 `sync/orca-v1.4.315`，用 `git status` 查看冲突，解决后逐项执行 `git add` 或 `git rm`，再运行同一条命令。脚本会继续这次合并。要放弃尚未提交的合并，可执行 `git merge --abort`，然后 `git switch main`。
+- **合并完成后**，用 `git diff origin/main main` 查看升级内容，用 `git diff vendor/orca main` 查看保留的定制。重点检查品牌、更新渠道、服务选择、数据迁移、插件和受影响的客户端。若需修正，暂存修正后用 `git commit --amend --no-edit` 更新尚未推送的这笔合并提交，保留两个父提交。
+- **确认要推送时**，运行 `pnpm sync:orca 1.4.315 --push`。脚本复用本地结果，执行 `pnpm check:changed`，通过后将两个分支一起推送到 `origin` 并核对提交。检查失败时，本地合并仍保留。若远端已前进，先核对差异，避免强制推送。
+
+如果本机 pnpm 启动器无法切换到仓库指定版本，可用 `npm run sync:orca -- 1.4.315`，显式推送时在末尾加 `--push`。若合并期间依赖清单存在冲突，先解决清单冲突再运行命令。手动同步和首次基线对齐见 [AGENTS.md](../AGENTS.md#manual-sync-and-baseline-reconciliation)。
+
 ## 发版
 
 发布流程会将两个 macOS DMG 的 SHA-256 写入 `orcax.rb`，随安装包发布。Homebrew 安装使用独立的 `orcax` 命令，保留原有的 `orca` 命令和配置目录。
