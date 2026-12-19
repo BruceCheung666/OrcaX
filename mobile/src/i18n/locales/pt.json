@@ -3555,13 +3555,17 @@
       "silentName": "Notificações silenciosas do Orca"
     },
     "notificationDeliverySection": {
-      "sound": "Som de notificação",
+      "sound": "Som das notificações push",
       "onlyWhenAgentNeedsInput": "Somente quando um agente precisa de mim",
-      "pauseFooter": "Os alertas são pausados após 7 dias sem abrir este app.",
-      "onlyWhenAwayFromComputer": "Somente quando eu estiver ausente",
+      "pauseFooter": "As notificações push são pausadas se você não abrir o aplicativo por 7 dias.",
+      "onlyWhenAwayFromComputer": "Push só quando eu estiver ausente",
       "awayHint": "Inativo por 3 minutos ou bloqueado",
       "needsMeHint": "Somente permissões e perguntas",
       "notWhileViewing": "Exceto no espaço de trabalho que estou vendo"
+    },
+    "inApp": {
+      "title": "Alertas no aplicativo",
+      "description": "Mostra alertas enquanto o aplicativo está aberto e conectado ao computador. Não exige permissão do sistema nem gateway de notificações push."
     }
   },
   "onboarding": {

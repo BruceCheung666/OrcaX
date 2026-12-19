@@ -1,18 +1,8 @@
-import { sha256 } from '@noble/hashes/sha256'
-import { bytesToHex } from '@noble/hashes/utils'
+import { dismissNotificationIds } from '../payload-identity/push-notification-ids'
 import { readNativeNotificationData } from '../payload-identity/native-notification-data'
 import * as Notifications from 'expo-notifications'
 import { readOrcaPushPayload, type OrcaPushPayload } from '../payload-identity/push-payload'
 import { rememberPushDismissals, wasPushDismissed } from './push-dismissal-watermarks'
-
-const REDACTED_PUSH_ID_PATTERN = /^redacted:[0-9a-f]{64}$/
-
-// Socket dismissals carry raw host ids, while redacted gateway pushes carry `redacted:<sha256(id)>`.
-function dismissNotificationIds(notificationId: string): readonly string[] {
-  return REDACTED_PUSH_ID_PATTERN.test(notificationId)
-    ? [notificationId]
-    : [notificationId, `redacted:${bytesToHex(sha256(notificationId))}`]
-}
 
 async function dismissMatchingPresentedPushes(
   matches: (payload: OrcaPushPayload) => boolean | Promise<boolean>

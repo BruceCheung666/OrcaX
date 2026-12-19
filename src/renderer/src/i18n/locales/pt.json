@@ -3742,7 +3742,15 @@
       "signInFailedDetail": "O navegador abriu o console mesmo assim. Entre lá para continuar."
     },
     "mobile": {
-      "teamDisabledRelay": "O Orca Relay foi desativado pela sua equipe. Use a LAN."
+      "teamDisabledRelay": "O Orca Relay foi desativado pela sua equipe. Use a LAN.",
+      "directPairing": "Conecte os dois dispositivos à mesma rede ou ao Tailscale.",
+      "pushTitle": "Serviço push auto-hospedado",
+      "pushDescription": "Insira a URL do servidor para notificações móveis. Deixe em branco para desativar o envio.",
+      "pushInvalid": "Insira um endereço HTTPS sem caminho, credenciais, consulta ou fragmento. HTTP só é permitido no localhost.",
+      "pushFailed": "Não foi possível salvar o endereço do serviço push.",
+      "pushOff": "Desativar",
+      "pushKeyword": "notificações push",
+      "pushUrlKeyword": "URL"
     },
     "computerUse": {
       "teamDisabled": "O Uso do Computador foi desativado pela sua equipe."

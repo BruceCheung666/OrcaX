@@ -1,6 +1,6 @@
 import { sha256 } from '@noble/hashes/sha256'
 
-// Match the gateway’s base64url SHA-256 public-key prefix (16 chars), as relay-http-client derives it, then map back through stored keys.
+// Match the gateway’s base64url SHA-256 public-key prefix (16 chars) then map back through stored keys.
 // Keep this pure: existing encoder modules pull in native crypto, host storage or tweetnacl.
 
 const HOST_FINGERPRINT_LENGTH = 16

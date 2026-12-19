@@ -61,6 +61,7 @@ type PushGatewayClientOptions = {
   keypair: E2EEKeypair
   fetch?: typeof globalThis.fetch
   now?: () => number
+  signal?: AbortSignal
 }
 
 type AuthorizedResponse = { ok: true; response: Response; token: string } | PushGatewayFailure
@@ -72,7 +73,17 @@ export class PushGatewayClient {
 
   constructor(options: PushGatewayClientOptions) {
     this.origin = new URL(options.gatewayUrl).origin
-    this.fetchImpl = options.fetch ?? mainSessionFetch
+    const request = options.fetch ?? mainSessionFetch
+    const { signal } = options
+    this.fetchImpl = signal
+      ? (input, init) => {
+          signal.throwIfAborted()
+          return request(input, {
+            ...init,
+            signal: init?.signal ? AbortSignal.any([init.signal, signal]) : signal
+          })
+        }
+      : request
     this.session = new PushGatewaySession({
       origin: this.origin,
       keypair: options.keypair,

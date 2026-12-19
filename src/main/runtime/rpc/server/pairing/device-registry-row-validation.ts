@@ -67,6 +67,13 @@ function validOrcaAccount(value: unknown): DeviceOrcaAccount | undefined {
     : undefined
 }
 
+function persistedPushRegistration(value: unknown): DeviceEntry['pushRegistration'] {
+  const registration = parseMobilePushRegistration(value)
+  return registration && isRecord(value) && typeof value.gatewayOrigin === 'string'
+    ? { ...registration, gatewayOrigin: value.gatewayOrigin }
+    : registration
+}
+
 export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
   if (
     !isRecord(device) ||
@@ -99,7 +106,7 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
         ? device.pairingReach
         : 'network',
     // Bad push metadata must not fail registry load and strand all devices.
-    pushRegistration: parseMobilePushRegistration(device.pushRegistration),
+    pushRegistration: persistedPushRegistration(device.pushRegistration),
     hasRegisteredOwnPush: device.hasRegisteredOwnPush === true ? true : undefined,
     parentDeviceId: typeof device.parentDeviceId === 'string' ? device.parentDeviceId : undefined,
     delegatedBrowser: device.delegatedBrowser === true ? true : undefined,

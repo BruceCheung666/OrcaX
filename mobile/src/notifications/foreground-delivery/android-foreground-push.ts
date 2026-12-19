@@ -3,19 +3,12 @@ import * as Notifications from 'expo-notifications'
 import { canPresentForegroundPush } from './push-receive'
 import { readOrcaPushPayload } from '../payload-identity/push-payload'
 
-export async function presentForegroundPush(
+async function presentForegroundPush(
   identifier: string,
-  content: Pick<Notifications.NotificationContent, 'title' | 'body' | 'data' | 'sound'>,
-  prepare: () => boolean | Promise<boolean> = () => true,
-  isCurrent: () => boolean = () => true
+  content: Pick<Notifications.NotificationContent, 'title' | 'body' | 'data' | 'sound'>
 ): Promise<void> {
   const payload = readOrcaPushPayload(content.data)
-  if (
-    !payload ||
-    !(await prepare()) ||
-    !(await canPresentForegroundPush(payload)) ||
-    !isCurrent()
-  ) {
+  if (!payload || !(await canPresentForegroundPush(payload))) {
     return
   }
   await Notifications.scheduleNotificationAsync({

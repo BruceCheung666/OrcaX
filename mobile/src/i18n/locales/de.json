@@ -3473,12 +3473,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "Nur wenn ein Agent mich braucht",
-      "pauseFooter": "Benachrichtigungen pausieren, wenn diese App 7 Tage lang nicht geöffnet wird.",
-      "onlyWhenAwayFromComputer": "Nur wenn ich weg bin",
+      "pauseFooter": "Wenn du die App 7 Tage lang nicht öffnest, pausieren die Push-Benachrichtigungen.",
+      "onlyWhenAwayFromComputer": "Push nur bei Abwesenheit",
       "awayHint": "3 Minuten inaktiv oder gesperrt",
       "needsMeHint": "Nur Genehmigungsanfragen und Fragen",
       "notWhileViewing": "Nicht für den Arbeitsbereich, den ich gerade ansehe",
-      "sound": "Benachrichtigungston"
+      "sound": "Ton für Push-Benachrichtigungen"
+    },
+    "inApp": {
+      "title": "Hinweise in der App",
+      "description": "Zeigt Hinweise, solange die App geöffnet und mit deinem Computer verbunden ist. Dafür brauchst du weder eine Systemberechtigung noch ein Push-Gateway."
     }
   },
   "onboarding": {

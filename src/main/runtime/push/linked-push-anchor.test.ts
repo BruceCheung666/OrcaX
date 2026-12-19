@@ -26,7 +26,7 @@ afterEach(() => {
   removeTreeSync(dir)
 })
 
-function createService(registry: DeviceRegistry) {
+function createService(registry: DeviceRegistry, gatewayUrl = 'https://push.example.invalid') {
   const outbox = new PushUnregisterOutbox(dir)
   const keypair = loadOrCreateE2EEKeypair(dir)
   const deletedIds: string[] = []
@@ -56,7 +56,7 @@ function createService(registry: DeviceRegistry) {
       getPushUnregisterOutbox: () => outbox,
       setOnPushUnregisterQueued: vi.fn()
     } as never,
-    gatewayUrl: 'https://push.example.invalid',
+    gatewayUrl,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal fake gateway client for register/delete.
     client: client as unknown as PushGatewayClient,
     scheduleRetry: vi.fn()
@@ -72,6 +72,39 @@ const pushInput = (deviceId: string, token = 'ExponentPushToken[phone-1]') => ({
 })
 
 describe('linked push registration cleanup across device-key migration', () => {
+  it('keeps registrations and pending deletes bound to the configured gateway across restarts', async () => {
+    const registry = new DeviceRegistry(dir)
+    const phone = registry.addDevice('Phone', 'mobile')
+    registry.updateLastSeen(phone.deviceId)
+    const first = createService(registry)
+    await first.service.register(pushInput(phone.deviceId))
+    first.service.stop()
+
+    const outbox = new PushUnregisterOutbox(dir)
+    outbox.enqueue({
+      deviceId: phone.deviceId,
+      registrationId: 'old-delete',
+      gatewayOrigin: 'https://push.example.invalid'
+    })
+    const other = createService(new DeviceRegistry(dir), 'https://other.example.invalid')
+    expect(await other.service.test(phone.deviceId)).toEqual({
+      accepted: false,
+      reason: 'not_registered'
+    })
+    expect(await other.service.unregister(phone.deviceId)).toEqual({ unregistered: false })
+    await other.service.flushUnregisterOutbox()
+    expect(other.deletedIds).toEqual([])
+    expect(
+      new DeviceRegistry(dir).getDevice(phone.deviceId)?.pushRegistration?.registrationId
+    ).toBe('reg-1')
+    other.service.stop()
+
+    const restored = createService(new DeviceRegistry(dir))
+    await restored.service.flushUnregisterOutbox()
+    expect(restored.deletedIds).toEqual(['old-delete'])
+    restored.service.stop()
+  })
+
   it('unregisters the bearer anchor when a migrated fork opts out before re-registering', async () => {
     const registry = new DeviceRegistry(dir)
     const legacy = registry.addDevice('Phone', 'mobile')

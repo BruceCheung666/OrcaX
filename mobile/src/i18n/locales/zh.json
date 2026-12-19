@@ -3469,12 +3469,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "仅在智能体需要我时",
-      "pauseFooter": "7 天未打开此应用后会暂停提醒",
-      "onlyWhenAwayFromComputer": "仅在我离开时",
+      "pauseFooter": "连续 7 天未打开应用后，系统推送将暂停。",
+      "onlyWhenAwayFromComputer": "仅在我离开电脑时推送",
       "awayHint": "闲置 3 分钟或已锁屏",
       "needsMeHint": "仅限权限请求和提问",
       "notWhileViewing": "不提醒我正在查看的工作区",
-      "sound": "通知声音"
+      "sound": "推送提示音"
+    },
+    "inApp": {
+      "title": "应用内提醒",
+      "description": "应用在前台且已连接电脑时显示提醒。无需系统通知权限或推送网关。"
     }
   },
   "onboarding": {

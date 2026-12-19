@@ -2664,7 +2664,15 @@
       "signInFailedDetail": "Der Browser hat sie trotzdem geöffnet. Dort anmelden, um fortzufahren."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay ist vom Team ausgeschaltet. LAN verwenden."
+      "teamDisabledRelay": "Orca Relay ist vom Team ausgeschaltet. LAN verwenden.",
+      "directPairing": "Verbinde beide Geräte mit demselben Netzwerk oder Tailscale.",
+      "pushTitle": "Selbst gehosteter Push-Dienst",
+      "pushDescription": "Gib für mobile Benachrichtigungen deine Server-URL ein. Leer lassen, um Push zu deaktivieren.",
+      "pushInvalid": "Gib eine HTTPS-Serveradresse ohne Pfad, Anmeldedaten, Abfrage oder Fragment ein. HTTP ist nur lokal zulässig.",
+      "pushFailed": "Die Adresse des Push-Dienstes konnte nicht gespeichert werden.",
+      "pushOff": "Deaktivieren",
+      "pushKeyword": "Push",
+      "pushUrlKeyword": "URL"
     },
     "computerUse": {
       "teamDisabled": "Computer Use ist vom Team ausgeschaltet."

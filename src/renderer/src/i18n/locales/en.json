@@ -2662,7 +2662,15 @@
       "signInFailedDetail": "Your browser opened it anyway. Sign in there to continue."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay is turned off by your team. Use LAN."
+      "teamDisabledRelay": "Orca Relay is turned off by your team. Use LAN.",
+      "directPairing": "Connect both devices to the same network or Tailscale.",
+      "pushTitle": "Self-hosted push service",
+      "pushDescription": "Enter your server URL for mobile notifications. Leave blank to turn off push.",
+      "pushInvalid": "Enter an HTTPS server address without a path, credentials, query or fragment. HTTP is allowed only on localhost.",
+      "pushFailed": "Could not save the push service address.",
+      "pushOff": "Turn off",
+      "pushKeyword": "push",
+      "pushUrlKeyword": "URL"
     },
     "computerUse": {
       "teamDisabled": "Computer Use is turned off by your team."

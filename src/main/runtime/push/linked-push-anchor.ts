@@ -40,7 +40,11 @@ export function unregisterDevicePushRegistration(args: {
   if (!registration) {
     return { unregistered: false, tokenDigest: undefined }
   }
-  args.outbox.enqueue({ registrationId: registration.registrationId, deviceId: args.deviceId })
+  args.outbox.enqueue({
+    registrationId: registration.registrationId,
+    deviceId: args.deviceId,
+    gatewayOrigin: registration.gatewayOrigin
+  })
   try {
     args.registry.setPushRegistration(args.deviceId, null)
   } finally {

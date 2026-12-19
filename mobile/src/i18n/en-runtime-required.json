@@ -1199,6 +1199,10 @@
         "tidied_other": "Tidied {{count}} lines"
       }
     },
+    "nativeNotificationDeliverySettings": {
+      "needsNewerOrca": "Notifications on this phone need a newer version.",
+      "updateDesktopHint": "Pair an updated host to receive notifications on this phone."
+    },
     "pendingCredentialCleanupCard": {
       "cleanupUnconfirmed_one": "Couldn't confirm cleanup for {{count}} credential on this device.",
       "cleanupUnconfirmed_other": "Couldn't confirm cleanup for {{count}} credentials on this device."

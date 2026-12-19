@@ -860,6 +860,13 @@
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
         },
+        "mobile": {
+          "settings": {
+            "search": {
+              "e4f4daea0e": "relay"
+            }
+          }
+        },
         "restartServer": {
           "terminalsRunning_one": "{{count}} terminal is still running on this host. Close it, then restart Orca’s server.",
           "terminalsRunning_other": "{{count}} terminals are still running on this host. Close them, then restart Orca’s server."
@@ -3759,6 +3766,9 @@
         "staleTerminals_one": "{{count}} agent terminal uses an older MCP setup",
         "staleTerminals_other": "{{count}} agent terminals use an older MCP setup"
       }
+    },
+    "mobile": {
+      "directPairing": "Connect both devices to the same network or Tailscale."
     },
     "network": {
       "proxyUrlErrors": {

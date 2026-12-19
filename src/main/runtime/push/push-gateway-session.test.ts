@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { deriveRelayHostId } from '../mobile-cloud-relay/director/relay-http-client'
+import { pushHostFingerprint } from './push-host-proof'
 import { buildPushChallengeFixture, createPushHostKeypair } from './push-host-challenge-fixtures'
 import { PushGatewaySession } from './push-gateway-session'
 
-const ORIGIN = 'https://push.onorca.dev'
+const ORIGIN = 'https://push.example.test'
 
 it('retries sign-in after proxy authentication fails but caches a gateway refusal', async () => {
   const fetchImpl = vi
@@ -27,7 +27,7 @@ describe('PushGatewaySession clock refusals', () => {
   it('signs in again as soon as an ahead clock is set back, instead of waiting out the cache', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const keypair = createPushHostKeypair()
-    const hostFingerprint = deriveRelayHostId(keypair.publicKey)
+    const hostFingerprint = pushHostFingerprint(keypair.publicKey)
     const gatewayNow = 1_770_000_000_000
     let hostNow = gatewayNow + 3_600_000
     const paths: string[] = []

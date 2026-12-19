@@ -681,6 +681,7 @@
     "**/dist",
     "**/out",
     "cloud/**",
+    "push/**",
     ".github/actions/cloud-sql-rollout-lease/**",
     "tests/e2e/.cross-version-checkouts"
   ]

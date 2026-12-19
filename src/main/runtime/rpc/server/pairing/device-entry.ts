@@ -34,7 +34,7 @@ export type DeviceEntry = {
   // STA-2370: local-only grants prove no off-host reach for listener binding.
   pairingReach?: RuntimePairingReach
   // Persist push across desktop restart; older registries have none.
-  pushRegistration?: MobilePushRegistration
+  pushRegistration?: MobilePushRegistration & { gatewayOrigin?: string }
   // True once a forked mobile row stored its own push registration; stops repeated opt-outs from clearing a distinct-token anchor.
   hasRegisteredOwnPush?: true
   // Relayed phones lose access with their parent desktop grant.

@@ -1,4 +1,5 @@
-// Authenticate host E2EE keys via a sealed challenge with push-specific domains and fingerprint identity (cloud/packages/push-contract/src).
+// Authenticate host E2EE keys via a sealed challenge with push-specific domains and fingerprint identity (push/contract/src).
+import { createHash } from 'node:crypto'
 import {
   encodeText,
   equalBytes,
@@ -13,6 +14,10 @@ const PUSH_HOST_CHALLENGE_PLAINTEXT_DOMAIN = 'orca-push-host-challenge/v1'
 const PUSH_HOST_PROOF_CLOCK_SKEW_MS = 30_000
 const MAX_PUSH_HOST_PROOF_CHALLENGE_WINDOW_MS = 10_000
 const PUSH_HOST_PROOF_TRANSCRIPT_FIELD_COUNT = 10
+
+export function pushHostFingerprint(publicKey: Uint8Array): string {
+  return createHash('sha256').update(publicKey).digest('base64url').slice(0, 16)
+}
 
 export type PushHostChallenge = {
   challengeId: string

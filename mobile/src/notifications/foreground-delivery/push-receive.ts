@@ -1,5 +1,5 @@
+import { claimForegroundAlert, coversInAppAlert, dismissInAppAlerts } from './foreground-alerts'
 import { wasPushDismissed } from '../dismissal/push-dismissal-watermarks'
-import { botAccessRequestIdOfNotice } from '../../../../src/shared/bots/bot-access-request'
 import { dismissPresentedPushNotification } from '../dismissal/push-tray-dismissal'
 import { shouldSuppressNotificationWhileViewing } from '../delivery-policy/notification-viewing-policy'
 import { loadPushNotificationsEnabled } from '../../storage/preferences'
@@ -14,38 +14,6 @@ import {
   type NotificationDeliveryPreferences
 } from '../delivery-policy/notification-delivery-preferences'
 import { allowsMobilePushAlertKind } from '../../../../src/shared/notifications/mobile-push-alert'
-
-const RECENT_FOREGROUND_PUSH_CAP = 512
-const recentForegroundPushes = new Set<string>()
-
-function claimForegroundPush(payload: OrcaPushPayload): boolean {
-  const seq = payload.notificationSeq
-  if (
-    !payload.notificationEpoch ||
-    typeof seq !== 'number' ||
-    !Number.isSafeInteger(seq) ||
-    seq < 0
-  ) {
-    return true
-  }
-  const key = JSON.stringify([
-    payload.hostFingerprint,
-    payload.notificationEpoch,
-    payload.notificationId ?? null,
-    seq
-  ])
-  if (recentForegroundPushes.has(key)) {
-    return false
-  }
-  recentForegroundPushes.add(key)
-  if (recentForegroundPushes.size > RECENT_FOREGROUND_PUSH_CAP) {
-    const oldest = recentForegroundPushes.values().next().value
-    if (oldest !== undefined) {
-      recentForegroundPushes.delete(oldest)
-    }
-  }
-  return true
-}
 
 function foregroundBadgeBehavior(): boolean {
   // iOS clears the badge on open, including when a push arrives while it is open.
@@ -74,7 +42,7 @@ export async function foregroundNotificationBehavior(notification: {
   const ineligible = await shouldSuppressForegroundPush(payload, preferences).catch(
     () => payload !== null
   )
-  const suppressed = ineligible || (payload !== null && !claimForegroundPush(payload))
+  const suppressed = ineligible || (payload !== null && !claimForegroundAlert(payload))
   return {
     shouldShowBanner: !suppressed,
     shouldShowList: !suppressed,
@@ -102,6 +70,10 @@ async function shouldSuppressForegroundPush(
   }
   if (payload.kind === 'dismiss') {
     if (payload.notificationId) {
+      dismissInAppAlerts(
+        (alert) =>
+          alert.hostFingerprint === payload.hostFingerprint && coversInAppAlert(alert, payload)
+      )
       await dismissPresentedPushNotification(
         payload.notificationId,
         payload.hostFingerprint,
@@ -152,13 +124,10 @@ export function pushNotificationRouteData(
   if (!hostId) {
     return null
   }
-  const accessRequestId = botAccessRequestIdOfNotice(payload.notificationId)
   return {
     hostId,
     ...(payload.paneKey ? { paneKey: payload.paneKey } : {}),
     ...(payload.worktreeId ? { worktreeId: payload.worktreeId } : {}),
-    ...(payload.executionHost ? { executionHost: payload.executionHost } : {}),
-    // The contract has no request field: an access request's notice names it in its id.
-    ...(accessRequestId ? { accessRequestId } : {})
+    ...(payload.executionHost ? { executionHost: payload.executionHost } : {})
   }
 }

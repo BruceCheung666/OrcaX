@@ -3556,12 +3556,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "Uniquement quand un agent a besoin de moi",
-      "pauseFooter": "Les alertes sont suspendues après 7 jours sans ouverture de cette app.",
-      "onlyWhenAwayFromComputer": "Uniquement en mon absence",
+      "pauseFooter": "Les notifications push sont suspendues si vous n’ouvrez pas l’application pendant 7 jours.",
+      "onlyWhenAwayFromComputer": "Push uniquement en mon absence",
       "awayHint": "Ordinateur inactif depuis 3 minutes ou verrouillé",
       "needsMeHint": "Autorisations et questions uniquement",
       "notWhileViewing": "Pas pour l'espace de travail que je consulte",
-      "sound": "Son des notifications"
+      "sound": "Son des notifications push"
+    },
+    "inApp": {
+      "title": "Alertes dans l’application",
+      "description": "Affiche des alertes lorsque l’application est ouverte et connectée à votre ordinateur. Aucune autorisation système ni passerelle push requise."
     }
   },
   "onboarding": {

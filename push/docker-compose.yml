@@ -1,0 +1,28 @@
+services:
+  push:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PUSH_PORT:-8080}:8080"
+    environment:
+      ORCA_PUSH_PUBLIC_URL: ${ORCA_PUSH_PUBLIC_URL:-http://127.0.0.1:${PUSH_PORT:-8080}}
+      ORCA_PUSH_FCM_PROJECT_ID: ${ORCA_PUSH_FCM_PROJECT_ID:-local-test}
+      GOOGLE_APPLICATION_CREDENTIALS: ${PUSH_FCM_CREDENTIALS_FILE:-}
+      ORCA_PUSH_APNS_KEY: ${ORCA_PUSH_APNS_KEY:-}
+      ORCA_PUSH_APNS_KEY_ID: ${ORCA_PUSH_APNS_KEY_ID:-}
+      ORCA_PUSH_APPLE_TEAM_ID: ${ORCA_PUSH_APPLE_TEAM_ID:-}
+      ORCA_PUSH_APNS_TOPIC: ${ORCA_PUSH_APNS_TOPIC:-}
+      ORCA_PUSH_DATABASE_URL: ${ORCA_PUSH_DATABASE_URL:-}
+      ORCA_PUSH_DATABASE_POOL_MAX: ${ORCA_PUSH_DATABASE_POOL_MAX:-10}
+      ORCA_PUSH_TRUSTED_PROXY_HOPS: ${ORCA_PUSH_TRUSTED_PROXY_HOPS:-0}
+    volumes:
+      - push-data:/data
+      - ./secrets:/run/secrets:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/ready').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+volumes:
+  push-data:

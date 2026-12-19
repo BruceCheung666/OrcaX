@@ -105,7 +105,7 @@ export async function activateBackendRuntime(
   registerCleanup(() => disposeWatcherProcessAndWait())
   // An update's download, staging and collection must not outlive the host that started them.
   registerCleanup(closeRemoteServerUpdater)
-  const { startOrcadDesktopPushService } = await import('../orcad/host-runtime/orcad-desktop-push')
+  const { watchDesktopPushService } = await import('../runtime/push/watch-desktop-push-service')
 
   const runtimeUserDataPath = getAppEnvironment().getPath('userData')
   const { startEventLoopDelayProbe } = await import('../diagnostics/event-loop-delay-probe')
@@ -307,7 +307,7 @@ export async function activateBackendRuntime(
   const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
   relay.start(rpc)
-  startOrcadDesktopPushService(runtime, rpc)
+  registerCleanup(watchDesktopPushService(profileStore, { runtime, runtimeRpc: rpc }))
   console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
 
   const readiness = await buildOrcadServeReadiness({

@@ -15,11 +15,12 @@ import {
 } from './mobile-settings-search'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { appStoreActions } from '@/store/actions'
+import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { RELEASES_URL } from '../../../../../shared/updater/release-repository'
 
+import { SelfHostedPushSetting } from './SelfHostedPushSetting'
 export function MobileSettingsPane({
   hostScope = LOCAL_SETTINGS_HOST_SCOPE
 }: {
@@ -92,6 +93,9 @@ export function MobileSettingsPane({
             onChange={() => updateSettings({ showMobileButton: !showMobileButton })}
           />
         </SearchableSetting>
+        {hostScope.available && !isPairedWebClientWindow() ? (
+          <SelfHostedPushSetting key={remoteEnvironmentId ?? 'local'} owner={hostScope.target} />
+        ) : null}
       </SettingsGroup>
 
       <SettingsGroup>

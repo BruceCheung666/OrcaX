@@ -3469,12 +3469,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "Agent が対応を求めているときのみ",
-      "pauseFooter": "このアプリを 7 日間開かないと、通知は一時停止されます。",
-      "onlyWhenAwayFromComputer": "離れているときのみ",
+      "pauseFooter": "アプリを 7 日間開かないと、プッシュ通知が一時停止します。",
+      "onlyWhenAwayFromComputer": "離席中のみプッシュ通知を受け取る",
       "awayHint": "3 分間操作がないか、ロック中のとき",
       "needsMeHint": "承認リクエストと質問のみ",
       "notWhileViewing": "表示中のワークスペースは通知しない",
-      "sound": "通知音"
+      "sound": "プッシュ通知音"
+    },
+    "inApp": {
+      "title": "アプリ内通知",
+      "description": "アプリを開いてパソコンに接続している間、通知を表示します。システムの通知許可やプッシュゲートウェイは不要です。"
     }
   },
   "onboarding": {

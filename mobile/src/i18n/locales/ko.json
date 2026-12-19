@@ -3475,12 +3475,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "에이전트가 내 응답을 기다릴 때만",
-      "pauseFooter": "7일 동안 이 앱을 열지 않으면 알림이 일시 중지됩니다.",
-      "onlyWhenAwayFromComputer": "자리를 비웠을 때만",
+      "pauseFooter": "7일 동안 앱을 열지 않으면 푸시 알림이 일시 중지됩니다.",
+      "onlyWhenAwayFromComputer": "자리 비울 때만 푸시 알림 받기",
       "awayHint": "3분 동안 사용하지 않았거나 잠긴 경우",
       "needsMeHint": "권한 요청과 질문만",
       "notWhileViewing": "보고 있는 워크스페이스는 제외",
-      "sound": "알림음"
+      "sound": "푸시 알림 소리"
+    },
+    "inApp": {
+      "title": "앱 내 알림",
+      "description": "앱을 열어 컴퓨터에 연결한 동안 알림이 표시됩니다. 시스템 알림 권한이나 푸시 게이트웨이가 필요하지 않습니다."
     }
   },
   "onboarding": {

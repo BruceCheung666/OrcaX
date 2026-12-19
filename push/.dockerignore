@@ -1,0 +1,11 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!patches/*.patch
+!contract/src/**/*.ts
+!database/src/**/*.ts
+!postgres-schema/src/**/*.ts
+!server/src/**/*.ts
+**/*.test.ts
+**/*.test-fixture.ts

@@ -1451,7 +1451,15 @@
       "signInFailedDetail": "그래도 브라우저에서 콘솔을 열었습니다. 계속하려면 브라우저에서 로그인하세요."
     },
     "mobile": {
-      "teamDisabledRelay": "팀에서 Orca Relay를 꺼 두었습니다. LAN을 사용하세요."
+      "teamDisabledRelay": "팀에서 Orca Relay를 꺼 두었습니다. LAN을 사용하세요.",
+      "directPairing": "두 기기를 같은 네트워크 또는 Tailscale에 연결하세요.",
+      "pushTitle": "자체 호스팅 푸시 서비스",
+      "pushDescription": "모바일 알림을 받을 서버 URL을 입력하세요. 비워 두면 푸시 알림이 꺼집니다.",
+      "pushInvalid": "경로, 인증 정보, 쿼리, 프래그먼트가 없는 HTTPS 서버 주소를 입력하세요. HTTP는 로컬 호스트에서만 허용됩니다.",
+      "pushFailed": "푸시 서비스 주소를 저장할 수 없습니다.",
+      "pushOff": "끄기",
+      "pushKeyword": "푸시",
+      "pushUrlKeyword": "URL"
     },
     "computerUse": {
       "teamDisabled": "팀에서 컴퓨터 사용을 꺼 두었습니다."

@@ -3472,13 +3472,17 @@
       "silentName": "Orca sessiz bildirimleri"
     },
     "notificationDeliverySection": {
-      "sound": "Bildirim sesi",
+      "sound": "Anlık bildirim sesi",
       "onlyWhenAgentNeedsInput": "Yalnızca bir ajan bana ihtiyaç duyduğunda",
-      "pauseFooter": "Bu uygulama 7 gün boyunca açılmazsa uyarılar duraklatılır.",
-      "onlyWhenAwayFromComputer": "Yalnızca bilgisayardan uzaktayken",
+      "pauseFooter": "Uygulama 7 gün boyunca açılmazsa anlık bildirimler duraklatılır.",
+      "onlyWhenAwayFromComputer": "Yalnızca uzaktayken anlık bildirim gönder",
       "awayHint": "3 dakikadır boşta veya kilitli",
       "needsMeHint": "Yalnızca izinler ve sorular",
       "notWhileViewing": "Görüntülediğim çalışma alanı için gönderme"
+    },
+    "inApp": {
+      "title": "Uygulama içi uyarılar",
+      "description": "Uygulama açık ve bilgisayarınıza bağlıyken uyarıları gösterir. Sistem izni veya anlık bildirim ağ geçidi gerekmez."
     }
   },
   "onboarding": {

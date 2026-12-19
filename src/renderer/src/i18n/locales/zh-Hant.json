@@ -2506,7 +2506,15 @@
       "signInFailedDetail": "瀏覽器仍已開啟該頁面。請在該處登入以繼續。"
     },
     "mobile": {
-      "teamDisabledRelay": "你的團隊已關閉 Orca Relay。請使用區域網路。"
+      "teamDisabledRelay": "你的團隊已關閉 Orca Relay。請使用區域網路。",
+      "directPairing": "請將兩部裝置連線至同一區域網路或 Tailscale 網路。",
+      "pushTitle": "自架推播服務",
+      "pushDescription": "輸入你的伺服器網址以接收手機通知。留空並儲存即可關閉推播。",
+      "pushInvalid": "請輸入 HTTPS 服務根網址，不含路徑、登入憑證、查詢參數或片段。僅本機回送位址可使用 HTTP。",
+      "pushFailed": "無法儲存推播服務網址。",
+      "pushOff": "關閉推播",
+      "pushKeyword": "推播",
+      "pushUrlKeyword": "網址"
     },
     "computerUse": {
       "teamDisabled": "你的團隊已關閉電腦控制。"

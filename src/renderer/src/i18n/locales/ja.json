@@ -1621,7 +1621,15 @@
       "signInFailedDetail": "コンソールはブラウザで開きました。続行するには、そこでサインインしてください。"
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay はチームによってオフにされています。LAN を使用してください。"
+      "teamDisabledRelay": "Orca Relay はチームによってオフにされています。LAN を使用してください。",
+      "directPairing": "両方の端末を同じネットワークまたは Tailscale に接続してください。",
+      "pushTitle": "セルフホストのプッシュ通知サービス",
+      "pushDescription": "モバイル通知用のサーバー URL を入力します。空欄にするとプッシュ通知がオフになります。",
+      "pushInvalid": "パス、認証情報、クエリ、フラグメントを含まない HTTPS サーバーアドレスを入力してください。HTTP はローカルホストでのみ使用できます。",
+      "pushFailed": "プッシュ通知サービスのアドレスを保存できませんでした。",
+      "pushOff": "オフにする",
+      "pushKeyword": "プッシュ通知",
+      "pushUrlKeyword": "URL"
     },
     "computerUse": {
       "teamDisabled": "コンピュータ操作はチームによってオフにされています。"

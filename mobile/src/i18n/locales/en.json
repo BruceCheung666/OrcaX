@@ -1341,10 +1341,10 @@
   },
   "notifications": {
     "notificationDeliverySection": {
-      "sound": "Notification sound",
+      "sound": "Push notification sound",
       "onlyWhenAgentNeedsInput": "Only when an agent needs me",
-      "pauseFooter": "Alerts pause after 7 days without opening this app.",
-      "onlyWhenAwayFromComputer": "Only when I’m away",
+      "pauseFooter": "Native push pauses after 7 days without opening this app.",
+      "onlyWhenAwayFromComputer": "Push only when I’m away",
       "awayHint": "Idle for 3 minutes or locked",
       "needsMeHint": "Permissions and questions only",
       "notWhileViewing": "Not for the workspace I’m viewing"
@@ -1352,6 +1352,10 @@
     "desktopChannel": {
       "silentName": "Orca silent notifications",
       "name": "Desktop Notifications"
+    },
+    "inApp": {
+      "title": "In-app alerts",
+      "description": "Show alerts while the app is open and connected to your computer. No system permission or push gateway is needed."
     }
   },
   "onboarding": {

@@ -3469,12 +3469,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "僅在代理程式需要我時",
-      "pauseFooter": "若 7 天未開啟此 App，提醒就會暫停。",
-      "onlyWhenAwayFromComputer": "僅在我離開電腦時",
+      "pauseFooter": "連續 7 天未開啟應用程式後，系統推播將暫停。",
+      "onlyWhenAwayFromComputer": "僅在我離開電腦時推播",
       "awayHint": "閒置 3 分鐘或已鎖定",
       "needsMeHint": "僅限權限要求和問題",
       "notWhileViewing": "不顯示所檢視工作區的通知",
-      "sound": "通知音效"
+      "sound": "推播通知音效"
+    },
+    "inApp": {
+      "title": "應用程式內提醒",
+      "description": "應用程式在前景執行並連上電腦時顯示提醒，無須系統通知權限或推播閘道。"
     }
   },
   "onboarding": {

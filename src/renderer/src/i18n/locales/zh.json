@@ -1621,7 +1621,15 @@
       "signInFailedDetail": "浏览器仍然打开了控制台，请在其中登录后继续"
     },
     "mobile": {
-      "teamDisabledRelay": "你的团队已关闭 Orca Relay，请使用局域网"
+      "teamDisabledRelay": "你的团队已关闭 Orca Relay，请使用局域网",
+      "directPairing": "请将两台设备连接到同一局域网或 Tailscale 网络。",
+      "pushTitle": "自托管推送服务",
+      "pushDescription": "输入你的服务器地址以接收手机通知。留空并保存即可关闭推送。",
+      "pushInvalid": "请输入 HTTPS 服务根地址，不含路径、登录凭据、查询参数或片段。仅本机回环地址可使用 HTTP。",
+      "pushFailed": "无法保存推送服务地址。",
+      "pushOff": "关闭推送",
+      "pushKeyword": "推送",
+      "pushUrlKeyword": "网址"
     },
     "computerUse": {
       "teamDisabled": "你的团队已关闭“计算机控制”"

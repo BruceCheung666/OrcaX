@@ -3556,12 +3556,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "Solo cuando un agente me necesite",
-      "pauseFooter": "Las alertas se pausan tras 7 días sin abrir esta app.",
-      "onlyWhenAwayFromComputer": "Solo cuando esté ausente",
+      "pauseFooter": "Las notificaciones push se pausan si no abres la aplicación durante 7 días.",
+      "onlyWhenAwayFromComputer": "Avisos push solo cuando esté ausente",
       "awayHint": "Equipo inactivo 3 minutos o bloqueado",
       "needsMeHint": "Solo permisos y preguntas",
       "notWhileViewing": "No para el espacio de trabajo que estoy viendo",
-      "sound": "Sonido de notificación"
+      "sound": "Sonido de las notificaciones push"
+    },
+    "inApp": {
+      "title": "Avisos en la aplicación",
+      "description": "Muestra avisos mientras la aplicación está abierta y conectada a tu ordenador. No requiere permisos del sistema ni una pasarela de notificaciones push."
     }
   },
   "onboarding": {

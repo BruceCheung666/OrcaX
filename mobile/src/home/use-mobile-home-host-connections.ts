@@ -4,7 +4,6 @@ import {
   accountsSnapshotKey,
   subscribeAccountsSnapshots
 } from '../accounts/accounts-snapshot-stream'
-import { subscribeToDesktopNotifications } from '../notifications/mobile-notifications'
 import { retainHostConnectionInvalidation } from '../query/host-connection-invalidation'
 import { retainHostEventRouter } from '../query/host-event-router'
 import { keepNativeHostQueries } from '../query/native-query-persistence'
@@ -37,11 +36,9 @@ function wireMobileHomeHostSubscriptions(
   // Reads Home's queries again on each reconnect, and on the desktop's change notices.
   const stopInvalidation = retainHostConnectionInvalidation(queryClient, hostId, client)
   const router = retainHostEventRouter(queryClient, hostId, client)
-  let unsubscribeNotifications: (() => void) | null = null
   let unsubscribeAccounts: (() => void) | null = null
   const wireState = (state: ConnectionState): void => {
     if (state === 'connected') {
-      unsubscribeNotifications ??= subscribeToDesktopNotifications(client, hostId)
       // One stream per connection: each subscribe makes the desktop check usage, so focus must not resubscribe.
       unsubscribeAccounts ??= subscribeAccountsSnapshots(client, {
         onSnapshot: (snapshot) => queryClient.setQueryData(accountsSnapshotKey(hostId), snapshot),
@@ -50,8 +47,6 @@ function wireMobileHomeHostSubscriptions(
       })
       return
     }
-    unsubscribeNotifications?.()
-    unsubscribeNotifications = null
     unsubscribeAccounts?.()
     unsubscribeAccounts = null
   }
@@ -60,7 +55,6 @@ function wireMobileHomeHostSubscriptions(
   const unsubscribeState = client.onStateChange(wireState)
   return () => {
     unsubscribeState()
-    unsubscribeNotifications?.()
     unsubscribeAccounts?.()
     router.release()
     stopInvalidation()
