@@ -1,5 +1,5 @@
 import type { AgentSessionPromptResponse } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import { HOST_COPY } from '../../../shared/host-copy/host-copy'
+import { hostCopyEnglish } from '../../../shared/host-copy/host-copy'
 import '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import {
   AgentSessionPromptAnswerRejectedError,
@@ -144,7 +144,7 @@ export class PiRpcDialogCallbacks {
           body: {
             kind: 'status',
             tone: 'warning',
-            text: HOST_COPY.piDialogTooLarge
+            text: hostCopyEnglish('piDialogTooLarge')
           }
         }
       ])

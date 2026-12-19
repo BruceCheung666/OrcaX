@@ -1,6 +1,10 @@
+import { SERVER_BUNDLE_DIR } from '../../../../shared/remote-runtime/orcad-distribution/server-package'
 /** Ends a cutover on one proven slot. */
 import { join } from 'node:path'
-import type { OrcadPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
+import {
+  readBaseTarballManifest,
+  type OrcadPendingActivationIntent
+} from '../../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import type { OrcadActivationLockControl } from '../../../../main/managed-server/activation/orcad-activation-lock'
 import type {
   OrcadActivationRecord,
@@ -21,7 +25,7 @@ import {
   writeOrcadActivationRecord,
   writeOrcadActivationTransaction
 } from '../../../../main/managed-server/orcad-serve-update-runtime'
-import { baseOutranksActiveSlot, readBaseTarballManifest } from './serve-orcad-slot-selection'
+import { baseOutranksActiveSlot } from './serve-orcad-slot-selection'
 import { supervisedOrcadRecoveryOptions } from './serve-orcad-recovery-options'
 import {
   clearOrcadUpdateFailureNotice,
@@ -57,7 +61,7 @@ export async function resolveCutoverIncumbent(options: {
   if (!base) {
     throw new Error('the base tarball manifest is missing.')
   }
-  const remoteDir = join(options.appRoot, 'orcad')
+  const remoteDir = join(options.appRoot, SERVER_BUNDLE_DIR)
   const buildHash = await readRemoteOrcadBuildHash(slotOpts, remoteDir)
   return {
     incumbent: { version: base.orcadVersion, remoteDir, buildHash },

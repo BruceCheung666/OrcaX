@@ -1,4 +1,5 @@
 import { resolve, relative, isAbsolute, posix, sep, win32 } from 'node:path'
+import { getDefaultWorkspaceDir } from '../../../../shared/worktree/paths/default-directories'
 import type { WorktreePathSettings } from './worktree-path-settings'
 import type { OrcaWorkspaceLayout } from '../../../../shared/worktree/paths/orca-workspace-layout'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -160,7 +161,7 @@ function workspaceRootForMirrorHome(
 ): string {
   // Desktop absolute roots must mirror into WSL; repo-relative roots already resolve inside the distro.
   return wslHome
-    ? win32.join(wslHome, 'orca', 'workspaces')
+    ? getDefaultWorkspaceDir(wslHome)
     : resolveWorkspaceDirForRepo(repoPath, workspaceDir)
 }
 

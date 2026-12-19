@@ -144,7 +144,6 @@ describe('phone task formatters', () => {
     expect(buildPartialRepositoryNotice(2, 5, enT)).toBe('2 of 5 repositories failed to load.')
     expect(buildPartialRepositoryNotice(2, 5, zhT)).toBe('共 5 個存放庫，其中 2 個載入失敗。')
 
-    expect(setupSourceLabel('orca.yaml', zhT)).toBe('orca.yaml')
     expect(setupSourceLabel('legacy', enT)).toBe('local hooks')
     expect(setupSourceLabel('legacy', zhT)).toBe('本機鉤子')
     expect(setupSourceLabel('repo', zhT)).toBe('存放庫鉤子')

@@ -64,6 +64,7 @@ function worktreeSetupWslenvEntries(env: Record<string, string | undefined>): st
       (name) => `${name}/${env[name]?.startsWith('/') ? 'u' : 'p'}`
     ),
     // Display names, never paths.
+    'ORCAX_WORKSPACE_NAME/u',
     'ORCA_WORKSPACE_NAME/u',
     'CONDUCTOR_WORKSPACE_NAME/u'
   ]
@@ -85,6 +86,7 @@ export function addOrcaWslInteropEnv(env: Record<string, string>): void {
     'ORCA_USER_DATA_PATH/p',
     // Guests cannot derive the content hash; translate the resolved host wrapper root.
     'ORCA_SHELL_READY_ROOT/p',
+    'ORCAX_CLI_COMMAND/u',
     'ORCA_CLI_COMMAND/u',
     // Managed launcher lives in host userData.
     'ORCA_WSL_CLI_DIR/p',

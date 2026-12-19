@@ -1,0 +1,25 @@
+cask "orcax" do
+  arch arm: "arm64", intel: "x64"
+
+  version "@VERSION@"
+  sha256 arm:   "@ARM64_SHA256@",
+         intel: "@X64_SHA256@"
+
+  url "https://github.com/BruceCheung666/orca/releases/download/v#{version}/orcax-macos-#{arch}.dmg"
+  name "OrcaX"
+  desc "IDE for orchestrating AI coding agents across terminals and worktrees"
+  homepage "https://github.com/BruceCheung666/orca"
+
+  depends_on macos: :ventura
+
+  app "OrcaX.app"
+  binary "#{appdir}/OrcaX.app/Contents/Resources/bin/orcax", target: "orcax"
+
+  preflight_steps do
+    run "/bin/sh", args: [
+      "-c",
+      'case "$(/usr/bin/sw_vers -productVersion)" in 13|13.[0-3]|13.[0-3].*) ' \
+      'echo "OrcaX needs macOS 13.4 or later." >&2; exit 1;; esac',
+    ]
+  end
+end

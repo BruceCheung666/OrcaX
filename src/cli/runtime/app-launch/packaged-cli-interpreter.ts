@@ -12,6 +12,29 @@ delete process.env.ORCA_CLI_APP_ROOT
 // A compiled runtime lives in the profile and its __dirname names the build machine's checkout.
 const packagedAppRoot = isBunCompiledExecutable() && appRoot && isAbsolute(appRoot) ? appRoot : null
 
+// Accept the public CLI variables without leaking duplicate credentials to child processes.
+export function applyOrcaXCliEnvironment(): void {
+  for (const key of [
+    'USER_DATA_PATH',
+    'APP_EXECUTABLE',
+    'SERVE_RUNTIME',
+    'TERMINAL_HANDLE',
+    'ENVIRONMENT',
+    'PAIRING_CODE',
+    'INSTANCE_ID',
+    'TERMINAL_PROCESS_CEILING',
+    'TERMINAL_MEMORY_MAX',
+    'TERMINAL_MEMORY_SWAP_MAX'
+  ]) {
+    const name = `ORCAX_${key}`
+    const value = process.env[name]
+    if (value !== undefined) {
+      process.env[`ORCA_${key}`] = key === 'SERVE_RUNTIME' && value === 'server' ? 'orcad' : value
+      delete process.env[name]
+    }
+  }
+}
+
 export function getPackagedElectronExecutable(): string | null {
   return packagedElectron
 }
@@ -30,7 +53,7 @@ export function reenterPackagedElectron(): void {
   if (!execve) {
     throw new RuntimeClientError(
       'unsupported_runtime',
-      'The installed Orca runtime is unavailable. Reinstall Orca and try again.'
+      'The installed OrcaX runtime is unavailable. Reinstall OrcaX and try again.'
     )
   }
   const entryScript =
@@ -43,7 +66,7 @@ export function reenterPackagedElectron(): void {
   } catch {
     throw new RuntimeClientError(
       'app_not_found',
-      'The installed Orca app is unavailable. Reinstall Orca and try again.'
+      'The installed OrcaX app is unavailable. Reinstall OrcaX and try again.'
     )
   }
   execve.call(

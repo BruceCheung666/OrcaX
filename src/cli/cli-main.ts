@@ -19,6 +19,7 @@ import { fetchSshTargetSummaries, listSshTargets } from './hosts/host-selector-a
 import { describeRemoteServerSelection, followUpServerFlag } from './hosts/remote-server-selection'
 import { reportCliError } from './output/cli-error'
 import { RuntimeClientError } from './runtime/connection/types'
+import { applyOrcaXCliEnvironment } from './runtime/app-launch/packaged-cli-interpreter'
 import { cliErrorExitCode } from './output/cli-exit-code'
 import { printHelp } from './discovery/help'
 import type { RuntimeClient } from './runtime/client'
@@ -52,11 +53,12 @@ export async function runCliMain(
   cwd: string,
   configureExecutable?: (commandPath: readonly string[]) => void
 ): Promise<void> {
+  applyOrcaXCliEnvironment()
   // Why: version audits use the bundled launcher; Electron intercepts direct binary version flags.
   if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
     const version = readOrcaCliVersion()
     if (!version) {
-      process.stderr.write('Could not determine the Orca version for this build.\n')
+      process.stderr.write('Could not determine the OrcaX version for this build.\n')
       process.exitCode = 1
       return
     }
@@ -146,7 +148,7 @@ export async function runCliMain(
     ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        '--on already names the server; drop --environment. Your own Orca reaches it.'
+        '--on already names the server; drop --environment. Your own OrcaX reaches it.'
       )
     }
     const ignoreRemoteSelection =

@@ -18,7 +18,7 @@ import {
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { appStoreActions } from '@/store/actions'
 
-const GITEA_BASE_URL_ENV = { baseUrlEnv: 'ORCA_GITEA_API_BASE_URL' }
+const GITEA_BASE_URL_ENV = { baseUrlEnv: 'ORCAX_GITEA_API_BASE_URL' }
 const GITEA_BASE_URL_ENV_COMPONENTS = {
   baseUrlEnv: <span className="font-mono text-[11px]" />
 }

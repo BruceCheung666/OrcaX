@@ -10,15 +10,20 @@ default_platform(:ios)
 MOBILE_ROOT = File.expand_path("..", __dir__)
 # Fastlane runs from mobile/fastlane regardless of the caller’s working directory.
 APP_CONFIG_PATH = File.join(MOBILE_ROOT, "app.json")
-WORKSPACE = File.join(MOBILE_ROOT, "ios", "Orca.xcworkspace")
+WORKSPACE = File.join(MOBILE_ROOT, "ios", "app.xcworkspace")
 BUILD_OUTPUT_DIRECTORY = File.join(MOBILE_ROOT, "build")
-SCHEME = "Orca"
-BUNDLE_ID = "com.stably.orca.mobile"
+SCHEME = "app"
+BUNDLE_ID = JSON.parse(File.read(APP_CONFIG_PATH)).fetch("expo").fetch("ios").fetch("bundleIdentifier")
 TESTFLIGHT_GROUPS = ["peeps"].freeze
-DEFAULT_TESTFLIGHT_CHANGELOG = "Latest Orca Mobile updates and fixes.".freeze
+DEFAULT_TESTFLIGHT_CHANGELOG = "Latest OrcaX updates and fixes.".freeze
 TESTFLIGHT_PROCESSING_TIMEOUT_SECONDS = 20 * 60
-# Google's Play app signing key for dev.orca.app. Play and GitHub installs both carry it, so each updates the other.
-PLAY_APP_SIGNING_CERT_SHA256 = "A0:A6:67:69:42:B2:DE:E1:F3:5F:B0:F6:FC:A0:AE:63:B5:65:4E:42:6C:A3:1A:DA:4C:F9:BE:09:2B:D7:DA:07".freeze
+# Google's Play app signing key for pub.cld.orcax. Play and GitHub installs both carry it, so each updates the other.
+def play_app_signing_cert_sha256
+  digest = ENV.fetch("ORCAX_PLAY_SIGNING_CERT_SHA256").delete(":").upcase
+  UI.user_error!("Invalid Play signing certificate SHA-256") unless digest.match?(/\A[0-9A-F]{64}\z/)
+  digest.scan(/../).join(":")
+end
+
 PLAY_APK_DOWNLOAD_ATTEMPTS = 20
 PLAY_APK_DOWNLOAD_RETRY_SECONDS = 30
 
@@ -61,13 +66,13 @@ def verify_play_signed_apk(apk)
   UI.user_error!("apksigner not found under ANDROID_HOME") unless apksigner
   output = sh(apksigner, "verify", "--print-certs", apk, log: false)
   digests = output.scan(/^V3\.0 Signer: certificate SHA-256 digest: (\h+)$/).flatten.uniq
-  expected = PLAY_APP_SIGNING_CERT_SHA256.delete(":").downcase
+  expected = play_app_signing_cert_sha256.delete(":").downcase
   unless digests == [expected]
     UI.user_error!("#{apk} V3.0 signer #{digests.inspect} is not Google's Play app signing key #{expected}")
   end
   UI.success("#{apk} is signed with Google's Play app signing key")
   if ENV["GITHUB_OUTPUT"]
-    File.write(ENV["GITHUB_OUTPUT"], "cert_sha256=#{PLAY_APP_SIGNING_CERT_SHA256}\n", mode: "a")
+    File.write(ENV["GITHUB_OUTPUT"], "cert_sha256=#{play_app_signing_cert_sha256}\n", mode: "a")
   end
 end
 
@@ -184,10 +189,10 @@ platform :ios do
     config.fetch("expo").fetch("ios")["buildNumber"] = build_number.to_s
     write_mobile_app_config(config)
 
-    UI.message("Prepared Orca Mobile iOS #{version} (#{build_number})")
+    UI.message("Prepared OrcaX iOS #{version} (#{build_number})")
   end
 
-  desc "Build, sign, and upload Orca Mobile to App Store Connect / TestFlight"
+  desc "Build, sign, and upload OrcaX to App Store Connect / TestFlight"
   lane :build_and_upload do
     api_key = app_store_connect_api_key_from_env
 
@@ -220,7 +225,7 @@ platform :ios do
         },
       },
       output_directory: BUILD_OUTPUT_DIRECTORY,
-      output_name: "Orca.ipa",
+      output_name: "orcax.ipa",
       clean: true,
     )
 
@@ -272,7 +277,7 @@ platform :ios do
     )
   end
 
-  desc "Build, upload, and distribute Orca Mobile to external TestFlight testers"
+  desc "Build, upload, and distribute OrcaX to external TestFlight testers"
   lane :release do
     build_and_upload
 
@@ -313,7 +318,7 @@ platform :android do
         json_key: ENV.fetch("ORCA_PLAY_JSON_KEY_PATH"),
         version_code: Integer(options.fetch(:version_code)),
         destination: destination,
-        certificate_sha256_hash: PLAY_APP_SIGNING_CERT_SHA256,
+        certificate_sha256_hash: play_app_signing_cert_sha256,
       )
     rescue StandardError => e
       # Play generates the APK a little after the upload commits.

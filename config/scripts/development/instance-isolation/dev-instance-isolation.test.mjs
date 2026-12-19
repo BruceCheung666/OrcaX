@@ -29,12 +29,12 @@ const launcherFiles = [
 
 function expectedSharedProfile(homeEnv, platform = process.platform) {
   if (platform === 'darwin') {
-    return path.join(homeEnv.HOME, 'Library', 'Application Support', 'orca-dev')
+    return path.join(homeEnv.HOME, 'Library', 'Application Support', 'orcax-dev')
   }
   if (platform === 'win32') {
-    return path.join(homeEnv.APPDATA, 'orca-dev')
+    return path.join(homeEnv.APPDATA, 'orcax-dev')
   }
-  return path.join(homeEnv.XDG_CONFIG_HOME, 'orca-dev')
+  return path.join(homeEnv.XDG_CONFIG_HOME, 'orcax-dev')
 }
 
 function createFakeCheckout(root, name, { linkedWorktree = false } = {}) {
@@ -163,7 +163,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     expect(otherCheckoutEnv.ORCA_DEV_REPO_ROOT).toBeUndefined()
     expect(resolvedB).not.toBe(sessionProfile)
     expect(path.dirname(resolvedB)).toBe(
-      path.join(path.dirname(expectedSharedProfile(homeEnv)), 'orca-dev-wt')
+      path.join(path.dirname(expectedSharedProfile(homeEnv)), 'orcax-dev-wt')
     )
   })
 
@@ -295,7 +295,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     expect(otherCheckoutRun.status).toBe(0)
     const otherCheckoutOutput = JSON.parse(otherCheckoutRun.stdout)
     expect(otherCheckoutOutput.userData).not.toBe(serveProfile)
-    expect(otherCheckoutOutput.userData).toContain(`${path.sep}orca-dev-wt${path.sep}`)
+    expect(otherCheckoutOutput.userData).toContain(`${path.sep}orcax-dev-wt${path.sep}`)
     expect(otherCheckoutOutput.repoRoot).toBe(checkoutB.dir)
   })
 
@@ -352,7 +352,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     expect(flagOverridesEnvRunner.status).toBe(0)
     const flagOverridesOutput = JSON.parse(flagOverridesEnvRunner.stdout)
     expect(path.dirname(flagOverridesOutput.userData)).toBe(
-      path.join(path.dirname(expectedSharedProfile(homeEnv)), 'orca-dev-wt')
+      path.join(path.dirname(expectedSharedProfile(homeEnv)), 'orcax-dev-wt')
     )
     expect(flagOverridesOutput.devProfile).toBeNull()
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { GOOGLE_HOST_COPY } from '../../shared/host-copy/google-host-copy'
+import { matchesHostCopy } from '../../shared/host-copy/host-copy'
 import { HostCopyError } from '../../shared/host-copy/host-copy-error'
 import { serveLoopbackCallback } from '../orca-profiles/cloud-auth/loopback-callback'
 
@@ -16,21 +16,16 @@ vi.mock('./google-credential-store', async (importOriginal) => ({
 import { GoogleConnect } from './google-connect'
 
 describe('Google sign-in host copy', () => {
-  it('keeps the run errors English byte-identical', () => {
-    expect(GOOGLE_HOST_COPY.googleSignInExpired).toBe(
-      'The Google sign-in expired. Start again in Orca.'
-    )
-    expect(GOOGLE_HOST_COPY.googleSignInCancelled).toBe('The Google sign-in was cancelled.')
-    expect(GOOGLE_HOST_COPY.googleSignInPortUnavailable).toBe(
-      "Orca couldn't open a local port for Google to return to."
-    )
-    expect(GOOGLE_HOST_COPY.googleSignInFailed).toBe(
-      'The Google sign-in failed. Start again in Orca.'
-    )
-    expect(GOOGLE_HOST_COPY.googleSignInNotStarted).toBe('The Google sign-in did not start.')
-    expect(GOOGLE_HOST_COPY.googleSignInSaveFailed).toBe(
-      'Orca couldn’t save the Google account on this computer. Try again.'
-    )
+  it('recognizes uncoded expiry from both generations of host and rejects unrelated failures', () => {
+    expect(
+      matchesHostCopy('The Google sign-in expired. Start again in Orca.', 'googleSignInExpired')
+    ).toBe(true)
+    expect(
+      matchesHostCopy('The Google sign-in expired. Start again in OrcaX.', 'googleSignInExpired')
+    ).toBe(true)
+    expect(
+      matchesHostCopy('The Google sign-in failed. Start again in OrcaX.', 'googleSignInExpired')
+    ).toBe(false)
   })
 
   it('rejects a loopback wait with the error a maker returns, and a sentence as a plain Error', async () => {
@@ -58,7 +53,8 @@ describe('Google sign-in host copy', () => {
   })
 
   it('sends a coded failure on the wire with its English', async () => {
-    run.mockRejectedValue(new HostCopyError('googleSignInNetwork'))
+    const error = new HostCopyError('googleSignInNetwork')
+    run.mockRejectedValue(error)
     const google = new GoogleConnect({ client: () => null })
     const started = await google.startSignIn('phone-1', { services: ['gmail'], openBrowser: false })
     let status = started
@@ -66,7 +62,7 @@ describe('Google sign-in host copy', () => {
       status = await google.waitSignIn('phone-1', started.flowId, status.revision)
     }
     expect(status).toMatchObject({
-      error: GOOGLE_HOST_COPY.googleSignInNetwork,
+      error: error.message,
       errorCode: 'googleSignInNetwork'
     })
     expect(status).not.toHaveProperty('errorParams')

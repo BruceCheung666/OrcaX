@@ -179,7 +179,7 @@ export function BunAotRuntimeExperimentalSetting({
               {!enabled && activeInSession
                 ? t(
                     'settings.experimental.bunAotRuntime.restartDisableBanner',
-                    'Restart Orca to switch back to Electron. This experimental switch will be hidden after restart.'
+                    'Restart OrcaX to switch back to Electron. This experimental switch will be hidden after restart.'
                   )
                 : t(
                     'settings.experimental.bunAotRuntime.restartBanner',
@@ -252,7 +252,7 @@ export function BunAotRuntimeExperimentalSetting({
               {dialogMode === 'disable'
                 ? t(
                     'settings.experimental.bunAotRuntime.dialog.disableDesc',
-                    'Orca will switch back to the standard Electron helper runtime on restart. This experimental switch is paused for new opt-ins and will be hidden after restart.'
+                    'OrcaX will switch back to the standard Electron helper runtime on restart. This experimental switch is paused for new opt-ins and will be hidden after restart.'
                   )
                 : status?.state === 'ready'
                   ? t(

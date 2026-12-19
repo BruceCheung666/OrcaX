@@ -2108,10 +2108,8 @@
     "protocolBlockScreen": {
       "backToHosts": "Volver a hosts",
       "getVersion": "Obtener Orca {{version}}",
-      "mobileTooOldAppStore": "Este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde la App Store y vuelve a intentarlo con este host.",
       "mobileTooOldGooglePlay": "Este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde Google Play y vuelve a intentarlo con este host.",
       "mobileTooOldGitHubReleases": "Este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde GitHub Releases y vuelve a intentarlo con este host.",
-      "openAppStore": "Abrir App Store",
       "openGooglePlay": "Abrir Google Play",
       "openGitHubReleases": "Abrir GitHub Releases",
       "refreshRecoveryNote": "Si este mensaje persiste, elimina este host y vuelve a emparejarlo.",
@@ -2120,7 +2118,6 @@
       "refreshWorkspaceTitle": "Actualiza el espacio de trabajo móvil",
       "updateMobileTitle": "Actualiza Orca Mobile",
       "updateRecoveryNote": "¿Ya has actualizado? Vuelve a Hosts y actualiza la conexión. Si este mensaje persiste, elimina este host y vuelve a emparejarlo.",
-      "workspaceNeedsUpdateAppStore": "El espacio de trabajo móvil de este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde la App Store y vuelve a intentarlo con este host.",
       "workspaceNeedsUpdateGooglePlay": "El espacio de trabajo móvil de este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde Google Play y vuelve a intentarlo con este host.",
       "workspaceNeedsUpdateGitHubReleases": "El espacio de trabajo móvil de este host necesita una versión más reciente de Orca Mobile. Actualiza Orca Mobile desde GitHub Releases y vuelve a intentarlo con este host."
     },
@@ -5091,11 +5088,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "No se pudo abrir el enlace. Vuelve a intentarlo.",
-      "socialProfile": "Orca en X",
       "sourceCode": "Código fuente de Orca",
       "tagline": "IDE de código abierto con agentes para creadores 100x",
-      "title": "Acerca de",
-      "website": "Sitio web de Orca"
+      "title": "Acerca de"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "No se pudo comprobar",

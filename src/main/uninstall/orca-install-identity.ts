@@ -23,13 +23,12 @@ export type OrcaInstallIdentityInput = {
   listDir?: (path: string) => Promise<string[]>
 }
 
-// Every channel (stable, RC, dev builds) ships this bundle id; see config/electron-builder.config.cjs.
-const ORCA_BUNDLE_ID = 'com.stablyai.orca'
-// Cask tokens from Casks/orca.rb and Casks/orca@rc.rb.
-const ORCA_CASKS = ['orca', 'orca@rc']
+// Both apps can use the same external agent hooks. Only offer to uninstall this app.
+const SHARED_HOOK_BUNDLE_IDS = ['pub.cld.orcax', 'com.stablyai.orca']
+const CASK = 'orcax'
 const CASKROOMS = ['/opt/homebrew/Caskroom', '/usr/local/Caskroom']
-const LINUX_PACKAGE_NAME = 'orca-ide'
-const LINUX_PACKAGE_EXECUTABLE = '/opt/Orca/orca-ide'
+const LINUX_PACKAGE_NAME = 'orcax'
+const LINUX_PACKAGE_EXECUTABLE = '/opt/OrcaX/orcax'
 
 function pathExists(path: string): Promise<boolean> {
   return access(path).then(
@@ -62,7 +61,7 @@ async function otherMacBuild(
         continue
       }
       const plist = await input.readText(posix.join(bundle, 'Contents', 'Info.plist'))
-      if (plist?.includes(`<string>${ORCA_BUNDLE_ID}</string>`)) {
+      if (SHARED_HOOK_BUNDLE_IDS.some((id) => plist?.includes(`<string>${id}</string>`))) {
         return basename(name, '.app')
       }
     }
@@ -70,42 +69,50 @@ async function otherMacBuild(
   return null
 }
 
-function windowsInstallDirs(env: NodeJS.ProcessEnv): string[] {
+function windowsInstallDirs(env: NodeJS.ProcessEnv, appName: string): string[] {
   return [
-    env.LOCALAPPDATA ? win32.join(env.LOCALAPPDATA, 'Programs', 'Orca') : null,
-    env.ProgramFiles ? win32.join(env.ProgramFiles, 'Orca') : null
+    env.LOCALAPPDATA ? win32.join(env.LOCALAPPDATA, 'Programs', appName) : null,
+    env.ProgramFiles ? win32.join(env.ProgramFiles, appName) : null
   ].filter((dir): dir is string => dir !== null)
 }
 
-// Mirrors config/nsis/orca-other-install-check.nsh: the other registration is the other install dir.
+// Mirrors config/nsis/orca-other-install-check.nsh.
 async function otherWindowsBuild(
   input: Required<OrcaInstallIdentityInput>,
   own: string | null
 ): Promise<string | null> {
-  for (const dir of windowsInstallDirs(input.env)) {
-    if (
-      dir.toLowerCase() !== own?.toLowerCase() &&
-      (await input.exists(win32.join(dir, 'Orca.exe')))
-    ) {
-      return `Orca in ${dir}`
-    }
-  }
-  return null
-}
-
-async function homebrewCask(input: Required<OrcaInstallIdentityInput>): Promise<string | null> {
-  for (const cask of ORCA_CASKS) {
-    for (const root of CASKROOMS) {
-      if (await input.exists(posix.join(root, cask))) {
-        return cask
+  for (const name of ['OrcaX', 'Orca']) {
+    for (const dir of windowsInstallDirs(input.env, name)) {
+      if (
+        dir.toLowerCase() !== own?.toLowerCase() &&
+        (await input.exists(win32.join(dir, `${name}.exe`)))
+      ) {
+        return `${name} in ${dir}`
       }
     }
   }
   return null
 }
 
-async function hasLinuxPackage(input: Required<OrcaInstallIdentityInput>): Promise<string | null> {
-  return (await input.exists(LINUX_PACKAGE_EXECUTABLE)) ? 'Orca (system package)' : null
+async function homebrewCask(input: Required<OrcaInstallIdentityInput>): Promise<string | null> {
+  for (const root of CASKROOMS) {
+    if (await input.exists(posix.join(root, CASK))) {
+      return CASK
+    }
+  }
+  return null
+}
+
+async function otherLinuxPackage(
+  input: Required<OrcaInstallIdentityInput>
+): Promise<string | null> {
+  if (
+    !(input.isPackaged && input.linuxPackageType) &&
+    (await input.exists(LINUX_PACKAGE_EXECUTABLE))
+  ) {
+    return 'OrcaX (system package)'
+  }
+  return (await input.exists('/opt/Orca/orca-ide')) ? 'Orca (system package)' : null
 }
 
 export async function resolveOrcaInstallIdentity(
@@ -145,13 +152,14 @@ export async function resolveOrcaInstallIdentity(
     }
   }
   if (input.platform === 'linux') {
+    const otherOrcaBuildName = await otherLinuxPackage(input)
     const appImage = input.isPackaged ? input.env.APPIMAGE?.trim() || null : null
     if (appImage) {
       return {
         ...none,
         installKind: 'linux-appimage',
         appPath: appImage,
-        otherOrcaBuildName: await hasLinuxPackage(input)
+        otherOrcaBuildName
       }
     }
     if (input.isPackaged && input.linuxPackageType) {
@@ -160,14 +168,14 @@ export async function resolveOrcaInstallIdentity(
         installKind: 'linux-package',
         appPath: dirname(input.exePath),
         removeAppCommand: `sudo ${manager} remove ${LINUX_PACKAGE_NAME}`,
-        otherOrcaBuildName: null
+        otherOrcaBuildName
       }
     }
     return {
       ...none,
       installKind: 'unknown',
       appPath: null,
-      otherOrcaBuildName: input.isPackaged ? null : await hasLinuxPackage(input)
+      otherOrcaBuildName
     }
   }
   return { ...none, installKind: 'unknown', appPath: null }

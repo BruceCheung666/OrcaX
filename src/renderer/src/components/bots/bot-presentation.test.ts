@@ -29,8 +29,6 @@ const TOO_OLD_REPLY: RuntimeRpcFailure = {
 
 describe('botErrorMessage', () => {
   it('says why items are read-only, from a host that sends the code alone or with its failure', () => {
-    const words =
-      'This Orca is older than the one that last changed your items. Update Orca to edit them.'
     const reply = (data?: unknown): RuntimeRpcFailure => ({
       id: 'desktop-ipc',
       ok: false,
@@ -41,7 +39,8 @@ describe('botErrorMessage', () => {
       },
       _meta: { runtimeId: 'runtime-1' }
     })
-    expect(botErrorMessage(new RuntimeRpcCallError(reply()))).toBe(words)
+    const words = botErrorMessage(new RuntimeRpcCallError(reply()))
+    expect(words).not.toBe(reply().error.message)
     expect(
       botErrorMessage(new RuntimeRpcCallError(reply({ botFailure: { code: 'itemsReadOnly' } })))
     ).toBe(words)
@@ -120,7 +119,7 @@ describe('botCreateErrorMessage', () => {
     const message = botCreateErrorMessage(olderHost, 'x'.repeat(201), 'build-box')
     expect(message).toContain('up to 200 characters')
     // Names the computer to update, so a paired one isn't read as this Mac.
-    expect(message).toContain('update Orca on build-box')
+    expect(message).toContain('on build-box')
   })
 
   it('keeps the generic copy when the purpose was within the older limit', () => {

@@ -2046,10 +2046,8 @@
     "protocolBlockScreen": {
       "backToHosts": "返回主机列表",
       "getVersion": "获取 Orca {{version}}",
-      "mobileTooOldAppStore": "此主机需要更新版本的 Orca Mobile。请从 App Store 更新 Orca Mobile，然后重新连接此主机",
       "mobileTooOldGooglePlay": "此主机需要更新版本的 Orca Mobile。请从 Google Play 更新 Orca Mobile，然后重新连接此主机",
       "mobileTooOldGitHubReleases": "此主机需要更新版本的 Orca Mobile。请从 GitHub Releases 更新 Orca Mobile，然后重新连接此主机",
-      "openAppStore": "打开 App Store",
       "openGooglePlay": "打开 Google Play",
       "openGitHubReleases": "打开 GitHub Releases",
       "refreshRecoveryNote": "如果仍显示此消息，请移除此主机并重新配对",
@@ -2058,7 +2056,6 @@
       "refreshWorkspaceTitle": "刷新移动端工作区",
       "updateMobileTitle": "更新 Orca Mobile",
       "updateRecoveryNote": "已经更新？请返回“主机”并刷新连接。如果仍显示此消息，请移除此主机并重新配对",
-      "workspaceNeedsUpdateAppStore": "此主机的移动端工作区需要更新版本的 Orca Mobile。请从 App Store 更新 Orca Mobile，然后重新连接此主机",
       "workspaceNeedsUpdateGooglePlay": "此主机的移动端工作区需要更新版本的 Orca Mobile。请从 Google Play 更新 Orca Mobile，然后重新连接此主机",
       "workspaceNeedsUpdateGitHubReleases": "此主机的移动端工作区需要更新版本的 Orca Mobile。请从 GitHub Releases 更新 Orca Mobile，然后重新连接此主机"
     },
@@ -4955,11 +4952,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "无法打开链接。请重试",
-      "socialProfile": "Orca 的 X 主页",
       "sourceCode": "Orca 源代码",
       "tagline": "助力开发者百倍提效的开源智能体 IDE",
-      "title": "关于",
-      "website": "Orca 网站"
+      "title": "关于"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "检查失败",

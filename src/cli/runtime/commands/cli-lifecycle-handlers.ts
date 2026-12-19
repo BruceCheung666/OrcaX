@@ -64,7 +64,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     if (!paneKey) {
       throw new RuntimeClientError(
         'invalid_environment',
-        `${resolveInvokedCliCommand()} claude-teams must be run inside an Orca terminal.`
+        `${resolveInvokedCliCommand()} claude-teams must be run inside an OrcaX terminal.`
       )
     }
     const inheritedEnv = envRecord()
@@ -98,7 +98,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       if (hasTarget) {
         throw new RuntimeClientError(
           'invalid_argument',
-          'Pass --new-window to open a project, workspace, or bot in a new window. Usage: orca open --new-window [<project|workspace> | --bot <bot>]'
+          'Pass --new-window to open a project, workspace, or bot in a new window. Usage: orcax open --new-window [<project|workspace> | --bot <bot>]'
         )
       }
       const result = await client.openOrca()

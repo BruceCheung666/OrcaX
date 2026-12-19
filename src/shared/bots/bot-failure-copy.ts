@@ -1,5 +1,6 @@
 // One English table for bot failures people see: main keeps the English for the CLI and older
 // clients and sends the code with it, and each client translates by code.
+import { productCopy } from '../i18n/product-copy'
 import type { BotChatTranslate } from './bot-chat-tree'
 
 export const BOT_FAILURE_COPY = {
@@ -142,7 +143,7 @@ export const BOT_FAILURE_CODES: BotFailureCode[] =
 /** The English main shows and the CLI prints; one pass, so a value holding "{{x}}" stays verbatim. */
 export function botFailureEnglish(failure: BotFailure): string {
   const params = failure.params ?? {}
-  return BOT_FAILURE_COPY[failure.code].replace(SLOT, (slot, name: string) =>
+  return productCopy(BOT_FAILURE_COPY[failure.code]).replace(SLOT, (slot, name: string) =>
     Object.hasOwn(params, name) ? String(params[name]) : slot
   )
 }
@@ -200,7 +201,11 @@ export function readBotFailure(value: unknown): BotFailure | null {
 
 /** A failure in the reader's language; English is the catalog's fallback. */
 export function botFailureText(failure: BotFailure, t: BotChatTranslate): string {
-  return t(`bots.failures.${failure.code}`, BOT_FAILURE_COPY[failure.code], failure.params)
+  return t(
+    `bots.failures.${failure.code}`,
+    productCopy(BOT_FAILURE_COPY[failure.code]),
+    failure.params
+  )
 }
 
 /** A status line main sent as English with an optional code: translated when the code is known. */

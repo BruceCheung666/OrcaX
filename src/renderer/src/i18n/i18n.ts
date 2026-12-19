@@ -22,6 +22,7 @@ import type { UiLanguage } from '../../../shared/i18n/ui-language'
 import type { PluginLanguagePackRegistration } from '../../../shared/plugins/artifacts/plugin-language-pack-artifact'
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
 import { supportedIntlLocale } from './intl-locale-support'
+import { productCatalog } from '../../../shared/i18n/product-copy'
 import { createOrcaI18n } from '../../../shared/i18n/orca-i18n-instance'
 
 // Fetch catalogs as data: Chromium caches rejected module imports for the document's lifetime.
@@ -157,7 +158,9 @@ export async function loadRendererUiLanguage(language: UiLanguage): Promise<stri
     const completion = request.then((catalog) => {
       if (!i18n.hasResourceBundle(locale, 'translation')) {
         // Freshly parsed and never mutated, so skip i18next's defensive deep copy.
-        i18n.addResourceBundle(locale, 'translation', catalog, false, false, { skipCopy: true })
+        i18n.addResourceBundle(locale, 'translation', productCatalog(catalog), false, false, {
+          skipCopy: true
+        })
       }
       return locale
     })

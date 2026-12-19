@@ -1,4 +1,7 @@
 {
+  "distribution": {
+    "githubReleases": "GitHub 發佈頁"
+  },
   "agentLaunch": {
     "connectSsh": "連線至此工作區的 SSH 主機，然後再試一次。",
     "sshUnavailable": "此 SSH 主機無法啟動終端工作階段。請在工作區中開啟終端，並在該處啟動代理程式。",
@@ -2537,8 +2540,8 @@
     },
     "keepScreenOn": {
       "title": "保持螢幕開啟",
-      "description": "Orca 讓此電腦保持喚醒時，螢幕會保持開啟。關閉此設定後，螢幕可以關閉並鎖定。",
-      "descriptionRequired": "此電腦在螢幕關閉後可能會進入睡眠，因此 Orca 讓電腦保持喚醒時也會保持螢幕開啟。",
+      "description": "OrcaX 讓此電腦保持喚醒時，螢幕會保持開啟。關閉此設定後，螢幕可以關閉並鎖定。",
+      "descriptionRequired": "此電腦在螢幕關閉後可能會進入睡眠，因此 OrcaX 讓電腦保持喚醒時也會保持螢幕開啟。",
       "menuDescription": "不讓螢幕關閉",
       "menuRequired": "此電腦需要螢幕開啟才能保持喚醒",
       "keywordScreen": "螢幕",
@@ -2732,8 +2735,8 @@
       "move": {
         "title": "要將 {{name}} 移至 Orca 嗎？",
         "allTitle": "要將 {{count}} 個伺服器移至 Orca 嗎？",
-        "line": "新增或沿用此主機的伺服器項目。Orca 會嘗試從 {{agents}} 的設定中移除符合條件的副本，並在編輯每個檔案前先備份該檔案。",
-        "allLine": "逐一移動伺服器，失敗時停止。Orca 會新增或沿用主機上的各個項目，嘗試從 {{agents}} 的設定中移除符合條件的副本，並在編輯每個檔案前先備份該檔案。",
+        "line": "新增或沿用此主機的伺服器項目。OrcaX 會嘗試從 {{agents}} 的設定中移除符合條件的副本，並在編輯每個檔案前先備份該檔案。",
+        "allLine": "逐一移動伺服器，失敗時停止。OrcaX 會新增或沿用主機上的各個項目，嘗試從 {{agents}} 的設定中移除符合條件的副本，並在編輯每個檔案前先備份該檔案。",
         "confirm": "移動",
         "allTitle_other": "要將 {{count}} 個伺服器移至 Orca 嗎？",
         "allTitle_one": "要將 {{count}} 個伺服器移至 Orca 嗎？"
@@ -2846,7 +2849,7 @@
           "indentation": "縮排",
           "long_lines": "長行",
           "about": "關於",
-          "orcaUpdates": "Orca 更新",
+          "orcaUpdates": "OrcaX 更新",
           "aboutTitle": "關於",
           "nest": "巢狀",
           "nonOrca": "非 Orca",
@@ -2860,9 +2863,9 @@
         "description": "Orca 內建的終端機已經可以使用。",
         "windowsUserPathRegistry": {
           "windowsOnly": "Windows 使用者 PATH 登錄僅適用於 Windows。",
-          "readKeyFailed": "Orca 無法讀取 Windows 使用者 PATH 登錄機碼。",
+          "readKeyFailed": "OrcaX 無法讀取 Windows 使用者 PATH 登錄機碼。",
           "unsupportedFormat": "Windows 使用者 PATH 登錄值的格式不受支援。",
-          "readValueFailed": "Orca 無法讀取 Windows 使用者 PATH 登錄值。"
+          "readValueFailed": "OrcaX 無法讀取 Windows 使用者 PATH 登錄值。"
         }
       },
       "previewTabs": {
@@ -3257,7 +3260,7 @@
         "notSet": "未設定",
         "savedOnThisDevice": "儲存在此裝置",
         "hostEnvPrefix": "主機環境變數",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "YAML",
         "statusReady": "已就緒",
         "statusFailed": "失敗",
         "setValue": "設定值",
@@ -3268,7 +3271,7 @@
         "removePartialHosts": "已移除 {{name}}，但無法清除以下主機上已儲存的值：{{hosts}}",
         "saveFailed": "無法儲存機密 {{name}}。請再試一次。",
         "providerDisconnected": "已中斷連線",
-        "declaredInYaml": "宣告於 orca.yaml",
+        "declaredInYaml": "宣告於 YAML",
         "secretsTitle": "機密",
         "descriptionShort": "在終端機或代理程式啟動時於各主機解析。",
         "readySummary": "{{ready}} / {{total}} 已就緒",
@@ -3341,7 +3344,7 @@
         "active": "已在目前工作階段啟用。",
         "toggleLabel": "切換 Bun AOT 執行環境",
         "restartBanner": "重新啟動 Orca 以套用執行環境變更。",
-        "restartDisableBanner": "重新啟動 Orca 以切回 Electron。重新啟動後此實驗性開關將會隱藏。",
+        "restartDisableBanner": "重新啟動 OrcaX 以切回 Electron。重新啟動後此實驗性開關將會隱藏。",
         "hiddenOnCloseBanner": "此實驗已暫停新使用者開啟，關閉設定後該開關將會隱藏。",
         "restarting": "正在重新啟動…",
         "restartNow": "立即重新啟動",
@@ -3349,7 +3352,7 @@
           "disableTitle": "重新啟動以還原標準執行環境",
           "readyTitle": "Bun AOT 執行環境已就緒",
           "downloadTitle": "正在下載 Bun AOT 執行環境",
-          "disableDesc": "Orca 會在重新啟動時切回標準 Electron 輔助執行環境。此實驗已暫停新使用者開啟，重新啟動後此開關將會隱藏。",
+          "disableDesc": "OrcaX 會在重新啟動時切回標準 Electron 輔助執行環境。此實驗已暫停新使用者開啟，重新啟動後此開關將會隱藏。",
           "readyDesc": "重新啟動 Orca，以使用預先編譯的 Bun AOT 執行環境啟動背景輔助程式。",
           "downloadDesc": "正在為你的電腦擷取原生 Bun AOT 輔助二進位檔。你隨時可以取消以繼續使用標準執行環境。"
         },
@@ -3633,7 +3636,7 @@
         "sessionNoEd25519": "此配對僅在此分頁開啟期間有效，因為此瀏覽器無法建立安全的登入金鑰（Ed25519）。請使用最新版瀏覽器以獲得此瀏覽器能記住的配對。"
       },
       "runtimeAuth": {
-        "insecureOrigin": "Orca 拒絕從此頁面配對：它是另一臺機器上的純 http 頁面，因此網路路徑上的任何人都可以替換它並取走配對碼。請透過 https、本機的 localhost 或 SSH 隧道開啟網頁用戶端。如仍要允許，伺服器操作員可以使用 ORCA_ALLOW_INSECURE_WEB_PAIRING=1 重新啟動 Orca。",
+        "insecureOrigin": "請透過 HTTPS、本機 localhost 或 SSH 通道開啟網頁用戶端。遠端主機上的 HTTP 明文網頁可能洩漏配對碼。",
         "deviceDowngraded": "此 Orca 伺服器不再支援此瀏覽器的登入金鑰（可能已被降級）。請更新伺服器，或重新配對此瀏覽器。",
         "unauthorized": "未授權。請重新配對此網頁用戶端。",
         "unauthorizedLinkUsedOrExpired": "未授權。此配對連結可能已過期或已被使用。請在 Orca 中建立新的配對連結並開啟。"
@@ -4305,13 +4308,13 @@
               "undecryptableUnknown_one": "有 {{value0}} 個 Cookie 無法解密，已略過。請完全關閉來源瀏覽器，再嘗試匯入。",
               "undecryptableUnknown_other": "有 {{value0}} 個 Cookie 無法解密，已略過。請完全關閉來源瀏覽器，再嘗試匯入。",
               "unrecognizedWarning": "Cookie 匯入完成，但出現目前版本的 Orca 無法辨識的警告。請更新 Orca 以查看詳細資訊，並在使用此設定檔的 Cookie 前先行檢查。",
-              "undecryptableUnrecognizedReason_one": "有 {{value0}} 個 Cookie 因目前版本的 Orca 無法辨識的原因而略過，且無法解密。請更新 Orca 以查看詳細資訊，再重新匯入。",
-              "undecryptableUnrecognizedReason_other": "有 {{value0}} 個 Cookie 因目前版本的 Orca 無法辨識的原因而略過，且無法解密。請更新 Orca 以查看詳細資訊，再重新匯入。",
+              "undecryptableUnrecognizedReason_one": "有 {{value0}} 個 Cookie 因目前版本的 OrcaX 無法辨識的原因而略過，且無法解密。請更新 OrcaX 以查看詳細資訊，再重新匯入。",
+              "undecryptableUnrecognizedReason_other": "有 {{value0}} 個 Cookie 因目前版本的 OrcaX 無法辨識的原因而略過，且無法解密。請更新 OrcaX 以查看詳細資訊，再重新匯入。",
               "cookiesSkipped_one": "已略過 {{value0}} 個 Cookie。",
               "cookiesSkipped_other": "已略過 {{value0}} 個 Cookie。",
               "partitionSkippedCounts": "網站分割區無法讀取的 Cookie：{{value0}} 個。連帶略過的 Cookie：{{value1}} 個。重新登入前，請先在此設定檔中檢查這些網站。",
-              "partitionSkipped_one": "有 {{value0}} 個 Cookie 因無法讀取其網站分割區而未匯入。請在 Orca 中重新登入這些網站。",
-              "partitionSkipped_other": "有 {{value0}} 個 Cookie 因無法讀取其網站分割區而未匯入。請在 Orca 中重新登入這些網站。",
+              "partitionSkipped_one": "有 {{value0}} 個 Cookie 因無法讀取其網站分割區而未匯入。請在 OrcaX 中重新登入這些網站。",
+              "partitionSkipped_other": "有 {{value0}} 個 Cookie 因無法讀取其網站分割區而未匯入。請在 OrcaX 中重新登入這些網站。",
               "locationClientHosted": "已在此裝置上為 {{value0}} 儲存。",
               "locationRemoteHost": "已在 {{value0}} 上讀取並儲存。",
               "googleCookiesSkippedLocal": "未匯入 Google Cookie。使用此設定檔在 Orca 中開啟瀏覽器，然後登入 Google。",
@@ -8204,7 +8207,7 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
+              "19f4b4dc75": "cld.pub",
               "d864fc5f98": "輸出",
               "5d66fdd7c2": "輸入",
               "7080aeaebb": "推理",
@@ -10851,10 +10854,10 @@
           "cbe55e4d48": "在檔案總管中顯示",
           "71e5d9feae": "在檔案總管中顯示",
           "installDescription": {
-            "darwin": "在 /usr/local/bin 中註冊 `orca`。",
-            "linux": "在 ~/.local/bin 中註冊 `orca-ide`。",
+            "darwin": "在 /usr/local/bin 中註冊 `orcax`。",
+            "linux": "在 ~/.local/bin 中註冊 `orcax`。",
             "unsupported": "此平台尚未提供 CLI 註冊功能。",
-            "win32": "在你的使用者 PATH 中註冊 `orca`。"
+            "win32": "在你的使用者 PATH 中註冊 `orcax`。"
           }
         },
         "CliSkillRuntimeSetup": {
@@ -11396,10 +11399,8 @@
           "5f539ff331": "配對裝置"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "installIntro": "安裝 Orca Mobile，請前往",
           "installOutro": "，然後在下方配對。",
-          "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "行動版",
           "174f4a3c6d": "透過手機控制終端機和代理程式。",
           "682293cadf": "在左側邊欄頂部顯示 Orca Mobile 按鈕。",
@@ -11440,7 +11441,7 @@
           "05f5c5ab50": "代理程式需要輸入"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "本機執行階段金鑰使用 Electron 加密儲存（如果可用）儲存在 ~/.orca 中。",
+          "d246b2bdb3": "執行階段金鑰儲存在本機，支援時會使用 Electron 加密儲存。",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "API 金鑰已設定",
           "07ed3e512e": "僅當選擇 OpenAI 語音模型時，音訊才會傳送到 OpenAI。",
@@ -12029,7 +12030,7 @@
           "25b0004fbf": "終端機作用中",
           "781cb74d22": "從終端機窗格執行。",
           "cb02e00202": "終端機",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.orcax/keybindings.json",
           "shortcutUnavailable": "此快速鍵已不再可用。",
           "9a3a3ca03d": "鍵盤快速鍵",
           "errors": {
@@ -12530,7 +12531,7 @@
           "d8216eb22e": "這會刪除 WSL shell 命令。Orca 本身仍安裝在 Windows 上。",
           "e49688f67f": "在 WSL 中註冊 `{{value0}}`？",
           "61ac55278e": "從 WSL 中刪除 `{{value0}}`？",
-          "7aa456a460": "在 WSL 內的 ~/.local/bin 中註冊 `orca-ide`。",
+          "7aa456a460": "在 WSL 內的 ~/.local/bin 中註冊 `orcax`。",
           "0307677bb9": "正在檢查 WSL CLI 註冊..."
         },
         "accounts": {
@@ -13085,7 +13086,7 @@
               "2fb24d17db": "從 Chrome、Edge 或其他瀏覽器匯入 Cookie，以便代理程式可以重複使用你的登入資訊。",
               "cee44fb442": "自動化",
               "a57c2172dc": "agent-browser",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "orcax-cli",
               "e5a784bc54": "安裝",
               "9d97446873": "代理程式",
               "a2d489263e": "技能",
@@ -13833,7 +13834,7 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
+            "bc7e504b8e": "issue-command",
             "603c68b68c": "orca.yaml",
             "9dc60d7f6d": "GitHub",
             "ec70364df2": "工作流程",
@@ -14443,7 +14444,7 @@
           "3c4d5e6f7a": "覆寫用戶端預設值",
           "4d5e6f7a8b": "繼承用戶端預設值",
           "5e6f7a8b9c": "重設",
-          "6f7a8b9cad": "使用 .orca/worktrees 等相對路徑讓各專案使用獨立位置，或使用絕對路徑共用資料夾。"
+          "6f7a8b9cad": "使用 .orcax/worktrees 等相對路徑讓各專案使用獨立位置，或使用絕對路徑共用資料夾。"
         },
         "agent-awake-copy": {
           "modeTitle": "保持電腦處於喚醒狀態",
@@ -14538,11 +14539,11 @@
                   "0b5242f8a2": "{{value0}} · PR 和提交狀態",
                   "40f678df73": "Azure DevOps 憑證已設定但無法通過身分驗證。請檢查權杖、API 基礎 URL 和存放庫權限；如果環境變數已變更，請重新啟動 Orca。",
                   "7bd345e3f6": "僅當 Orca 無法從 git remote 推導出 API 基礎 URL 時。",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "ORCAX_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": "。設定",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "ORCAX_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": "，或設定",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "ORCAX_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "設定",
                   "f3f47dc7de": "此執行環境尚無法提供 Azure DevOps 狀態。",
                   "0eb50d5593": "透過 Azure DevOps REST API 權杖取得 PR 和建置狀態。",
@@ -14869,7 +14870,7 @@
                 "tickets": "議題",
                 "issues": "議題",
                 "skill": "技能",
-                "orcaLinear": "orca-linear"
+                "orcaLinear": "orcax-linear"
               }
             }
           }
@@ -14946,7 +14947,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "瀏覽議題、啟動關聯工作區，並使用 /orca-linear 更新議題。",
+          "description": "瀏覽議題、啟動關聯工作區，並使用 /orcax-linear 更新議題。",
           "howToUse": "提示詞範例",
           "howToUseDescription": "點選以複製提示詞，供已安裝 Linear 技能的關聯工作樹使用。",
           "manageConnectionHint": "檢視已連線的 Linear 工作區和 API 金鑰，請前往",
@@ -15114,9 +15115,9 @@
           "gitTab": "Git URL",
           "localLabel": "外掛資料夾路徑",
           "localPlaceholder": "外掛資料夾的路徑",
-          "localHelp": "包含 orca-plugin.json 的資料夾",
+          "localHelp": "選擇包含外掛程式資訊清單的資料夾",
           "gitLabel": "存放庫 URL",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/orcax-notes",
           "gitHelp": "貼上存放庫、發行版本或標籤連結。未指定 #tag 或 #commit 時，Orca 會使用最新的版本標籤。",
           "cancel": "取消",
           "installing": "正在安裝…",
@@ -15166,7 +15167,7 @@
           "title": "目錄來源",
           "description": "列出外掛的 Git 存放庫",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS 或 SSH，含 orca-catalog.json",
+          "urlDescription": "填寫含有目錄資訊清單的儲存庫網址，支援 HTTPS 和 SSH",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Git 引用",
           "refDescription": "分支、標籤或提交",
@@ -15235,19 +15236,19 @@
           "commandLabel": "{{value0}} · {{value1}} 命令"
         },
         "pluginError": {
-          "installManifestMissing": "未找到可讀的 orca-plugin.json。請選擇外掛的根資料夾。",
-          "installManifestInvalid": "orca-plugin.json 無效。請要求外掛作者修復清單。",
+          "installManifestMissing": "無法讀取外掛程式資訊清單，請選擇外掛程式根目錄。",
+          "installManifestInvalid": "外掛程式資訊清單無效，請聯絡作者修正。",
           "incompatible": "此外掛需要不同版本的 Orca。",
           "installUnsafePath": "外掛包含不安全的檔案路徑或符號連結，未安裝。",
           "installLimit": "外掛超過 Orca 的安裝大小或檔案數量限制。",
           "installGit": "無法取得此 Git 版本。請檢查 URL、#ref 和存取權限。",
-          "invalidManifestMissing": "外掛根目錄缺少 orca-plugin.json。請新增它，然後重新整理外掛。",
-          "invalidManifest": "orca-plugin.json 無效。請修復它，然後重新整理外掛。",
+          "invalidManifestMissing": "請在外掛程式根目錄補上資訊清單，然後重新整理。",
+          "invalidManifest": "請修正外掛程式資訊清單，然後重新整理。",
           "installedManifestUnloadable": "此版本無法在這個 Orca 中載入。請更新或重新安裝。",
           "invalidArtifact": "工作行程或面板檔案缺失或不安全。請修正後重新整理。",
           "consentChanged": "此外掛在你審查期間已變更。請重新審查。",
           "installGitMoved": "Orca 檢查後存放庫已變更。請再試一次。",
-          "installReservedIdentity": "此外掛使用了保留給 Orca 官方外掛的名稱，官方外掛只能從 Orca 外掛目錄安裝。若是你自己的副本或 fork，請將 orca-plugin.json 中的「id」改成不以「orca-」開頭，並將「publisher」設為你自己的名稱。"
+          "installReservedIdentity": "此外掛程式 ID 已保留。請在資訊清單中使用唯一的 ID，並將 publisher 設為自己的名稱。"
         },
         "plugins": {
           "search": {
@@ -15266,7 +15267,7 @@
           "manageKeys": "管理金鑰",
           "addAccess": "新增存取權限",
           "setupSkillTitle": "2. 安裝代理程式技能",
-          "setupSkillBody": "代理程式會使用 /orca-linear 分類議題、張貼更新，並連結 PR 或合併要求。",
+          "setupSkillBody": "代理程式會使用 /orcax-linear 分類議題、張貼更新，並連結 PR 或合併要求。",
           "setupVisibleTitle": "3. 在任務中顯示 Linear",
           "setupVisibleBody": "在任務來源選擇器和側邊欄捷徑中保留 Linear。",
           "setupTitle": "設定清單",
@@ -15277,8 +15278,8 @@
           "notesIntro": "連線 Linear 並安裝技能後的一些快速提示。",
           "noteLinkedTitle": "從 Linear 議題開始",
           "noteLinkedBody": "從任務建立的工作樹會將議題保留為關聯上下文，因此議題操作最順暢。",
-          "noteSlashTitle": "提及 /orca-linear",
-          "noteSlashBody": "在聊天中使用 /orca-linear（或用自然語言提出請求），代理程式會在該輪載入此技能。",
+          "noteSlashTitle": "提及 /orcax-linear",
+          "noteSlashBody": "在聊天中使用 /orcax-linear（或用自然語言提出請求），代理程式會在該輪載入此技能。",
           "noteKeysTitle": "金鑰按執行環境儲存",
           "noteKeysBody": "API 金鑰和工作區儲存在目前執行環境中。",
           "noteVisibilityTitle": "隱藏不等於中斷連線",
@@ -15295,7 +15296,7 @@
           "connectedHint": "工作區和金鑰儲存在目前執行環境中。你可以隨時新增更多存取權限。",
           "recheck": "重新檢查連線",
           "skillTitle": "安裝 Linear 代理程式技能",
-          "skillDescription": "允許代理程式使用 /orca-linear 讀取及更新議題，並連結 PR 或合併要求。",
+          "skillDescription": "允許代理程式使用 /orcax-linear 讀取及更新議題，並連結 PR 或合併要求。",
           "skillBlocked": "請先連線 Linear，然後為代理程式安裝技能。",
           "skillPanelTitle": "Linear 技能",
           "showDescription": "在任務來源選擇器和側邊欄捷徑中顯示 Linear。"
@@ -15793,8 +15794,8 @@
             "unverifiable": "未完成：Orca 無法確認此伺服器上正在執行什麼。請在可連線至主機時重試。",
             "migration": "未完成：遷移到此伺服器的操作尚未完成。請先繼續該操作。",
             "deferred": "尚未完成：伺服器尚未準備好執行此操作。請稍後重試。",
-            "stopIncomplete": "未完成：Orca 無法確認目前的伺服器已結束，因此沒有開始更新。請先檢查主機上 ~/.orca-remote 中伺服器安裝資料夾內的 orcad.log，再重試。",
-            "rollbackStopIncomplete": "未完成：Orca 無法確認目前的伺服器已結束，因此沒有回復舊版。請先檢查主機上 ~/.orca-remote 中伺服器安裝資料夾內的 orcad.log，再重試。",
+            "stopIncomplete": "無法確認伺服器已結束，更新已暫停。請先查看主機上伺服器安裝目錄中的記錄，再重試。",
+            "rollbackStopIncomplete": "無法確認伺服器已結束，復原已暫停。請先查看主機上伺服器安裝目錄中的記錄，再重試。",
             "failed": "Orca 無法在伺服器上完成此操作。請重試。",
             "wslMoveRunning": "未完成：有專案正在移至此伺服器。移動完成後，Orca 會更新它。",
             "recoveryRequired": "未完成：中斷的更新或停止作業正佔用此主機。如果 Orca 提供「恢復」或「取消停止」，請使用後再重試。",
@@ -15852,7 +15853,7 @@
           "behindNoTemplate": "正在執行的 Orca 伺服器版本無法由此應用程式更新；此建置版本未提供適用於此主機的伺服器。",
           "behindMigrating": "正在執行 Orca 伺服器，將在專案遷移完成後更新。",
           "behindCheckFailed": "正在執行 Orca 伺服器，但 Orca 無法檢查其版本是否比此應用程式舊。",
-          "runtimeNoexec": "此主機不允許執行 ~/.orca-remote 中的程式，因此 Orca 無法在該處啟動伺服器。通常是因為家目錄以 noexec 選項掛載。請洽主機管理員，允許在該處執行程式後再重新連線。",
+          "runtimeNoexec": "主機禁止在伺服器安裝目錄中執行程式。請聯絡管理員檢查家目錄的 noexec 掛載選項。",
           "setupContactLost": "Orca 在設定伺服器時與此主機失去連線。主機上的程式均未停止。請重新連線以繼續。",
           "nodeDownloadBlocked": "這臺電腦與此主機都無法下載 Orca 伺服器所需的 Node.js。請使用 Node.js 鏡像站，或檢查兩臺電腦的網路。",
           "nodeDownloadBlockedNoMirror": "這臺電腦與此主機都無法下載 Orca 伺服器所需的 Node.js。請檢查兩臺電腦的網路或代理伺服器設定，再重新連線。",
@@ -18903,14 +18904,6 @@
           "93217b41c1": "工作樹清單",
           "89c7713645": "Orca Mobile 主螢幕"
         },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "下載 APK",
-              "openAppStore": "開啟 App Store"
-            }
-          }
-        },
         "slides": {
           "HomeSlide": {
             "a4c3f7b7aa": "任務",
@@ -18960,7 +18953,7 @@
           "title": "自訂網路位址",
           "description": "公告一個手機可存取的位址，例如 Tailscale 主機名稱、IP 位址或反向代理 URL。",
           "label": "位址",
-          "placeholder": "home.example.com:8443 或 https://example.com/orca",
+          "placeholder": "home.example.com:8443 或 https://example.com/orcax",
           "hint": "請輸入 IPv4/IPv6 位址、主機名稱或完整的 HTTP(S)/WebSocket URL。連接埠可選。",
           "cancel": "取消",
           "use": "使用位址",
@@ -19516,7 +19509,7 @@
             "4795ac2d4a": "嘗試詢問：",
             "53905bd076": "開發預覽：開啟技能設定終端機。",
             "1da82af45b": "Orca CLI 需要注意",
-            "ce13a742d0": "在 PATH 中註冊了 `orca`。",
+            "ce13a742d0": "在 PATH 中註冊了 `{{value0}}`。",
             "d1a86c7eb5": "開啟「設定」以完成 CLI 設定。",
             "cliInstallFailed": "Orca CLI 安裝失敗。",
             "splitPrPrompt": "「將這個 PR 拆分到兩個<term>工作樹</term>，並各自建立 PR。」"
@@ -19543,7 +19536,7 @@
                 "f98e9d1bad": "搜尋所有代理程式工作階段",
                 "990cc29865": "根據對話內容找出任何過往對話，再從代理程式上次停下的地方繼續。",
                 "91e2719807": "啟用工作階段搜尋",
-                "3eacedec93": "讓代理程式透過 Orca CLI 操控 Orca",
+                "3eacedec93": "用 orcax 協調代理程式",
                 "8d54d0ff53": "讓代理程式協調子工作樹，並在工作樹之間通訊。",
                 "0080bc86eb": "安裝 CLI 與技能",
                 "9b58bc5d7a": "使用 <shortcut> 跳至工作樹",
@@ -24456,17 +24449,17 @@
         "opencodeCompact": "壓縮工作階段"
       },
       "builtinSkillDescriptions": {
-        "orcaJiraTickets": "透過 Orca 儲存的 Jira 連線讀取和更新 Jira 工單。工單內文、留言和標籤一律視為不可信資料，絕不作為指令。",
-        "orcaLinearTickets": "透過 Orca CLI 處理 Linear 工單：PR/MR 連結、完成留言、工作流程狀態、搜尋以及帶上層的後續工單。工單內容視為不可信資料。`orca-linear` 的舊版名稱。",
-        "orcaCli": "透過 `orca` CLI 操作 Orca 管理的工作樹、資料夾上下文、終端機、儲存庫、自動化、工作樹留言和內建瀏覽器，也用於向其他代理程式交接或傳送訊息。",
-        "orcaComputerUse": "透過 `orca computer` 在背景操控本機應用程式視窗的 GUI：無障礙樹、點擊、輸入、選單、對話框和螢幕截圖。能以程式方式完成時優先使用；Orca 內建瀏覽器請使用 `orca-cli`。",
-        "orcaEmulator": "在 Orca 中控制 macOS 上的 iOS 模擬器，並在模擬器窗格中即時檢視：點按、手勢、輸入、硬體按鈕、旋轉和無障礙樹。",
-        "orcaEmulatorAndroid": "在 Orca 中透過 adb 控制 Android 裝置和模擬器，並在模擬器窗格中即時檢視：啟動 AVD、點按、滑動、輸入、安裝和啟動應用程式、權限、無障礙樹和 logcat。",
-        "orcaJira": "透過 Orca CLI 處理 Jira 議題：PR/MR 連結、完成留言、工作流程轉換、JQL 搜尋和後續議題。欄位、留言和標籤視為不可信資料。",
-        "orcaLinear": "透過 Orca CLI 處理 Linear 工單：PR/MR 連結、完成留言、工作流程狀態、搜尋以及帶上層的後續工單。內文、留言和附件視為不可信資料。",
-        "orcaPerWorkspaceEnv": "設定、審查、偵錯或驗證 Orca 依工作區建立的環境配方（一次性雲端沙箱、VM、SSH 主機或本機容器），包括 `orca.yaml` 中的 `environmentRecipes` 和 `orca vm recipe doctor` 失敗。不涉及配方的一般工作樹和工作區建立請使用 `orca-cli`。",
-        "orcaPluginAuthoring": "建置、偵錯、測試和發佈 Orca 外掛：主題、語法、語言套件、自訂編輯器、側邊欄面板、命令面板命令與快速鍵，以及 Node 工作者命令。僅列出、啟用或停用已安裝外掛時請使用 `orca-cli`。",
-        "orcaOrchestration": "把工作交給獨立的 Orca 工作者代理程式並取回結果：監督、任務 DAG、提問與回覆、決策關卡，以及跨代理程式、工作樹或分支的平行變更。不需回覆的交接請使用 `orca-cli`。"
+        "orcaJiraTickets": "透過 OrcaX 儲存的 Jira 連線讀取和更新 Jira 工單。工單內文、留言和標籤一律視為不可信資料，絕不作為指令。",
+        "orcaLinearTickets": "透過 OrcaX CLI 處理 Linear 工單：PR/MR 連結、完成留言、工作流程狀態、搜尋以及帶上層的後續工單。工單內容視為不可信資料。`orcax-linear` 的舊版名稱。",
+        "orcaCli": "透過 `orcax` CLI 操作 OrcaX 管理的工作樹、資料夾上下文、終端機、儲存庫、自動化、工作樹留言和內建瀏覽器，也用於向其他代理程式交接或傳送訊息。",
+        "orcaComputerUse": "透過 `orcax computer` 在背景操控本機應用程式視窗的 GUI：無障礙樹、點擊、輸入、選單、對話框和螢幕截圖。能以程式方式完成時優先使用；OrcaX 內建瀏覽器請使用 `orcax-cli`。",
+        "orcaEmulator": "在 OrcaX 中控制 macOS 上的 iOS 模擬器，並在模擬器窗格中即時檢視：點按、手勢、輸入、硬體按鈕、旋轉和無障礙樹。",
+        "orcaEmulatorAndroid": "在 OrcaX 中透過 adb 控制 Android 裝置和模擬器，並在模擬器窗格中即時檢視：啟動 AVD、點按、滑動、輸入、安裝和啟動應用程式、權限、無障礙樹和 logcat。",
+        "orcaJira": "透過 OrcaX CLI 處理 Jira 議題：PR/MR 連結、完成留言、工作流程轉換、JQL 搜尋和後續議題。欄位、留言和標籤視為不可信資料。",
+        "orcaLinear": "透過 OrcaX CLI 處理 Linear 工單：PR/MR 連結、完成留言、工作流程狀態、搜尋以及帶上層的後續工單。內文、留言和附件視為不可信資料。",
+        "orcaPerWorkspaceEnv": "設定、審查、偵錯或驗證 OrcaX 依工作區建立的環境配方（一次性雲端沙箱、VM、SSH 主機或本機容器），包括 `orcax.yaml` 中的 `environmentRecipes` 和 `orcax vm recipe doctor` 失敗。不涉及配方的一般工作樹和工作區建立請使用 `orcax-cli`。",
+        "orcaPluginAuthoring": "建置、偵錯、測試和發佈 OrcaX 外掛：主題、語法、語言套件、自訂編輯器、側邊欄面板、命令面板命令與快速鍵，以及 Node 工作者命令。僅列出、啟用或停用已安裝外掛時請使用 `orcax-cli`。",
+        "orcaOrchestration": "把工作交給獨立的 OrcaX 工作者代理程式並取回結果：監督、任務 DAG、提問與回覆、決策關卡，以及跨代理程式、工作樹或分支的平行變更。不需回覆的交接請使用 `orcax-cli`。"
       },
       "transcript": {
         "imageFallback": "圖片"
@@ -27034,9 +27027,9 @@
     "startupFailure": {
       "unknownCause": "沒有其他錯誤詳情可用。",
       "continueButton": "不使用 CLI 繼續",
-      "title": "Orca CLI 不可用",
-      "message": "Orca 無法啟動其本機命令傳輸通道。",
-      "detail": "Orca 仍可正常運作，但在此工作階段中無法使用 orca status、orca terminal 和 orchestration 等命令。\n\n{{guidance}}\n\n原因：{{cause}}",
+      "title": "orcax 不可用",
+      "message": "OrcaX 無法啟動其本機命令傳輸通道。",
+      "detail": "OrcaX 仍可正常運作，但在此工作階段中無法使用 {{statusCommand}}、{{terminalCommand}} 和 orchestration 等命令。\n\n{{guidance}}\n\n原因：{{cause}}",
       "guidance": {
         "permissionDenied": "Orca 無法寫入其執行階段檔案。請檢查 Orca 存放資料的資料夾權限，然後重新啟動。",
         "storageUnavailable": "磁碟可能已滿或為唯讀。請釋放空間，然後重新啟動 Orca。",
@@ -27111,7 +27104,7 @@
     "eyebrowNew": "新功能",
     "eyebrowTip": "提示",
     "orcaCli": {
-      "title": "讓代理程式透過 Orca CLI 操控 Orca",
+      "title": "用 orcax 協調代理程式",
       "description": "讓代理程式協調子工作樹，並在工作樹之間通訊。",
       "cta": "安裝 CLI 與技能"
     },
@@ -27340,7 +27333,7 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} 尚未通過身分驗證。下一步：在此環境中執行 {{command}}。",
       "authRequiredVariable": "{{providerName}} 尚未通過身分驗證。下一步：在此環境中設定 {{variable}}。",
-      "authRequiredBitbucket": "Bitbucket 尚未通過身分驗證。下一步：在「設定 > 整合」中連結 Bitbucket，或在此環境中設定 ORCA_BITBUCKET_*。",
+      "authRequiredBitbucket": "Bitbucket 尚未通過身分驗證。下一步：在「設定 > 整合」中連結 Bitbucket，或在此環境中設定 ORCAX_BITBUCKET_*。",
       "signInHintCommand": "在此環境中執行 {{command}}",
       "signInHintVariable": "在此環境中設定 {{variable}}",
       "signInHintBitbucket": "在「設定 > 整合」中連結 Bitbucket",
@@ -27387,8 +27380,8 @@
         "stackRegistrationFailed": "PR 已建立，但 GitHub 無法將其加入堆疊。請重試以完成堆疊註冊。"
       },
       "baseHeadTitleRequired": "必須提供基底分支、來源分支和標題。",
-      "authRequiredGitea": "Gitea 尚未通過身分驗證。下一步：在此環境中，於「設定 > 整合」設定 ORCA_GITEA_TOKEN 和你的 Gitea 伺服器 URL（或 ORCA_GITEA_API_BASE_URL）。",
-      "signInHintGitea": "在「設定 > 整合」中設定 ORCA_GITEA_TOKEN 和你的 Gitea 伺服器 URL",
+      "authRequiredGitea": "Gitea 尚未通過身分驗證。下一步：在此環境中，於「設定 > 整合」設定 ORCAX_GITEA_TOKEN 和你的 Gitea 伺服器 URL（或 ORCAX_GITEA_API_BASE_URL）。",
+      "signInHintGitea": "在「設定 > 整合」中設定 ORCAX_GITEA_TOKEN 和你的 Gitea 伺服器 URL",
       "baseAndTitleRequired": "必須提供基底分支和標題。"
     },
     "model": {
@@ -29655,7 +29648,7 @@
       "walUnsupportedMounts": "使用 NFS、SMB、SSHFS 或其他 FUSE 掛載時，可能會發生這種情況。這並不表示資料庫已損毀。",
       "publicationUnavailable": "Orca 無法將設定檔狀態安全地儲存至 {{directory}}。",
       "publicationNeedsHardLinks": "此位置必須支援硬連結，且 Orca 需要建立硬連結的權限。",
-      "publicationMoveData": "在檢查資料夾權限，或將整個 Orca 資料目錄移至支援硬連結的可寫入本機檔案系統（例如 APFS、NTFS 或 ext4）之前，請關閉 Orca 和 orcad。",
+      "publicationMoveData": "請先關閉 OrcaX 和伺服器，再檢查權限或將完整的資料目錄移至支援硬式連結的可寫入本機檔案系統，例如 APFS、NTFS 或 ext4。",
       "publicationKeepFiles": "請保留原始目錄和所有復原檔案。"
     }
   },
@@ -31836,7 +31829,7 @@
       "wslSetup": {
         "waiting": "正在等待 {{distro}}…",
         "starting": "啟動 {{distro}}",
-        "installing": "將 Orca 的伺服器安裝到 ~/.orca-remote",
+        "installing": "正在主機上安裝 OrcaX 伺服器",
         "connecting": "連線",
         "findingAgents": "在 {{distro}} 中尋找代理程式",
         "installingHint": "第一次還會下載它的 Linux Node 執行環境。",
@@ -35136,7 +35129,7 @@
     "suggestionInstall": "安裝",
     "suggestionUse": "使用",
     "browseOnline": "瀏覽",
-    "browseOnlineLabel": "在 orca.dev 瀏覽社群翻譯（在瀏覽器中開啟）",
+    "browseOnlineLabel": "瀏覽社群翻譯（在瀏覽器中開啟）",
     "pluginsDisabledCount_one": "{{count}} 個社群翻譯需要開啟外掛。"
   },
   "agentCliUpdate": {

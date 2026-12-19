@@ -1,9 +1,10 @@
 // What a look-around run may do: read. Enforced where tools are called and where Orca's own
 // commands are answered, never by asking the model. Anything not listed is refused.
+import { APP_CLI_NAME } from '../../shared/app-lifecycle/identity/app-identity'
 import type { ConnectorActionArgs } from '../../shared/connector-action-contract'
 import { CLI_BOOLEAN_FLAGS, CLI_GLOBAL_VALUE_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import {
-  BOT_CLI_PREFIX,
+  BOT_CLI_PREFIXES,
   chainParts,
   characterRefusal,
   type LookAroundShell,
@@ -35,7 +36,7 @@ export const REPLY_ONLY_REFUSAL = 'A tidy-up only replies: everything it needs i
 
 /** Read-only commands, by program then subcommand words; the subcommand must come first. */
 const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
-  orca: [
+  [APP_CLI_NAME]: [
     ['slack', 'find'],
     ['slack', 'read'],
     ['slack', 'check'],
@@ -71,7 +72,7 @@ const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
 /** Arguments that make an otherwise-read command write, run something, or send something. */
 const REFUSED_ARGUMENTS: Record<string, (word: string) => boolean> = {
   // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another Orca.
-  orca: (word) =>
+  [APP_CLI_NAME]: (word) =>
     /^--(join|download|out|offer)/.test(word) ||
     CLI_GLOBAL_VALUE_FLAGS.some((flag) => word === `--${flag}` || word.startsWith(`--${flag}=`)),
   // Bundled short flags (`-iXPOST`, `-if`) count: any single-dash word naming X, f or F.
@@ -141,10 +142,8 @@ function cliPositionalWords(args: readonly string[]): string[] {
 /** Why one part of a chain is not a read the run may make, or null when it is. */
 function partRefusal(part: string, shell: LookAroundShell): string | null {
   const read = part.replace(TRAILING_REDIRECT[shell], '')
-  const inner =
-    shell === 'bash' && read.startsWith(BOT_CLI_PREFIX)
-      ? `orca ${read.slice(BOT_CLI_PREFIX.length)}`
-      : read
+  const prefix = shell === 'bash' && BOT_CLI_PREFIXES.find((value) => read.startsWith(value))
+  const inner = prefix ? `${APP_CLI_NAME} ${read.slice(prefix.length)}` : read
   const parsed = words(inner)
   if (!parsed) {
     return shellSyntaxRefusal(inner)
@@ -163,7 +162,8 @@ function partRefusal(part: string, shell: LookAroundShell): string | null {
   const [program, ...rest] = parsed.map((word) => word.text)
   // A bare name, so PATH picks the real program, not `./gh` or `node_modules/.bin/git`; an
   // environment assignment (`FOO=1 gh`) is no name at all.
-  const allowed = Object.hasOwn(READ_COMMANDS, program) ? READ_COMMANDS[program] : undefined
+  const key = program === 'orca' ? APP_CLI_NAME : program
+  const allowed = Object.hasOwn(READ_COMMANDS, key) ? READ_COMMANDS[key] : undefined
   const path = allowed?.find((candidate) => candidate.every((word, index) => rest[index] === word))
   if (!path) {
     const end = rest.findIndex((word) => !/^[a-z][a-z-]*$/.test(word))
@@ -172,13 +172,18 @@ function partRefusal(part: string, shell: LookAroundShell): string | null {
   }
   const name = [program, ...path].join(' ')
   const args = rest.slice(path.length)
-  const refused = args.find((word) => REFUSED_ARGUMENTS[program]?.(word) === true)
+  const refused = args.find((word) => REFUSED_ARGUMENTS[key]?.(word) === true)
   if (refused !== undefined) {
     const label = refused.startsWith('--') ? refused.split('=', 1)[0] : refused
     return notARead(`"${label}" makes "${name}" more than a read`)
   }
-  if (name === 'orca bot chats' && cliPositionalWords(args).includes('open')) {
-    return notARead('"orca bot chats open" changes which tabs are open')
+  if (
+    key === APP_CLI_NAME &&
+    path[0] === 'bot' &&
+    path[1] === 'chats' &&
+    cliPositionalWords(args).includes('open')
+  ) {
+    return notARead(`"${name} open" changes which tabs are open`)
   }
   if (program === 'gh' && !ghStaysOnGitHub(args)) {
     return notARead(`"${name}" may only read github.com, without --web`)
@@ -210,7 +215,7 @@ export function lookAroundCommandRefusal(
       const selector = SELECTOR_FLAG.exec(part)?.[0]
       if (selector) {
         // Named by the flag alone: no refusal may echo the part, or the word a shell check quotes.
-        return notARead(`"${selector}" makes this more than a read of this Orca`)
+        return notARead(`"${selector}" makes this more than a read of this instance`)
       }
       return parts.length > 1 ? `${refusal} Refused part: ${part || '(empty)'}` : refusal
     }

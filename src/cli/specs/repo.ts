@@ -51,7 +51,7 @@ export const REPO_COMMAND_SPECS: CommandSpec[] = [
       "Hiding applies to one host's copy; with --host, it picks which copy of a repo set up on several hosts.",
       'On a paired Orca server the flag lives on that server, so it hides the project for everyone connected to it.'
     ],
-    examples: ['orca repo hide --repo name:orca --json']
+    examples: ['orca repo hide --repo name:project --json']
   },
   {
     path: ['repo', 'unhide'],

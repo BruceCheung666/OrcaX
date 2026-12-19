@@ -48,7 +48,7 @@ export function ghSignedOutGap(server: string | null): string {
 }
 export const GH_MISSING = 'Install the GitHub CLI (gh) on this computer, then run `gh auth login`.'
 export const GH_UNREAD =
-  "Orca couldn't read gh's sign-in on this computer; `gh auth status` shows it."
+  "OrcaX couldn't read gh's sign-in on this computer; `gh auth status` shows it."
 export const LINEAR_NO_KEY =
   'Connect Linear to your bot, or add a Linear API key in Settings › Integrations.'
 
@@ -68,7 +68,7 @@ export type LocalSignIns = {
   googleDefault?: GoogleDefaultRead
 }
 
-const OFFER_GOOGLE = '`orca bot connectors --offer google`'
+const OFFER_GOOGLE = '`orcax bot connectors --offer google`'
 const GOOGLE_HOST_GAPS: Record<Exclude<GoogleHostConnect, 'connected'>, string> = {
   'no-app': `Google isn't set up on this computer; ${OFFER_GOOGLE} asks your owner to set it up.`,
   'signed-out': `Nobody is signed in to Google on this computer; ${OFFER_GOOGLE} asks your owner to sign in.`,
@@ -128,7 +128,7 @@ function googleService(
   ].join('; ')
   return {
     source: 'google',
-    tool: 'orca gmail|calendar|contacts',
+    tool: 'orcax gmail|calendar|contacts',
     actsAs: 'owner',
     signedIn: gap === undefined,
     ...(gap ? { gap } : {}),
@@ -137,9 +137,9 @@ function googleService(
   }
 }
 
-const SLACK_NO_APP = 'Run `orca bot connectors --offer slack` to show your owner a Connect card.'
+const SLACK_NO_APP = 'Run `orcax bot connectors --offer slack` to show your owner a Connect card.'
 const SLACK_NOT_INSTALLED =
-  "Your Slack app isn't installed. Ask your owner to finish its setup, or remove it, under Slack on your page in Orca."
+  "Your Slack app isn't installed. Ask your owner to finish its setup, or remove it, under Slack on your page in OrcaX."
 
 /** What Orca Cloud says a bot can act through; Slack is listed once its app is installed. */
 export type CloudSource = { source: string; approveUrl?: string }
@@ -181,7 +181,7 @@ export function botConnectorServices(
     },
     {
       source: 'linear',
-      tool: 'orca linear',
+      tool: 'orcax linear',
       actsAs: 'owner',
       signedIn: local.linear,
       ...(local.linear ? {} : { gap: LINEAR_NO_KEY }),
@@ -189,7 +189,7 @@ export function botConnectorServices(
     },
     {
       source: 'slack',
-      tool: 'orca slack',
+      tool: 'orcax slack',
       actsAs: 'bot',
       signedIn: slack,
       ...(slackUnknown ? { connectionUnknown: true as const } : {}),
@@ -235,8 +235,8 @@ function serviceLines(service: BotConnectorService, botName: string): string[] {
     service.source === 'slack' || service.source === 'google'
       ? null
       : service.wakes
-        ? `  Connected: Orca wakes ${botName} on @mentions and watched events here.`
-        : `  Not connected for wakes: \`orca bot connectors --offer ${service.source}\` to be @mentioned or to watch.`
+        ? `  Connected: OrcaX wakes ${botName} on @mentions and watched events here.`
+        : `  Not connected for wakes: \`orcax bot connectors --offer ${service.source}\` to be @mentioned or to watch.`
   return [
     `${name}: \`${service.tool}\`, ${as}. ${state}`,
     ...(service.detail ? [`  ${service.detail}`] : []),

@@ -1,5 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { PROJECT_YAML } from '../../shared/workspace-setup/project-yaml-names'
+import { projectYamlPath } from '../../shared/workspace-setup/project-yaml-path'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
@@ -32,7 +34,7 @@ export const VM_HANDLERS: Record<string, CommandHandler> = {
     const shouldProvision = flags.get('provision') === true || flags.get('connect') === true
     const result = shouldProvision
       ? await doctorRecipeWithProvision(repoPath, recipeId)
-      : doctorRecipe(repoPath, recipeId)
+      : await doctorRecipe(repoPath, recipeId)
     if (json) {
       console.log(JSON.stringify(result, null, 2))
     } else {
@@ -44,9 +46,14 @@ export const VM_HANDLERS: Record<string, CommandHandler> = {
   }
 }
 
-function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
-  const yamlPath = join(repoPath, 'orca.yaml')
-  if (!existsSync(yamlPath)) {
+async function doctorRecipe(repoPath: string, recipeId: string): Promise<DoctorResult> {
+  let content: string
+  try {
+    content = await readFile(await projectYamlPath(repoPath), 'utf8')
+  } catch (error) {
+    if (!isDefinitiveAbsence(error)) {
+      throw error
+    }
     return {
       recipeId,
       repoPath,
@@ -55,19 +62,21 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
         {
           id: 'orca_yaml.exists',
           status: 'fail',
-          message: `No orca.yaml found at ${yamlPath}`,
-          remediation: 'Add environmentRecipes to the repo orca.yaml.'
+          message: `No ${PROJECT_YAML} found in ${repoPath}`,
+          remediation: 'Add environmentRecipes to the repo orcax.yaml.'
         }
       ]
     }
   }
 
-  const hooks = parseOrcaYaml(readTextFile(yamlPath))
+  const hooks = parseOrcaYaml(content)
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
     id: 'orca_yaml.parse',
     status: hooks ? 'pass' : 'fail',
-    message: hooks ? 'orca.yaml parsed successfully.' : 'orca.yaml has no supported Orca config.',
-    ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to orca.yaml.' })
+    message: hooks
+      ? 'orcax.yaml parsed successfully.'
+      : 'orcax.yaml has no supported OrcaX config.',
+    ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to orcax.yaml.' })
   }
   const result = doctorEphemeralVmRecipe({
     repoPath,
@@ -80,10 +89,6 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
     ok: parseCheck.status !== 'fail' && result.ok,
     checks: [parseCheck, ...result.checks]
   }
-}
-
-function readTextFile(path: string): string {
-  return readFileSync(path, 'utf8')
 }
 
 type ProvisionStageTranscript = {
@@ -122,7 +127,7 @@ async function doctorRecipeWithProvision(
   repoPath: string,
   recipeId: string
 ): Promise<DoctorResult> {
-  const baseline = doctorRecipe(repoPath, recipeId)
+  const baseline = await doctorRecipe(repoPath, recipeId)
   if (!baseline.ok) {
     return {
       ...baseline,
@@ -138,7 +143,7 @@ async function doctorRecipeWithProvision(
     }
   }
 
-  const recipe = loadRecipe(repoPath, recipeId)
+  const recipe = await loadRecipe(repoPath, recipeId)
   if (!recipe) {
     return baseline
   }
@@ -256,8 +261,8 @@ function buildProvisionFailureRemediation(stderr: string, stdout: string): strin
     : 'Check recipe stderr and ensure stdout contains the VM recipe result JSON.'
 }
 
-function loadRecipe(repoPath: string, recipeId: string): OrcaVmRecipe | null {
-  const hooks = parseOrcaYaml(readTextFile(join(repoPath, 'orca.yaml')))
+async function loadRecipe(repoPath: string, recipeId: string): Promise<OrcaVmRecipe | null> {
+  const hooks = parseOrcaYaml(await readFile(await projectYamlPath(repoPath), 'utf8'))
   return hooks?.environmentRecipes?.find((entry) => entry.id === recipeId) ?? null
 }
 

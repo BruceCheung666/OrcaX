@@ -107,10 +107,13 @@ describe('bot failure codes', () => {
       ...Object.values(LOOK_FAILURE_CODES),
       ...Object.values(TIDY_UP_FAILURE_CODES)
     ]) {
-      const stored = english('', BOT_FAILURE_COPY[failure.code], failure.params)
-      const read = botRunFailure(stored)
-      expect(read?.code).toBe(failure.code)
-      expect(read && botFailureText(read, english)).toBe(stored)
+      const legacy = english('', BOT_FAILURE_COPY[failure.code], failure.params)
+      const current = botFailureEnglish(failure)
+      for (const stored of [legacy, current]) {
+        const read = botRunFailure(stored)
+        expect(read?.code).toBe(failure.code)
+        expect(read && botFailureText(read, english)).toBe(current)
+      }
     }
     const skipped = `${BOT_FAILURE_COPY.tidyUpAllSkipped.replace(' ({{detail}})', '')} (line 3 is a decision)`
     expect(botRunFailure(skipped)).toEqual({

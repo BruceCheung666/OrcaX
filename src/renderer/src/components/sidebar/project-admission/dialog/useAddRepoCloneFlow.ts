@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { AddRepoExistingWorkspaceSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { getCloneDestinationAutoFill } from '../create/clone-defaults'
+import { useCloneDestination } from '../create/clone-defaults'
 import type { AddRepoDialogStep } from './add-repo-dialog-types'
 import { translate } from '@/i18n/i18n'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
@@ -22,15 +22,13 @@ export function useAddRepoCloneFlow({
   step,
   hostId,
   activeRuntimeEnvironmentId,
-  workspaceDir,
   fetchWorktrees,
   onGitRepoReady
 }: {
   step: AddRepoDialogStep
   /** The dialog's chosen host; null while it is unresolved, which blocks the clone. */
-  hostId?: string | null
+  hostId: ExecutionHostId | null
   activeRuntimeEnvironmentId: string | null | undefined
-  workspaceDir: string | null | undefined
   fetchWorktrees: (
     repoId: string,
     options?: {
@@ -59,7 +57,7 @@ export function useAddRepoCloneFlow({
   handleClone: () => Promise<void>
 } {
   const [cloneUrl, setCloneUrl] = useState('')
-  const [cloneDestination, setCloneDestination] = useState('')
+  const [cloneDestination, setCloneDestination] = useCloneDestination(hostId, step === 'clone')
   const [isCloning, setIsCloning] = useState(false)
   const [cloneError, setCloneError] = useState<string | null>(null)
   const { cloneFolder, cloneArgs, setCloneFolderName, resetCloneFolder, checkCloneFolderTaken } =
@@ -73,8 +71,6 @@ export function useAddRepoCloneFlow({
   hostTokenRef.current = hostToken
   // Reject stale callbacks after a clone flow is reset or superseded.
   const cloneGenRef = useRef(0)
-  // Allow late settings hydration to fill the default once per clone-step entry.
-  const [cloneStepAutoFilled, setCloneStepAutoFilled] = useState(false)
 
   useEffect(() => {
     if (!isCloning) {
@@ -83,42 +79,28 @@ export function useAddRepoCloneFlow({
     return window.api.repos.onCloneProgress(setCloneProgress)
   }, [isCloning])
 
-  const cloneDestinationAutoFill = getCloneDestinationAutoFill({
-    step,
-    cloneDestination,
-    activeRuntimeEnvironmentId,
-    workspaceDir,
-    cloneStepAutoFilled
-  })
-  if (step !== 'clone') {
-    if (cloneStepAutoFilled) {
-      setCloneStepAutoFilled(false)
-    }
-  } else if (cloneDestinationAutoFill) {
-    // Late defaults may seed local destinations; remote clone paths remain user-entered.
-    setCloneStepAutoFilled(true)
-    setCloneDestination(cloneDestinationAutoFill.destination)
-  }
-
   const resetCloneFlow = useCallback((): void => {
     cloneGenRef.current++
     setCloneUrl('')
-    setCloneDestination('')
+    setCloneDestination(null)
     setIsCloning(false)
     setCloneError(null)
     resetCloneFolder()
     setCloneProgress(null)
-  }, [resetCloneFolder])
+  }, [resetCloneFolder, setCloneDestination])
 
   // Each edit clears the last clone failure, which no longer describes these inputs.
   const changeCloneUrl = useCallback((url: string): void => {
     setCloneUrl(url)
     setCloneError(null)
   }, [])
-  const changeCloneDestination = useCallback((destination: string): void => {
-    setCloneDestination(destination)
-    setCloneError(null)
-  }, [])
+  const changeCloneDestination = useCallback(
+    (destination: string): void => {
+      setCloneDestination(destination)
+      setCloneError(null)
+    },
+    [setCloneDestination]
+  )
   const changeCloneFolderName = useCallback(
     (name: string): void => {
       setCloneFolderName(name)
@@ -144,7 +126,7 @@ export function useAddRepoCloneFlow({
       setCloneDestination(dir)
       setCloneError(null)
     }
-  }, [activeRuntimeEnvironmentId])
+  }, [activeRuntimeEnvironmentId, setCloneDestination])
 
   const handleClone = useCallback(async (): Promise<void> => {
     // Why: without a resolved host the clone below would land on this computer.

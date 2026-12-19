@@ -247,12 +247,15 @@ describe('structured mail: one turn per wake', () => {
     await drain()
     expect(chat.handed()).toEqual([ids])
     expect(ids.map((id) => db.getMessageById(id)?.read)).toEqual([1, 1, 1, 1, 1])
-    const card = [...chat.cards.values()][0]!.body
-    expect(card.blocks[0]).toMatchObject({
-      text: expect.stringMatching(
-        /^\[Orca: 5 messages, oldest first; a later message from the same sender may supersede/
-      )
-    })
+    const [block] = [...chat.cards.values()][0]!.body.blocks
+    const text = block?.type === 'text' ? block.text : ''
+    expect([...text.matchAll(/^Subject: (.+)$/gm)].map((match) => match[1])).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+      'e'
+    ])
   })
 
   it('an FYI to an idle chat waits for its burst; an action message right after starts it at once', async () => {
@@ -508,7 +511,7 @@ describe('structured mail: one turn per wake', () => {
       const [block] = card.body.blocks
       return block?.type === 'text' ? block.text : ''
     })
-    expect(whole).toContain('[Orca: 2 messages')
+    expect(whole).toMatch(/^Subject: a$[\s\S]*^Subject: b$/m)
     for (const text of pointers) {
       expect(text).toMatch(/^You have 2 orchestration messages \(.*\)\. Run/)
     }

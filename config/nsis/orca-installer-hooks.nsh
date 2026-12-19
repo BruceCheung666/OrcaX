@@ -33,8 +33,8 @@
 ; #10138/#23225: electron-builder’s APP_ASSOCIATE overwrites the extension’s default without backup,
 ; and APP_UNASSOCIATE never restores it. Register only additive ProgID/OpenWithProgids/SupportedTypes
 ; entries; never write the extension’s default handler. Sync extensions with isOsOpenedDocumentName().
-!define MARKDOWN_PROGID "Orca.Markdown"
-!define TABULAR_PROGID "Orca.Tabular"
+!define MARKDOWN_PROGID "pub.cld.orcax.Markdown"
+!define TABULAR_PROGID "pub.cld.orcax.Tabular"
 
 !macro ORCA_REGISTER_DOCUMENT_OPEN_WITH EXT PROGID
   WriteRegNone SHELL_CONTEXT "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
@@ -54,7 +54,7 @@
 !macroend
 
 ; keepShortcuts leaves the first install's .lnk untouched on update. If the shell resolved it while the
-; old uninstaller had moved Orca.exe to $PLUGINSDIR\old-install, link tracking retargeted it there.
+; old uninstaller had moved OrcaX.exe to $PLUGINSDIR\old-install, link tracking retargeted it there.
 ; Rewrite only a shortcut whose stored target is that moved copy, with the same args and AUMI as
 ; electron-builder's addStartMenuLink/addDesktopLink, so pins, taskbar grouping and any user
 ; customization (args, icon, hotkey, working dir) on a healthy shortcut are kept.
@@ -242,8 +242,8 @@
       ${if} $installMode == "all"
         SetShellVarContext current
       ${endIf}
-      RMDir /r "$LOCALAPPDATA\Orca\daemon-host"
-      RMDir /r "$LOCALAPPDATA\Orca\daemon-host-profiles"
+      RMDir /r "$LOCALAPPDATA\orcax\daemon-host"
+      RMDir /r "$LOCALAPPDATA\orcax\daemon-host-profiles"
       ${if} $installMode == "all"
         SetShellVarContext all
       ${endIf}

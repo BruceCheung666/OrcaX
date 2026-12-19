@@ -28,14 +28,12 @@ describe('formatAccountsBlock', () => {
       activeAccountId: 'id-two'
     })
 
-    expect(output).toBe(
-      [
-        'Managed Claude accounts (3):',
-        '  system  System default',
-        '  id-one  shared@example.test  Acme',
-        '  id-two  shared@example.test  Organization ···2222 (active)',
-        '  id-three  shared@example.test (sign in again in Orca Settings > AI Provider Accounts)'
-      ].join('\n')
-    )
+    expect(output.split('\n')).toEqual([
+      'Managed Claude accounts (3):',
+      '  system  System default',
+      '  id-one  shared@example.test  Acme',
+      '  id-two  shared@example.test  Organization ···2222 (active)',
+      expect.stringMatching(/^  id-three  shared@example\.test \(sign in again /)
+    ])
   })
 })

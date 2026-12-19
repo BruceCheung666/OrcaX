@@ -52,8 +52,8 @@ function stepText(step: LookStep): string {
       // The words the chat's own row shows for this call.
       const label = nativeChatToolLineLabel(step.call, step.result)
       // Why: look-around steps never carry the launcher as a quoted argument (the policy refuses double
-      // quotes), and the label is already collapsed and clipped, so every copy reads as `orca`.
-      const target = label.target.replaceAll(ORCA_CLI_SHELL_LAUNCHER, 'orca')
+      // quotes), and the label is already collapsed and clipped, so every copy reads as `orcax`.
+      const target = label.target.replaceAll(ORCA_CLI_SHELL_LAUNCHER, 'orcax')
       if (!label.verb) {
         return target || step.call.name
       }

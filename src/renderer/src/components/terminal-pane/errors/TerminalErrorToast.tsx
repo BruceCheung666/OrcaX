@@ -1,3 +1,4 @@
+import { ISSUES_URL } from '../../../../../shared/updater/release-repository'
 import {
   isSshReconnectOwnedTerminalError,
   shouldOfferDaemonRestart,
@@ -205,10 +206,7 @@ export function TerminalErrorToast({
               'auto.components.terminal.pane.TerminalErrorToast.5c8ce20be6',
               'If this persists, please'
             )}{' '}
-            <a
-              href="https://github.com/stablyai/orca/issues"
-              className="underline underline-offset-2"
-            >
+            <a href={ISSUES_URL} className="underline underline-offset-2">
               {t('auto.components.terminal.pane.TerminalErrorToast.a7e2fd2699', 'file an issue')}
             </a>
             .

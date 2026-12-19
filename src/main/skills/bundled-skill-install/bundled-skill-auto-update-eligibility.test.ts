@@ -142,7 +142,7 @@ describe('per-skill silent update of unedited Orca copies', () => {
     const unwritableBackups = (filesystem: BundledSkillFilesystem): BundledSkillFilesystem => ({
       ...filesystem,
       rename: async (source, target) => {
-        if (basename(dirname(target)) === '.orca-skill-backups') {
+        if (basename(dirname(target)) === '.orcax-skill-backups') {
           throw Object.assign(new Error('denied'), { code: 'EACCES' })
         }
         return filesystem.rename(source, target)

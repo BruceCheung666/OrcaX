@@ -18,7 +18,7 @@ export const FILE_COMMAND_SPECS: CommandSpec[] = [
       'The file opens as a tab in that worktree without changing what you are looking at, even in the worktree on screen. --focus brings you to it; agents should pass --focus only when the user asked to see the file.',
       'The path may be relative to the selected worktree or an absolute path inside that worktree. A leading ./ or ../ resolves from the current directory locally. When --worktree is omitted, local CLI calls infer the current Orca worktree from cwd.',
       FILE_OPEN_SYMLINK_HINT,
-      'A server with no app window (`orca serve`, orcad) cannot open tabs, so this fails with renderer_unavailable and opens nothing.'
+      'A server with no app window (`orcax serve` or a headless server) cannot open tabs, so this fails with renderer_unavailable and opens nothing.'
     ],
     examples: [
       'orca file open src/App.tsx',

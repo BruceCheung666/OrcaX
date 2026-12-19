@@ -7,6 +7,10 @@ import {
   orcadNodeRuntimeRelativePath
 } from '../../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../../shared/remote-runtime/orcad-distribution/orcad-standalone-executable'
+import {
+  isServerBundle,
+  serverPackageFile
+} from '../../../../shared/remote-runtime/orcad-distribution/server-package'
 import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
 
 /** A directory or link left in a file's place cannot run. */
@@ -52,7 +56,9 @@ export async function resolveOrcadSlotRuntime(
   options: { host: RemoteHostPlatform },
   dir: string
 ): Promise<ResolvedSlotRuntime | null> {
-  const standalone = join(dir, ORCAD_STANDALONE_POSIX_EXECUTABLE)
+  const packaged = isServerBundle(dir)
+  const runtimePath = (file: string): string => join(dir, packaged ? serverPackageFile(file) : file)
+  const standalone = runtimePath(ORCAD_STANDALONE_POSIX_EXECUTABLE)
   if (await isExecutableFile(standalone)) {
     return {
       isStandalone: true,
@@ -69,8 +75,8 @@ export async function resolveOrcadSlotRuntime(
   return {
     isStandalone: false,
     runtime: pinned.runtime,
-    entry: join(dir, ORCAD_SERVER_ENTRY_FILENAME),
-    launcherEntry: join(dir, ORCAD_LAUNCHER_FILENAME),
+    entry: runtimePath(ORCAD_SERVER_ENTRY_FILENAME),
+    launcherEntry: runtimePath(ORCAD_LAUNCHER_FILENAME),
     nodeSha256: pinned.nodeSha256
   }
 }

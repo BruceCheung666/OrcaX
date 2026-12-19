@@ -142,7 +142,7 @@ export function RemoteWorkspaceDirectorySetting({
           ? getHostSettingUnsupportedNote(hostLabel, t)
           : t(
               'auto.components.settings.WorkspaceDirectorySetting.6f7a8b9cad',
-              'Use a relative path like .orca/worktrees per project or an absolute path for a shared folder.'
+              'Use a relative path like .orcax/worktrees per project or an absolute path for a shared folder.'
             )}
       </p>
     </SearchableSetting>

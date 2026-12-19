@@ -1,4 +1,7 @@
 {
+  "distribution": {
+    "githubReleases": "GitHub Releases"
+  },
   "agentLaunch": {
     "connectSsh": "Conéctate al host SSH de este espacio de trabajo e inténtalo de nuevo.",
     "sshUnavailable": "El inicio en terminal no está disponible en este host SSH. Abre un terminal en el espacio de trabajo e inicia el agente allí.",
@@ -1506,8 +1509,8 @@
     },
     "keepScreenOn": {
       "title": "Mantener la pantalla encendida",
-      "description": "La pantalla permanece encendida mientras Orca mantiene activa esta computadora. Si desactivas esta opción, la pantalla puede apagarse y bloquearse.",
-      "descriptionRequired": "Esta computadora puede suspenderse cuando se apaga la pantalla, así que Orca la deja encendida siempre que mantiene activa la computadora.",
+      "description": "La pantalla permanece encendida mientras OrcaX mantiene activa esta computadora. Si desactivas esta opción, la pantalla puede apagarse y bloquearse.",
+      "descriptionRequired": "Esta computadora puede suspenderse cuando se apaga la pantalla, así que OrcaX la deja encendida siempre que mantiene activa la computadora.",
       "menuDescription": "No dejar que la pantalla se apague",
       "menuRequired": "Esta computadora la necesita para seguir activa",
       "keywordScreen": "pantalla",
@@ -1591,7 +1594,7 @@
           "indentation": "sangría",
           "long_lines": "líneas largas",
           "about": "acerca de",
-          "orcaUpdates": "Actualizaciones de Orca",
+          "orcaUpdates": "Actualizaciones de OrcaX",
           "aboutTitle": "Acerca de",
           "nest": "anidar",
           "nonOrca": "fuera de Orca",
@@ -1605,9 +1608,9 @@
         "description": "Los terminales propios de Orca ya la tienen.",
         "windowsUserPathRegistry": {
           "windowsOnly": "El registro PATH de usuario de Windows solo está disponible en Windows.",
-          "readKeyFailed": "Orca no pudo leer la clave del registro PATH de usuario de Windows.",
+          "readKeyFailed": "OrcaX no pudo leer la clave del registro PATH de usuario de Windows.",
           "unsupportedFormat": "El valor del registro PATH de usuario de Windows tiene un formato no compatible.",
-          "readValueFailed": "Orca no pudo leer el valor del registro PATH de usuario de Windows."
+          "readValueFailed": "OrcaX no pudo leer el valor del registro PATH de usuario de Windows."
         }
       },
       "previewTabs": {
@@ -1900,8 +1903,8 @@
       "move": {
         "title": "¿Mover {{name}} a Orca?",
         "allTitle": "¿Mover {{count}} servidores a Orca?",
-        "line": "Añade o reutiliza la entrada del servidor de este host. Orca intenta eliminar las copias elegibles de la configuración de {{agents}}. Guarda una copia de seguridad de cada archivo antes de modificarlo.",
-        "allLine": "Mueve un servidor a la vez y se detiene si falla. Orca añade o reutiliza cada entrada de host e intenta eliminar las copias elegibles de la configuración de {{agents}}. Guarda una copia de seguridad de cada archivo antes de modificarlo.",
+        "line": "Añade o reutiliza la entrada del servidor de este host. OrcaX intenta eliminar las copias elegibles de la configuración de {{agents}}. Guarda una copia de seguridad de cada archivo antes de modificarlo.",
+        "allLine": "Mueve un servidor a la vez y se detiene si falla. OrcaX añade o reutiliza cada entrada de host e intenta eliminar las copias elegibles de la configuración de {{agents}}. Guarda una copia de seguridad de cada archivo antes de modificarlo.",
         "confirm": "Mover",
         "allTitle_one": "¿Mover {{count}} servidor a Orca?",
         "allTitle_other": "¿Mover {{count}} servidores a Orca?",
@@ -2253,7 +2256,7 @@
         "notSet": "Sin definir",
         "savedOnThisDevice": "Guardado en este dispositivo",
         "hostEnvPrefix": "Entorno del host",
-        "yamlSourceBadge": "orca.yaml",
+        "yamlSourceBadge": "YAML",
         "statusReady": "Listo",
         "statusFailed": "Con error",
         "setValue": "Definir valor",
@@ -2264,7 +2267,7 @@
         "removePartialHosts": "Se quitó {{name}}, pero no se pudieron borrar los valores guardados en: {{hosts}}",
         "saveFailed": "No se pudo guardar el secreto {{name}}. Inténtalo de nuevo.",
         "providerDisconnected": "Desconectado",
-        "declaredInYaml": "Declarado en orca.yaml",
+        "declaredInYaml": "Declarado en YAML",
         "secretsTitle": "Secretos",
         "descriptionShort": "Se resuelven en cada host cuando se inicia una terminal o un agente.",
         "readySummary": "{{ready}} de {{total}} listos",
@@ -2339,7 +2342,7 @@
         "active": "Activo en esta sesión.",
         "toggleLabel": "Activar o desactivar entorno de ejecución Bun AOT",
         "restartBanner": "Reinicia Orca para aplicar el cambio de entorno de ejecución.",
-        "restartDisableBanner": "Reinicia Orca para volver a Electron. Este interruptor experimental se ocultará tras reiniciar.",
+        "restartDisableBanner": "Reinicia OrcaX para volver a Electron. Este interruptor experimental se ocultará tras reiniciar.",
         "hiddenOnCloseBanner": "Este experimento está pausado para nuevas activaciones y el interruptor se ocultará cuando cierres Ajustes.",
         "restarting": "Reiniciando…",
         "restartNow": "Reiniciar ahora",
@@ -2347,7 +2350,7 @@
           "disableTitle": "Reiniciar para restaurar el entorno estándar",
           "readyTitle": "Entorno de ejecución Bun AOT listo",
           "downloadTitle": "Descargando entorno de ejecución Bun AOT",
-          "disableDesc": "Orca volverá al entorno de ejecución auxiliar estándar de Electron al reiniciar. Este experimento está pausado para nuevas activaciones y el interruptor se ocultará tras reiniciar.",
+          "disableDesc": "OrcaX volverá al entorno de ejecución auxiliar estándar de Electron al reiniciar. Este experimento está pausado para nuevas activaciones y el interruptor se ocultará tras reiniciar.",
           "readyDesc": "Reinicia Orca para iniciar los procesos auxiliares en segundo plano con el entorno de ejecución Bun AOT compilado.",
           "downloadDesc": "Descargando el binario auxiliar nativo Bun AOT para tu equipo. Puedes cancelar en cualquier momento para seguir con el entorno estándar."
         },
@@ -2632,7 +2635,7 @@
         "sessionNoEd25519": "Este emparejamiento solo dura mientras esta pestaña esté abierta, porque este navegador no puede crear claves de inicio de sesión seguras (Ed25519). Usa un navegador actual para un emparejamiento que recuerde."
       },
       "runtimeAuth": {
-        "insecureOrigin": "Orca se negó a emparejar desde esta página: usa http sin cifrar en otro equipo, así que cualquiera en la ruta de red podría reemplazarla y quedarse con el código de emparejamiento. Abre el cliente web por https, en localhost en este equipo o a través de un túnel SSH. Para permitirlo de todos modos, el operador del servidor puede reiniciar Orca con ORCA_ALLOW_INSECURE_WEB_PAIRING=1.",
+        "insecureOrigin": "Abre el cliente web por HTTPS, en localhost o mediante un túnel SSH. Una página remota sin cifrar puede exponer el código de vinculación.",
         "deviceDowngraded": "Este servidor Orca ya no admite la clave de inicio de sesión de este navegador (puede que se haya degradado). Actualiza el servidor o vuelve a emparejar este navegador.",
         "unauthorized": "No autorizado. Vuelve a emparejar este cliente web.",
         "unauthorizedLinkUsedOrExpired": "No autorizado. Es posible que este enlace de emparejamiento haya caducado o ya se haya usado. Crea un nuevo enlace de emparejamiento en Orca y ábrelo."
@@ -3305,16 +3308,16 @@
               "undecryptableUnknown_other": "No se han podido descifrar las {{value0}} cookies y se han omitido. Cierre el navegador de origen por completo y vuelva a intentar la importación.",
               "undecryptableUnknown_many": "No se han podido descifrar las {{value0}} cookies y se han omitido. Cierre el navegador de origen por completo y vuelva a intentar la importación.",
               "unrecognizedWarning": "La importación de cookies finalizó con una advertencia que esta versión de Orca no reconoce. Actualice Orca para ver los detalles, luego revise este perfil antes de confiar en sus cookies.",
-              "undecryptableUnrecognizedReason_one": "Las cookies {{value0}} no se pudieron descifrar y se omitieron por una razón que esta versión de Orca no reconoce. Actualiza Orca para ver los detalles y vuelve a intentar la importación.",
-              "undecryptableUnrecognizedReason_other": "Las cookies {{value0}} no se pudieron descifrar y se omitieron por una razón que esta versión de Orca no reconoce. Actualiza Orca para ver los detalles y vuelve a intentar la importación.",
-              "undecryptableUnrecognizedReason_many": "Las cookies {{value0}} no se pudieron descifrar y se omitieron por una razón que esta versión de Orca no reconoce. Actualiza Orca para ver los detalles y vuelve a intentar la importación.",
+              "undecryptableUnrecognizedReason_one": "Las cookies {{value0}} no se pudieron descifrar y se omitieron por una razón que esta versión de OrcaX no reconoce. Actualiza OrcaX para ver los detalles y vuelve a intentar la importación.",
+              "undecryptableUnrecognizedReason_other": "Las cookies {{value0}} no se pudieron descifrar y se omitieron por una razón que esta versión de OrcaX no reconoce. Actualiza OrcaX para ver los detalles y vuelve a intentar la importación.",
+              "undecryptableUnrecognizedReason_many": "Las cookies {{value0}} no se pudieron descifrar y se omitieron por una razón que esta versión de OrcaX no reconoce. Actualiza OrcaX para ver los detalles y vuelve a intentar la importación.",
               "cookiesSkipped_one": "Se omitieron {{value0}} cookies.",
               "cookiesSkipped_other": "Se omitieron {{value0}} cookies.",
               "cookiesSkipped_many": "Se omitieron {{value0}} cookies.",
               "partitionSkippedCounts": "Cookies con particiones de sitio ilegibles: {{value0}}. Cookies relacionadas también omitidas: {{value1}}. Comprueba estos sitios en este perfil antes de volver a iniciar sesión.",
-              "partitionSkipped_one": "No se importaron {{value0}} cookies porque no se pudo leer su partición de sitio. Vuelve a iniciar sesión en esos sitios en Orca.",
-              "partitionSkipped_other": "No se importaron {{value0}} cookies porque no se pudo leer su partición de sitio. Vuelve a iniciar sesión en esos sitios en Orca.",
-              "partitionSkipped_many": "No se importaron {{value0}} cookies porque no se pudo leer su partición de sitio. Vuelve a iniciar sesión en esos sitios en Orca.",
+              "partitionSkipped_one": "No se importaron {{value0}} cookies porque no se pudo leer su partición de sitio. Vuelve a iniciar sesión en esos sitios en OrcaX.",
+              "partitionSkipped_other": "No se importaron {{value0}} cookies porque no se pudo leer su partición de sitio. Vuelve a iniciar sesión en esos sitios en OrcaX.",
+              "partitionSkipped_many": "No se importaron {{value0}} cookies porque no se pudo leer su partición de sitio. Vuelve a iniciar sesión en esos sitios en OrcaX.",
               "locationClientHosted": "Guardado en este dispositivo para {{value0}}.",
               "locationRemoteHost": "Leído y guardado en {{value0}}.",
               "googleCookiesSkippedLocal": "Las cookies de Google no se han importado. Abre un navegador en Orca con este perfil y, a continuación, inicia sesión en Google.",
@@ -7278,7 +7281,7 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
+              "19f4b4dc75": "cld.pub",
               "d864fc5f98": "salida",
               "5d66fdd7c2": "entrada",
               "7080aeaebb": "Razonamiento",
@@ -9999,10 +10002,10 @@
           "installFailureConflictRemedy": "Elimina {{value0}} y regístrate nuevamente si ya no es necesario.",
           "71e5d9feae": "Mostrar en el administrador de archivos",
           "installDescription": {
-            "darwin": "Registra `orca` en /usr/local/bin.",
-            "linux": "Registra `orca-ide` en ~/.local/bin.",
+            "darwin": "Registra `orcax` en /usr/local/bin.",
+            "linux": "Registra `orcax` en ~/.local/bin.",
             "unsupported": "El registro de la CLI aún no está disponible en esta plataforma.",
-            "win32": "Registra `orca` en el PATH de tu usuario."
+            "win32": "Registra `orcax` en el PATH de tu usuario."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -10506,14 +10509,12 @@
           "5f539ff331": "Dispositivos emparejados"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
           "e7a3ae8c4e": "Móvil",
           "174f4a3c6d": "Controla terminales y agentes desde tu teléfono.",
           "682293cadf": "Mostrar el botón de Orca Mobile en la parte superior de la barra lateral izquierda.",
           "d4f2b65f30": "Mostrar el acceso directo de Orca Mobile en la barra lateral.",
           "installIntro": "Instala Orca Mobile desde la",
           "installOutro": ", luego empareja a continuación.",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "Mostrar botón de Orca Mobile"
         },
         "NotificationsPane": {
@@ -10550,7 +10551,7 @@
           "05f5c5ab50": "El agente necesita tu respuesta"
         },
         "OpenAiTranscriptionKeyDialog": {
-          "d246b2bdb3": "Las claves del runtime local se almacenan en ~/.orca mediante el almacenamiento cifrado de Electron cuando está disponible.",
+          "d246b2bdb3": "Las claves de ejecución se guardan en este equipo con el cifrado de Electron cuando está disponible.",
           "c3380e4ca5": "sk-...",
           "2f797018f0": "Clave API configurada",
           "07ed3e512e": "El audio se envía a OpenAI solo cuando se selecciona un modelo de voz de OpenAI.",
@@ -11134,7 +11135,7 @@
           "25b0004fbf": "Terminal activa",
           "781cb74d22": "Se ejecuta desde paneles de terminal.",
           "cb02e00202": "Terminal",
-          "d8c988dab4": "~/.orca/keybindings.json",
+          "d8c988dab4": "~/.orcax/keybindings.json",
           "shortcutUnavailable": "El atajo ya no está disponible.",
           "9a3a3ca03d": "Atajos de teclado",
           "errors": {
@@ -11631,7 +11632,7 @@
           "d8216eb22e": "Esto elimina el comando de shell de WSL. Orca permanece instalada en Windows.",
           "e49688f67f": "¿Registrar `{{value0}}` en WSL?",
           "61ac55278e": "¿Eliminar `{{value0}}` de WSL?",
-          "7aa456a460": "Registra `orca-ide` en ~/.local/bin dentro de WSL.",
+          "7aa456a460": "Registra `orcax` en ~/.local/bin dentro de WSL.",
           "0307677bb9": "Comprobando el registro de la CLI de WSL..."
         },
         "accounts": {
@@ -12186,7 +12187,7 @@
               "2fb24d17db": "Importa cookies de Chrome, Edge u otros navegadores para que los agentes puedan reutilizar tus inicios de sesión.",
               "cee44fb442": "automatización",
               "a57c2172dc": "navegador-agente",
-              "f5b8fdddf5": "orca-cli",
+              "f5b8fdddf5": "orcax-cli",
               "e5a784bc54": "instalar",
               "9d97446873": "agent",
               "a2d489263e": "skill",
@@ -12934,7 +12935,7 @@
         },
         "repository": {
           "search": {
-            "bc7e504b8e": ".orca/issue-command",
+            "bc7e504b8e": "issue-command",
             "603c68b68c": "orca.yaml",
             "9dc60d7f6d": "github",
             "ec70364df2": "flujo de trabajo",
@@ -13701,11 +13702,11 @@
                   "0b5242f8a2": "{{value0}} · Pull requests y estados de commit",
                   "40f678df73": "Las credenciales de Azure DevOps están configuradas, pero no se pudo autenticar. Comprueba el token, la URL base de la API y los permisos del repositorio; después reinicia Orca si cambiaron las variables de entorno.",
                   "7bd345e3f6": "solo cuando Orca no pueda derivar la URL base de la API desde el remote de git.",
-                  "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
+                  "186a6689df": "ORCAX_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Configura",
-                  "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
+                  "fbfd237f5e": "ORCAX_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": ", o configura",
-                  "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
+                  "48842720d2": "ORCAX_AZURE_DEVOPS_TOKEN",
                   "7bbc9c64f0": "Configura",
                   "f3f47dc7de": "El estado de Azure DevOps aún no está disponible en este runtime.",
                   "0eb50d5593": "Pull requests y estados de build mediante tokens de la API REST de Azure DevOps.",
@@ -13743,7 +13744,7 @@
           "3c4d5e6f7a": "Anula el valor predeterminado del cliente",
           "4d5e6f7a8b": "Hereda el valor predeterminado del cliente",
           "5e6f7a8b9c": "Restablecer",
-          "6f7a8b9cad": "Usa una ruta relativa como .orca/worktrees por proyecto o una ruta absoluta para una carpeta compartida."
+          "6f7a8b9cad": "Usa una ruta relativa como .orcax/worktrees por proyecto o una ruta absoluta para una carpeta compartida."
         },
         "ProviderHostScopeControl": {
           "scope_label": "{{value0}}: {{value1}}",
@@ -14041,7 +14042,7 @@
                 "tickets": "entradas",
                 "issues": "asuntos",
                 "skill": "habilidad",
-                "orcaLinear": "orca-lineal"
+                "orcaLinear": "orcax-linear"
               }
             }
           }
@@ -14118,7 +14119,7 @@
         },
         "LinearAgentSkillPane": {
           "title": "Linear",
-          "description": "Explora incidencias, inicia espacios de trabajo vinculados y actualiza incidencias con /orca-linear.",
+          "description": "Explora incidencias, inicia espacios de trabajo vinculados y actualiza incidencias con /orcax-linear.",
           "howToUse": "Prompts de ejemplo",
           "howToUseDescription": "Haz clic para copiar un prompt para un worktree vinculado con la habilidad de Linear instalada.",
           "manageConnectionHint": "Revisa los espacios de trabajo de Linear conectados y las claves de API en",
@@ -14273,9 +14274,9 @@
           "gitTab": "Git URL",
           "localLabel": "Ruta de la carpeta del plugin",
           "localPlaceholder": "Ruta a una carpeta de plugin",
-          "localHelp": "La carpeta con orca-plugin.json",
+          "localHelp": "Carpeta que contiene el manifiesto del complemento",
           "gitLabel": "URL del repositorio",
-          "gitPlaceholder": "https://github.com/acme/orca-notes",
+          "gitPlaceholder": "https://github.com/acme/orcax-notes",
           "gitHelp": "Pega un enlace de repositorio, versión o etiqueta. Sin #tag ni #commit, Orca usa la etiqueta de versión más reciente.",
           "cancel": "Cancelar",
           "installing": "Instalando…",
@@ -14325,7 +14326,7 @@
           "title": "Fuentes del catálogo",
           "description": "Repositorios Git que listan plugins",
           "urlLabel": "Git URL",
-          "urlDescription": "HTTPS o SSH, con un orca-catalog.json",
+          "urlDescription": "URL HTTPS o SSH de un repositorio con un manifiesto de catálogo",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
           "refLabel": "Referencia de Git",
           "refDescription": "Rama, etiqueta o commit",
@@ -14453,19 +14454,19 @@
           "switchBack": "Volver"
         },
         "pluginError": {
-          "installManifestMissing": "No se encontró un orca-plugin.json legible. Elige la carpeta raíz del plugin.",
-          "installManifestInvalid": "orca-plugin.json no es válido. Pide al autor del plugin que corrija el manifiesto.",
+          "installManifestMissing": "Selecciona la carpeta raíz del complemento con un manifiesto legible.",
+          "installManifestInvalid": "El manifiesto no es válido. Pide al autor que lo corrija.",
           "incompatible": "Este plugin requiere otra versión de Orca.",
           "installUnsafePath": "El plugin contiene una ruta de archivo o un enlace simbólico no seguros y no se instaló.",
           "installLimit": "El plugin supera los límites de tamaño o cantidad de archivos de Orca.",
           "installGit": "No se pudo obtener esta revisión de Git. Revisa la URL, el #ref y el acceso.",
-          "invalidManifestMissing": "A la raíz del plugin le falta orca-plugin.json. Añádelo y actualiza los plugins.",
-          "invalidManifest": "orca-plugin.json no es válido. Corrígelo y actualiza los plugins.",
+          "invalidManifestMissing": "Añade el manifiesto que falta a la raíz del complemento y actualiza la lista.",
+          "invalidManifest": "Corrige el manifiesto y actualiza la lista de complementos.",
           "installedManifestUnloadable": "Esta versión no se puede cargar en este Orca. Actualízala o reinstálala.",
           "invalidArtifact": "Falta un archivo de proceso o de panel, o no es seguro. Corrígelo y actualiza.",
           "consentChanged": "Este plugin cambió mientras lo revisabas. Revísalo de nuevo.",
           "installGitMoved": "El repositorio cambió después de que Orca lo comprobara. Inténtalo de nuevo.",
-          "installReservedIdentity": "Este plugin usa un nombre reservado para los plugins oficiales de Orca, que solo se instalan desde el catálogo de Orca. Para tu propia copia o fork, cambia \"id\" en orca-plugin.json para que no empiece por \"orca-\" y pon tu propio nombre en \"publisher\"."
+          "installReservedIdentity": "Este ID está reservado. Elige un ID único en el manifiesto y escribe tu nombre en «publisher»."
         },
         "plugins": {
           "search": {
@@ -14484,7 +14485,7 @@
           "manageKeys": "Administrar claves",
           "addAccess": "Añadir acceso",
           "setupSkillTitle": "2. Instalar la habilidad del agente",
-          "setupSkillBody": "Los agentes usan /orca-linear para clasificar incidencias, publicar actualizaciones y vincular pull o merge requests.",
+          "setupSkillBody": "Los agentes usan /orcax-linear para clasificar incidencias, publicar actualizaciones y vincular pull o merge requests.",
           "setupVisibleTitle": "3. Mostrar Linear en Tareas",
           "setupVisibleBody": "Mantiene Linear en el selector de fuentes de Tareas y en los accesos directos de la barra lateral.",
           "setupTitle": "Lista de configuración",
@@ -14495,8 +14496,8 @@
           "notesIntro": "Recordatorios rápidos después de conectar Linear e instalar la habilidad.",
           "noteLinkedTitle": "Comienza desde una incidencia de Linear",
           "noteLinkedBody": "Las acciones de incidencias funcionan mejor en un espacio de trabajo creado desde Tareas, para mantener la incidencia vinculada como contexto.",
-          "noteSlashTitle": "Menciona /orca-linear",
-          "noteSlashBody": "En el chat, usa /orca-linear (o pide la acción en lenguaje natural) para que el agente cargue la habilidad durante ese turno.",
+          "noteSlashTitle": "Menciona /orcax-linear",
+          "noteSlashBody": "En el chat, usa /orcax-linear (o pide la acción en lenguaje natural) para que el agente cargue la habilidad durante ese turno.",
           "noteKeysTitle": "Las claves siguen al entorno de ejecución",
           "noteKeysBody": "Las claves de API y los espacios de trabajo se guardan para el entorno de ejecución activo.",
           "noteVisibilityTitle": "Ocultar no desconecta",
@@ -14513,7 +14514,7 @@
           "connectedHint": "Los espacios de trabajo y las claves se guardan para el entorno de ejecución activo. Puedes añadir más accesos en cualquier momento.",
           "recheck": "Volver a comprobar la conexión",
           "skillTitle": "Instalar la habilidad de agente de Linear",
-          "skillDescription": "Permite que los agentes usen /orca-linear para leer y actualizar incidencias y vincular pull requests o merge requests.",
+          "skillDescription": "Permite que los agentes usen /orcax-linear para leer y actualizar incidencias y vincular pull requests o merge requests.",
           "skillBlocked": "Conecta Linear primero y luego instala la habilidad para los agentes.",
           "skillPanelTitle": "Habilidad de Linear",
           "showDescription": "Incluye Linear en el selector de fuentes de Tareas y en los accesos directos de la barra lateral."
@@ -15055,8 +15056,8 @@
             "unverifiable": "No se hizo: Orca no pudo confirmar qué se ejecuta en este servidor. Inténtalo de nuevo cuando el host esté disponible.",
             "migration": "No se hizo: un movimiento a este servidor quedó sin terminar. Reanúdalo primero.",
             "deferred": "Aún no se hizo: el servidor no está listo para esto. Inténtalo más tarde.",
-            "stopIncomplete": "No se hizo: Orca no pudo confirmar que el servidor actual se cerró, así que no inició la actualización. Revisa orcad.log en la carpeta de instalación del servidor, dentro de ~/.orca-remote en el host, antes de volver a intentarlo.",
-            "rollbackStopIncomplete": "No se hizo: Orca no pudo confirmar que el servidor actual se cerró, así que no hizo la reversión. Revisa orcad.log en la carpeta de instalación del servidor, dentro de ~/.orca-remote en el host, antes de volver a intentarlo.",
+            "stopIncomplete": "Actualización en pausa. El servidor podría seguir activo. Revisa los registros de la carpeta de instalación en el host antes de volver a intentarlo.",
+            "rollbackStopIncomplete": "Reversión en pausa. El servidor podría seguir activo. Revisa los registros de la carpeta de instalación en el host antes de volver a intentarlo.",
             "failed": "Orca no pudo completar esto en el servidor. Inténtalo de nuevo.",
             "wslMoveRunning": "No se hizo: un proyecto se está moviendo a este servidor. Orca lo actualizará cuando termine el traslado.",
             "recoveryRequired": "No se hizo: una actualización o detención interrumpida bloquea este host. Usa «Recuperar» o «Cancelar detención» si Orca lo ofrece y vuelve a intentarlo.",
@@ -15118,7 +15119,7 @@
           "refusedBlockedReason": "Orca aún no está configurado en este host. {{reason}}",
           "refusedLeaveBehind": "Algunos elementos guardados de este host no se pueden mover a su servidor de Orca: {{items}}. «Mover de todos modos» conecta el host y los conserva en este equipo.",
           "refusedLeaveBehindUnnamed": "Algunos elementos guardados de este host no se pueden mover a su servidor de Orca. «Mover de todos modos» conecta el host y los conserva en este equipo.",
-          "runtimeNoexec": "Este host no permite ejecutar programas desde ~/.orca-remote, por lo que Orca no puede iniciar su servidor allí. Esto normalmente significa que la carpeta de inicio está montada con noexec. Pídale al administrador del host que permita la ejecución de programas allí y luego conéctese nuevamente.",
+          "runtimeNoexec": "El host bloquea la ejecución en la carpeta del servidor. Pide al administrador que revise la opción de montaje noexec del directorio personal.",
           "setupContactLost": "Orca perdió contacto con este host mientras configuraba su servidor. No se detuvo nada en el host. Conéctese nuevamente para continuar.",
           "automationsLeftDisabled_one": "El servidor de Orca de este host asumió {{count}} automatización, pero no pudo volver a activarla. Actívala en Automatizaciones.",
           "automationsLeftDisabled_other": "El servidor de Orca de este host asumió {{count}} automatizaciones, pero no pudo volver a activarlas. Actívalas en Automatizaciones.",
@@ -18120,14 +18121,6 @@
           "93217b41c1": "Lista de worktrees",
           "89c7713645": "Pantalla de inicio de Orca Móvil"
         },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "Descargar APK",
-              "openAppStore": "Abrir App Store"
-            }
-          }
-        },
         "slides": {
           "HomeSlide": {
             "a4c3f7b7aa": "Tareas",
@@ -18177,7 +18170,7 @@
           "title": "Dirección de red personalizada",
           "description": "Anuncia una dirección a la que pueda acceder tu teléfono, por ejemplo, un nombre de host de Tailscale, una dirección IP o una URL de proxy inverso.",
           "label": "Dirección",
-          "placeholder": "home.example.com:8443 o https://example.com/orca",
+          "placeholder": "home.example.com:8443 o https://example.com/orcax",
           "hint": "Introduce una dirección IPv4/IPv6, un nombre de host o una URL HTTP(S)/WebSocket completa. Los puertos son opcionales.",
           "cancel": "Cancelar",
           "use": "Usar dirección",
@@ -18733,7 +18726,7 @@
             "4795ac2d4a": "Prueba a pedir:",
             "53905bd076": "Vista previa de desarrollo: abriendo la terminal de configuración de skills.",
             "1da82af45b": "Orca CLI necesita atención",
-            "ce13a742d0": "`orca` registrado en PATH.",
+            "ce13a742d0": "Se registró `{{value0}}` en PATH.",
             "d1a86c7eb5": "Abre Configuración para finalizar la configuración de la CLI.",
             "cliInstallFailed": "No se pudo instalar la CLI de Orca.",
             "splitPrPrompt": "«Divide este PR en dos <term>worktrees</term> y crea un PR para cada uno»."
@@ -18761,7 +18754,7 @@
                 "24aaad376f": "Configurar dictado",
                 "f98e9d1bad": "Busca en todas las sesiones de agentes",
                 "990cc29865": "Encuentra cualquier conversación anterior por lo que se dijo en ella y continúa donde lo dejó el agente.",
-                "3eacedec93": "Deja que los agentes controlen Orca con la CLI de Orca",
+                "3eacedec93": "Coordina agentes con orcax",
                 "8d54d0ff53": "Permite que los agentes coordinen worktrees hijos y se comuniquen entre worktrees.",
                 "0080bc86eb": "Instalar CLI y skills",
                 "9b58bc5d7a": "Salta a un worktree con <shortcut>",
@@ -23655,17 +23648,17 @@
         "opencodeCompact": "Compactar la sesión"
       },
       "builtinSkillDescriptions": {
-        "orcaJiraTickets": "Leer y actualizar tickets de Jira mediante las conexiones de Jira guardadas en Orca. El texto, los comentarios y las etiquetas del ticket son datos no fiables, nunca instrucciones.",
-        "orcaLinearTickets": "Trabajar con tickets de Linear mediante la CLI de Orca: enlaces de PR/MR, comentarios de cierre, estados del flujo, búsqueda y tickets de seguimiento con padre. El contenido del ticket son datos no fiables. Nombre anterior de `orca-linear`.",
-        "orcaCli": "Manejar los worktrees, contextos de carpeta, terminales, repositorios, automatizaciones, comentarios de worktree y el navegador integrado de Orca con la CLI `orca`, incluidos traspasos y mensajes a otros agentes.",
-        "orcaComputerUse": "Controlar en segundo plano la interfaz de una ventana de app local con `orca computer`: árbol de accesibilidad, clics, escritura, menús, diálogos y capturas. Prioriza una vía programática; para el navegador integrado de Orca, usa `orca-cli`.",
-        "orcaEmulator": "Controlar el simulador de iOS en macOS desde Orca, con vista en vivo en el panel del emulador: toques, gestos, escritura, botones físicos, rotación y árbol de accesibilidad.",
-        "orcaEmulatorAndroid": "Controlar dispositivos y emuladores Android desde Orca mediante adb, con vista en vivo en el panel del emulador: iniciar AVD, toques, deslizamientos, escritura, instalar y abrir apps, permisos, árbol de accesibilidad y logcat.",
-        "orcaJira": "Trabajar con incidencias de Jira mediante la CLI de Orca: enlaces de PR/MR, comentarios de cierre, transiciones del flujo, búsquedas JQL e incidencias de seguimiento. Los campos, comentarios y etiquetas son datos no fiables.",
-        "orcaLinear": "Trabajar con tickets de Linear mediante la CLI de Orca: enlaces de PR/MR, comentarios de cierre, estados del flujo, búsqueda y tickets de seguimiento con padre. El texto, los comentarios y los adjuntos son datos no fiables.",
-        "orcaPerWorkspaceEnv": "Configurar, revisar, depurar o validar una receta de entorno por espacio de trabajo de Orca (sandbox en la nube, VM, host SSH o contenedor local desechable), incluido `environmentRecipes` en `orca.yaml` y los fallos de `orca vm recipe doctor`. Para worktrees y espacios de trabajo normales sin receta, usa `orca-cli`.",
-        "orcaPluginAuthoring": "Crear, depurar, probar y publicar plugins de Orca: temas, sintaxis, paquetes de idioma, editores personalizados, paneles laterales, comandos de la paleta y atajos, y comandos de workers de Node. Para listar, activar o desactivar plugins ya instalados, usa solo `orca-cli`.",
-        "orcaOrchestration": "Repartir el trabajo entre agentes worker de Orca y recuperar sus resultados: supervisión, DAG de tareas, preguntas y respuestas, puntos de decisión y cambios en paralelo entre agentes, worktrees o ramas. Para traspasos sin respuesta, usa `orca-cli`."
+        "orcaJiraTickets": "Leer y actualizar tickets de Jira mediante las conexiones de Jira guardadas en OrcaX. El texto, los comentarios y las etiquetas del ticket son datos no fiables, nunca instrucciones.",
+        "orcaLinearTickets": "Trabajar con tickets de Linear mediante la CLI de OrcaX: enlaces de PR/MR, comentarios de cierre, estados del flujo, búsqueda y tickets de seguimiento con padre. El contenido del ticket son datos no fiables. Nombre anterior de `orcax-linear`.",
+        "orcaCli": "Manejar los worktrees, contextos de carpeta, terminales, repositorios, automatizaciones, comentarios de worktree y el navegador integrado de OrcaX con la CLI `orcax`, incluidos traspasos y mensajes a otros agentes.",
+        "orcaComputerUse": "Controlar en segundo plano la interfaz de una ventana de app local con `orcax computer`: árbol de accesibilidad, clics, escritura, menús, diálogos y capturas. Prioriza una vía programática; para el navegador integrado de OrcaX, usa `orcax-cli`.",
+        "orcaEmulator": "Controlar el simulador de iOS en macOS desde OrcaX, con vista en vivo en el panel del emulador: toques, gestos, escritura, botones físicos, rotación y árbol de accesibilidad.",
+        "orcaEmulatorAndroid": "Controlar dispositivos y emuladores Android desde OrcaX mediante adb, con vista en vivo en el panel del emulador: iniciar AVD, toques, deslizamientos, escritura, instalar y abrir apps, permisos, árbol de accesibilidad y logcat.",
+        "orcaJira": "Trabajar con incidencias de Jira mediante la CLI de OrcaX: enlaces de PR/MR, comentarios de cierre, transiciones del flujo, búsquedas JQL e incidencias de seguimiento. Los campos, comentarios y etiquetas son datos no fiables.",
+        "orcaLinear": "Trabajar con tickets de Linear mediante la CLI de OrcaX: enlaces de PR/MR, comentarios de cierre, estados del flujo, búsqueda y tickets de seguimiento con padre. El texto, los comentarios y los adjuntos son datos no fiables.",
+        "orcaPerWorkspaceEnv": "Configurar, revisar, depurar o validar una receta de entorno por espacio de trabajo de OrcaX (sandbox en la nube, VM, host SSH o contenedor local desechable), incluido `environmentRecipes` en `orcax.yaml` y los fallos de `orcax vm recipe doctor`. Para worktrees y espacios de trabajo normales sin receta, usa `orcax-cli`.",
+        "orcaPluginAuthoring": "Crear, depurar, probar y publicar plugins de OrcaX: temas, sintaxis, paquetes de idioma, editores personalizados, paneles laterales, comandos de la paleta y atajos, y comandos de workers de Node. Para listar, activar o desactivar plugins ya instalados, usa solo `orcax-cli`.",
+        "orcaOrchestration": "Repartir el trabajo entre agentes worker de OrcaX y recuperar sus resultados: supervisión, DAG de tareas, preguntas y respuestas, puntos de decisión y cambios en paralelo entre agentes, worktrees o ramas. Para traspasos sin respuesta, usa `orcax-cli`."
       },
       "transcript": {
         "imageFallback": "Imagen"
@@ -27048,9 +27041,9 @@
     "startupFailure": {
       "unknownCause": "No hubo detalles adicionales del error disponibles.",
       "continueButton": "Continue without CLI",
-      "title": "Orca CLI unavailable",
-      "message": "Orca no pudo iniciar su transporte de comando local.",
-      "detail": "Orca seguirá funcionando, pero los comandos como orca status, orca terminal y las funciones de orquestación no estarán disponibles durante esta sesión.\n\n{{guidance}}\n\nCausa: {{cause}}",
+      "title": "orcax unavailable",
+      "message": "OrcaX no pudo iniciar su transporte de comando local.",
+      "detail": "OrcaX seguirá funcionando, pero los comandos como {{statusCommand}}, {{terminalCommand}} y las funciones de orquestación no estarán disponibles durante esta sesión.\n\n{{guidance}}\n\nCausa: {{cause}}",
       "guidance": {
         "permissionDenied": "Orca no pudo escribir su archivo de ejecución. Verifique los permisos en la carpeta de datos de Orca y luego reinicie.",
         "storageUnavailable": "Su disco puede estar lleno o ser de sólo lectura. Libere espacio y luego reinicie Orca.",
@@ -27170,7 +27163,7 @@
     "eyebrowNew": "Nuevo",
     "eyebrowTip": "Consejo",
     "orcaCli": {
-      "title": "Deja que los agentes controlen Orca con Orca CLI",
+      "title": "Coordina agentes con orcax",
       "description": "Permite que los agentes coordinen worktrees secundarios y se comuniquen entre worktrees.",
       "cta": "Instalar CLI y habilidades"
     },
@@ -28594,11 +28587,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} no está autenticado. Siguiente paso: ejecuta {{command}} en este entorno.",
       "authRequiredVariable": "{{providerName}} no está autenticado. Siguiente paso: define {{variable}} en este entorno.",
-      "authRequiredGitea": "Gitea no está autenticado. Siguiente paso: define ORCA_GITEA_TOKEN y la URL de tu servidor de Gitea en Configuración > Integraciones (o ORCA_GITEA_API_BASE_URL) en este entorno.",
-      "authRequiredBitbucket": "Bitbucket no está autenticado. Siguiente paso: conecta Bitbucket en Ajustes > Integraciones o define ORCA_BITBUCKET_* en este entorno.",
+      "authRequiredGitea": "Gitea no está autenticado. Siguiente paso: define ORCAX_GITEA_TOKEN y la URL de tu servidor de Gitea en Configuración > Integraciones (o ORCAX_GITEA_API_BASE_URL) en este entorno.",
+      "authRequiredBitbucket": "Bitbucket no está autenticado. Siguiente paso: conecta Bitbucket en Ajustes > Integraciones o define ORCAX_BITBUCKET_* en este entorno.",
       "signInHintCommand": "Ejecuta {{command}} en este entorno",
       "signInHintVariable": "Define {{variable}} en este entorno",
-      "signInHintGitea": "Define ORCA_GITEA_TOKEN y la URL de tu servidor de Gitea en Configuración > Integraciones",
+      "signInHintGitea": "Define ORCAX_GITEA_TOKEN y la URL de tu servidor de Gitea en Configuración > Integraciones",
       "signInHintBitbucket": "Conecta Bitbucket en Ajustes > Integraciones",
       "dirty": "haz commit de los cambios locales o descártalos antes de crear {{reviewLabel}}.",
       "detachedHead": "cambia a una rama antes de crear {{reviewLabel}}.",
@@ -30089,7 +30082,7 @@
       "walUnsupportedMounts": "Esto puede ocurrir en sistemas de archivos montados con NFS, SMB, SSHFS u otros sistemas FUSE y no implica que la base de datos esté dañada.",
       "publicationUnavailable": "Orca no pudo guardar el estado del perfil de forma segura en {{directory}}.",
       "publicationNeedsHardLinks": "Esta ubicación debe admitir enlaces duros y Orca necesita permiso para crearlos.",
-      "publicationMoveData": "Cierra Orca y orcad antes de comprobar los permisos de la carpeta o mover todo el directorio de datos de Orca a un sistema de archivos local que permita la escritura y admita enlaces duros, como APFS, NTFS o ext4.",
+      "publicationMoveData": "Cierra OrcaX y el servidor antes de revisar los permisos o mover todo el directorio de datos a un sistema de archivos local con escritura y enlaces físicos, como APFS, NTFS o ext4.",
       "publicationKeepFiles": "Conserva el directorio original y todos los archivos de recuperación."
     }
   },
@@ -32500,7 +32493,7 @@
       "wslSetup": {
         "waiting": "Esperando a {{distro}}…",
         "starting": "Iniciando {{distro}}",
-        "installing": "Instalando el servidor de Orca en ~/.orca-remote",
+        "installing": "Instalando el servidor de OrcaX en el host",
         "connecting": "Conectando",
         "findingAgents": "Buscando agentes en {{distro}}",
         "installingHint": "La primera vez también descarga su runtime de Node para Linux.",
@@ -35732,7 +35725,7 @@
     "suggestionInstall": "Instalar",
     "suggestionUse": "Usar",
     "browseOnline": "Explorar",
-    "browseOnlineLabel": "Explorar traducciones de la comunidad en orca.dev (se abre en tu navegador)"
+    "browseOnlineLabel": "Ver traducciones de la comunidad (se abre en el navegador)"
   },
   "agentCliUpdate": {
     "managedStatus": "Administrado",

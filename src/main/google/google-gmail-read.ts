@@ -232,7 +232,7 @@ export async function downloadGmailAttachment(
   const match = ATTACHMENT_REF.exec(ref.trim())
   if (!match?.[1]) {
     throw new GoogleToolError(
-      'Name an attachment as `orca gmail read` lists it: gmail:att:<message>:<part>.'
+      'Name an attachment as `orcax gmail read` lists it: gmail:att:<message>:<part>.'
     )
   }
   const [, messageId] = match

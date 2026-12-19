@@ -93,24 +93,26 @@ export function installedElectronCandidates(
   const joinPath = platform === 'win32' ? win32.join : posix.join
   if (platform === 'darwin') {
     return [
-      '/Applications/Orca.app/Contents/MacOS/Orca',
-      joinPath(homePath, 'Applications', 'Orca.app', 'Contents', 'MacOS', 'Orca')
+      '/Applications/OrcaX.app/Contents/MacOS/OrcaX',
+      joinPath(homePath, 'Applications', 'OrcaX.app', 'Contents', 'MacOS', 'OrcaX')
     ]
   }
   if (platform === 'win32') {
     return [
       ...(environment.LOCALAPPDATA
-        ? [joinPath(environment.LOCALAPPDATA, 'Programs', 'Orca', 'Orca.exe')]
+        ? [joinPath(environment.LOCALAPPDATA, 'Programs', 'OrcaX', 'OrcaX.exe')]
         : []),
-      ...(environment.ProgramFiles ? [joinPath(environment.ProgramFiles, 'Orca', 'Orca.exe')] : [])
+      ...(environment.ProgramFiles
+        ? [joinPath(environment.ProgramFiles, 'OrcaX', 'OrcaX.exe')]
+        : [])
     ]
   }
   const servedAppImage = environment[ORCA_SERVE_APPIMAGE_ENV]
   return [
-    joinPath(homePath, '.local', 'bin', 'orca-ide'),
-    '/usr/local/bin/orca-ide',
-    '/usr/bin/orca-ide',
-    '/opt/Orca/orca-ide',
+    joinPath(homePath, '.local', 'bin', 'orcax'),
+    '/usr/local/bin/orcax',
+    '/usr/bin/orcax',
+    '/opt/OrcaX/orcax',
     // Last: hosts where an installer copy already works keep it.
     ...(servedAppImage && posix.isAbsolute(servedAppImage) ? [servedAppImage] : [])
   ]

@@ -6,6 +6,9 @@ const ALLOW = 'allow'
 /** [command, ALLOW or text the refusal names]: Bash first, then PowerShell. */
 const BASH: readonly (readonly [string, string])[] = [
   ['gh pr view 12 --repo o/r', ALLOW],
+  ['"${ORCAX_CLI_COMMAND:-orcax}" bot chats --bot ranger', ALLOW],
+  ['orcax bot chats --json open chat:1', 'changes which tabs are open'],
+  ['"${ORCAX_CLI_COMMAND:-orcax}" slack read thread --download', 'more than a read'],
   ['orca bot list', ALLOW],
   ['orca bot item show 3', ALLOW],
   ['orca bot chats --bot ranger', ALLOW],
@@ -122,6 +125,9 @@ const BASH: readonly (readonly [string, string])[] = [
 const POWERSHELL: readonly (readonly [string, string])[] = [
   ['orca bot list', ALLOW],
   ['gh pr view 12 --repo o/r', ALLOW],
+  ['orcax bot chats --bot ranger', ALLOW],
+  ['orcax bot chats --json open chat:1', 'changes which tabs are open'],
+  ['orcax slack read thread --download', 'more than a read'],
   ['git log -3; git status', ALLOW],
   ['git status && git log -3', ALLOW],
   ['gh pr checks 12 2>&1', ALLOW],

@@ -21,6 +21,6 @@ export function botMadeForWorkspacesKickoff(workspaces: readonly HandedWorkspace
   const list = workspaces.map((entry) => `${entry.name} (id:${entry.id})`).join(', ')
   return [
     `${BOT_CREATED_KICKOFF} Your owner made you for these workspaces: ${list}.`,
-    'After your owner answers, offer to take them over. For each one they agree to, follow "Take over a workspace" in `orca skills get orca-cli --reference takeover`.'
+    'After your owner answers, offer to take them over. For each one they agree to, follow "Take over a workspace" in `orcax skills get orcax-cli --reference takeover`.'
   ].join('\n\n')
 }

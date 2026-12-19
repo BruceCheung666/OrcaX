@@ -204,7 +204,7 @@ const repoDefaultCreateParentRead = bindDeferredRpcOperation(
   })
 )
 
-/** Where new projects go on the host: its configured location, else `<home>/orca/projects`. */
+/** The target host supplies the same parent for new projects and clones. */
 export async function readHostDefaultCreateParent(client: RpcClient): Promise<string> {
   return repoDefaultCreateParentRead.interpret(await repoDefaultCreateParentRead.request(client))
     .parentPath

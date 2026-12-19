@@ -1,12 +1,13 @@
 {
   "expo": {
-    "name": "Orca",
-    "slug": "orca-mobile",
+    "name": "app",
+    "slug": "orcax",
     "version": "0.0.78",
     "orientation": "default",
     "icon": "./assets/icon.png",
+    "web": { "favicon": "./assets/favicon.png" },
     "userInterfaceStyle": "automatic",
-    "scheme": "orca",
+    "scheme": "orcax",
     "newArchEnabled": true,
     "experiments": {
       "reactCompiler": true
@@ -32,14 +33,15 @@
     "ios": {
       "deploymentTarget": "16.4",
       "supportsTablet": true,
-      "bundleIdentifier": "com.stably.orca.mobile",
+      "bundleIdentifier": "pub.cld.orcax",
       "buildNumber": "1",
       "infoPlist": {
+        "CFBundleDisplayName": "OrcaX",
         "CFBundleAllowMixedLocalizations": true,
-        "NSLocalNetworkUsageDescription": "Orca connects to the desktop app on your LAN.",
-        "NSMicrophoneUsageDescription": "Allow Orca to use your microphone for voice dictation, transcribed on this phone or on your paired computer.",
-        "NSPhotoLibraryUsageDescription": "Allow Orca to attach photos from your library to a terminal session on your paired desktop.",
-        "NSPhotoLibraryAddUsageDescription": "Allow Orca to save images from your sessions to Photos.",
+        "NSLocalNetworkUsageDescription": "OrcaX connects to the desktop app on your LAN.",
+        "NSMicrophoneUsageDescription": "Allow OrcaX to use your microphone for voice dictation, transcribed on this phone or on your paired computer.",
+        "NSPhotoLibraryUsageDescription": "Allow OrcaX to attach photos from your library to a terminal session on your paired desktop.",
+        "NSPhotoLibraryAddUsageDescription": "Allow OrcaX to save images from your sessions to Photos.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
@@ -80,6 +82,8 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-monochrome.png",
+        "backgroundImage": "./assets/adaptive-background.png",
         "backgroundColor": "#111111"
       },
       "usesCleartextTraffic": true,
@@ -90,12 +94,12 @@
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
       ],
-      "package": "dev.orca.app",
-      "versionCode": 42,
-      "googleServicesFile": "./google-services.json"
+      "package": "pub.cld.orcax",
+      "versionCode": 42
     },
     "plugins": [
       "expo-router",
+      "./plugins/android-display-name.js",
       [
         "expo-localization",
         {
@@ -118,7 +122,6 @@
       "./plugins/android-dependency-constraints.js",
       "./plugins/android-navigation-bar-theme.js",
       "./plugins/android-device-transfer-rules.js",
-      "./plugins/android-retired-app-name.js",
       "./plugins/ios-pod-deployment-target-floor.js",
       "./plugins/ios-scene-lifecycle.js",
       "./plugins/ios-bundle-phase-quoted-script-path.js",
@@ -132,15 +135,15 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Orca to use the camera for QR code scanning.",
-          "microphonePermission": "Allow Orca to use your microphone for voice dictation sent to your paired desktop for transcription.",
+          "cameraPermission": "Allow OrcaX to use the camera for QR code scanning.",
+          "microphonePermission": "Allow OrcaX to use your microphone for voice dictation sent to your paired desktop for transcription.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Orca to attach photos from your library to a terminal session on your paired desktop."
+          "photosPermission": "Allow OrcaX to attach photos from your library to a terminal session on your paired desktop."
         }
       ],
       [

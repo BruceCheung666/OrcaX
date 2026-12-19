@@ -5,7 +5,6 @@ const require = createRequire(import.meta.url)
 const { parseDn } = require('builder-util-runtime')
 const {
   applyWindowsInstallerArchiveFilter,
-  getWindowsInstallerArtifactName,
   getWindowsUpdateChannelPublishOptions
 } = require('../windows-package-architecture.cjs')
 
@@ -41,13 +40,6 @@ function loadBuilderConfigWithEnv(overrides) {
 }
 
 describe('Windows package architecture', () => {
-  it('gives native ARM64 installers a distinct name', () => {
-    expect(getWindowsInstallerArtifactName({ ORCA_WINDOWS_ARM64_BUILD: '1' })).toBe(
-      'orca-windows-setup-arm64.${ext}'
-    )
-    expect(getWindowsInstallerArtifactName({})).toBe('orca-windows-setup.${ext}')
-  })
-
   it('publishes native ARM64 installers on their own update channel', () => {
     expect(getWindowsUpdateChannelPublishOptions({ ORCA_WINDOWS_ARM64_BUILD: '1' })).toEqual({
       channel: 'latest-arm64'

@@ -546,6 +546,9 @@
       "requests_other": "{{count}} requests"
     },
     "share": {
+      "receive": {
+        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+      },
       "review": {
         "files": "{{count}} files",
         "files_one": "{{count}} file",

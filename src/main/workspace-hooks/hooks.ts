@@ -1,7 +1,10 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, lstatSync } from 'node:fs'
+import { join } from 'node:path'
 import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
+import { PROJECT_YAML_NAMES } from '../../shared/workspace-setup/project-yaml-names'
+import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 import { isENOENT } from '../filesystem/local-file-io/filesystem-path-containment'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
@@ -65,20 +68,21 @@ export function loadHooks(repoPath: string): OrcaHooks | null {
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }
-  const yamlPath = orcaYamlPath(repoPath)
-  if (!existsSync(yamlPath)) {
-    return null
-  }
-
+  const directory = windowsFsPath(repoPath)
   try {
-    const content = readFileSync(yamlPath, 'utf-8')
-    return parseOrcaYaml(content)
+    for (const name of PROJECT_YAML_NAMES) {
+      const path = join(directory, name)
+      if (lstatSync(path, { throwIfNoEntry: false })) {
+        return parseOrcaYaml(readFileSync(path, 'utf-8'))
+      }
+    }
+    return null
   } catch {
     return null
   }
 }
 
-/** Single async read returning both presence and parsed hooks; only ENOENT means no file. */
+/** Async read returning both presence and parsed hooks; only ENOENT means no file. */
 export async function readHooksFileAsync(
   repoPath: string
 ): Promise<{ exists: boolean; hooks: OrcaHooks | null }> {
@@ -88,7 +92,7 @@ export async function readHooksFileAsync(
   try {
     return {
       exists: true,
-      hooks: parseOrcaYaml(await readFile(orcaYamlPath(repoPath), 'utf-8'))
+      hooks: parseOrcaYaml(await readFile(await orcaYamlPath(repoPath), 'utf-8'))
     }
   } catch (error) {
     return { exists: !isENOENT(error), hooks: null }
@@ -98,10 +102,6 @@ export async function readHooksFileAsync(
 /** `loadHooks` off the main thread's sync fs: a missing or unreadable file is no hooks either way. */
 export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null> {
   return (await readHooksFileAsync(repoPath)).hooks
-}
-
-export function hasHooksFile(repoPath: string): boolean {
-  return existsSync(orcaYamlPath(repoPath))
 }
 
 export function getEffectiveHooks(

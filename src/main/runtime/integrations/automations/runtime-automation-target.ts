@@ -218,7 +218,7 @@ export function requireCreatableAutomationBot(
 export type BotChatLookup = (bot: Bot, id: string) => Promise<{ title: string | null } | null>
 
 export function botChatGone(botName: string, id: string): string {
-  return `${botName} has no chat chat:${id} that takes mail, so pick one that \`orca bot chats --bot ${quotePosixDoubleQuotedUnlessPlain(botName)}\` lists.`
+  return `${botName} has no chat chat:${id} that takes mail, so pick one that \`orcax bot chats --bot ${quotePosixDoubleQuotedUnlessPlain(botName)}\` lists.`
 }
 
 /** A target that runs in a chosen chat, once that is one of the bot's chats that takes mail; saved

@@ -48,7 +48,7 @@ export function SkillShareLinkInputForm({
         onChange={(event) => onLinkChange(event.target.value)}
         placeholder={t(
           'auto.components.skills.SkillInstallReviewContent.66cff7a804',
-          'https://app.orca.dev/skills/share/…'
+          'https://example.com/skills/share/…'
         )}
         className="font-mono text-xs"
         autoFocus

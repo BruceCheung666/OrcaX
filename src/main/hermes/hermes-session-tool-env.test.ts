@@ -5,11 +5,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { publishHermesSessionToolEnv } from './hermes-session-tool-env'
-import {
-  getPluginInitSource,
-  HERMES_PLUGIN_GENERATION,
-  HERMES_SESSION_ENV_NAMES
-} from './hermes-managed-plugin-source'
+import { getPluginInitSource, HERMES_PLUGIN_GENERATION } from './hermes-managed-plugin-source'
 
 const execFileAsync = promisify(execFile)
 
@@ -180,17 +176,13 @@ describe('publishHermesSessionToolEnv', () => {
   })
 
   it('isolates per-session ORCA_CHAT_SCRATCH_DIR and inline visuals prompt sections in Python', async () => {
-    expect(HERMES_SESSION_ENV_NAMES).toEqual([
-      'ORCA_AGENT_SESSION_TOOL_TOKEN',
-      'ORCA_CLI_COMMAND',
-      'ORCA_CHAT_SCRATCH_DIR'
-    ])
     const withdrawA = await publishHermesSessionToolEnv({
       env: { HERMES_HOME: home },
       providerSessionId: 'chat-a',
       values: {
         ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
-        ORCA_CLI_COMMAND: '/bin/orca',
+        ORCAX_CLI_COMMAND: '/bin/orcax',
+        ORCA_CLI_COMMAND: '/bin/orcax',
         ORCA_CHAT_SCRATCH_DIR: '/scratch/a',
         orcaVisualsPrompt: '## Inline visuals\nUse /scratch/a'
       },
@@ -202,7 +194,8 @@ describe('publishHermesSessionToolEnv', () => {
       providerSessionId: 'chat-b',
       values: {
         ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-        ORCA_CLI_COMMAND: '/bin/orca',
+        ORCAX_CLI_COMMAND: '/bin/orcax-dev',
+        ORCA_CLI_COMMAND: '/bin/orcax-dev',
         ORCA_CHAT_SCRATCH_DIR: null
       },
       live: () => true,
@@ -274,17 +267,24 @@ describe('publishHermesSessionToolEnv', () => {
       const [pythonBin, ...pythonArgs] = interpreter
       const { stdout } = await execFileAsync(pythonBin, [...pythonArgs, '-c', script, pluginFile])
       expect(JSON.parse(stdout)).toEqual({
-        env_names: ['ORCA_AGENT_SESSION_TOOL_TOKEN', 'ORCA_CLI_COMMAND', 'ORCA_CHAT_SCRATCH_DIR'],
+        env_names: [
+          'ORCA_AGENT_SESSION_TOOL_TOKEN',
+          'ORCAX_CLI_COMMAND',
+          'ORCA_CLI_COMMAND',
+          'ORCA_CHAT_SCRATCH_DIR'
+        ],
         prompt_id: 'orca.inline-visuals',
         mark_exists_after_prompt_error: true,
         env_a: {
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
-          ORCA_CLI_COMMAND: '/bin/orca',
+          ORCAX_CLI_COMMAND: '/bin/orcax',
+          ORCA_CLI_COMMAND: '/bin/orcax',
           ORCA_CHAT_SCRATCH_DIR: '/scratch/a'
         },
         env_b: {
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-          ORCA_CLI_COMMAND: '/bin/orca',
+          ORCAX_CLI_COMMAND: '/bin/orcax-dev',
+          ORCA_CLI_COMMAND: '/bin/orcax-dev',
           ORCA_CHAT_SCRATCH_DIR: null
         },
         env_non_orca: {

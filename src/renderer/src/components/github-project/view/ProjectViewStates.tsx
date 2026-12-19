@@ -1,3 +1,4 @@
+import { ISSUES_URL } from '../../../../../shared/updater/release-repository'
 import React from 'react'
 import { ExternalLink, KanbanSquare, Map as MapIcon, Table as TableIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -15,7 +16,7 @@ import type { GitHubProjectViewError } from '../../../../../shared/github/projec
 import type { VisibleProjectTable } from './project-row-filtering'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
-const ORCA_FEATURE_REQUEST_URL = 'https://github.com/stablyai/orca/issues/new'
+const ORCA_FEATURE_REQUEST_URL = `${ISSUES_URL}/new`
 
 export function ProjectViewTabStrip({
   views,

@@ -93,7 +93,7 @@ function agentMethodMissing(
     (error.code === 'method_not_found' || error.code === 'orchestration_migration_required')
     ? new RuntimeClientError(
         'incompatible_runtime',
-        `This Orca host doesn't have \`orca agent ${verb}\` yet. Update Orca on ${hostName(client)}.${tail}`
+        `This OrcaX host doesn't have \`orcax agent ${verb}\` yet. Update OrcaX on ${hostName(client)}.${tail}`
       )
     : error
 }
@@ -142,7 +142,7 @@ function formatAgentSend(
   return [
     `Accepted by ${ORCA_SESSION_ADDRESS_PREFIX}${receipt.orcaSessionId} (${where}). That doesn't mean the agent has read it yet.`,
     `request ID: ${receipt.requestId}`,
-    `Wait for its turn: orca agent wait ${receipt.requestId}${environment}${pairingNote}`
+    `Wait for its turn: orcax agent wait ${receipt.requestId}${environment}${pairingNote}`
   ].join('\n')
 }
 
@@ -170,7 +170,7 @@ function pairingCodeNote(flags: Map<string, string | boolean>): string {
 
 function formatAgentWait(result: AgentWaitResult, environment: string, pairingNote = ''): string {
   const read = result.orcaSessionId
-    ? `\`orca agent read ${ORCA_SESSION_ADDRESS_PREFIX}${result.orcaSessionId}${environment}\`${pairingNote}`
+    ? `\`orcax agent read ${ORCA_SESSION_ADDRESS_PREFIX}${result.orcaSessionId}${environment}\`${pairingNote}`
     : null
   switch (result.status) {
     case 'done':
@@ -179,11 +179,11 @@ function formatAgentWait(result: AgentWaitResult, environment: string, pairingNo
       return `timed_out: ${result.stage === 'queued' ? 'the message is still queued' : result.stage === 'submitted' ? "the agent hasn't started a turn for it yet" : 'its turn is still running'}${result.blockedOn ? `, waiting for a person to answer a ${result.blockedOn === 'permission' ? 'permission request' : 'question'}` : ''}. Run the same wait again to keep waiting.`
     case 'unproven':
       if (result.reason === 'receipt_unavailable') {
-        return `unproven (${result.reason}): Orca found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orca agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
+        return `unproven (${result.reason}): OrcaX found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orcax agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
       }
-      return `unproven (${result.reason}): Orca can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
+      return `unproven (${result.reason}): OrcaX can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
     case 'fenced':
-      return `fenced (${result.reason}): the chat's conversation was replaced after it took the message, so Orca can't follow that turn.`
+      return `fenced (${result.reason}): the chat's conversation was replaced after it took the message, so OrcaX can't follow that turn.`
     case 'refused':
       return `refused (${result.reason}): ${result.message ?? 'the agent refused the message before any turn; it was not answered.'}`
   }

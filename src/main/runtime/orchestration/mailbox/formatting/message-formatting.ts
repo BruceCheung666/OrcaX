@@ -1,3 +1,4 @@
+import { publicCliCommand } from '../../../../../shared/cli/orca-cli-command-name'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import type { MessageRow } from '../../db/orchestration-records'
@@ -171,18 +172,22 @@ export function formatMessageBannerWithContent(
   const payload = msg.payload ? appendField(msg.payload, '[Payload: ', ']') : undefined
 
   if (authority === 'current' && options.followUp) {
-    lines.push(`[${formatReportFollowUpLine(options.followUp, options.cliCommand ?? 'orca')}]`)
+    lines.push(
+      `[${formatReportFollowUpLine(options.followUp, publicCliCommand(options.cliCommand))}]`
+    )
   } else if (authority === 'current' && offersReplyHint(msg.from_handle)) {
     const explicitFrom =
       msg.to_handle.startsWith('run:') || msg.to_handle.startsWith('dispatch:')
         ? ''
         : ` --from ${msg.to_handle}`
     lines.push(
-      `[Reply: ${options.cliCommand ?? 'orca'} orchestration reply --id ${msg.id}${explicitFrom} --body '...']`
+      `[Reply: ${publicCliCommand(options.cliCommand)} orchestration reply --id ${msg.id}${explicitFrom} --body '...']`
     )
   }
   if (authority === 'current' && options.reportItem) {
-    lines.push(`[${formatBotItemReportHint(options.reportItem, options.cliCommand ?? 'orca')}]`)
+    lines.push(
+      `[${formatBotItemReportHint(options.reportItem, publicCliCommand(options.cliCommand))}]`
+    )
   }
   lines.push(SEPARATOR)
 
@@ -218,7 +223,7 @@ export function formatMessagePointer(
 ): string {
   const noun = `${count === 1 ? 'message' : 'messages'}${messageIds?.length ? ` (${messageIds.join(', ')})` : ''}`
   const runFlag = orchestrationCheckRunFlag(mailboxHandle)
-  const checkCommand = `${cliCommand} orchestration check${runFlag}${terminalHandle ? ` --terminal ${terminalHandle}` : ''}`
+  const checkCommand = `${publicCliCommand(cliCommand)} orchestration check${runFlag}${terminalHandle ? ` --terminal ${terminalHandle}` : ''}`
   if (heldDeliveryId) {
     return `\nYou have ${count} new orchestration ${noun} after delivery ${heldDeliveryId}, which you have not acknowledged. If you no longer have it, run \`${checkCommand}\` to see it again; once it is handled, run \`${checkCommand} --ack ${heldDeliveryId}\`, then \`${checkCommand}\` for the new mail.\n`
   }

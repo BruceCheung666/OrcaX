@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FolderOpen, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import type { CliInstallStatus } from '../../../../../../shared/cli/cli-install-types'
+import { APP_CLI_NAME } from '../../../../../../shared/app-lifecycle/identity/app-identity'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
@@ -42,29 +43,25 @@ function getInstallDescription(platform: string, t: Translate = translate): stri
   if (platform === 'darwin') {
     return t(
       'auto.components.settings.CliSection.installDescription.darwin',
-      'Register `orca` in /usr/local/bin.'
+      'Register `orcax` in /usr/local/bin.'
     )
   }
   if (platform === 'linux') {
     return t(
       'auto.components.settings.CliSection.installDescription.linux',
-      'Register `orca-ide` in ~/.local/bin.'
+      'Register `orcax` in ~/.local/bin.'
     )
   }
   if (platform === 'win32') {
     return t(
       'auto.components.settings.CliSection.installDescription.win32',
-      'Register `orca` in your user PATH.'
+      'Register `orcax` in your user PATH.'
     )
   }
   return t(
     'auto.components.settings.CliSection.installDescription.unsupported',
     'CLI registration is not yet available on this platform.'
   )
-}
-
-function getFallbackCommandName(platform: string): string {
-  return platform === 'linux' ? 'orca-ide' : 'orca'
 }
 
 export function CliSection({
@@ -113,7 +110,7 @@ export function CliSection({
   )
 
   const closeDialog = useCallback((): void => setDialogOpen(false), [])
-  const commandName = status?.commandName ?? getFallbackCommandName(currentPlatform)
+  const commandName = status?.commandName ?? APP_CLI_NAME
   const { busyAction, installFailure, clearInstallFailure, install, remove } =
     useCliRegistrationActions({
       commandName,

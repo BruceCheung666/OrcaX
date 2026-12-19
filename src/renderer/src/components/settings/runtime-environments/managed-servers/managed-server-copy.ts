@@ -264,13 +264,13 @@ export function managedServerOutcomeLabel(
   if (code === 'orcad_outgoing_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.stopIncomplete',
-      'Not done: Orca couldn’t confirm the current server exited, so it did not start the update. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
+      'Update paused because the server may still be running. Check the logs in its installation folder on the host before retrying.'
     )
   }
   if (code === 'orcad_rollback_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.rollbackStopIncomplete',
-      'Not done: Orca couldn’t confirm the current server exited, so it did not roll back. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
+      'Rollback paused because the server may still be running. Check the logs in its installation folder on the host before retrying.'
     )
   }
   if (result.outcome === 'deferred' || result.outcome === 'pending') {

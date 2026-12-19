@@ -1,12 +1,12 @@
 {
-  "name": "orca",
+  "name": "orcax",
   "version": "1.4.314",
-  "description": "Next-gen IDE for parallel agentic development",
-  "homepage": "https://github.com/stablyai/orca",
-  "author": "stablyai",
+  "description": "OrcaX, an enhanced version of Orca for parallel agentic development",
+  "homepage": "https://github.com/BruceCheung666/OrcaX",
+  "author": "BruceCheung666",
   "bin": {
-    "orca": "./out/cli/index.js",
-    "orca-dev": "./config/scripts/development/launch/orca-dev.mjs"
+    "orcax": "./out/cli/index.js",
+    "orcax-dev": "./config/scripts/development/launch/orca-dev.mjs"
   },
   "main": "./out/main/index.js",
   "scripts": {
@@ -165,7 +165,7 @@
     "audit:translate-helpers": "node config/scripts/localization/reactive-translate/report-translate-helpers.mjs",
     "build:cli": "pnpm run build:packages && node config/scripts/cli-build/build-cli.mjs && pnpm run prepare:cli-output",
     "prepare:cli-output": "node config/scripts/cli-build/verify-cli-bin.mjs --fix-executable --fix-package-json && node config/scripts/development/setup/install-dev-cli.mjs",
-    "test:linux-cli-contract": "node config/scripts/runtime-verification/desktop-transport/run-linux-cli-launch-contract-docker.mjs --appimage dist/orca-linux.AppImage",
+    "test:linux-cli-contract": "node config/scripts/runtime-verification/desktop-transport/run-linux-cli-launch-contract-docker.mjs --appimage dist/orcax-linux.AppImage",
     "test:repro:skills-cli-runtime": "pnpm run build:cli && pnpm run build:electron-vite && pnpm run verify:built-skills-cli",
     "build:electron-vite": "pnpm run build:packages && node config/scripts/desktop-build/execution/run-electron-vite-build.mjs",
     "build:electron-vite:parallel": "pnpm run build:packages && node config/scripts/development/launch/run-electron-vite-targets-in-parallel.mjs",
@@ -265,6 +265,7 @@
     "@floating-ui/dom": "1.8.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@monaco-editor/react": "^4.7.0",
+    "@napi-rs/canvas": "1.0.3",
     "@noble/hashes": "1.8.2",
     "@pierre/diffs": "1.7.3",
     "@pierre/highlights": "0.7.0",
@@ -426,7 +427,7 @@
     "node": "24"
   },
   "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
-  "desktopName": "orca-ide.desktop",
+  "desktopName": "orcax.desktop",
   "reactDoctor": {
     "ignore": {
       "overrides": [

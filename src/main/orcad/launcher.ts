@@ -1,3 +1,7 @@
+import {
+  isServerBundle,
+  SERVER_ENTRY
+} from '../../shared/remote-runtime/orcad-distribution/server-package'
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -18,9 +22,12 @@ try {
   if (!handoffToBundledOrcad()) {
     assertOrcadServerRuntime()
     const entry = realpathSync(process.argv[1] ?? __filename)
-    const server = join(dirname(entry), ORCAD_SERVER_ENTRY_FILENAME)
+    const server = join(
+      dirname(entry),
+      isServerBundle(dirname(entry)) ? SERVER_ENTRY : ORCAD_SERVER_ENTRY_FILENAME
+    )
     if (createHash('sha256').update(readFileSync(server)).digest('hex') !== ORCAD_SERVER_SHA256) {
-      throw new Error('The Orca server does not match its launcher')
+      throw new Error('The OrcaX server does not match its launcher')
     }
     loadServer = () => {
       enableManagedOrcadCompileCache(dirname(entry))
@@ -28,7 +35,7 @@ try {
     }
   }
 } catch (error) {
-  console.error('orcad: failed to launch:', error)
+  console.error('orcax-server: failed to launch:', error)
   process.exit(ORCAD_EXIT_CONFIGURATION)
 }
 

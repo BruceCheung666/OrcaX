@@ -1,14 +1,15 @@
+import { getDefaultProjectsDir } from '../../../../../../shared/worktree/paths/default-directories'
+
 export type GitAvailability = 'checking' | 'available' | 'unavailable' | 'unknown'
 
 function pathSeparatorFor(pathValue: string): '/' | '\\' {
   return pathValue.includes('\\') ? '\\' : '/'
 }
 
-/** Use ~ only for recognized OS home layouts; suffix-matching arbitrary orca/projects paths would mislabel them. */
+/** Only abbreviate recognized home layouts, never arbitrary matching suffixes. */
 function isHomeProjectsFallback(pathValue: string): boolean {
-  return /^(?:\/(?:Users|home)\/[^/]+|[A-Za-z]:[\\/]Users[\\/][^\\/]+)[\\/]orca[\\/]projects$/.test(
-    pathValue
-  )
+  const home = pathValue.match(/^(?:\/(?:Users|home)\/[^/]+|[A-Za-z]:[\\/]Users[\\/][^\\/]+)/)?.[0]
+  return !!home && getDefaultProjectsDir(home) === pathValue
 }
 
 function trimTrailingSeparators(pathValue: string): string {
@@ -36,11 +37,7 @@ export function joinCreateProjectPath(parentPath: string, childName: string): st
 }
 
 export function getDefaultCreateProjectParent(homeDir: string): string {
-  const trimmedHomeDir = trimTrailingSeparators(homeDir.trim())
-  if (!trimmedHomeDir) {
-    return ''
-  }
-  return joinCreateProjectPath(joinCreateProjectPath(trimmedHomeDir, 'orca'), 'projects')
+  return getDefaultProjectsDir(homeDir.trim())
 }
 
 export function getCreateProjectDefaultParentAutoFill({
@@ -95,7 +92,7 @@ export function formatCreateProjectParentSummary({
     !isRemoteHost &&
     isHomeProjectsFallback(trimmedParent)
   ) {
-    return '~/orca/projects'
+    return getDefaultProjectsDir('~')
   }
   return trimmedParent
 }

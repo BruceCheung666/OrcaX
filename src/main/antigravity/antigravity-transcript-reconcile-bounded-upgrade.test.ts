@@ -37,8 +37,8 @@ async function seedPreUpgradeTruncatedImportedTurns(
   harness: Awaited<ReturnType<typeof setupHarness>>,
   longReply: string
 ) {
-  const truncatedReply = boundInlineText(longReply, LEGACY_IMPORT_BLOCK_LIMITS).text
-  expect(truncatedReply).toContain('[Orca: output truncated —')
+  const { text: truncatedReply, bounded } = boundInlineText(longReply, LEGACY_IMPORT_BLOCK_LIMITS)
+  expect(bounded.truncated).toBe(true)
 
   const live = await harness.openForWrite()
   await live.write({
@@ -131,7 +131,7 @@ describe('Antigravity at-rest reconciliation against pre-upgrade truncated assis
   it('appends new external turns on compact transcript without hitting compact-transcript-cannot-delete', async () => {
     const harness = await setupHarness('session-upgrade-compact-bounded-match')
     const longReply = `${'Detailed explanation. '.repeat(1200)}[citation: end]`
-    await seedPreUpgradeTruncatedImportedTurns(harness, longReply)
+    const { truncatedReply } = await seedPreUpgradeTruncatedImportedTurns(harness, longReply)
 
     await unlink(harness.transcriptPath).catch(() => {})
     await writeFile(
@@ -159,7 +159,7 @@ describe('Antigravity at-rest reconciliation against pre-upgrade truncated assis
     expect(messages[0]).toBe('user:First prompt')
     expect(messages[1]).toBe('assistant:First reply')
     expect(messages[2]).toBe('user:Second prompt')
-    expect(messages[3]).toContain('[Orca: output truncated —')
+    expect(messages[3]).toBe(`assistant:${truncatedReply}`)
     expect(messages[4]).toBe('user:Third external prompt')
     expect(messages[5]).toBe('assistant:Third external reply')
   })

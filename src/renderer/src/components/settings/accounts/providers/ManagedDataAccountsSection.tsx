@@ -111,7 +111,7 @@ export function ManagedDataAccountsSection({
     }
   }
 
-  const command = `orca account add --agent ${provider}`
+  const command = `orcax account add --agent ${provider}`
   const system = t('accounts.managedData.system', 'System default')
   const saved = state?.accounts ?? []
   const accounts = saved.map((account) => {

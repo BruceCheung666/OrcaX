@@ -1,15 +1,15 @@
 # Low-level topology
 
 ```text
-ORCA terminal create --worktree active --title <task_name> --command "<agent_command>" --json
-ORCA terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000 --json
-ORCA orchestration dispatch --task <task_id> --to <handle> --inject
+ORCAX terminal create --worktree active --title <task_name> --command "<agent_command>" --json
+ORCAX terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000 --json
+ORCAX orchestration dispatch --task <task_id> --to <handle> --inject
 ```
 
-To give a Task to a terminal or chat Orca did not start:
+To give a Task to a terminal or chat OrcaX did not start:
 
 ```text
-ORCA orchestration worker-start --task <task_id> --terminal <handle> --json
+ORCAX orchestration worker-start --task <task_id> --terminal <handle> --json
 ```
 
 In a busy chat, a new Task assigned with `dispatch --inject` or

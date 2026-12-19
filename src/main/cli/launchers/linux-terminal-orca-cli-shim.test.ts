@@ -22,11 +22,11 @@ function createShimFixture() {
   roots.push(root)
   const resourcesPath = join(root, 'resources')
   mkdirSync(join(resourcesPath, 'bin'), { recursive: true })
-  writeExecutable(join(resourcesPath, 'bin', 'orca-ide'), 'echo "cli $*"')
-  // An AppImage mount puts its Electron binary, also named orca-ide, on the inherited PATH.
+  writeExecutable(join(resourcesPath, 'bin', 'orcax'), 'echo "cli $*"')
+  // An AppImage mount puts its Electron binary, also named orcax, on the inherited PATH.
   const appDir = join(root, 'appdir')
   mkdirSync(appDir)
-  writeExecutable(join(appDir, 'orca-ide'), 'echo gui; exit 133')
+  writeExecutable(join(appDir, 'orcax'), 'echo gui; exit 133')
 
   const options = { userDataPath: join(root, 'userData'), resourcesPath, appImagePath: null }
   const shimDir = ensureLinuxTerminalOrcaCliShimDir(options)
@@ -39,14 +39,15 @@ function createShimFixture() {
 }
 
 describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalOrcaCliShimDir', () => {
-  it('routes the advertised orca-ide name to the CLI ahead of a same-named GUI binary', () => {
+  it('routes the advertised orcax name to the CLI ahead of a same-named GUI binary', () => {
     const { options, shimDir, run } = createShimFixture()
-    for (const command of ['orca', 'orca-ide']) {
+    for (const command of ['orcax', 'orca', 'orca-ide']) {
       expect(run(`${command} claude-teams --x`)).toBe('cli claude-teams --x\n')
     }
 
     // Every PTY spawn re-ensures the shims; an unchanged one must not be republished.
-    const inodes = () => ['orca', 'orca-ide'].map((name) => statSync(join(shimDir, name)).ino)
+    const inodes = () =>
+      ['orcax', 'orca', 'orca-ide'].map((name) => statSync(join(shimDir, name)).ino)
     const before = inodes()
     expect(ensureLinuxTerminalOrcaCliShimDir(options)).toBe(shimDir)
     expect(inodes()).toEqual(before)
@@ -64,7 +65,7 @@ describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalOrcaCliShimDir
     rmSync(shimDir, { recursive: true })
 
     expect(ensureLinuxTerminalOrcaCliShimDir(options)).toBe(shimDir)
-    for (const command of ['orca', 'orca-ide']) {
+    for (const command of ['orcax', 'orca', 'orca-ide']) {
       expect(run(`${command} claude-teams`)).toBe('cli claude-teams\n')
     }
   })

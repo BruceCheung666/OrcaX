@@ -1,15 +1,17 @@
+import { APP_CLI_NAME } from '../../../shared/app-lifecycle/identity/app-identity'
+
 export function resolveOrchestrationCliExecutable(
   env: NodeJS.ProcessEnv = process.env,
-  platform: NodeJS.Platform = process.platform
+  _platform: NodeJS.Platform = process.platform
 ): string {
-  const configured = env.ORCA_CLI_COMMAND?.trim()
-  if (configured) {
+  const configured = env.ORCAX_CLI_COMMAND?.trim() || env.ORCA_CLI_COMMAND?.trim()
+  if (configured && !/(?:^|[\\/])orca(?:-ide|-dev)?(?:\.exe|\.cmd)?$/i.test(configured)) {
     return configured
   }
   if (env.ORCA_DEV_REPO_ROOT) {
-    return 'orca-dev'
+    return `${APP_CLI_NAME}-dev`
   }
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+  return APP_CLI_NAME
 }
 
 export function buildOrchestrationRecoveryCommand(

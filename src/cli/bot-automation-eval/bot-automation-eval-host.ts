@@ -1,4 +1,4 @@
-// Runs one benchmark turn: the real agent CLI as a bot, in a scratch home, with the stand-in `orca`.
+// Runs one benchmark turn: the real agent CLI as a bot, in a scratch home, with the stand-in `orcax`.
 import type { LeaveThreadRefusalCode } from '../../shared/connectors/connector-leave-thread-copy'
 import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
@@ -165,7 +165,7 @@ function assertZshLoginShell(): void {
   }
 }
 
-/** Bundles the stand-in once; `bin/orca` runs it. */
+/** Keep both spellings in the scratch home so old prompts cannot reach an installed CLI. */
 export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Promise<void> }> {
   assertZshLoginShell()
   const dir = await mkdtemp(join(tmpdir(), 'orca-bot-eval-cli-'))
@@ -184,9 +184,11 @@ export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Pr
     external: ['electron']
   })
   await mkdir(join(dir, 'bin'))
-  const bin = join(dir, 'bin', 'orca')
-  await writeFile(bin, `#!/bin/sh\nexec node "${join(dir, 'orca.cjs')}" "$@"\n`)
-  await chmod(bin, 0o755)
+  for (const command of ['orcax', 'orca']) {
+    const bin = join(dir, 'bin', command)
+    await writeFile(bin, `#!/bin/sh\nexec node "${join(dir, 'orca.cjs')}" "$@"\n`)
+    await chmod(bin, 0o755)
+  }
   // A login shell's profile puts the owner's tools back ahead of the shims; this one re-prepends them.
   await mkdir(join(dir, 'zdot'))
   for (const file of ['.zshenv', '.zprofile', '.zshrc']) {
@@ -202,7 +204,9 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
   for (const [key, value] of Object.entries(process.env)) {
     if (
       value !== undefined &&
-      !/^(ORCA_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(key)
+      !/^(ORCAX_|ORCA_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(
+        key
+      )
     ) {
       env[key] = value
     }
@@ -211,7 +215,8 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
     ...env,
     PATH: `${join(standIn, 'bin')}${delimiter}${env.PATH ?? ''}`,
     ZDOTDIR: join(standIn, 'zdot'),
-    ORCA_CLI_COMMAND: join(standIn, 'bin', 'orca'),
+    ORCAX_CLI_COMMAND: join(standIn, 'bin', 'orcax'),
+    ORCA_CLI_COMMAND: join(standIn, 'bin', 'orcax'),
     ORCA_EVAL_STATE: join(evalFolder(home), 'state.json'),
     ORCA_EVAL_LOG: join(evalFolder(home), 'log.jsonl'),
     // A real gh reached past the stand-in (by absolute path) finds no login of the owner's.

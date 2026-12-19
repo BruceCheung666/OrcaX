@@ -1002,7 +1002,12 @@ fn main() {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--version" | "-V" => {
-                println!("orca-terminal-host {}", env!("CARGO_PKG_VERSION"));
+                let program = std::env::args_os().next().map(PathBuf::from);
+                let name = match program.as_deref().and_then(|p| p.file_stem()) {
+                    Some(stem) if stem == "orcax-terminal-host" => "orcax-terminal-host",
+                    _ => env!("CARGO_BIN_NAME"),
+                };
+                println!("{name} {}", env!("CARGO_PKG_VERSION"));
                 return;
             }
             "--kill-on-close-job" => kill_on_close_job_mode = Some(true),

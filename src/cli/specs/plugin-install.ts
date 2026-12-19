@@ -31,7 +31,7 @@ export const PLUGIN_INSTALL_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: [
       'orca plugin install acme.dusk-theme',
-      'orca plugin install acme/orca-dusk-theme',
+      'orca plugin install acme/orcax-dusk-theme',
       'orca plugin install acme/notes-panel@v1.4.0 --json',
       'orca plugin install https://github.com/acme/notes-panel/releases/tag/v1.4.0',
       'orca plugin install git@github.com:acme/private-panel.git --approve ap1-…'
@@ -90,7 +90,7 @@ export const PLUGIN_INSTALL_COMMAND_SPECS: CommandSpec[] = [
       EXIT_CODES_NOTE
     ],
     examples: [
-      'orca plugin catalog add acme/orca-catalog',
+      'orca plugin catalog add acme/plugin-catalog',
       'orca plugin catalog add git@gitlab.com:acme/catalog.git --approve cat1-…'
     ]
   },

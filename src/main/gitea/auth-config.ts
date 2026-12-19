@@ -1,3 +1,5 @@
+import { integrationEnvValue } from '../source-control/integration-environment'
+
 export type GiteaAuthConfig = {
   apiBaseUrl: string | null
   apiBaseUrlFromEnv?: boolean
@@ -9,11 +11,6 @@ let giteaApiBaseUrlResolver: (() => unknown) | null = null
 
 export function setGiteaApiBaseUrlResolver(resolver: (() => unknown) | null): void {
   giteaApiBaseUrlResolver = resolver
-}
-
-export function giteaEnvValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
 }
 
 export function normalizeGiteaApiBaseUrl(value: string): string {
@@ -40,14 +37,14 @@ function readResolvedGiteaApiBaseUrl(): string | null {
 }
 
 export function getGiteaAuthConfig(): GiteaAuthConfig {
-  const envUrl = giteaEnvValue('ORCA_GITEA_API_BASE_URL')
+  const envUrl = integrationEnvValue('GITEA', 'API_BASE_URL')
   const configured = envUrl ?? readResolvedGiteaApiBaseUrl()
   const apiBaseUrl =
     configured && isHttpOrHttpsUrl(configured) ? normalizeGiteaApiBaseUrl(configured) : null
   return {
     apiBaseUrl,
     apiBaseUrlFromEnv: envUrl !== null,
-    token: giteaEnvValue('ORCA_GITEA_TOKEN')
+    token: integrationEnvValue('GITEA', 'TOKEN')
   }
 }
 
@@ -60,7 +57,7 @@ function sameHostname(configuredUrl: string, repoApiBaseUrl: string): boolean {
 }
 
 /**
- * ORCA_GITEA_API_BASE_URL keeps its documented process-wide reach for uninferable
+ * ORCAX_GITEA_API_BASE_URL keeps its documented process-wide reach for uninferable
  * remotes; the Settings server URL only reroutes same-host repos whose SSH/scp
  * remote could not state scheme, port, or subpath, so neither a repo on another
  * host (STA-21656) nor an explicit HTTP(S) remote of a colocated instance on the
@@ -71,7 +68,7 @@ export function giteaApiBaseUrlForRepo(repo: {
   apiBaseUrl: string
   explicitHttpRemote?: boolean
 }): string {
-  const env = giteaEnvValue('ORCA_GITEA_API_BASE_URL')
+  const env = integrationEnvValue('GITEA', 'API_BASE_URL')
   if (env) {
     return isHttpOrHttpsUrl(env) ? normalizeGiteaApiBaseUrl(env) : repo.apiBaseUrl
   }
@@ -84,7 +81,7 @@ export function giteaApiBaseUrlForRepo(repo: {
     : repo.apiBaseUrl
 }
 
-// Require a configured Gitea server URL (ORCA_GITEA_API_BASE_URL or Settings) matching the request origin so untrusted remotes cannot harvest ORCA_GITEA_TOKEN.
+// Require a configured Gitea server URL (ORCAX_GITEA_API_BASE_URL or Settings) matching the request origin so untrusted remotes cannot harvest ORCAX_GITEA_TOKEN.
 export function giteaAuthHeadersForBaseUrl(
   baseUrl: string,
   config: GiteaAuthConfig = getGiteaAuthConfig()

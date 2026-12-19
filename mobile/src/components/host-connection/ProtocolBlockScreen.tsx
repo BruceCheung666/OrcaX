@@ -1,8 +1,9 @@
 import { isGooglePlayInstall, useWallAppUpdate } from '../../app-update/use-wall-app-update'
+import { RELEASES_URL } from '../../../../src/shared/updater/release-repository'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { leaveHostRoute } from '../../host-route-exit'
 import { useRouteHandoff } from '../../navigation/route-handoff'
-import { Platform, Pressable, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -12,9 +13,7 @@ import type { MobileWebBundleCompatVerdict } from '../../transport/web-bundle/mo
 import type { PageRouteRefusalVerdict } from '../../mobile-web-shell/routing/page-route-policy'
 import { HostUpdateNotice } from '../../host-update-notice/HostUpdateNotice'
 
-const RELEASES_URL = 'https://github.com/stablyai/orca/releases'
-const IOS_APP_STORE_URL = 'itms-apps://apps.apple.com/app/orca-ide/id6766130217'
-const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=dev.orca.app'
+const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=pub.cld.orcax'
 
 // Protocol/bundle/page-route walls are terminal: no native workspace fallback; update the relevant app or bundle.
 export type BlockedVerdict =
@@ -47,21 +46,13 @@ function blockRemedy(verdict: BlockedVerdict): BlockRemedy {
   }
 }
 
-// Play installs may only update through Play; other Android installs came from GitHub Releases.
-function mobileUpdateChannel(): 'app-store' | 'google-play' | 'github-releases' {
-  if (Platform.OS === 'ios') {
-    return 'app-store'
-  }
+// Without a verified store listing, direct installations use this fork's releases.
+function mobileUpdateChannel(): 'google-play' | 'github-releases' {
   return isGooglePlayInstall ? 'google-play' : 'github-releases'
 }
 
 function mobileUpdateChannelTarget(t: Translate): { label: string; url: string } {
   switch (mobileUpdateChannel()) {
-    case 'app-store':
-      return {
-        label: t('components.protocolBlockScreen.openAppStore', 'Open App Store'),
-        url: IOS_APP_STORE_URL
-      }
     case 'google-play':
       return {
         label: t('components.protocolBlockScreen.openGooglePlay', 'Open Google Play'),
@@ -100,11 +91,6 @@ function blockBody(
   }
   if (verdict.reason === 'mobile-too-old') {
     switch (mobileUpdateChannel()) {
-      case 'app-store':
-        return t(
-          'components.protocolBlockScreen.mobileTooOldAppStore',
-          'This host needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.'
-        )
       case 'google-play':
         return t(
           'components.protocolBlockScreen.mobileTooOldGooglePlay',
@@ -118,11 +104,6 @@ function blockBody(
     }
   }
   switch (mobileUpdateChannel()) {
-    case 'app-store':
-      return t(
-        'components.protocolBlockScreen.workspaceNeedsUpdateAppStore',
-        "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again."
-      )
     case 'google-play':
       return t(
         'components.protocolBlockScreen.workspaceNeedsUpdateGooglePlay',

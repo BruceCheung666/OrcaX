@@ -1,3 +1,4 @@
+import { APP_DISPLAY_NAME } from '../../src/shared/app-lifecycle/identity/app-identity'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Animated, BackHandler, Easing, Text, View, type LayoutChangeEvent } from 'react-native'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
@@ -156,7 +157,7 @@ function MobileOnboardingFlow({
     <SafeAreaView style={styles.container}>
       <View style={styles.brandRow}>
         <OrcaLogo size={22} />
-        <Text style={styles.brandName}>Orca</Text>
+        <Text style={styles.brandName}>{APP_DISPLAY_NAME}</Text>
         {steps.length > 1 ? (
           <View
             accessible

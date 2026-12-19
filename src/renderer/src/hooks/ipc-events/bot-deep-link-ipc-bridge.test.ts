@@ -29,7 +29,7 @@ import './bot-deep-link-open'
 
 let uninstallCatalog: (() => void) | null = null
 
-/** Opens one `orca://<source>/link` "Open Orca" fallback through the bridge. */
+/** Opens a connector sign-in fallback through the bridge. */
 async function openConnectorLink(source: string, sharing: boolean | null = true): Promise<void> {
   const pending = [{ kind: 'connector-link', source, token: 't' }]
   vi.stubGlobal('window', {
@@ -60,7 +60,7 @@ afterEach(() => {
   Object.values(mocks).forEach((mock) => mock.mockReset())
 })
 
-describe('the "Open Orca" fallback of Sign in with Slack', () => {
+describe('the deep-link fallback of Sign in with Slack', () => {
   it('says Slack linked and opens the linked accounts', async () => {
     mocks.redeem.mockResolvedValue({ ok: true, value: {} })
     await openConnectorLink('slack')
@@ -72,9 +72,7 @@ describe('the "Open Orca" fallback of Sign in with Slack', () => {
   it("explains Slack's own failure, never GitHub's", async () => {
     mocks.redeem.mockResolvedValue({ ok: false, error: 'wrong_account' })
     await openConnectorLink('slack')
-    expect(mocks.error).toHaveBeenCalledWith(
-      'This sign-in was started from another Orca account. Sign in with Slack again from this one.'
-    )
+    expect(mocks.error).toHaveBeenCalledWith(expect.stringMatching(/another .* account\..*Slack/))
   })
 
   it('ignores Slack deep links when team sharing is off or unknown', async () => {

@@ -377,9 +377,7 @@ it('attributes bot openings and preserves human openings and pre-registration ca
       expect(submission?.dispatchState).toBe('rejected')
       expect(submission?.handedOverAt).toBeUndefined()
     } else {
-      expect(await received(clientMessageId)).toContain(
-        bot ? 'Orca started this background run' : 'hello'
-      )
+      expect(await received(clientMessageId)).toContain(text)
     }
   }
   await open(

@@ -184,12 +184,12 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       receipt.preamble.indexOf('```sh')
     )
     expect(bypassSection).toContain(
-      'Run only these `orca-dev orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
+      'Run only these `orcax-dev orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
     expect(bypassSection).toContain('with the terminal sandbox bypassed (`BypassSandbox: true`)')
     expect(bypassSection).not.toContain('such as')
-    expect(bypassSection).not.toContain('Run `orca-dev` commands')
-    expect(bypassSection).not.toContain('Run `orca` commands')
+    expect(bypassSection).not.toContain('Run `orcax-dev` commands')
+    expect(bypassSection).not.toContain('Run `orcax` commands')
   })
 
   it('omits the sandbox bypass when live foreground codex overrides stale cached antigravity PTY fields, without an extra foreground read', async () => {
@@ -240,8 +240,8 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(agyReceipt.injected).toBe(true)
     expect(agy.delivered).toHaveLength(1)
     expect(agy.delivered[0]).toBe(
-      'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task ' +
-        `from Orca by running \`orca-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
+      'You are a worker started by OrcaX, the multi-agent IDE you are running in. Get your task ' +
+        `from OrcaX by running \`orcax-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
         'then follow it.'
     )
     expect(getOrcaDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)
@@ -325,9 +325,9 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(receiptB.preamble).toContain('BypassSandbox: true')
   })
 
-  it('does not let the shared process basename `orca` override cached antigravity', async () => {
+  it('does not let the shared process basename `orcax` override cached antigravity', async () => {
     const { db, ctx, activeRunId } = setupReusedTerminal({
-      foregroundProcess: 'orca',
+      foregroundProcess: 'orcax',
       cachedLaunchAgent: 'antigravity'
     })
     const task = db.createTask({ spec: 'Reply with hello', runId: activeRunId })
@@ -485,10 +485,10 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       packaged.indexOf('```sh')
     )
     expect(bypassSection).toContain(
-      'Run only these `orca orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
+      'Run only these `orcax orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
     expect(bypassSection).not.toContain('such as')
-    expect(bypassSection).not.toContain('Run `orca` commands')
+    expect(bypassSection).not.toContain('Run `orcax` commands')
     expect(bypassSection).not.toContain('worker-start')
     expect(bypassSection).not.toContain('plugin')
 
@@ -526,8 +526,8 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       runsInAntigravity: true
     })
     expect(dev).toContain(
-      'Run only these `orca-dev orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
+      'Run only these `orcax-dev orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
-    expect(dev).not.toContain('Run `orca-dev` commands')
+    expect(dev).not.toContain('Run `orcax-dev` commands')
   })
 })

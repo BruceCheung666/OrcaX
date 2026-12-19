@@ -1,10 +1,26 @@
-# Orca Mobile
+# OrcaX 移动端
 
-React Native companion app for Orca. Monitor worktrees, view terminal output, and send commands from your phone.
+三端共用应用标识 `pub.cld.orcax`。OrcaX 与旧版 Orca 可以分别安装，数据互不覆盖。首次打开时，请在电脑上打开 OrcaX 的「设置 → 移动端」，用新应用重新扫码配对。旧版中的未发送草稿请在切换前自行保留。
+
+## iOS
+
+从本项目的 TestFlight 邀请或开发者签名包安装。首次构建需在 Apple Developer 为 `pub.cld.orcax` 配置 App ID 和描述文件。Expo 生成的 Xcode 项目和方案名为 `app`，手机显示「OrcaX」。
+
+## Android
+
+在[本仓库的发布页](https://github.com/BruceCheung666/orca/releases)查找带有 `app-release.apk` 的 Android 版本。在配置独立的 Google Play 签名和发布渠道之前，请使用本地开发构建。在 GitHub Actions 变量 `ORCAX_PLAY_SIGNING_CERT_SHA256` 中配置 OrcaX 的 Play 应用签名证书指纹。需要 FCM 时，将为新包名生成的 `google-services.json` 放到 `mobile/`，无需提交该文件。
+
+## HarmonyOS
+
+使用与设备匹配的签名 HAP。调试签名需要在 DevEco Studio 中为新包名重新生成，旧版签名描述文件只适用于旧包名。[鸿蒙构建和验收指南](rnoh/README.md)
+
+## Development
+
+React Native companion app for OrcaX. Monitor worktrees, view terminal output, and send commands from your phone.
 
 Local development uses two processes:
 
-- Orca desktop/Electron from the repo root. This hosts the mobile WebSocket RPC server on port `6768`.
+- OrcaX desktop/Electron from the repo root. This hosts the mobile WebSocket RPC server on port `6768`.
 - Expo Metro from `mobile/`. This serves the React Native app on port `8081`.
 
 Unless a command says otherwise, run mobile app commands from the `mobile/` directory.
@@ -19,7 +35,7 @@ The Node commands `pnpm rpc:diff` and `pnpm rpc:record` use a development depend
 - Expo Go on your phone, or a development client build when native modules are needed
 - Phone and desktop on the same LAN when testing a physical phone
 
-## Start Desktop Orca
+## Start the OrcaX desktop app
 
 From the repository root:
 
@@ -207,7 +223,7 @@ workflow fails before building if any of these is missing:
 
 ## Android Release
 
-Android ships as `dev.orca.app` (iOS keeps `com.stably.orca.mobile`). Pushing an `android-v<version>`
+Set the GitHub variable `ORCAX_PLAY_SIGNING_CERT_SHA256` to the Play app signing certificate digest for `pub.cld.orcax`. Pushing an `android-v<version>`
 tag, or running `.github/workflows/mobile-android-release.yml` by hand, does this:
 
 - builds the AAB with the upload key and uploads it to Play's internal testing track

@@ -220,8 +220,11 @@ describe('mid-chat own-skill copy sync on Windows Antigravity', () => {
   })
 
   it('refreshes copies from non-Antigravity side chats, handles deletion/recreation, and gates read-only/other hosts', async () => {
+    // Let the side-chat reply attach the watcher so the first copy doesn't depend on OS event delivery.
+    watchControl.failAttach = true
     const side = await setupSession('bot-side', { provider: 'claude' })
     await writeSkill(side.home, 'from-claude', '# shared')
+    watchControl.failAttach = false
     side.reply('t1')
     await vi.waitFor(async () => {
       expect((await side.statPath('.agents/skills'))?.isSymbolicLink()).toBe(false)

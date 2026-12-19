@@ -138,8 +138,8 @@ export const PLUGIN_INSTALL_METHODS = [
           {
             pluginKey: params.pluginKey,
             nextSteps: [
-              'Plugins bundled with Orca cannot be removed; disable them with `orca plugin disable`.',
-              'Remove a development folder with `orca plugin dev unload`.'
+              'Plugins bundled with OrcaX cannot be removed; disable them with `orcax plugin disable`.',
+              'Remove a development folder with `orcax plugin dev unload`.'
             ]
           }
         )

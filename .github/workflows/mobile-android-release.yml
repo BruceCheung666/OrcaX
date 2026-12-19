@@ -1,7 +1,7 @@
 name: Mobile Android Release
 
 # Release Android independently so App Store review cannot block its shipping cadence.
-# dev.orca.app ships on Google Play and as an APK on GitHub; both are the same Play-signed build.
+# pub.cld.orcax ships on Google Play and as an APK on GitHub; both are the same Play-signed build.
 on:
   push:
     tags:
@@ -229,6 +229,8 @@ jobs:
       # Fails unless the V3.0 signer is Google's Play app signing key.
       - name: Download and verify the Play-signed universal APK
         id: signer
+        env:
+          ORCAX_PLAY_SIGNING_CERT_SHA256: ${{ vars.ORCAX_PLAY_SIGNING_CERT_SHA256 }}
         run: bundle exec fastlane android download_signed_apk version_code:"${{ needs.android-build.outputs.version_code }}" destination:"$PWD/$APK"
 
       - name: Remove Play service account key
@@ -345,13 +347,13 @@ jobs:
               fi
             fi
             if [ ! -s "$notes_file" ]; then
-              printf 'Orca Mobile Android %s\n' "$tag" > "$notes_file"
+              printf 'OrcaX Android %s\n' "$tag" > "$notes_file"
             fi
             write_notes_with_verification
 
             gh release create "$tag" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "Orca Mobile Android $tag" \
+              --title "OrcaX Android $tag" \
               --prerelease \
               --latest=false \
               --notes-file "$notes_file" \

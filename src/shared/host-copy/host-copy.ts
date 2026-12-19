@@ -1,3 +1,4 @@
+import { productCopy } from '../i18n/product-copy'
 import { ANTIGRAVITY_HOST_COPY } from './antigravity-host-copy'
 import { GOOGLE_HOST_COPY } from './google-host-copy'
 
@@ -34,7 +35,7 @@ export type HostCopyCode = keyof typeof HOST_COPY
 
 /** A code's English with its params filled in one pass; a missing param keeps its slot. */
 export function hostCopyEnglish(code: HostCopyCode, params: Record<string, string> = {}): string {
-  return HOST_COPY[code].replace(/\{\{(\w+)\}\}/g, (slot, name: string) =>
+  return productCopy(HOST_COPY[code]).replace(/\{\{(\w+)\}\}/g, (slot, name: string) =>
     Object.hasOwn(params, name) ? params[name] : slot
   )
 }
@@ -54,6 +55,14 @@ export type HostCopyStatusRowCode = Extract<
   'claudeUnrenderableContent' | 'piDialogTooLarge'
 >
 
+// Older hosts sent these fixed sentences without a code.
+export function matchesHostCopy(
+  text: string,
+  code: HostCopyStatusRowCode | 'mcpServerRemoved' | 'googleSignInExpired'
+): boolean {
+  return text === HOST_COPY[code] || text === productCopy(HOST_COPY[code])
+}
+
 /** Which fixed sentence a status row shows: Claude's unrenderable-content fallback row (it keeps
  *  the provider frame) or Pi's cancelled-dialog warning. Any other row is shown as the host wrote it. */
 export function hostCopyStatusRowCode(row: {
@@ -61,12 +70,12 @@ export function hostCopyStatusRowCode(row: {
   tone?: string
   providerFrame?: unknown
 }): HostCopyStatusRowCode | null {
-  if (row.providerFrame !== undefined && row.text === HOST_COPY.claudeUnrenderableContent) {
+  if (row.providerFrame !== undefined && matchesHostCopy(row.text, 'claudeUnrenderableContent')) {
     return 'claudeUnrenderableContent'
   }
   return row.tone === 'warning' &&
     row.providerFrame === undefined &&
-    row.text === HOST_COPY.piDialogTooLarge
+    matchesHostCopy(row.text, 'piDialogTooLarge')
     ? 'piDialogTooLarge'
     : null
 }

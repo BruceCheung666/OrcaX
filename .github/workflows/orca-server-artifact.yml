@@ -136,17 +136,17 @@ jobs:
         if: steps.supported.outputs.supported == 'true'
         run: |
           EXPECTED_RUNTIME="${{ inputs.standalone_bun && 'standalone-bun' || 'node' }}"
-          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" node config/scripts/orcad-distribution/server-artifact/pack-orcad-server-artifact.mjs --template out/orcad-template --target "$TARGET" --expected-runtime "$EXPECTED_RUNTIME" --out-dir out/orca-server
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" node config/scripts/orcad-distribution/server-artifact/pack-orcad-server-artifact.mjs --template out/orcad-template --target "$TARGET" --expected-runtime "$EXPECTED_RUNTIME" --out-dir out/orcax-server
           {
-            echo "### orca-server-linux-${{ matrix.arch }}"
+            echo "### orcax-server-linux-${{ matrix.arch }}"
             echo '```'
-            ls -l out/orca-server
-            cat out/orca-server/*.sha256
+            ls -l out/orcax-server
+            cat out/orcax-server/*.sha256
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Start and pair on the runner
         if: steps.supported.outputs.supported == 'true'
-        run: node config/scripts/orcad-distribution/server-artifact/smoke-orcad-server-artifact.mjs --archive "out/orca-server/orca-server-linux-${{ matrix.arch }}.tar.gz"
+        run: node config/scripts/orcad-distribution/server-artifact/smoke-orcad-server-artifact.mjs --archive "out/orcax-server/orcax-server-linux-${{ matrix.arch }}.tar.gz"
       - wait: pull-smoke-images
       # Bare images with no Node, display, GTK or X11: the tarball's own runtime runs the smoke.
       - name: Start and pair on minimal images
@@ -156,15 +156,15 @@ jobs:
           for image in ubuntu:24.04 debian:12-slim almalinux:8; do
             echo "::group::$image"
             docker run --rm --init \
-              -v "$PWD/out/orca-server:/artifacts:ro" \
+              -v "$PWD/out/orcax-server:/artifacts:ro" \
               -v "$PWD/config/scripts/orcad-distribution/server-artifact:/smoke:ro" \
               "$image" sh -ec '
                 mkdir -p /tmp/runtime
-                tar -xzf /artifacts/orca-server-linux-${{ matrix.arch }}.tar.gz -C /tmp/runtime --strip-components=1
-                if [ -x /tmp/runtime/orcad/orcad ] && [ ! -d /tmp/runtime/runtimes ]; then
-                  BUN_BE_BUN=1 /tmp/runtime/orcad/orcad /smoke/smoke-orcad-server-artifact.mjs --archive /artifacts/orca-server-linux-${{ matrix.arch }}.tar.gz
+                tar -xzf /artifacts/orcax-server-linux-${{ matrix.arch }}.tar.gz -C /tmp/runtime --strip-components=1
+                if [ -x /tmp/runtime/orcax-runtime/orcax-server ] && [ ! -d /tmp/runtime/runtimes ]; then
+                  BUN_BE_BUN=1 /tmp/runtime/orcax-runtime/orcax-server /smoke/smoke-orcad-server-artifact.mjs --archive /artifacts/orcax-server-linux-${{ matrix.arch }}.tar.gz
                 else
-                  /tmp/runtime/runtimes/node-*/bin/node /smoke/smoke-orcad-server-artifact.mjs --archive /artifacts/orca-server-linux-${{ matrix.arch }}.tar.gz
+                  /tmp/runtime/runtimes/node-*/bin/node /smoke/smoke-orcad-server-artifact.mjs --archive /artifacts/orcax-server-linux-${{ matrix.arch }}.tar.gz
                 fi
               '
             echo '::endgroup::'
@@ -172,9 +172,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: steps.supported.outputs.supported == 'true'
         with:
-          name: orca-server-linux-${{ matrix.arch }}
+          name: orcax-server-linux-${{ matrix.arch }}
           path: |
-            out/orca-server/orca-server-linux-${{ matrix.arch }}.tar.gz
-            out/orca-server/orca-server-linux-${{ matrix.arch }}.tar.gz.sha256
+            out/orcax-server/orcax-server-linux-${{ matrix.arch }}.tar.gz
+            out/orcax-server/orcax-server-linux-${{ matrix.arch }}.tar.gz.sha256
           if-no-files-found: error
           retention-days: 7

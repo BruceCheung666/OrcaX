@@ -227,7 +227,7 @@ describe.skipIf(process.platform === 'win32')(
       const profile = await createCandidateProfile()
       await writeFile(
         join(profile.appRoot, 'VERSION'),
-        'orca 1.4.305\norcad 0.1.0+111111111111\nnode 22.14.0\ntarget linux-x64-glibc\n'
+        'orcax 1.4.305\nserver 0.1.0+111111111111\nnode 22.14.0\ntarget linux-x64-glibc\n'
       )
       const stranded = await strandCutover(profile, { changesState: true })
       const exited = new Promise((resolve) => stranded.once('exit', resolve))

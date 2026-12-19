@@ -9,6 +9,7 @@ import {
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getPresentNonBlankStringFlag, getRequiredStringFlag } from '../arguments/flags'
+import { RuntimeMetadataReadError } from '../runtime/profile/metadata'
 import { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
 import { isLaunchedByAnotherRuntime } from '../runtime/connection/runtime-source-fence'
@@ -18,12 +19,8 @@ import { readOrcaCliVersion } from '../cli-version'
 import { bridgeMcpServer } from '../../main/mcp-servers/agent-files/mcp-connect-bridge'
 
 function normalizeConnectError(error: unknown): unknown {
-  if (
-    error instanceof RuntimeClientError &&
-    error.code === 'runtime_unavailable' &&
-    error.message.startsWith('Could not read Orca runtime metadata')
-  ) {
-    return new RuntimeClientError('runtime_unavailable', "Orca isn't running.")
+  if (error instanceof RuntimeMetadataReadError) {
+    return new RuntimeClientError('runtime_unavailable', "OrcaX isn't running.")
   }
   return error
 }
@@ -95,7 +92,7 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
   } catch (error) {
     // Orca isn't running (or can't be reached): the agent shows this server as failed to start.
     const reason = error instanceof Error ? error.message : String(error)
-    process.stderr.write(`orca mcp connect: ${reason}\n`)
+    process.stderr.write(`orcax mcp connect: ${reason}\n`)
     process.exitCode = 1
   }
 }

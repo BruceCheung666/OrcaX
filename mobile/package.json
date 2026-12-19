@@ -1,5 +1,5 @@
 {
-  "name": "orca-mobile",
+  "name": "@orcax/mobile",
   "version": "0.0.1",
   "private": true,
   "main": "index.js",

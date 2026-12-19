@@ -119,7 +119,7 @@ async function resolvePortsTarget(
   if (isNativeFolderSelector(selector)) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Orca does not tie ports to native folder workspaces yet. Run `orca ports --all` to list every listener on the host.'
+      'OrcaX does not tie ports to native folder workspaces yet. Run `orcax ports --all` to list every listener on the host.'
     )
   }
   const shown = await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', {
@@ -141,7 +141,7 @@ async function scanPortsOnWorkspaceHost(
     if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca runtime cannot list workspace ports yet. Update Orca and try again.'
+        'This OrcaX runtime cannot list workspace ports yet. Update OrcaX and try again.'
       )
     }
     throw error

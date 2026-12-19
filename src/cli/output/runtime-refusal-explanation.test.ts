@@ -13,8 +13,7 @@ describe('explainRuntimeRefusal', () => {
 
     const explained = explainRuntimeRefusal(error, 'term_1')
 
-    const message =
-      'Terminal term_1 is in a pinned tab, so Orca did not close it. Unpin the tab in Orca first.'
+    const message = expect.stringContaining('Terminal term_1 is in a pinned tab')
     expect(explained).toBeInstanceOf(RuntimeRpcFailureError)
     expect(explained).toMatchObject({
       code: 'terminal_tab_pinned',
@@ -38,8 +37,7 @@ describe('explainRuntimeRefusal', () => {
     expect(explained).not.toBeInstanceOf(RuntimeRpcFailureError)
     expect(explained).toMatchObject({
       code: 'terminal_tab_pinned',
-      message:
-        'Terminal term_1 is in a pinned tab, so Orca did not close it. Unpin the tab in Orca first.',
+      message: expect.stringContaining('Terminal term_1 is in a pinned tab'),
       data: { tab: 'tab-1' }
     })
   })

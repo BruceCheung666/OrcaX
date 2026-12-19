@@ -55,7 +55,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The installed Orca app that runs this server’s browser is too old for atomic `orca mouse click`. Update it or use `orca mouse move`, `mouse down`, and `mouse up`.'
+      'The installed OrcaX app that runs this server’s browser is too old for atomic `orcax mouse click`. Update it or use `orcax mouse move`, `mouse down`, and `mouse up`.'
     )
   }
   if (
@@ -65,7 +65,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The installed Orca app that runs this server’s browser is too old for positioned mouse down/up. Update it or run `orca mouse move` first.'
+      'The installed OrcaX app that runs this server’s browser is too old for positioned mouse down/up. Update it or run `orcax mouse move` first.'
     )
   }
 }

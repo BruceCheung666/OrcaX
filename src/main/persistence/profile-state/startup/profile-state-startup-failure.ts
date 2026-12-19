@@ -229,7 +229,7 @@ export function profileStatePublicationFailureText(
     ),
     translate(
       'profileState.startupFailure.publicationMoveData',
-      'Close Orca and orcad before checking folder permissions or moving the complete Orca data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.'
+      'Close OrcaX and its server before checking permissions or moving the entire data directory to a writable local file system that supports hard links, such as APFS, NTFS or ext4.'
     ),
     translate(
       'profileState.startupFailure.publicationKeepFiles',

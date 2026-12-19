@@ -1,3 +1,7 @@
+import {
+  isServerBundle,
+  SERVER_ENTRY
+} from '../../../shared/remote-runtime/orcad-distribution/server-package'
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -109,7 +113,11 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
     program: process.execPath,
     args: compiled
       ? [ORCAD_STARTUP_PREFLIGHT_FLAG, nonce]
-      : [join(directory, ORCAD_SERVER_ENTRY_FILENAME), ORCAD_STARTUP_PREFLIGHT_FLAG, nonce],
+      : [
+          join(directory, isServerBundle(directory) ? SERVER_ENTRY : ORCAD_SERVER_ENTRY_FILENAME),
+          ORCAD_STARTUP_PREFLIGHT_FLAG,
+          nonce
+        ],
     // Reuse the serving runtime code cache for this identical bundle.
     env,
     timeoutMs: ORCAD_PROFILE_PREFLIGHT_TIMEOUT_MS,
@@ -118,7 +126,7 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
   })
   if (result.code !== 0 || result.timedOut || result.outputTruncated) {
     const Failure = result.code === ORCAD_EXIT_CONFIGURATION ? OrcadBundledRuntimeError : Error
-    throw new Failure(`The bundled Orca runtime failed readiness: ${result.stderr}`)
+    throw new Failure(`The bundled OrcaX runtime failed readiness: ${result.stderr}`)
   }
   try {
     parseOrcadProfilePreflight(

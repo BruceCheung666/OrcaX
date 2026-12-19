@@ -2,7 +2,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { hostCopyCodeText } from '@/lib/host-copy/host-copy-text'
-import { GOOGLE_SIGN_IN_EXPIRED } from '../../../../../shared/google/google-connect-types'
+import { matchesHostCopy } from '../../../../../shared/host-copy/host-copy'
 
 /** Google's Access blocked page never returns to Orca, so the way out is offered up front. */
 export function GoogleAccessBlockedLine({ onNewApp }: { onNewApp: () => void }): React.JSX.Element {
@@ -31,11 +31,12 @@ export function GoogleSignInFailed({
   className?: string
 }): React.JSX.Element {
   const t = useTranslate()
-  const expired = errorCode === 'googleSignInExpired' || error === GOOGLE_SIGN_IN_EXPIRED
+  const expired =
+    errorCode === 'googleSignInExpired' || matchesHostCopy(error, 'googleSignInExpired')
   return (
     <div className={className}>
       <p role="alert" className="text-sm text-destructive">
-        {hostCopyCodeText(errorCode, t) ?? error}
+        {hostCopyCodeText(expired ? 'googleSignInExpired' : errorCode, t) ?? error}
       </p>
       {onNewApp && expired ? <GoogleAccessBlockedLine onNewApp={onNewApp} /> : null}
     </div>

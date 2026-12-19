@@ -1,8 +1,7 @@
+import { APP_CLI_NAME as WSL_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/app-identity'
 import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
 import { getBridgePathFromCommandPath, getPosixDirname } from './wsl-cli-scripts'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
-
-const WSL_COMMAND_NAME = 'orca-ide'
 
 export type WslCliRunOptions = {
   /** Only the `$PATH` check needs it; everything else reads $HOME or absolute paths. */
@@ -183,7 +182,7 @@ export async function resolveReadyWslCliState(args: {
     return {
       status: unsupportedWslCliStatus(
         hostStatus.unsupportedReason ?? 'launcher_missing',
-        hostStatus.detail ?? 'The Windows Orca CLI launcher is missing.'
+        hostStatus.detail ?? 'The Windows orcax launcher is missing.'
       )
     }
   }
@@ -212,7 +211,7 @@ export async function resolveReadyWslCliState(args: {
     return {
       status: unsupportedWslCliStatus(
         'launcher_missing',
-        'WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.'
+        'WSL Windows interop is unavailable; OrcaX cannot launch the Windows CLI from WSL.'
       )
     }
   }

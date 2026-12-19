@@ -46,13 +46,11 @@ import {
   agentSessionCurrentContextBody,
   agentSessionCurrentContextRows
 } from '../conversation-context/agent-session-context-clear'
+import { TRUNCATION_MARKER } from '../requests/agent-prompt-labels'
 import { nativeChatStatusTurnOutcome } from '../../native-chat/transcript/continuation/native-chat-orca-stop-cut'
 
 /** Anchor truncation markers at the end so body lookalikes remain content. */
-const BOUNDED_TEXT_MARKERS = [
-  /\n\u2026 \(\d+ bytes\)$/,
-  /\n\[Orca: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
-]
+const BOUNDED_TEXT_MARKERS = [/\n\u2026 \(\d+ bytes\)$/, TRUNCATION_MARKER]
 
 /** Strip clipping markers and retain truncation state; otherwise file viewers render the marker as a real numbered line and claim completeness. */
 export function stripBoundedTextMarker(text: string): { text: string; truncated: boolean } {

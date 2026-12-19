@@ -13,10 +13,10 @@ function makeRecords(overrides = {}) {
   const armManifest = {
     version,
     files: [
-      { url: `Orca-${version}-arm64-mac.zip`, sha512: HASH_ARM_ZIP, size: 1001 },
-      { url: 'orca-macos-arm64.dmg', sha512: HASH_ARM_DMG, size: 1002 }
+      { url: `orcax-${version}-arm64-mac.zip`, sha512: HASH_ARM_ZIP, size: 1001 },
+      { url: 'orcax-macos-arm64.dmg', sha512: HASH_ARM_DMG, size: 1002 }
     ],
-    path: `Orca-${version}-arm64-mac.zip`,
+    path: `orcax-${version}-arm64-mac.zip`,
     sha512: HASH_ARM_ZIP,
     vendor: { daemonProtocolVersion: 74 },
     releaseDate: '2026-12-11T09:44:47.272Z',
@@ -26,10 +26,10 @@ function makeRecords(overrides = {}) {
   const x64Manifest = {
     version,
     files: [
-      { url: `Orca-${version}-mac.zip`, sha512: HASH_X64_ZIP, size: 2001 },
-      { url: 'orca-macos-x64.dmg', sha512: HASH_X64_DMG, size: 2002 }
+      { url: `orcax-${version}-x64-mac.zip`, sha512: HASH_X64_ZIP, size: 2001 },
+      { url: 'orcax-macos-x64.dmg', sha512: HASH_X64_DMG, size: 2002 }
     ],
-    path: `Orca-${version}-mac.zip`,
+    path: `orcax-${version}-x64-mac.zip`,
     sha512: HASH_X64_ZIP,
     vendor: { daemonProtocolVersion: 74 },
     releaseDate: '2026-12-11T09:45:01.100Z',
@@ -41,20 +41,20 @@ function makeRecords(overrides = {}) {
       arch: 'arm64',
       manifest: armManifest,
       assets: [
-        { name: `Orca-${version}-arm64-mac.zip`, size: 1001 },
-        { name: `Orca-${version}-arm64-mac.zip.blockmap`, size: 11 },
-        { name: 'orca-macos-arm64.dmg', size: 1002 },
-        { name: 'orca-macos-arm64.dmg.blockmap', size: 12 }
+        { name: `orcax-${version}-arm64-mac.zip`, size: 1001 },
+        { name: `orcax-${version}-arm64-mac.zip.blockmap`, size: 11 },
+        { name: 'orcax-macos-arm64.dmg', size: 1002 },
+        { name: 'orcax-macos-arm64.dmg.blockmap', size: 12 }
       ]
     },
     {
       arch: 'x64',
       manifest: x64Manifest,
       assets: [
-        { name: `Orca-${version}-mac.zip`, size: 2001 },
-        { name: `Orca-${version}-mac.zip.blockmap`, size: 21 },
-        { name: 'orca-macos-x64.dmg', size: 2002 },
-        { name: 'orca-macos-x64.dmg.blockmap', size: 22 }
+        { name: `orcax-${version}-x64-mac.zip`, size: 2001 },
+        { name: `orcax-${version}-x64-mac.zip.blockmap`, size: 21 },
+        { name: 'orcax-macos-x64.dmg', size: 2002 },
+        { name: 'orcax-macos-x64.dmg.blockmap', size: 22 }
       ]
     }
   ]
@@ -71,10 +71,10 @@ describe('adhoc-mac-manifests', () => {
     expect(parse(yamlText)).toEqual(merged)
     expect(yamlText).toMatch(/^minimumSystemVersion:\s*22\.5\.0$/m)
     expect(extractManifestAssetNames(yamlText).sort()).toEqual([
-      'Orca-1.4.305-arm64-mac.zip',
-      'Orca-1.4.305-mac.zip',
-      'orca-macos-arm64.dmg',
-      'orca-macos-x64.dmg'
+      'orcax-1.4.305-arm64-mac.zip',
+      'orcax-1.4.305-x64-mac.zip',
+      'orcax-macos-arm64.dmg',
+      'orcax-macos-x64.dmg'
     ])
   })
 

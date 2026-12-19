@@ -98,7 +98,7 @@ export async function assertReferenceWritesSupported(client: RuntimeClient): Pro
   if (!status.result.capabilities?.includes(WORKTREE_LINKED_ITEMS_DELTA_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This Orca host cannot merge reference changes safely. Update Orca on the execution host.'
+      'This OrcaX host cannot merge reference changes safely. Update OrcaX on the execution host.'
     )
   }
 }

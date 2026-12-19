@@ -39,7 +39,6 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
   const importNestedRepos = appStoreActions.importNestedRepos
   const repos = useAppStoreKey('repos')
   const fetchWorktrees = appStoreActions.fetchWorktrees
-  const settings = useAppStoreKey('settings')
   const { closeModal, closeForFolderHandoff, finishProjectAdd } = useAddRepoHostedController(hosted)
   const [step, setStep] = useAddRepoEntryStepState(isOpen, modalPaths.entryRequest)
   const [isAdding, setIsAdding] = useState(false)
@@ -155,7 +154,6 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     step,
     hostId: hostSelection.selectedHostId,
     activeRuntimeEnvironmentId: selectedRuntimeEnvironmentId,
-    workspaceDir: settings?.workspaceDir,
     fetchWorktrees,
     onGitRepoReady: completeGitRepoAdd
   })

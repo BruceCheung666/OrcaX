@@ -1,3 +1,4 @@
+import { projectYamlPath } from '../../../../shared/workspace-setup/project-yaml-path'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { parseOrcaYaml } from '../../../../shared/workspace-setup/orca-yaml'
@@ -9,7 +10,7 @@ export async function readWorktreeIncludeFromOrcaYaml(
   repoPath: string
 ): Promise<string[] | undefined> {
   try {
-    const raw = await fs.readFile(path.join(repoPath, 'orca.yaml'), 'utf8')
+    const raw = await fs.readFile(await projectYamlPath(repoPath), 'utf8')
     return parseOrcaYaml(raw)?.worktree?.include
   } catch {
     return undefined

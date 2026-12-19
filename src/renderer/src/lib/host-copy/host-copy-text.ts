@@ -1,6 +1,10 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { HOST_COPY, hostCopyStatusRowCode } from '../../../../shared/host-copy/host-copy'
+import {
+  HOST_COPY,
+  hostCopyStatusRowCode,
+  matchesHostCopy
+} from '../../../../shared/host-copy/host-copy'
 import type { SkillDiscoverySource } from '../../../../shared/skills/discovery/skills'
 import { hostCopyDataCode } from '../../../../shared/host-copy/host-copy-error'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
@@ -10,11 +14,12 @@ import { googleHostCopyText } from '@/components/bots/google/google-host-copy-te
 
 /** A host's fixed sentence in the UI language; any other text is shown as the host sent it. */
 export function hostCopyMessageText(message: string, t: Translate = translate): string {
+  if (matchesHostCopy(message, 'mcpServerRemoved')) {
+    return t('hostCopy.mcpServerRemoved', HOST_COPY.mcpServerRemoved)
+  }
   switch (message) {
     case HOST_COPY.transcriptUnavailable:
       return t('hostCopy.transcriptUnavailable', HOST_COPY.transcriptUnavailable)
-    case HOST_COPY.mcpServerRemoved:
-      return t('hostCopy.mcpServerRemoved', HOST_COPY.mcpServerRemoved)
     case HOST_COPY.commandNotStarted:
       return t('hostCopy.commandNotStarted', HOST_COPY.commandNotStarted)
     default:

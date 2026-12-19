@@ -1,4 +1,4 @@
-//! Launches the Orca CLI by running the packaged Electron binary as Node.
+//! Launches the OrcaX CLI by running the packaged Electron binary as Node.
 //!
 //! Why a native binary rather than the `.cmd` alone: `cmd.exe` reparses `%*` and
 //! executes or truncates embedded newlines, so orchestration message bodies
@@ -29,7 +29,7 @@ fn main() {
     administrator_status::run_if_requested();
     let launcher = match env::current_exe() {
         Ok(path) => path,
-        Err(error) => fail(&format!("Unable to start the Orca CLI: {error}")),
+        Err(error) => fail(&format!("Unable to start the OrcaX CLI: {error}")),
     };
     if let Some(config) = launcher
         .parent()
@@ -41,21 +41,21 @@ fn main() {
 
     let Some(resources_directory) = launcher.parent().and_then(Path::parent) else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate OrcaX.exe next to \"{}\"",
             launcher.display()
         ))
     };
     let Some(app_directory) = resources_directory.parent() else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate OrcaX.exe next to \"{}\"",
             resources_directory.display()
         ))
     };
 
-    let electron_path = app_directory.join("Orca.exe");
+    let electron_path = app_directory.join("OrcaX.exe");
     if !electron_path.is_file() {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate OrcaX.exe next to \"{}\"",
             resources_directory.display()
         ));
     }
@@ -67,7 +67,7 @@ fn main() {
         .join("index.js");
     if !cli_path.is_file() {
         fail(&format!(
-            "Unable to locate the Orca CLI entrypoint at \"{}\"",
+            "Unable to locate the OrcaX CLI entrypoint at \"{}\"",
             cli_path.display()
         ));
     }
@@ -85,7 +85,7 @@ fn main() {
         if requested_command == "orca-ide" {
             "orca-ide"
         } else {
-            "orca"
+            "orcax"
         },
     );
 
@@ -157,13 +157,15 @@ fn resolve_desktop_bun_aot_runtime(resources_directory: &Path) -> Option<PathBuf
         return None;
     }
     let mut user_data_candidates = Vec::new();
-    if let Some(custom) = env::var_os("ORCA_USER_DATA_PATH").filter(|v| !v.is_empty()) {
+    if let Some(custom) = env::var_os("ORCAX_USER_DATA_PATH")
+        .or_else(|| env::var_os("ORCA_USER_DATA_PATH"))
+        .filter(|v| !v.is_empty())
+    {
         user_data_candidates.push(PathBuf::from(custom));
     }
     if let Some(appdata) = env::var_os("APPDATA").filter(|v| !v.is_empty()) {
         let base = PathBuf::from(appdata);
-        user_data_candidates.push(base.join("Orca"));
-        user_data_candidates.push(base.join("orca"));
+        user_data_candidates.push(base.join("orcax"));
     }
     let mut roots = user_data_candidates
         .into_iter()
@@ -192,7 +194,7 @@ fn resolve_desktop_bun_aot_runtime(resources_directory: &Path) -> Option<PathBuf
 fn run_server_cli(config_path: &Path) -> ! {
     let config = fs::read_to_string(config_path).unwrap_or_else(|error| {
         fail(&format!(
-            "Unable to read the Orca CLI configuration at \"{}\": {error}",
+            "Unable to read the OrcaX CLI configuration at \"{}\": {error}",
             config_path.display()
         ))
     });
@@ -202,13 +204,13 @@ fn run_server_cli(config_path: &Path) -> ! {
     let runtime_kind = optional_config_value(&config, "runtime");
     if !node_path.is_file() {
         fail(&format!(
-            "Unable to locate \"{}\"; reconnect to the Orca server to refresh the CLI",
+            "Unable to locate \"{}\"; reconnect to the OrcaX server to refresh the CLI",
             node_path.display()
         ));
     }
     if runtime_kind != Some("bun-aot") && !cli_path.is_file() {
         fail(&format!(
-            "Unable to locate \"{}\"; reconnect to the Orca server to refresh the CLI",
+            "Unable to locate \"{}\"; reconnect to the OrcaX server to refresh the CLI",
             cli_path.display()
         ));
     }
@@ -272,7 +274,7 @@ fn optional_config_value<'a>(config: &'a str, key: &str) -> Option<&'a str> {
 fn config_value<'a>(config: &'a str, key: &str, config_path: &Path) -> &'a str {
     optional_config_value(config, key).unwrap_or_else(|| {
         fail(&format!(
-            "The Orca CLI configuration at \"{}\" has no {key}",
+            "The orcax CLI configuration at \"{}\" has no {key}",
             config_path.display()
         ))
     })
@@ -293,7 +295,7 @@ fn run_cli_with_prefix(program: &Path, prefix_args: &[OsString], cli_path: &Path
 
     match command.status() {
         Ok(status) => exit(status.code().unwrap_or(1)),
-        Err(error) => fail(&format!("Unable to start the Orca CLI: {error}")),
+        Err(error) => fail(&format!("Unable to start the OrcaX CLI: {error}")),
     }
 }
 

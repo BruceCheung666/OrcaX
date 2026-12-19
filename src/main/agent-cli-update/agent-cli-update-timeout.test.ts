@@ -33,14 +33,23 @@ function alive(pid: number): boolean {
 }
 
 let dir = ''
+function readPids() {
+  const pids = readFileSync(join(dir, 'pids'), 'utf8').trim().split(' ').map(Number)
+  if (pids.length !== 2 || !pids.every((pid) => Number.isSafeInteger(pid) && pid > 1)) {
+    throw new Error('Waiting for the updater to write both process IDs')
+  }
+  return pids
+}
+
 afterEach(() => {
   vi.useRealTimers()
   // A failed run must not leave the fake updater behind.
   try {
-    readFileSync(join(dir, 'pids'), 'utf8')
-      .trim()
-      .split(' ')
-      .forEach((pid) => alive(Number(pid)) && process.kill(Number(pid), 'SIGKILL'))
+    for (const pid of readPids()) {
+      if (alive(pid)) {
+        process.kill(pid, 'SIGKILL')
+      }
+    }
   } catch {
     // It never started.
   }
@@ -92,7 +101,7 @@ async function runFakeUpdater(body: string, releaseAfterSeconds = Infinity) {
     },
     { timeout: 25_000, interval: 5 }
   )
-  const [updater, child] = readFileSync(join(dir, 'pids'), 'utf8').trim().split(' ').map(Number)
+  const [updater, child] = readPids()
   return { result: await run, updater, child }
 }
 

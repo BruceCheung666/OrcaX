@@ -75,7 +75,7 @@ async function createCutoverProfile(
   if (options.baseAppVersion) {
     await writeFile(
       join(profile.appRoot, 'VERSION'),
-      `orca ${options.baseAppVersion}\norcad 0.1.0+111111111111\nnode 22.14.0\ntarget linux-x64-glibc\n`
+      `orcax ${options.baseAppVersion}\nserver 0.1.0+111111111111\nnode 22.14.0\ntarget linux-x64-glibc\n`
     )
   }
   await writeFile(join(profile.candidateDir, 'orcad-server.js'), FAKE_SERVER)

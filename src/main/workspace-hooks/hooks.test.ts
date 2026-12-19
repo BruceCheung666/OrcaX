@@ -18,7 +18,7 @@ vi.mock('../windows/windows-native-registry', () => ({
   })
 }))
 
-import { getSetupCommandSourceAsync, readHooksFileAsync, runHook } from './hooks'
+import { getSetupCommandSourceAsync, loadHooks, readHooksFileAsync, runHook } from './hooks'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { makeHookTestRepo } from './hooks-test-fixtures'
 import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
@@ -166,6 +166,20 @@ describe('readHooksFileAsync', () => {
     tempDirs.push(dir)
     return dir
   }
+
+  it('never revives an old setup script when the primary project file is present but invalid', async () => {
+    const root = makeTempRepo()
+    const primary = join(root, 'orcax.yaml')
+    writeFileSync(join(root, 'orca.yaml'), 'scripts:\n  setup: echo legacy\n')
+    expect(loadHooks(root)?.scripts.setup).toBe('echo legacy')
+    expect((await readHooksFileAsync(root)).hooks?.scripts.setup).toBe('echo legacy')
+    writeFileSync(primary, 'scripts:\n  setup: echo current\n')
+    expect(loadHooks(root)?.scripts.setup).toBe('echo current')
+    expect((await readHooksFileAsync(root)).hooks?.scripts.setup).toBe('echo current')
+    writeFileSync(primary, 'scripts: [')
+    expect(loadHooks(root)).toBeNull()
+    expect(await readHooksFileAsync(root)).toEqual({ exists: true, hooks: null })
+  })
 
   it('returns exists=false and hooks=null on ENOENT', async () => {
     const repoDir = makeTempRepo()

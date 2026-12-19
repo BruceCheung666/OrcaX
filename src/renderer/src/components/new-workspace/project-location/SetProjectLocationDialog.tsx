@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useCloneDestination } from '../../sidebar/project-admission/create/clone-defaults'
 import { useCloneFolderOverride } from '../../sidebar/project-admission/clone-folder/use-clone-folder-override'
 import { getProjectCloneCheckTarget } from '../../../store/projects/project-host-routing'
 import { Download, FolderOpen } from 'lucide-react'
@@ -109,7 +110,10 @@ function SetProjectLocationDialogBody({
   const [setupPath, setSetupPath] = useState('')
   const [setupKind, setSetupKind] = useState<RepoKind>(projectKind)
   const [cloneUrl, setCloneUrl] = useState(defaultCloneUrl)
-  const [cloneDestination, setCloneDestination] = useState('')
+  const [cloneDestination, setCloneDestination] = useCloneDestination(
+    option.hostId,
+    view === 'clone'
+  )
   const { cloneFolder, cloneArgs, setCloneFolderName, checkCloneFolderTaken } =
     useCloneFolderOverride(cloneUrl, cloneDestination)
   const [isSubmitting, setIsSubmitting] = useState(false)

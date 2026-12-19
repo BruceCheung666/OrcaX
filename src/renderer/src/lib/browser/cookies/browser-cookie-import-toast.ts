@@ -33,12 +33,12 @@ function formatCookieImportWarning(warning: CookieImportWarning): string {
       if (!isHandledWireDiscriminant(reason, HANDLED_UNDECRYPTABLE_REASONS)) {
         return translate(
           'auto.lib.browser.cookie.import.toast.undecryptableUnrecognizedReason',
-          '{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.',
+          '{{value0}} cookies could not be decrypted and were skipped for a reason this version of OrcaX does not recognize. Update OrcaX to see the details, then try the import again.',
           {
             value0: warning.failedCookies,
             count: warning.failedCookies,
             defaultValue_one:
-              '{{value0}} cookie could not be decrypted and was skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.'
+              '{{value0}} cookie could not be decrypted and was skipped for a reason this version of OrcaX does not recognize. Update OrcaX to see the details, then try the import again.'
           }
         )
       }
@@ -227,12 +227,12 @@ function partitionSkippedImportMessage(summary: BrowserCookieImportSummary): str
   }
   return translate(
     'auto.lib.browser.cookie.import.toast.partitionSkipped',
-    '{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca.',
+    '{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in OrcaX.',
     {
       value0: summary.partitionSkippedCookies,
       count: summary.partitionSkippedCookies,
       defaultValue_one:
-        '{{value0}} cookie was not imported because its site-partition could not be read. Sign in to that site again in Orca.'
+        '{{value0}} cookie was not imported because its site-partition could not be read. Sign in to that site again in OrcaX.'
     }
   )
 }

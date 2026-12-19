@@ -10,8 +10,12 @@ export function reserveServeStdoutForReadiness(
   // Stamp each diagnostic so headless logs line up with daemon and kernel logs (#40328).
   const stamped =
     (write: (...args: unknown[]) => void) =>
-    (...args: unknown[]): void =>
+    (...args: unknown[]): void => {
+      if (typeof args[0] === 'string') {
+        args[0] = args[0].replace(/^\[orcad(?=\]|-telemetry\])/, '[orcax-server')
+      }
       write(now().toISOString(), ...args)
+    }
   const writeWarning = stamped(target.warn.bind(target))
   // Why: stdout is the serve readiness API; route incidental diagnostics to stderr so JSON stays parseable.
   const writeDiagnostic = stamped(target.error.bind(target))
@@ -28,7 +32,7 @@ export function emitServeBrowserIdentityActionLine(
 ): void {
   let action: string | null = null
   if (status.identity.state === 'future') {
-    action = 'browser identity data is from a newer version; update Orca'
+    action = 'browser identity data is from a newer version; update OrcaX'
   } else if (status.identity.state === 'corrupt' || status.identity.state === 'unreadable') {
     action = `browser identity data is ${status.identity.state}; reset it explicitly`
   }

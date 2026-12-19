@@ -138,18 +138,16 @@ Use `orca serve` when the host should run without the desktop window—for examp
 
 Install Orca and its bundled CLI on the server, then run:
 
-<Callout title="On Linux, start it with orca-ide serve">
-  The Linux CLI is named `orca-ide`, because GNOME Orca's screen reader already owns
-  `/usr/bin/orca`. A packaged `orca serve` does write a bare `orca` into `~/.local/bin`, but only
-  while it is starting, so that shim can never be the command that starts the server. Read `orca
-  serve` as `orca-ide serve` throughout this page when the host is Linux. See [Install →
-  Linux](/docs/install#linux).
+<Callout title="Linux server package">
+  The [standalone Linux server](#install-only-the-server-on-linux) ships `bin/orcax`. Use its full
+  path in the examples below, or put its `bin` directory on `PATH`. The Linux desktop package has a
+  separate CLI.
 </Callout>
 
 ```bash
 orca serve --pairing-address <server-tailscale-ip-or-hostname>
 # Linux
-orca-ide serve --pairing-address <server-tailscale-ip-or-hostname>
+orcax serve --pairing-address <server-tailscale-ip-or-hostname>
 ```
 
 Use `--bind <literal-ip>` to choose the interface that accepts runtime connections. For a
@@ -159,7 +157,7 @@ embedded in pairing links. `--mobile-pairing` needs all interfaces, so use it wi
 `--bind 0.0.0.0`.
 
 ```bash
-orca-ide serve --bind 127.0.0.1 --pairing-address 127.0.0.1
+orcax serve --bind 127.0.0.1 --pairing-address 127.0.0.1
 ```
 
 For example:
@@ -167,7 +165,7 @@ For example:
 ```bash
 orca serve --pairing-address 100.64.1.20
 # Linux
-orca-ide serve --pairing-address 100.64.1.20
+orcax serve --pairing-address 100.64.1.20
 ```
 
 The command:
@@ -194,7 +192,7 @@ Add `--port 6768` when a firewall, tunnel, or service definition requires a fixe
 ```bash
 orca serve --port 6768 --pairing-address 100.64.1.20
 # Linux
-orca-ide serve --port 6768 --pairing-address 100.64.1.20
+orcax serve --port 6768 --pairing-address 100.64.1.20
 ```
 
 Use only one host mode at a time. If the Orca desktop app is already sharing that computer, do not start a second `orca serve` process for the same setup.
@@ -203,21 +201,44 @@ Use only one host mode at a time. If the Orca desktop app is already sharing tha
 
 ### Install only the server on Linux
 
-Each release also publishes the server alone for Linux x64 and arm64: orcad, the Node runtime it runs on, and the `orca-ide` CLI. It needs no desktop packages (GTK, X11, Xvfb), so it suits your own headless Linux servers, VMs and containers. It is about 60 MB to download, against 190 MB for the `.deb`. Download it, check it, and unpack it:
+The OrcaX server includes Node and the `orcax` CLI. It runs without a desktop session on glibc 2.28 or newer. Get `orcax-server-linux-x64.tar.gz` or `orcax-server-linux-arm64.tar.gz` and `orcax-server-sha256sums.txt` from the same release of this fork. For a local build you can verify the matching `.tar.gz.sha256` file instead.
+
+Run these commands as the user who will own the service, in the directory containing both files. Set `version` to the downloaded release. The example binds only to this machine's Tailscale IPv4 address. Stop any service already using the chosen address and port before installing.
 
 ```bash
-arch=$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/')
-base=https://github.com/stablyai/orca/releases/latest/download
-curl -fsSLO "$base/orca-server-linux-$arch.tar.gz" -O "$base/orca-server-sha256sums.txt"
-sha256sum --check --ignore-missing orca-server-sha256sums.txt
-sudo mkdir -p /opt/orca-server
-sudo tar -xzf "orca-server-linux-$arch.tar.gz" -C /opt/orca-server --strip-components=1
-/opt/orca-server/bin/orca-ide serve --pairing-address <server-tailscale-ip-or-hostname>
+(
+  set -eu
+  version=1.4.313
+  case "$(uname -m)" in
+    x86_64) arch=x64 ;;
+    aarch64) arch=arm64 ;;
+    *) exit 1 ;;
+  esac
+  pkg="orcax-server-linux-$arch.tar.gz"
+  grep -F "  $pkg" orcax-server-sha256sums.txt | sha256sum --check -
+  ip=$(tailscale ip -4)
+  test -n "$ip"
+  base="$HOME/.local/opt"
+  mkdir -p "$base"
+  tar -xzf "$pkg" -C "$base"
+  test -x "$base/orcax-server-$version-linux-$arch/bin/orcax"
+  ln -sfnT "orcax-server-$version-linux-$arch" "$base/orcax-server"
+  cli="$base/orcax-server/bin/orcax"
+  "$cli" serve service install --command "$cli" --bind "$ip" \
+    --pairing-address "$ip" --port 17678 --refuse-public
+)
 ```
 
-To pin a release, replace `latest/download` with `download/v<version>`, and keep that release's checksum in your script rather than downloading it next to the archive. The server needs glibc 2.28 or newer (Ubuntu 20.04, Debian 10, RHEL 8 and later).
+Use `sudo loginctl enable-linger "$(id -un)"` to run the service after logout and on boot. Check that the service is running, then create a pairing link. Add `--mobile` to `pair` for a phone.
 
-`orca-ide serve` takes the same flags as above, including `--supervise` under a service manager and `--recipe-json`. Paired desktops (and phones connected through a paired desktop) can update a Linux x64 server installed from the Node server tarball and run with `--supervise` (for example via `orca-ide serve service install`) when its data directory is writable; servers without `--supervise`, system packages (`.deb`/`.rpm`), Bun packages and arm64 tarballs still update by hand. Servers on an older build need one manual upgrade first: stop the server, replace `/opt/orca-server` with a newer release, and start it again, after which paired clients can update it. After a remote update, the server runs from a copy under its data directory rather than `/opt/orca-server`; replacing `/opt/orca-server` later with a newer tarball boots that newer release and keeps remote updates working, while an older or equal tarball is ignored (logged at startup). If a new version fails its startup check, the server goes back to the previous version on its own; if an updated server later crashes repeatedly (6 failures in 15 minutes), the supervisor stops restarting it and it stays stopped until someone logs in to that machine and starts it (for example with `orca-ide serve service install`, or `orca-ide serve --supervise --force` outside a service). For `orca-ide serve service install`, pass `--command /opt/orca-server/bin/orca-ide` or put `/opt/orca-server/bin` on `PATH`. A server-only install has no browser panes, dictation or paired web client, because those come with the desktop app.
+```bash
+systemctl --user status orcax-server.service --no-pager
+"$HOME/.local/opt/orcax-server/bin/orcax" pair --address "$(tailscale ip -4)"
+```
+
+The service runs with `--supervise --no-pairing`. Pairing links stay out of its journal. To remove just the service, run `"$HOME/.local/opt/orcax-server/bin/orcax" serve service uninstall`. Saved data and existing terminal sessions remain.
+
+Paired clients can update a supervised x64 Node server when the profile is writable. Updates run from the profile and fall back to the previous build if startup fails. A newer base package takes precedence over the active update. After six failures in 15 minutes, reinstall the service or run `orcax serve --supervise --force` outside the service to resume. Update arm64, standalone Bun and unsupervised installations manually. Browser panes, dictation and the paired web client require the desktop app.
 
 ### `orca serve` as a service
 
@@ -238,9 +259,9 @@ Use `orca serve --supervise` directly when another service manager or a containe
 By default, nothing caps how much memory a terminal's processes use, so one runaway job can push the whole server into the kernel's out-of-memory killer. On Linux you can cap each terminal by setting these variables in the environment that starts `orca serve` (or in its service unit):
 
 ```bash
-export ORCA_TERMINAL_MEMORY_MAX=16G      # memory per terminal, 256M or more
-export ORCA_TERMINAL_MEMORY_SWAP_MAX=0   # swap per terminal; 0 means no swap
-orca-ide serve --pairing-address 100.64.1.20
+export ORCAX_TERMINAL_MEMORY_MAX=16G      # memory per terminal, 256M or more
+export ORCAX_TERMINAL_MEMORY_SWAP_MAX=0   # swap per terminal; 0 means no swap
+orcax serve --pairing-address 100.64.1.20
 ```
 
 - Each terminal already runs in its own systemd user scope. The limits become that scope's `MemoryMax` and `MemorySwapMax`.
@@ -256,7 +277,7 @@ On Linux, `orca serve` turns off hardware acceleration by default, because most 
 
 ```bash
 export ORCA_SERVE_GPU=1
-orca-ide serve --pairing-address 100.64.1.20
+orcax serve --pairing-address 100.64.1.20
 ```
 
 This only stops Orca from turning the GPU off. Chromium may still render in software on Orca's own Xvfb, which has no GPU of its own; open `chrome://gpu` in a browser pane to check, and point `DISPLAY` at a GPU-backed X server if it reports software rendering. If you installed the server with `orca serve service install`, add the variable to the service unit yourself. If the server stops starting or browser panes crash with it set, unset it to go back to software rendering.
@@ -279,10 +300,10 @@ For the Orca mobile app, request a mobile-scoped QR code and link:
 ```bash
 orca serve --pairing-address 100.64.1.20 --mobile-pairing
 # Linux
-orca-ide serve --pairing-address 100.64.1.20 --mobile-pairing
+orcax serve --pairing-address 100.64.1.20 --mobile-pairing
 ```
 
-Without `--pairing-address`, the QR code uses this machine's LAN or Tailscale address, the same one `orca pair --mobile` picks. Pass `--pairing-address` to choose another, such as a reverse proxy URL.
+Without `--pairing-address`, the QR code uses this machine's LAN or Tailscale address, the same one `orcax pair --mobile` picks. Pass `--pairing-address` to choose another, such as a reverse proxy URL.
 
 Keep the phone on the same tailnet, open Orca Mobile, choose **Pair**, and scan the terminal QR code or paste the printed link.
 
@@ -294,7 +315,7 @@ Keep the phone on the same tailnet, open Orca Mobile, choose **Pair**, and scan 
 orca pair --mobile --address 100.64.1.20   # QR code and link for Orca Mobile
 orca pair --address 100.64.1.20            # access link for another Orca
 # Linux
-orca-ide pair --mobile --address 100.64.1.20
+orcax pair --mobile --address 100.64.1.20
 ```
 
 It works the same against the desktop app, a foreground `orca serve`, or `orca serve service install`. Only the machine's own user can run it; paired clients and phones cannot create pairings.
@@ -337,13 +358,13 @@ See [Ways to run Orca](/docs/ways-to-run) for the full comparison.
 
 Some network filesystems cannot create Unix sockets (`listen ENOTSUP`) or map SQLite shared memory (`SQLITE_IOERR_SHMMAP`). If you see either error at startup, choose a private directory you own on the server's persistent local disk.
 
-If you [installed a service](#orca-serve-as-a-service), it keeps the profile selected at install time. Before changing the path, note your install options and save any custom settings you added to the service unit (such as `ORCA_TERMINAL_MEMORY_MAX`, `ORCA_TERMINAL_MEMORY_SWAP_MAX`, or `ORCA_SERVE_GPU`), because `uninstall` deletes the old unit file and `install` does not copy manual unit edits. Then run `orca-ide serve service uninstall` with the old profile selected; changing the path first would target a different service.
+If you [installed a service](#orca-serve-as-a-service), it keeps the profile selected at install time. Before changing the path, note your install options and save any custom settings you added to the service unit (such as `ORCA_TERMINAL_MEMORY_MAX`, `ORCA_TERMINAL_MEMORY_SWAP_MAX`, or `ORCA_SERVE_GPU`), because `uninstall` deletes the old unit file and `install` does not copy manual unit edits. Then run `orcax serve service uninstall` with the old profile selected; changing the path first would target a different service.
 
-On Linux, substitute your local directory below. For a service, replace the second line with `orca-ide serve service install` and the same options you used before, then reapply your saved unit customizations to the new unit, run `systemctl --user daemon-reload`, and restart the service. [Terminal memory limits](#limit-terminal-memory-on-a-linux-server) apply after the terminal host process restarts too.
+On Linux, substitute your local directory below. For a service, replace the second line with `orcax serve service install` and the same options you used before, then reapply your saved unit customizations to the new unit, run `systemctl --user daemon-reload`, and restart the service. [Terminal memory limits](#limit-terminal-memory-on-a-linux-server) apply after the terminal host process restarts too.
 
 ```bash
 export ORCA_USER_DATA_PATH=/path/to/local/orca-profile
-orca-ide serve
+orcax serve
 ```
 
 Use the same setting for subsequent starts and other CLI commands for that profile. An empty directory starts a fresh profile. Your existing settings and pairings stay in the original directory.

@@ -55,8 +55,8 @@ export function bindHostIsNetworkExposed(host: string): boolean {
 
 export function describeOrcadBindExposure(host: string): string {
   return bindHostIsNetworkExposed(host)
-    ? `orcad is bound to ${host} and is reachable from the network. Anything that can reach ` +
+    ? `OrcaX Server is bound to ${host} and is reachable from the network. Anything that can reach ` +
         'this port can attempt pairing.'
-    : `orcad is bound to ${host} (local only). Reach it from another machine with an SSH ` +
+    : `OrcaX Server is bound to ${host} (local only). Reach it from another machine with an SSH ` +
         'local port-forward, or re-launch with --bind to expose it.'
 }

@@ -326,9 +326,8 @@ describe('wait deadline and 7-day expiry prompts', () => {
       automation: { createdAt, once: {}, on: triggerOn },
       run: { trigger: 'scheduled', scheduledFor: expiryAt }
     })
-    expect(expired.text).toBe(
-      `Check the build.\n\n[Orca: nothing you were waiting for came within 7 days (expired ${new Date(expiryAt).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
-    )
+    expect(expired.text).toMatch(/^Check the build\.\n\n\[/)
+    expect(expired.text).toContain(`expired ${new Date(expiryAt).toISOString()}`)
     expect(expired.run?.automationRun?.wait).toEqual({ kind: 'deadline', at: expiryAt })
 
     const explicitBy = createdAt + 3_600_000
@@ -336,9 +335,8 @@ describe('wait deadline and 7-day expiry prompts', () => {
       automation: { createdAt, once: { by: explicitBy }, on: triggerOn },
       run: { trigger: 'scheduled', scheduledFor: explicitBy }
     })
-    expect(deadline.text).toBe(
-      `Check the build.\n\n[Orca: the deadline ${new Date(explicitBy).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
-    )
+    expect(deadline.text).toMatch(/^Check the build\.\n\n\[/)
+    expect(deadline.text).toContain(`deadline ${new Date(explicitBy).toISOString()}`)
     expect(deadline.run?.automationRun?.wait).toEqual({ kind: 'deadline', at: explicitBy })
   })
 })

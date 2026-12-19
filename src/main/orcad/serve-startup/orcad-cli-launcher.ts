@@ -1,3 +1,4 @@
+import { SERVER_CLI_NAME } from '../../../shared/remote-runtime/orcad-distribution/server-package'
 import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -48,8 +49,8 @@ export async function prepareOrcadCliLauncher(): Promise<void> {
     aotRuntime ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node'
   )
   await mkdir(binDir, { recursive: true })
-  // Older clients type the Linux desktop `orca-ide claude-teams` into server terminals.
-  const names = process.platform === 'linux' ? ['orca', 'orca-ide'] : ['orca']
+  // Keep the terminal aliases older clients use for agent commands.
+  const names = process.platform === 'linux' ? [SERVER_CLI_NAME, 'orca', 'orca-ide'] : ['orca']
   for (const name of names) {
     const path = join(binDir, name)
     const current = await readFile(path, 'utf8').catch(() => null)
@@ -58,7 +59,7 @@ export async function prepareOrcadCliLauncher(): Promise<void> {
     }
     await chmod(path, 0o700)
   }
-  launcherPath = join(binDir, 'orca')
+  launcherPath = join(binDir, names[0])
 }
 
 export function buildWindowsCliLauncherConfig(

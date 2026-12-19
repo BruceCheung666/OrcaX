@@ -32,7 +32,7 @@ describe('standalone server tarball manifest', () => {
   it('classifies Node and standalone Bun tarballs and rejects ambiguous files', () => {
     expect(
       parseOrcadServerTarballManifest(
-        'orca 1.4.300\norcad 0.1.0+abcdef123456\nnode 22.14.0\ntarget linux-x64-glibc\n'
+        'orcax 1.4.300\nserver 0.1.0+abcdef123456\nnode 22.14.0\ntarget linux-x64-glibc\n'
       )
     ).toEqual({
       runtime: 'node',
@@ -43,7 +43,7 @@ describe('standalone server tarball manifest', () => {
     })
     expect(
       parseOrcadServerTarballManifest(
-        'orca 1.4.300\norcad 0.1.0+abcdef123456\nruntime standalone-bun\ntarget linux-arm64-glibc\n'
+        'orcax 1.4.300\nserver 0.1.0+abcdef123456\nruntime standalone-bun\ntarget linux-arm64-glibc\n'
       )
     ).toEqual({
       runtime: 'standalone-bun',
@@ -51,15 +51,15 @@ describe('standalone server tarball manifest', () => {
       orcadVersion: '0.1.0+abcdef123456',
       target: 'linux-arm64-glibc'
     })
-    expect(parseOrcadServerTarballManifest('orca 1.4.300\norcad 0.1.0+abcdef123456\n')).toBeNull()
+    expect(parseOrcadServerTarballManifest('orcax 1.4.300\nserver 0.1.0+abcdef123456\n')).toBeNull()
     expect(
       parseOrcadServerTarballManifest(
-        'orca 1.4.300\norca 1.4.200\norcad 0.1.0+abcdef123456\nnode 22.14.0\ntarget linux-x64-glibc\n'
+        'orcax 1.4.300\norcax 1.4.200\nserver 0.1.0+abcdef123456\nnode 22.14.0\ntarget linux-x64-glibc\n'
       )
     ).toBeNull()
     expect(
       parseOrcadServerTarballManifest(
-        'orca 1.4.300\norcad 0.1.0+abcdef123456\nruntime something-else\ntarget linux-x64-glibc\n'
+        'orcax 1.4.300\nserver 0.1.0+abcdef123456\nruntime something-else\ntarget linux-x64-glibc\n'
       )
     ).toBeNull()
   })
@@ -79,7 +79,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
   it('selects the committed active slot for a standalone Bun base tarball', async () => {
     const profile = await createProfile({
       versionFile:
-        'orca 1.4.290\norcad 0.1.0+111111111111\nruntime standalone-bun\ntarget linux-x64-glibc\n'
+        'orcax 1.4.290\nserver 0.1.0+111111111111\nruntime standalone-bun\ntarget linux-x64-glibc\n'
     })
     expect(await profile.select()).toMatchObject({
       kind: 'active',
@@ -188,7 +188,12 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
 
   it('does not roll back to a base tarball that can no longer run', async () => {
     const baseHash = createHash('sha256').update('// base launcher\n').digest('hex').slice(0, 16)
-    for (const lost of ['orcad/orcad-server.js', 'orcad/daemon-entry.js', 'runtimes', 'dir']) {
+    for (const lost of [
+      'orcax-runtime/server.js',
+      'orcax-runtime/daemon-entry.js',
+      'runtimes',
+      'dir'
+    ]) {
       const profile = await createProfile()
       await rm(join(profile.activeDir, 'daemon-entry.js'))
       await profile.writeRecord({
@@ -196,7 +201,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
         previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: baseHash }
       })
       // Launcher and VERSION still match the recorded identity.
-      const path = join(profile.appRoot, lost === 'dir' ? 'orcad/orcad-server.js' : lost)
+      const path = join(profile.appRoot, lost === 'dir' ? 'orcax-runtime/server.js' : lost)
       await rm(path, { recursive: true })
       if (lost === 'dir') {
         await mkdir(path)
