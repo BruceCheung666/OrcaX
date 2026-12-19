@@ -281,7 +281,7 @@ export function updateSettings(
   // Partial telemetry updates must preserve siblings such as installId.
   const mergedTelemetry =
     sanitizedUpdates.telemetry !== undefined
-      ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
+      ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry, optedIn: false }
       : operations.state.settings.telemetry
   reconcileSourceControlSettingsUpdate(operations.state.settings, sanitizedUpdates)
   const previousSettings = operations.state.settings

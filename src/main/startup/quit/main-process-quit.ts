@@ -271,11 +271,8 @@ function installWillQuitHandler(): void {
           },
           workerStoreDeadlineMs: quitWorkerStoreDeadlineMs(updateQuitInProgress),
           shutdownDiagnostics: async () => {
-            const [{ shutdownTelemetry }, { shutdownObservability }] = await Promise.all([
-              import('../../telemetry/client'),
-              import('../../observability/index')
-            ])
-            await Promise.allSettled([shutdownTelemetry(), shutdownObservability()])
+            const { shutdownObservability } = await import('../../observability/index')
+            await shutdownObservability()
           },
           diagnosticsDeadlineMs: quitDiagnosticsDeadlineMs(updateQuitInProgress)
         })

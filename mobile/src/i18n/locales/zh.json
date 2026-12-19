@@ -2538,14 +2538,8 @@
         "reconnecting": "重新连接中",
         "authFailed": "需要重新配对"
       },
-      "sendReport": "向 Orca 发送报告",
-      "sendHint": "已脱敏：绝不包含终端内容或凭据",
       "connectionLog": "连接日志",
       "pickComputer": "{{name}} 的连接日志，选择电脑",
-      "more": "更多操作",
-      "retrySending": "重试发送",
-      "sending": "正在发送…",
-      "sent": "诊断信息已发送",
       "stateWithAttempt": "{{state}} · 第 {{attempts}} 次尝试"
     },
     "mobileWebBundleProbeRow": {

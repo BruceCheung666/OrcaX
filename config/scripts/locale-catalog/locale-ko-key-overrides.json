@@ -8,9 +8,6 @@
   "auto.App.98d4ea2823": {
     "ko": "이 워크스페이스에서 터미널, 브라우저 또는 편집기 렌더링에 실패했습니다. 다시 시도해 보세요."
   },
-  "auto.components.FirstLaunchBanner.958d2cc31b": {
-    "ko": "어떤 기능을 사용하는지에 대한 익명 집계는 무엇을 우선 개발할지 정하는 데 도움이 됩니다. 파일 내용, 프롬프트, 터미널 출력 등 사용자를 식별할 수 있는 정보는 수집하지 않습니다. 설정 -> 개인 정보 보호 및 텔레메트리에서 언제든지 변경할 수 있습니다."
-  },
   "auto.components.GitHubItemDialog.03e542fcfe": {
     "ko": "실패한 체크를 수정하기 위해 AI 에이전트를 시작하지 못했습니다: {{value0}}"
   },
@@ -652,9 +649,6 @@
   },
   "auto.components.contextual.tours.contextual.tour.overlay.measurement.automations.results.title": {
     "ko": "결과 확인"
-  },
-  "auto.components.crash.report.CrashReportDialog.ead6fc0510": {
-    "ko": "자동 크래시 보고서가 캡처되지 않았습니다. 그래도 세부 정보를 보내고, 가능한 경우 최근 진단 로그를 포함할 수 있습니다."
   },
   "auto.components.dashboard.DashboardAgentRowMessage.0a01046763": {
     "ko": "중단됨"
@@ -1745,12 +1739,6 @@
   "auto.components.settings.OpenAiTranscriptionKeyDialog.07b26f2742": {
     "ko": "키 지우기"
   },
-  "auto.components.settings.PrivacyPane.79a0f3c16c": {
-    "ko": "텔레메트리가"
-  },
-  "auto.components.settings.PrivacyPane.e3970bbbf5": {
-    "ko": "CI 환경 변수가 설정되었기 때문에 텔레메트리가 비활성화되었습니다. 설정을 해제하고 다시 시작하세요."
-  },
   "auto.components.settings.ProjectWindowsRuntimeSetting.applyRuntimeChange": {
     "ko": "런타임 변경 적용"
   },
@@ -2654,18 +2642,6 @@
   "auto.components.settings.notifications.search.fa60d8e4ab": {
     "ko": "억제"
   },
-  "auto.components.settings.privacy.search.10124159f1": {
-    "ko": "개인정보"
-  },
-  "auto.components.settings.privacy.search.4104f6f0f3": {
-    "ko": "분석"
-  },
-  "auto.components.settings.privacy.search.4d4bb76bf4": {
-    "ko": "수신 동의"
-  },
-  "auto.components.settings.privacy.search.79c319948b": {
-    "ko": "사용량"
-  },
   "auto.components.settings.providerAccountScope.remoteServer": {
     "ko": "원격 서버: {{value0}}"
   },
@@ -3304,9 +3280,6 @@
   },
   "auto.components.sidebar.ScrollToCurrentWorkspaceToolbarButton.23989bb663": {
     "ko": "활성 워크스페이스로 이동"
-  },
-  "auto.components.sidebar.SidebarFeedbackDialog.3460258a54": {
-    "ko": "X에서 팔로우"
   },
   "auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c": {
     "ko": "도움말"
@@ -5125,12 +5098,6 @@
   },
   "auto.components.settings.terminal.search.e989914ad6": {
     "ko": "글꼴 패밀리"
-  },
-  "auto.components.settings.PrivacyDiagnosticBundleControls.19ec5e29b3": {
-    "ko": "민감 정보를 가린 최근 활동 및 오류 파일을 검토합니다. 전송을 선택하기 전에는 아무것도 업로드되지 않습니다."
-  },
-  "auto.components.settings.privacy.search.2b5a5c312f": {
-    "ko": "PostHog"
   },
   "auto.components.settings.orcaAccount.keywordRelay": {
     "ko": "릴레이"

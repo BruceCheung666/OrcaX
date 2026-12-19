@@ -1,9 +1,8 @@
 import { redactCredentialAssignments } from './credential-assignment-redaction'
 import { replaceJwts } from './jwt-redaction'
-import { isServerPathKey, redactServerPaths } from './server-path-redaction'
+import { isExportPathKey, redactExportPaths } from './export-path-redaction'
 
-// Apply idempotent redaction at sink write, bundle collection and server ingest.
-// Server mode also strips product-telemetry identity keys.
+// Exports additionally redact local paths and installation identifiers.
 // Envelope bounds limit size; truncating attributes would lose diagnostic stack tails.
 
 const STANDALONE_BEARER = /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi
@@ -65,14 +64,14 @@ const CLIENT_ATTR_BLOCKLIST = new Set([
 ])
 
 // Strip product-telemetry identity keys so bundles cannot re-identify telemetry history.
-const SERVER_ATTR_BLOCKLIST_EXTRA = new Set([
+const EXPORT_ATTR_BLOCKLIST_EXTRA = new Set([
   'install_id',
   'installid',
   'distinct_id',
   'distinctid'
 ])
 
-export type RedactorMode = 'client' | 'server'
+export type RedactorMode = 'client' | 'export'
 
 function shouldDropAttributeKey(key: string, mode: RedactorMode): boolean {
   const k = key.toLowerCase()
@@ -87,7 +86,7 @@ function shouldDropAttributeKey(key: string, mode: RedactorMode): boolean {
   ) {
     return true
   }
-  if (mode === 'server' && SERVER_ATTR_BLOCKLIST_EXTRA.has(k)) {
+  if (mode === 'export' && EXPORT_ATTR_BLOCKLIST_EXTRA.has(k)) {
     return true
   }
   return false
@@ -108,7 +107,7 @@ export function redactProviderTokens(input: string): string {
     .replace(URL_USERINFO, '$1[redacted]@')
 }
 
-/** Idempotent so sink, bundle and server passes can safely repeat. */
+/** Redaction can run both when logging and when exporting a log. */
 export function redactString(input: string, mode: RedactorMode = 'client'): string {
   if (typeof input !== 'string' || input.length === 0) {
     return input
@@ -130,7 +129,7 @@ export function redactString(input: string, mode: RedactorMode = 'client'): stri
   // Labeled redaction wins over coincidental .env-shaped substrings.
   out = redactEnvironmentLines(out)
 
-  return mode === 'server' ? redactServerPaths(out) : out
+  return mode === 'export' ? redactExportPaths(out) : out
 }
 
 /** Scan horizontal ASCII whitespace directly; defer non-ASCII semantics to the regex engine. */
@@ -237,7 +236,7 @@ export function redactValue(
         continue
       }
       out[k] =
-        mode === 'server' && typeof v === 'string' && isServerPathKey(k)
+        mode === 'export' && typeof v === 'string' && isExportPathKey(k)
           ? '[redacted:path]'
           : redactValue(v, mode, seen)
     }
@@ -256,7 +255,7 @@ export function redactAttributes(
       continue
     }
     out[k] =
-      mode === 'server' && typeof v === 'string' && isServerPathKey(k)
+      mode === 'export' && typeof v === 'string' && isExportPathKey(k)
         ? '[redacted:path]'
         : redactValue(v, mode)
   }

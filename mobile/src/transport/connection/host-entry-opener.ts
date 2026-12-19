@@ -3,7 +3,7 @@ import { recordHostDescriptorFromStatus } from '../../host-descriptors/host-desc
 import { startRuntimeStatusProbe } from './runtime-status-probe'
 import {
   connectionLogStore,
-  recordConnectionClientSessionStart
+  openConnectionClientLog
 } from '../../diagnostics/connection/persisted-connection-log-store'
 import { loadHosts } from '../../host-catalog/host-store'
 import { openHostLogicalClient } from './host-logical-client'
@@ -114,8 +114,7 @@ export async function openHostClientEntry(
 
     let client: RpcClient
     try {
-      recordConnectionClientSessionStart(hostId)
-      client = openHostLogicalClient(host, (entry) => connectionLogStore.append(hostId, entry), {
+      client = openHostLogicalClient(host, openConnectionClientLog(hostId), {
         previouslyConnected: state.previouslyConnectedHosts.has(hostId)
       })
     } catch {

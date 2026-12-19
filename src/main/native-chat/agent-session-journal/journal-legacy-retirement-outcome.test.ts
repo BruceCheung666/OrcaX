@@ -4,6 +4,7 @@ import { spawnProcess } from '@orca/process-host'
 import { journalDomainImportState } from './journal-domain-import-rows'
 import {
   cleanup,
+  recordRetirementDiagnostics,
   continueInOlderOrca,
   fakeLease,
   profile
@@ -12,11 +13,6 @@ import { readJournalLegacySourceReceipt } from './database/journal-legacy-source
 import { legacyDestinationMain } from './journal-legacy-retirement-files'
 import { journalDomainDatabasePath } from './database/journal-host-database'
 import { initializeJournalDomainDatabase } from './database/journal-domain-database'
-import {
-  LegacyJournalRetirementReporter,
-  setLegacyJournalRetirementHost,
-  type LegacyJournalRetirementEvent
-} from './journal-legacy-retirement-outcome'
 import { legacyJournalRetirementSchema } from '../../../shared/telemetry/schemas/telemetry-legacy-journal-retirement-schema'
 import { acquireJournalLegacyFileLock } from './journal-legacy-file-lock'
 import { legacyProofFailureOutcome } from './journal-legacy-retention-error'
@@ -33,16 +29,8 @@ function expectSameFiles(actual: Buffer[], expected: Buffer[]): void {
   )
 }
 
-function recordEvents(): LegacyJournalRetirementEvent[] {
-  const events: LegacyJournalRetirementEvent[] = []
-  setLegacyJournalRetirementHost({ report: async (event) => events.push(event) > 0 })
-  cleanup.push(() => setLegacyJournalRetirementHost(undefined))
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  return events
-}
-
 it('a build that keeps the file proves once and keeps it; a build that deletes proves again in full', async () => {
-  const events = recordEvents()
+  const events = recordRetirementDiagnostics()
   const held = await profile()
   const read = held.readers.legacyProof
   const cursors: Parameters<typeof read>[0][] = []
@@ -69,6 +57,7 @@ it('a build that keeps the file proves once and keeps it; a build that deletes p
   await held.launch('1.0.2', true, undefined, undefined, true).run()
   expect(events.map((event) => [event.outcome, event.deletes])).toEqual([
     ['proof_complete', false],
+    ['proof_complete', false],
     [leftovers.length ? 'deferred' : 'deleted', true],
     ['deleted_before', true]
   ])
@@ -82,7 +71,7 @@ it('a build that keeps the file proves once and keeps it; a build that deletes p
 it.each(['1.0.1', null])(
   'reports a store that never had the file as absent, with counts unknown rather than zero (version %s)',
   async (version) => {
-    const events = recordEvents()
+    const events = recordRetirementDiagnostics()
     const none = await profile()
     for (const name of companions(none.filename)) {
       rmSync(name)
@@ -105,37 +94,16 @@ it.each([
     const snapshot = () =>
       companions(journalDomainDatabasePath(held.root)).map((name) => readFileSync(name))
     const before = snapshot()
-    const events: LegacyJournalRetirementEvent[] = []
-    let accepts = false
-    setLegacyJournalRetirementHost({
-      report: async (event) => {
-        events.push(event)
-        return accepts
-      },
-      accepting: () => accepts
-    })
-    cleanup.push(() => setLegacyJournalRetirementHost(undefined))
-    const log = vi
-      .spyOn(console, 'warn')
-      .mockImplementation(() => {})
-      .mockClear()
+    const events = recordRetirementDiagnostics()
     const launch = held.launch(version, owns, undefined, undefined, false)
     await launch.run()
     expect(events).toMatchObject([{ outcome: 'deferred', defer, deletes: false }])
-    expect(log.mock.calls).toEqual([
-      [expect.stringContaining(`old chat journal: deferred (reason none, defer ${defer},`)]
-    ])
     expectSameFiles(snapshot(), before)
     await launch.run()
-    accepts = true
-    await launch.run()
-    await launch.run()
     expect(events).toHaveLength(1)
-    expect(log.mock.calls).toHaveLength(1)
     expectSameFiles(snapshot(), before)
     await held.launch(version, owns, undefined, undefined, false).run()
     expect(events).toHaveLength(2)
-    expect(log.mock.calls).toHaveLength(2)
     for (const event of events) {
       expect(legacyJournalRetirementSchema.parse(event)).toMatchObject({
         outcome: 'deferred',
@@ -149,7 +117,7 @@ it.each([
 )
 
 it('reports a refusal an older build saved, and full counts for a walk that resumed', async () => {
-  const events = recordEvents()
+  const events = recordRetirementDiagnostics()
   // A 265/266 refusal: policy 3 and no artifact field, so which shapes it saw is unknown.
   const refused = await profile()
   const proof = JSON.stringify(await readJournalLegacySourceReceipt(refused.filename))
@@ -238,7 +206,7 @@ it.each([
   ['PRIVATE', 'other', 'helper'],
   ['secret/path', 'other', 'helper']
 ] as const)('reports a bounded native failure for %s', async (reply, errno, step) => {
-  const events = recordEvents()
+  const events = recordRetirementDiagnostics()
   const held = await profile()
   const retirement = held.launch('1.0.1', true, (filename, signal) =>
     acquireJournalLegacyFileLock(filename, signal, () =>
@@ -266,35 +234,8 @@ it.each([
   expect(JSON.stringify(events)).not.toMatch(/secret\/path|PRIVATE/)
 })
 
-it('sends an outcome the usage client dropped once it takes reports, then never again', async () => {
-  const sent: string[] = []
-  let accepts = false
-  setLegacyJournalRetirementHost({
-    report: async (event) => {
-      sent.push(event.outcome)
-      return accepts
-    },
-    accepting: () => accepts
-  })
-  cleanup.push(() => setLegacyJournalRetirementHost(undefined))
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const held = await profile()
-  const launch = held.launch('1.0.1', true, undefined, undefined, false)
-  await launch.run()
-  // Not taking reports yet: a later maintenance tick doesn't send it again.
-  await launch.run()
-  expect(sent).toEqual(['proof_complete'])
-  // Consent given later in the same launch: the next tick sends it, once.
-  accepts = true
-  await launch.run()
-  expect(sent).toEqual(['proof_complete', 'proof_complete'])
-  await launch.run()
-  await held.launch('1.0.1', true, undefined, undefined, false).run()
-  expect(sent).toEqual(['proof_complete', 'proof_complete'])
-})
-
 it('reports every leftover shape an older build left behind, even an empty table', async () => {
-  const events = recordEvents()
+  const events = recordRetirementDiagnostics()
   const paused = await profile({
     seed: (legacy) => legacy.exec('CREATE TABLE queued_message_pauses (session_id TEXT)')
   })
@@ -313,23 +254,6 @@ it('reports every leftover shape an older build left behind, even an empty table
   ])
 })
 
-it('reports a deletion only once the source readers are released', async () => {
-  const deleted = await profile()
-  let released = false
-  deleted.readers.releaseSourceReaders = () => {
-    released = true
-  }
-  const seen: [string, boolean][] = []
-  setLegacyJournalRetirementHost({
-    report: async (event) => seen.push([event.outcome, released]) > 0
-  })
-  cleanup.push(() => setLegacyJournalRetirementHost(undefined))
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  await deleted.launch().run()
-  expect(existsSync(deleted.filename)).toBe(false)
-  expect(seen).toEqual([[companions(deleted.filename).length ? 'deferred' : 'deleted', true]])
-})
-
 it('reports a quit that stops the conversion the proof waits on as interrupted', () => {
   const stopped = new Error('journal maintenance stopped')
   expect(
@@ -340,43 +264,8 @@ it('reports a quit that stops the conversion the proof waits on as interrupted',
   })
 })
 
-it('reports a later launch of the same outcome again only when the walk got further', async () => {
-  const events = recordEvents()
-  const many = await profile({
-    seed: (legacy) => {
-      const insert = legacy.prepare('INSERT INTO agent_session_records VALUES(?,?)')
-      for (let draft = 0; draft < 600; draft++) {
-        const id = `draft-${String(draft).padStart(3, '0')}`
-        insert.run(id, JSON.stringify({ sessionId: id }))
-      }
-    }
-  })
-  const read = many.readers.legacyProof
-  let limit = 1
-  let calls = 0
-  many.readers.legacyProof = async (cursor) => {
-    if (++calls > limit) {
-      throw new Error('legacy proof was interrupted')
-    }
-    return read(cursor)
-  }
-  await many.launch('1.0.1', true, undefined, undefined, false).run()
-  calls = 0
-  // Fewer pages than a progress save takes, so the next launch starts from the first page again.
-  limit = 5
-  await many.launch('1.0.1', true, undefined, undefined, false).run()
-  // Saved progress lags the walk: a launch that restarts below it and stops early isn't news.
-  calls = 0
-  limit = 1
-  await many.launch('1.0.1', true, undefined, undefined, false).run()
-  expect(events.map((event) => [event.outcome, event.error, event.chats_bucket])).toEqual([
-    ['proving', 'interrupted', '11_100'],
-    ['proving', 'interrupted', '101_1000']
-  ])
-})
-
 it("reports a held save the store doesn't acknowledge, and keeps the file until a later save goes through", async () => {
-  const events = recordEvents()
+  const events = recordRetirementDiagnostics()
   const held = await profile()
   const maintain = held.writer.maintain.bind(held.writer)
   let failing = true
@@ -402,8 +291,8 @@ it("reports a held save the store doesn't acknowledge, and keeps the file until 
   expect(held.errors).toHaveLength(1)
 })
 
-it('reports a refusal found partway through the walk once, not again when a later launch reads it', async () => {
-  const events = recordEvents()
+it('keeps the source after a mid-walk refusal and on the next launch', async () => {
+  const events = recordRetirementDiagnostics()
   const orphan = await profile({
     seed: (legacy) => {
       const insert = legacy.prepare('INSERT INTO agent_session_records VALUES(?,?)')
@@ -430,13 +319,14 @@ it('reports a refusal found partway through the walk once, not again when a late
   orphan.readers.legacyProof = read
   await orphan.launch('1.0.1', true, undefined, undefined, false).run()
   expect(events.map((event) => [event.outcome, event.reason])).toEqual([
+    ['refused', 'source-orphan'],
     ['refused', 'source-orphan']
   ])
   expect(companions(orphan.filename)).toContain(orphan.filename)
 })
 
 it('reports copies as partial when a quit lost a copy converted before its count was saved', async () => {
-  const events = recordEvents()
+  const events = recordRetirementDiagnostics()
   const continued = await profile()
   await continued.convert('unopened')
   continueInOlderOrca(continued.filename, 'unopened')
@@ -461,39 +351,4 @@ it('reports copies as partial when a quit lost a copy converted before its count
   continued.readers.importState = importState
   await continued.launch('1.0.1', true, undefined, undefined, false).run()
   expect(events.at(-1)).toMatchObject({ outcome: 'proof_complete', completeness: 'partial' })
-})
-
-it('never sends a refused report once a later one returned to what was already sent', async () => {
-  const sent: string[] = []
-  let accepts = true
-  setLegacyJournalRetirementHost({
-    report: async (event) => {
-      if (accepts) {
-        sent.push(`${event.outcome}/${event.error}`)
-      }
-      return accepts
-    },
-    accepting: () => accepts
-  })
-  cleanup.push(() => setLegacyJournalRetirementHost(undefined))
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  let saved: string | null = null
-  const writer = {
-    maintain: async ({ value }: { value: string }) => {
-      saved = value
-      return true
-    }
-  }
-  const first = new LegacyJournalRetirementReporter(writer, '1.0.1', () => false)
-  first.saved(null)
-  await first.report({ outcome: 'proof_complete' })
-  // A later launch: a passing storage error while reports are refused, then the saved proof again.
-  const later = new LegacyJournalRetirementReporter(writer, '1.0.1', () => false)
-  later.saved(saved)
-  accepts = false
-  await later.report({ outcome: 'proving', error: 'storage' })
-  await later.report({ outcome: 'proof_complete' })
-  accepts = true
-  await later.resendUnsent()
-  expect(sent).toEqual(['proof_complete/none'])
 })

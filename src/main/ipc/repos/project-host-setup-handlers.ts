@@ -27,7 +27,6 @@ import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/workt
 import { updateProjectHostSetupWithProvenKind } from '../../workspaces/catalog/folder-repo-git-conversion'
 import { runWorktreeChangeInvalidators } from '../worktrees/listing/worktree-change-invalidators'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
-import { emitRepoAdded } from './repo-added-telemetry'
 import { notifyReposChanged } from './repos-changed-notification'
 import {
   ProjectHostSetupCreateIpcArgs,
@@ -193,7 +192,6 @@ export function registerProjectHostSetupHandlers(
       if (aligned.repo.linkedFolderProjectId) {
         runWorktreeChangeInvalidators(aligned.repo.id)
       }
-      emitRepoAdded('folder_picker', result.alreadyExisted)
       if (result.alreadyExisted) {
         await prepareLocalWorktreeRootForRepo(store, aligned.repo)
       } else {

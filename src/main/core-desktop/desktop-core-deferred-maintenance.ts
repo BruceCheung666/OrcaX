@@ -120,13 +120,6 @@ export function scheduleDeferredMaintenance(
       )
       .catch((error) => console.warn('[opencode] Failed to refresh status plugins:', error))
   })
-  if (process.platform === 'win32') {
-    afterFirstWindow(() => {
-      void import('../telemetry/wsl-usage-reporter')
-        .then(({ WslUsageReporter }) => new WslUsageReporter(store, paths.userData).start())
-        .catch((error) => console.warn('[telemetry] Failed to start WSL usage reporter:', error))
-    })
-  }
   // Suspended permission probes left by older builds hold LaunchServices slots until every app launch hangs.
   if (process.platform === 'darwin') {
     afterFirstWindow(() => {

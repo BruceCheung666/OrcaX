@@ -237,7 +237,7 @@ Associez-la à l'app de bureau pour surveiller et piloter vos agents depuis votr
   <img src="../assets/wechat-qr.png" alt="QR code du groupe WeChat de la communauté Orca" width="160" />
 
 - **Feedback &amp; idées :** On ship vite. Il manque quelque chose ? [Demandez une feature](https://github.com/stablyai/orca/issues).
-- **Confidentialité :** Voir la [doc confidentialité &amp; télémétrie](https://orca.dev/docs/telemetry) pour ce qu'Orca collecte en anonyme et comment désactiver la télémétrie.
+- [Confidentialité et diagnostic](../site/content/docs/telemetry.mdx) — Les journaux restent sur cet appareil. Aucune statistique d’utilisation ni aucun rapport de diagnostic ne sont envoyés.
 - **Soutenez-nous :** [Mettez une star](https://github.com/stablyai/orca) sur ce repo pour suivre nos ships quotidiens.
 
 ---

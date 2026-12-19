@@ -246,43 +246,22 @@ export class LoadedCohortMigrationOperations {
     fileExistedOnLoad: boolean,
     assignOnboardingAgentSurfaceCohort?: () => OnboardingAgentSurfaceCohort
   ): PersistedState {
-    return this.seedMilestoneInstallCohort(
-      this.migrateTelemetryIdentity(state, fileExistedOnLoad, assignOnboardingAgentSurfaceCohort),
-      fileExistedOnLoad
-    )
-  }
-
-  /** Freeze once so upgraded profiles' first post-release interaction is never counted as activation. */
-  private seedMilestoneInstallCohort(
-    state: PersistedState,
-    fileExistedOnLoad: boolean
-  ): PersistedState {
-    const telemetry = state.settings?.telemetry
-    if (!telemetry || telemetry.protectedMilestones?.installCohort !== undefined) {
-      return state
-    }
-    this.runtime.loadNeedsSave = true
-    return {
-      ...state,
-      settings: {
-        ...state.settings,
-        telemetry: {
-          ...telemetry,
-          protectedMilestones: {
-            ...telemetry.protectedMilestones,
-            installCohort: fileExistedOnLoad ? 'existing' : 'fresh'
-          }
-        }
+    const existing = state.settings?.telemetry
+    const localSettings = { ...existing }
+    let removedCounters = false
+    for (const key of [
+      'protectedMilestones',
+      'agentDashboardActiveDays',
+      'chatMessageSentDays',
+      'pickerAccepts',
+      'sharingResumedDay',
+      'sharingWasOff'
+    ]) {
+      if (Object.hasOwn(localSettings, key)) {
+        Reflect.deleteProperty(localSettings, key)
+        removedCounters = true
       }
     }
-  }
-
-  private migrateTelemetryIdentity(
-    state: PersistedState,
-    fileExistedOnLoad: boolean,
-    assignOnboardingAgentSurfaceCohort?: () => OnboardingAgentSurfaceCohort
-  ): PersistedState {
-    const existing = state.settings?.telemetry
     const installId = existing?.installId
     const validId = isTelemetryInstallId(installId)
     const inherited = parseOnboardingAgentSurfaceCohort(existing?.onboardingAgentSurfaceCohort)
@@ -291,7 +270,8 @@ export class LoadedCohortMigrationOperations {
       typeof existing?.existedBeforeTelemetryRelease === 'boolean' &&
       validId &&
       existing.onboardingAgentSurfaceCohort === inherited &&
-      (existing.optedIn === true || existing.optedIn === false || existing.optedIn === null)
+      !removedCounters &&
+      existing.optedIn === false
     ) {
       return state
     }
@@ -305,15 +285,9 @@ export class LoadedCohortMigrationOperations {
       settings: {
         ...state.settings,
         telemetry: {
-          ...existing,
+          ...localSettings,
           existedBeforeTelemetryRelease: resolvedExistedBefore,
-          // Preserve explicit true, false and null; only absence uses the cohort default.
-          optedIn:
-            existing?.optedIn === true || existing?.optedIn === false || existing?.optedIn === null
-              ? existing.optedIn
-              : resolvedExistedBefore
-                ? null
-                : true,
+          optedIn: false,
           installId: validId ? installId : randomUUID(),
           onboardingAgentSurfaceCohort: validId
             ? inherited

@@ -4,7 +4,6 @@ import Database from '../../sqlite/sync-database'
 import { journalDomainImportState } from './journal-domain-import-rows'
 import { initializeJournalDomainDatabase } from './database/journal-domain-database'
 import {
-  cleanup,
   companions,
   continueInOlderOrca,
   fakeLease,
@@ -13,7 +12,6 @@ import {
   queue
 } from './journal-legacy-retirement.test-fixture'
 import { JournalLegacyIneligibleError } from './journal-legacy-retention-error'
-import { setLegacyJournalRetirementHost } from './journal-legacy-retirement-outcome'
 import { readLegacyProofSessions } from './journal-legacy-content-proof'
 import * as held from './journal-legacy-retirement-held'
 
@@ -303,16 +301,12 @@ it('ignores obsolete per-chat set-aside markers earlier builds left behind', asy
   expect(existsSync(filename)).toBe(false)
 })
 
-it('reports companions after retiring the main and keeps them across launches', async () => {
+it('keeps companions after retiring the main across launches', async () => {
   const { filename, launch, errors } = await profile()
-  const deferred: string[] = []
-  setLegacyJournalRetirementHost({ report: async (event) => deferred.push(event.defer) > 0 })
-  cleanup.push(() => setLegacyJournalRetirementHost(undefined))
   writeFileSync(`${filename}-wal`, '')
   writeFileSync(`${filename}-shm`, '')
   await launch().run()
   expect(errors).toEqual([])
-  expect(deferred).toEqual(['leftover_files'])
   expect(companions(filename)).toEqual([`${filename}-wal`, `${filename}-shm`])
   await launch().run()
   expect(companions(filename)).toEqual([`${filename}-wal`, `${filename}-shm`])

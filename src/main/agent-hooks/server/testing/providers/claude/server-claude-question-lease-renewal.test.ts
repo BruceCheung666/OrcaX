@@ -3,9 +3,6 @@ import { AgentHookServer } from '../../../agent-hook-server'
 import { buildBody, ingestProgramStatusOsc, PANE, postHookEvent } from '../../server.test-fixtures'
 import { isAgentStatusFresh } from '../../../../../../shared/agent-status/contracts/agent-status-freshness'
 
-vi.mock('../../../../../telemetry/client', () => ({ track: vi.fn() }))
-vi.mock('../../../../../telemetry/cohort-classifier', () => ({ getCohortAtEmit: () => ({}) }))
-
 const START = Date.parse('2026-01-01T00:00:00Z')
 const MINUTE = 60_000
 let server: AgentHookServer

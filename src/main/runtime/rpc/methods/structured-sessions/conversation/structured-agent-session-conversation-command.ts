@@ -1,6 +1,5 @@
 import type { z } from 'zod'
 import type { ConversationCommandParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
-import { recordMobileChatSend } from '../../../../../telemetry/mobile-client-telemetry'
 import type { RpcContext } from '../../../core'
 import {
   ensureStructuredHostInstalled,
@@ -22,6 +21,5 @@ export async function runConversationCommandForClient(
     ...params,
     userSend: true
   })
-  recordMobileChatSend(ctx.clientKind, host.sessionAgent(params.envelope.sessionId), result)
   return result
 }

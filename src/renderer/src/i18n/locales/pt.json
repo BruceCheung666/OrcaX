@@ -1,6 +1,7 @@
 {
   "distribution": {
-    "githubReleases": "GitHub Releases"
+    "githubReleases": "GitHub Releases",
+    "githubIssues": "Abrir GitHub Issues"
   },
   "agentLaunch": {
     "connectSsh": "Conecte-se ao host SSH deste espaço de trabalho e tente novamente.",
@@ -1255,7 +1256,6 @@
     "settings": "Configurações",
     "exploreOrca": "Explorar o Orca",
     "gettingStarted": "Primeiros Passos com o Orca",
-    "reportCrash": "Relatar Falha...",
     "file": "Arquivo",
     "exit": "Sair",
     "edit": "Editar",
@@ -2961,23 +2961,6 @@
         "missingHost": "A URL de proxy deve incluir um host."
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "a criação de arquivos de revisão está desativada",
-        "sendingDisabled": "o envio de diagnósticos está desativado",
-        "sendingNotConfigured": "o envio de diagnósticos não está configurado para este build",
-        "expiredBeforeSending": "o arquivo de revisão expirou; crie um novo antes de enviá-lo",
-        "expiredBeforeOpening": "o arquivo de revisão expirou; crie um novo antes de abri-lo",
-        "previewNotOpened": "abra o arquivo de revisão antes de enviá-lo",
-        "previewOpenFailed": "não foi possível abrir o arquivo de revisão",
-        "deleteNotConfigured": "o endpoint de upload de diagnósticos não está configurado para este build",
-        "createFailed": "Não foi possível criar o arquivo de revisão",
-        "openFailed": "Não foi possível abrir o arquivo de revisão",
-        "sendFailed": "Não foi possível enviar os diagnósticos",
-        "discardFailed": "Não foi possível descartar o arquivo de revisão",
-        "deleteFailed": "Não foi possível excluir os diagnósticos enviados"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "Os ícones do repositório devem ser arquivos PNG.",
@@ -4509,6 +4492,18 @@
         "readFailed": "Não foi possível ler a configuração: {{message}}",
         "readFileFallback": "Não foi possível ler o arquivo de configuração"
       }
+    },
+    "localDiagnostics": {
+      "title": "Privacidade e diagnóstico",
+      "description": "Os registros ficam neste dispositivo. Estatísticas de uso e relatórios de diagnóstico não são enviados.",
+      "log": "Registros de diagnóstico locais",
+      "details": "Exporta até 30 minutos de registros com dados sensíveis ocultos e o último relatório de travamento, se houver.",
+      "export": "Exportar diagnóstico",
+      "exporting": "Exportando…",
+      "saved": "Diagnóstico salvo",
+      "failed": "Não foi possível exportar o diagnóstico",
+      "disabled": "O ambiente desativou o diagnóstico local.",
+      "unavailable": "O diagnóstico local não está disponível aqui."
     }
   },
   "auto": {
@@ -4747,17 +4742,6 @@
             "window": {
               "title": "Painel de Agentes do Orca"
             }
-          }
-        }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "Enviar",
-            "cancel": "Cancelar",
-            "title": "Enviar este arquivo para o suporte?",
-            "message": "Isso envia o arquivo de diagnóstico do app com dados ocultados que você revisou.",
-            "detail": "ID de diagnóstico: {{id}}\nRegistros de diagnóstico: {{records}}\nTamanho: {{sizeKb}} KB"
           }
         }
       }
@@ -5072,8 +5056,6 @@
         "225071c560": "Experimental",
         "e338c507c1": "Configurações de compatibilidade de baixo nível para solução de problemas.",
         "580a04cd81": "Avançado",
-        "8400cfe1c1": "Controles de dados de uso anônimos e telemetria.",
-        "3618579df6": "Privacidade e Telemetria",
         "65ec7d1968": "Acesso de privacidade do macOS para ferramentas de desenvolvedor iniciadas pelo terminal.",
         "d91ae31fbd": "Permissões do macOS",
         "95a1886d94": "Controle terminais e agentes a partir do seu celular.",
@@ -5630,24 +5612,6 @@
       },
       "pluginCommandKeybindings": {
         "group": "Plugins"
-      },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "fallbackName": "Anexo de imagem",
-            "unsupportedType": "{{fileName}} não é um tipo de imagem suportado.",
-            "empty": "{{fileName}} está vazio.",
-            "tooLarge": "{{fileName}} é maior que {{maxSize}}.",
-            "tooMany": "Você pode anexar até {{maxCount}} imagens.",
-            "dimensionsTooLarge": "{{fileName}} tem dimensões grandes demais para pré-visualizar com segurança.",
-            "invalidImage": "{{fileName}} não é uma imagem válida suportada.",
-            "additionalErrors_one": "{{count}} imagem adicional não pôde ser anexada.",
-            "additionalErrors_other": "{{count}} imagens adicionais não puderam ser anexadas.",
-            "additionalErrors_many": "{{count}} imagens adicionais não puderam ser anexadas.",
-            "totalTooLarge": "{{fileName}} faria os anexos ultrapassarem {{maxSize}} no total.",
-            "compressed": "{{fileName}} foi compactado de {{originalSize}} para {{size}} para caber no limite de anexos."
-          }
-        }
       },
       "activateAiVaultStructuredSession": {
         "gone": "Este chat não está mais neste host, então não pode ser reaberto aqui.",
@@ -8388,7 +8352,6 @@
           "8b017f2506": "Experimental",
           "499c1cd7f9": "Configurações de compatibilidade de baixo nível para solução de problemas.",
           "1c87f8d024": "Avançado",
-          "c1b43dc4e2": "Controles de dados de uso anônimos e telemetria.",
           "9b83cc62c2": "Acesso de privacidade do macOS para ferramentas de desenvolvedor iniciadas pelo terminal.",
           "65660d4548": "Permissões do macOS",
           "c6c01ac209": "Controle terminais e agentes a partir do seu celular.",
@@ -8443,7 +8406,6 @@
           "4198aae333": "Contas de Provedores de IA",
           "3f3e11cb5d": "Uso do Computador",
           "084f34826d": "Estatísticas e Uso",
-          "742ca66ea6": "Privacidade e Telemetria",
           "c2bb9fc528": "Espaço de Trabalho Flutuante",
           "f1fddf7764": "Entrada e Edição",
           "d60b7f0e58": "Comandos Rápidos"
@@ -9960,34 +9922,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "dados",
-            "e8bc614a18": "desativar",
-            "d8191ae5ca": "variável de ambiente",
-            "94e04427f6": "env",
-            "664f1a8984": "integração contínua",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "não rastrear",
-            "f7a2d9f137": "Variáveis de ambiente que desativam a transmissão de telemetria.",
-            "e058a3c98d": "Variáveis de ambiente de telemetria",
-            "1686c07fee": "suporte",
-            "c0494ff48a": "diagnósticos",
-            "8b08f32366": "Controles de compartilhamento de diagnósticos e suporte do aplicativo.",
-            "6d258d2ed6": "Diagnósticos",
-            "ead1deded2": "compartilhar",
-            "27a27b2f63": "sair",
-            "4d4bb76bf4": "aderir",
-            "b021b9cb81": "anônimo",
-            "79c319948b": "uso",
-            "77d3180def": "telemetria",
-            "b707cc3981": "Ajude a melhorar o Orca enviando eventos anônimos de uso de recursos.",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "análises",
-            "10124159f1": "privacidade",
-            "aa3b794c17": "Controles de dados de uso anônimos do produto, diagnósticos e telemetria.",
-            "a966af0840": "Privacidade e Telemetria",
-            "6776226be7": "Compartilhar Dados de Uso Anônimos"
+            "ead1deded2": "compartilhar"
           }
         },
         "PluginSettingsRow": {
@@ -11252,20 +11187,6 @@
           "d4f2b65f30": "Mostra o atalho do Orca Mobile na barra lateral.",
           "49089c92b3": "Mostrar Botão do Orca Mobile"
         },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Criar arquivo de diagnóstico",
-          "a5acaffdb6": "Descartar",
-          "aca2c8a367": "Enviar para o suporte",
-          "798b6f0be5": "Abrir arquivo de revisão",
-          "2ae9a6b63e": "Concluído",
-          "7f14a1733c": "Excluir arquivo enviado",
-          "2801d4ce22": "Copiar ID de referência",
-          "d8be621237": "Abra o arquivo de revisão primeiro.",
-          "61676df223": "Diagnóstico enviado. Compartilhe este ID de referência com o suporte: {{value0}}.",
-          "fd7b3891af": "Você abriu o arquivo de revisão ({{value0}}). Envie esse arquivo para o suporte, ou descarte-o.",
-          "62340d4439": "Seu arquivo de revisão está pronto ({{value0}}). Abra-o para ver o que seria enviado e depois escolha se deseja enviá-lo ao suporte.",
-          "19ec5e29b3": "Revise um arquivo de atividade recente e erros com dados sensíveis ocultados. Nada é enviado até você optar por enviar."
-        },
         "shortcuts": {
           "search": {
             "ca6a0c2df7": "atalho",
@@ -11601,16 +11522,6 @@
           "bf1ff9c891": "Transcrição da OpenAI",
           "c3dfb3840e": "Chave de API"
         },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Enviar diagnósticos do app ao suporte",
-          "c18cbe45df": "Diagnósticos enviados excluídos",
-          "7a4944595b": "Não foi possível copiar o ID de referência",
-          "13eb2c65a1": "ID de referência copiado",
-          "860bca9ec9": "Arquivo de revisão descartado",
-          "49fc6c80e8": "Diagnóstico enviado",
-          "db3228e01a": "Arquivo de revisão aberto",
-          "a2b3505c77": "Arquivo de revisão criado"
-        },
         "RepositorySourceControlAiActionRows": {
           "548a6e1281": "Modelo de comando",
           "f4310cf63f": "Agente",
@@ -11697,14 +11608,6 @@
           "893790e13b": "Adicione uma chave de API da OpenAI antes de selecionar modelos de voz para texto na nuvem.",
           "b59b9b2b51": "Chave de API configurada para modelos de voz para texto na nuvem.",
           "ff28e99b54": "Transcrição da OpenAI"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "variável de ambiente. Remova-a e reinicie para reativar.",
-          "79a0f3c16c": "A telemetria está desativada pela",
-          "e3970bbbf5": "A telemetria está desativada porque uma variável de ambiente de CI está definida. Remova-a e reinicie.",
-          "fe904ac984": "Compartilhar dados de uso anônimos",
-          "77410e0566": "Política de privacidade",
-          "8bfdd23a88": "Envie uso anônimo de recursos e contagens de erros para ajudar a melhorar o Orca."
         },
         "RepositorySourceControlAiSection": {
           "112f3b934f": "IA de Controle de Versão"
@@ -11831,13 +11734,6 @@
         "TerminalSettingsPreview": {
           "a63953a48a": "Pré-visualizar tema {{value0}}",
           "2c248fcc27": "Pré-visualizar tema"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 está definido — a criação e o envio de arquivos de diagnóstico estão desativados.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 está definido — a criação e o envio de arquivos de diagnóstico estão desativados.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 está definido — os diagnósticos do app estão desativados.",
-          "5ebb31e1fb": "Executando em CI — os diagnósticos estão desativados.",
-          "e27c8d45bf": "Os diagnósticos estão desativados por uma variável de ambiente."
         },
         "SkillUsageExampleDialog": {
           "copiedPrompt": "Prompt de exemplo copiado.",
@@ -15439,35 +15335,6 @@
           "groupSeparatelyInSidebar": "Agrupar na barra lateral ao importar separadamente",
           "createMultiRepoProject": "Criar Projeto multirrepositório"
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "Cancelar",
-          "8de03e23c5": "Envie apenas com o seu feedback digitado, ou conecte o `gh` para incluir sua identidade do GitHub.",
-          "d20439c560": "Verificando identidade do GitHub…",
-          "5b120b9634": "Enviar anonimamente",
-          "c9e5ea0791": "GitHub:",
-          "d46ddd66fc": "O que poderíamos melhorar?",
-          "3460258a54": "Siga no X",
-          "26108d3699": "Entre no Discord",
-          "d245c4ef6c": "Issues do GitHub",
-          "9b33530b3d": "Outras formas de nos contatar",
-          "a828fa4aee": "Compartilhe o que está funcionando, o que está quebrado, ou o que o Orca deveria fazer a seguir.",
-          "0eb643f07f": "Enviar Feedback",
-          "60b721e857": "Falha ao enviar o feedback. Tente novamente.",
-          "7a46c228b8": "Obrigado pelo feedback.",
-          "f2e42e1307": "Enviar",
-          "69969ba364": "Enviando…",
-          "imageReadFailed": "Não foi possível ler as imagens anexadas. Tente anexá-las novamente.",
-          "attachWhileSending": "Aguarde o envio do feedback atual terminar antes de anexar mais imagens.",
-          "imagesNotDelivered": "Feedback enviado, mas não foi possível confirmar o envio das imagens.",
-          "imagesRejected": "Feedback enviado. Suas capturas de tela eram grandes demais para enviar e não foram incluídas.",
-          "imagesNotIncluded": "Feedback enviado. Não foi possível enviar suas capturas de tela e elas não foram incluídas.",
-          "updateFirstTitle": "Atualizar o Orca primeiro?",
-          "updateFirstDescription": "A nova versão {{version}} já está disponível e pode já corrigir isso.",
-          "updateFirstScreenshotsLost": "As capturas de tela não serão mantidas após reiniciar.",
-          "sendAnyway": "Enviar mesmo assim",
-          "updateFirstStopped": "A atualização não foi concluída.",
-          "updateFirstTextKept": "Seu texto estará de volta na próxima vez que você enviar feedback."
-        },
         "AddRepoServerStartStep": {
           "ae990c86a0": "Voltar às opções de adição",
           "e1710bf831": "Abrir como Pasta",
@@ -15654,19 +15521,16 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Reiniciar o Orca",
           "29c56f30ee": "Verificar Atualizações",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "Changelog",
           "cdc87f897e": "Documentação",
           "e565171a7c": "Atalhos de Teclado",
-          "4cf5b868d7": "Enviar Feedback",
           "a428c25998": "Configurações",
           "2991a0106c": "Ajuda",
           "4e8f5710d3": "Não foi possível reiniciar o Orca.",
           "5161eef55d": "Reiniciando o Orca…",
           "f8a2c91d4e": "Marcos",
-          "b7e4d2a19c": "Integração",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Integração"
         },
         "AddRepoRemoteStep": {
           "6680289908": "/home/user/project",
@@ -16294,12 +16158,6 @@
         "MarkdownImageLightbox": {
           "image": "Imagem",
           "expand": "Expandir imagem"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "attachImages": "Anexar",
-          "removeImage": "Remover {{fileName}}",
-          "screenshotsHint": "Anexe até {{count}} capturas de tela, {{maxSize}} no total",
-          "preparing": "Preparando anexos…"
         },
         "PendingWorktreeRow": {
           "af21e953d1": "Cancelar criação da worktree",
@@ -22978,33 +22836,13 @@
       "crash": {
         "report": {
           "CrashReportDialog": {
-            "835037edc9": "Orca",
-            "8e24fe4f75": "Relatório de falha enviado.",
             "8b8473c544": "Relatório de falha copiado.",
-            "765591798d": "Verificando relatórios de falha...",
-            "ead6fc0510": "Nenhum relatório de falha automático foi capturado. Você ainda pode enviar detalhes e incluir logs de diagnóstico recentes quando disponíveis."
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "A solicitação do relatório de falha falhou antes de retornar um motivo.",
-              "ticketUploaded": "O ticket de diagnóstico {{value0}} foi enviado, mas não vinculado.",
-              "uncheckDiagnostics": "Desmarque \"Anexar logs de diagnóstico recentes\" e tente novamente, ou copie os detalhes.",
-              "checkConnection": "Verifique sua conexão e tente novamente, ou copie os detalhes.",
-              "notSent": "O relatório de falha não foi enviado",
-              "copyDetails": "Copiar Detalhes",
-              "sentWithoutDiagnostics": "Relatório de falha enviado sem logs de diagnóstico",
-              "diagnosticsReason": "Os logs de diagnóstico não foram anexados: {{value0}}"
-            }
+            "765591798d": "Verificando relatórios de falha..."
           },
           "copy": {
             "copyFailed": "Não foi possível copiar os detalhes do relatório de falha."
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "Relatar uma falha",
-            "uiErrorTitle": "O Orca encontrou um erro de UI recuperável",
-            "closedTitle": "O Orca foi fechado inesperadamente",
-            "reportDescription": "Envie um relatório de falha que preserva sua privacidade. Logs de diagnóstico recentes com dados sensíveis removidos são incluídos quando disponíveis.",
-            "uiErrorDescription": "Envie um relatório de diagnóstico que preserva sua privacidade para nos ajudar a entender a parte da UI que falhou.",
             "reportNotesPlaceholder": "Opcional: o que aconteceu?",
             "uiErrorNotesPlaceholder": "Opcional: o que você estava fazendo antes deste erro de UI?",
             "renderError": "Erro de renderização do React",
@@ -23547,15 +23385,6 @@
           "50cdb57c03": "Gerencie agentes de IA, defina um padrão, e personalize comandos.",
           "fc0268e4ed": "Agentes"
         }
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "Descartar aviso",
-        "94cc673726": "Entendi",
-        "fc5cc29955": "Recusar",
-        "d1deebb050": "Política de privacidade",
-        "958d2cc31b": "Contagens anônimas de quais recursos você usa nos ajudam a priorizar o que construir. Nenhum conteúdo de arquivo, prompt, saída de terminal, ou qualquer coisa que o identifique. Altere isso a qualquer momento em Configurações -> Privacidade e Telemetria.",
-        "9784b4d7bc": "Ajude-nos a decidir o que construir a seguir",
-        "fcbee32f08": "Aviso de telemetria"
       },
       "TerminalSearch": {
         "db234b7519": "Fechar",
@@ -28168,7 +27997,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "Envie um relatório que protege sua privacidade para podermos corrigir isso.",
           "closedNotesQuestion": "O que você estava fazendo? (opcional)"
         }
       }
@@ -29705,11 +29533,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "Idiomas",
-      "requestPrompt": "Qual idioma você gostaria que o Orca oferecesse?",
-      "requestError": "Não foi possível registrar sua solicitação. Tente novamente.",
       "retry": "Tentar novamente",
-      "requestAction": "Solicitar idioma",
       "title": "Idioma de exibição",
       "settingsError": "Não foi possível carregar suas configurações.",
       "loadingSettings": "Carregando configurações…",
@@ -35632,23 +35456,20 @@
   },
   "crashReport": {
     "freeze": {
-      "attachmentsOmitted": "O relatório de travamento salvo e os logs de diagnóstico não foram anexados: {{value0}}",
-      "description": "Envie o relatório de travamento salvo para nos ajudar a entender o que aconteceu.",
-      "notSent": "O relatório de travamento não foi enviado",
-      "notes": "Opcional: o que você estava fazendo antes de o Orca travar?",
-      "sent": "Relatório de travamento enviado.",
-      "sentWithoutAttachments": "Detalhes enviados sem o relatório de travamento salvo nem os logs de diagnóstico",
-      "summary": "O Orca parou de responder",
-      "title": "Relatar um travamento",
-      "includeRedacted": "Incluir o relatório de travamento salvo e os logs recentes (anonimizados)",
-      "uncheckAttachments": "Desmarque \"Incluir o relatório de travamento salvo e os logs recentes (anonimizados)\" e tente novamente, ou copie os detalhes."
+      "summary": "O Orca parou de responder"
     },
-    "includeRecentLogsRedacted": "Incluir logs recentes (anonimizados)",
     "details": "Detalhes",
     "copyDetails": "Copiar detalhes",
-    "dontSend": "Não enviar",
-    "sending": "Enviando…",
-    "sendReport": "Enviar relatório"
+    "local": {
+      "title": "Diagnóstico de falhas",
+      "menu": "Diagnóstico de falhas…",
+      "description": "Os relatórios ficam neste dispositivo. Você pode copiar os detalhes e suas anotações.",
+      "empty": "Nenhum relatório recente. Você pode copiar as informações do sistema e suas anotações.",
+      "freeze": "Diagnóstico de travamentos",
+      "notes": "O que você fazia antes de o aplicativo travar? (opcional)",
+      "uiError": "Ocorreu um erro recuperável na interface",
+      "closed": "O aplicativo foi encerrado inesperadamente"
+    }
   },
   "tabBar": {
     "createRow": {
@@ -35699,7 +35520,6 @@
     "description": "Idiomas integrados e traduções da comunidade. O texto não traduzido continua em inglês.",
     "continue": "Continuar",
     "done": "Concluído",
-    "requestRecorded": "Pedido de idioma registrado.",
     "nowUsing": "Agora usando {{language}}",
     "switchBack": "Voltar",
     "changeFailed": "Não foi possível alterar o idioma. Tente novamente.",
@@ -35714,8 +35534,6 @@
     "get": "Obter",
     "didNotLoad": "Não carregou",
     "requestQuery": "Pedir “{{query}}”",
-    "requestPlaceholder": "por exemplo, Polski, Tiếng Việt",
-    "requestDescription": "Diga qual idioma devemos adicionar. Qualquer pessoa também pode publicar uma tradução da comunidade.",
     "turnOnPlugins": "Ativar em Plugins",
     "languageDidNotLoad": "{{language}} não carregou.",
     "yourLanguage": "Seu idioma",
@@ -36275,8 +36093,7 @@
   },
   "crashReporting": {
     "errors": {
-      "diagnosticsTooLargeToCopy": "Os diagnósticos de falha são grandes demais para copiar com segurança.",
-      "submissionInProgress": "O envio do relatório de falha já está em andamento."
+      "diagnosticsTooLargeToCopy": "Os diagnósticos de falha são grandes demais para copiar com segurança."
     }
   },
   "web": {

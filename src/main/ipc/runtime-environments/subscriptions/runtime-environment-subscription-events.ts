@@ -1,12 +1,10 @@
-import { recordRemoteStructuredChatTelemetry } from '../../../telemetry/structured-chat-dispatch'
 import { decodeSessionTabsDeltaEvents } from './runtime-environment-session-tabs-delta-decoding'
 import { LEGACY_JOURNAL_RETIREMENT_AVAILABLE } from '../../../../shared/remote-runtime/protocol/legacy-journal-retirement-relay'
 
 export function decodeRuntimeEnvironmentSubscriptionEvents(
   method: string,
   onEvent: Parameters<typeof decodeSessionTabsDeltaEvents>[1],
-  isCurrent: () => boolean,
-  onLegacyJournalRetirementAvailable?: (runtimeId: string) => void
+  isCurrent: () => boolean
 ): typeof onEvent {
   return decodeSessionTabsDeltaEvents(method, (payload) => {
     if (
@@ -20,19 +18,10 @@ export function decodeRuntimeEnvironmentSubscriptionEvents(
         typeof event === 'object' &&
         event !== null &&
         'type' in event &&
-        event.type === LEGACY_JOURNAL_RETIREMENT_AVAILABLE
-      ) {
-        onLegacyJournalRetirementAvailable?.(payload.response._meta.runtimeId)
-        return
-      }
-      if (
-        typeof event === 'object' &&
-        event !== null &&
-        'type' in event &&
-        (event.type === 'structuredChatMessageDispatch' ||
+        (event.type === LEGACY_JOURNAL_RETIREMENT_AVAILABLE ||
+          event.type === 'structuredChatMessageDispatch' ||
           event.type === 'structuredChatPromptAccepted' ||
-          event.type === 'structuredChatAgentStart') &&
-        recordRemoteStructuredChatTelemetry(event)
+          event.type === 'structuredChatAgentStart')
       ) {
         return
       }

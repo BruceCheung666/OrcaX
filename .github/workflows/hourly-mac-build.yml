@@ -342,8 +342,6 @@ jobs:
           ORCA_REUSE_MACOS_NATIVE_HELPERS: ${{ steps.macos-native-helpers.outputs.cache-hit == 'true' && '1' || '' }}
           ORCA_RELEASE_JAVASCRIPT_SOURCE_SHA: ${{ needs.release-javascript.outputs.supported == 'true' && needs.release-javascript.outputs.source_sha || '' }}
           ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
-          # Unset dev identity so official-only stable/rc telemetry stays silent.
-          ORCA_DIAGNOSTICS_TOKEN_URL: https://orca.dev/diagnostics/token
 
       # Run Bun AOT build before waiting on orcad-template so checkout, install, app build, and Bun AOT overlap template qualification.
       - name: Build Bun AOT runtime asset (macOS ${{ matrix.arch }})

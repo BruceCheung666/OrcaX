@@ -1,14 +1,7 @@
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 
-const DIAGNOSTICS_CHANNELS = [
-  'diagnostics:getStatus',
-  'diagnostics:collectBundle',
-  'diagnostics:uploadBundle',
-  'diagnostics:openBundlePreview',
-  'diagnostics:discardBundlePreview',
-  'diagnostics:deleteBundle'
-] as const
+const DIAGNOSTICS_CHANNELS = ['diagnostics:getStatus', 'diagnostics:exportBundle'] as const
 
 const DEVELOPER_PERMISSION_CHANNELS = [
   'developerPermissions:getStatus',

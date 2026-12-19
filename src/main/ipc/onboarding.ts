@@ -4,7 +4,6 @@ import { sanitizeOnboardingUpdate } from '../persistence/applying-settings/onboa
 import type { Store } from '../persistence/loading-store/store'
 import type { OnboardingState } from '../../shared/onboarding/onboarding-state-types'
 import type { ChatUiLaunchTipVariant } from '../../shared/feature-education/chat-ui-launch-tip-audience'
-import { isChatUiLaunchTipDeferredForConsent } from '../telemetry/chat-ui-launch-tip-cohort'
 
 export function registerOnboardingHandlers(store: Store, ipc: IpcHandleRegistrar = ipcMain): void {
   if (ipc === ipcMain) {
@@ -18,8 +17,7 @@ export function registerOnboardingHandlers(store: Store, ipc: IpcHandleRegistrar
   ipc.handle('onboarding:update', (_event, updates: unknown): OnboardingState => {
     return store.updateOnboarding(sanitizeOnboardingUpdate(updates))
   })
-  // 'none' skips the tip this launch without marking it seen, so it returns once consent resolves.
   ipc.handle('onboarding:getChatUiLaunchTipVariant', (): ChatUiLaunchTipVariant =>
-    isChatUiLaunchTipDeferredForConsent() ? 'none' : store.getChatUiLaunchTipVariant()
+    store.getChatUiLaunchTipVariant()
   )
 }

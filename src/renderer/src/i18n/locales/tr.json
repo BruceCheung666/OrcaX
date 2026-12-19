@@ -1,6 +1,7 @@
 {
   "distribution": {
-    "githubReleases": "GitHub Releases"
+    "githubReleases": "GitHub Releases",
+    "githubIssues": "GitHub Issues'ı aç"
   },
   "agentLaunch": {
     "connectSsh": "Bu çalışma alanının SSH ana bilgisayarına bağlanıp tekrar deneyin.",
@@ -1901,23 +1902,6 @@
         "missingHost": "Proxy URL'si bir ana makine içermelidir."
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "inceleme dosyası oluşturma devre dışı",
-        "sendingDisabled": "tanılama bilgisi gönderme devre dışı",
-        "sendingNotConfigured": "bu derleme için tanılama bilgisi gönderme yapılandırılmamış",
-        "expiredBeforeSending": "inceleme dosyasının süresi doldu; göndermeden önce yeni bir dosya oluşturun",
-        "expiredBeforeOpening": "inceleme dosyasının süresi doldu; açmadan önce yeni bir dosya oluşturun",
-        "previewNotOpened": "göndermeden önce inceleme dosyasını açın",
-        "previewOpenFailed": "inceleme dosyası açılamadı",
-        "deleteNotConfigured": "bu derleme için tanılama bilgisi yükleme uç noktası yapılandırılmamış",
-        "createFailed": "İnceleme dosyası oluşturulamadı",
-        "openFailed": "İnceleme dosyası açılamadı",
-        "sendFailed": "Tanılama bilgileri gönderilemedi",
-        "discardFailed": "İnceleme dosyası atılamadı",
-        "deleteFailed": "Gönderilen tanılama bilgileri silinemedi"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "Repo simgeleri PNG dosyaları olmalıdır.",
@@ -3413,6 +3397,18 @@
         "readFailed": "Yapılandırma okunamadı: {{message}}",
         "readFileFallback": "Yapılandırma dosyası okunamadı"
       }
+    },
+    "localDiagnostics": {
+      "title": "Gizlilik ve tanılama",
+      "description": "Günlükler bu cihazda kalır. Kullanım istatistikleri veya tanılama raporları yüklenmez.",
+      "log": "Yerel tanılama günlükleri",
+      "details": "Hassas verileri gizlenmiş son 30 dakikalık günlükleri ve varsa en son donma raporunu dışa aktarır.",
+      "export": "Tanılamayı dışa aktar",
+      "exporting": "Dışa aktarılıyor…",
+      "saved": "Tanılama kaydedildi",
+      "failed": "Tanılama dışa aktarılamadı",
+      "disabled": "Ortam ayarları yerel tanılamayı devre dışı bıraktı.",
+      "unavailable": "Yerel tanılama burada kullanılamıyor."
     }
   },
   "menu": {
@@ -3420,7 +3416,6 @@
     "settings": "Ayarlar",
     "exploreOrca": "Orca'yı Keşfet",
     "gettingStarted": "Orca ile Başlarken",
-    "reportCrash": "Çökme Bildir...",
     "file": "Dosya",
     "exit": "Çıkış",
     "quitApp": "{{appName}} uygulamasından çık",
@@ -4328,23 +4323,6 @@
       "pluginCommandKeybindings": {
         "group": "Eklentiler"
       },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "fallbackName": "Görsel eki",
-            "unsupportedType": "{{fileName}} desteklenen bir görsel türü değil.",
-            "empty": "{{fileName}} boş.",
-            "tooLarge": "{{fileName}}, {{maxSize}} boyutundan büyük.",
-            "tooMany": "En fazla {{maxCount}} görsel ekleyebilirsiniz.",
-            "totalTooLarge": "{{fileName}}, eklerin toplam boyutunun {{maxSize}} sınırını aşmasına neden olur.",
-            "dimensionsTooLarge": "{{fileName}}, güvenli önizleme için boyutları çok büyük.",
-            "invalidImage": "{{fileName}} geçerli, desteklenen bir görsel değil.",
-            "additionalErrors_one": "{{count}} ek görsel eklenemedi.",
-            "additionalErrors_other": "{{count}} ek görsel eklenemedi.",
-            "compressed": "{{fileName}}, ek boyutu sınırına uyması için {{originalSize}} boyutundan {{size}} boyutuna sıkıştırıldı."
-          }
-        }
-      },
       "activateAiVaultStructuredSession": {
         "gone": "Bu sohbet artık bu sunucuda değil, bu yüzden burada yeniden açılamıyor.",
         "hostCannotOpen": "Orca güncellenene kadar bu sohbet yeniden açılamaz.",
@@ -4788,8 +4766,6 @@
         "225071c560": "Deneysel",
         "e338c507c1": "Sorun giderme için düşük seviyeli uyumluluk ayarları.",
         "580a04cd81": "Gelişmiş",
-        "8400cfe1c1": "Anonim kullanım verisi ve telemetri denetimleri.",
-        "3618579df6": "Gizlilik ve Telemetri",
         "65ec7d1968": "Terminalden başlatılan geliştirici araçları için macOS gizlilik erişimi.",
         "d91ae31fbd": "macOS İzinleri",
         "95a1886d94": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
@@ -4916,15 +4892,6 @@
       "CodexRestartChip": {
         "c72a5fb234": "Yeniden Başlat",
         "6133594b12": "Eski hesabı koru"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "Bildirimi kapat",
-        "94cc673726": "Anladım",
-        "fc5cc29955": "Vazgeç",
-        "d1deebb050": "Gizlilik politikası",
-        "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez. Ayarlar -> Gizlilik ve Telemetri'den istediğiniz zaman değiştirebilirsiniz.",
-        "9784b4d7bc": "Sırada neyi geliştireceğimize karar vermemize yardımcı olun",
-        "fcbee32f08": "Telemetri bildirimi"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "Değiştirilen dosya yok.",
@@ -9223,35 +9190,6 @@
           "notImported": "İçe aktarılmadı",
           "notImportedHint": "Bu ayarların Orca’da karşılığı yok ve ayarlar kaydedilmeyecek."
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "İptal",
-          "8de03e23c5": "Yalnızca yazdığınız geri bildirimle gönderin veya GitHub kimliğinizi eklemek için `gh` bağlayın.",
-          "d20439c560": "GitHub kimliği kontrol ediliyor…",
-          "5b120b9634": "Anonim olarak gönder",
-          "c9e5ea0791": "GitHub:",
-          "d46ddd66fc": "Neyi geliştirebiliriz?",
-          "3460258a54": "X'te takip edin",
-          "26108d3699": "Discord'a katılın",
-          "d245c4ef6c": "GitHub issue'ları",
-          "9b33530b3d": "Bize ulaşmanın diğer yolları",
-          "a828fa4aee": "Neyin işe yaradığını, neyin bozuk olduğunu veya Orca'nın bundan sonra ne yapması gerektiğini paylaşın.",
-          "0eb643f07f": "Geri Bildirim Gönder",
-          "60b721e857": "Geri bildirim gönderilemedi. Lütfen tekrar deneyin.",
-          "7a46c228b8": "Geri bildiriminiz için teşekkürler.",
-          "f2e42e1307": "Gönder",
-          "69969ba364": "Gönderiliyor…",
-          "imageReadFailed": "Eklenen görseller okunamadı. Tekrar eklemeyi deneyin.",
-          "attachWhileSending": "Daha fazla görsel eklemeden önce mevcut geri bildirimin gönderilmesinin tamamlanmasını bekleyin.",
-          "imagesNotDelivered": "Geri bildirim gönderildi, ancak görsellerin iletildiği doğrulanamadı.",
-          "imagesRejected": "Geri bildirim gönderildi. Ekran görüntüleriniz yüklenemeyecek kadar büyük olduğundan eklenmedi.",
-          "imagesNotIncluded": "Geri bildirim gönderildi. Ekran görüntüleriniz yüklenemediği için eklenmedi.",
-          "updateFirstTitle": "Önce Orca güncellensin mi?",
-          "updateFirstDescription": "Yeni sürüm {{version}} çıktı ve bu sorunu zaten düzeltmiş olabilir.",
-          "updateFirstScreenshotsLost": "Ekran görüntüleri yeniden başlatmadan sonra korunmaz.",
-          "sendAnyway": "Yine de gönder",
-          "updateFirstStopped": "Güncelleme tamamlanamadı.",
-          "updateFirstTextKept": "Bir sonraki geri bildiriminizde metniniz yerinde olacak."
-        },
         "SidebarFilter": {
           "e3b3898218": "Proje ekle",
           "92a23e6d07": "Filtreleri sıfırla",
@@ -9309,19 +9247,16 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Orca'yı Yeniden Başlat",
           "29c56f30ee": "Güncellemeleri Kontrol Et",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "Değişiklik Günlüğü",
           "cdc87f897e": "Belgeler",
           "e565171a7c": "Klavye Kısayolları",
-          "4cf5b868d7": "Geri Bildirim Gönder",
           "a428c25998": "Ayarlar",
           "2991a0106c": "Yardım",
           "4e8f5710d3": "Orca yeniden başlatılamadı.",
           "5161eef55d": "Orca yeniden başlatılıyor…",
           "f8a2c91d4e": "Dönüm noktaları",
-          "b7e4d2a19c": "Başlangıç",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Başlangıç"
         },
         "SidebarToolbar": {
           "87d0064026": "Çalışma alanı panosu alt çubuğa taşındı",
@@ -10094,12 +10029,6 @@
         "WorktreeDeveloperMenu": {
           "developer": "Geliştirici",
           "parkTerminal": "Terminali park et"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "screenshotsHint": "En fazla {{count}} ekran görüntüsü ekleyin; toplam {{maxSize}}",
-          "attachImages": "Ekle",
-          "preparing": "Ekler hazırlanıyor…",
-          "removeImage": "{{fileName}} kaldır"
         },
         "WorkspaceKanbanSearchField": {
           "bdb753c78d": "Eşleşen çalışma alanı yok",
@@ -11515,38 +11444,6 @@
           "noCoverage": "Yukarıdaki beceriyi yükleyin, ardından yeniden kontrol edin.",
           "partialCoverage": "Algılanan {{value1}} ajandan {{value0}} tanesinde bu beceri var."
         },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Tanılama dosyası oluştur",
-          "a5acaffdb6": "At",
-          "aca2c8a367": "Destek ekibine gönder",
-          "798b6f0be5": "İnceleme dosyasını aç",
-          "2ae9a6b63e": "Tamam",
-          "7f14a1733c": "Gönderilen dosyayı sil",
-          "2801d4ce22": "Referans kimliğini kopyala",
-          "d8be621237": "Önce inceleme dosyasını açın.",
-          "61676df223": "Tanılama bilgileri gönderildi. Bu referans kimliğini destek ekibiyle paylaşın: {{value0}}.",
-          "fd7b3891af": "İnceleme dosyasını açtınız ({{value0}}). Bu dosyayı destek ekibine gönderin veya atın.",
-          "62340d4439": "İnceleme dosyanız hazır ({{value0}}). Neyin gönderileceğini görmek için açın, ardından destek ekibine gönderip göndermeyeceğinize karar verin.",
-          "19ec5e29b3": "Son etkinliklerin ve hataların hassas bilgileri gizlenmiş dosyasını inceleyin. Göndermeyi seçene kadar hiçbir şey yüklenmez."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Uygulama tanılama bilgilerini destek ekibine gönder",
-          "c18cbe45df": "Gönderilen tanılama bilgileri silindi",
-          "7a4944595b": "Referans kimliği kopyalanamadı",
-          "13eb2c65a1": "Referans kimliği kopyalandı",
-          "860bca9ec9": "İnceleme dosyası atıldı",
-          "49fc6c80e8": "Tanılama bilgileri gönderildi",
-          "db3228e01a": "İnceleme dosyası açıldı",
-          "a2b3505c77": "İnceleme dosyası oluşturuldu"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "ortam değişkeni. Yeniden etkinleştirmek için değişkeni kaldırın ve yeniden başlatın.",
-          "79a0f3c16c": "Telemetri şu nedenle devre dışı:",
-          "e3970bbbf5": "Bir CI ortam değişkeni ayarlandığı için telemetri devre dışı. Değişkeni kaldırın ve yeniden başlatın.",
-          "fe904ac984": "Anonim kullanım verilerini paylaş",
-          "77410e0566": "Gizlilik politikası",
-          "8bfdd23a88": "Orca'yı geliştirmeye yardımcı olmak için anonim özellik kullanımı ve hata sayılarını gönderin."
-        },
         "QuickCommandsList": {
           "noSearchMatches": "Bu aramayla eşleşen komut yok."
         },
@@ -11918,7 +11815,6 @@
           "8b017f2506": "Deneysel",
           "499c1cd7f9": "Sorun giderme için düşük seviyeli uyumluluk ayarları.",
           "1c87f8d024": "Gelişmiş",
-          "c1b43dc4e2": "Anonim kullanım verileri ve telemetri kontrolleri.",
           "9b83cc62c2": "Terminalden başlatılan geliştirici araçları için macOS gizlilik erişimi.",
           "65660d4548": "macOS İzinleri",
           "c6c01ac209": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
@@ -11973,7 +11869,6 @@
           "4198aae333": "AI Sağlayıcı Hesapları",
           "3f3e11cb5d": "Bilgisayar Kullanımı",
           "084f34826d": "İstatistikler ve Kullanım",
-          "742ca66ea6": "Gizlilik ve Telemetri",
           "c2bb9fc528": "Yüzen Çalışma Alanı",
           "f1fddf7764": "Girdi ve Düzenleme",
           "d60b7f0e58": "Hızlı Komutlar"
@@ -13783,34 +13678,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "veri",
-            "e8bc614a18": "devre dışı bırak",
-            "d8191ae5ca": "ortam değişkeni",
-            "94e04427f6": "env",
-            "664f1a8984": "sürekli entegrasyon",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "izleme reddi",
-            "f7a2d9f137": "Telemetri iletimini devre dışı bırakan ortam değişkenleri.",
-            "e058a3c98d": "Telemetri ortam değişkenleri",
-            "1686c07fee": "destek",
-            "c0494ff48a": "tanılama",
-            "8b08f32366": "Uygulama tanılama ve destek paylaşımı denetimleri.",
-            "6d258d2ed6": "Tanılama",
-            "ead1deded2": "paylaş",
-            "27a27b2f63": "vazgeç",
-            "4d4bb76bf4": "katıl",
-            "b021b9cb81": "anonim",
-            "79c319948b": "kullanım",
-            "77d3180def": "telemetri",
-            "b707cc3981": "Anonim özellik kullanım olayları göndererek Orca'nın geliştirilmesine yardımcı olun.",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "analitik",
-            "10124159f1": "gizlilik",
-            "aa3b794c17": "Anonim ürün kullanım verileri, tanılama ve telemetri denetimleri.",
-            "a966af0840": "Gizlilik ve Telemetri",
-            "6776226be7": "Anonim Kullanım Verilerini Paylaş"
+            "ead1deded2": "paylaş"
           }
         },
         "quick": {
@@ -14662,13 +14530,6 @@
           "applyRuntimeChange": "Çalışma zamanı değişikliğini uygula",
           "distroMissingUnnamed": "Bu projenin WSL dağıtımı yüklü değil. Yüklü bir dağıtım seçin veya bu projeyi Windows'a geçirin.",
           "followsGlobalDefault": "Bu proje Ayarlar > Proje çalışma zamanı'ndaki varsayılanı izler."
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 ayarlı; uygulama tanılaması kapalı.",
-          "5ebb31e1fb": "CI'de çalışıyor; tanılama kapalı.",
-          "e27c8d45bf": "Tanılama bir ortam değişkeni tarafından devre dışı bırakıldı."
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "Başka bir kısayola basın veya iptal etmek için Esc tuşuna basın.",
@@ -20638,33 +20499,13 @@
       "crash": {
         "report": {
           "CrashReportDialog": {
-            "835037edc9": "Orca",
-            "8e24fe4f75": "Çökme raporu gönderildi.",
             "8b8473c544": "Çökme raporu kopyalandı.",
-            "765591798d": "Çökme raporları kontrol ediliyor...",
-            "ead6fc0510": "Otomatik bir çökme raporu alınmadı. Yine de ayrıntıları gönderebilir ve varsa son tanılama günlüklerini ekleyebilirsiniz."
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "Çökme raporu isteği tamamlanamadı; hata nedeni alınamadı.",
-              "ticketUploaded": "{{value0}} tanılama kaydı yüklendi ancak bağlantılandırılmadı.",
-              "uncheckDiagnostics": "\"Son tanılama günlüklerini ekle\" seçeneğinin işaretini kaldırıp tekrar deneyin veya ayrıntıları kopyalayın.",
-              "checkConnection": "Bağlantınızı kontrol edip tekrar deneyin veya ayrıntıları kopyalayın.",
-              "notSent": "Çökme raporu gönderilmedi",
-              "copyDetails": "Ayrıntıları Kopyala",
-              "sentWithoutDiagnostics": "Çökme raporu tanılama günlükleri olmadan gönderildi",
-              "diagnosticsReason": "Tanılama günlükleri eklenmedi: {{value0}}"
-            }
+            "765591798d": "Çökme raporları kontrol ediliyor..."
           },
           "copy": {
             "copyFailed": "Çökme raporu ayrıntıları kopyalanamadı."
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "Çökme bildir",
-            "uiErrorTitle": "Orca'da kurtarılabilir bir arayüz hatası oluştu",
-            "closedTitle": "Orca beklenmedik şekilde kapandı",
-            "reportDescription": "Gizliliğinizi koruyan bir çökme raporu gönderin. Varsa hassas bilgileri gizlenmiş son tanılama günlükleri de eklenir.",
-            "uiErrorDescription": "Hata veren arayüz bölümünü anlamamıza yardımcı olmak için gizliliğinizi koruyan bir tanılama raporu gönderin.",
             "reportNotesPlaceholder": "İsteğe bağlı: ne oldu?",
             "uiErrorNotesPlaceholder": "İsteğe bağlı: bu arayüz hatasından önce ne yapıyordunuz?",
             "renderError": "React render hatası",
@@ -22898,17 +22739,6 @@
             "window": {
               "title": "Orca Ajan Panosu"
             }
-          }
-        }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "Gönder",
-            "cancel": "İptal",
-            "title": "Bu dosya destek ekibine gönderilsin mi?",
-            "message": "Bu işlem, incelediğiniz ve hassas bilgileri gizlenmiş uygulama tanılama dosyasını yükler.",
-            "detail": "Tanılama kimliği: {{id}}\nTanılama kayıtları: {{records}}\nBoyut: {{sizeKb}} KB"
           }
         }
       }
@@ -26746,7 +26576,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "Bunu düzeltebilmemiz için gizliliği koruyan bir rapor gönderin.",
           "closedNotesQuestion": "Ne yapıyordunuz? (isteğe bağlı)"
         }
       }
@@ -29150,11 +28979,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "Diller",
-      "requestPrompt": "Orca'nın hangi dili desteklemesini istersiniz?",
-      "requestError": "İsteğiniz kaydedilemedi. Tekrar deneyin.",
       "retry": "Yeniden dene",
-      "requestAction": "Dil iste",
       "title": "Görüntüleme dili",
       "settingsError": "Ayarlarınız yüklenemedi.",
       "loadingSettings": "Ayarlar yükleniyor…",
@@ -34975,7 +34800,6 @@
     "description": "Yerleşik diller ve topluluk çevirileri. Çevrilmemiş metinler İngilizce gösterilir.",
     "continue": "Devam et",
     "done": "Tamam",
-    "requestRecorded": "Dil isteği kaydedildi.",
     "nowUsing": "Artık {{language}} kullanılıyor",
     "switchBack": "Geri dön",
     "changeFailed": "Dil değiştirilemedi. Yeniden deneyin.",
@@ -34990,8 +34814,6 @@
     "get": "Edin",
     "didNotLoad": "Yüklenemedi",
     "requestQuery": "“{{query}}” dilini iste",
-    "requestPlaceholder": "Ör. Polski, Tiếng Việt",
-    "requestDescription": "Hangi dili eklememizi istediğinizi belirtin. Dileyen herkes topluluk çevirisi de yayımlayabilir.",
     "turnOnPlugins": "Eklentiler bölümünde etkinleştir",
     "languageDidNotLoad": "{{language}} yüklenemedi.",
     "yourLanguage": "Diliniz",
@@ -35143,23 +34965,20 @@
   },
   "crashReport": {
     "freeze": {
-      "includeRedacted": "Kaydedilmiş donma raporunu ve son günlükleri ekle (maskelenmiş)",
-      "uncheckAttachments": "\"Kaydedilmiş donma raporunu ve son günlükleri ekle (maskelenmiş)\" seçeneğinin işaretini kaldırıp tekrar deneyin veya ayrıntıları kopyalayın.",
-      "attachmentsOmitted": "Kaydedilen donma raporu ve tanılama günlükleri eklenmedi: {{value0}}",
-      "description": "Ne olduğunu anlamamıza yardımcı olmak için kaydedilen donma raporunu gönderin.",
-      "notSent": "Donma raporu gönderilmedi",
-      "notes": "İsteğe bağlı: Orca donmadan önce ne yapıyordunuz?",
-      "sent": "Donma raporu gönderildi.",
-      "sentWithoutAttachments": "Ayrıntılar, kayıtlı donma raporu ve tanılama günlükleri olmadan gönderildi",
-      "summary": "Orca yanıt vermeyi durdurdu",
-      "title": "Donma bildir"
+      "summary": "Orca yanıt vermeyi durdurdu"
     },
-    "includeRecentLogsRedacted": "Son günlükleri ekle (maskelenmiş)",
     "details": "Ayrıntılar",
     "copyDetails": "Ayrıntıları kopyala",
-    "dontSend": "Gönderme",
-    "sending": "Gönderiliyor…",
-    "sendReport": "Raporu gönder"
+    "local": {
+      "title": "Çökme tanılaması",
+      "menu": "Çökme tanılaması…",
+      "description": "Raporlar bu cihazda kalır. Ayrıntıları ve notlarınızı kopyalayabilirsiniz.",
+      "empty": "Yakın tarihli rapor bulunamadı. Sistem bilgilerini ve notlarınızı kopyalayabilirsiniz.",
+      "freeze": "Donma tanılaması",
+      "notes": "Uygulama donmadan önce ne yapıyordunuz? (isteğe bağlı)",
+      "uiError": "Arayüzde düzeltilebilir bir hata oluştu",
+      "closed": "Uygulama beklenmedik şekilde kapandı"
+    }
   },
   "agentCliUpdate": {
     "managedStatus": "Yönetiliyor",
@@ -35621,8 +35440,7 @@
   },
   "crashReporting": {
     "errors": {
-      "diagnosticsTooLargeToCopy": "Çökme tanılama verileri güvenli bir şekilde kopyalamak için fazla büyük.",
-      "submissionInProgress": "Çökme raporu gönderimi zaten devam ediyor."
+      "diagnosticsTooLargeToCopy": "Çökme tanılama verileri güvenli bir şekilde kopyalamak için fazla büyük."
     }
   },
   "web": {

@@ -1,7 +1,3 @@
-// Keep diagnostics isolated from product telemetry, including duplicated CI detection.
-// DNT/ORCA_TELEMETRY_DISABLED disable uploads but retain local logs;
-// ORCA_DIAGNOSTICS_DISABLED and CI disable both.
-
 import {
   createLocalFileSink,
   DEFAULT_MAX_FILES,
@@ -15,13 +11,6 @@ import {
   type CollectBundleOptions,
   type CollectedBundle
 } from './bundle'
-import {
-  deleteBundle as _deleteBundle,
-  uploadBundle as _uploadBundle,
-  type DeleteBundleOptions,
-  type UploadBundleOptions,
-  type UploadBundleResult
-} from './diagnostic-bundle-upload'
 import { setActiveSink, startSpan } from './tracer'
 import { setSecurePathHardeningReporter } from '../../shared/secure-storage/secure-path-hardening-report'
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
@@ -39,12 +28,7 @@ const CI_ENV_VARS = [
 
 export type ObservabilityConsent = {
   readonly localFileEnabled: boolean
-  readonly bundleEnabled: boolean
-  readonly disabledReason?:
-    | 'do_not_track'
-    | 'orca_telemetry_disabled'
-    | 'orca_diagnostics_disabled'
-    | 'ci'
+  readonly disabledReason?: 'orca_diagnostics_disabled' | 'ci'
 }
 
 function envOn(name: string): boolean {
@@ -61,38 +45,13 @@ function inCI(): boolean {
 }
 
 export function resolveObservabilityConsent(): ObservabilityConsent {
-  const dnt = envOn('DO_NOT_TRACK')
-  const orcaDisabled = envOn('ORCA_TELEMETRY_DISABLED')
-  const diagnosticsDisabled = envOn('ORCA_DIAGNOSTICS_DISABLED')
-  const ci = inCI()
-
-  if (ci) {
-    return {
-      localFileEnabled: false,
-      bundleEnabled: false,
-      disabledReason: 'ci'
-    }
+  if (inCI()) {
+    return { localFileEnabled: false, disabledReason: 'ci' }
   }
-  if (diagnosticsDisabled) {
-    return {
-      localFileEnabled: false,
-      bundleEnabled: false,
-      disabledReason: 'orca_diagnostics_disabled'
-    }
+  if (envOn('ORCA_DIAGNOSTICS_DISABLED')) {
+    return { localFileEnabled: false, disabledReason: 'orca_diagnostics_disabled' }
   }
-  if (dnt || orcaDisabled) {
-    // DNT gates network traffic; local files remain on this machine.
-    return {
-      localFileEnabled: true,
-      bundleEnabled: false,
-      disabledReason: dnt ? 'do_not_track' : 'orca_telemetry_disabled'
-    }
-  }
-
-  return {
-    localFileEnabled: true,
-    bundleEnabled: true
-  }
+  return { localFileEnabled: true }
 }
 
 export { getTraceFilePath } from './logs-directory'
@@ -162,7 +121,6 @@ export async function shutdownObservability(): Promise<void> {
 
 export type DiagnosticsStatus = {
   readonly localFileEnabled: boolean
-  readonly bundleEnabled: boolean
   readonly traceFilePath: string
   readonly traceFamilySize: number
   readonly disabledReason?: ObservabilityConsent['disabledReason']
@@ -174,23 +132,20 @@ export function getDiagnosticsStatus(): DiagnosticsStatus {
   const traceFamilySize = c.localFileEnabled ? getRotatedFamilySize(traceFilePath) : 0
   return {
     localFileEnabled: c.localFileEnabled,
-    bundleEnabled: c.bundleEnabled,
     traceFilePath,
     traceFamilySize,
     ...(c.disabledReason ? { disabledReason: c.disabledReason } : {})
   }
 }
 
-/** Never include install_id: bundles use independent submission IDs. */
 export async function collectDiagnosticBundle(
   meta: Pick<
     CollectBundleOptions,
-    'appVersion' | 'platform' | 'arch' | 'osRelease' | 'orcaChannel' | 'lookbackMinutes'
-  > & { nativeHangCaptureId?: string }
+    'appVersion' | 'platform' | 'arch' | 'osRelease' | 'lookbackMinutes'
+  >
 ): Promise<CollectedBundle> {
   // Flush before collection so the bundle includes the user’s latest action.
   await sink?.flushAsync()
-  const { nativeHangCaptureId, ...bundleMeta } = meta
   let nativeHangRecord: Record<string, unknown> | undefined
   if (process.platform === 'darwin' && resolveObservabilityConsent().localFileEnabled) {
     const [captures, paths] = await Promise.all([
@@ -198,14 +153,11 @@ export async function collectDiagnosticBundle(
       import('../persistence/loading-store/user-data-path')
     ])
     const capture = await captures.readNativeHangCapture(
-      captures.nativeHangCaptureDirectory(paths.getCanonicalUserDataPath()),
-      nativeHangCaptureId
+      captures.nativeHangCaptureDirectory(paths.getCanonicalUserDataPath())
     )
     nativeHangRecord = capture
       ? { type: 'native-hang-capture', status: 'complete', ...capture.artifact }
-      : nativeHangCaptureId
-        ? { type: 'native-hang-capture', status: 'unavailable', captureId: nativeHangCaptureId }
-        : undefined
+      : undefined
   }
   return _collectBundle({
     traceFilePath: getTraceFilePath(),
@@ -213,17 +165,7 @@ export async function collectDiagnosticBundle(
     // The daemon writes a separate file; collection does not glob the directory.
     daemonLogFilePath: getDaemonLogFilePath(),
     daemonLogMaxFiles: DAEMON_LOG_MAX_FILES,
-    ...bundleMeta,
+    ...meta,
     nativeHangRecord
   })
-}
-
-export async function uploadDiagnosticBundle(
-  opts: UploadBundleOptions
-): Promise<UploadBundleResult> {
-  return _uploadBundle(opts)
-}
-
-export async function deleteDiagnosticBundle(opts: DeleteBundleOptions): Promise<void> {
-  return _deleteBundle(opts)
 }

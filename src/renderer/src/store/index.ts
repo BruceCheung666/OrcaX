@@ -53,7 +53,6 @@ import { createRecentlyClosedTerminalTabsSlice } from './terminals/tabs/recently
 import { createRecentlyClosedTabsSlice } from './slices/tabs/recently-closed-tabs'
 import { createOrcaProfilesSlice } from './slices/orca-profiles/create-orca-profiles-slice'
 import { createNewIssueDraftSlice } from './slices/task-creation/new-issue-draft'
-import { createFeedbackDraftSlice } from './slices/feedback/feedback-draft'
 import { createTaskCreationDraftsSlice } from './slices/task-creation/task-creation-drafts'
 import { createRemoteServerUpdatesSlice } from './slices/runtime-host-updates/remote-server-updates'
 import { createAgentCliUpdatesSlice } from './slices/runtime-host-updates/agent-cli-updates'
@@ -156,7 +155,6 @@ export const useAppStore = createChunkedStore<AppState>()(
               ...createRecentlyClosedTabsSlice(...a),
               ...createOrcaProfilesSlice(...a),
               ...createNewIssueDraftSlice(...a),
-              ...createFeedbackDraftSlice(...a),
               ...createTaskCreationDraftsSlice(...a),
               ...createRemoteServerUpdatesSlice(...a),
               ...createAgentCliUpdatesSlice(...a),

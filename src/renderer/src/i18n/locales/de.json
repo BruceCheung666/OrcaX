@@ -1,6 +1,7 @@
 {
   "distribution": {
-    "githubReleases": "GitHub Releases"
+    "githubReleases": "GitHub Releases",
+    "githubIssues": "GitHub Issues öffnen"
   },
   "agentLaunch": {
     "connectSsh": "Verbinde dich mit dem SSH-Host dieses Arbeitsbereichs und versuche es erneut.",
@@ -2067,23 +2068,6 @@
         "missingHost": "Die Proxy-URL muss einen Host enthalten."
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "das Erstellen von Dateien zur Prüfung ist deaktiviert",
-        "sendingDisabled": "das Senden von Diagnosedaten ist deaktiviert",
-        "sendingNotConfigured": "das Senden von Diagnosedaten ist für diesen Build nicht konfiguriert",
-        "expiredBeforeSending": "die Datei zur Prüfung ist abgelaufen; vor dem Senden eine neue erstellen",
-        "expiredBeforeOpening": "die Datei zur Prüfung ist abgelaufen; vor dem Öffnen eine neue erstellen",
-        "previewNotOpened": "die Datei zur Prüfung vor dem Senden öffnen",
-        "previewOpenFailed": "die Datei zur Prüfung konnte nicht geöffnet werden",
-        "deleteNotConfigured": "der Upload-Endpunkt für Diagnosedaten ist für diesen Build nicht konfiguriert",
-        "createFailed": "Datei zur Prüfung konnte nicht erstellt werden",
-        "openFailed": "Datei zur Prüfung konnte nicht geöffnet werden",
-        "sendFailed": "Diagnosedaten konnten nicht gesendet werden",
-        "discardFailed": "Datei zur Prüfung konnte nicht verworfen werden",
-        "deleteFailed": "Gesendete Diagnosedaten konnten nicht gelöscht werden"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "Repository-Symbole müssen PNG-Dateien sein.",
@@ -3413,6 +3397,18 @@
         "readFailed": "Konfiguration konnte nicht gelesen werden: {{message}}",
         "readFileFallback": "Konfigurationsdatei konnte nicht gelesen werden"
       }
+    },
+    "localDiagnostics": {
+      "title": "Datenschutz und Diagnose",
+      "description": "Protokolle bleiben auf diesem Gerät. Nutzungsstatistiken und Diagnoseberichte werden nicht hochgeladen.",
+      "log": "Lokale Diagnoseprotokolle",
+      "details": "Exportiert bis zu 30 Minuten Protokolle mit geschwärzten Daten und, falls vorhanden, den letzten Bericht über ein Einfrieren der App.",
+      "export": "Diagnose exportieren",
+      "exporting": "Export läuft…",
+      "saved": "Diagnose gespeichert",
+      "failed": "Diagnose konnte nicht exportiert werden",
+      "disabled": "Die lokale Diagnose ist durch die Umgebung deaktiviert.",
+      "unavailable": "Die lokale Diagnose ist hier nicht verfügbar."
     }
   },
   "menu": {
@@ -3420,7 +3416,6 @@
     "settings": "Einstellungen",
     "exploreOrca": "Orca erkunden",
     "gettingStarted": "Erste Schritte mit Orca",
-    "reportCrash": "Absturz melden…",
     "file": "Datei",
     "exit": "Beenden",
     "quitApp": "{{appName}} beenden",
@@ -4328,23 +4323,6 @@
       "pluginCommandKeybindings": {
         "group": "Plugins"
       },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "fallbackName": "Bildanhang",
-            "unsupportedType": "{{fileName}} hat keinen unterstützten Bildtyp.",
-            "empty": "{{fileName}} ist leer.",
-            "tooLarge": "{{fileName}} ist größer als {{maxSize}}.",
-            "tooMany": "Es können bis zu {{maxCount}} Bilder angehängt werden.",
-            "totalTooLarge": "Mit {{fileName}} würden die Anhänge insgesamt {{maxSize}} überschreiten.",
-            "dimensionsTooLarge": "Die Abmessungen von {{fileName}} sind zu groß für eine sichere Vorschau.",
-            "invalidImage": "{{fileName}} ist kein gültiges Bild in einem unterstützten Format.",
-            "additionalErrors_one": "{{count}} weiteres Bild konnte nicht angehängt werden.",
-            "additionalErrors_other": "{{count}} weitere Bilder konnten nicht angehängt werden.",
-            "compressed": "{{fileName}} wurde von {{originalSize}} auf {{size}} komprimiert, um das Anhangslimit einzuhalten."
-          }
-        }
-      },
       "activateAiVaultStructuredSession": {
         "gone": "Dieser Chat befindet sich nicht mehr auf diesem Host und kann hier daher nicht erneut geöffnet werden.",
         "hostCannotOpen": "Dieser Chat kann erst nach einer Aktualisierung von Orca erneut geöffnet werden.",
@@ -4788,8 +4766,6 @@
         "225071c560": "Experimentell",
         "e338c507c1": "Systemnahe Kompatibilitätseinstellungen zur Fehlerbehebung.",
         "580a04cd81": "Erweitert",
-        "8400cfe1c1": "Anonyme Nutzungsdaten und Telemetrieeinstellungen.",
-        "3618579df6": "Datenschutz & Telemetrie",
         "65ec7d1968": "macOS-Datenschutzberechtigungen für Entwicklerwerkzeuge, die im Terminal gestartet werden.",
         "d91ae31fbd": "macOS-Berechtigungen",
         "95a1886d94": "Terminals und Agenten vom Smartphone aus steuern.",
@@ -4916,15 +4892,6 @@
       "CodexRestartChip": {
         "c72a5fb234": "Neu starten",
         "6133594b12": "Bisheriges Konto beibehalten"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "Hinweis verwerfen",
-        "94cc673726": "Bestätigen",
-        "fc5cc29955": "Nicht teilnehmen",
-        "d1deebb050": "Datenschutzerklärung",
-        "958d2cc31b": "Anonyme Zählungen der genutzten Funktionen helfen uns, die weitere Entwicklung zu priorisieren. Keine Dateiinhalte, Prompts, Terminalausgaben oder sonstigen Daten, die Rückschlüsse auf die Person zulassen. Jederzeit unter Einstellungen -> Datenschutz & Telemetrie änderbar.",
-        "9784b4d7bc": "Mitentscheiden, was als Nächstes entwickelt wird",
-        "fcbee32f08": "Telemetriehinweis"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "Keine Dateien geändert.",
@@ -9225,35 +9192,6 @@
           "notImported": "Nicht importiert",
           "notImportedHint": "Für diese Einstellungen gibt es in Orca keine Entsprechung, sie werden nicht gespeichert."
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "Abbrechen",
-          "8de03e23c5": "Nur das eingegebene Feedback senden oder `gh` verbinden, um die GitHub-Identität einzuschließen.",
-          "d20439c560": "GitHub-Identität wird geprüft…",
-          "5b120b9634": "Anonym senden",
-          "c9e5ea0791": "GitHub:",
-          "d46ddd66fc": "Was könnten wir verbessern?",
-          "3460258a54": "Auf X folgen",
-          "26108d3699": "Discord beitreten",
-          "d245c4ef6c": "GitHub-Issues",
-          "9b33530b3d": "Weitere Kontaktmöglichkeiten",
-          "a828fa4aee": "Mitteilen, was funktioniert, was nicht funktioniert oder was Orca als Nächstes können sollte.",
-          "0eb643f07f": "Feedback senden",
-          "60b721e857": "Feedback konnte nicht gesendet werden. Bitte erneut versuchen.",
-          "7a46c228b8": "Danke für das Feedback.",
-          "f2e42e1307": "Senden",
-          "69969ba364": "Wird gesendet…",
-          "imageReadFailed": "Die angehängten Bilder konnten nicht gelesen werden. Erneut anhängen.",
-          "attachWhileSending": "Vor dem Anhängen weiterer Bilder warten, bis das aktuelle Feedback vollständig gesendet wurde.",
-          "imagesNotDelivered": "Feedback gesendet, aber die Zustellung der Bilder konnte nicht bestätigt werden.",
-          "imagesRejected": "Feedback gesendet. Die Screenshots waren für den Upload zu groß und wurden nicht beigefügt.",
-          "imagesNotIncluded": "Feedback gesendet. Die Screenshots konnten nicht hochgeladen werden und wurden nicht beigefügt.",
-          "updateFirstTitle": "Orca zuerst aktualisieren?",
-          "updateFirstDescription": "Neue Version {{version}} ist verfügbar und behebt das vielleicht schon.",
-          "updateFirstScreenshotsLost": "Screenshots gehen beim Neustart verloren.",
-          "sendAnyway": "Trotzdem senden",
-          "updateFirstStopped": "Das Update wurde nicht abgeschlossen.",
-          "updateFirstTextKept": "Dein Text ist wieder da, wenn du das nächste Mal Feedback sendest."
-        },
         "SidebarFilter": {
           "e3b3898218": "Projekt hinzufügen",
           "92a23e6d07": "Filter zurücksetzen",
@@ -9311,19 +9249,16 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Orca neu starten",
           "29c56f30ee": "Nach Updates suchen",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "Änderungsprotokoll",
           "cdc87f897e": "Dokumentation",
           "e565171a7c": "Tastenkürzel",
-          "4cf5b868d7": "Feedback senden",
           "a428c25998": "Einstellungen",
           "2991a0106c": "Hilfe",
           "4e8f5710d3": "Orca konnte nicht neu gestartet werden.",
           "5161eef55d": "Orca wird neu gestartet…",
           "f8a2c91d4e": "Meilensteine",
-          "b7e4d2a19c": "Einstieg",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Einstieg"
         },
         "SidebarToolbar": {
           "87d0064026": "Arbeitsbereichsübersicht in die untere Leiste verschoben",
@@ -10096,12 +10031,6 @@
         "WorktreeDeveloperMenu": {
           "developer": "Entwickler",
           "parkTerminal": "Terminal parken"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "screenshotsHint": "Bis zu {{count}} Screenshots anhängen, insgesamt {{maxSize}}",
-          "attachImages": "Anhängen",
-          "preparing": "Anhänge werden vorbereitet…",
-          "removeImage": "{{fileName}} entfernen"
         },
         "WorkspaceKanbanSearchField": {
           "bdb753c78d": "Keine passenden Arbeitsbereiche",
@@ -11509,38 +11438,6 @@
           "noCoverage": "Den Skill oben installieren und anschließend erneut prüfen.",
           "partialCoverage": "{{value0}} von {{value1}} erkannten Agenten verfügen über den Skill."
         },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Diagnosedatei erstellen",
-          "a5acaffdb6": "Verwerfen",
-          "aca2c8a367": "An den Support senden",
-          "798b6f0be5": "Datei zur Prüfung öffnen",
-          "2ae9a6b63e": "Abschließen",
-          "7f14a1733c": "Gesendete Datei löschen",
-          "2801d4ce22": "Referenz-ID kopieren",
-          "d8be621237": "Zuerst die Datei zur Prüfung öffnen.",
-          "61676df223": "Diagnosedaten gesendet. Diese Referenz-ID an den Support weitergeben: {{value0}}.",
-          "fd7b3891af": "Die Datei zur Prüfung ({{value0}}) wurde geöffnet. Die Datei an den Support senden oder verwerfen.",
-          "62340d4439": "Die Datei zur Prüfung ist bereit ({{value0}}). Öffnen, um den vorgesehenen Inhalt zu prüfen, und anschließend entscheiden, ob sie an den Support gesendet werden soll.",
-          "19ec5e29b3": "Eine bereinigte Datei mit aktuellen Aktivitäten und Fehlern prüfen. Erst wenn du sie sendest, wird etwas hochgeladen."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "App-Diagnosedaten an den Support senden",
-          "c18cbe45df": "Gesendete Diagnosedaten gelöscht",
-          "7a4944595b": "Referenz-ID konnte nicht kopiert werden",
-          "13eb2c65a1": "Referenz-ID kopiert",
-          "860bca9ec9": "Datei zur Prüfung verworfen",
-          "49fc6c80e8": "Diagnosedaten gesendet",
-          "db3228e01a": "Datei zur Prüfung geöffnet",
-          "a2b3505c77": "Datei zur Prüfung erstellt"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "deaktiviert. Zum erneuten Aktivieren die Variable entfernen und neu starten.",
-          "79a0f3c16c": "Telemetrie ist durch die Umgebungsvariable",
-          "e3970bbbf5": "Telemetrie ist deaktiviert, weil eine CI-Umgebungsvariable gesetzt ist. Die Variable entfernen und neu starten.",
-          "fe904ac984": "Anonyme Nutzungsdaten teilen",
-          "77410e0566": "Datenschutzerklärung",
-          "8bfdd23a88": "Anonyme Zählwerte zur Funktionsnutzung und zu Fehlern senden, um Orca zu verbessern."
-        },
         "QuickCommandsList": {
           "noSearchMatches": "Keine Befehle entsprechen dieser Suche."
         },
@@ -11912,7 +11809,6 @@
           "8b017f2506": "Experimentell",
           "499c1cd7f9": "Systemnahe Kompatibilitätseinstellungen zur Fehlerbehebung.",
           "1c87f8d024": "Erweitert",
-          "c1b43dc4e2": "Anonyme Nutzungsdaten und Telemetrieeinstellungen.",
           "9b83cc62c2": "macOS-Datenschutzberechtigungen für Entwicklerwerkzeuge, die im Terminal gestartet werden.",
           "65660d4548": "macOS-Berechtigungen",
           "c6c01ac209": "Terminals und Agenten vom Smartphone aus steuern.",
@@ -11967,7 +11863,6 @@
           "4198aae333": "Konten bei KI-Anbietern",
           "3f3e11cb5d": "Computersteuerung",
           "084f34826d": "Statistiken & Nutzung",
-          "742ca66ea6": "Datenschutz & Telemetrie",
           "c2bb9fc528": "Schwebender Arbeitsbereich",
           "f1fddf7764": "Eingabe & Bearbeitung",
           "d60b7f0e58": "Schnellbefehle"
@@ -13777,34 +13672,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "Daten",
-            "e8bc614a18": "Deaktivieren",
-            "d8191ae5ca": "Umgebungsvariable",
-            "94e04427f6": "env",
-            "664f1a8984": "Kontinuierliche Integration",
-            "5854a5c752": "CI",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "Nicht verfolgen",
-            "f7a2d9f137": "Umgebungsvariablen, die die Übertragung von Telemetriedaten deaktivieren.",
-            "e058a3c98d": "Telemetrie-Umgebungsvariablen",
-            "1686c07fee": "Support",
-            "c0494ff48a": "Diagnose",
-            "8b08f32366": "App-Diagnose und Einstellungen zum Teilen von Daten mit dem Support.",
-            "6d258d2ed6": "Diagnose",
-            "ead1deded2": "teilen",
-            "27a27b2f63": "Widersprechen",
-            "4d4bb76bf4": "Einwilligen",
-            "b021b9cb81": "Anonym",
-            "79c319948b": "Nutzung",
-            "77d3180def": "Telemetrie",
-            "b707cc3981": "Zur Verbesserung von Orca anonyme Ereignisse zur Funktionsnutzung senden.",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "Analyse",
-            "10124159f1": "Datenschutz",
-            "aa3b794c17": "Anonyme Produktnutzungsdaten, Diagnosen und Telemetrie-Einstellungen.",
-            "a966af0840": "Datenschutz & Telemetrie",
-            "6776226be7": "Anonyme Nutzungsdaten teilen"
+            "ead1deded2": "teilen"
           }
         },
         "quick": {
@@ -14656,13 +14524,6 @@
           "applyRuntimeChange": "Änderung der Laufzeitumgebung anwenden",
           "distroMissingUnnamed": "Die WSL-Distribution dieses Projekts ist nicht installiert. Wähle eine installierte Distribution oder stelle dieses Projekt auf Windows um.",
           "followsGlobalDefault": "Dieses Projekt folgt der Standardeinstellung unter Einstellungen > Projektlaufzeitumgebung."
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ist gesetzt – das Erstellen und Senden von Diagnosedateien ist deaktiviert.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 ist gesetzt – das Erstellen und Senden von Diagnosedateien ist deaktiviert.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 ist gesetzt – die App-Diagnose ist ausgeschaltet.",
-          "5ebb31e1fb": "Ausführung in CI – die Diagnose ist ausgeschaltet.",
-          "e27c8d45bf": "Die Diagnose ist durch eine Umgebungsvariable deaktiviert."
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "Ein anderes Tastenkürzel drücken oder mit Esc abbrechen.",
@@ -20637,33 +20498,13 @@
       "crash": {
         "report": {
           "CrashReportDialog": {
-            "835037edc9": "Orca",
-            "8e24fe4f75": "Absturzbericht gesendet.",
             "8b8473c544": "Absturzbericht kopiert.",
-            "765591798d": "Es wird nach Absturzberichten gesucht…",
-            "ead6fc0510": "Es wurde kein automatischer Absturzbericht erfasst. Details können dennoch gesendet und aktuelle Diagnoseprotokolle beigefügt werden, sofern verfügbar."
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "Die Anfrage zum Absturzbericht ist fehlgeschlagen, bevor ein Grund zurückgegeben wurde.",
-              "ticketUploaded": "Diagnoseticket {{value0}} wurde hochgeladen, aber nicht verknüpft.",
-              "uncheckDiagnostics": "„Aktuelle Diagnoseprotokolle anhängen“ deaktivieren und erneut versuchen oder die Details kopieren.",
-              "checkConnection": "Verbindung prüfen und erneut versuchen oder die Details kopieren.",
-              "notSent": "Absturzbericht wurde nicht gesendet",
-              "copyDetails": "Details kopieren",
-              "sentWithoutDiagnostics": "Absturzbericht ohne Diagnoseprotokolle gesendet",
-              "diagnosticsReason": "Diagnoseprotokolle wurden nicht angehängt: {{value0}}"
-            }
+            "765591798d": "Es wird nach Absturzberichten gesucht…"
           },
           "copy": {
             "copyFailed": "Die Details des Absturzberichts konnten nicht kopiert werden."
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "Absturz melden",
-            "uiErrorTitle": "In Orca ist ein behebbarer Fehler der Benutzeroberfläche aufgetreten",
-            "closedTitle": "Orca wurde unerwartet geschlossen",
-            "reportDescription": "Datenschutzfreundlichen Absturzbericht senden. Aktuelle bereinigte Diagnoseprotokolle werden beigefügt, sofern verfügbar.",
-            "uiErrorDescription": "Datenschutzfreundlichen Diagnosebericht senden, um den Fehler im betroffenen Bereich der Benutzeroberfläche besser zu verstehen.",
             "reportNotesPlaceholder": "Optional: Was ist passiert?",
             "uiErrorNotesPlaceholder": "Optional: Welche Aktionen wurden vor diesem Fehler in der Benutzeroberfläche ausgeführt?",
             "renderError": "React-Renderfehler",
@@ -22905,17 +22746,6 @@
             "window": {
               "title": "Orca-Agenten-Dashboard"
             }
-          }
-        }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "Senden",
-            "cancel": "Abbrechen",
-            "title": "Diese Datei an den Support senden?",
-            "message": "Dadurch wird die geprüfte, geschwärzte App-Diagnosedatei hochgeladen.",
-            "detail": "Diagnose-ID: {{id}}\nDiagnoseeinträge: {{records}}\nGröße: {{sizeKb}} KB"
           }
         }
       }
@@ -26824,7 +26654,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "Sende einen datenschutzfreundlichen Bericht, damit wir das beheben können.",
           "closedNotesQuestion": "Was hast du gerade gemacht? (optional)"
         }
       }
@@ -29432,11 +29261,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "Sprachen",
-      "requestPrompt": "Welche Sprache soll Orca unterstützen?",
-      "requestError": "Die Anfrage konnte nicht erfasst werden. Erneut versuchen.",
       "retry": "Erneut versuchen",
-      "requestAction": "Sprache anfragen",
       "title": "Anzeigesprache",
       "settingsError": "Die Einstellungen konnten nicht geladen werden.",
       "loadingSettings": "Einstellungen werden geladen…",
@@ -35023,23 +34848,20 @@
   },
   "crashReport": {
     "freeze": {
-      "includeRedacted": "Gespeicherten Freeze-Bericht und aktuelle Protokolle anhängen (bereinigt)",
-      "uncheckAttachments": "Entferne das Häkchen bei „Gespeicherten Freeze-Bericht und aktuelle Protokolle anhängen (bereinigt)“ und versuche es erneut, oder kopiere die Details.",
-      "attachmentsOmitted": "Der gespeicherte Freeze-Bericht und die Diagnoseprotokolle wurden nicht angehängt: {{value0}}",
-      "description": "Sende den gespeicherten Freeze-Bericht, damit wir verstehen, was passiert ist.",
-      "notSent": "Freeze-Bericht wurde nicht gesendet",
-      "notes": "Optional: Was hast du gemacht, bevor Orca eingefroren ist?",
-      "sent": "Freeze-Bericht gesendet.",
-      "sentWithoutAttachments": "Details ohne den gespeicherten Freeze-Bericht oder Diagnoseprotokolle gesendet",
-      "summary": "Orca reagiert nicht mehr",
-      "title": "Einfrieren melden"
+      "summary": "Orca reagiert nicht mehr"
     },
-    "includeRecentLogsRedacted": "Aktuelle Protokolle anhängen (bereinigt)",
     "details": "Details",
     "copyDetails": "Details kopieren",
-    "dontSend": "Nicht senden",
-    "sending": "Wird gesendet…",
-    "sendReport": "Bericht senden"
+    "local": {
+      "title": "Absturzdiagnose",
+      "menu": "Absturzdiagnose…",
+      "description": "Berichte bleiben auf diesem Gerät. Du kannst die Details und deine Notizen kopieren.",
+      "empty": "Kein aktueller Bericht gefunden. Du kannst Systeminformationen und deine Notizen kopieren.",
+      "freeze": "Diagnose bei eingefrorener App",
+      "notes": "Was hast du gemacht, bevor die App eingefroren ist? (optional)",
+      "uiError": "Ein behebbarer Fehler ist in der Oberfläche aufgetreten",
+      "closed": "Die App wurde unerwartet beendet"
+    }
   },
   "tabBar": {
     "createRow": {
@@ -35090,7 +34912,6 @@
     "description": "Integrierte Sprachen und Community-Übersetzungen. Nicht übersetzter Text bleibt auf Englisch.",
     "continue": "Fortfahren",
     "done": "Fertig",
-    "requestRecorded": "Sprachwunsch erfasst.",
     "nowUsing": "Jetzt auf {{language}}",
     "switchBack": "Zurückwechseln",
     "changeFailed": "Die Sprache konnte nicht geändert werden. Versuche es erneut.",
@@ -35105,8 +34926,6 @@
     "get": "Laden",
     "didNotLoad": "Nicht geladen",
     "requestQuery": "„{{query}}“ anfragen",
-    "requestPlaceholder": "z. B. Polski, Tiếng Việt",
-    "requestDescription": "Sag uns, welche Sprache hinzukommen soll. Jeder kann außerdem eine Community-Übersetzung veröffentlichen.",
     "turnOnPlugins": "In Plugins aktivieren",
     "languageDidNotLoad": "{{language}} wurde nicht geladen.",
     "yourLanguage": "Deine Sprache",
@@ -35637,8 +35456,7 @@
   },
   "crashReporting": {
     "errors": {
-      "diagnosticsTooLargeToCopy": "Absturzdiagnosedaten sind zu groß für ein sicheres Kopieren.",
-      "submissionInProgress": "Ein Absturzbericht wird bereits übermittelt."
+      "diagnosticsTooLargeToCopy": "Absturzdiagnosedaten sind zu groß für ein sicheres Kopieren."
     }
   },
   "web": {

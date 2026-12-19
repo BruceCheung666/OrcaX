@@ -18,7 +18,6 @@ import {
 import { McpStaleTerminalsStartupOffer } from '../components/settings/mcp-servers/McpStaleTerminalsStartupOffer'
 import { LanguagePackDiscoveryHost } from '../components/languages/LanguagePackDiscoveryHost'
 import { PluginInstallTrustDialogHost } from '../components/plugins/dialogs/PluginInstallTrustDialogHost'
-import { TelemetryFirstLaunchSurface } from '../components/onboarding/telemetry/TelemetryFirstLaunchSurface'
 import { ZoomOverlay } from './chrome/ZoomOverlay'
 import { HistorySwipeIndicator } from './chrome/HistorySwipeIndicator'
 import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
@@ -104,7 +103,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
     (s) => surfaceSettings.selectAppRootSurfaceVoiceEnabled(s) || s.dictationState !== 'idle'
   )
   const petEnabled = useAppStore(surfaceSettings.selectAppRootSurfacePetEnabled)
-  const telemetryOptedIn = useAppStore(surfaceSettings.selectAppRootSurfaceTelemetryOptedIn)
   const statusBarVisible = useAppStoreKey('statusBarVisible')
   const persistedUIReady = useAppStoreKey('persistedUIReady')
   useWorkspaceDialogPreloads(persistedUIReady)
@@ -299,10 +297,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         onboardingVisible={onboardingGate.shouldRender}
       />
       <PluginInstallTrustDialogHost />
-      {/* Mount once per session; the internal gate selects pre-telemetry users (telemetry-plan.md §First-launch experience). */}
-      <OverlayBoundary boundaryId="overlay.telemetry-first-launch" resetKey={telemetryOptedIn}>
-        <TelemetryFirstLaunchSurface />
-      </OverlayBoundary>
       <OverlayBoundary boundaryId="overlay.zoom" resetKey={activeView}>
         <ZoomOverlay />
       </OverlayBoundary>

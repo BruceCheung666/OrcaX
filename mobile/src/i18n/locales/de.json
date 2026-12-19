@@ -2542,14 +2542,8 @@
         "reconnecting": "Wird erneut verbunden",
         "authFailed": "Erneute Kopplung erforderlich"
       },
-      "sendReport": "Bericht an Orca senden",
-      "sendHint": "Bereinigt: niemals Terminalinhalte oder Zugangsdaten.",
       "connectionLog": "Verbindungsprotokoll",
       "pickComputer": "Verbindungsprotokoll für {{name}}, Computer auswählen",
-      "more": "Weitere Aktionen",
-      "retrySending": "Erneut senden",
-      "sending": "Wird gesendet…",
-      "sent": "Diagnosedaten gesendet",
       "stateWithAttempt": "{{state}} · Versuch {{attempts}}"
     },
     "mobileWebBundleProbeRow": {

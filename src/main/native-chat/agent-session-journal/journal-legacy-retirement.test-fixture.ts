@@ -1,3 +1,4 @@
+import type { LegacyJournalRetirementEvent } from './journal-legacy-retirement-outcome'
 import { existsSync, mkdtempSync, rmSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -285,4 +286,14 @@ export async function profile(
     ensured,
     failOnce
   }
+}
+
+export function recordRetirementDiagnostics(): LegacyJournalRetirementEvent[] {
+  const events: LegacyJournalRetirementEvent[] = []
+  vi.spyOn(console, 'warn').mockImplementation((message, record) => {
+    if (message === '[agent-session-journal] old chat journal:') {
+      events.push(record)
+    }
+  })
+  return events
 }

@@ -26,7 +26,7 @@ import type { AutomationsApi } from './api/automations/automation-api'
 import type { BrowserApi } from './api/browser/browser-api'
 import type { CliApi } from './api/cli-install/cli-install-api'
 import type { OrcaUninstallApi } from './api/orca-uninstall/orca-uninstall-api'
-import type { CrashReportsApi, FeedbackApi } from './api/diagnostics/crash-report-api'
+import type { CrashReportsApi } from './api/diagnostics/crash-report-api'
 import type { DashboardApi, TerminalPreviewApi } from './api/window-ui/dashboard-api'
 import type { DocPreviewApi } from './api/document-preview/doc-preview-api'
 import type { EmulatorApi } from './api/emulator/emulator-api'
@@ -76,12 +76,7 @@ import type { SpeechApi } from './api/speech/speech-api'
 import type { SshApi } from './api/ssh/ssh-api'
 import type { PlainSshTerminalApi } from './api/terminal/plain-ssh-terminal-bridge'
 import type { LegacyRelayBridgeApi } from './api/mobile/legacy-relay-bridge-api'
-import type {
-  DiagnosticsApi,
-  MemoryApi,
-  StatsApi,
-  TelemetryApi
-} from './api/diagnostics/telemetry-api'
+import type { DiagnosticsApi, MemoryApi, StatsApi } from './api/diagnostics/diagnostics-api'
 import type { UiCommandEventApi } from './api/window-ui/ui-command-event-api'
 import type { HistorySwipeUiApi } from './api/window-ui/ui-history-swipe-api'
 import type { StartupDraftUiApi } from './api/window-ui/ui-startup-draft-api'
@@ -121,7 +116,6 @@ export type PreloadApi = {
   workspacePorts: WorkspacePortsApi
   linkPreview: LinkPreviewApi
   pty: PtyApi
-  feedback: FeedbackApi
   crashReports: CrashReportsApi
   export: ExportApi
   gh: Merged<GithubPullRequestApi & GithubWorkItemApi & GithubAccountApi>
@@ -131,12 +125,7 @@ export type PreloadApi = {
   linear: LinearApi
   jira: JiraApi
   starNag: StarNagApi
-  telemetryTrack: TelemetryApi['telemetryTrack']
-  telemetrySetOptIn: TelemetryApi['telemetrySetOptIn']
   diagnostics: DiagnosticsApi
-  telemetryGetConsentState: TelemetryApi['telemetryGetConsentState']
-  telemetryAssignBrowserExtensionsBanner: TelemetryApi['telemetryAssignBrowserExtensionsBanner']
-  telemetryAcknowledgeBanner: TelemetryApi['telemetryAcknowledgeBanner']
   agentCliAutoUpdate: typeof agentCliAutoUpdateApi
   settings: SettingsApi
   agentAwake: AgentAwakeApi

@@ -143,15 +143,11 @@ export function createWebUiApi(): WebUiApi {
     recordFeatureInteraction: async (id: FeatureInteractionId) => {
       const current = readLocalWebUIState()
       const featureInteractions = normalizeFeatureInteractions(current.featureInteractions)
-      const existing = featureInteractions[id]
+      if (featureInteractions[id]) {
+        return current
+      }
       const optimistic = mergeWebUIState(current, {
-        featureInteractions: {
-          ...featureInteractions,
-          [id]: {
-            firstInteractedAt: existing?.firstInteractedAt ?? Date.now(),
-            interactionCount: (existing?.interactionCount ?? 0) + 1
-          }
-        }
+        featureInteractions: { ...featureInteractions, [id]: { firstInteractedAt: Date.now() } }
       })
       writeJson(UI_STORAGE_KEY, optimistic)
       try {

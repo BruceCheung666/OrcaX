@@ -1398,14 +1398,6 @@
         "symlink": "Symbolic links cannot be attached.",
         "unsupported": "Unsupported file type."
       },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "additionalErrors_one": "{{count}} additional image could not be attached.",
-            "additionalErrors_other": "{{count}} additional images could not be attached."
-          }
-        }
-      },
       "rateLimits": {
         "errors": {
           "antigravityAgyReported": "Antigravity usage is not available. agy reported: {{detail}}",
@@ -1524,19 +1516,6 @@
           "wslCodexHomeUnavailable": "WSL Codex home unavailable for {{distro}}",
           "wslKimiHomeUnavailable": "WSL Kimi home unavailable for {{distro}}",
           "zcodeAccountChanged": "ZCode Coding Plan account changed during refresh"
-        }
-      }
-    },
-    "main": {
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "cancel": "Cancel",
-            "detail": "Diagnostic ID: {{id}}\nDiagnostic records: {{records}}\nSize: {{sizeKb}} KB",
-            "message": "This uploads the redacted app diagnostics file you reviewed.",
-            "send": "Send",
-            "title": "Send this file to support?"
-          }
         }
       }
     },
@@ -3705,18 +3684,6 @@
         "previewDetail": "Try again, or email <mail>help@stably.ai</mail>.",
         "startDetail": "Nothing was changed. Try again, or email <mail>help@stably.ai</mail>.",
         "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
-      }
-    },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "creating review files is disabled",
-        "deleteNotConfigured": "diagnostic upload endpoint is not configured for this build",
-        "expiredBeforeOpening": "review file has expired; create a new one before opening",
-        "expiredBeforeSending": "review file has expired; create a new one before sending",
-        "previewNotOpened": "open the review file before sending",
-        "previewOpenFailed": "could not open review file",
-        "sendingDisabled": "sending diagnostics is disabled",
-        "sendingNotConfigured": "sending diagnostics is not configured for this build"
       }
     },
     "mcp": {

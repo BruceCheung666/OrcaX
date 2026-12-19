@@ -10,7 +10,6 @@ import type { AutomationRun } from '../automations/history/automation-run'
 import type { Bot } from '../bot-types'
 import type { BotShareStore } from '../bots/bot-share-store'
 import type { MigrationUnsupportedPtyEntry } from '../agent-status/contracts/agent-status-ipc-payload'
-import type { FeatureInteractionTelemetryBucketState } from '../feature-education/interactions/feature-interactions'
 import type { CodexResetCreditAttemptLedger } from '../agent-accounts/codex/codex-reset-credit-attempt-ledger'
 import type { ChatUiLaunchTipAudience } from '../feature-education/chat-ui-launch-tip-audience'
 import type { DiffComment } from '../file-review/diff-comment-types'
@@ -142,8 +141,8 @@ export type PersistedState = {
   /** Catalogs staged on an orcad and not yet committed or aborted. */
   orcadMigrationStagedCatalogs?: OrcadMigrationStagedCatalog[]
   onboarding: OnboardingState
-  /** Main-owned telemetry de-dupe marker; never exposed through PersistedUIState. */
-  featureInteractionTelemetryBuckets?: FeatureInteractionTelemetryBucketState
+  /** Discarded on load from older profiles. */
+  featureInteractionTelemetryBuckets?: unknown
   /** Main-owned reset mutation journal. Never expose this through renderer settings APIs. */
   codexResetCreditAttemptLedger?: CodexResetCreditAttemptLedger
   /** Main-owned, decided once on the first load of the upgrade; never derived from live settings. */

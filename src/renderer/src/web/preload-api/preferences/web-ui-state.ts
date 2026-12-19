@@ -8,11 +8,6 @@ import {
   type ContextualTourId
 } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 
-import {
-  normalizeFeatureInteractions,
-  type FeatureInteractionState
-} from '../../../../../shared/feature-education/interactions/feature-interactions'
-import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import type {
   PairedUiState,
   PairingLocalUiField
@@ -111,31 +106,7 @@ export function mergeHostWebUIState(
   }
 }
 
-export function mergeFeatureInteractionState(
-  current: PersistedUIState['featureInteractions'],
-  incoming: PersistedUIState['featureInteractions']
-): FeatureInteractionState {
-  const currentNormalized = normalizeFeatureInteractions(current)
-  const incomingNormalized = normalizeFeatureInteractions(incoming)
-  const merged: FeatureInteractionState = { ...currentNormalized }
-  for (const [id, incomingRecord] of Object.entries(incomingNormalized)) {
-    const featureId = id as FeatureInteractionId
-    const currentRecord = currentNormalized[featureId]
-    merged[featureId] = currentRecord
-      ? {
-          firstInteractedAt: Math.min(
-            currentRecord.firstInteractedAt,
-            incomingRecord.firstInteractedAt
-          ),
-          interactionCount: Math.max(
-            currentRecord.interactionCount,
-            incomingRecord.interactionCount
-          )
-        }
-      : incomingRecord
-  }
-  return merged
-}
+export { mergeFeatureInteractions as mergeFeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
 
 export function mergeContextualTourSeenIds(
   current: PersistedUIState['contextualToursSeenIds'],

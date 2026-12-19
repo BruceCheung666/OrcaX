@@ -35,12 +35,7 @@ export const JOURNAL_LEGACY_ORIGINAL = 'journal.legacy-original:'
 export type JournalLegacyRetirementState = JournalLegacyAbsorbedSource & {
   convertedBy: string | null
   retirement: string | null
-  /** What this store last reported about the cleanup, so a repeat isn't sent again. */
-  reported: string | null
 }
-
-/** Where to note what was last reported; nothing else reads it. */
-export const JOURNAL_LEGACY_RETIREMENT_REPORTED = 'journal.legacy-retirement-reported.v1'
 
 /** What one walk of the proof saw, for reporting only: it decides nothing. */
 export type LegacyProofCounts = {

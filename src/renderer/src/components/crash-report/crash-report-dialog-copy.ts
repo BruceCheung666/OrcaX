@@ -26,47 +26,14 @@ export function formatSummary(report: CrashReportRecord, t: Translate = translat
 
 export function getDialogTitle(report: CrashReportRecord | null, t: Translate = translate): string {
   if (report?.reason === 'main-thread-hang') {
-    return t('crashReport.freeze.title', 'Report a freeze')
+    return t('crashReport.local.freeze', 'Freeze diagnostics')
   }
   if (!report) {
-    return t('auto.components.crash.report.CrashReportDialogSurface.reportTitle', 'Report a crash')
+    return t('crashReport.local.title', 'Crash diagnostics')
   }
   return report && isReactErrorBoundaryReport(report)
-    ? t(
-        'auto.components.crash.report.CrashReportDialogSurface.uiErrorTitle',
-        'Orca hit a recoverable UI error'
-      )
-    : t(
-        'auto.components.crash.report.CrashReportDialogSurface.closedTitle',
-        'Orca closed unexpectedly'
-      )
-}
-
-export function getDialogDescription(
-  report: CrashReportRecord | null,
-  t: Translate = translate
-): string {
-  if (report?.reason === 'main-thread-hang') {
-    return t(
-      'crashReport.freeze.description',
-      'Send the saved freeze report to help us understand what happened.'
-    )
-  }
-  if (!report) {
-    return t(
-      'auto.components.crash.report.CrashReportDialogSurface.reportDescription',
-      'Send a privacy-safe crash report. Recent redacted diagnostic logs are included when available.'
-    )
-  }
-  return report && isReactErrorBoundaryReport(report)
-    ? t(
-        'auto.components.crash.report.CrashReportDialogSurface.uiErrorDescription',
-        'Send a privacy-safe diagnostic report to help us understand the failed UI surface.'
-      )
-    : t(
-        'components.crash.report.CrashReportDialogSurface.closedSummary',
-        'Send a privacy-safe report so we can fix it.'
-      )
+    ? t('crashReport.local.uiError', 'The interface encountered a recoverable error')
+    : t('crashReport.local.closed', 'The app closed unexpectedly')
 }
 
 export function getNotesPlaceholder(
@@ -74,7 +41,7 @@ export function getNotesPlaceholder(
   t: Translate = translate
 ): string {
   if (report?.reason === 'main-thread-hang') {
-    return t('crashReport.freeze.notes', 'Optional: what were you doing before Orca froze?')
+    return t('crashReport.local.notes', 'What were you doing before the app froze? (optional)')
   }
   if (!report) {
     return t(

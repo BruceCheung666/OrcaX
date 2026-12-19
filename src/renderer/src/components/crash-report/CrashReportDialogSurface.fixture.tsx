@@ -22,9 +22,6 @@ const base: CrashReportRecord = {
 function dialogFixture(report: CrashReportRecord) {
   return defineFixture({
     width: 640,
-    setup: () => {
-      Object.assign(window.api.gh, { viewer: () => Promise.resolve(null) })
-    },
     render: () => (
       <div className="h-[520px] bg-background">
         <CrashReportDialogSurface

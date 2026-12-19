@@ -10,15 +10,10 @@ import { refusedCredentialNextStep, relayDialFailure } from './connection-diagno
 export type ConnectionDiagnosis = {
   likelyCause: string
   nextStep: string
-  reportability: 'none' | 'orca-relay'
 }
 
-function makeDiagnosis(
-  likelyCause: string,
-  nextStep: string,
-  reportability: ConnectionDiagnosis['reportability'] = 'none'
-): ConnectionDiagnosis {
-  return { likelyCause, nextStep, reportability }
+function makeDiagnosis(likelyCause: string, nextStep: string): ConnectionDiagnosis {
+  return { likelyCause, nextStep }
 }
 
 type DiagnoseConnectionArgs = {
@@ -50,7 +45,6 @@ export function diagnoseConnection(
   if (!selected?.staleSince) {
     return diagnosis
   }
-  // Pre-resume/network-change evidence can explain an unanswered host, but cannot be submitted as a current incident.
   const boundary =
     selected.staleSince === 'network-changed'
       ? t('diagnostics.analysis.boundaryNetworkChanged', 'the last network change')
@@ -131,8 +125,7 @@ function diagnoseFailure(
       t(
         'diagnostics.analysis.livenessTimeoutNextStep',
         'Orca closed the stale session and started recovery.'
-      ),
-      relayLiveness ? 'orca-relay' : 'none'
+      )
     )
   }
 
@@ -142,8 +135,7 @@ function diagnoseFailure(
       t(
         'diagnostics.analysis.relaySessionFailedNextStep',
         'Orca started Relay recovery; the event history includes the cell close reason.'
-      ),
-      failure?.code === 'relay-session-failed' && failure.path === 'relay' ? 'orca-relay' : 'none'
+      )
     )
   }
 
@@ -219,19 +211,6 @@ function diagnoseFailure(
       'Run diagnostics and copy the report again after the next connection attempt.'
     )
   )
-}
-
-const noopTranslate: Translate = (_key, fallback) => fallback
-
-export function getReportableConnectionIncidentId(args: DiagnoseConnectionArgs): string | null {
-  const selected = selectDiagnosticFailure(args.entries)
-  if (!selected || selected.staleSince) {
-    return null
-  }
-  return diagnoseFailure(args, selected.entry, diagnosticEvidence(selected.entry), noopTranslate)
-    .reportability === 'orca-relay'
-    ? selected.entry.id
-    : null
 }
 
 // Prefer current-window failures, then mark older evidence stale; frequent iOS resumes must not erase the only known cause.

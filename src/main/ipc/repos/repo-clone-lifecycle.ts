@@ -31,7 +31,6 @@ import {
 import { detectRepoLocalMetadata } from '../../repository-icons/repo-icon-autodetect'
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
-import { emitRepoAdded } from './repo-added-telemetry'
 import { notifyReposChanged } from './repos-changed-notification'
 import { runWithResolvedClonePathLock } from '../../git/repositories/cloning/clone-path-lock'
 import { emitCloneProgressFromText } from './repo-clone-progress'
@@ -71,11 +70,10 @@ export function registerRepoCloneHandlers(
           getRepoExecutionHostId(r) === LOCAL_EXECUTION_HOST_ID
       )
 
-  const finalizeClonedRepo = async (repo: Repo, reused: boolean): Promise<Repo> => {
+  const finalizeClonedRepo = async (repo: Repo): Promise<Repo> => {
     await prepareLocalWorktreeRootForRepo(store, repo)
     invalidateAuthorizedRootsCache()
     notifyReposChanged(mainWindow)
-    emitRepoAdded('clone_url', reused, true)
     return repo
   }
 
@@ -110,7 +108,6 @@ export function registerRepoCloneHandlers(
                 pendingController.signal
               )
               if (reused) {
-                emitRepoAdded('clone_url', true, true)
                 return reused
               }
               throwIfSignalAborted(pendingController.signal)
@@ -224,13 +221,12 @@ export function registerRepoCloneHandlers(
                   projectHostSetupMethod: 'cloned'
                 })
                 if (updated) {
-                  // Folder-to-Git conversion counts as new Git provisioning.
-                  return await finalizeClonedRepo(updated, false)
+                  return await finalizeClonedRepo(updated)
                 }
               }
               // Recreating the folder loses its worktree root and invalidates cached authorization.
               if (current) {
-                return await finalizeClonedRepo(current, true)
+                return await finalizeClonedRepo(current)
               }
             }
 
@@ -254,7 +250,7 @@ export function registerRepoCloneHandlers(
             }
 
             store.addRepo(repo)
-            return await finalizeClonedRepo(repo, false)
+            return await finalizeClonedRepo(repo)
           } finally {
             const metadata = cloneMetadataRef.current
             if (metadata?.abortRequested) {

@@ -19,8 +19,6 @@ import { getOrcaProfileDataFile } from '../orca-profiles/profile-storage-paths'
 import { createInitialHomeProject } from './loading-store/profile-loading/initial-home-workspace'
 import { initializeNewOrcaProfileState } from '../orca-profiles/storage/new-profile-state'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
-import { experimentCohortProps } from '../telemetry/experiment-cohort-props'
-import { commonPropsSchema, validate } from '../telemetry/validator'
 import type { Store } from './loading-store/store'
 import { initDataPath } from './loading-store/user-data-path'
 import { readPersistedState } from './persistence-test-harness'
@@ -101,7 +99,7 @@ async function close(store: Store): Promise<void> {
 
 it('reserves a new Home without adopting existing files or reseeding on restart', async () => {
   const options = { ...profile(), initializeHomeWorkspace: true }
-  const projects = join(dirname(options.dataFile), 'orca', 'projects')
+  const projects = join(dirname(options.dataFile), 'orcax', 'projects')
   mkdirSync(join(projects, 'Home'), { recursive: true })
   writeFileSync(join(projects, 'Home', 'private.txt'), 'existing')
   const fresh = await start(options)
@@ -118,7 +116,7 @@ it('reserves a new Home without adopting existing files or reseeding on restart'
 
 it('reuses the Home a launch reserved before it died without saving', async () => {
   const options = { ...profile(), initializeHomeWorkspace: true }
-  const projects = join(dirname(options.dataFile), 'orca', 'projects')
+  const projects = join(dirname(options.dataFile), 'orcax', 'projects')
   const reservation = `${options.databaseFile}.initial-home`
   const first = await createInitialHomeProject(reservation)
   expect(first?.path).toBe(join(projects, 'Home'))
@@ -148,26 +146,26 @@ it('keeps a fresh workspace outside a redirected projects directory', async () =
   const home = dirname(options.dataFile)
   const target = join(home, 'elsewhere')
   mkdirSync(target)
-  mkdirSync(join(home, 'orca'))
-  symlinkSync(target, join(home, 'orca', 'projects'), 'junction')
-  mkdirSync(join(home, 'Orca Home'))
+  mkdirSync(join(home, 'orcax'))
+  symlinkSync(target, join(home, 'orcax', 'projects'), 'junction')
+  mkdirSync(join(home, 'OrcaX Home'))
 
   const fresh = await start(options)
-  const path = join(home, 'Orca Home 2')
+  const path = join(home, 'OrcaX Home 2')
   expect(fresh.getRepos()[0]).toMatchObject({ kind: 'folder', path })
   expect(readdirSync(path)).toEqual([])
   expect(readdirSync(target)).toEqual([])
 })
 
-it('does not create projects inside an existing Orca checkout', async () => {
+it('does not create projects inside an existing OrcaX checkout', async () => {
   const options = { ...profile(), initializeHomeWorkspace: true }
   const home = dirname(options.dataFile)
-  const checkout = join(home, 'orca')
+  const checkout = join(home, 'orcax')
   mkdirSync(checkout)
   writeFileSync(join(checkout, '.git'), 'gitdir: ../main/.git/worktrees/orca')
 
   const fresh = await start(options)
-  expect(fresh.getRepos()[0]?.path).toBe(join(home, 'Orca Home'))
+  expect(fresh.getRepos()[0]?.path).toBe(join(home, 'OrcaX Home'))
   expect(readdirSync(checkout)).toEqual(['.git'])
 })
 
@@ -200,8 +198,8 @@ it('preserves the original home folder and active workspace through migration an
     expect(store.getSettings().workspaceDir).toBe(join(home, 'custom'))
     await close(store)
   }
-  expect(existsSync(join(home, 'orca'))).toBe(false)
-  expect(existsSync(join(home, 'Orca Home'))).toBe(false)
+  expect(existsSync(join(home, 'orcax'))).toBe(false)
+  expect(existsSync(join(home, 'OrcaX Home'))).toBe(false)
 })
 
 it('leaves a saved empty profile empty without creating a Home directory', async () => {
@@ -209,7 +207,7 @@ it('leaves a saved empty profile empty without creating a Home directory', async
   await close(await start(options))
   const reopened = await start({ ...options, initializeHomeWorkspace: true })
   expect(reopened.getRepos()).toEqual([])
-  expect(existsSync(join(dirname(options.dataFile), 'orca'))).toBe(false)
+  expect(existsSync(join(dirname(options.dataFile), 'orcax'))).toBe(false)
 })
 
 it('enrolls once with a forced background E2E identity and inherits both across profiles', async () => {
@@ -268,7 +266,7 @@ it('commits an ordinary renderer setting with the original telemetry identity an
       telemetry: {
         ...original,
         installId: 'renderer-id',
-        optedIn: false,
+        optedIn: true,
         onboardingAgentSurfaceCohort: 'treatment'
       }
     })
@@ -333,17 +331,28 @@ it('enrolls a first boot that published its empty database but never committed',
   expect(reopened.getSettings().telemetry).toEqual(enrolled)
 })
 
-it('keeps a valid arm during consent migration and clears it when its ID is replaced', async () => {
+it('disables legacy opt-in while keeping the local cohort only for a valid installation ID', async () => {
   for (const installId of ['a'.repeat(64), 'b'.repeat(65)]) {
     const options = profile()
     writeFileSync(
       options.dataFile,
       JSON.stringify({
-        settings: { telemetry: { installId, onboardingAgentSurfaceCohort: 'control' } }
+        settings: {
+          telemetry: {
+            installId,
+            optedIn: true,
+            onboardingAgentSurfaceCohort: 'control',
+            pickerAccepts: { day: 6, counts: [['codex', 'command', 1]] },
+            protectedMilestones: { installCohort: 'fresh' }
+          }
+        }
       })
     )
     const store = await start(options)
     const telemetry = store.getSettings().telemetry
+    expect(telemetry?.optedIn).toBe(false)
+    expect(telemetry).not.toHaveProperty('pickerAccepts')
+    expect(telemetry).not.toHaveProperty('protectedMilestones')
     if (installId.length === 64) {
       expect(telemetry?.installId).toBe(installId)
       expect(telemetry?.onboardingAgentSurfaceCohort).toBe('control')
@@ -353,42 +362,4 @@ it('keeps a valid arm during consent migration and clears it when its ID is repl
     }
     await close(store)
   }
-})
-
-it('validates the arm as common metadata and keeps outcome payload schemas intact', async () => {
-  const store = await start(profile())
-  const original = store.getSettings().telemetry!
-  const common = {
-    app_version: '1.0.0',
-    install_id: original.installId,
-    session_id: 'session-1',
-    platform: 'darwin',
-    arch: 'arm64',
-    os_release: 'test',
-    orca_channel: 'rc'
-  }
-  for (const arm of ['control', 'treatment', undefined, 'invalid']) {
-    const telemetry = { ...original }
-    Reflect.set(telemetry, 'onboardingAgentSurfaceCohort', arm)
-    store.updateSettings({ telemetry })
-    const props = experimentCohortProps(store)
-    expect(commonPropsSchema.safeParse({ ...common, ...props }).success).toBe(true)
-    if (arm === 'control' || arm === 'treatment') {
-      expect(props.onboarding_agent_surface_v1).toBe(arm)
-    } else {
-      expect(props).not.toHaveProperty('onboarding_agent_surface_v1')
-    }
-  }
-  expect(validate('onboarding_completed', { path: 'workspace', total_duration_ms: 10 }).ok).toBe(
-    true
-  )
-  expect(
-    validate('agent_started', {
-      agent_kind: 'claude-code',
-      backend: 'structured',
-      launch_source: 'unknown',
-      request_kind: 'new',
-      nth_repo_added: 0
-    }).ok
-  ).toBe(true)
 })

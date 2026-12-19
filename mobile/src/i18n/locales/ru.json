@@ -2678,14 +2678,8 @@
         "reconnecting": "Повторное подключение",
         "authFailed": "Нужно повторное сопряжение"
       },
-      "sendReport": "Отправить отчёт в Orca",
-      "sendHint": "Секретные данные скрыты: без содержимого терминалов и учётных данных.",
       "connectionLog": "Журнал соединения",
       "pickComputer": "Журнал соединения: {{name}}, выбрать компьютер",
-      "more": "Другие действия",
-      "retrySending": "Повторить отправку",
-      "sending": "Отправка…",
-      "sent": "Диагностика отправлена",
       "stateWithAttempt": "{{state}} · попытка {{attempts}}"
     },
     "mobileWebBundleProbeRow": {

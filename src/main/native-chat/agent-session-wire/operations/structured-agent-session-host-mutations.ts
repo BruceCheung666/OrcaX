@@ -1,7 +1,6 @@
 // Share mutation admission/planning/publication. Conversation writes need no child lease;
 // provider-only effects start their child before admission, sends start through delivery.
 
-import { rememberNativeChatPrompt } from '../../../telemetry/native-chat-prompt-submissions'
 import type {
   AgentSessionCancelResult,
   AgentSessionMutationEnvelope,
@@ -98,15 +97,7 @@ export function sendStructuredAgentSessionTurn(
           if (blocked) {
             return blocked
           }
-          if (params.userSend && !params.body.command) {
-            rememberNativeChatPrompt(
-              ctx.journal,
-              params.envelope.clientOperationId,
-              ctx.agent,
-              caller.userClient,
-              caller.telemetryOwnerKey
-            )
-          }
+          await params.beforeRun?.()
           try {
             const sent = await sendTellingAdmitted(context.deps, record, params, ctx, () =>
               params.body.command

@@ -1,6 +1,7 @@
 {
   "distribution": {
-    "githubReleases": "GitHub 發佈頁"
+    "githubReleases": "GitHub 發佈頁",
+    "githubIssues": "前往 GitHub 回報問題"
   },
   "agentLaunch": {
     "connectSsh": "連線至此工作區的 SSH 主機，然後再試一次。",
@@ -1909,23 +1910,6 @@
         "missingHost": "代理 URL 必須包含主機。"
       }
     },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "已停用建立檢視檔案",
-        "sendingDisabled": "已停用傳送診斷資訊",
-        "sendingNotConfigured": "此建置版本未設定診斷資訊傳送功能",
-        "expiredBeforeSending": "檢視檔案已過期；請在傳送前建立新檔案",
-        "expiredBeforeOpening": "檢視檔案已過期；請在開啟前建立新檔案",
-        "previewNotOpened": "請在傳送前開啟檢視檔案",
-        "previewOpenFailed": "無法開啟檢視檔案",
-        "deleteNotConfigured": "此建置版本未設定診斷資訊上傳端點",
-        "createFailed": "無法建立檢視檔案",
-        "openFailed": "無法開啟檢視檔案",
-        "sendFailed": "無法傳送診斷資訊",
-        "discardFailed": "無法捨棄檢視檔案",
-        "deleteFailed": "無法刪除已傳送的診斷資訊"
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "存放庫圖示必須是 PNG 檔案。",
@@ -3413,6 +3397,18 @@
         "readFailed": "無法讀取設定：{{message}}",
         "readFileFallback": "無法讀取設定檔"
       }
+    },
+    "localDiagnostics": {
+      "title": "隱私權與診斷",
+      "description": "記錄只保存在本機。雲舵不會上傳使用統計或診斷報告。",
+      "log": "本機診斷記錄",
+      "details": "可匯出最近 30 分鐘內已遮蔽敏感資訊的記錄。如有當機報告，也會包含最近一份。",
+      "export": "匯出診斷記錄",
+      "exporting": "正在匯出…",
+      "saved": "診斷記錄已儲存",
+      "failed": "無法匯出診斷記錄",
+      "disabled": "目前環境已停用本機診斷。",
+      "unavailable": "目前環境不支援本機診斷。"
     }
   },
   "menu": {
@@ -3420,7 +3416,6 @@
     "settings": "設定",
     "exploreOrca": "探索 Orca",
     "gettingStarted": "Orca 入門",
-    "reportCrash": "傳送當機報告...",
     "file": "檔案",
     "exit": "結束",
     "quitApp": "結束 {{appName}}",
@@ -4328,23 +4323,6 @@
       "pluginCommandKeybindings": {
         "group": "外掛"
       },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "fallbackName": "圖片附件",
-            "unsupportedType": "{{fileName}} 不是受支援的圖片類型。",
-            "empty": "{{fileName}} 為空。",
-            "tooLarge": "{{fileName}} 大於 {{maxSize}}。",
-            "tooMany": "最多可附加 {{maxCount}} 張圖片。",
-            "totalTooLarge": "{{fileName}} 將使附件總大小超過 {{maxSize}}。",
-            "dimensionsTooLarge": "{{fileName}} 的尺寸過大，無法安全預覽。",
-            "invalidImage": "{{fileName}} 不是有效的受支援圖片。",
-            "additionalErrors_other": "還有 {{count}} 張圖片無法附加。",
-            "compressed": "已將 {{fileName}} 從 {{originalSize}} 壓縮到 {{size}}，以符合附件大小限制。",
-            "additionalErrors_one": "還有 {{count}} 張圖片無法附加。"
-          }
-        }
-      },
       "activateAiVaultStructuredSession": {
         "gone": "此聊天不再在此主機上，因此無法在此處重新開啟。",
         "hostCannotOpen": "在 Orca 更新之前，無法重新開啟此聊天。",
@@ -4788,8 +4766,6 @@
         "225071c560": "實驗性",
         "e338c507c1": "用於故障排除的低階相容性設定。",
         "580a04cd81": "進階",
-        "8400cfe1c1": "匿名使用資料和遙測控制。",
-        "3618579df6": "隱私與遙測",
         "65ec7d1968": "由終端機啟動的開發者工具所需的 macOS 隱私存取權限。",
         "d91ae31fbd": "macOS 權限",
         "95a1886d94": "透過手機控制終端機和代理程式。",
@@ -4916,15 +4892,6 @@
       "CodexRestartChip": {
         "c72a5fb234": "重新啟動",
         "6133594b12": "保留舊帳戶"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "關閉通知",
-        "94cc673726": "知道了",
-        "fc5cc29955": "不參與",
-        "d1deebb050": "隱私政策",
-        "958d2cc31b": "匿名統計你使用各項功能的次數，協助我們決定功能開發的優先順序。不會收集檔案內容、提示詞、終端機輸出或任何可識別你身分的資訊。你可隨時在「設定」->「隱私與遙測」中變更設定。",
-        "9784b4d7bc": "幫助我們決定下一步要建置什麼",
-        "fcbee32f08": "遙測通知"
       },
       "GitHubItemDialog": {
         "refreshTask": "重新整理任務",
@@ -9228,35 +9195,6 @@
           "notImported": "未匯入",
           "notImportedHint": "這些設定在 Orca 中沒有對應項目，因此不會儲存。"
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "取消",
-          "8de03e23c5": "只送出你輸入的回饋；若要附上 GitHub 身分，請連結 `gh`。",
-          "d20439c560": "檢查 GitHub 身分…",
-          "5b120b9634": "匿名送出",
-          "c9e5ea0791": "GitHub：",
-          "d46ddd66fc": "我們可以改進什麼？",
-          "3460258a54": "追蹤 X",
-          "26108d3699": "加入 Discord",
-          "d245c4ef6c": "GitHub 議題",
-          "9b33530b3d": "其他聯絡我們的方式",
-          "a828fa4aee": "分享什麼是有效的、什麼是有問題的，或者 Orca 接下來應該做什麼。",
-          "0eb643f07f": "傳送回饋",
-          "60b721e857": "送出回饋失敗，請再試一次。",
-          "7a46c228b8": "感謝你的回饋。",
-          "f2e42e1307": "傳送",
-          "69969ba364": "正在傳送…",
-          "imageReadFailed": "無法讀取附加的圖片。請重新附加。",
-          "attachWhileSending": "請等待目前回饋傳送完成，再附加更多圖片。",
-          "imagesNotDelivered": "回饋已傳送，但無法確認圖片已送達。",
-          "imagesRejected": "回饋已傳送。你的截圖過大，無法上傳，未包含在內。",
-          "imagesNotIncluded": "回饋已傳送。你的截圖無法上傳，未包含在內。",
-          "updateFirstTitle": "先更新 Orca？",
-          "updateFirstDescription": "新版本 {{version}} 已推出，可能已修正此問題。",
-          "updateFirstScreenshotsLost": "重新啟動後不會保留螢幕截圖。",
-          "sendAnyway": "仍要傳送",
-          "updateFirstStopped": "更新未完成。",
-          "updateFirstTextKept": "下次傳送回饋時，你輸入的內容仍會保留。"
-        },
         "SidebarFilter": {
           "e3b3898218": "新增專案",
           "92a23e6d07": "重設篩選條件",
@@ -9314,19 +9252,16 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "重新啟動 Orca",
           "29c56f30ee": "檢查更新",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "變更日誌",
           "cdc87f897e": "文件",
           "e565171a7c": "鍵盤快速鍵",
-          "4cf5b868d7": "傳送回饋",
           "a428c25998": "設定",
           "2991a0106c": "說明",
           "4e8f5710d3": "無法重新啟動 Orca。",
           "5161eef55d": "正在重新啟動 Orca…",
           "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入門引導",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "入門引導"
         },
         "SidebarToolbar": {
           "87d0064026": "工作區看板已移到底部列",
@@ -10099,12 +10034,6 @@
         "WorktreeDeveloperMenu": {
           "developer": "開發人員",
           "parkTerminal": "停駐終端機"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "screenshotsHint": "最多附加 {{count}} 張截圖，總計 {{maxSize}}",
-          "attachImages": "附加",
-          "preparing": "正在準備附件…",
-          "removeImage": "移除 {{fileName}}"
         },
         "WorkspaceKanbanSearchField": {
           "bdb753c78d": "沒有符合的工作區",
@@ -11512,38 +11441,6 @@
           "noCoverage": "安裝上面的技能，然後重新檢查。",
           "partialCoverage": "偵測到的 {{value1}} 個代理程式中，有 {{value0}} 個具備此技能。"
         },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "建立診斷檔案",
-          "a5acaffdb6": "放棄",
-          "aca2c8a367": "傳送給支援團隊",
-          "798b6f0be5": "開啟檢視檔案",
-          "2ae9a6b63e": "完成",
-          "7f14a1733c": "刪除已傳送檔案",
-          "2801d4ce22": "複製參考 ID",
-          "d8be621237": "請先開啟檢視檔案。",
-          "61676df223": "診斷資訊已傳送。請將此參考 ID 分享給支援團隊：{{value0}}。",
-          "fd7b3891af": "你已開啟檢視檔案（{{value0}}）。可以將此檔案傳送給支援團隊，或將其捨棄。",
-          "62340d4439": "檢視檔案已準備好（{{value0}}）。開啟它檢視將傳送的內容，然後選擇是否傳送給支援團隊。",
-          "19ec5e29b3": "檢視已遮蔽敏感資訊的近期活動與錯誤檔案。只有在你選擇傳送後才會上傳。"
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "將應用程式診斷資訊傳送給支援團隊",
-          "c18cbe45df": "已刪除傳送的診斷資訊",
-          "7a4944595b": "無法複製參考 ID",
-          "13eb2c65a1": "已複製參考 ID",
-          "860bca9ec9": "已捨棄檢視檔案",
-          "49fc6c80e8": "診斷資訊已傳送",
-          "db3228e01a": "已開啟檢視檔案",
-          "a2b3505c77": "已建立檢視檔案"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "環境變數。取消設定並重新啟動以重新啟用。",
-          "79a0f3c16c": "遙測已停用，因為設定了",
-          "e3970bbbf5": "由於設定了 CI 環境變數，遙測被停用。取消設定並重新啟動。",
-          "fe904ac984": "共用匿名使用資料",
-          "77410e0566": "隱私權政策",
-          "8bfdd23a88": "傳送匿名功能使用量與錯誤次數，協助改善 Orca。"
-        },
         "QuickCommandsList": {
           "noSearchMatches": "沒有命令與此搜尋相符。"
         },
@@ -11915,7 +11812,6 @@
           "8b017f2506": "實驗性",
           "499c1cd7f9": "用於故障排除的低階相容性設定。",
           "1c87f8d024": "進階",
-          "c1b43dc4e2": "匿名使用資料和遙測控制。",
           "9b83cc62c2": "從終端機啟動的開發工具所需的 macOS 隱私權限。",
           "65660d4548": "macOS 權限",
           "c6c01ac209": "透過手機控制終端機和代理程式。",
@@ -11970,7 +11866,6 @@
           "4198aae333": "AI 供應商帳戶",
           "3f3e11cb5d": "電腦控制",
           "084f34826d": "統計和用量",
-          "742ca66ea6": "隱私與遙測",
           "c2bb9fc528": "浮動工作區",
           "f1fddf7764": "輸入與編輯",
           "d60b7f0e58": "快速命令"
@@ -13780,34 +13675,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "資料",
-            "e8bc614a18": "停用",
-            "d8191ae5ca": "環境變數",
-            "94e04427f6": "環境",
-            "664f1a8984": "持續整合",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "不追蹤",
-            "f7a2d9f137": "停用遙測傳輸的環境變數。",
-            "e058a3c98d": "遙測環境變數",
-            "1686c07fee": "支援",
-            "c0494ff48a": "診斷",
-            "8b08f32366": "應用程式診斷和支援共用控制項。",
-            "6d258d2ed6": "診斷",
-            "ead1deded2": "分享",
-            "27a27b2f63": "選擇退出",
-            "4d4bb76bf4": "選擇加入",
-            "b021b9cb81": "匿名的",
-            "79c319948b": "用量",
-            "77d3180def": "遙測",
-            "b707cc3981": "透過傳送匿名功能使用事件來幫助改進 Orca。",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "分析",
-            "10124159f1": "隱私",
-            "aa3b794c17": "匿名產品使用資料、診斷和遙測控制。",
-            "a966af0840": "隱私與遙測",
-            "6776226be7": "共用匿名使用資料"
+            "ead1deded2": "分享"
           }
         },
         "quick": {
@@ -14659,13 +14527,6 @@
           "applyRuntimeChange": "套用執行環境變更",
           "distroMissingUnnamed": "此專案的 WSL 發行版未安裝。請選擇已安裝的發行版，或將此專案切換到 Windows。",
           "followsGlobalDefault": "此專案遵循「設定 > 專案執行環境」中的預設值。"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "已設定 DO_NOT_TRACK=1，建立和傳送診斷檔案已停用。",
-          "63d03261d1": "已設定 ORCA_TELEMETRY_DISABLED=1，建立和傳送診斷檔案已停用。",
-          "d37e92a06b": "已設定 ORCA_DIAGNOSTICS_DISABLED=1，應用程式診斷已關閉。",
-          "5ebb31e1fb": "正在 CI 中執行，診斷已關閉。",
-          "e27c8d45bf": "診斷已被環境變數停用。"
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "按下其他快速鍵，或按 Esc 取消。",
@@ -20640,33 +20501,13 @@
       "crash": {
         "report": {
           "CrashReportDialog": {
-            "835037edc9": "Orca",
-            "8e24fe4f75": "已傳送當機報告。",
             "8b8473c544": "已複製當機報告。",
-            "765591798d": "正在檢查當機報告...",
-            "ead6fc0510": "未擷取到自動當機報告。你仍然可以傳送詳情，並在有最近的診斷記錄時一併附上。"
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "當機報告請求失敗，且未傳回原因。",
-              "ticketUploaded": "診斷工單 {{value0}} 已上傳但未關聯。",
-              "uncheckDiagnostics": "取消勾選「附加最近的診斷記錄」並重試，或複製詳細資訊。",
-              "checkConnection": "請檢查網路連線並重試，或複製詳細資訊。",
-              "notSent": "當機報告未傳送",
-              "copyDetails": "複製詳情",
-              "sentWithoutDiagnostics": "當機報告已傳送，但未附帶診斷記錄",
-              "diagnosticsReason": "診斷記錄未附加：{{value0}}"
-            }
+            "765591798d": "正在檢查當機報告..."
           },
           "copy": {
             "copyFailed": "無法複製當機報告詳細資訊。"
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "回報當機",
-            "uiErrorTitle": "Orca 遇到可復原的介面錯誤",
-            "closedTitle": "Orca 意外關閉",
-            "reportDescription": "傳送保護隱私的當機報告。如有近期的診斷記錄，會在遮蔽敏感資訊後一併附上。",
-            "uiErrorDescription": "傳送保護隱私的診斷報告，協助我們了解發生錯誤的介面。",
             "reportNotesPlaceholder": "選填：發生了什麼事？",
             "uiErrorNotesPlaceholder": "選填：介面發生此錯誤前，正在進行什麼操作？",
             "renderError": "React 渲染錯誤",
@@ -22908,17 +22749,6 @@
             "window": {
               "title": "Orca 代理程式儀表板"
             }
-          }
-        }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "傳送",
-            "cancel": "取消",
-            "title": "要將此檔案傳送給支援團隊嗎？",
-            "message": "這會上傳已檢閱且已遮蔽敏感資訊的應用程式診斷檔案。",
-            "detail": "診斷 ID：{{id}}\n診斷記錄：{{records}}\n大小：{{sizeKb}} KB"
           }
         }
       }
@@ -26827,7 +26657,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "傳送保護隱私的報告，協助我們修正問題。",
           "closedNotesQuestion": "你當時在做什麼？（選填）"
         }
       }
@@ -29169,11 +28998,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "語言",
-      "requestPrompt": "希望 Orca 支援哪種語言？",
-      "requestError": "無法記錄需求。請重試。",
       "retry": "重試",
-      "requestAction": "申請語言支援",
       "title": "顯示語言",
       "settingsError": "無法載入設定。",
       "loadingSettings": "正在載入設定…",
@@ -35031,23 +34856,20 @@
   },
   "crashReport": {
     "freeze": {
-      "attachmentsOmitted": "未附加已儲存的凍結報告與診斷記錄：{{value0}}",
-      "description": "傳送已儲存的凍結報告，協助我們了解發生了什麼事。",
-      "notSent": "凍結報告未傳送",
-      "notes": "選填：Orca 凍結前你正在做什麼？",
-      "sent": "已傳送凍結報告。",
-      "sentWithoutAttachments": "已傳送詳細資訊，但未包含已儲存的凍結報告或診斷記錄",
-      "summary": "Orca 停止回應",
-      "title": "回報凍結問題",
-      "includeRedacted": "包含已儲存的凍結報告與近期記錄（已遮蔽）",
-      "uncheckAttachments": "取消勾選「包含已儲存的凍結報告與近期記錄（已遮蔽）」後再試一次，或複製詳情。"
+      "summary": "Orca 停止回應"
     },
-    "includeRecentLogsRedacted": "包含近期記錄（已遮蔽）",
     "details": "詳情",
     "copyDetails": "複製詳情",
-    "dontSend": "不要傳送",
-    "sending": "正在傳送…",
-    "sendReport": "傳送報告"
+    "local": {
+      "title": "異常結束診斷",
+      "menu": "異常結束診斷…",
+      "description": "報告只保存在本機。你可以複製詳細資訊與備註。",
+      "empty": "找不到最近的報告。你可以複製系統資訊與備註。",
+      "freeze": "當機診斷",
+      "notes": "應用程式停止回應前，你在做什麼？（選填）",
+      "uiError": "介面發生可復原的錯誤",
+      "closed": "應用程式意外結束"
+    }
   },
   "tabBar": {
     "createRow": {
@@ -35098,7 +34920,6 @@
     "description": "內建語言與社群翻譯。未翻譯的文字會維持英文。",
     "continue": "繼續",
     "done": "完成",
-    "requestRecorded": "已收到你的語言支援申請。",
     "nowUsing": "現在使用 {{language}}",
     "switchBack": "切換回去",
     "changeFailed": "無法變更語言，請再試一次。",
@@ -35113,8 +34934,6 @@
     "get": "取得",
     "didNotLoad": "載入失敗",
     "requestQuery": "申請支援「{{query}}」",
-    "requestPlaceholder": "例如 Polski、Tiếng Việt",
-    "requestDescription": "告訴我們要新增哪種語言。任何人也都可以發布社群翻譯。",
     "turnOnPlugins": "在外掛中開啟",
     "languageDidNotLoad": "無法載入「{{language}}」。",
     "yourLanguage": "你的語言",
@@ -35710,8 +35529,7 @@
   },
   "crashReporting": {
     "errors": {
-      "diagnosticsTooLargeToCopy": "當機診斷資訊過大，無法安全複製。",
-      "submissionInProgress": "當機回報正在傳送中。"
+      "diagnosticsTooLargeToCopy": "當機診斷資訊過大，無法安全複製。"
     }
   },
   "web": {

@@ -6,7 +6,6 @@ import { workspaceSourceSchema } from '../../../shared/telemetry/schemas/telemet
 import type { EventProps } from '../../../shared/telemetry/telemetry-event-classification'
 import type { WorkspaceSource } from '../../../shared/workspace/creation/workspace-source'
 import { isTelemetryEnabled, track } from '../../telemetry/client'
-import { getCohortAtEmit } from '../../telemetry/cohort-classifier'
 import { classifyWorkspaceCreateError } from '../../ipc/worktrees/creation/workspace-create-error-classifier'
 import { probeCreateEventRepoFacts } from '../../git/worktrees/creation/create-event-repo-probe'
 import {
@@ -79,7 +78,6 @@ export function beginWorkspaceCreateTelemetry(
         const props: EventProps<'workspace_created'> = {
           source,
           from_existing_branch: !args.isFolder && args.fromExistingBranch,
-          ...getCohortAtEmit(),
           ...taskFolderProperties(worktree, args.isFolder)
         }
         if (!inFlight) {
@@ -99,7 +97,6 @@ export function beginWorkspaceCreateTelemetry(
         track('workspace_create_failed', {
           source,
           error_class: classifyWorkspaceCreateError(error),
-          ...getCohortAtEmit(),
           ...(inFlight
             ? workspaceCreateFailureFields(timing, {
                 entryPoint: args.entryPoint,

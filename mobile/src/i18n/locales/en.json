@@ -692,9 +692,6 @@
     "connectionDiagnosticsView": {
       "stateWithAttempt": "{{state}} · attempt {{attempts}}",
       "copyReport": "Copy report",
-      "sending": "Sending…",
-      "sent": "Diagnostics sent",
-      "retrySending": "Retry sending",
       "noEvents": "No connection events yet. Events appear as the app dials this host.",
       "noHosts": "No paired hosts.",
       "status": {
@@ -705,11 +702,8 @@
         "reconnecting": "Reconnecting",
         "authFailed": "Needs pairing again"
       },
-      "sendReport": "Send report to Orca",
-      "sendHint": "Redacted: never terminal contents or credentials.",
       "connectionLog": "Connection log",
-      "pickComputer": "Connection log for {{name}}, choose computer",
-      "more": "More actions"
+      "pickComputer": "Connection log for {{name}}, choose computer"
     },
     "mobileWebBundleProbeRow": {
       "fetchBundle": "Fetch mobile web bundle",

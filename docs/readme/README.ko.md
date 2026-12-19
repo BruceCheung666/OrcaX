@@ -237,7 +237,7 @@ diff의 어느 줄에든 코멘트를 남기고 에이전트에게 바로 보내
   <img src="../assets/wechat-qr.png" alt="Orca 커뮤니티 WeChat 그룹 QR 코드" width="160" />
 
 - **피드백과 아이디어:** 우리는 빠르게 출시합니다. 필요한 기능이 있나요? [새 기능을 요청](https://github.com/stablyai/orca/issues)하세요.
-- **개인정보 보호:** Orca가 수집하는 익명 사용 데이터와 수집 거부 방법은 [개인정보 및 텔레메트리 문서](https://orca.dev/docs/telemetry)를 참고하세요.
+- [개인정보 보호 및 진단](../site/content/docs/telemetry.mdx) — 로그는 이 기기에만 저장됩니다. 사용 통계나 진단 보고서는 업로드되지 않습니다.
 - **응원하기:** 이 리포지토리에 [Star](https://github.com/stablyai/orca)를 눌러 매일 공개되는 릴리스 소식을 확인해 주세요.
 
 ---

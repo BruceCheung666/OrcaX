@@ -45,23 +45,22 @@ async function completeOnboarding(page: Page): Promise<void> {
 }
 
 async function assertSettingsBoundary(page: Page): Promise<void> {
-  const { before, after, consent } = await page.evaluate(async () => {
+  const { before, after, saved } = await page.evaluate(async () => {
     const before = (await window.api.settings.get()).telemetry!
     const after = await window.api.settings.set({
       telemetry: {
         ...before,
         installId: 'renderer',
-        optedIn: false,
+        optedIn: true,
         onboardingAgentSurfaceCohort: 'control'
       },
       theme: 'dark'
     })
-    await window.api.telemetrySetOptIn(false)
-    return { before, after, consent: (await window.api.settings.get()).telemetry }
+    return { before, after, saved: (await window.api.settings.get()).telemetry }
   })
   expect(after.theme).toBe('dark')
   expect(after.telemetry).toEqual(before)
-  expect(consent).toMatchObject({
+  expect(saved).toMatchObject({
     installId: before.installId,
     onboardingAgentSurfaceCohort: 'treatment',
     optedIn: false
@@ -221,7 +220,7 @@ async function assertLiveHomeTerminal(electronApp: ElectronApplication, orcaPage
       },
       { message: 'fresh terminal should start in the Home project' }
     )
-    .toContain(normalizePath(join(homePath, 'orca', 'projects', 'Home')))
+    .toContain(normalizePath(join(homePath, 'orcax', 'projects', 'Home')))
 }
 
 for (const arm of ['control', 'treatment'] as const) {

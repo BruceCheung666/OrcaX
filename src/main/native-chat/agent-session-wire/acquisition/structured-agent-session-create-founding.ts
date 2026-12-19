@@ -236,9 +236,7 @@ export async function foundConversation(
               ...(first.selection === undefined
                 ? openingMessageOptions(candidate.record.options)
                 : {})
-            },
-            caller.userClient,
-            caller.telemetryOwnerKey
+            }
           ).catch((error: unknown) => {
             if (!(error instanceof CommandReceiptExistsError)) {
               throw error

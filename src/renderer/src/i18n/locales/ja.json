@@ -1,6 +1,7 @@
 {
   "distribution": {
-    "githubReleases": "GitHub Releases"
+    "githubReleases": "GitHub Releases",
+    "githubIssues": "GitHub Issues を開く"
   },
   "agentLaunch": {
     "connectSsh": "このワークスペースのSSHホストに接続してから、もう一度お試しください。",
@@ -1010,23 +1011,6 @@
         "invalid": "有効なプロキシ URL を入力してください。",
         "unsupportedProtocol": "http、https、socks、socks4、socks5 のいずれかのプロキシ URL を使用してください。",
         "missingHost": "プロキシ URL にはホストが必要です。"
-      }
-    },
-    "diagnostics": {
-      "errors": {
-        "creatingDisabled": "確認用ファイルの作成は無効になっています",
-        "sendingDisabled": "診断情報の送信は無効になっています",
-        "sendingNotConfigured": "このビルドでは診断情報の送信が設定されていません",
-        "expiredBeforeSending": "確認用ファイルの有効期限が切れています。送信する前に新しく作成してください",
-        "expiredBeforeOpening": "確認用ファイルの有効期限が切れています。開く前に新しく作成してください",
-        "previewNotOpened": "送信する前に確認用ファイルを開いてください",
-        "previewOpenFailed": "確認用ファイルを開けませんでした",
-        "deleteNotConfigured": "このビルドでは診断情報のアップロード先エンドポイントが設定されていません",
-        "createFailed": "確認用ファイルを作成できませんでした",
-        "openFailed": "確認用ファイルを開けませんでした",
-        "sendFailed": "診断情報を送信できませんでした",
-        "discardFailed": "確認用ファイルを破棄できませんでした",
-        "deleteFailed": "送信済みの診断情報を削除できませんでした"
       }
     },
     "repository": {
@@ -2358,6 +2342,18 @@
         "readFailed": "設定を読み取れませんでした: {{message}}",
         "readFileFallback": "設定ファイルを読み取れませんでした"
       }
+    },
+    "localDiagnostics": {
+      "title": "プライバシーと診断",
+      "description": "ログはこのデバイスにのみ保存されます。使用統計や診断レポートはアップロードされません。",
+      "log": "ローカル診断ログ",
+      "details": "機密情報を除いた直近最大30分間のログと、最新のフリーズレポートがあればそれも書き出します。",
+      "export": "診断ログを書き出す",
+      "exporting": "書き出し中…",
+      "saved": "診断ログを保存しました",
+      "failed": "診断ログを書き出せませんでした",
+      "disabled": "環境設定によりローカル診断は無効です。",
+      "unavailable": "この環境ではローカル診断を利用できません。"
     }
   },
   "menu": {
@@ -2365,7 +2361,6 @@
     "settings": "設定",
     "exploreOrca": "Orca を探索",
     "gettingStarted": "Orca を使い始める",
-    "reportCrash": "クラッシュを報告…",
     "file": "ファイル",
     "exit": "終了",
     "quitApp": "{{appName}} を終了",
@@ -3273,23 +3268,6 @@
       "pluginCommandKeybindings": {
         "group": "プラグイン"
       },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "fallbackName": "画像の添付",
-            "unsupportedType": "{{fileName}} は対応していない画像形式です。",
-            "empty": "{{fileName}} は空です。",
-            "tooLarge": "{{fileName}} は {{maxSize}} を超えています。",
-            "tooMany": "画像は最大 {{maxCount}} 件まで添付できます。",
-            "dimensionsTooLarge": "{{fileName}} は画像サイズが大きすぎるため、安全にプレビューできません。",
-            "invalidImage": "{{fileName}} は有効な画像として読み取れません。",
-            "additionalErrors_other": "ほかに {{count}} 件の画像を添付できませんでした。",
-            "totalTooLarge": "{{fileName}} を追加すると添付ファイルの合計が {{maxSize}} を超えます。",
-            "compressed": "{{fileName}} を添付ファイルの上限に収めるため、{{originalSize}} から {{size}} に圧縮しました。",
-            "additionalErrors_one": "追加の {{count}} 枚の画像を添付できませんでした。"
-          }
-        }
-      },
       "activateAiVaultStructuredSession": {
         "gone": "このチャットはこのホスト上に存在しないため、ここで再度開くことはできません。",
         "hostCannotOpen": "Orca が更新されるまで、このチャットを再度開くことはできません。",
@@ -3733,8 +3711,6 @@
         "225071c560": "実験的機能",
         "e338c507c1": "トラブルシューティングのための低レベルの互換性設定。",
         "580a04cd81": "詳細設定",
-        "8400cfe1c1": "匿名の使用状況データとテレメトリ制御。",
-        "3618579df6": "プライバシーとテレメトリ",
         "65ec7d1968": "ターミナルで起動される開発者ツールの macOS プライバシーアクセス。",
         "d91ae31fbd": "macOS のアクセス許可",
         "95a1886d94": "スマートフォンからターミナルと Agent を操作します。",
@@ -3861,15 +3837,6 @@
       "CodexRestartChip": {
         "c72a5fb234": "再起動",
         "6133594b12": "以前のアカウントを保持"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "通知を閉じる",
-        "94cc673726": "了解",
-        "fc5cc29955": "オプトアウト",
-        "d1deebb050": "プライバシーポリシー",
-        "958d2cc31b": "使用している機能を匿名でカウントすることは、何を構築するかを優先するのに役立ちます。ファイルの内容、プロンプト、ターミナル出力など、あなたを特定するものは何もありません。 [設定] -> [プライバシーとテレメトリ]でいつでも変更できます。",
-        "9784b4d7bc": "次に何を構築するかを決定するのにご協力ください",
-        "fcbee32f08": "テレメトリ通知"
       },
       "GitHubItemDialog": {
         "refreshTask": "タスクを更新",
@@ -8123,35 +8090,6 @@
           "notImported": "インポートされない設定",
           "notImportedHint": "これらの設定には Orca で対応するものがないため、保存されません。"
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "キャンセル",
-          "8de03e23c5": "入力したフィードバックのみを送信するか、「gh」に接続して GitHub ID を含めます。",
-          "d20439c560": "GitHub ID を確認しています…",
-          "5b120b9634": "匿名で送信",
-          "c9e5ea0791": "GitHub:",
-          "d46ddd66fc": "何を改善できるでしょうか?",
-          "3460258a54": "Xをフォロー",
-          "26108d3699": "Discord に参加",
-          "d245c4ef6c": "GitHub Issue",
-          "9b33530b3d": "その他の連絡方法",
-          "a828fa4aee": "何が機能しているのか、何が壊れているのか、Orca が次に何をすべきかを共有します。",
-          "0eb643f07f": "フィードバックを送信する",
-          "60b721e857": "フィードバックの送信に失敗しました。もう一度試す。",
-          "7a46c228b8": "フィードバックありがとうございます。",
-          "f2e42e1307": "送信",
-          "69969ba364": "送信中…",
-          "imageReadFailed": "添付された画像を読み取れませんでした。もう一度添付してください。",
-          "attachWhileSending": "現在のフィードバックの送信が完了してから、画像を追加してください。",
-          "imagesNotDelivered": "フィードバックを送信しましたが、画像が届いたかどうかは確認できませんでした。",
-          "imagesNotIncluded": "フィードバックを送信しました。スクリーンショットをアップロードできなかったため、含まれていません。",
-          "imagesRejected": "フィードバックを送信しました。スクリーンショットが大きすぎてアップロードできなかったため、含まれていません。",
-          "updateFirstTitle": "先に Orca をアップデートしますか？",
-          "updateFirstDescription": "新しいバージョン {{version}} が公開されており、すでに修正されている可能性があります。",
-          "updateFirstScreenshotsLost": "再起動するとスクリーンショットは保持されません。",
-          "sendAnyway": "このまま送信",
-          "updateFirstStopped": "アップデートが完了しませんでした。",
-          "updateFirstTextKept": "次にフィードバックを送信するときに、入力したテキストが戻ります。"
-        },
         "SidebarFilter": {
           "e3b3898218": "プロジェクトを追加",
           "92a23e6d07": "フィルターをリセットする",
@@ -8209,19 +8147,16 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Orca を再起動",
           "29c56f30ee": "アップデートをチェックする",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "変更履歴",
           "cdc87f897e": "ドキュメント",
           "e565171a7c": "キーボードショートカット",
-          "4cf5b868d7": "フィードバックを送信する",
           "a428c25998": "設定",
           "2991a0106c": "ヘルプ",
           "4e8f5710d3": "Orca を再起動できませんでした。",
           "5161eef55d": "Orca を再起動しています…",
           "f8a2c91d4e": "マイルストーン",
-          "b7e4d2a19c": "オンボーディング",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "オンボーディング"
         },
         "SidebarToolbar": {
           "87d0064026": "ワークスペースボードは下部バーに移動しました",
@@ -9052,12 +8987,6 @@
         "WorktreeDeveloperMenu": {
           "developer": "開発者",
           "parkTerminal": "ターミナルを退避"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "preparing": "添付ファイルを準備しています…",
-          "attachImages": "Attach",
-          "removeImage": "{{fileName}} を削除",
-          "screenshotsHint": "スクリーンショットを最大 {{count}} 件、合計 {{maxSize}} まで添付できます"
         },
         "WorkspaceKanbanSearchField": {
           "bdb753c78d": "一致するワークスペースはありません",
@@ -10427,38 +10356,6 @@
           "noCoverage": "上記スキルをインストールして再確認してください。",
           "partialCoverage": "{{value1}} 件中 {{value0}} 件の Agent がスキルを持っていることが検出されました。"
         },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "診断ファイルを作成",
-          "a5acaffdb6": "破棄",
-          "aca2c8a367": "サポートに送信",
-          "798b6f0be5": "確認用ファイルを開く",
-          "2ae9a6b63e": "完了",
-          "7f14a1733c": "送信済みファイルを削除",
-          "2801d4ce22": "参照 ID をコピー",
-          "d8be621237": "先に確認用ファイルを開いてください。",
-          "61676df223": "診断情報を送信しました。サポートにこの参照 ID を共有してください: {{value0}}。",
-          "fd7b3891af": "確認用ファイル（{{value0}}）を開きました。このファイルをサポートに送信するか、破棄できます。",
-          "62340d4439": "確認用ファイル（{{value0}}）の準備ができました。開いて送信内容を確認してから、サポートに送信するか選択してください。",
-          "19ec5e29b3": "最近のアクティビティとエラーを、機密情報を除いたファイルで確認します。送信を選ぶまでアップロードされません。"
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "アプリ診断情報をサポートに送信",
-          "c18cbe45df": "送信済みの診断情報を削除しました",
-          "7a4944595b": "参照 ID をコピーできませんでした",
-          "13eb2c65a1": "参照 ID をコピーしました",
-          "860bca9ec9": "確認用ファイルを破棄しました",
-          "49fc6c80e8": "診断情報を送信しました",
-          "db3228e01a": "確認用ファイルを開きました",
-          "a2b3505c77": "確認用ファイルを作成しました"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "環境変数。設定を解除し、再起動して再度有効にします。",
-          "79a0f3c16c": "テレメトリは、",
-          "e3970bbbf5": "CI 環境変数が設定されているため、テレメトリは無効になっています。設定を解除して再起動してください。",
-          "fe904ac984": "匿名の使用状況データを共有する",
-          "77410e0566": "プライバシーポリシー",
-          "8bfdd23a88": "Orca の改善のため、匿名の機能使用回数とエラー件数を送信します。"
-        },
         "QuickCommandsPane": {
           "8764c6e9e4": "{{value0}} を削除",
           "7d90fd5299": "{{value0}}を編集",
@@ -10824,7 +10721,6 @@
           "8b017f2506": "実験的機能",
           "499c1cd7f9": "トラブルシューティングのための低レベルの互換性設定。",
           "1c87f8d024": "詳細設定",
-          "c1b43dc4e2": "匿名の使用状況データとテレメトリ制御。",
           "9b83cc62c2": "ターミナルで起動される開発者ツールの macOS プライバシーアクセス。",
           "65660d4548": "macOS のアクセス許可",
           "c6c01ac209": "スマートフォンからターミナルと Agent を操作します。",
@@ -10879,7 +10775,6 @@
           "4198aae333": "AI プロバイダーアカウント",
           "3f3e11cb5d": "コンピュータ操作",
           "084f34826d": "統計と使用状況",
-          "742ca66ea6": "プライバシーとテレメトリ",
           "c2bb9fc528": "フローティングワークスペース",
           "f1fddf7764": "入力と編集",
           "d60b7f0e58": "クイックコマンド"
@@ -12685,34 +12580,7 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "データ",
-            "e8bc614a18": "無効化",
-            "d8191ae5ca": "環境変数",
-            "94e04427f6": "環境",
-            "664f1a8984": "継続的インテグレーション",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "追跡しない",
-            "83a6cd79b3": "追跡しない",
-            "f7a2d9f137": "テレメトリ送信を無効にする環境変数。",
-            "e058a3c98d": "テレメトリ環境変数",
-            "1686c07fee": "サポート",
-            "c0494ff48a": "診断",
-            "8b08f32366": "アプリ診断とサポート共有のコントロール。",
-            "6d258d2ed6": "診断",
-            "ead1deded2": "共有",
-            "27a27b2f63": "オプトアウト",
-            "4d4bb76bf4": "オプトインする",
-            "b021b9cb81": "匿名",
-            "79c319948b": "使用量",
-            "77d3180def": "テレメトリー",
-            "b707cc3981": "匿名の機能使用イベントを送信して、Orca の改善にご協力ください。",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "分析",
-            "10124159f1": "プライバシー",
-            "aa3b794c17": "匿名の製品使用状況データ、診断、テレメトリ制御。",
-            "a966af0840": "プライバシーとテレメトリ",
-            "6776226be7": "匿名の使用状況データを共有する"
+            "ead1deded2": "共有"
           }
         },
         "quick": {
@@ -13606,13 +13474,6 @@
           "applyRuntimeChange": "ランタイムの変更を適用",
           "distroMissingUnnamed": "このプロジェクトの WSL ディストリビューションはインストールされていません。インストールされたディストリビューションを選択するか、このプロジェクトをWindowsに切り替えてください。",
           "followsGlobalDefault": "このプロジェクトは [設定] > [プロジェクトランタイム] の既定値に従います。"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 が設定されています — 診断ファイルの作成と送信は無効です。",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 が設定されています — 診断ファイルの作成と送信は無効です。",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 が設定されています — アプリ診断はオフです。",
-          "5ebb31e1fb": "CI で実行中です — 診断はオフです。",
-          "e27c8d45bf": "環境変数により診断は無効になっています。"
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "別のショートカットを押すか、Esc でキャンセルします。",
@@ -19568,33 +19429,13 @@
       "crash": {
         "report": {
           "CrashReportDialog": {
-            "835037edc9": "Orca",
-            "8e24fe4f75": "クラッシュレポートが送信されました。",
             "8b8473c544": "クラッシュレポートがコピーされました。",
-            "765591798d": "クラッシュレポートを確認しています…",
-            "ead6fc0510": "自動のクラッシュレポートは取得されませんでした。詳細を送信し、利用できる場合は最近の診断ログを添付できます。"
-          },
-          "submit": {
-            "notice": {
-              "unknownError": "クラッシュレポートの要求が、理由を返す前に失敗しました。",
-              "ticketUploaded": "診断チケット {{value0}} はアップロードされましたが、関連付けられていません。",
-              "uncheckDiagnostics": "[最近の診断ログを添付] のチェックを外してもう一度試すか、詳細をコピーしてください。",
-              "checkConnection": "接続を確認してもう一度試すか、詳細をコピーしてください。",
-              "notSent": "クラッシュレポートは送信されませんでした",
-              "copyDetails": "詳細をコピー",
-              "sentWithoutDiagnostics": "診断ログなしでクラッシュレポートを送信しました",
-              "diagnosticsReason": "診断ログは添付されませんでした: {{value0}}"
-            }
+            "765591798d": "クラッシュレポートを確認しています…"
           },
           "copy": {
             "copyFailed": "クラッシュレポートの詳細をコピーできませんでした。"
           },
           "CrashReportDialogSurface": {
-            "reportTitle": "クラッシュを報告",
-            "uiErrorTitle": "Orca で回復可能な UI エラーが発生しました",
-            "closedTitle": "Orca が予期せず終了しました",
-            "reportDescription": "プライバシーに配慮したクラッシュレポートを送信します。利用可能な場合は、機密情報を除去した最近の診断ログが含まれます。",
-            "uiErrorDescription": "プライバシーに配慮した診断レポートを送信して、失敗した UI の把握にご協力ください。",
             "reportNotesPlaceholder": "任意: 何が起きましたか？",
             "uiErrorNotesPlaceholder": "任意: この UI エラーの前に何をしていましたか？",
             "renderErrorIn": "{{surface}} で React レンダリングエラー",
@@ -21843,17 +21684,6 @@
             "window": {
               "title": "Orca Agent ダッシュボード"
             }
-          }
-        }
-      },
-      "ipc": {
-        "diagnostics": {
-          "uploadConfirm": {
-            "send": "送信",
-            "cancel": "キャンセル",
-            "title": "このファイルをサポートに送信しますか？",
-            "message": "確認済みの、機密情報を伏せたアプリ診断ファイルをアップロードします。",
-            "detail": "診断 ID: {{id}}\n診断レコード: {{records}}\nサイズ: {{sizeKb}} KB"
           }
         }
       }
@@ -25755,7 +25585,6 @@
     "crash": {
       "report": {
         "CrashReportDialogSurface": {
-          "closedSummary": "修正に役立つ、プライバシーに配慮したレポートを送信してください。",
           "closedNotesQuestion": "何をしていましたか?（任意）"
         }
       }
@@ -29086,11 +28915,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "言語",
-      "requestPrompt": "Orcaに対応してほしい言語は何ですか？",
-      "requestError": "リクエストを記録できませんでした。再試行してください。",
       "retry": "再試行",
-      "requestAction": "言語をリクエスト",
       "title": "表示言語",
       "settingsError": "設定を読み込めませんでした。",
       "loadingSettings": "設定を読み込み中…",
@@ -35007,23 +34832,20 @@
   },
   "crashReport": {
     "freeze": {
-      "includeRedacted": "保存済みのフリーズレポートと最近のログを含める（秘匿化済み）",
-      "uncheckAttachments": "「保存済みのフリーズレポートと最近のログを含める（秘匿化済み）」のチェックを外してもう一度試すか、詳細をコピーしてください。",
-      "attachmentsOmitted": "保存済みのフリーズレポートと診断ログは添付されませんでした: {{value0}}",
-      "description": "何が起きたのかを把握するため、保存済みのフリーズレポートを送信してください。",
-      "notSent": "フリーズレポートを送信できませんでした",
-      "notes": "任意: Orca がフリーズする前に何をしていましたか？",
-      "sent": "フリーズレポートを送信しました。",
-      "sentWithoutAttachments": "保存済みのフリーズレポートと診断ログなしで詳細を送信しました",
-      "summary": "Orca が応答しなくなりました",
-      "title": "フリーズを報告"
+      "summary": "Orca が応答しなくなりました"
     },
-    "includeRecentLogsRedacted": "最近のログを含める（秘匿化済み）",
     "details": "詳細",
     "copyDetails": "詳細をコピー",
-    "dontSend": "送信しない",
-    "sending": "送信中…",
-    "sendReport": "レポートを送信"
+    "local": {
+      "title": "クラッシュの診断",
+      "menu": "クラッシュの診断…",
+      "description": "レポートはこのデバイスにのみ保存されます。詳細とメモをコピーできます。",
+      "empty": "最近のレポートはありません。システム情報とメモをコピーできます。",
+      "freeze": "フリーズの診断",
+      "notes": "アプリがフリーズする前に何をしていましたか？（任意）",
+      "uiError": "画面で復旧可能なエラーが発生しました",
+      "closed": "アプリが予期せず終了しました"
+    }
   },
   "tabBar": {
     "createRow": {
@@ -35074,7 +34896,6 @@
     "description": "組み込みの言語とコミュニティ翻訳です。翻訳されていないテキストは英語のまま表示されます。",
     "continue": "続行",
     "done": "完了",
-    "requestRecorded": "言語のリクエストを記録しました。",
     "nowUsing": "{{language}} を使用中",
     "switchBack": "元の言語に戻す",
     "changeFailed": "言語を変更できませんでした。もう一度お試しください。",
@@ -35089,8 +34910,6 @@
     "get": "入手",
     "didNotLoad": "読み込めませんでした",
     "requestQuery": "「{{query}}」をリクエスト",
-    "requestPlaceholder": "例: Polski、Tiếng Việt",
-    "requestDescription": "追加してほしい言語をお知らせください。コミュニティ翻訳は誰でも公開できます。",
     "turnOnPlugins": "プラグインでオンにする",
     "languageDidNotLoad": "{{language}} を読み込めませんでした。",
     "yourLanguage": "使用中の言語",
@@ -35621,8 +35440,7 @@
   },
   "crashReporting": {
     "errors": {
-      "diagnosticsTooLargeToCopy": "クラッシュ診断データが大きすぎるため安全にコピーできません。",
-      "submissionInProgress": "クラッシュレポートの送信がすでに進行中です。"
+      "diagnosticsTooLargeToCopy": "クラッシュ診断データが大きすぎるため安全にコピーできません。"
     }
   },
   "web": {

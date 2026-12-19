@@ -16,7 +16,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
   // because the skills-dialog chip shares the English string but reads as a noun. The French
   // noun "Doublon" has the same problem.
   'auto.components.right.sidebar.FileExplorerRow.0fec99bfd7': { zh: '创建副本', fr: 'Dupliquer' },
-  'menu.reportCrash': { ko: '크래시 신고...', zh: '报告崩溃...', ja: 'クラッシュを報告...' },
   'menu.showMobileButton': {
     ko: 'Orca 모바일 버튼 표시',
     zh: '显示 Orca Mobile 按钮',
@@ -85,11 +84,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     zh: '入门清单',
     ja: 'オンボーディングチェックリスト'
   },
-  'auto.hooks.useSettingsNavigationMetadata.3618579df6': {
-    ko: '개인정보 및 텔레메트리',
-    zh: '隐私与遥测',
-    ja: 'プライバシーとテレメトリ'
-  },
   'auto.hooks.useSettingsNavigationMetadata.65b19f5bde': {
     ko: '플로팅 워크스페이스',
     zh: '浮动工作区',
@@ -124,16 +118,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     ko: '단축키 입력 대기 중',
     zh: '正在录制快捷键',
     ja: 'ショートカットを記録中'
-  },
-  'auto.components.FirstLaunchBanner.fc5cc29955': {
-    ko: '거부',
-    zh: '退出',
-    ja: 'オプトアウト'
-  },
-  'auto.components.FirstLaunchBanner.94cc673726': {
-    ko: '확인',
-    zh: '知道了',
-    ja: '了解'
   },
   'auto.components.GitHubItemDialog.726db41722': {
     ko: '워크스페이스 열기',
@@ -203,11 +187,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
   'bots.hover.review': { zh: '查看' },
   'bots.accessRequest.review': { zh: '审核' },
   'settings.bots.tidyUp.review': { zh: '查看' },
-  'auto.components.sidebar.SidebarSettingsHelpMenu.eb9884e55b': {
-    ko: 'Discord',
-    zh: 'Discord',
-    ja: 'Discord'
-  },
   'auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1': {
     ko: 'Orca 다시 시작',
     zh: '重启 Orca',
@@ -267,11 +246,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     ko: '다크',
     zh: '深色',
     ja: 'ダーク'
-  },
-  'auto.components.settings.PrivacyDiagnosticBundleControls.2801d4ce22': {
-    ko: '참조 ID 복사',
-    zh: '复制参考 ID',
-    ja: '参照 ID をコピー'
   },
   'auto.components.settings.ComputerUsePane.bf51e4a542': {
     ko: 'USB 장치',
@@ -387,11 +361,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     ko: '{{value0}} 이슈 열기',
     zh: '打开 {{value0}} 议题',
     ja: '{{value0}} イシューを開く'
-  },
-  'auto.components.sidebar.SidebarFeedbackDialog.d245c4ef6c': {
-    ko: 'GitHub 이슈',
-    zh: 'GitHub 议题',
-    ja: 'GitHub イシュー'
   },
   'auto.components.settings.CommitMessageAiPane.4f722a5f53': {
     ko: '사용자 지정 커밋, PR 및 브랜치 이름 생성 명령에서는',

@@ -129,7 +129,6 @@ export const ptySessionControlApi = {
   write: (id: string, data: string, inputKind: TerminalInputKind): void => {
     writePty({ id, data, inputKind })
   },
-  noteUserInput: (): void => sendPty('pty:noteUserInput'),
   writeAccepted: (
     id: string,
     data: string,

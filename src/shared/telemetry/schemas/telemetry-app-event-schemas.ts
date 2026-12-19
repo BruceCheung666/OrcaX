@@ -2,12 +2,6 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { appStarSourceSchema } from '../../github/repositories/gh-star-source'
 import {
-  FEATURE_INTERACTION_CATEGORIES,
-  getFeatureInteractionCategory
-} from '../../feature-education/interactions/feature-interaction-categories'
-import { FEATURE_INTERACTION_IDS } from '../../feature-education/interactions/feature-interaction-catalog'
-import { FEATURE_INTERACTION_USAGE_BUCKETS } from '../../feature-education/interactions/feature-interaction-usage-buckets'
-import {
   starNagAgentBucketSchema,
   starNagOutcomeSchema,
   starNagPromptModeSchema,
@@ -45,32 +39,6 @@ export const appOpenedSchema = lazyZodSchema(() =>
       tab_close_sample_rate: z.literal(0.1).optional()
     })
     .strict()
-)
-
-export const featureInteractionIdSchema = lazyZodSchema(() => z.enum(FEATURE_INTERACTION_IDS))
-export const featureInteractionCategorySchema = lazyZodSchema(() =>
-  z.enum(FEATURE_INTERACTION_CATEGORIES)
-)
-export const featureInteractionUsageBucketSchema = lazyZodSchema(() =>
-  z.enum(FEATURE_INTERACTION_USAGE_BUCKETS)
-)
-export const featureInteractionUsageBucketSourceSchema = lazyZodSchema(() =>
-  z.enum(['crossed_now', 'observed_existing'])
-)
-export const featureInteractionUsageBucketReachedSchema = lazyZodSchema(() =>
-  z
-    .object({
-      feature_id: featureInteractionIdSchema,
-      feature_category: featureInteractionCategorySchema,
-      count_bucket: featureInteractionUsageBucketSchema,
-      bucket_source: featureInteractionUsageBucketSourceSchema,
-      nth_repo_added: nthRepoAddedSchema
-    })
-    .strict()
-    .refine((value) => getFeatureInteractionCategory(value.feature_id) === value.feature_category, {
-      message: 'feature_category must match feature_id',
-      path: ['feature_category']
-    })
 )
 
 export const repoAddedSchema = lazyZodSchema(() =>

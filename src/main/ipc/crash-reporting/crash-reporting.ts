@@ -1,4 +1,5 @@
-import { clipboard, ipcMain } from 'electron'
+import os from 'node:os'
+import { app, clipboard, ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { nativeHangCaptureDirectory } from '../../hang-watchdog/native-hang-capture-store'
@@ -6,7 +7,7 @@ import { createPreviousNativeHangReport } from '../../hang-watchdog/previous-nat
 import { unrecoveredStallImportSettled } from '../../hang-watchdog/previous-unrecovered-stall-import'
 import {
   type CrashReportCopyDiagnosticsArgs,
-  type CrashReportSubmitArgs,
+  formatUncapturedCrashReportText,
   formatCrashReportText
 } from '../../../shared/crash-reporting/crash-reporting'
 import type { CrashReportStore } from '../../crash-reporting/reports/crash-report-store'
@@ -16,17 +17,8 @@ import {
   assertClipboardTextWriteWithinLimit,
   isClipboardTextWriteTooLargeError
 } from '../../../shared/clipboard/clipboard-text'
-import { formatCrashReportCopyText } from '../../crash-reporting/reports/crash-report-copy-text'
 import { recordRendererErrorReport } from './crash-reporting-renderer-error-report'
 import { recordRendererBreadcrumbFromRenderer } from './crash-reporting-renderer-breadcrumbs'
-import {
-  getLatestPendingReport,
-  getLatestSendableReport,
-  getRequestedCrashReport,
-  inFlightSubmissions,
-  submittedReportIds
-} from './crash-reporting-sendable-reports'
-import { buildUncapturedCrashReportText, submitCrashReport } from './crash-reporting-submission'
 import { translateMain } from '../../i18n/main-i18n'
 
 export function registerCrashReportingHandlers(
@@ -48,8 +40,7 @@ export function registerCrashReportingHandlers(
       'crashReports:getLatestReport',
       'crashReports:dismiss',
       'crashReports:copyLatestDiagnostics',
-      'crashReports:recordRendererError',
-      'crashReports:submit'
+      'crashReports:recordRendererError'
     ]) {
       ipcMain.removeHandler(channel)
     }
@@ -75,17 +66,10 @@ export function registerCrashReportingHandlers(
     // Every platform with the watchdog files the startup stall import; wait so Help never races it.
     await unrecoveredStallImportSettled()
     await previousHang?.ensureImported()
-    return getLatestSendableReport(store)
+    return getLatestLocalReport(store)
   })
 
   ipc.handle('crashReports:dismiss', async (_event, args: { reportId: string }) => {
-    if (inFlightSubmissions.has(args.reportId)) {
-      return store.getById(args.reportId)
-    }
-    if (submittedReportIds.has(args.reportId)) {
-      const report = await store.getById(args.reportId)
-      return report ? { ...report, status: 'sent' as const } : null
-    }
     return store.dismiss(args.reportId)
   })
 
@@ -97,11 +81,7 @@ export function registerCrashReportingHandlers(
         ? formatCrashReportText(report, args?.notes)
         : buildUncapturedCrashReportText(args?.notes)
       try {
-        await clipboard.writeText(
-          assertClipboardTextWriteWithinLimit(
-            formatCrashReportCopyText(baseText, args?.submissionFailure)
-          )
-        )
+        await clipboard.writeText(assertClipboardTextWriteWithinLimit(baseText))
       } catch (error) {
         if (isClipboardTextWriteTooLargeError(error)) {
           return {
@@ -126,8 +106,57 @@ export function registerCrashReportingHandlers(
       return { ok: false, error: 'Failed to record renderer error report.' }
     }
   })
+}
 
-  ipc.handle('crashReports:submit', async (_event, args: CrashReportSubmitArgs) =>
-    submitCrashReport(store, args)
+const MAX_REOPENED_DISMISSED_REPORT_AGE_MS = 24 * 60 * 60 * 1000
+
+async function getLatestPendingReport(
+  store: CrashReportStore
+): Promise<Awaited<ReturnType<CrashReportStore['getLatestPending']>>> {
+  const reports = await store.listRecent()
+  return (
+    reports.find((report) => report.status === 'pending' && report.reason !== 'main-thread-hang') ??
+    null
+  )
+}
+
+async function getLatestLocalReport(
+  store: CrashReportStore,
+  now = Date.now()
+): Promise<Awaited<ReturnType<CrashReportStore['getLatestPending']>>> {
+  const reports = await store.listRecent()
+  return (
+    reports.find(
+      (report) =>
+        report.status === 'pending' ||
+        (report.status === 'dismissed' &&
+          now - Date.parse(report.createdAt) <= MAX_REOPENED_DISMISSED_REPORT_AGE_MS)
+    ) ?? null
+  )
+}
+
+async function getRequestedCrashReport(
+  store: CrashReportStore,
+  args?: { reportId?: string }
+): Promise<Awaited<ReturnType<CrashReportStore['getLatestPending']>>> {
+  if (args?.reportId) {
+    return store.getById(args.reportId)
+  }
+  // An explicit uncaptured report must not be replaced by a later pending crash.
+  return args ? null : getLatestPendingReport(store)
+}
+
+function buildUncapturedCrashReportText(notes: string | undefined): string {
+  return formatUncapturedCrashReportText(
+    {
+      createdAt: new Date().toISOString(),
+      appVersion: app.getVersion(),
+      platform: os.platform(),
+      osRelease: os.release(),
+      arch: os.arch(),
+      electronVersion: process.versions.electron ?? 'unknown',
+      chromeVersion: process.versions.chrome ?? 'unknown'
+    },
+    notes
   )
 }

@@ -34,8 +34,5 @@ export function isAppRailIntroAudience(state: AppRailIntroAudienceState): boolea
     return false
   }
   const hasProjects = state.repos.length > 0 || selectFolderWorkspaces(state).length > 0
-  const hasRunAgent =
-    state.agentStatusByPaneKey.size > 0 ||
-    state.settings.telemetry?.protectedMilestones?.firstAgentInteractionDay !== undefined
-  return hasProjects && hasRunAgent
+  return hasProjects && state.agentStatusByPaneKey.size > 0
 }

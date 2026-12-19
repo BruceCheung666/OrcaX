@@ -39,9 +39,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
     sharedHomes: () =>
       isCodexHistorySharedAcrossAccounts(this.store.getSettings())
         ? this.getManagedHostAccountHomesForSessionDiscovery()
-        : null,
-    wslHomeCount: () =>
-      this.store.getSettings().codexManagedAccounts.filter(this.getWslManagedHomePath, this).length
+        : null
   })
   private readonly wslAccountHistory = new LazyWslCodexAccountHistoryLaunches()
 

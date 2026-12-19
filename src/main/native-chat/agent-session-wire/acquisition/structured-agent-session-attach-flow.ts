@@ -66,7 +66,6 @@ export type AttachFlowInput = {
   stateDirectory?: string
   authority: AgentSessionAttachAuthority
   callerKey: string
-  telemetryCaller?: () => string | undefined
   params: AgentSessionAttachParams
   now: () => number
   recordPhase?: AgentSessionCreatePhaseRecorder

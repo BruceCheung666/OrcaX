@@ -1,6 +1,5 @@
 import { providerRelayRebinding } from '../../../provider-relay/provider-relay-kept-rebind'
 import { withAttachAbort } from './structured-agent-session-acquisition'
-import { readAttachTelemetryCaller } from './structured-agent-session-attach-telemetry'
 import {
   keptProviderRelaySpawnToken,
   providerRelayReattached
@@ -132,7 +131,6 @@ async function runAttachUnderAbort(
     options.lock !== undefined &&
     options.startedFor === undefined &&
     providerRelayRebinding(sessionId)
-  const telemetryCaller = await readAttachTelemetryCaller(context, sessionId, options, lock)
   const prepared = await prepareStructuredAgentSessionAttach(context, params, options, lock)
   if (!prepared.ok) {
     return prepared
@@ -193,7 +191,6 @@ async function runAttachUnderAbort(
         ...(await lock.wait(pinnedAgentSessionLaunchEnv(context.deps.resolveLaunchEnv, params)))
       },
       callerKey,
-      telemetryCaller: () => telemetryCaller,
       params,
       now: () => context.now(),
       recordPhase: options.recordPhase,

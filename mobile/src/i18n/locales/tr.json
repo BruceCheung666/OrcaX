@@ -2534,9 +2534,6 @@
       "copyReport": "Raporu kopyala",
       "noEvents": "Henüz bağlantı olayı yok. Uygulama bu sunucuya bağlanmaya çalıştıkça olaylar görünür.",
       "noHosts": "Eşleştirilmiş sunucu yok.",
-      "retrySending": "Göndermeyi yeniden dene",
-      "sending": "Gönderiliyor…",
-      "sent": "Tanılama bilgileri gönderildi",
       "stateWithAttempt": "{{state}} · {{attempts}}. deneme",
       "status": {
         "connecting": "Bağlanıyor",
@@ -2546,11 +2543,8 @@
         "reconnecting": "Yeniden bağlanılıyor",
         "authFailed": "Yeniden eşleştirme gerekiyor"
       },
-      "sendReport": "Raporu Orca'ya gönder",
-      "sendHint": "Gizlendi: Terminal içeriği veya kimlik bilgileri hiçbir zaman eklenmez.",
       "connectionLog": "Bağlantı günlüğü",
-      "pickComputer": "{{name}} için bağlantı günlüğü; bilgisayar seçin",
-      "more": "Diğer işlemler"
+      "pickComputer": "{{name}} için bağlantı günlüğü; bilgisayar seçin"
     },
     "mobileWebBundleProbeRow": {
       "assets": "Varlıklar",

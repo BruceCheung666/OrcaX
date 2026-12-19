@@ -1,21 +1,14 @@
 import { FEATURE_INTERACTION_IDS, type FeatureInteractionId } from './feature-interaction-catalog'
-import {
-  isFeatureInteractionUsageBucket,
-  type FeatureInteractionUsageBucket
-} from './feature-interaction-usage-buckets'
 
 export type FeatureInteractionRecord = {
   /** Unix timestamp in milliseconds for the first local interaction. */
   firstInteractedAt: number
-  interactionCount: number
+  /** Older clients may supply a count. Normalization discards it. */
+  readonly interactionCount?: number
 }
 
 export type FeatureInteractionState = Partial<
   Record<FeatureInteractionId, FeatureInteractionRecord>
->
-
-export type FeatureInteractionTelemetryBucketState = Partial<
-  Record<FeatureInteractionId, FeatureInteractionUsageBucket>
 >
 
 export function isFeatureInteractionId(value: unknown): value is FeatureInteractionId {
@@ -29,24 +22,6 @@ export function hasFeatureInteraction(
   id: FeatureInteractionId
 ): boolean {
   return normalizeFeatureInteractionRecord(state?.[id]) !== null
-}
-
-export function normalizeFeatureInteractionTelemetryBuckets(
-  value: unknown
-): FeatureInteractionTelemetryBucketState {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    return {}
-  }
-
-  const input = value as Record<string, unknown>
-  const out: FeatureInteractionTelemetryBucketState = {}
-  for (const id of FEATURE_INTERACTION_IDS) {
-    const bucket = input[id]
-    if (isFeatureInteractionUsageBucket(bucket)) {
-      out[id] = bucket
-    }
-  }
-  return out
 }
 
 export function normalizeFeatureInteractions(value: unknown): FeatureInteractionState {
@@ -78,12 +53,20 @@ function normalizeFeatureInteractionRecord(value: unknown): FeatureInteractionRe
   ) {
     return null
   }
-  const rawInteractionCount = input.interactionCount
-  const interactionCount =
-    typeof rawInteractionCount === 'number' &&
-    Number.isInteger(rawInteractionCount) &&
-    rawInteractionCount > 0
-      ? rawInteractionCount
-      : 1
-  return { firstInteractedAt, interactionCount }
+  return { firstInteractedAt }
+}
+
+export function mergeFeatureInteractions(
+  current: FeatureInteractionState | undefined,
+  incoming: FeatureInteractionState | undefined
+): FeatureInteractionState {
+  const merged = normalizeFeatureInteractions(current)
+  const next = normalizeFeatureInteractions(incoming)
+  for (const id of FEATURE_INTERACTION_IDS) {
+    const record = next[id]
+    if (record && record.firstInteractedAt < (merged[id]?.firstInteractedAt ?? Infinity)) {
+      merged[id] = record
+    }
+  }
+  return merged
 }

@@ -2610,14 +2610,8 @@
         "reconnecting": "Reconectando",
         "authFailed": "Requiere volver a emparejar"
       },
-      "sendReport": "Enviar informe a Orca",
-      "sendHint": "Datos ocultos: sin contenido de terminal ni credenciales.",
       "connectionLog": "Registro de conexión",
       "pickComputer": "Registro de conexión de {{name}}, elegir equipo",
-      "more": "Más acciones",
-      "retrySending": "Reintentar envío",
-      "sending": "Enviando…",
-      "sent": "Diagnósticos enviados",
       "stateWithAttempt": "{{state}} · intento {{attempts}}"
     },
     "mobileWebBundleProbeRow": {

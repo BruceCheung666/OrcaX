@@ -1,5 +1,4 @@
 import { track } from '../../../telemetry/client'
-import { getCohortAtEmit } from '../../../telemetry/cohort-classifier'
 import {
   agentKindSchema,
   launchSourceSchema,
@@ -21,8 +20,7 @@ export function recordAgentStartTelemetry(
         backend,
         agent_kind: agentKind.data,
         launch_source: launchSource.data,
-        request_kind: requestKind.data,
-        ...getCohortAtEmit()
+        request_kind: requestKind.data
       })
     } catch {
       // Telemetry must not turn a proved process start into a launch failure.

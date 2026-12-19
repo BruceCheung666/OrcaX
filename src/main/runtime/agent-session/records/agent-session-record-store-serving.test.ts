@@ -14,10 +14,7 @@ import {
 } from '../../../native-chat/agent-session-journal/database/journal-host-database'
 import { openJournalDatabase } from '../../../native-chat/agent-session-journal/database/journal-database'
 import { acquireOrcadInstanceLock } from '../../../orcad/instance-lock/orcad-instance-lock'
-import {
-  setLegacyJournalRetirementHost,
-  type LegacyJournalRetirementEvent
-} from '../../../native-chat/agent-session-journal/journal-legacy-retirement-outcome'
+import { recordRetirementDiagnostics } from '../../../native-chat/agent-session-journal/journal-legacy-retirement.test-fixture'
 import * as legacyRetirementFiles from '../../../native-chat/agent-session-journal/journal-legacy-retirement-files'
 import { retireAgentSessionRecordStore } from './agent-session-record-store-slot'
 import * as startupOpen from './local-agent-session-record-store-startup-open'
@@ -40,7 +37,6 @@ vi.mock('../../rpc/methods/host-management/managed-runtime-install', () => ({
 afterEach(async () => {
   mainProcessState.core.runtime = null
   await retireAgentSessionRecordStore(async (opened) => opened?.journalDatabase.close())
-  setLegacyJournalRetirementHost(undefined)
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
@@ -145,8 +141,7 @@ it('reaches old-history retirement at serving on empty profiles through both hos
   await withProfile(async (filename) => {
     // A leftover legacy companion file alone still opens the store so retirement can report it.
     writeFileSync(`${filename}-wal`, '')
-    const events: LegacyJournalRetirementEvent[] = []
-    setLegacyJournalRetirementHost({ report: async (event) => events.push(event) > 0 })
+    const events = recordRetirementDiagnostics()
     chatJournalHostServing()
     await vi.waitFor(() => expect(events).toHaveLength(1), { timeout: 10_000 })
     expect(events).toMatchObject([{ outcome: 'deferred', defer: 'leftover_files' }])
@@ -154,8 +149,7 @@ it('reaches old-history retirement at serving on empty profiles through both hos
   for (const serve of hosts) {
     await withProfile(async (filename) => {
       await initializeJournalDomainDatabase(profile.directory)
-      const events: LegacyJournalRetirementEvent[] = []
-      setLegacyJournalRetirementHost({ report: async (event) => events.push(event) > 0 })
+      const events = recordRetirementDiagnostics()
       await serve()
       await vi.waitFor(() => expect(events).toHaveLength(1), { timeout: 10_000 })
       expect(events).toMatchObject([{ outcome: 'absent', defer: 'none' }])
@@ -165,8 +159,7 @@ it('reaches old-history retirement at serving on empty profiles through both hos
   await withProfile(async (filename) => {
     openJournalDatabase(filename).db.close()
     await initializeJournalDomainDatabase(profile.directory)
-    const events: LegacyJournalRetirementEvent[] = []
-    setLegacyJournalRetirementHost({ report: async (event) => events.push(event) > 0 })
+    const events = recordRetirementDiagnostics()
     chatJournalHostServing()
     await vi.waitFor(() => expect(events).toHaveLength(1), { timeout: 10_000 })
     expect(events).toMatchObject([{ outcome: 'deferred', defer: 'same_version' }])

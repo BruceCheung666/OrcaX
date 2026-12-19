@@ -6,20 +6,12 @@ import type {
   AiVaultSession
 } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { CodexRolloutDeleteKeptCounts } from '../../../codex/history/cleanup/codex-rollout-workspace-references'
-import { resolveConsent } from '../../../telemetry/consent'
 import { classifySession, type SweptSession } from './swept-transcript-eligibility'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type {
   ChatHistoryCleanupAgentTotals,
   ChatHistoryCleanupKeptReason,
   ChatHistoryCleanupTelemetry
 } from '../../../telemetry/deleted-chats-telemetry'
-import {
-  goneFolderKey,
-  goneFolderOf,
-  type GoneFolder,
-  type ListedFolders
-} from './deleted-workspace-folders'
 import type {
   ChatHistorySweepResult,
   GoneFolderGroupKeptCounts
@@ -148,12 +140,10 @@ export function partitionSessionsForSweep(
   unverifiedDrives: ReadonlySet<string> = new Set()
 ): {
   candidates: { path: string; chat: Pick<AiVaultSession, 'agent' | 'filePath'> }[]
-  otherAgentCwds: string[]
   idleGrace: number
   outOfScope: number
 } {
   const candidates: { path: string; chat: Pick<AiVaultSession, 'agent' | 'filePath'> }[] = []
-  const otherAgentCwds: string[] = []
   let idleGrace = 0
   let outOfScope = 0
   const wslMappedDrives = wslMappedDriveAnswers()
@@ -175,7 +165,6 @@ export function partitionSessionsForSweep(
       continue
     }
     if (status === 'unsupportedAgent') {
-      otherAgentCwds.push(session.cwd)
       continue
     }
     if (status === 'idleGrace') {
@@ -191,7 +180,7 @@ export function partitionSessionsForSweep(
       chat: { agent: session.agent, filePath: session.filePath }
     })
   }
-  return { candidates, otherAgentCwds, idleGrace, outOfScope }
+  return { candidates, idleGrace, outOfScope }
 }
 
 export function buildSplitTranscriptResult(
@@ -224,42 +213,6 @@ export function buildSplitTranscriptResult(
 
 export function emptyGroupKeptCounts(): GoneFolderGroupKeptCounts {
   return { stillExists: 0, notInParent: 0, listedClaim: 0, stillAllowedFalse: 0 }
-}
-
-/** Counts local non-swept agent sessions in gone nested folders when telemetry is enabled. */
-export async function countOtherAgentsInGoneFolders(
-  cwds: readonly string[],
-  parentIds: ReadonlySet<string>,
-  listed: ListedFolders,
-  settings: Pick<GlobalSettings, 'telemetry'>,
-  resumed: boolean,
-  signal?: AbortSignal
-): Promise<number> {
-  if (
-    cwds.length === 0 ||
-    resumed ||
-    signal?.aborted ||
-    resolveConsent(settings).effective !== 'enabled'
-  ) {
-    return 0
-  }
-  let count = 0
-  const goneByPath = new Map<string, Promise<GoneFolder | null>>()
-  for (const cwd of cwds) {
-    if (signal?.aborted) {
-      break
-    }
-    let pending = goneByPath.get(cwd)
-    if (!pending) {
-      pending = goneFolderOf(cwd)
-      goneByPath.set(cwd, pending)
-    }
-    const folder = await pending
-    if (folder && parentIds.has(folder.ancestorId) && !listed.claims.has(goneFolderKey(folder))) {
-      count += 1
-    }
-  }
-  return count
 }
 
 export function buildCleanupTelemetry(input: {

@@ -2538,14 +2538,8 @@
         "reconnecting": "다시 연결 중",
         "authFailed": "다시 페어링 필요"
       },
-      "sendReport": "Orca에 보고서 보내기",
-      "sendHint": "민감 정보가 제거되며, 터미널 내용과 자격 증명은 절대 포함되지 않습니다.",
       "connectionLog": "연결 로그",
       "pickComputer": "{{name}}의 연결 로그, 컴퓨터 선택",
-      "more": "추가 작업",
-      "retrySending": "다시 보내기",
-      "sending": "전송 중…",
-      "sent": "진단 정보를 보냈습니다",
       "stateWithAttempt": "{{state}} · {{attempts}}번째 시도"
     },
     "mobileWebBundleProbeRow": {

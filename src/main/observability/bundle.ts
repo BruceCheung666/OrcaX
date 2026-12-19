@@ -1,7 +1,3 @@
-// Random submission IDs cannot join install_id history. Main retains the previewed payload
-// so a compromised renderer cannot substitute upload bytes.
-
-import { randomBytes } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import { MAX_BUNDLE_BYTES } from './diagnostic-bundle-limits'
 import { listRotatedFiles } from './local-file-sink'
@@ -21,13 +17,10 @@ export type CollectBundleOptions = {
   readonly platform: string
   readonly arch: string
   readonly osRelease: string
-  readonly orcaChannel: 'stable' | 'rc' | 'dev'
   readonly nativeHangRecord?: Record<string, unknown>
 }
 
 export type CollectedBundle = {
-  /** Random per-bundle ID; never use install_id. */
-  readonly bundleSubmissionId: string
   /** UTF-8 NDJSON header and redacted diagnostic records. */
   readonly payload: string
   readonly bytes: number
@@ -35,12 +28,10 @@ export type CollectedBundle = {
 }
 
 type BundleHeader = {
-  readonly bundle_submission_id: string
   readonly app_version: string
   readonly platform: string
   readonly arch: string
   readonly os_release: string
-  readonly orca_channel: 'stable' | 'rc' | 'dev'
   readonly collected_at: string
   readonly schema_version: 1
 }
@@ -121,8 +112,8 @@ function collectNewestRecords(
         }
       }
 
-      // Redact nested auth and identity fields again before preview.
-      const redacted = JSON.stringify(redactValue(parsed, 'server'))
+      // Redact nested auth and identity fields again before export.
+      const redacted = JSON.stringify(redactValue(parsed, 'export'))
       const redactedBytes = Buffer.byteLength(redacted) + 1
       if (redactedBytes > recordWindow.maxRecordBytes) {
         // Oversized records must not suppress smaller older records.
@@ -159,14 +150,11 @@ export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
   const lookbackMs = (opts.lookbackMinutes ?? DEFAULT_LOOKBACK_MINUTES) * 60 * 1000
   const cutoffMs = Date.now() - lookbackMs
   const cutoffNanos = BigInt(cutoffMs) * 1_000_000n
-  const bundleSubmissionId = generateBundleSubmissionId()
   const header: BundleHeader = {
-    bundle_submission_id: bundleSubmissionId,
     app_version: opts.appVersion,
     platform: opts.platform,
     arch: opts.arch,
     os_release: opts.osRelease,
-    orca_channel: opts.orcaChannel,
     collected_at: new Date().toISOString(),
     schema_version: 1
   }
@@ -174,11 +162,11 @@ export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
   const headerLine = JSON.stringify({ type: 'bundle-header', ...header })
   const headerBytes = Buffer.byteLength(`${headerLine}\n`)
   const nativeLine = opts.nativeHangRecord
-    ? JSON.stringify(redactValue(opts.nativeHangRecord, 'server'))
+    ? JSON.stringify(redactValue(opts.nativeHangRecord, 'export'))
     : null
   const nativeBytes = nativeLine ? Buffer.byteLength(nativeLine) + 1 : 0
   if (headerBytes + nativeBytes > MAX_BUNDLE_BYTES) {
-    throw new Error('Saved freeze report exceeds the diagnostic attachment size limit.')
+    throw new Error('Saved freeze report exceeds the diagnostic export size limit.')
   }
   const recordWindow = {
     cutoffMs,
@@ -213,18 +201,8 @@ export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
 
   const payload = `${lines.join('\n')}\n`
   return {
-    bundleSubmissionId,
     payload,
     bytes: currentBytes,
     spanCount
   }
-}
-
-/** Generate an unpersisted ID independent of install_id. */
-export function generateBundleSubmissionId(): string {
-  return randomBytes(16)
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '')
 }

@@ -262,11 +262,6 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerAut
         Object.freeze({ ...authorityObservation, paneKey: toPaneKey, tabId: owner?.tabId })
       )
     }
-    const promptDedupe = this.promptSentDedupeByPaneKey.get(previousOwnerPaneKey)
-    if (promptDedupe !== undefined) {
-      this.promptSentDedupeByPaneKey.delete(previousOwnerPaneKey)
-      this.promptSentDedupeByPaneKey.set(toPaneKey, promptDedupe)
-    }
     this.clearAssistantMessageRetry(previousOwnerPaneKey)
     this.clearTranscriptPoll(previousOwnerPaneKey)
     // Detached processes keep posting the physical key; retain its mapping to the current owner.

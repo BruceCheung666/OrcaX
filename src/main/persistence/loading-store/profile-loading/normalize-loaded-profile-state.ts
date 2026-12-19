@@ -1,7 +1,6 @@
 import { decodeSavedLocalPtyReference } from '../../restoring-sessions/saved-local-terminal-ids'
 import { normalizePersistedMobileClientTabSelections } from '../../../runtime/client/navigation/client-session-tab-selection-persistence'
 import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import { normalizeFeatureInteractionTelemetryBuckets } from '../../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeFolderWorkspaceDiffComments } from '../../../workspaces/catalog/folder-workspace-diff-comments'
 import { normalizeFolderWorkspaces } from '../../../../shared/folder-workspaces/folder-workspaces'
 import { normalizeOrcadMigrationEvictedReceipts } from '../../../../shared/orcad-migration/orcad-migration-evicted-receipts'
@@ -156,15 +155,13 @@ export function normalizeLoadedProfileState(
     botsUnreadable: _parsedBotsUnreadable,
     botOrder: _parsedBotOrder,
     botShares: _parsedBotShares,
+    featureInteractionTelemetryBuckets: _retiredBuckets,
     ...restParsed
   } = parsed
 
   const state: PersistedState = {
     ...defaults,
     ...restParsed,
-    featureInteractionTelemetryBuckets: normalizeFeatureInteractionTelemetryBuckets(
-      parsed.featureInteractionTelemetryBuckets
-    ),
     projectGroups: normalizedProjectGroups,
     repos: migrateExistingReposAgentWorkspaceTrust(
       migratedExternalVisibility.repos,

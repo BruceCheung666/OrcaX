@@ -2538,14 +2538,8 @@
         "reconnecting": "再接続中",
         "authFailed": "再ペアリングが必要"
       },
-      "sendReport": "レポートを Orca に送信",
-      "sendHint": "機密情報は除去されます。ターミナルの内容や認証情報は含まれません。",
       "connectionLog": "接続ログ",
       "pickComputer": "{{name}} の接続ログ、コンピュータを選択",
-      "more": "その他の操作",
-      "retrySending": "送信を再試行",
-      "sending": "送信中…",
-      "sent": "診断情報を送信しました",
       "stateWithAttempt": "{{state}} · 試行 {{attempts}} 回目"
     },
     "mobileWebBundleProbeRow": {
