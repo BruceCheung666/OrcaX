@@ -2,7 +2,7 @@
 
 OrcaX 是 [Orca](https://github.com/stablyai/orca) 的进阶版，独立维护，支持多仓库、工作树、远程主机和移动配对。应用标识为 `pub.cld.orcax`。
 
-[下载与更新](https://github.com/BruceCheung666/orca/releases) · [移动端](mobile/README.md) · [反馈](https://github.com/BruceCheung666/orca/issues) · [发布说明](.github/FORK_RELEASE.md)
+[下载与更新](https://github.com/BruceCheung666/OrcaX/releases) · [移动端](mobile/README.md) · [反馈](https://github.com/BruceCheung666/OrcaX/issues) · [发布说明](.github/FORK_RELEASE.md)
 
 ## 安装与首次启动
 
@@ -222,7 +222,7 @@ Put agents, terminals, browsers, and diffs side by side in split panes shaped to
 - **[Usage &amp; Accounts](https://orca.dev/docs/agents/usage-tracking)**: see how much of your agent limits you've used and when they reset, and switch accounts without logging out.
 - **[Automations](https://orca.dev/docs/cli/automations)**: schedule prompts to run on any repo: nightly dependency bumps, weekly triage, flaky-test sweeps.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)**: when there's no CLI or API, agents can see and drive desktop apps and external browsers.
-- [Release notes](https://github.com/BruceCheung666/orca/releases)
+- [Release notes](https://github.com/BruceCheung666/OrcaX/releases)
 
 ---
 

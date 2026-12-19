@@ -23,6 +23,7 @@ permissions:
 
 jobs:
   guard:
+    if: github.repository == 'stablyai/orca'
     runs-on: ubuntu-slim
     timeout-minutes: 10
     concurrency:

@@ -28,7 +28,7 @@ describe('verify-windows-azure-twin', () => {
   it('requires dual bridge publisherName list in packaged app-update.yml', () => {
     const dualYaml = [
       'owner: BruceCheung666',
-      'repo: orca',
+      'repo: OrcaX',
       'provider: github',
       'releaseType: draft',
       'publisherName:',
@@ -40,7 +40,10 @@ describe('verify-windows-azure-twin', () => {
       'Lovecast Inc. d/b/a Stably AI'
     ])
 
-    const upstreamYaml = dualYaml.replace('owner: BruceCheung666', 'owner: stablyai')
+    const upstreamYaml = dualYaml.replace(
+      'owner: BruceCheung666\nrepo: OrcaX',
+      'owner: stablyai\nrepo: orca'
+    )
     expect(() => verifyAppUpdateYmlContent(upstreamYaml)).toThrow(/unexpected publish target/)
 
     const azureOnlyYaml = dualYaml.replace('  - SignPath Foundation\n', '')

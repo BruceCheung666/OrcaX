@@ -54,11 +54,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
-  WINDOWS_ARM64_BLOCKMAP_ASSET,
-  WINDOWS_ARM64_INSTALLER_ASSET,
   WINDOWS_ARM64_MANIFEST_ASSET,
-  WINDOWS_X64_BLOCKMAP_ASSET,
-  WINDOWS_X64_INSTALLER_ASSET,
   WINDOWS_X64_MANIFEST_ASSET,
   isValidBase64Sha512,
   parseDesktopVersion,
@@ -69,20 +65,19 @@ const API_VERSION = '2022-11-28'
 export const CANONICAL_RELEASE_REPO = 'stablyai/orca'
 const AZURE_PUBLISHER_CN = 'Lovecast Inc. d/b/a Stably AI'
 
+// The upstream bridge must reference the original signed installers, even inside a fork.
 const LEGACY_WINDOWS_MANIFEST_TARGETS = [
   {
     arch: 'x64',
     manifestAsset: WINDOWS_X64_MANIFEST_ASSET,
-    installerAsset: WINDOWS_X64_INSTALLER_ASSET,
-    blockmapAsset: WINDOWS_X64_BLOCKMAP_ASSET
+    installerAsset: 'orca-windows-setup.exe'
   },
   {
     arch: 'arm64',
     manifestAsset: WINDOWS_ARM64_MANIFEST_ASSET,
-    installerAsset: WINDOWS_ARM64_INSTALLER_ASSET,
-    blockmapAsset: WINDOWS_ARM64_BLOCKMAP_ASSET
+    installerAsset: 'orca-windows-setup-arm64.exe'
   }
-]
+].map((target) => ({ ...target, blockmapAsset: `${target.installerAsset}.blockmap` }))
 
 function assertCanonicalReleaseRepo(repo) {
   if (repo !== CANONICAL_RELEASE_REPO) {

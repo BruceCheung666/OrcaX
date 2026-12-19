@@ -201,7 +201,7 @@ Use only one host mode at a time. If the Orca desktop app is already sharing tha
 
 ### Install only the server on Linux
 
-The OrcaX server includes Node and the `orcax` CLI. It runs without a desktop session on glibc 2.28 or newer. Get `orcax-server-linux-x64.tar.gz` or `orcax-server-linux-arm64.tar.gz` and `orcax-server-sha256sums.txt` from the same release of this fork. For a local build you can verify the matching `.tar.gz.sha256` file instead.
+The OrcaX server includes Node and the `orcax` CLI. It runs without a desktop session on glibc 2.28 or newer. Get `orcax-server-linux-x64.tar.gz` or `orcax-server-linux-arm64.tar.gz` and `orcax-server-sha256sums.txt` from the same [OrcaX release](https://github.com/BruceCheung666/OrcaX/releases). For a local build you can verify the matching `.tar.gz.sha256` file instead.
 
 Run these commands as the user who will own the service, in the directory containing both files. Set `version` to the downloaded release. The example binds only to this machine's Tailscale IPv4 address. Stop any service already using the chosen address and port before installing.
 
@@ -326,10 +326,10 @@ A server bound to loopback, such as one Orca manages over SSH or `--bind 127.0.0
 
 ### A Mac reached only over SSH
 
-On a packaged macOS app, `orca serve` uses the desktop app's server, which needs a desktop login: started from an SSH session with nobody logged in, it aborts at startup. To serve such a Mac, ask for Orca's Node server instead. It has no in-app updater, so update the app yourself (for example with `brew upgrade --cask stablyai/orca/orca`) and restart the server:
+On a packaged macOS app, `orcax serve` uses the desktop app's server, which needs a desktop login: started from an SSH session with nobody logged in, it aborts at startup. To serve such a Mac, run the OrcaX Node server. To update it, install the [latest macOS package](https://github.com/BruceCheung666/OrcaX/releases/latest) and restart the server.
 
 ```bash
-ORCA_SERVE_RUNTIME=orcad orca serve --pairing-address 100.64.1.20
+ORCA_SERVE_RUNTIME=orcad orcax serve --pairing-address 100.64.1.20
 ```
 
 ## Desktop app or `orca serve`?

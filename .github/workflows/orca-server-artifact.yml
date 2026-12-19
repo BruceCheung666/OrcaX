@@ -24,6 +24,10 @@ on:
   # Releases pass the qualified template this run already built, so the tarball ships its exact bytes.
   workflow_call:
     inputs:
+      use_fork_tag:
+        description: Pack the server tarballs with the calling fork release's version
+        type: boolean
+        default: false
       ref:
         description: Git ref to check out, e.g. the release tag
         type: string
@@ -87,6 +91,8 @@ jobs:
         if: steps.supported.outputs.supported == 'true'
         with:
           cache-pnpm-store: ${{ !inputs.ref }}
+      - if: inputs.use_fork_tag
+        run: node config/scripts/release/fork/fork-version.mjs
       - name: Pre-pull smoke container images
         id: pull-smoke-images
         if: steps.supported.outputs.supported == 'true'

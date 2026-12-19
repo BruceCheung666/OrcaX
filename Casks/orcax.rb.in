@@ -5,10 +5,10 @@ cask "orcax" do
   sha256 arm:   "@ARM64_SHA256@",
          intel: "@X64_SHA256@"
 
-  url "https://github.com/BruceCheung666/orca/releases/download/v#{version}/orcax-macos-#{arch}.dmg"
+  url "https://github.com/BruceCheung666/OrcaX/releases/download/v#{version}/orcax-macos-#{arch}.dmg"
   name "OrcaX"
   desc "IDE for orchestrating AI coding agents across terminals and worktrees"
-  homepage "https://github.com/BruceCheung666/orca"
+  homepage "https://github.com/BruceCheung666/OrcaX"
 
   depends_on macos: :ventura
 
