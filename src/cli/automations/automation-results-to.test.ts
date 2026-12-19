@@ -4,7 +4,6 @@ import type {
   AutomationBotTarget
 } from '../../shared/automations/automation-definition'
 import { assertAutomationEventTriggers } from '../../shared/automation-event-triggers'
-import { AUTOMATION_COMMAND_SPECS } from '../specs/automations'
 import { formatAutomationResultsTo } from './automation-results-to'
 
 type Target = Pick<AutomationBotTarget, 'runsIn' | 'chat' | 'resultsTo' | 'home'>
@@ -128,14 +127,5 @@ describe('automation results-to guidance', () => {
     expect(() => assertAutomationEventTriggers(recurring as unknown as Automation)).toThrow(
       new RegExp(`^${base.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
     )
-  })
-
-  it('documents leaving out --runs-in and --results-to and printing results to: in create help', () => {
-    const notes =
-      AUTOMATION_COMMAND_SPECS.find(
-        (spec) => spec.path.join(' ') === 'automations create'
-      )?.notes?.join('\n') ?? ''
-    expect(notes).toContain('leave out --runs-in and --results-to')
-    expect(notes).toContain('create and show print where the result goes as `results to:`.')
   })
 })

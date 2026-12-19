@@ -111,8 +111,6 @@ export function useMobileHomeHostConnections(
     const snapshots: HomeAutoConnectClientSnapshot[] = allClients.map((entry) => ({
       hostId: entry.hostId,
       state: entry.state,
-      pairingRejected: entry.pairingRejected,
-      relayHostReachability: entry.relayHostReachability,
       reconnectAttempts: entry.client.getReconnectAttempt(),
       lastConnectedAt: entry.client.getLastConnectedAt()
     }))

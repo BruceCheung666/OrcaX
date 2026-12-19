@@ -117,43 +117,6 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       })),
     botTemplateSelected: null,
     selectBotTemplate: (templateId) => set({ botTemplateSelected: templateId }),
-    openSkillShare: (shareId) => {
-      get().recordViewVisit('skills')
-      set((state) => ({
-        activeView: 'skills',
-        previousViewBeforeSkills:
-          state.activeView === 'skills' ? state.previousViewBeforeSkills : state.activeView,
-        pendingSkillShareId: shareId
-      }))
-    },
-    clearPendingSkillShare: () => set({ pendingSkillShareId: null }),
-    openSkillsSharedLinks: () => {
-      get().recordViewVisit('skills')
-      set((state) => ({
-        activeView: 'skills',
-        previousViewBeforeSkills:
-          state.activeView === 'skills' ? state.previousViewBeforeSkills : state.activeView,
-        pendingSkillsSharedView: true
-      }))
-    },
-    clearPendingSkillsSharedView: () => set({ pendingSkillsSharedView: false }),
-    openArtifactsPage: () => {
-      if (!isMainWindow()) {
-        routeAppViewToMainWindow({ view: 'artifacts' })
-        return
-      }
-      get().recordViewVisit('artifacts')
-      set((state) => ({
-        activeView: 'artifacts',
-        previousViewBeforeArtifacts:
-          state.activeView === 'artifacts' ? state.previousViewBeforeArtifacts : state.activeView
-      }))
-    },
-    closeArtifactsPage: () =>
-      set((state) => ({
-        activeView: state.previousViewBeforeArtifacts,
-        worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'artifacts')
-      })),
     openMobilePage: () => {
       if (!isMainWindow()) {
         routeAppViewToMainWindow({ view: 'mobile' })

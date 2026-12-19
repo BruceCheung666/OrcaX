@@ -172,9 +172,13 @@ export async function applyBotOpenRequest(request: BotOpenRequest): Promise<void
       }
       return
     }
-    case 'settings':
-      runFromOwnerRouting(() => openBotSettings(bot.id, target.place))
+    case 'settings': {
+      const { place } = target
+      if (place !== 'sharing') {
+        runFromOwnerRouting(() => openBotSettings(bot.id, place))
+      }
       return
+    }
     case 'connectors':
       runFromOwnerRouting(() => openBotConnectorsTab(bot, target.entryKey))
       return

@@ -48,8 +48,6 @@ function useHostStatus(host: HostCatalogEntry) {
       reconnectAttempts: clients.getReconnectAttempt(id),
       lastConnectedAt: clients.getLastConnectedAt(id),
       pendingPath: clients.getPendingPath(id),
-      pairingRejected: clients.isPairingRejected(id),
-      relayHostReachability: clients.getRelayHostReachability(id),
       path: clients.getActivePath(id)
     }),
     [clients, id]
@@ -76,7 +74,7 @@ function useHostStatus(host: HostCatalogEntry) {
               'Pairing temporarily unavailable'
             )
           }
-        : classifyConnection({ ...connection, endpoint: host.endpoint, hostName: display.title }, t)
+        : classifyConnection({ ...connection, endpoint: host.endpoint }, t)
   const label = verdictDisplayLabel(verdict, t)
   return {
     display,
@@ -163,7 +161,7 @@ function HostDetails({ host, retry }: { host: HostCatalogEntry; retry: () => voi
         />
       }
     >
-      <SettingsSection first footer={'detail' in verdict ? verdict.detail : undefined}>
+      <SettingsSection first>
         <ListRow
           title={
             display.machineLine ?? display.descriptorLine ?? hostEndpointLabel(host.endpoint, t)

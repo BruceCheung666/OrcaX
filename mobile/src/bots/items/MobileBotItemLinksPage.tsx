@@ -60,7 +60,7 @@ export function MobileBotItemLinksPage({
     [index, query, activeFilter]
   )
   const labels: Record<BotItemLinkFilter, string> = {
-    all: t('bots.share.all', 'All'),
+    all: t('common.all', 'All'),
     workers: t('agents.filterSheet.workers', 'Workers'),
     prs: t('tasks.providerViewProjection.pullRequests', 'PRs'),
     files: t('bots.panel.files', 'Files')

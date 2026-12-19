@@ -17,18 +17,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
-import {
-  botPersonPick,
-  botPickedOther,
-  sameBotPersonPick,
-  type BotChatPersonPick
-} from '../../../../../shared/bots/bot-chat-people'
 import { BotAvatar } from '../BotAvatar'
-import {
-  BotPersonPickItems,
-  botPersonPickName,
-  type BotPersonPickLabelled
-} from '../BotPersonPickItems'
 import type { BotGroupItemsScope } from '../../../../../shared/bots/bot-group-items-scope'
 import { isBotItemFilterOn, type BotItemFilter } from '../../../../../shared/bots/bot-item-groups'
 
@@ -58,38 +47,24 @@ export type BotItemsFilterGroup = {
   named: string | null
 }
 
-/** A shared bot's person pick, leading the bot page's menu. */
-export type BotItemsPeople = {
-  /** The viewer first, then everyone else. */
-  entries: readonly BotPersonPickLabelled[]
-  pick: BotChatPersonPick
-  onPick: (pick: BotChatPersonPick) => void
-}
-
 export function BotItemsFilterButton({
   items,
   filter,
   onFilter,
-  group = null,
-  people = null
+  group = null
 }: {
   /** The items "Needs you only" counts. */
   items: readonly BotItem[]
   filter: BotItemFilter
   onFilter: (filter: BotItemFilter) => void
   group?: BotItemsFilterGroup | null
-  people?: BotItemsPeople | null
 }): React.JSX.Element {
   const t = useTranslate()
   const needsYou =
     group?.needsYouCount ?? items.filter((item) => item.status === 'needs_you').length
   const label = t('bots.items.filter.label', 'Filter items')
-  const person = people ? botPersonPickName(people.pick, people.entries) : null
-  const named = group?.named ?? person
-  const on = group
-    ? group.named !== null
-    : isBotItemFilterOn(filter) ||
-      (people !== null && !sameBotPersonPick(people.pick, botPersonPick(people.entries, null)))
+  const named = group?.named ?? null
+  const on = group ? group.named !== null : isBotItemFilterOn(filter)
   // Checked bots lead, in the order they had as the menu opened, so rows don't jump under the pointer.
   const [botOrder, setBotOrder] = useState<readonly string[]>([])
   const orderBots = (): void =>
@@ -188,16 +163,6 @@ export function BotItemsFilterButton({
             <DropdownMenuSeparator />
           </>
         ) : null}
-        {people ? (
-          <>
-            <BotPersonPickItems
-              entries={people.entries}
-              pick={people.pick}
-              onPick={people.onPick}
-            />
-            <DropdownMenuSeparator />
-          </>
-        ) : null}
         <DropdownMenuCheckboxItem
           checked={filter.needsYou}
           onCheckedChange={(checked) => onFilter({ ...filter, needsYou: checked === true })}
@@ -237,35 +202,23 @@ function FilterChip({ name, onRemove }: { name: string; onRemove: () => void }):
   )
 }
 
-/** The bot page's chips, each removing its filter: another person picked (back to the viewer's own, the
- *  default) and Needs you only. */
 export function BotItemsFilterChips({
   filter,
-  onFilter,
-  people = null
+  onFilter
 }: {
   filter: BotItemFilter
   onFilter: (filter: BotItemFilter) => void
-  people?: BotItemsPeople | null
 }): React.JSX.Element | null {
   const t = useTranslate()
-  // Another person than the viewer's own, the default: by name, removing back to the viewer's own.
-  const own = people?.entries[0]
-  const other = people ? (botPickedOther(people.pick, people.entries)?.label ?? null) : null
-  if (!filter.needsYou && !other) {
+  if (!filter.needsYou) {
     return null
   }
   return (
     <div className="flex flex-wrap gap-1 px-2">
-      {other && people && own ? (
-        <FilterChip name={other} onRemove={() => people.onPick(own.pick)} />
-      ) : null}
-      {filter.needsYou ? (
-        <FilterChip
-          name={t('bots.items.status.needsYou', 'Needs you')}
-          onRemove={() => onFilter({ ...filter, needsYou: false })}
-        />
-      ) : null}
+      <FilterChip
+        name={t('bots.items.status.needsYou', 'Needs you')}
+        onRemove={() => onFilter({ ...filter, needsYou: false })}
+      />
     </div>
   )
 }

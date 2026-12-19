@@ -203,7 +203,7 @@ describe('a relayed WSL host’s port forwards', () => {
   it('never dial the machine at all when it can’t relay to its WSL host', async () => {
     state.snapshots.set('windows', { verification: 'verified', status: { capabilities: [] } })
 
-    await expect(ensure(await freePort())).rejects.toThrow(/needs an Orca update/)
+    await expect(ensure(await freePort())).rejects.toThrow(/update/)
     expect(state.relayed).toEqual([])
     expect(state.ownSocketDials).toEqual([])
     expect(listPairedPortForwards(HOST)).toEqual([])

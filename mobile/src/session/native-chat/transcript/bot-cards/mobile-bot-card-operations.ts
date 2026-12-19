@@ -1,6 +1,5 @@
 // The RPCs the chat's bot cards call, all on the phone's bot allowlist.
 import * as z from 'zod'
-import { WEBHOOK_ADAPTERS } from '../../../../../../src/shared/connector-webhook-contract'
 import { GoogleSetupRunSchema } from '../../../../../../src/shared/google/google-setup-run'
 import {
   bindDeferredRpcOperation,
@@ -22,44 +21,6 @@ export const botRequestOutcomeRead = bindDeferredRpcOperation(
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('bot-request-outcome', BotRequestReadingSchema)
-  })
-)
-
-export const webhookCardRead = bindDeferredRpcOperation(
-  defineRpcOperation({
-    name: 'webhooks.card',
-    method: 'webhooks.card',
-    acceptance: 'require-result-or-throw-message',
-    barrier: 'after-caller-barrier',
-    read: rpcResultVariant(
-      'webhook-card',
-      z.looseObject({
-        hookId: z.string(),
-        botId: z.string(),
-        state: z.enum(['pending', 'live', 'paused', 'orphaned']),
-        url: z.string(),
-        automationName: z.string(),
-        adapter: z.enum(WEBHOOK_ADAPTERS).nullable().optional(),
-        lastCall: z
-          .looseObject({ at: z.number(), signatureValid: z.boolean() })
-          .nullable()
-          .optional()
-      })
-    )
-  })
-)
-
-/** The hook's key-bearing URL and its key, fetched on the owner's tap and never shown. */
-export const webhookKeyReveal = bindDeferredRpcOperation(
-  defineRpcOperation({
-    name: 'webhooks.reveal',
-    method: 'webhooks.reveal',
-    acceptance: 'require-result-or-throw-message',
-    barrier: 'after-caller-barrier',
-    read: rpcResultVariant(
-      'webhook-key',
-      z.looseObject({ url: z.string(), key: z.string().optional() })
-    )
   })
 )
 

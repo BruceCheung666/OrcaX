@@ -13,12 +13,6 @@ import { LarkApiError, LarkRestClient } from '../../../lark/lark-rest-client'
 import { LarkStateStore } from '../../../lark/lark-state-store'
 import { setActiveSink } from '../../../observability/tracer'
 import type { RpcContext } from '../core'
-import { ORCA_CLOUD_LARK_CONNECTOR_FLAG } from '../../../../shared/orca-profiles/orca-cloud-capabilities'
-import { createDefaultLocalOrcaProfile } from '../../../../shared/orca-profiles/orca-profiles'
-import {
-  initializeActiveTeamProfile,
-  observeActiveTeamSession
-} from '../../../orca-profiles/cloud-auth/active-team-capabilities'
 import { BOT_LARK_METHODS } from './bots-lark'
 
 const APP_ID = 'cli_a1b2c3d4e5f60001'
@@ -145,7 +139,7 @@ describe('BOT_LARK_METHODS', () => {
     rmSync(tmpDir, { recursive: true, force: true })
   })
 
-  it('returns empty state without booting a lazy host when no apps are configured, boots on demand, and returns BOT_LARK_OFF when disabled by cloud override', async () => {
+  it('returns empty state without booting a lazy host when no apps are configured, boots on demand, and returns BOT_LARK_OFF without a host', async () => {
     const ensureLarkHost = vi.fn(async (opts?: { ifConfigured?: boolean }) =>
       opts?.ifConfigured ? ({ status: 'idle' } as const) : ({ status: 'ready', host } as const)
     )
@@ -192,48 +186,6 @@ describe('BOT_LARK_METHODS', () => {
       ok: false,
       error: BOT_LARK_OFF
     })
-
-    const identity = {
-      userId: 'user_lark_off',
-      cloudProfileId: 'cloud_lark_off',
-      email: 'off@example.test',
-      linkedAt: 1
-    }
-    const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
-    initializeActiveTeamProfile('/orca', profile)
-    observeActiveTeamSession('/orca', profile.id, {
-      accessToken: 'access',
-      refreshToken: 'refresh',
-      expiresAt: 2,
-      identity,
-      capabilities: { flags: { [ORCA_CLOUD_LARK_CONNECTOR_FLAG]: false }, refreshedAt: 1 }
-    })
-    try {
-      const sampleParams: Record<string, unknown> = {
-        'bots.lark.state': null,
-        'bots.lark.startQr': { botId: 'bot-scout', region: 'feishu' },
-        'bots.lark.pollQr': { sessionId: 'sess-1' },
-        'bots.lark.cancelQr': { sessionId: 'sess-1' },
-        'bots.lark.connectManual': {
-          botId: 'bot-scout',
-          region: 'feishu',
-          appId: APP_ID,
-          appSecret: APP_SECRET
-        },
-        'bots.lark.completePairing': { appId: APP_ID },
-        'bots.lark.checkApproval': { appId: APP_ID },
-        'bots.lark.people': { appId: APP_ID, query: '' },
-        'bots.lark.disconnect': { botId: 'bot-scout', appId: APP_ID },
-        'bots.lark.exportDiagnostics': { appId: APP_ID }
-      }
-      expect(BOT_LARK_METHODS).toHaveLength(10)
-      for (const method of BOT_LARK_METHODS) {
-        const res = await callMethod(method.name, sampleParams[method.name], ctx)
-        expect(res, method.name).toEqual({ ok: false, error: BOT_LARK_OFF })
-      }
-    } finally {
-      observeActiveTeamSession('/orca', profile.id, undefined)
-    }
   })
 
   it('runs startQr, pollQr (pending -> domain_switched -> save retry -> connected) and cancelQr', async () => {

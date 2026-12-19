@@ -1,9 +1,6 @@
 import type { AppState } from '../../types'
-import {
-  agentCliPolicy,
-  effectiveAgentCliUpdateMode
-} from '../../../../../shared/updater/agent-cli-update-mode'
+import { resolveAgentCliUpdateMode } from '../../../../../shared/updater/agent-cli-update-mode'
 
-export function selectAgentCliMode({ settings, orcaProfileAuthStatus }: AppState) {
-  return effectiveAgentCliUpdateMode(settings, agentCliPolicy(orcaProfileAuthStatus))
+export function selectAgentCliMode({ settings }: AppState) {
+  return resolveAgentCliUpdateMode(settings)
 }

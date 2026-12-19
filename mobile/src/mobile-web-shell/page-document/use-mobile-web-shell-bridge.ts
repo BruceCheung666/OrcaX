@@ -1,9 +1,5 @@
 import type { HostStatusReply } from '../../transport/hosts/host-status-reply-schema'
 import type {
-  ConnectorLinkDeepLink,
-  ConnectorLinkSource
-} from '../../../../src/shared/connectors/connector-return-link-url'
-import type {
   BridgeTerminalToolbar,
   BridgeTerminalKeyId,
   BridgeTerminalKeyRail
@@ -24,8 +20,6 @@ import type { BridgeClearableRouteParam } from '../bridge/page-lifecycle/bridge-
 import type { BridgeSafeAreaInsets } from '../bridge/page-geometry/bridge-safe-area-insets'
 import type { BridgeFoldDivision } from '../bridge/page-geometry/bridge-fold-division'
 import type { BridgeHapticsKind } from '../bridge/native-capabilities/bridge-haptics-notify'
-import { sharedAgentBridgeRoutes } from '../../bots/shared-agents/shared-agent-call-routing'
-import { phoneSharedAgents } from '../../bots/shared-agents/phone-shared-agents'
 import { createBridgeHost } from '../host-bridge/bridge-host'
 import { latestBridgeCallbacks } from './bridge-latest-callbacks'
 import { usePageAppPresence } from './use-page-app-presence'
@@ -79,8 +73,6 @@ export type MobileWebShellBridgeView = {
    * serves never said it takes one — the caller then leaves the key to the navigator.
    */
   readonly sendBack: () => boolean
-  /** Hands the mounted host one "Open Orca" connector return link. False with no host or an older page. */
-  readonly sendConnectorReturn: (link: ConnectorLinkDeepLink) => boolean
 }
 
 export type MobileWebShellBridgeArgs = {
@@ -128,7 +120,6 @@ export type MobileWebShellBridgeArgs = {
     inputOwner?: string,
     toolbar?: BridgeTerminalToolbar
   ) => void
-  onConnectorReturnClaim?: (sources: readonly ConnectorLinkSource[], reassert: boolean) => void
   /** The page applied a one-shot route param and asks for it to be erased (ruling 34). */
   onRouteParamClear: (param: BridgeClearableRouteParam, value: string) => void
   onRouteRefused: (issue: string) => void
@@ -159,13 +150,6 @@ export function useMobileWebShellBridge(args: MobileWebShellBridgeArgs): MobileW
   })
   const snapshot = args.snapshot
 
-  // A computer's page opening is when its shared agents (and this phone's keys to them) are followed.
-  useEffect(() => {
-    if (client !== null) {
-      void phoneSharedAgents().syncComputer(args.hostId, client)
-    }
-  }, [client, args.hostId])
-
   // Replace the host on commit so same-session native frames cannot reach a retired client in the passive-effect gap.
   useLayoutEffect(() => {
     if (client === null || sessionId === null || buildId === null || snapshot === null) {
@@ -174,7 +158,7 @@ export function useMobileWebShellBridge(args: MobileWebShellBridgeArgs): MobileW
     const latest = argsRef.current
     // Read callbacks from the current committed ref; captured render closures would outlive their screen state.
     const host = createBridgeHost({
-      ...sharedAgentBridgeRoutes(client, latest.hostId),
+      client,
       buildId,
       sessionId,
       route: latest.route,
@@ -274,9 +258,7 @@ export function useMobileWebShellBridge(args: MobileWebShellBridgeArgs): MobileW
           publishTerminalKeyRail: (keys: BridgeTerminalKeyRail) =>
             current()?.publishTerminalKeyRail(keys),
           sendTerminalKey: (key: BridgeTerminalKeyId, inputOwner?: string) =>
-            current()?.sendTerminalKey(key, inputOwner) ?? false,
-          sendConnectorReturn: (link: ConnectorLinkDeepLink) =>
-            current()?.sendConnectorReturn(link) ?? false
+            current()?.sendTerminalKey(key, inputOwner) ?? false
         }
       }),
     [buildId, client, sessionId, snapshot]

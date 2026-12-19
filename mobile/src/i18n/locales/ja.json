@@ -158,13 +158,10 @@
   },
   "app": {
     "mobileOnboarding": {
-      "notificationSettingsFailed": "通知設定を更新できませんでした。もう一度お試しください。",
-      "progress": "オンボーディングの進行状況",
-      "saveChoiceFailed": "選択内容を保存できませんでした。もう一度お試しください。",
-      "stepProgress": "{{total}} ステップ中 {{step}} ステップ目"
+      "saveChoiceFailed": "選択内容を保存できませんでした。もう一度お試しください。"
     },
     "notifications": {
-      "description": "アプリを閉じていても Agent の通知を受け取れます。Orca のプッシュ通知サービスと Apple または Google を通じて配信されます。"
+      "description": "アプリを閉じていても、自分でホストするゲートウェイから Apple または Google を通じて通知が届きます。"
     },
     "pair": {
       "backToHome": "ホームに戻る",
@@ -1172,20 +1169,7 @@
         "remove": "削除"
       },
       "webhook": {
-        "title": "Webhook",
-        "starts": "Webhook · 「{{automation}}」を開始",
-        "sampleNote": "サンプルは実際の実行を開始します。",
-        "sendSample": "サンプル呼び出しを送信",
-        "secretAdd": "署名シークレットを追加…",
-        "secretChange": "署名シークレット: {{sender}} · 変更…",
-        "paused": "一時停止中",
-        "orphaned": "未接続",
-        "pending": "セットアップ中",
-        "noCalls": "まだ呼び出しはありません",
-        "lastCall": "最後の呼び出し {{ago}}",
-        "copied": "コピーしました",
-        "copyUrl": "URL をコピー",
-        "copyFailed": "コピーを再試行"
+        "title": "Webhook"
       },
       "memory": {
         "added": "追加",
@@ -1384,19 +1368,6 @@
         "cancel": "キャンセル",
         "keyFirst": "先に Composio のキーを追加してください。",
         "connect": "{{app}} を接続",
-        "byHandCopy": "{{bot}} のアドレスをコピーしてください。",
-        "byHandPaste": "Composio でプロジェクトの設定を開き、Webhooks を開いて貼り付けてください。",
-        "byHandOpen": "Composio を開く",
-        "byHandDone": "完了",
-        "byHandDoneNote": "その後、Orca が {{trigger}} をオンにし、Composio の署名シークレットを保存します。",
-        "eventsTitle": "{{trigger}} のときに Composio から {{bot}} を呼び出す",
-        "eventsReplaceNote": "Composio プロジェクトはすでに別のアドレスにイベントを送信しています。この設定を行うと、イベントは代わりにここへ送信され、そのアドレスには届かなくなります。",
-        "eventsOneAddressNote": "Orca はあなたのサインインに対して {{trigger}} をオンにします。Composio プロジェクトのイベントは 1 つのアドレスで Orca に届き、それぞれ対象のボットに送られます。",
-        "eventsDone": "✓ 設定しました",
-        "eventsChosenByHand": "Composio で設定",
-        "eventsReplace": "置き換えて設定",
-        "eventsSetUp": "設定する",
-        "eventsByHand": "手動で設定",
         "keyAdded": "✓ キーを追加しました",
         "declined": "閉じました",
         "keyRejectedTitle": "Composio のキーを置き換え",
@@ -1420,21 +1391,6 @@
         "custody": "アプリのサインイン情報は Composio が保管しています。",
         "browseOnComputer": "その他のアプリは、コンピュータの Orca でボットのツールから探してください。",
         "browse": "その他のアプリを見る"
-      },
-      "webhookSetup": {
-        "heading": "Webhook を設定",
-        "on": "オン",
-        "hint": "サービスの送信先をこの URL に設定してください",
-        "gettingUrl": "URL を取得中…",
-        "keyAndSecret": "キーと署名シークレット",
-        "headerKey": "ヘッダーキー",
-        "copy": "コピー",
-        "signingSecret": "署名シークレット",
-        "noSecret": "なし",
-        "sampleCall": "サンプル呼び出し",
-        "sampleNote": "実際の実行が始まります",
-        "send": "送信",
-        "copiedReceipt": "✓ URL をコピーしました"
       }
     },
     "eventRow": {
@@ -1548,13 +1504,6 @@
     "lookAroundOff": {
       "turnedOff_one": "定期確認がオフになりました：直近 {{count}} 回の確認に失敗しました。設定から再度オンにしてください。",
       "turnedOff_other": "定期確認がオフになりました：直近 {{count}} 回の確認に失敗しました。設定から再度オンにしてください。"
-    },
-    "sharedHeld": {
-      "waiting": "{{owner}} さんのコンピューターを待機中",
-      "notSent": "未送信",
-      "notHeld": "再送信できませんでした",
-      "waitingShort": "待機中",
-      "sendAgain": "再送信"
     },
     "attachmentPreview": {
       "tooLarge": "このファイルは大きすぎるためプレビューできません。",
@@ -1732,7 +1681,10 @@
     "unknown": "不明",
     "waitingForHost": "ホストの接続待ち…",
     "connectingToHost": "ホストに接続中…",
-    "loading": "読み込み中…"
+    "loading": "読み込み中…",
+    "paste": "貼り付け",
+    "all": "すべて",
+    "undo": "元に戻す"
   },
   "components": {
     "accountsSnapshot": {
@@ -2329,9 +2281,6 @@
         "via": "{{bot}} 経由の {{name}}"
       },
       "slackMirror": {
-        "retry": "再試行",
-        "switch": "このチャットを Slack に投稿",
-        "delete": "Slack から削除",
         "channel": "{{channel}} のスレッドにも投稿します",
         "detailChannel": "あなたのメッセージと {{bot}} の返信です。{{channel}} の全員が見られます。ツール呼び出しとワーカーは Orca 内にとどまります。",
         "detailExternal": "あなたのメッセージと {{bot}} の返信です。ワークスペース外の人を含め、{{channel}} の全員が見られます。ツール呼び出しとワーカーは Orca 内にとどまります。",
@@ -2362,7 +2311,6 @@
         "theirDm": "{{name}} さんの {{bot}} との DM にも投稿します",
         "thread": "Slack スレッドにも投稿します"
       },
-      "dismissDeliveryNotice": "閉じる",
       "typedBy": {
         "anotherComputer": "別のコンピュータ",
         "fromVia": "送信者: {{name}}（{{computer}} 経由）",
@@ -2476,26 +2424,15 @@
   },
   "connection": {
     "connectionHealth": {
-      "checkConnection": "接続を確認してください。",
       "connectFailed": "接続できません",
       "connected": "接続済み",
       "connecting": "接続中…",
-      "connectingViaRelay": "リレー経由で接続中…",
       "desktopUnreachable": "デスクトップに接続できません",
       "disconnected": "切断済み",
-      "hostFallback": "ホスト",
       "hostOffline": "{{host}} はオフラインです",
-      "hostOfflineDetail": "コンピュータがスリープしていないこと、Orca が起動していること、サインイン済みであることを確認してください。",
       "labelWithHint": "{{label}}（{{hint}}）",
       "pairingInvalid": "ペアリングが無効です。デスクトップと再度ペアリングしてください。",
-      "relayAccessRefreshDetail": "{{host}} と同じネットワークで一度接続して Relay アクセスを更新してください。それでも拒否される場合は再度ペアリングしてください",
-      "rePairDetail": "デスクトップと再度ペアリングしてください。",
       "reconnecting": "再接続中…",
-      "relayAccessRefused": "{{host}} へのリレーアクセスが拒否されました",
-      "relayConnectFailed": "リレー経由で接続できません",
-      "relayUnreachable": "リレーに接続できません",
-      "signInDetail": "再接続するには、デスクトップで Orca にサインインしてください。",
-      "signInRequired": "{{host}} でサインインが必要です",
       "tailscaleHint": "Tailscale を確認"
     },
     "connectionPathLabel": {
@@ -2672,30 +2609,11 @@
       "handshakeTimeoutNextStep": "デスクトップで互換性のある Orca バージョンが実行されていることを確認し、再試行してください。",
       "healthy": "接続は正常です。",
       "healthyViaPath": "{{path}} 経由の接続は正常です。",
-      "keepOpenRetryAuto": "Orca を開いたままにしてください。自動的に再試行して復旧します。",
       "livenessTimeout": "{{path}} が認証済みヘルスチェックに応答しなくなりました。",
       "livenessTimeoutNextStep": "Orca は古いセッションを閉じて復旧を開始しました。",
       "noActionNeeded": "対応は不要です。",
       "pathLanDirect": "LAN／直接接続",
       "pathTailscaleDirect": "Tailscale／直接接続",
-      "relayCredentialRefused": "Relay がこのデバイスの Relay 認証情報を拒否しました（終了コード {{code}}）。",
-      "relayCredentialRefusedNextStep": "デスクトップと同じネットワークで一度接続して Relay アクセスを更新するか、再ペアリングしてください。",
-      "relayDialBeforeCell": "Relay セルが応答する前に接続が失敗しました。",
-      "relayDialClosedNextStep": "Relay の復旧が再試行されている間、Orca を開いたままにしてください。",
-      "relayDialClosedRetry": "Relay がコード {{code}} で接続を閉じました。復旧を再試行します。",
-      "relayHostOffline": "Relay は応答しましたが、デスクトップが接続されていません（終了コード {{code}}、ホストがオフライン）。",
-      "relayHostOfflineNextStep": "デスクトップが起動していること、Orca が実行中であること、および Orca Cloud にサインインしていることを確認してください。",
-      "relayPending": "Relay 復旧が選択されていますが、より具体的な失敗理由はまだ記録されていません。",
-      "relayPendingNextStep": "次の復旧イベントが記録されるまでこのページを開いたままにしてください。",
-      "relayRecoveryInProgress": "Relay の復旧が進行中です。再試行中は Orca を開いたままにしてください。",
-      "relayResumeRejected": "Relay が保存済みの再開認証情報を拒否しました。",
-      "relaySessionFailed": "アクティブな Relay セッションが予期せず終了しました。",
-      "relaySessionFailedNextStep": "Orca は Relay 復旧を開始しました。イベント履歴にセルの終了理由が含まれています。",
-      "relayUnavailable": "Relay サービスが一時的に利用できませんでした。",
-      "relayUnavailableRetry": "Relay サービスが一時的に利用できず、{{delay}} 後に再試行するよう Orca に要求しました。",
-      "relayUnreachable": "スマートフォンから Relay セルに接続できませんでした（トランスポート終了コード {{code}}）。",
-      "relayUnreachableNextStep": "このスマートフォンのネットワーク接続を確認してください。Relay 復旧は自動的に再試行されます。",
-      "repairPhone": "このスマートフォンを再ペアリングしてください。",
       "suspendedDial": "接続タイムアウト通知の配信が遅延しました。アプリが一時停止されていた可能性があります。",
       "suspendedDialNextStep": "Orca は接続を確認するために再接続しています。再試行中はアプリを開いたままにしてください。",
       "tailscaleTimeout": "保存された Tailscale エンドポイントがタイムアウト前に応答しませんでした。",
@@ -3022,7 +2940,7 @@
       "removeComputerFailed": "ホストを削除できませんでした",
       "removeComputerTitle": "ホストを削除",
       "removeComputerMessage": "「{{name}}」を削除しますか？後で再度ペアリングできます。",
-      "sameNetworkOnly": "同じ Wi-Fi または Tailscale でのみ接続できます。どこからでも接続するには、デスクトップでサインインしてもう一度ペアリングしてください"
+      "directNetwork": "同じローカルネットワークまたは Tailscale で接続します。"
     },
     "bottomBar": {
       "newWorkspace": "新規ワークスペース"
@@ -3076,11 +2994,9 @@
       "offManyBody": "オンにするには、各コンピュータで Orca を開き、「設定」›「Bots」›「ボットを有効にする」に進んでください。",
       "waits": {
         "questions_other": "{{count}} 件の質問",
-        "access_other": "{{count}} 件のアクセスリクエスト",
         "workers_other": "{{count}} 件のワーカー",
         "items_other": "{{count}} 件のアイテム",
         "questions_one": "{{count}} 件の質問",
-        "access_one": "{{count}} 件のアクセスリクエスト",
         "workers_one": "{{count}} 個のワーカー",
         "items_one": "{{count}} 件の項目"
       },
@@ -3263,7 +3179,6 @@
       "tasks": "タスク",
       "moreActions": "その他の操作",
       "automations": "自動化",
-      "sharedLinks": "共有リンク",
       "mcpServers": "MCP サーバー"
     },
     "deleteConfirm": {
@@ -3482,23 +3397,11 @@
     }
   },
   "onboarding": {
-    "notificationOnboardingPreview": {
-      "claudeNeedsInput": "Claude が入力待ち",
-      "codexFinished": "Codex の作業が完了",
-      "now": "今",
-      "testsPassing": "テストは成功しています。",
-      "waitingOnYou": "対応を待っています。"
-    },
     "onboardingPage": {
-      "enableNotifications": "通知を有効にする",
       "keepTerminal": "ターミナルのままにする",
-      "notNow": "後で",
-      "notificationsTitle": "Agent からの呼びかけを見逃さない",
       "openInTerminal": "セッションをターミナルで開く",
       "sessionViewTitle": "セッションの表示方法は？",
-      "skipNotifications": "今は通知を有効にしない",
       "sessionViewLine": "「設定」→「チャット」でいつでも変更できます。",
-      "notificationsLine": "コンピュータがアイドル状態のときに Agent の作業が完了するか、対応が必要になると、Orca のプッシュサービスがこのスマートフォンに通知します。",
       "useChatUi": "チャット UI を使用"
     }
   },
@@ -4886,11 +4789,6 @@
       "uncheckable": "このターミナルで何が実行中か Orca が確認できませんでした。再試行してください。",
       "unconfirmed": "チャットが開いたことを Orca が確認できませんでした。再試行する前にタブを確認してください。"
     },
-    "textSizeSheet": {
-      "chatTitle": "チャットの文字",
-      "size": "サイズ",
-      "moreChat": "その他の文字設定"
-    },
     "terminalToolbar": {
       "directionPad": "方向パッド",
       "moveDirectionPad": "方向パッドを移動",
@@ -5052,19 +4950,19 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "通知の配信設定を読み込めませんでした。再試行するには、この画面を開き直してください。",
       "saveFailed": "通知の配信設定を保存できませんでした。再試行してください。",
-      "updateDesktopHint": "このスマートフォンで通知を受け取るには、更新済みのホストとペアリングしてください。",
-      "needsNewerOrca": "このスマートフォンで通知を受け取るには新しいバージョンが必要です。"
+      "updateDesktopHint": "プッシュ通知を受け取るには、自前のゲートウェイを設定したパソコンに接続してください。",
+      "needsNewerOrca": "プッシュ通知には新しいデスクトップ版が必要です。"
     },
     "notificationDisplayTest": {
-      "accepted": "Orca のプッシュサービスが通知を受け付けました。通知が届いているか確認してください。",
+      "accepted": "プッシュゲートウェイが通知を受け付けました。通知が届いているか確認してください。",
       "connectDesktop": "デスクトップに接続してから再試行してください。",
       "description": "プッシュ通知の配信をテストします。プッシュを利用できない場合はローカル通知をテストします。",
       "desktopUnreachable": "デスクトップに接続できませんでした。再試行してください。",
       "loadFailed": "ペアリング済みのデスクトップ一覧を読み込めませんでした。",
       "pairDesktop": "デスクトップとペアリングしてから再試行してください。",
-      "pushServiceFailed": "Orca のプッシュサービス経由で送信できませんでした。再試行してください。",
-      "hostClockSkew": "{{host}} の時計が {{seconds}} 秒ずれているため、Orca のプッシュサービスに拒否されました。時計を正しい時刻に合わせてから、もう一度お試しください。",
-      "hostClockSkewDuration": "{{host}} の時計が {{duration}} ずれているため、Orca のプッシュサービスに拒否されました。時計を正しい時刻に合わせてから、もう一度お試しください。",
+      "pushServiceFailed": "プッシュゲートウェイ経由で送信できませんでした。再試行してください。",
+      "hostClockSkew": "{{host}} の時計が {{seconds}} 秒ずれているため、プッシュゲートウェイに拒否されました。時計を正しい時刻に合わせてから、もう一度お試しください。",
+      "hostClockSkewDuration": "{{host}} の時計が {{duration}} ずれているため、プッシュゲートウェイに拒否されました。時計を正しい時刻に合わせてから、もう一度お試しください。",
       "rateLimited": "通知が多すぎます。しばらくしてから再試行してください。",
       "sendButton": "テスト通知を送信する",
       "sendFailed": "テスト用のプッシュ通知を送信できませんでした。",
@@ -5083,9 +4981,9 @@
     },
     "notificationSettingsScreen": {
       "description": "Agent が入力を必要とするときやタスクを完了したときに、このデバイスに通知が届きます。",
-      "enableNotifications": "通知を有効にする",
+      "enableNotifications": "プッシュ通知",
       "loadFailed": "通知設定を読み込めませんでした。再試行してください。",
-      "notificationsBlocked": "システム設定で通知が無効になっています。",
+      "notificationsBlocked": "システム設定でプッシュ通知が無効になっています。",
       "openSettings": "設定を開く",
       "openSettingsFailed": "システム設定を開けませんでした。再試行してください。",
       "saveFailed": "通知設定を保存できませんでした。再試行してください。",
@@ -5144,15 +5042,8 @@
     "bots": {
       "memoryAlreadySaved": "その内容はすでにメモリーにあります。",
       "memoryNoFact": "まず言葉を入力してください。",
-      "slackStatus": {
-        "notInstalled": "未インストール",
-        "unknown": "確認できません",
-        "updateNeeded": "更新が必要",
-        "waiting": "インストール待ち"
-      },
       "addConnector": "コネクターを追加",
       "connectors": "コネクター",
-      "retry": "再試行",
       "memoryHistory": {
         "today": "今日",
         "yesterday": "昨日",
@@ -5178,20 +5069,7 @@
         "tidied_one": "{{count}} 行を整理しました",
         "tidyUp": "整理 · 元に戻すと、この整理で行った MEMORY.md の変更をすべて取り消します",
         "undo": "元に戻す"
-      },
-      "githubStatus": {
-        "notInstalled": "Orca 未インストール",
-        "unlinked": "未リンク"
-      },
-      "linearStatus": {
-        "unlinked": "未リンク",
-        "notInstalled": "Orca 未インストール"
       }
-    },
-    "sharedLinks": {
-      "title": "共有リンク",
-      "bots": "Bots",
-      "description": "公開したリンクです。"
     }
   },
   "sourceControl": {
@@ -7284,7 +7162,6 @@
   "bots": {
     "link": {
       "updateOrca": "Orca を更新",
-      "openRequestFailed": "リクエストを開けませんでした",
       "botNotFound": "ボットが見つかりません",
       "openOn": "{{name}} を開くコンピュータ",
       "pairTitle": "コンピュータをペアリング",
@@ -7319,12 +7196,6 @@
       "unavailableTitle": "アクティビティを利用できません"
     },
     "settings": {
-      "remove": "削除",
-      "removeName": "{{name}} を削除",
-      "declineName": "{{name}} を拒否",
-      "reviewName": "{{name}} を確認",
-      "removeConfirmTitle": "{{name}} を削除しますか？",
-      "removeConfirmMessage": "{{name}} は {{botName}} に質問できなくなります。",
       "active": "アクティブ",
       "activeDetail": "メッセージに応答し、オートメーションを実行します。",
       "permissions": "権限",
@@ -7347,25 +7218,13 @@
       "schedule": "スケジュール",
       "items": "アイテム",
       "access": "アクセス",
-      "whoCanAsk": "質問できる人",
       "deleteBot": "ボットを削除…",
-      "accountChecking": "確認中…",
-      "signedOut": "Orca からサインアウトしました",
-      "orcaAccount": "Orca アカウント",
       "folder": "フォルダー",
       "copyPath": "パスをコピー",
       "pathCopied": "パスをコピーしました",
-      "withAccess": "{{service}}: アクセスできる人 {{people}}",
-      "requests_one": "リクエスト {{count}} 件",
-      "requests_other": "リクエスト {{count}} 件",
-      "onlyYou": "自分のみ",
       "model": "モデル",
       "effort": "推論レベル",
       "modelDefault": "既定",
-      "signInChanged": "Orca のサインインが変わりました",
-      "whoCanAskName": "{{name}} に質問できる人",
-      "you": "あなた",
-      "owner": "オーナー",
       "soulAndMemory": "ソウルとメモリー",
       "memoryFiles_other": "{{count}} 個のファイル",
       "none": "なし",
@@ -7436,14 +7295,8 @@
     },
     "connectorOffer": {
       "connected": "接続済み",
-      "paused": "{{host}} で Orca にサインインするまで一時停止中です。",
       "onComputer": "コンピュータの Orca で、このチャットのカードから接続してください。",
-      "addGitHubAccess": "コンピュータの Orca で、このチャットのカードからリポジトリまたは組織を追加してください。",
-      "addWorkspace": "コンピュータの Orca で、このチャットのカードから別のワークスペースを追加してください。",
-      "slack": "Slack のチャンネルやダイレクトメッセージからボットとチャットできます。",
       "google": "Gmail、カレンダー、Drive でボットに作業させ、新着メールでオートメーションを開始します。",
-      "linear": "@メンションまたは割り当てでボットに Issue を任せ、Linear のイベントでオートメーションを開始します。",
-      "github": "@メンションでボットに作業を任せ、GitHub のイベントでオートメーションを開始します。",
       "heading": "サービスを接続",
       "connect": "{{service}} に接続"
     },
@@ -8276,7 +8129,6 @@
       "whereItRuns": "{{need}} · 実行元のコンピュータで開いてください",
       "actionFor": "{{action}}：{{title}}",
       "open": "開く",
-      "access": "{{person}} がアクセスをリクエストしました",
       "fixConnector": "{{name}} を開く",
       "pairedAsk": "{{from}} が {{name}} にメッセージを送ろうとしています",
       "connectorFix": "サインインまたは修正",
@@ -8289,96 +8141,6 @@
       "alreadySent": "すでに送信されています。",
       "questionWithCount": "{{question}} · {{count}} 件の質問"
     },
-    "access": {
-      "titleOne": "{{person}} に {{name}} へのアクセスを許可しますか？",
-      "titleMany": "{{count}} 人に {{name}} へのアクセスを許可しますか？",
-      "place": "{{connector}}（{{workspace}}）",
-      "confirmWarning": "アクセスを許可した人は {{computer}} 上であなたとして操作します。",
-      "confirmComputer": "コマンドを実行し、ファイルを変更する",
-      "confirmNoApprovals": "事前に確認せずに操作します",
-      "confirmMaySkipApprovals": "事前に確認せずに操作する場合があります",
-      "confirmApproveOne": "{{person}} がボットからのリクエストを承認できます",
-      "confirmApproveMany": "アクセスを許可した人がボットからのリクエストを承認できます",
-      "confirmGoogle": "あなたの Google アカウントを使う",
-      "confirmGitHub": "あなたとして GitHub でコメントやプッシュをする",
-      "confirmLinear": "あなたとして Linear の Issue を更新する",
-      "descriptionOne": "{{person}} は {{place}} から {{name}} に質問でき、それを通じて {{computer}} 上であなたとして作業できるようになります。コマンドを実行し、ファイルを開いて変更し、あなたの接続済みアカウントを使い、ボットからのリクエストを承認できます。",
-      "account": "相手の {{connector}} アカウント: {{identity}}",
-      "yourAccess": "リクエストには相手自身ではなく、あなたのアクセス権が使われます。{{name}} が{{there}}でできることは、何でも依頼できます。",
-      "removeAnyTime": "「質問できる人」からいつでも削除できます。",
-      "thisComputer": "このコンピュータ",
-      "here": "ここ",
-      "thisServer": "このサーバー",
-      "executionComputer": "この Agent が実行されるコンピュータ",
-      "there": "そこ",
-      "confirm": "アクセスを許可",
-      "heading": "アクセスのリクエスト",
-      "decline": "拒否",
-      "review": "確認…",
-      "full": "{{person}} を追加する前に、誰かを削除してください。",
-      "decideFailed": "回答を保存できませんでした。もう一度お試しください。",
-      "whoCanAsk": "{{name}} に質問できる人",
-      "summaryOnlyYou": "{{name}} に質問できるのはあなただけです。",
-      "summaryOne": "あなたと {{person}} が {{name}} に質問できます。",
-      "summarySome": "あなた、{{people}}、{{last}} が {{name}} に質問できます。",
-      "summaryMany": "あなたと他の {{count}} 人が {{name}} に質問できます。",
-      "controlNone": "追加した人は誰でも {{name}} を使い、{{computer}} 上であなたとして作業できます。コマンドを実行し、ファイルを開いて変更し、あなたの接続済みアカウントを使えます。",
-      "controlOne": "{{person}} は {{name}} を使い、{{computer}} 上であなたとして作業できます。コマンドを実行し、ファイルを開いて変更し、あなたの接続済みアカウントを使えます。",
-      "controlMany": "アクセスを許可した人は {{name}} を使い、{{computer}} 上であなたとして作業できます。コマンドを実行し、ファイルを開いて変更し、あなたの接続済みアカウントを使えます。",
-      "reachHeading": "{{name}} がアクセスできるもの",
-      "reachComputer": "{{computer}} 上のあなたのファイル、コマンド、アカウント",
-      "reachComputerDetail": "あなたとして、下の権限で許可される範囲で。",
-      "reachPermission": "新規会話は「{{mode}}」で始まります",
-      "reachPermissionUnknown": "新規会話はチャットの権限設定に従って始まります",
-      "permissionFellBack": "{{agent}} には「{{mode}}」モードがないため、{{name}} は「承認を求める」を使います。",
-      "codexAsk": "Codex のサンドボックス: リクエストが承認されるまで読み取り専用です。",
-      "codexOwnSandbox": "Codex は設定済みのサンドボックスを使います。",
-      "codexNoSandbox": "Codex のサンドボックスはありません。",
-      "whoeverAskedApproves": "ボットが確認を求めた場合は、依頼した人が承認できます。",
-      "reachLinear": "あなたとして Linear の Issue にコメント、更新、作成をする",
-      "reachSlack": "Slack で {{name}} として投稿する",
-      "reachGitHub": "あなたとして GitHub でコメント、レビュー、プッシュをする",
-      "reachGoogleEmail": "あなたのメールを読み、送信する",
-      "reachGoogleCalendar": "あなたのカレンダーを使う",
-      "reachGoogleDrive": "あなたのドライブのファイルを使う",
-      "reachGoogleDocs": "あなたのドキュメントを読み、編集する",
-      "reachGoogleSheets": "あなたのスプレッドシートを読み、編集する",
-      "reachGoogleUnknown": "あなたの Google アカウント（サインイン時に許可した範囲）",
-      "trust": "自分のキーボードを任せられるほど信頼できる人だけを追加してください。",
-      "adviceHeading": "共有する前に",
-      "fixOnlyMe": "{{name}} を自分専用にする",
-      "fixOnlyMeDetail": "ここで追加した人を削除します。",
-      "fixOnlyMeAction": "自分のみにする",
-      "fixGoogle": "{{name}} の Google をオフにする",
-      "fixGoogleDetail": "あなたを含む全員に対して、次回の Google リクエストから適用されます。",
-      "fixGoogleAction": "オフにする",
-      "fixGoogleDone": "{{name}} の Google はオフになりました。",
-      "fixAsk": "新規会話を「承認を求める」で開始する",
-      "fixAskDetail": "{{name}} はより多くの作業の前に確認を求めます。依頼した人は引き続き承認できます。すでに開いている会話は現在の権限のままです。",
-      "fixAskDetailCodex": "以降、Codex はリクエストが承認されるまで読み取り専用で動作します。依頼した人は引き続き承認できます。すでに開いている会話は現在の権限のままです。",
-      "fixAskAction": "切り替え",
-      "fixOnlyMeConfirm": "{{name}} を自分専用にしますか？",
-      "fixOnlyMeConfirmDetail": "{{people}} は {{name}} に質問できなくなります。再度アクセスを許可する場合は、事前にあなたの確認が必要です。",
-      "fixAskConfirm": "新規会話を「承認を求める」で開始しますか？",
-      "fixOnlyMeFailed": "{{names}} を削除できませんでした。もう一度お試しください。",
-      "fixAskDone": "新規会話は「承認を求める」で開始します。",
-      "undo": "元に戻す",
-      "separateBot": "チーム用に別のボットを作ると、独自の権限、Google のオン/オフ、ツールを持てます。ただし、引き続き {{computer}} 上であなたとして動作します。",
-      "newBot": "新規ボット…",
-      "whatTheyCanDo": "{{person}} ができること",
-      "reject": "拒否",
-      "controlBrief": "アクセスを許可した人はここであなたとして操作できます。",
-      "controlBriefIfAdded": "追加した人は誰でもここであなたとして操作できます。",
-      "controlBriefOnHost": "アクセスを許可した人は {{computer}} 上であなたとして操作できます。",
-      "controlBriefIfAddedOnHost": "追加した人は誰でも {{computer}} 上であなたとして操作できます。",
-      "yourComputer": "お使いのコンピュータ"
-    },
-    "accessDecide": {
-      "expired": "このリクエストはすでに回答済みか、期限切れです。",
-      "grantedNotAdded": "アクセスは許可されましたが、{{person}} はまだ一覧に表示されていません。Orca が追加します。",
-      "signedOut": "リクエストに回答するには、お使いのコンピュータで Orca にサインインしてください。",
-      "whatTheyCanDoMany": "アクセスを許可した人ができること"
-    },
     "waits": {
       "cancel": "キャンセル",
       "cancelNamed": "{{name}} の待機をキャンセル",
@@ -8386,156 +8148,10 @@
       "until": "{{time}} まで"
     },
     "webhooks": {
-      "copiedUrl": "URL をコピーしました",
-      "copyFailed": "コピーできませんでした。再試行してください。",
-      "resume": "再開",
-      "pause": "一時停止",
-      "more": "その他の操作",
-      "orphanedNote": "{{bot}} の Orca にこのオートメーションがなくなったため、呼び出しは実行されません。",
-      "url": "URL",
-      "copy": "コピー",
-      "copyUrl": "URLをコピー",
-      "checksLabel": "チェック",
-      "starts": "開始",
-      "onlyWhen": "次の場合のみ",
-      "editInChat": "チャットで編集",
-      "editDraft": "「{{automation}}」の実行タイミングを変更してください: ",
-      "quotes": "抜粋",
-      "sample": {
-        "send": "サンプル呼び出しを送信",
-        "note": "サンプルは実際の実行を開始します。",
-        "sent": "サンプル呼び出しを送信しました"
-      },
-      "rotate": {
-        "open": "キーを更新…",
-        "confirm": "キーを更新",
-        "note": "URL に新規キーが付きます。すべての送信元をこのキーで更新してください。",
-        "overlap": "古いキーを 24 時間有効のままにする",
-        "overlapNote": "更新している間も送信元は動作し続けます。",
-        "stop": "古いキーを今すぐ無効にする",
-        "stopCancels_one": "漏えいしたキーの場合。そのキーで受け付けた待機中の呼び出し {{count}} 件はキャンセルされます。",
-        "stopCancels_other": "漏えいしたキーの場合。そのキーで受け付けた待機中の呼び出し {{count}} 件はキャンセルされます。",
-        "stopNote": "漏えいしたキーの場合。",
-        "done": "キーを更新しました。新規 URL をコピーしてください。",
-        "action": "更新"
-      },
-      "secret": {
-        "add": "署名シークレットを追加…",
-        "generatedTitle": "署名シークレットの準備ができました",
-        "done": "完了",
-        "copy": "シークレットをコピー",
-        "copied": "シークレットをコピーしました",
-        "changeTitle": "署名シークレットを変更",
-        "addTitle": "署名シークレットを追加",
-        "sender": "送信元",
-        "modeGenerate": "Orca が作成",
-        "modePaste": "送信元のものを貼り付け",
-        "generateNote": "このシークレットは Orca が作成します。次に {{sender}} にコピーします。",
-        "paste": "{{sender}} のシークレット",
-        "save": "保存",
-        "saved": "署名シークレットを保存しました",
-        "copyInto": "{{sender}} の Webhook 設定にコピーしてください。",
-        "title": "署名シークレット",
-        "create": "作成",
-        "changeOpen": "署名シークレットを変更…",
-        "back": "署名シークレットに戻る"
-      },
-      "delete": {
-        "open": "フックを削除…",
-        "title": "「{{automation}}」の Webhook を削除しますか？",
-        "note": "URL は使えなくなり、待機中の呼び出しはキャンセルされます。新規 Webhook には新規 URL が発行されます。",
-        "confirm": "Webhook を削除",
-        "done": "Webhook を削除しました",
-        "withAutomation": {
-          "title": "「{{automation}}」とその Webhook を削除しますか？",
-          "note": "このオートメーションを開始するほかの手段がないため、実行履歴とともに削除されます。Webhook の URL は使えなくなり、待機中の呼び出しはキャンセルされます。",
-          "confirm": "両方を削除"
-        }
-      },
-      "recentCalls": "最近の呼び出し",
-      "showFewer": "表示数を減らす",
-      "showAll": "すべて表示",
-      "noCalls": "まだ呼び出しはありません。",
-      "cancel": "キャンセル",
-      "lastCallLower": "最後の呼び出し {{ago}}",
-      "noCallsLower": "呼び出しなし",
-      "status": {
-        "on": "オン",
-        "noCalls": "まだ呼び出しはありません",
-        "paused": "一時停止中",
-        "receiving": "受信中"
-      },
-      "hookCount_one": "フック {{count}} 件",
-      "hookCount_other": "フック {{count}} 件",
       "name": "Webhooks",
-      "addInChat": "チャットで追加",
-      "setUpDraft": "次のような Webhook を設定してください: ",
-      "resumed": "Webhook を再開しました",
-      "paused": "Webhook は一時停止中",
-      "resultsToChat": "結果をチャットへ",
-      "resultsToThread": "結果をイベントのスレッドへ",
-      "resultsNowhere": "結果は送信されません",
-      "resultsToPlace": "結果を {{place}} へ",
-      "checks": {
-        "key": "URL またはヘッダー内のキー",
-        "generated": "{{sender}} の署名（その署名シークレットを使用）",
-        "pasted": "{{sender}} の署名（あなたの {{sender}} シークレットを使用）"
-      },
-      "where": {
-        "is": "が {{values}}",
-        "isNot": "が {{values}} ではない",
-        "contains": "{{values}} を含む",
-        "exists": "がある",
-        "missing": "がない",
-        "text": "本文に「{{text}}」を含む",
-        "subject": "{{subject}} に関するもの",
-        "and": "、"
-      },
-      "everyCall": "すべての呼び出し",
-      "hostOffline": "{{bot}} のコンピュータはオフラインです",
       "errors": {
-        "notFound": "この Webhook は削除されました。",
-        "unavailable": "Webhook は現在利用できません。"
-      },
-      "calls": {
-        "run": "実行 #{{number}}",
-        "chat": "チャット",
-        "runIn": "{{place}} の実行 #{{number}}",
-        "refused": "拒否 ×{{count}}",
-        "refusedDetail": "キーまたは署名が違います · 何も保持されません",
-        "overBudget": "上限超過 ×{{count}}",
-        "overBudgetDetail": "呼び出しが多すぎます · 何も保持されません",
-        "duplicate": "重複 ×{{count}}",
-        "duplicateDetail": "受信済み",
-        "sample": "サンプル",
-        "queued": "キュー待ち",
-        "queuedDetail": "{{bot}} のコンピュータを待っています",
-        "delivered": "配信済み",
-        "deliveredDetail": "{{bot}} のコンピュータ上",
-        "ignored": "無視済み",
-        "ignoredDetail": "「次の場合のみ」に一致しませんでした",
-        "paused": "一時停止中",
-        "pausedDetail": "何も開始されませんでした",
-        "cancelled": "キャンセル済み",
-        "cancelledDetail": "先に一時停止、更新、または削除されました",
-        "waiting": "待機中",
-        "waitingDetail": "1 時間あたりの実行上限のため",
-        "started": "開始済み",
-        "folded": "まとめ済み",
-        "foldedDetail": "カウント済み、実行には表示されません",
-        "refusedOne": "拒否",
-        "missed": "スキップ済み",
-        "missedDetail": "オートメーションの未実行猶予を過ぎています",
-        "unavailable": "利用不可",
-        "completed": "完了",
-        "failed": "失敗",
-        "unverifiable": "検証できません",
-        "unverifiableDetail": "{{bot}} のコンピュータに接続できません"
-      },
-      "copiedKey": "キーをコピーしました",
-      "back": "Webhooks に戻る",
-      "needsNewerOrca": "Webhook には新しいバージョンが必要です。",
-      "startsAutomation": "「{{automation}}」· {{results}}"
+        "unavailable": "このバージョンの OrcaX は Webhook に対応していません。"
+      }
     },
     "errors": {
       "generic": "問題が発生しました。再試行してください。"
@@ -8577,9 +8193,6 @@
       "toolsOne": "MCP サーバー 1 件: {{names}}",
       "toolsMany": "MCP サーバー {{count}} 件: {{names}}"
     },
-    "accessRequest": {
-      "review": "レビュー"
-    },
     "picture": {
       "invalid": "その画像は使用できませんでした。PNG または JPG の画像を選んでください。",
       "permissionDenied": "写真へのアクセスが拒否されました。",
@@ -8613,8 +8226,7 @@
       "colorInk": "インク",
       "title": "名前と画像",
       "mascot": "マスコット",
-      "choosePhoto": "写真から選択",
-      "slackToo": "Slack 上のボットの画像も変更されます。"
+      "choosePhoto": "写真から選択"
     },
     "agentSwitch": {
       "title": "{{name}} を {{agent}} に切り替えますか？",
@@ -9081,9 +8693,6 @@
       "filter": "フィルター",
       "filterActive": "フィルター、{{filter}}",
       "all": "すべてのアプリ",
-      "webhooks": {
-        "line": "あらゆるツールやスクリプトからのイベント"
-      },
       "category": {
         "coding": "コーディング",
         "chat": "チャット",
@@ -9111,176 +8720,6 @@
       "appsCaption": "アプリ",
       "addByUrl": "URL で追加"
     },
-    "share": {
-      "receive": {
-        "fromLink": "リンクから",
-        "pasteDescription": "共有されたリンクを貼り付けてください。",
-        "ask": "承認を求める",
-        "askDetail": "リンクから作成したボットでは既定で選択",
-        "full": "フルアクセス",
-        "fullDetail": "確認なしでコマンドを実行します",
-        "chatsDetail": "チャットの権限設定に従って開始します",
-        "origin": "{{who}} のリンクから",
-        "originAnonymous": "共有リンクから",
-        "back": "戻る",
-        "continue": "続行",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
-        "link": "リンク",
-        "paste": "貼り付け",
-        "have": "このボットはすでにあります",
-        "haveDetail": "{{name}} · {{date}} に作成",
-        "open": "開く",
-        "stopped": "このリンクは使えなくなりました",
-        "stoppedDetail": "共有した人に新規リンクを依頼してください。",
-        "sharedBot": "共有されたボット"
-      },
-      "binaryFile": "テキストではないため表示されません。",
-      "linkCopied": "リンクをコピーしました",
-      "copyFailed": "リンクをコピーできませんでした",
-      "previewChanged": "プレビューが変更されました。公開する前に確認してください。",
-      "movedHere": "このリンクは別の場所で更新されました。",
-      "shareBot": "ボットを共有…",
-      "countOf": "{{all}} 件中 {{picked}} 件",
-      "removeSecret": "公開するにはシークレットを削除してください",
-      "title": "ボットを共有",
-      "noPurpose": "用途は未設定",
-      "linkStatusUnavailable": "共有リンクを確認できませんでした",
-      "updatedJustNow": "たった今更新",
-      "publishedJustNow": "たった今公開",
-      "description": "リンクを知っている人は誰でもコピーを作成できます。",
-      "updatedAt": "{{date}} に更新",
-      "upToDate": "最新",
-      "changedSince": "その後ボットに変更あり",
-      "copyLink": "リンクをコピー",
-      "secretFoundTitle": "シークレットが見つかりました",
-      "secretWhere": "{{flag}}: {{where}} の {{line}} 行目",
-      "view": "表示",
-      "nextUpdate": "次回の更新",
-      "sameLink": "同じリンクに反映されます。作成済みのコピーはそのままです。",
-      "none": "なし",
-      "soul": "ソウル",
-      "skills": "スキル",
-      "automations": "オートメーション",
-      "tools": "ツール",
-      "includeMemory": "メモリーを含める",
-      "notIncluded": "含まれないもの",
-      "setupNote": "設定メモ",
-      "add": "追加",
-      "safetyCheck": "安全性チェック",
-      "done": "完了",
-      "waitingSignIn": "ブラウザでのサインインを待っています",
-      "signInFor": "{{host}} で Orca にサインインします。",
-      "cancelSignIn": "サインインをキャンセル",
-      "signIn": "共有するには Orca にサインインしてください。",
-      "signInToPublish": "サインインして公開",
-      "reload": "再読み込み",
-      "updateLink": "リンクを更新",
-      "publishLink": "リンクを公開",
-      "previewFile": "{{name}} をプレビュー",
-      "outsideSkillWith": "{{project}} の外部から · {{description}}",
-      "outsideSkill": "{{project}} の外部から",
-      "duplicateSkill": "同名のスキルが {{folder}} にあります · 共有されません",
-      "all": "すべて",
-      "memoryLimit": "最大 {{count}} 個のファイル",
-      "flagOnLine": "{{flag}}: {{line}} 行目",
-      "memory": "メモリー",
-      "review": {
-        "notIncluded": "含まれません",
-        "reviewAgain": "再確認",
-        "accounts": "接続するアカウント",
-        "leftOut": "除外されたもの",
-        "none": "なし",
-        "byline": "{{who}} · {{date}} · 未確認",
-        "someone": "誰か",
-        "oneNote": "メモ 1 件",
-        "notes": "メモ {{count}} 件",
-        "updated": "{{who}} がこのボットを更新しました。もう一度確認してください。",
-        "theSharer": "共有者",
-        "createBot": "ボットを作成…",
-        "contact": "{{host}} への接続を許可",
-        "files": "{{count}} 個のファイル",
-        "flagLine": "{{flag}}: {{line}} 行目",
-        "off": "オフ",
-        "suggested": "提案 · {{when}}",
-        "memoryIndex": "メモリーのインデックス（共有メモを含む）",
-        "flagIn": "{{flag}}: {{where}}",
-        "files_one": "{{count}} 個のファイル",
-        "files_other": "{{count}} 個のファイル"
-      },
-      "lines": "{{count}} 行",
-      "backToSharing": "共有に戻る",
-      "backToLinks": "共有リンクに戻る",
-      "manageLinks": "リンクを管理",
-      "notShared": "共有されていません",
-      "loadingLinks": "共有リンクを読み込み中…",
-      "isShared": "{{name}} は共有されています",
-      "stopSharing": "共有を停止",
-      "stopTitle": "{{name}} の共有を停止しますか？",
-      "stopDescription": "リンクは使えなくなります。",
-      "stopping": "停止中…",
-      "stopped": "{{name}} の共有を停止しました",
-      "moreActions": "{{name}} のその他の操作",
-      "noLinks": "ボットのリンクはありません。ボットの設定から共有してください。",
-      "error": {
-        "blocked": "共有される内容にシークレットが見つかりました。削除してから、もう一度お試しください。",
-        "noteSecret": "設定メモにシークレットが含まれているようです。削除してから、もう一度お試しください。",
-        "expired": "この共有プレビューは期限切れです。「ボットを共有」をもう一度開いてください。",
-        "prepareAgain": "その間に別のウィンドウからこのボットが共有されました。「ボットを共有」をもう一度開いてください。",
-        "stopped": "このリンクは停止されました。公開すると新規リンクが作成されます。",
-        "moved": "このリンクは別の場所で更新されました。確認するには「ボットを共有」をもう一度開いてください。",
-        "unavailable": "Orca Cloud はまだボットの共有に対応していません。",
-        "avatarRefused": "Orca Cloud がボットの画像を受け付けませんでした。別の画像を選んでから、もう一度お試しください。",
-        "tooLarge": "このボットは大きすぎて共有できません。メモリーやスキルの一部を除外してから、もう一度お試しください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
-        "newerSchema": "この共有ボットを開くには、Orca をアップデートしてください。",
-        "packageInvalid": "この共有ボットを開けませんでした。共有した人に新しいリンクを依頼してください。"
-      },
-      "reconnect": "共有するには、もう一度 Orca にサインインしてください。",
-      "flag": {
-        "secret": "シークレット",
-        "pipeToShell": "ダウンロードしたスクリプトを実行",
-        "sudo": "管理者として実行",
-        "sendsFile": "ファイルを送信",
-        "hiddenUnicode": "隠し文字",
-        "runnable": "実行可能ファイル"
-      },
-      "secretFound": "シークレット 1 件を検出",
-      "secretsFound": "シークレット {{count}} 件を検出",
-      "oneWarning": "警告 1 件",
-      "warnings": "警告 {{count}} 件",
-      "nothingFound": "検出なし",
-      "whereLine": "{{where}} の {{line}} 行目",
-      "oneLine": "1 行",
-      "webhookNotShared": "Webhook · 共有されません",
-      "commandNotShared": "コマンド · 共有されません",
-      "fileLinkNotShared": "シンボリックリンクまたはハードリンクを含む · 共有されません",
-      "tooLargeNotShared": "大きすぎます · 共有されません",
-      "unreadableNotShared": "読み取れません · 共有されません",
-      "overLimitNotShared": "スキルの上限を超えています · 共有されません",
-      "linkNoLongerAvailable": "この共有リンクは利用できなくなりました。",
-      "signInOtherSite": "コンピューターから別のサイトのサインインリンクが送られてきたため、開きませんでした。",
-      "original": {
-        "viewOriginal": "オリジナルを表示",
-        "originalGone": "利用できなくなりました",
-        "copiedFrom": "{{who}} からコピー",
-        "sharedBy": "{{who}} が共有"
-      },
-      "sameLinkShort": "作成済みのコピーはそのままです。",
-      "invite": {
-        "invitedYou": "{{owner}} さんから招待されました",
-        "view": "招待を表示",
-        "sharedWithYou": "{{owner}} さんがあなたと共有しました",
-        "ownWorkspace": "{{owner}} さんのコンピュータ上に自分専用のチャット、ターミナル、ブラウザタブを持ち、{{owner}} さんのアカウントを使います。",
-        "everyoneSeesChats": "アクセスできる全員が {{name}} のすべてのチャットを見られます。",
-        "pausesThere": "そのコンピュータがオフの間は一時停止します。",
-        "uses": "使用サービス"
-      },
-      "shareCopy": "コピーを送信…",
-      "sharedBy": "{{name}} が共有",
-      "requestFailed": "リクエストに応答できませんでした。もう一度お試しください。",
-      "accept": "承認",
-      "decline": "辞退"
-    },
     "settingsPage": {
       "off": "オフ",
       "lastLooked": "最後の見回り {{when}}",
@@ -9288,25 +8727,6 @@
       "today": "今日",
       "yesterday": "昨日",
       "lastTidied": "最後の整理 {{when}}"
-    },
-    "whoCanAsk": {
-      "cap": "ここでは最大 {{count}} 人までです。",
-      "addPeople": "ユーザーを追加",
-      "addFailed": "{{names}} を追加できませんでした。",
-      "fullBot": "誰も追加されませんでした: {{names}} を追加すると、ボットに追加できる上限の {{count}} 人を超えます。",
-      "fullWorkspace": "誰も追加されませんでした: {{names}} を追加すると、このワークスペースの上限の {{count}} 人を超えます。",
-      "retry": "再試行",
-      "searching": "検索中…",
-      "cancel": "キャンセル",
-      "selectedHeading": "選択中",
-      "incomplete": "全員は表示されていません。名前で検索して探してください。",
-      "searchIn": "{{workspace}} のユーザーを検索",
-      "peopleIn": "{{workspace}} のユーザー",
-      "noOneNamed": "{{workspace}} に「{{query}}」という名前の人はいません",
-      "needsSlack": "ワークスペースからユーザーを選ぶには、先に {{name}} を Slack に追加してください。",
-      "noMatchDetail": "{{workspace}} の Slack のメンバー、ゲスト、他の組織のユーザーを追加できます。それ以外の人には、あなたに依頼するための非公開のメモが届きます。",
-      "add": "追加",
-      "allAdded": "すでに質問できます"
     },
     "usageLimit": {
       "continuesAt": "{{time}} に再開",
@@ -9326,7 +8746,6 @@
       "takesOverList": "{{names}} を引き継ぎます。各ワークスペースの Agent は引き続き動作します。",
       "runsOn": "実行場所",
       "cantReach": "{{host}} に接続できません。別のコンピュータを選んでください。",
-      "otherAccount": "{{host}} は独自の Orca アカウント（{{email}}）を使います。そのボットはこのアカウントとして投稿や接続を行います。",
       "agent": "Agent",
       "computer": "コンピュータ",
       "computerMessage": "ボットの実行場所です。",
@@ -9388,125 +8807,16 @@
     },
     "host": {
       "errors": {
-        "signedOut": "{{service}} を接続するには、{{host}} で Orca Cloud にサインインしてください。",
-        "accountChanged": "{{host}} の Orca のサインインが変わりました。もう一度始めてください。",
-        "notRouted": "{{host}} では、{{service}} のページを Orca のブラウザで開く必要があります。{{host}} に再接続してから、もう一度始めてください。",
-        "updateMobile": "このスマートフォンから {{service}} を接続するには Orca Mobile を更新してください。"
+        "notRouted": "{{host}} では、{{service}} のページを Orca のブラウザで開く必要があります。{{host}} に再接続してから、もう一度始めてください。"
       }
-    },
-    "slack": {
-      "errors": {
-        "notAToken": "それは設定用リフレッシュトークンではありません。設定用リフレッシュトークンは xoxe- で始まります。",
-        "grantExpired": "Slack はこのワークスペースのトークンを受け付けなくなりました。新規トークンを生成して貼り付けてください。",
-        "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
-        "slackUnavailable": "Slack から応答がありませんでした。もう一度お試しください。",
-        "slackRefused": "Slack がアプリのセットアップを拒否しました。",
-        "slackRefusedReason": "Slack がアプリのセットアップを拒否しました: {{reason}}",
-        "unknownBot": "Orca Cloud はまだこのボットを認識していません。1 分ほどしてから、もう一度お試しください。",
-        "wrongWorkspace": "このボットの Slack アプリは別のワークスペースにあります。先に Slack から削除してください。",
-        "notInstalled": "先にこのボットを Slack に追加してください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。"
-      },
-      "setup": {
-        "checking": "Slack を確認中…",
-        "isIn": "{{name}} は Slack に参加しています",
-        "retry": "再試行",
-        "connectAnother": "別の Slack ワークスペースに接続",
-        "connect": "Slack に接続",
-        "cancel": "キャンセル",
-        "reconnectShort": "再接続",
-        "createShort": "作成",
-        "settingUp": "Slack アプリをセットアップ中…",
-        "readyTitle": "Slack アプリの準備ができました",
-        "prepare": "続行してこのボットの Slack アプリをセットアップし、Slack で承認してください。",
-        "continue": "セットアップを続行",
-        "readyDetail": "Slack で承認すると完了します。ワークスペースで新規アプリに管理者の承認が必要な場合は、承認後に {{name}} が参加します。",
-        "approve": "Slack で承認",
-        "waiting": "Slack を待っています…",
-        "newLink": "新規リンクを取得",
-        "uncertain": "Orca が使用できない {{name}} という名前のアプリが Slack に作成された可能性があります。ある場合は Slack アプリの設定で削除してから、もう一度セットアップしてください。",
-        "uncertainChecked": "Slack を確認しました: そのアプリは存在しないか、削除済みです",
-        "again": "もう一度セットアップ",
-        "tryIt": "任意のチャンネルや DM で試してください",
-        "openInSlack": "Slack でメッセージを送る",
-        "preview": {
-          "askPlain": "@{{name}} このスレッドを要約して"
-        },
-        "pick": "Slack ワークスペースを選択してください。",
-        "another": "別のワークスペースに接続"
-      },
-      "connection": {
-        "installedBy": "{{installer}} がインストール",
-        "waiting": "Slack でのインストールを待っています。",
-        "none": "まだ Slack に追加されていません。",
-        "unfinished": "Slack のセットアップが完了しませんでした。",
-        "removeFromTitle": "{{place}} から {{name}} を削除しますか？",
-        "removeNote": "削除すると、Slack からの新規作業は受け付けなくなります。Slack 上のアプリは削除されません。",
-        "removeConfirm": "削除",
-        "add": "Slack に追加",
-        "finish": "セットアップを完了",
-        "update": "Slack で更新",
-        "appSettings": "Slack アプリの設定",
-        "updatePermissions": "Slack の権限を更新…"
-      },
-      "mentionLinePlain": "チャンネルや DM で @{{name}} をメンションしてください。",
-      "replies": "返信",
-      "postAs": {
-        "title": "投稿者",
-        "changeOn": "{{host}} で変更してください",
-        "orcaUser": "Orca ユーザー",
-        "viaOrca": "{{name}}（Orca 経由）",
-        "sample": "そのあとでリリースしましょう",
-        "linePlain": "Orca から Slack スレッドに返信すると、{{name}} として投稿されます。",
-        "approve": "Slack で承認",
-        "waitingOn": "{{name}} に切り替えるには、{{installer}} が Slack で承認する必要があります。",
-        "waiting": "{{name}} に切り替えるには、Slack での承認が必要です。"
-      },
-      "token": {
-        "open": "設定トークンを取得",
-        "step1": "Slack アプリの設定で「Your App Configuration Tokens」を探し、「Generate Token」を選択してください。",
-        "step2": "ボット用のワークスペースを選択してください。",
-        "step3": "Refresh Token をコピーして、下に貼り付けてください。",
-        "label": "設定用リフレッシュトークン",
-        "paste": "貼り付け",
-        "accessPasted": "それは Access Token です。その隣にある Refresh Token をコピーしてください。",
-        "kept": "このトークンは Orca Cloud に暗号化して保持されるため、このワークスペースで次に作るボットでも再利用できます。",
-        "step2Title": "ワークスペースを選択",
-        "step3Title": "Refresh Token を貼り付け"
-      },
-      "problem": {
-        "otherUser": "別の Slack アカウントが接続を承認しました。",
-        "otherUserNext": "別の Slack アカウントでサインインした人がリンクを承認したため、{{bot}} はあなたの Slack アカウントで操作できません。別のリンクを取得し、ご自身の Slack アカウントでサインインして承認してください。",
-        "expired": "Slack のサインインが完了しませんでした。",
-        "expiredNext": "誰かが接続を承認する前に Slack のリンクの有効期限が切れました。",
-        "code": "コード",
-        "computer": "コンピューター",
-        "workspace": "ワークスペース"
-      },
-      "reconnect": {
-        "whyNeeded": "Orca にはこのワークスペースで使用できる Slack のトークンがありません。",
-        "continue": "続行",
-        "stopped": "{{host}} が使用しているトークンを Slack が受け付けなくなりました。"
-      }
-    },
-    "cloudSignIn": {
-      "paused": "サインアウト中は一時停止",
-      "needsSignIn": "サインインが必要"
     },
     "connectors": {
       "back": "コネクターに戻る",
-      "addOrg": "組織を追加",
-      "addWorkspace": "ワークスペースを追加",
-      "addAnotherWorkspace": "別のワークスペースを追加",
-      "backShort": "戻る",
-      "addGitHubAccess": "リポジトリまたは組織を追加",
-      "addBack": "再追加",
-      "addBackNamed": "{{name}} を再追加"
+      "backShort": "戻る"
     },
     "connector": {
       "titleSeparator": " · ",
-      "actions": "{{name}} の操作",
-      "removeFrom": "{{place}} から削除…"
+      "actions": "{{name}} の操作"
     },
     "composio": {
       "viaComposio": "Composio 経由",
@@ -9548,10 +8858,6 @@
     "setup": {
       "for": "{{name}} 用",
       "copyHowToAsk": "「{{text}}」をコピー"
-    },
-    "settingsView": {
-      "sharing": "共有",
-      "sharingOn": "オン"
     },
     "memory": {
       "source": "{{source}} から",
@@ -9606,130 +8912,15 @@
       "removeProject": "{{project}} を削除",
       "count_one": "{{count}} 個のスキル"
     },
-    "linear": {
-      "whoCanAsk": {
-        "needsSetup": "セットアップを完了して {{workspace}} の Linear アカウントをリンクしてから、ここでユーザーを選んでください。",
-        "noMatchDetail": "{{workspace}} の Linear のメンバーとゲストを追加できます。それ以外の人には、あなたに依頼するための公開の返信が届きます。"
-      },
-      "errors": {
-        "off": "Linear は近日対応予定です。",
-        "replaced": "Linear の接続が完了しませんでした。その後に開始された Linear または GitHub の接続に置き換えられた可能性があります。もう一度始めてください。",
-        "wrongAccount": "このサインインは別の Orca アカウントから開始されました。このアカウントからもう一度 Linear に接続してください。",
-        "alreadyLinked": "この Orca アカウントは、そのワークスペースの別の Linear ユーザーにリンクされています。先に Linear ページの ⋯ からリンクを解除してください。",
-        "notAMember": "Linear ワークスペースからユーザーを選べるのは、そのワークスペースの正式メンバーのみです。",
-        "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
-        "unavailable": "Linear から応答がありませんでした。もう一度お試しください。"
-      },
-      "connection": {
-        "removeNote": "{{workspace}} のユーザーはこのボットに Issue を任せられなくなり、このボットの Linear ユーザーの一覧は消去されます。Orca はそこにインストールされたままです。",
-        "removeConfirm": "削除",
-        "finishSetup": "セットアップを完了"
-      },
-      "howToAskPlain": "Issue で @Orca {{handle}} をメンションするか、ラベル bot:{{handle}} を追加してください。",
-      "setup": {
-        "isOn": "{{name}} は Linear に参加しています",
-        "checking": "Linear を確認中…",
-        "retry": "再試行",
-        "install": "{{workspace}} にはまだ Orca がインストールされていません。Linear の管理者が 1 回インストールすれば、全員が使えます。",
-        "copyForAdmin": "管理者用リンクをコピー",
-        "installing": "インストールを待っています…",
-        "copied": "リンクをコピーしました。",
-        "connectTitle": "Linear に接続",
-        "close": "閉じる",
-        "tryIt": "任意の Linear の Issue で試してください",
-        "orLabelLine": "または、ラベル {{label}} を追加してください。"
-      },
-      "connect": {
-        "another": "別のワークスペースを使用",
-        "stuck": "Linear のページで「Could not find OAuth client」と表示されて進めませんか？Orca の Linear アプリはまだこのワークスペースに公開されていません。アプリを所有するワークスペースの管理者がアプリを公開する必要があります。",
-        "pick": "Linear ワークスペースを選択してください。",
-        "handoffPick": "ワークスペースを選び、「Authorize」を選択してください。",
-        "signIn": "Linear にサインイン",
-        "pickSubtitle": "{{name}} が作業するワークスペースを選択"
-      },
-      "address": "linear.app/{{urlKey}}",
-      "account": {
-        "unlink": "Linear アカウントのリンクを解除",
-        "reconnect": "再接続"
-      }
-    },
-    "github": {
-      "whoCanAsk": {
-        "needsSetup": "セットアップを完了して GitHub アカウントをリンクしてから、ここでユーザーを選んでください。",
-        "exactOnly": "GitHub ではユーザー名の完全一致でユーザーを検索します。",
-        "search": "GitHub のユーザー名で検索",
-        "found": "GitHub のユーザー",
-        "noUser": "「{{query}}」という名前の GitHub ユーザーはいません",
-        "typeUsername": "GitHub のユーザー名を入力"
-      },
-      "errors": {
-        "off": "GitHub は近日対応予定です。",
-        "replaced": "GitHub の接続が完了しませんでした。その後に開始された Linear または GitHub の接続に置き換えられた可能性があります。もう一度始めてください。",
-        "wrongAccount": "このサインインは別の Orca アカウントから開始されました。このアカウントからもう一度 GitHub でサインインしてください。",
-        "alreadyLinked": "この Orca アカウントは別の GitHub ユーザーにリンクされています。先に GitHub ページの ⋯ からリンクを解除してください。",
-        "unavailable": "GitHub から応答がありませんでした。もう一度お試しください。"
-      },
-      "setup": {
-        "isOn": "{{name}} は GitHub に参加しています",
-        "repositories": "リポジトリ",
-        "checking": "GitHub を確認中…",
-        "retry": "再試行",
-        "installing": "インストール、または組織のオーナーによる承認を待っています…",
-        "install": "Orca アプリをインストール",
-        "finish": "完了",
-        "connectTitle": "GitHub に接続",
-        "close": "閉じる",
-        "tryIt": "任意の Issue や PR で試してください",
-        "preview": {
-          "ask": "この PR をレビューして"
-        },
-        "pushesOnHost": "{{name}} は {{host}} 上の git ログインを使ってコードをプッシュします。"
-      },
-      "connection": {
-        "removeNote": "GitHub でこのボットに質問できなくなり、このボットの GitHub ユーザーの一覧は消去されます。Orca アプリはインストールされたままです。",
-        "removeConfirm": "削除",
-        "finishSetup": "セットアップを完了",
-        "refresh": "更新",
-        "addAnotherAccount": "別のアカウントを追加"
-      },
-      "allRepositories": "{{account}} のすべてのリポジトリ",
-      "account": {
-        "unlink": "GitHub アカウントのリンクを解除",
-        "reconnect": "再接続"
-      },
-      "howToAskPlain": "Issue や PR で {{mention}} {{handle}} … とメンションしてください。",
-      "addMore": "リポジトリまたは組織を追加",
-      "checkingInstalls": "GitHub の変更を確認中…",
-      "connect": {
-        "readsOnly": "Orca が読み取るのは GitHub のユーザー名と ID のみです。",
-        "requested": "組織のオーナーに Orca アプリの承認を依頼しました。",
-        "notInstalled": "Orca アプリはまだどのリポジトリにもインストールされていません。",
-        "handoffPick": "サインインしてリポジトリを選択してください。",
-        "signIn": "GitHub にサインイン",
-        "pickSubtitle": "作業できるリポジトリを選択",
-        "ipAllowList": "組織の IP 許可リストにより Orca がブロックされています。GitHub 組織設定の「IP allow list」で「Enable IP allow list configuration for installed GitHub Apps」をオンにしてください。"
-      },
-      "allRepositoriesShort": "すべてのリポジトリ",
-      "ghSignedOut": {
-        "line": "{{host}} の gh はサインアウトしています。そこで gh auth login を実行してください。",
-        "copy": "{{text}} をコピー"
-      }
-    },
     "connect": {
-      "finishOnHost": "{{host}} の Orca で {{service}} の接続を完了してください。",
-      "otherComputer": "別のコンピュータ上のボット",
-      "askEachTime": "どのボットにするか確認",
       "account": "アカウント",
-      "linkedAs": "リンク済みアカウント",
-      "defaultBot": "自分のリクエストに使うデフォルトのボット",
       "opensOnHost": "{{host}} の Orca のブラウザで開きます。",
-      "signedInAs": "{{who}} としてサインイン済み",
       "continueOn": "{{host}} で続行",
       "openSignInPage": "サインインページを開く",
       "cancel": "キャンセル",
       "signInTo": "{{app}} にサインイン",
       "updatesWhenDone": "完了すると、ここが更新されます。",
-      "turnOnShort": "オンにする"
+      "waitingSignIn": "ブラウザでのサインインを待っています"
     },
     "google": {
       "isOn": "{{name}} の Google がオンになりました",
@@ -9860,25 +9051,7 @@
       "reorderTitle": "ボットを並べ替え",
       "reorder": "並べ替え…"
     },
-    "shared": {
-      "chatOf": "{{name}} · {{owner}} が共有",
-      "offline": "{{owner}} さんのコンピューターはオフラインです。メッセージは待機し、復帰後に送信されます。",
-      "back": "ボット一覧に戻る",
-      "removedTitle": "{{name}} へのアクセス権がなくなりました",
-      "removedTitleUnnamed": "このボットへのアクセス権がなくなりました",
-      "removedBody": "{{owner}} さんが共有を停止しました。",
-      "backToBots": "ボット一覧に戻る",
-      "newChat": "新しいチャット",
-      "yourChats": "自分のチャット",
-      "backLabel": "ボット",
-      "reconnecting": "{{owner}} さんのコンピューターに再接続中…"
-    },
-    "newAgentChatUnavailable": "利用不可",
-    "sharedAgents": {
-      "ownerOffline": "{{ownerName}} のコンピュータはオフラインです",
-      "unshared": "この Agent の共有は解除されました。",
-      "notSent": "送信されませんでした。再試行してください。"
-    }
+    "newAgentChatUnavailable": "利用不可"
   },
   "hostMutation": {
     "renameOffline": "{{host}} はオフラインです。保存できるようになるまで、入力内容はここに残ります。",
@@ -10123,8 +9296,6 @@
     "antigravityKeychainUnanswered": "キーチェーンから応答がありませんでした。ロックを解除してからもう一度お試しください。",
     "antigravityKeychainDenied": "キーチェーン内の agy のログイン情報へのアクセスが Orca に拒否されました。アカウントを表示または切り替えるには、確認時に許可してください。",
     "antigravityMultipleSignInRequests": "Antigravity が複数の Google サインイン要求を開始しました。",
-    "orcaAccountOrgPolicyInvalid": "このデバイスの組織ポリシーが無効です（{{error}}）。IT 管理者にお問い合わせください。",
-    "orcaAccountOrgNotApproved": "このデバイスは組織によって管理されています。承認された組織に属するアカウントでサインインしてください。",
     "gitAmInProgress": "コミットする前に、進行中の git am を完了または中止してください。",
     "noMergeInProgress": "進行中のマージはありません。",
     "googleSignInNetwork": "Orca はこのコンピューターから Google に接続できませんでした。VPN、プロキシ、または HTTPS インスペクションを確認してからもう一度お試しください。",
@@ -10155,9 +9326,6 @@
     "piDialogTooLarge": "Pi が大きすぎるダイアログ、または同時に開けるダイアログの上限を超える要求を行ったため、Orca がキャンセルしました。"
   },
   "activity": {
-    "access": {
-      "title": "{{person}} さんが {{bot}} に質問しようとしています"
-    },
     "options": {
       "localClear": "この端末では消去しました。他の端末との同期は確認できませんでした。",
       "clearRead": "既読をクリア"

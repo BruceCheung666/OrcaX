@@ -102,13 +102,7 @@ function shareDevices(): BotShareDevices {
     teammateOfDevice: (deviceId) =>
       deviceId.startsWith('mate-') ? TEAMMATE : deviceId.startsWith('other-') ? OTHER : null,
     isOwnerDevice: (deviceId) => deviceId.startsWith('owner-'),
-    mintBotShareOffer: vi.fn(),
-    revokeBotShareDevices: vi.fn(),
-    provisionBotSharePhone: vi.fn(),
-    revokeBotSharePhone: vi.fn(),
-    getE2EEPublicKey: () => null,
-    reachedAccounts: () => new Map(),
-    deliverBotShareHeldMessage: vi.fn()
+    revokeBotShareDevices: vi.fn()
   }
 }
 

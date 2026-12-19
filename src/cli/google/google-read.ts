@@ -27,7 +27,7 @@ import {
   formatGmailRead,
   formatGmailSearch
 } from './google-read-format'
-import { refuseForwardedShell, saveDownload } from '../slack/slack-action-files'
+import { refuseForwardedShell, saveDownload } from '../arguments/connector-files'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 
 export const GOOGLE_READ_HANDLERS: Record<string, CommandHandler> = {

@@ -41,10 +41,6 @@ function OpenHomeNewBotSheet(props: {
     () => new Map(bots.computers.map((computer) => [computer.key, computer])),
     [bots]
   )
-  const pairedClientFor = (id: string) => {
-    const computer = byId.get(id)
-    return computer ? clientOf(computer.pairedHostId) : null
-  }
   const clientFor = (id: string) => {
     const computer = byId.get(id)
     const paired = computer ? clientOf(computer.pairedHostId) : null
@@ -60,7 +56,6 @@ function OpenHomeNewBotSheet(props: {
       computers={computers}
       botsOn={botsOn}
       clientFor={clientFor}
-      pairedClientFor={pairedClientFor}
       onClose={props.onClose}
       onAfterClose={props.onAfterClose}
       onOpenBot={(bot, computer, homeDraft) => {

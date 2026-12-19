@@ -49,8 +49,6 @@ type SheetProps = {
   active: HomeTabId
   bottomInset: number
   badges: HomeTabBadges
-  /** Artifacts is listed only while a computer offers it or it holds a slot in the bar. */
-  showArtifacts: boolean
   onOpen: OpenItem
   onClose: () => void
 }
@@ -62,15 +60,14 @@ export function HomeMoreSheet({
   active,
   bottomInset,
   badges,
-  showArtifacts,
   onOpen,
   onClose,
   onAfterClose
 }: SheetProps & { visible: boolean; onAfterClose: () => void }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  // Keep badge updates and late availability replies from rebuilding gestures mid-drag.
-  const [frozen, setFrozen] = useState<Pick<SheetProps, 'badges' | 'showArtifacts'> | null>(null)
+  // Keep badge updates from rebuilding gestures mid-drag.
+  const [frozen, setFrozen] = useState<HomeTabBadges | null>(null)
   const previewRef = useRef<PreviewHandle>(null)
   const preview = useCallback((next: readonly HomeDestinationId[] | null) => {
     previewRef.current?.show(next)
@@ -113,8 +110,7 @@ export function HomeMoreSheet({
         <DestinationList
           order={order}
           active={active}
-          badges={frozen?.badges ?? badges}
-          showArtifacts={frozen?.showArtifacts ?? showArtifacts}
+          badges={frozen ?? badges}
           onFreeze={setFrozen}
           onOpen={onOpen}
           onPreview={preview}
@@ -129,12 +125,11 @@ const DestinationList = memo(function DestinationList({
   order,
   active,
   badges,
-  showArtifacts,
   onOpen,
   onPreview,
   onFreeze
-}: Pick<SheetProps, 'order' | 'active' | 'badges' | 'showArtifacts' | 'onOpen'> & {
-  onFreeze: (snapshot: Pick<SheetProps, 'badges' | 'showArtifacts'> | null) => void
+}: Pick<SheetProps, 'order' | 'active' | 'badges' | 'onOpen'> & {
+  onFreeze: (snapshot: HomeTabBadges | null) => void
   onPreview: (order: readonly HomeDestinationId[] | null) => void
 }) {
   const styles = useThemedStyles(stylesSheet)
@@ -148,9 +143,8 @@ const DestinationList = memo(function DestinationList({
     scrollOffsetY.value = event.contentOffset.y
   })
   const entries = useMemo<Entry[]>(() => {
-    const listed = order.filter((id) => id !== 'artifacts' || showArtifacts)
-    return [...listed.slice(0, HOME_BAR_SLOTS), IN_MORE, ...listed.slice(HOME_BAR_SLOTS)]
-  }, [order, showArtifacts])
+    return [...order.slice(0, HOME_BAR_SLOTS), IN_MORE, ...order.slice(HOME_BAR_SLOTS)]
+  }, [order])
   const orderOf = (keys: readonly string[]) => {
     const byKey = new Map<string, Entry>(entries.map((entry) => [entry, entry]))
     const listed = keys.flatMap((key) => byKey.get(key) ?? []).filter(isDestinationEntry)
@@ -158,13 +152,13 @@ const DestinationList = memo(function DestinationList({
   }
   const onDragActiveChange = useCallback(
     (dragging: boolean) => {
-      onFreeze(dragging ? { badges, showArtifacts } : null)
+      onFreeze(dragging ? badges : null)
       setDragReorderScrollEnabled(scrollRef, !dragging)
       if (!dragging) {
         onPreview(null)
       }
     },
-    [scrollRef, onPreview, onFreeze, badges, showArtifacts]
+    [scrollRef, onPreview, onFreeze, badges]
   )
   const row = (id: HomeBarItemId, locked = false) => {
     const Icon = HOME_TAB_ICONS[id]

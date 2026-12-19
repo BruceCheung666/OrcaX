@@ -65,7 +65,6 @@ desktop.ini
 /.cache/vite/
 /.cache/vite.lock/
 /.cache/typecheck/
-/cloud/.cache/typecheck/
 /push/.cache/typecheck/
 /.cache/fixtures/
 /.cache/check-changed.json

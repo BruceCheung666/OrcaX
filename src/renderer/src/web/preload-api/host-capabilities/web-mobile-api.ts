@@ -26,7 +26,7 @@ const getPairingQR: MobileApi['getPairingQR'] = async (args) => {
     offer = await callRuntimeResult<PairedDesktopMobileOfferResult>(
       PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
       {
-        connectionMode: args?.connectionMode ?? 'local-only',
+        connectionMode: 'local-only',
         ...(args?.rotate ? { rotate: true } : {})
       }
     )

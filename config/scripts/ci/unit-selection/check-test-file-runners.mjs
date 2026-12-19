@@ -70,31 +70,12 @@ const NON_UNIT_TEST_RUNNERS = [
       "'src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'"
     ]
   },
-  ...['push', 'relay'].map((app) => ({
-    name: `cloud ${app}`,
-    include: [`cloud/apps/${app}/src/**/*.test.ts`],
-    sources: [`cloud/apps/${app}/vitest.config.ts`],
-    mirrors: ["include: ['src/**/*.test.ts']"]
-  })),
-  ...['relay-edge', 'connector-wake'].map((app) => ({
-    name: `cloud ${app}`,
-    include: [`cloud/apps/${app}/test/**/*.test.ts`],
-    sources: [`cloud/apps/${app}/vitest.config.ts`],
-    mirrors: ["include: ['test/**/*.test.ts']"]
-  })),
-  ...[
-    'cloud/apps/relay-ingress',
-    'cloud/packages/cloud-database',
-    'cloud/packages/connector-contract',
-    'cloud/packages/postgres-schema',
-    'cloud/packages/push-contract',
-    'cloud/packages/relay-contract'
-  ].map((dir) => ({
-    name: dir,
-    include: [`${dir}/${VITEST_DEFAULT_INCLUDE}`],
-    sources: [`${dir}/package.json`],
+  {
+    name: 'push',
+    include: [`push/${VITEST_DEFAULT_INCLUDE}`],
+    sources: ['push/package.json'],
     mirrors: ['vitest run']
-  }))
+  }
 ]
 
 const DEDICATED_UNIT_FILES = UNIT_EXCLUDE.filter((glob) => !defaultExclude.includes(glob))

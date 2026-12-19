@@ -61,10 +61,3 @@ function phoneNameOf(
         : device.name
   return name.trim() || undefined
 }
-
-export function sameOrcaAccount(
-  left: DeviceOrcaAccount | null | undefined,
-  right: DeviceOrcaAccount | null | undefined
-): boolean {
-  return left?.id === right?.id && left?.name === right?.name && left?.computer === right?.computer
-}

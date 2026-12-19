@@ -40,13 +40,9 @@ export function useActivityBotItems(
       ),
     [botRows, hostFilter]
   )
-  const itemBots = useMemo(
-    () => askingBots.filter((bot) => (bot.itemsNeedingYou ?? 0) > 0),
-    [askingBots]
-  )
   const queries = useMemo(() => {
     const byHost = new Map(clients.map((entry) => [entry.hostId, entry.client]))
-    return itemBots.map((bot) =>
+    return askingBots.map((bot) =>
       hostObserverOptions(
         activityBotItemsQuery,
         byHost.get(bot.pairedHostId) ?? null,
@@ -55,15 +51,15 @@ export function useActivityBotItems(
         itemsInput(bot)
       )
     )
-  }, [itemBots, clients])
+  }, [askingBots, clients])
   const {
     data: results,
     pending,
     failed
   } = useQueries({ queries, combine: combineItems, subscribed })
   const itemsByBot = useMemo(
-    () => new Map(itemBots.map((bot, at) => [bot.key, results[at]])),
-    [itemBots, results]
+    () => new Map(askingBots.map((bot, at) => [bot.key, results[at]])),
+    [askingBots, results]
   )
   const refetch = useCallback(
     () =>
@@ -98,7 +94,6 @@ export function useActivityBotCount(
       ?.filter(
         (item) => !isBotItemSnoozed(item, now) && !isActivityItemCleared(clears, bot, item)
       ).length
-    const access = bot.accessRequests?.filter((request) => request.expiresAt > now).length
-    return sum + (count ?? bot.itemsNeedingYou ?? 0) + (access ?? 0)
+    return sum + (count ?? bot.itemsNeedingYou ?? 0)
   }, 0)
 }

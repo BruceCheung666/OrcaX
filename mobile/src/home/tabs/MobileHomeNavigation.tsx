@@ -1,21 +1,18 @@
 import { useRouter } from 'expo-router'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Alert } from 'react-native'
-import { MobileArtifacts } from '../../artifacts/MobileArtifacts'
-import { useArtifactHosts, type ArtifactOffer } from '../../artifacts/use-artifact-hosts'
 import { PickerModal } from '../../components/sheets/PickerModal'
 import type { HostProfile } from '../../host-catalog/host-profile'
 import { useConnectedHostPicker } from '../../host-catalog/selection/use-connected-host-picker'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useOpenMobileTasks } from '../../tasks/use-open-mobile-tasks'
-import { HOME_BAR_SLOTS, useHomeTabOrder } from './home-tab-order'
+import { useHomeTabOrder } from './home-tab-order'
 import type { HomeBarItemId, HomeTabId } from './home-tabs'
 import { HomeMoreSheet } from './HomeMoreSheet'
 import { MobileHomeTabBar, type HomeTabBadges } from './MobileHomeTabBar'
 
 /** Home's tab bar, its More sheet, and what each destination opens. */
 export function MobileHomeNavigation(props: {
-  focused: boolean
   active: HomeTabId
   bottomInset: number
   agentsBadge: number
@@ -30,64 +27,21 @@ export function MobileHomeNavigation(props: {
   const order = useHomeTabOrder()
   const [moreOpen, setMoreOpen] = useState(false)
   const afterMore = useRef<{
-    id: 'tasks' | 'settings' | 'artifacts'
+    id: 'tasks' | 'settings'
     hostIds: string
-    offer: ArtifactOffer
   } | null>(null)
   const openTasks = useOpenMobileTasks()
   const tasksPicker = useConnectedHostPicker(connectedHosts)
-  const artifactsInBar = order.indexOf('artifacts') < HOME_BAR_SLOTS
-  const artifactRequest = useRef(0)
-  const artifacts = useArtifactHosts(connectedHosts, moreOpen)
-  const currentOffer = useRef(artifacts.offer)
-  useLayoutEffect(() => {
-    currentOffer.current = artifacts.offer
-  }, [artifacts.offer])
-  const artifactPicker = useConnectedHostPicker(connectedHosts)
-  const [library, setLibrary] = useState<{
-    id: string
-    isCurrent: ArtifactOffer['isCurrent']
-  } | null>(null)
   const badges = useMemo<HomeTabBadges>(
     () => ({ agents: agentsBadge, bots: botsBadge, activity: activityBadge }),
     [agentsBadge, botsBadge, activityBadge]
   )
 
-  const showArtifacts = (offer: ArtifactOffer) => {
-    const unavailable = () => {
-      Alert.alert(
-        t('home.more.artifactsNeedsComputer', 'Connect a computer with Artifacts to see them')
-      )
-    }
-    if (!offer.allCurrent()) {
-      Alert.alert(t('home.more.hostsChanged', 'Connected computers changed. Try again.'))
-    } else if (offer.hosts.length === 0) {
-      unavailable()
-    } else {
-      artifactPicker.pickHost((id) => {
-        if (offer.isCurrent(id)) {
-          setLibrary({ id, isCurrent: offer.isCurrent })
-        } else {
-          unavailable()
-        }
-      }, offer.hosts)
-    }
-  }
-
-  // Ignore a late reply after navigation or a connection change.
   const hostIds = useMemo(
     () => JSON.stringify(connectedHosts.map((host) => host.id)),
     [connectedHosts]
   )
-  useLayoutEffect(
-    () => () => {
-      artifactRequest.current++
-    },
-    [props.focused, props.active, hostIds]
-  )
-
   const open = (id: HomeBarItemId | 'settings') => {
-    const request = ++artifactRequest.current
     if (id === 'settings') {
       router.push('/settings')
     } else if (id === 'tasks') {
@@ -96,16 +50,6 @@ export function MobileHomeNavigation(props: {
       } else {
         tasksPicker.pickHost((hostId) => openTasks(hostId))
       }
-    } else if (id === 'artifacts') {
-      if (artifactsInBar) {
-        void artifacts.refresh().then((offer) => {
-          if (request === artifactRequest.current) {
-            showArtifacts(offer)
-          }
-        })
-      } else {
-        showArtifacts(artifacts.offer)
-      }
     } else {
       onSelect(id)
     }
@@ -113,9 +57,9 @@ export function MobileHomeNavigation(props: {
 
   const openFromMore = useCallback(
     (id: HomeBarItemId | 'settings') => {
-      if (id === 'settings' || id === 'tasks' || id === 'artifacts') {
+      if (id === 'settings' || id === 'tasks') {
         // A picker, alert or screen follows, and iOS can't present it over the sheet.
-        afterMore.current = { id, hostIds, offer: currentOffer.current }
+        afterMore.current = { id, hostIds }
       } else {
         onSelect(id)
       }
@@ -134,10 +78,7 @@ export function MobileHomeNavigation(props: {
         badges={badges}
         moreOpen={moreOpen}
         onSelect={open}
-        onMore={() => {
-          artifactRequest.current++
-          setMoreOpen(true)
-        }}
+        onMore={() => setMoreOpen(true)}
       />
       <HomeMoreSheet
         visible={moreOpen}
@@ -145,7 +86,6 @@ export function MobileHomeNavigation(props: {
         active={props.active}
         bottomInset={props.bottomInset}
         badges={badges}
-        showArtifacts={artifactsInBar || artifacts.offer.hosts.length > 0}
         onOpen={openFromMore}
         onClose={closeMore}
         onAfterClose={() => {
@@ -153,23 +93,10 @@ export function MobileHomeNavigation(props: {
           afterMore.current = null
           if (next && next.id !== 'settings' && next.hostIds !== hostIds) {
             Alert.alert(t('home.more.hostsChanged', 'Connected computers changed. Try again.'))
-          } else if (next?.id === 'artifacts' && next.offer.hosts.length > 0) {
-            showArtifacts(next.offer)
           } else if (next) {
             open(next.id)
           }
         }}
-      />
-      {library ? (
-        <MobileArtifacts
-          host={connectedHosts.find((host) => host.id === library.id)}
-          isCurrent={library.isCurrent}
-          onClose={() => setLibrary(null)}
-        />
-      ) : null}
-      <PickerModal
-        title={t('home.more.artifactsOn', 'Open Artifacts on')}
-        {...artifactPicker.pickerProps}
       />
       <PickerModal
         title={t('home.listFooter.openTasksOn', 'Open Tasks on')}

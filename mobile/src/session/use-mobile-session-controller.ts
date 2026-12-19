@@ -187,10 +187,7 @@ export function useMobileSessionController() {
     presentation,
     useMobileSessionPanelRouteActions(presentation)
   )
-  const bot = Object.assign(
-    panelRouteActions,
-    useMobileSessionBot(panelRouteActions, itemLink.access)
-  )
+  const bot = Object.assign(panelRouteActions, useMobileSessionBot(panelRouteActions))
   // The one owner of opening an existing chat, so a fork's source link follows its selection rules.
   return Object.assign(bot, preferences, { openNativeSession, terminalHostSettings })
 }

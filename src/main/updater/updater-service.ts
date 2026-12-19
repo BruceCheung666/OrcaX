@@ -16,11 +16,9 @@ import type { ReleaseBuild, ReleaseChannel } from '../../shared/updater/release-
 import type { ReleaseBuildListOptions } from './releases/updater-release-build-cache'
 import { UpdaterSetup, type UpdaterSetupOptions } from './lifecycle/updater-setup'
 import type { UpdateInstallMode } from './lifecycle/updater-state'
-import { setDesktopReportUpdateStatus } from '../orca-profiles/cloud-auth/desktop-client-report'
 import { registerUpdaterService } from './updater-service-slot'
 
 const updater = new UpdaterSetup()
-setDesktopReportUpdateStatus(() => updater.getUpdateStatus())
 registerUpdaterService({
   getUpdateStatus: () => updater.getUpdateStatus(),
   isQuittingForUpdate: () => updater.isQuittingForUpdate(),

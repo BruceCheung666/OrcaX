@@ -1,7 +1,7 @@
 // `orca bot composio …`: the bot asks Orca for its next Composio setup card.
 import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { CommandHandler } from '../dispatch/dispatch'
-import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
+import { getOptionalStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { callBots } from './bot'
@@ -15,16 +15,6 @@ function callerSessionId(): string {
 }
 
 export const BOT_COMPOSIO_HANDLERS: Record<string, CommandHandler> = {
-  'bot composio events': async ({ client, flags, json }) => {
-    const config = getOptionalStringFlag(flags, 'config')
-    const result = await callBots<{ message: string }>(client, 'bots.composio.events', {
-      callerSessionId: callerSessionId(),
-      hookId: getRequiredStringFlag(flags, 'hook'),
-      trigger: getRequiredStringFlag(flags, 'trigger'),
-      ...(config ? { config } : {})
-    })
-    printResult(result, json, (value) => value.message)
-  },
   'bot composio setup': async ({ client, flags, json }) => {
     const app = getOptionalStringFlag(flags, 'app')
     const name = getOptionalStringFlag(flags, 'name')

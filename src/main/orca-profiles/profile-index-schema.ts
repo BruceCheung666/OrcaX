@@ -14,7 +14,6 @@ function isProfileSummary(value: unknown): value is OrcaProfileSummary {
     return false
   }
   const avatar = value.avatar
-  const cloud = value.cloud
   return (
     typeof value.id === 'string' &&
     // Index IDs become path segments; reject traversal outside the profile directory.
@@ -28,16 +27,22 @@ function isProfileSummary(value: unknown): value is OrcaProfileSummary {
     isObject(avatar) &&
     avatar.kind === 'initials' &&
     typeof avatar.initials === 'string' &&
-    avatar.color === 'neutral' &&
-    (cloud === undefined || isObject(cloud))
+    avatar.color === 'neutral'
   )
+}
+
+export function localProfile({
+  cloud: _cloud,
+  ...profile
+}: OrcaProfileSummary): OrcaProfileSummary {
+  return { ...profile, kind: 'local' }
 }
 
 export function normalizeProfileIndex(raw: unknown): OrcaProfileIndex | null {
   if (!isObject(raw) || !Array.isArray(raw.profiles)) {
     return null
   }
-  const profiles = raw.profiles.filter(isProfileSummary)
+  const profiles = raw.profiles.filter(isProfileSummary).map(localProfile)
   const activeProfileId =
     typeof raw.activeProfileId === 'string' &&
     profiles.some((profile) => profile.id === raw.activeProfileId)

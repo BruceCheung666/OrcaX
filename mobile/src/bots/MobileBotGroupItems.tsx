@@ -254,9 +254,7 @@ export function MobileBotGroupItems({
                     open.worker(
                       worker,
                       () => showing.current.visible && showing.current.item === null
-                    ),
-                  // The group lists no access requests.
-                  access: () => {}
+                    )
                 })
               }}
               client={client}

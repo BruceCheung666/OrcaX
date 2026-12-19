@@ -1,9 +1,4 @@
-import {
-  restoreAgentCliLocks,
-  clearPendingAgentCliLocks
-} from './cloud-auth/profile-agent-cli-lock'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { dirname } from 'node:path'
 import { writeRollingFileBackup } from '../filesystem/rolling-file-backup'
@@ -31,12 +26,10 @@ import {
   getProfileUserDataPath
 } from './profile-storage-paths'
 import { copyLegacyStateToProfile } from './storage/profile-legacy-state-import'
-import { supersedeCloudConnectAttempts } from './cloud-auth/profile-cloud-connect-attempts'
-import { observeActiveTeamProfile } from './cloud-auth/active-team-capabilities'
 import { profileStateJsonExportPaths } from '../persistence/profile-state/legacy-json/profile-state-export-path'
 import { hasProfileStateAuthorityMarker } from '../persistence/profile-state/database/profile-state-authority-marker'
 import { profileStateDatabaseBackups } from '../persistence/profile-state/backup/profile-state-backup-path'
-import { normalizeProfileIndex, sanitizeProfileName } from './profile-index-schema'
+import { localProfile, normalizeProfileIndex, sanitizeProfileName } from './profile-index-schema'
 
 export type ActiveOrcaProfileState = {
   index: OrcaProfileIndex
@@ -79,21 +72,6 @@ function getOwnedState(indexPath: string): OwnedProfileIndexState | null {
   return owned !== null && owned.indexPath === indexPath ? owned : null
 }
 
-/** Read-only connector previews must not initialize or repair a server profile. */
-export async function readActiveProfileCloud(userDataPath: string) {
-  const path = getOrcaProfileIndexPath(userDataPath)
-  const ownedIndex = getOwnedState(path)?.index
-  if (ownedIndex) {
-    return getActiveProfile(ownedIndex).cloud
-  }
-  const read = (file: string) =>
-    readFile(file, 'utf8')
-      .then((json) => normalizeProfileIndex(JSON.parse(json)))
-      .catch(() => null)
-  const index = (await read(path)) ?? (await read(`${path}.bak`))
-  return index ? getActiveProfile(index).cloud : undefined
-}
-
 export function readProfileIndex(indexPath: string): OrcaProfileIndex | null {
   const ownedState = getOwnedState(indexPath)
   if (ownedState?.index) {
@@ -101,7 +79,6 @@ export function readProfileIndex(indexPath: string): OrcaProfileIndex | null {
   }
   // Recover from backup rather than orphan other profiles by resetting a corrupt index.
   const index = readProfileIndexFile(indexPath) ?? readProfileIndexFile(`${indexPath}.bak`)
-  restoreAgentCliLocks(indexPath, index)
   if (ownedState && index) {
     ownedState.index = index
   }
@@ -116,7 +93,8 @@ function readExistingProfileIndex(indexPath: string): OrcaProfileIndex | null {
   return index
 }
 
-export function writeProfileIndex(indexPath: string, index: OrcaProfileIndex): void {
+export function writeProfileIndex(indexPath: string, input: OrcaProfileIndex): void {
+  const index = { ...input, profiles: input.profiles.map(localProfile) }
   const ownedState = getOwnedState(indexPath)
   mkdirSync(dirname(indexPath), { recursive: true })
   // Never replace the recovery backup with a corrupt primary index.
@@ -131,13 +109,8 @@ export function writeProfileIndex(indexPath: string, index: OrcaProfileIndex): v
   writeFileSync(tmpPath, JSON.stringify(index, null, 2), 'utf-8')
   fsyncFileSync(tmpPath)
   renameSync(tmpPath, indexPath)
-  clearPendingAgentCliLocks(indexPath)
   if (ownedState) {
     ownedState.index = index
-  }
-  const active = index.profiles.find((profile) => profile.id === index.activeProfileId)
-  if (active) {
-    observeActiveTeamProfile(dirname(indexPath), active)
   }
   bestEffortFsyncDirectorySync(dirname(indexPath))
 }
@@ -320,8 +293,6 @@ export function setActiveOrcaProfile(
     profiles
   }
   mkdirSync(getOrcaProfileDirectory(profileId, userDataPath), { recursive: true })
-  // A sign-in still in flight belongs to the profile being left.
-  supersedeCloudConnectAttempts()
   writeProfileIndex(getOrcaProfileIndexPath(userDataPath), nextIndex)
   return {
     activeProfileId: nextIndex.activeProfileId,

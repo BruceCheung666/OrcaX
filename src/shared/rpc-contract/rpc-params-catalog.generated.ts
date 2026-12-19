@@ -23,12 +23,6 @@ import {
 } from '../bots/bot-group'
 import { BotOfferAnswerParams } from '../bots/bot-offer-answers'
 import {
-  BotShareProvisionPhoneParams,
-  BotShareRevokePhoneParams,
-  SharedBotsPhoneAnswerParams,
-  SharedBotsPhoneProvisionParams
-} from '../bots/bot-share-phone'
-import {
   BrowserClientFileChannelAbortParams,
   BrowserClientFileChannelBeginParams,
   BrowserClientFileChannelReadParams,
@@ -88,10 +82,6 @@ import { PairingCreateOfferParamsSchema } from '../remote-runtime/pairing/pairin
 import { PairingRevokeDeviceParamsSchema } from '../remote-runtime/pairing/pairing-device-admin-contract'
 import { PairingGetDirectEndpointsParamsSchema } from '../remote-runtime/pairing/pairing-direct-endpoints-contract'
 import { ExchangePairingTicketParamsSchema } from '../remote-runtime/pairing/ticket-exchange-contract'
-import {
-  PairingGetEndpointsParamsSchema,
-  PairingProvisionRelayParamsSchema
-} from '../remote-runtime/relay/mobile-relay-credential-contract'
 import { MobileRelayHostWorktreesParamsSchema } from '../remote-runtime/relay/mobile-relay-hosts-contract'
 import {
   AccountsUnsubscribeParams,
@@ -161,13 +151,6 @@ import {
   AiVaultSessionTitlesParams
 } from './ai-vault/ai-vault-params'
 import {
-  ArtifactsDeleteParams,
-  ListOptions,
-  MobileArtifactListParams,
-  SourceRequest,
-  WriteRequest
-} from './artifacts/artifacts-params'
-import {
   AutomationCreate,
   AutomationId,
   AutomationList,
@@ -176,12 +159,7 @@ import {
   AutomationRuns,
   AutomationUpdate
 } from './automations/automation-params'
-import {
-  BotAvatarRead,
-  BotAvatarUpload,
-  BotSlackIconUpload,
-  BotSlackIconWanted
-} from './bot-avatar-params'
+import { BotAvatarRead, BotAvatarUpload } from './bot-avatar-params'
 import {
   BotOfferKey,
   BotRemoteOfferReceipt,
@@ -195,10 +173,6 @@ import {
   ComposioBot,
   ComposioConnect,
   ComposioDisconnect,
-  ComposioEventsByHand,
-  ComposioEventsCard,
-  ComposioEventsSetUp,
-  ComposioEventsStatus,
   ComposioKeyDeclined,
   ComposioRemoveKey,
   ComposioSetKey,
@@ -206,13 +180,6 @@ import {
   ComposioStartSetup
 } from './bots-composio-params'
 import {
-  BotDiscordDefaultBot,
-  BotDiscordGuild,
-  BotDiscordPeople,
-  BotDiscordUnlink,
-  BotGitHubDefaultBot,
-  BotGitHubUnlink,
-  BotGitHubUsers,
   BotIMessageSetup,
   BotLarkAppId,
   BotLarkConnectManual,
@@ -220,27 +187,10 @@ import {
   BotLarkPeople,
   BotLarkQrSession,
   BotLarkStartQr,
-  BotLinearDefaultBot,
-  BotLinearMembers,
-  BotLinearWorkspace,
-  BotLinkedAccount,
-  BotSlackBot,
-  BotSlackGrant,
-  BotSlackMembers,
-  BotSlackPostAs,
-  BotSlackSetUp,
-  BotSlackSetUpForAccount,
-  BotSlackTeam,
   BotTelegramConnectToken,
   BotTelegramDisconnect,
   BotTelegramId,
-  BotTelegramPairingId,
-  BotTelegramPeople,
-  BotTelegramStartPairing,
-  ConnectorConnectCancel,
-  ConnectorConnectRedeemParams,
-  ConnectorConnectStart,
-  ConnectorConnectWait
+  BotTelegramPeople
 } from './bots-connector-setup-params'
 import { BotImportDoneCard, BotImportPlanCard, BotImportSources } from './bots-import-params'
 import {
@@ -274,8 +224,6 @@ import {
   WorktreeReleaseBotHome
 } from './bots-lifecycle-params'
 import {
-  BotConnectorOffer,
-  BotConnectors,
   BotLookAroundSet,
   BotLookNow,
   BotRequestOutcomeParams,
@@ -305,15 +253,6 @@ import {
   BotSessionStart,
   BotTakeOverParams
 } from './bots-params'
-import {
-  BotSharePartView,
-  BotSharePrepare,
-  BotSharePublish,
-  BotShareReviewParams,
-  BotShareStatusParams,
-  BotShareStop
-} from './bots-share-params'
-import { BotTeamSharesAdd, BotTeamSharesRemove } from './bots-team-shares-params'
 import {
   BotToolAdd,
   BotToolFinishSignIn,
@@ -466,14 +405,8 @@ import {
   TypeText
 } from './computer/computer-schemas-params'
 import {
-  ConnectorAct,
-  ConnectorLeaveThread,
   ConnectorPostOwner,
-  ConnectorReact,
   ConnectorReply,
-  ConnectorSlackMirrorPost,
-  ConnectorSlackMirrorSet,
-  ConnectorSlackMirrorStatus,
   ConnectorWakeReplyPlace
 } from './connectors/connector-params'
 import {
@@ -783,14 +716,6 @@ import {
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
-import {
-  OrcaAccountSelectOrgParams,
-  OrcaAccountSignInCompleteParams,
-  OrcaAccountSignInFlowParams,
-  OrcaAccountSignInStartParams,
-  OrcaAccountSignInWaitParams,
-  OrcaAccountUnsubscribeParams
-} from './orca-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
   FederationDispatchParams,
@@ -1188,19 +1113,6 @@ import {
 } from './terminal/terminal-viewport-schemas-params'
 import { UpdaterCheckParams, UpdaterInstallParams } from './updater/updater-params'
 import {
-  WebhookCallShow,
-  WebhookCalls,
-  WebhookCard,
-  WebhookCheck,
-  WebhookDelete,
-  WebhookPause,
-  WebhookReveal,
-  WebhookRotate,
-  WebhookSample,
-  WebhookSecret,
-  WebhooksList
-} from './webhooks-params'
-import {
   WindowClaimParams,
   WindowDestinationsParams,
   WindowFocusParams,
@@ -1281,7 +1193,6 @@ import {
   SkillInstallRequestSchema,
   SkillRemoveRequestSchema
 } from '../skills/installation/skill-install-contract'
-import { AgentSkillShareRequestSchema } from '../skills/sharing/agent-skill-sharing-contract'
 import {
   SkillUploadBeginRequestSchema,
   SkillUploadChunkRequestSchema,
@@ -1461,15 +1372,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiVault.searchSessions': AiVaultSearchRequestSchema,
   'aiVault.searchStatus': AiVaultSearchStatusRequestSchema,
   'aiVault.setSearchEnabled': AiVaultSetSearchEnabledParamsSchema,
-  'artifacts.delete': ArtifactsDeleteParams,
-  'artifacts.getPublishedLink': SourceRequest,
-  'artifacts.list': ListOptions,
-  'artifacts.mobileAvailability': null,
-  'artifacts.mobileList': MobileArtifactListParams,
-  'artifacts.publish': WriteRequest,
-  'artifacts.share': WriteRequest,
-  'artifacts.unshare': SourceRequest,
-  'artifacts.update': WriteRequest,
   'automation.cancelRun': AutomationRunCancel,
   'automation.create': AutomationCreate,
   'automation.delete': AutomationId,
@@ -1481,8 +1383,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bitbucket.connect': BitbucketConnectParams,
   'bitbucket.disconnect': null,
   'bitbucket.status': null,
-  'botShare.provisionPhone': BotShareProvisionPhoneParams,
-  'botShare.revokePhone': BotShareRevokePhoneParams,
   'bots.access.decide': BotAccessDecide,
   'bots.access.list': null,
   'bots.access.redeem': BotAccessRedeem,
@@ -1490,8 +1390,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.agentChoices': BotAgentChoices,
   'bots.asks': BotAsks,
   'bots.avatar.read': BotAvatarRead,
-  'bots.avatar.slackIcon.upload': BotSlackIconUpload,
-  'bots.avatar.slackIcon.wanted': BotSlackIconWanted,
   'bots.avatar.upload': BotAvatarUpload,
   'bots.chat.open': BotChat,
   'bots.chat.reset': BotChatReset,
@@ -1512,38 +1410,16 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.composio.connections': ComposioBot,
   'bots.composio.declineKey': ComposioKeyDeclined,
   'bots.composio.disconnect': ComposioDisconnect,
-  'bots.composio.events': ComposioEventsCard,
-  'bots.composio.eventsByHand': ComposioEventsByHand,
-  'bots.composio.eventsStatus': ComposioEventsStatus,
   'bots.composio.key': null,
   'bots.composio.remove': ComposioBot,
   'bots.composio.removeKey': ComposioRemoveKey,
   'bots.composio.setKey': ComposioSetKey,
-  'bots.composio.setUpEvents': ComposioEventsSetUp,
   'bots.composio.setup': ComposioSetupCard,
   'bots.composio.startSetup': ComposioStartSetup,
   'bots.composio.status': ComposioBot,
-  'bots.connect.cancel': ConnectorConnectCancel,
-  'bots.connect.redeem': ConnectorConnectRedeemParams,
-  'bots.connect.start': ConnectorConnectStart,
-  'bots.connect.wait': ConnectorConnectWait,
-  'bots.connector.offer': BotConnectorOffer,
-  'bots.connectors': BotConnectors,
   'bots.create': BotCreate,
   'bots.createOffer': BotCreateOfferRequest,
   'bots.delete': BotDelete,
-  'bots.discord.disconnect': BotDiscordGuild,
-  'bots.discord.guilds': null,
-  'bots.discord.install': null,
-  'bots.discord.join': BotDiscordGuild,
-  'bots.discord.people': BotDiscordPeople,
-  'bots.discord.setDefaultBot': BotDiscordDefaultBot,
-  'bots.discord.state': null,
-  'bots.discord.unlink': BotDiscordUnlink,
-  'bots.github.setDefaultBot': BotGitHubDefaultBot,
-  'bots.github.state': null,
-  'bots.github.unlink': BotGitHubUnlink,
-  'bots.github.users': BotGitHubUsers,
   'bots.googleSetup.answer': GoogleSetupAnswer,
   'bots.googleSetup.importHostKey': GoogleSetupImportHostKey,
   'bots.googleSetup.read': GoogleSetupRead,
@@ -1592,12 +1468,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.lark.pollQr': BotLarkQrSession,
   'bots.lark.startQr': BotLarkStartQr,
   'bots.lark.state': null,
-  'bots.linear.members': BotLinearMembers,
-  'bots.linear.setDefaultBot': BotLinearDefaultBot,
-  'bots.linear.state': null,
-  'bots.linear.unlink': BotLinearWorkspace,
-  'bots.links.list': null,
-  'bots.links.unlink': BotLinkedAccount,
   'bots.list': null,
   'bots.lookAround.lookNow': BotLookNow,
   'bots.lookAround.set': BotLookAroundSet,
@@ -1616,41 +1486,18 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.roster': BotRoster,
   'bots.sendRunAgain': BotRunSendAgainParams,
   'bots.session.start': BotSessionStart,
-  'bots.share.prepare': BotSharePrepare,
-  'bots.share.publish': BotSharePublish,
-  'bots.share.review': BotShareReviewParams,
-  'bots.share.status': BotShareStatusParams,
-  'bots.share.stop': BotShareStop,
-  'bots.share.view': BotSharePartView,
   'bots.skillProjects.scan': BotSkillProjectsScan,
-  'bots.slack.adoptApp': BotSlackSetUp,
-  'bots.slack.forgetGrant': BotSlackTeam,
-  'bots.slack.handOff': BotSlackSetUp,
-  'bots.slack.members': BotSlackMembers,
-  'bots.slack.remove': BotSlackBot,
-  'bots.slack.saveGrant': BotSlackGrant,
-  'bots.slack.setPostAs': BotSlackPostAs,
-  'bots.slack.setUpApp': BotSlackSetUp,
-  'bots.slack.setUpAppForAccount': BotSlackSetUpForAccount,
-  'bots.slack.state': BotSlackBot,
   'bots.suggest': BotSuggest,
   'bots.suggestions.dismiss': BotSuggestionAct,
   'bots.suggestions.start': BotSuggestionAct,
   'bots.takeOver': BotTakeOverParams,
-  'bots.teamShares.add': BotTeamSharesAdd,
-  'bots.teamShares.remove': BotTeamSharesRemove,
-  'bots.teamShares.resend': BotTeamSharesRemove,
-  'bots.telegram.cancelPairing': BotTelegramPairingId,
   'bots.telegram.checkPrivacy': BotTelegramId,
   'bots.telegram.claimState': BotTelegramId,
-  'bots.telegram.clearWebhookAndConnect': BotTelegramPairingId,
   'bots.telegram.connectToken': BotTelegramConnectToken,
   'bots.telegram.disconnect': BotTelegramDisconnect,
   'bots.telegram.exportDiagnostics': BotTelegramId,
   'bots.telegram.people': BotTelegramPeople,
-  'bots.telegram.pollPairing': BotTelegramPairingId,
   'bots.telegram.retry': BotTelegramId,
-  'bots.telegram.startPairing': BotTelegramStartPairing,
   'bots.telegram.state': null,
   'bots.templates.suggest': null,
   'bots.tidyUp.get': BotTidyUpAct,
@@ -1832,14 +1679,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'computer.scroll': ScrollOfComputerSchemasParams,
   'computer.setValue': SetValue,
   'computer.typeText': TypeText,
-  'connector.act': ConnectorAct,
-  'connector.leaveThread': ConnectorLeaveThread,
   'connector.postOwner': ConnectorPostOwner,
-  'connector.react': ConnectorReact,
   'connector.reply': ConnectorReply,
-  'connector.slackMirror.post': ConnectorSlackMirrorPost,
-  'connector.slackMirror.set': ConnectorSlackMirrorSet,
-  'connector.slackMirror.status': ConnectorSlackMirrorStatus,
   'connector.wakeReplyPlace': ConnectorWakeReplyPlace,
   'desktop.openMobilePairing': DesktopOpenMobilePairingParamsSchema,
   'desktop.openWindowInBackground': null,
@@ -2251,15 +2092,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.testPush': null,
   'notifications.unregisterPush': null,
   'notifications.unsubscribe': NotificationUnsubscribeParams,
-  'orcaAccount.selectOrg': OrcaAccountSelectOrgParams,
-  'orcaAccount.signIn.cancel': OrcaAccountSignInFlowParams,
-  'orcaAccount.signIn.complete': OrcaAccountSignInCompleteParams,
-  'orcaAccount.signIn.start': OrcaAccountSignInStartParams,
-  'orcaAccount.signIn.wait': OrcaAccountSignInWaitParams,
-  'orcaAccount.signOut': null,
-  'orcaAccount.status': null,
-  'orcaAccount.subscribe': null,
-  'orcaAccount.unsubscribe': OrcaAccountUnsubscribeParams,
   'orcad.migration.abortCatalog': OrcadMigrationCatalogParams,
   'orcad.migration.abortCatalogByReference': OrcadMigrationCatalogReferenceParams,
   'orcad.migration.catalogState': OrcadMigrationCatalogParams,
@@ -2340,12 +2172,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'pairing.delegatedMobileDevice.sync': DelegatedMobileDeviceSyncParamsSchema,
   'pairing.exchangeTicket': ExchangePairingTicketParamsSchema,
   'pairing.getDirectEndpoints': PairingGetDirectEndpointsParamsSchema,
-  'pairing.getEndpoints': PairingGetEndpointsParamsSchema,
   'pairing.listDevices': null,
   'pairing.pairedDesktop.createMobileOffer': PairedDesktopCreateMobileOfferParamsSchema,
   'pairing.pairedDesktop.listMobile': null,
   'pairing.pairedDesktop.revokeMobile': PairedDesktopRevokeMobileParamsSchema,
-  'pairing.provisionRelay': PairingProvisionRelayParamsSchema,
   'pairing.registerDeviceKey': RegisterDeviceKeyParamsSchema,
   'pairing.revokeDevice': PairingRevokeDeviceParamsSchema,
   'plugins.catalogAdd': PluginCatalogAddParams,
@@ -2466,10 +2296,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'settings.update': SettingsUpdate,
   'settings.updatePRBotAuthorOverride': PRBotAuthorOverrideUpdate,
   'settings.updateTerminalQuickCommands': TerminalQuickCommandsUpdate,
-  'sharedBots.phone.accept': SharedBotsPhoneAnswerParams,
-  'sharedBots.phone.decline': SharedBotsPhoneAnswerParams,
-  'sharedBots.phone.list': null,
-  'sharedBots.phone.provision': SharedBotsPhoneProvisionParams,
   'sidebarInputs.activityFacts': null,
   'sidebarInputs.desktopFacts': null,
   'sidebarInputs.pairedServerRows': null,
@@ -2497,7 +2323,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'skills.previewDelete': SkillDeleteRequestSchema,
   'skills.previewInstall': SkillInstallPreviewRequestSchema,
   'skills.removeInstall': SkillRemoveRequestSchema,
-  'skills.share': AgentSkillShareRequestSchema,
   'skills.uploadChunk': SkillUploadChunkRequestSchema,
   'speech.dictation.cancel': DictationHandle,
   'speech.dictation.chunk': DictationChunk,
@@ -2589,17 +2414,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'updater.install': UpdaterInstallParams,
   'updater.restartImpact': null,
   'usage.call': UsageCallParams,
-  'webhooks.call': WebhookCallShow,
-  'webhooks.calls': WebhookCalls,
-  'webhooks.card': WebhookCard,
-  'webhooks.check': WebhookCheck,
-  'webhooks.delete': WebhookDelete,
-  'webhooks.list': WebhooksList,
-  'webhooks.pause': WebhookPause,
-  'webhooks.reveal': WebhookReveal,
-  'webhooks.rotate': WebhookRotate,
-  'webhooks.sample': WebhookSample,
-  'webhooks.secret': WebhookSecret,
   'window.claim': WindowClaimParams,
   'window.destinations': WindowDestinationsParams,
   'window.focus': WindowFocusParams,

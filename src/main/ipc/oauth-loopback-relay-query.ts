@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
-import { CONNECTOR_CONNECT_CODE_PATTERN } from '../../../cloud/packages/connector-contract/src/connect-messages'
+import { CONNECTOR_CONNECT_CODE_PATTERN } from '../../shared/legacy-contracts/connector-contract/src/connect-messages'
 
 export type CallbackMode = 'oauth' | 'connector'
 

@@ -265,7 +265,7 @@ function serverOwnPairingAction(args: {
       }),
       icon: Smartphone,
       navigates: true,
-      // Minting can wait on the server's Relay; the sheet stays up until it answers.
+      // Minting can wait on the server; the sheet stays up until it answers.
       loading: request.pending,
       skipAutoClose: true,
       onPress: () => {

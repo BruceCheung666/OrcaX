@@ -22,7 +22,7 @@ export type {
   PrepareMobileDeviceKeyAuth
 } from './mobile-device-key-auth-contract'
 
-// Shared across Direct and Relay dials for a host when a downgraded desktop rejects a key while a live bearer token remains.
+// Shared across dials for a host when a downgraded desktop rejects a key while a live bearer token remains.
 const bearerFallbackHosts = new Set<string>()
 onHostDeviceKeyMutated((hostId) => bearerFallbackHosts.delete(hostId))
 
@@ -85,7 +85,7 @@ export function prepareMobileDeviceKeyAuthSession(args: {
         return 'reject'
       }
       if (error.code !== 'device_revoked' && !isMigratedDeviceToken(args.deviceToken)) {
-        // Downgraded desktop or unsynced key: fall back to the live bearer token across Direct and Relay without locking the user out.
+        // Downgraded desktop or unsynced key: fall back to the live bearer token without locking the user out.
         if (args.hostId) {
           bearerFallbackHosts.add(args.hostId)
         }

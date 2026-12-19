@@ -24,34 +24,9 @@ async function askLark(hostId: ExecutionHostId): Promise<BotLarkView> {
   }
 }
 
-function larkShape(current: BotLarkView): string | null {
-  if (current.status !== 'ready') {
-    return null
-  }
-  return JSON.stringify(
-    current.lark.apps.map((app) => [
-      app.appId,
-      app.region,
-      app.botName,
-      app.tenantName,
-      app.ownerName,
-      app.wsState,
-      app.wsFailureReason,
-      app.groupMsgStatus,
-      app.appEnabled,
-      app.canSendReplies,
-      app.ownerOpenId,
-      app.pairingCode,
-      app.lastInboundMessageAt
-    ])
-  )
-}
-
 const lark = createConnectorHostState<BotLarkView>({
   loading: { status: 'loading' },
   ask: askLark,
-  shape: larkShape,
-  returnUrl: () => null,
   followBotsSettings: (view) => view.status === 'ready' || view.status === 'failed'
 })
 

@@ -20,8 +20,7 @@ import {
   getAutomaticUpdatesSearchEntry,
   getCheckForUpdatesSearchEntry,
   getRemoteServerUpdatesSearchEntry,
-  getUpdateDelaySearchEntry,
-  isUpdateDelaySettingVisible
+  getUpdateDelaySearchEntry
 } from '../updates/updates-search'
 import {
   getGeneralNavigationSearchEntries,
@@ -210,26 +209,6 @@ describe('Remaining settings search keywords and gates across locales', () => {
         })
       )
     ).toBe(false)
-  })
-
-  it('evaluates update delay visibility consistently for local mode and team policy', () => {
-    expect(isUpdateDelaySettingVisible(null, undefined)).toBe(true)
-    expect(isUpdateDelaySettingVisible({ automaticUpdateMode: 'off' }, undefined)).toBe(false)
-    expect(
-      isUpdateDelaySettingVisible({ automaticUpdateMode: 'off' }, { forceUpdates: true })
-    ).toBe(true)
-    expect(
-      isUpdateDelaySettingVisible({ automaticUpdateMode: 'off' }, { updateDelayDays: 3 })
-    ).toBe(true)
-    expect(
-      isUpdateDelaySettingVisible({ automaticUpdateMode: 'auto' }, { disableUpdates: true })
-    ).toBe(false)
-    expect(
-      isUpdateDelaySettingVisible(
-        { automaticUpdateMode: 'auto' },
-        { disableUpdates: true, minimumVersion: '2.0.0' }
-      )
-    ).toBe(true)
   })
 
   it('evaluates ZCode CLI setup visibility for default destination host and WSL vs remote scopes', async () => {

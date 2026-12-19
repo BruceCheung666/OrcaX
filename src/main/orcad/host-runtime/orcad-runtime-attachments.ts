@@ -1,11 +1,10 @@
+import { requireLoadedBotSubsystems } from '../../runtime/construction/bot-subsystems-slot'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcadRelay } from '../orcad-relay'
 import type { AiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { installOrcadRelayAndAccount } from '../orcad-orca-account'
 import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-daemon-provider-relay-route'
 import { admitOrcadProviderRelaySpawn } from '../host-lifecycle/managed-stop/orcad-stop-terminal-admission'
 import { persistLocalQuitResumeRecords } from '../../runtime/terminal/stop/persist-local-quit-resume-records'
@@ -31,7 +30,7 @@ export async function attachOrcadRuntimeServices(args: {
   userDataPath: string
   registerCleanup: (cleanup: BackendServiceCleanup) => void
   attachAccounts: () => void
-}): Promise<OrcadRelay> {
+}): Promise<void> {
   const { runtime, store, userDataPath, registerCleanup } = args
   // Agent detection answers RPC before release reclaim, and must count Orca's copies then too.
   const { provideManagedAgentDetection } =
@@ -64,14 +63,9 @@ export async function attachOrcadRuntimeServices(args: {
   installHostPRCache(store, runtime)
   const { installOrcadEmulatorBridge } = await import('./orcad-emulator-bridge')
   installOrcadEmulatorBridge(runtime, registerCleanup)
-  const relay = await installOrcadRelayAndAccount(runtime, registerCleanup)
-  const { configureSharedBotShareClient } =
-    await import('../../backend/shared-runtime-construction')
-  const appEnv = getAppEnvironment()
-  configureSharedBotShareClient(runtime, {
-    userDataPath: appEnv.getPath('userData'),
-    isPackaged: appEnv.isPackaged()
-  })
+  const { GoogleConnect, installGoogleConnect } = await import('../../google/google-connect')
+  installGoogleConnect(new GoogleConnect())
+  registerCleanup(() => installGoogleConnect(null))
   // Agents here set Google up through a paired desktop's browser; their key and secret stay here.
   const { installGoogleSetupHostWatch } = await import('../../google/google-setup-host-watch')
   registerCleanup(installGoogleSetupHostWatch(runtime))
@@ -79,7 +73,6 @@ export async function attachOrcadRuntimeServices(args: {
   const { watchRemovedRuntimeEnvironmentTransports } =
     await import('../../ipc/runtime-environments/catalog/runtime-environment-removed-transports')
   registerCleanup(watchRemovedRuntimeEnvironmentTransports(userDataPath))
-  return relay
 }
 
 /** Starts session search plus the rule and speech services paired clients read through this host. */
@@ -157,4 +150,23 @@ export function registerOrcadRuntimeShutdownSteps(
   // Stop recovery retries before final profile flush.
   registerCleanup(() => runtime.stopRestoredMailRedrive())
   registerCleanup(() => runtime.stopLegacyWorkerTerminalRecovery())
+}
+
+export function startOrcadLocalBotHost(
+  runtime: OrcaRuntimeService,
+  profileStore: Store,
+  runtimeUserDataPath: string
+): () => void {
+  let stopping = false
+  const localBotHost = requireLoadedBotSubsystems().installConnectorHost({
+    runtime,
+    store: profileStore,
+    userDataPath: runtimeUserDataPath,
+    kind: 'serve',
+    isFenced: () => stopping
+  })
+  return () => {
+    stopping = true
+    localBotHost.stop()
+  }
 }

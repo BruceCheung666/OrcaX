@@ -1,14 +1,6 @@
 import { useContext, useRef, useState, useSyncExternalStore } from 'react'
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import {
-  Copy,
-  GitFork,
-  MessageSquarePlus,
-  Pencil,
-  TextSelect,
-  Trash2,
-  X
-} from 'lucide-react-native'
+import { Copy, GitFork, MessageSquarePlus, Pencil, TextSelect, X } from 'lucide-react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import {
   ActionSheetContent,
@@ -24,7 +16,6 @@ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { mobileNativeChatDisplayCopyText } from '../messages/mobile-native-chat-display-copy'
-import { useMobileSlackMirrorContext } from '../../slack-mirror/use-mobile-slack-mirror'
 import { MobileNativeChatForkContext } from '../../history/use-mobile-native-chat-fork'
 import { isTransferableMobileImageBlock } from '../../composer/drafts/mobile-created-chat-draft'
 import { sayMobileNativeChatRewind } from '../../history/mobile-native-chat-rewind-copy'
@@ -56,8 +47,6 @@ export function MobileNativeChatMessageActionsSheet({
   // Streaming updates must not reset an active native text selection.
   const [text] = useState(() => mobileNativeChatDisplayCopyText(message))
   const closeSheet = () => setSheetVisible(false)
-  const mirror = useMobileSlackMirrorContext()
-  const posted = mirror?.link.mirrorPosts?.[message.id]?.state === 'posted'
   const fork = useContext(MobileNativeChatForkContext)
   const rewind = useContext(MobileNativeChatRewindContext)
   const { openRewind } = useContext(MobileNativeChatRowOverlaysContext)
@@ -146,25 +135,11 @@ export function MobileNativeChatMessageActionsSheet({
           onPress: () => fork.startNewChatWithMessage(message, copyText)
         }
       : null
-  // Only your own messages are mirrored to Slack, so only their sheet can take one back.
-  const deleteFromSlackAction: ActionSheetAction | null =
-    mirror && posted
-      ? {
-          id: 'deleteFromSlack',
-          label: t('components.native-chat.slackMirror.delete', 'Delete from Slack'),
-          icon: Trash2,
-          destructive: true,
-          onPress: () => void mirror.post(message.id, 'delete')
-        }
-      : null
-  // Your own message: Copy, Edit (rewind to it and resend) where the chat can rewind to it, else Copy & start
-  // new chat where offered, and Select text; Delete from Slack once mirrored.
   const ownMessageActions: ActionSheetAction[] = [
     { ...copyAction, label: t('common.copy', 'Copy') },
     ...(showEditAndResend ? [editAction] : []),
     ...(fallbackAction ? [fallbackAction] : []),
-    selectTextAction,
-    ...(deleteFromSlackAction ? [deleteFromSlackAction] : [])
+    selectTextAction
   ]
 
   return (

@@ -1,6 +1,6 @@
 // Bottom tab bar glyphs only: outline when idle, solid when active. Row avatars keep their own icons.
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg'
-import { Bell, Files, ListTodo, Zap, type LucideIcon } from 'lucide-react-native'
+import { Bell, ListTodo, Zap, type LucideIcon } from 'lucide-react-native'
 import type { HomeBarItemId } from './home-tabs'
 
 export type HomeTabIconProps = { size: number; color: string; active: boolean }
@@ -132,6 +132,5 @@ export const HOME_TAB_ICONS: Record<HomeBarItemId, (props: HomeTabIconProps) => 
     usage: UsageIcon,
     activity: lucideTabIcon(Bell),
     automations: lucideTabIcon(Zap),
-    tasks: lucideTabIcon(ListTodo),
-    artifacts: lucideTabIcon(Files)
+    tasks: lucideTabIcon(ListTodo)
   }

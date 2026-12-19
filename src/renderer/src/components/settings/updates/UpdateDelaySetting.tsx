@@ -8,7 +8,6 @@ import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import {
   normalizeUpdateDelayDays,
   UPDATE_DELAY_DAY_OPTIONS
@@ -51,11 +50,6 @@ export function UpdateDelaySetting({
   const delayDays = useAppStoreKey('settings', (settings) =>
     normalizeUpdateDelayDays(settings?.updateDelayDays)
   )
-  const teamDelayDays = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.updateDelayDays
-  )
   const updateSettings = appStoreActions.updateSettings
   const updateStatus = useAppStoreKey('updateStatus')
   const labelId = useId()
@@ -91,29 +85,18 @@ export function UpdateDelaySetting({
         description={description}
         descriptionId={descriptionId}
         control={
-          teamDelayDays === undefined ? (
-            <Select
-              value={String(delayDays)}
-              onValueChange={(value) => setDelayDays(Number(value))}
-            >
-              <SelectTrigger size="sm" aria-labelledby={labelId} aria-describedby={descriptionId}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((days) => (
-                  <SelectItem key={days} value={String(days)}>
-                    {formatDelayDays(days, t, intlLocale)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <span className="text-sm text-muted-foreground">
-              {t('settings.updateDelay.teamManaged', 'Set by your team')}
-              {' · '}
-              {formatDelayDays(teamDelayDays, t, intlLocale)}
-            </span>
-          )
+          <Select value={String(delayDays)} onValueChange={(value) => setDelayDays(Number(value))}>
+            <SelectTrigger size="sm" aria-labelledby={labelId} aria-describedby={descriptionId}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((days) => (
+                <SelectItem key={days} value={String(days)}>
+                  {formatDelayDays(days, t, intlLocale)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         }
       />
     </SearchableSetting>

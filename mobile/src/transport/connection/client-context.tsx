@@ -9,7 +9,6 @@ import {
   type ReactNode
 } from 'react'
 import type { RpcClient } from '../rpc/rpc-client-contract'
-import type { StableLogicalRpcClient } from './stable-logical-rpc-client'
 import { subscribeConnectionRevivalTriggers } from '../../diagnostics/connection/connection-revival-triggers'
 import { publishConnectionRevival } from '../../diagnostics/connection/connection-revival-signal'
 import { subscribeConnectionLogBackgroundFlush } from '../../diagnostics/connection/connection-log-background-flush'
@@ -20,7 +19,6 @@ import {
 } from './host-client-acquisition-registry'
 import { HostOpenRetryScheduler } from './host-open-retry-scheduler'
 import { openHostClientEntry, type HostClientStoreEntry } from './host-entry-opener'
-import { shouldPreserveActiveRelay } from '../relay/relay-reconnect-preservation'
 import { requestHostBundleRefresh } from '../../mobile-web-shell/update-recovery/host-bundle-refresh'
 import { mobileAgentSenderStore } from '../../session/native-chat/transcript/agent-messages/mobile-agent-sender-store'
 import {
@@ -274,14 +272,6 @@ export function RpcClientProvider({ children }: { children: ReactNode }) {
     async (hostId: string) => {
       userDisconnectedRef.current.delete(hostId)
       const entry = storeRef.current.get(hostId)
-      const logical = entry?.client as Partial<StableLogicalRpcClient> | undefined
-      if (entry && shouldPreserveActiveRelay(entry, logical)) {
-        // Keep a Relay-active host on its existing recovery state; rebuilding the
-        // facade starts the unreachable direct endpoint before Relay can race it.
-        entry.client.notifyForeground('app-resume')
-        requestHostBundleRefresh(hostId)
-        return
-      }
       // Preserve owners across close/re-pair while keeping observers from becoming owners.
       const savedRefCount = acquisitionsRef.current.count(hostId)
       manualDemandRef.current.add(hostId)

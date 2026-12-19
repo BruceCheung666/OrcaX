@@ -1118,7 +1118,6 @@
       "remoteHosts": "Uzak ana makineler",
       "mobile": "Mobil",
       "integrations": "Entegrasyonlar",
-      "sharing": "Paylaşım",
       "workspacesInput": "Çalışma alanları ve giriş",
       "terminal": "Terminal",
       "gitReview": "Git ve inceleme",
@@ -2082,18 +2081,7 @@
         }
       }
     },
-    "cloudConsole": {
-      "manageInBrowser": "Tarayıcıda yönet",
-      "openFailed": "Tarayıcı açılamadı. Yeniden deneyin.",
-      "teamAdmin": {
-        "title": "Ekip ve yönetici",
-        "description": "Ekibinizi tarayıcıda yönetin."
-      },
-      "signInFailed": "Konsolda oturumunuz açılamadı",
-      "signInFailedDetail": "Tarayıcınız konsolu yine de açtı. Devam etmek için orada oturum açın."
-    },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay ekibiniz tarafından kapatıldı. LAN kullanın.",
       "directPairing": "İki cihazı da aynı ağa veya Tailscale’e bağlayın.",
       "pushTitle": "Kendi sunucunuzdaki anlık bildirim hizmeti",
       "pushDescription": "Mobil bildirimler için sunucu URL’nizi girin. Kapatmak için boş bırakın.",
@@ -2102,14 +2090,6 @@
       "pushOff": "Kapat",
       "pushKeyword": "anlık bildirim",
       "pushUrlKeyword": "URL"
-    },
-    "computerUse": {
-      "teamDisabled": "Computer Use ekibiniz tarafından kapatıldı."
-    },
-    "artifacts": {
-      "teamDisabled": "Artifact paylaşımı ekibiniz tarafından kapatıldı.",
-      "hostReadFailed": "{{host}} üzerinden Artifact yayımlama ayarları yüklenemedi.",
-      "hostUnsupported": "{{host}} üzerinde Artifact yayımlama kullanılamıyor."
     },
     "navigation": {
       "browse": "Ayarlara göz at",
@@ -2276,7 +2256,6 @@
       "keywordSecurity": "güvenlik",
       "none": "Yok",
       "skipDelayOnceHint": "Bu sürümü şimdi kontrol edin. Gecikme ayarınız değişmez.",
-      "teamManaged": "Ekibiniz tarafından ayarlandı",
       "1b4d825e0e": "Güncelleme gecikmesi",
       "description": "Yeni bir sürümü önermeden önce beklenecek gün sayısı.",
       "keywordDefer": "ertele",
@@ -2437,7 +2416,6 @@
       "keepMine": "Kendi değişikliğimi koru",
       "connectors": "Bağlayıcılar",
       "connectorsDescription": "İnsanların botlarınıza ulaşabileceği yerler.",
-      "noSlackWorkspaces": "Henüz Slack çalışma alanı yok",
       "comingSoon": "Yakında",
       "pageTitle": "Botlar > {{name}}",
       "fileSaveFailed": "Dosya kaydedilemedi",
@@ -2447,27 +2425,8 @@
       "enable": "Botları etkinleştir",
       "enableDescription": "Yerel ve uzak botları gösterin; yerel botların mesaj almasına ve otomasyon çalıştırmasına izin verin. Kapatmak botları gizler, dosyaları, hafızayı ve sohbetleri korur.",
       "slackStatus": {
-        "unknown": "Kontrol edilemiyor",
-        "notInstalled": "Kurulu değil",
-        "waiting": "Kurulum bekleniyor",
         "updateNeeded": "Güncelleme gerekiyor"
       },
-      "avatarSlackNote": "Slack'e yalnızca resim gönderilir; renk ve kıyafet gönderilmez.",
-      "avatarSlackNoteColor": "Slack'e yalnızca resim gönderilir; renk gönderilmez.",
-      "linearStatus": {
-        "checking": "Kontrol ediliyor",
-        "unknown": "Kontrol edilemiyor",
-        "unlinked": "Bağlı değil",
-        "notInstalled": "Orca kurulu değil"
-      },
-      "noLinearBots": "Linear’da henüz bot yok",
-      "githubStatus": {
-        "checking": "Kontrol ediliyor",
-        "unknown": "Kontrol edilemiyor",
-        "unlinked": "Bağlı değil",
-        "notInstalled": "Orca kurulu değil"
-      },
-      "noGitHubBots": "GitHub’da henüz bot yok",
       "connectorPeopleCount": "{{count}} kişinin erişimi var",
       "whoCanAsk": "{{bot}} botuna kim soru sorabilir?",
       "addConnector": "Bağlayıcı ekle",
@@ -2558,11 +2517,6 @@
       "composioKeyDescription": "Bu bilgisayardaki tüm botlar bu anahtarı paylaşır. Uygulama oturumlarınızı Composio saklar.",
       "notifyCouldNotFinishOnHostDescription": "Bir otomasyon çalıştırması veya çalışan başarısız olduğunda yalnızca {{host}} ile eşleştirilmiş telefonlara bildirim gönderir.",
       "group": {
-        "noAccount": "Orca hesabı",
-        "notSignedIn": "Oturum açılmadı · {{computers}}",
-        "yourAccount": "hesabınız · {{computers}}",
-        "signedOut": "Orca oturumu kapatıldı",
-        "signInChanged": "Orca oturumu değişti",
         "updateNeeded": "Botları buradan yönetmek için {{host}} üzerindeki Orca’yı güncelleyin",
         "offline": "{{host}} adresine ulaşılamıyor",
         "relayedWslUpdateNeeded": "Botlarını buradan yönetmek için {{machine}} üzerindeki bu WSL ana bilgisayarında Orca’yı güncelleyin",
@@ -2588,11 +2542,8 @@
       "soulStats": "{{lines}} satır · {{words}} sözcük",
       "soulDoubleClickHint": "Düzenlemek için çift tıklayın",
       "soulEmpty": "Henüz talimat yok. Yazmak için çift tıklayın veya Düzenle’yi seçin.",
-      "teamDisabled": "Botlar ekibiniz tarafından kapatıldı.",
       "memoryAlreadySaved": "Bu bilgi zaten bellekte.",
       "memoryNoFact": "Önce birkaç kelime yazın.",
-      "askRemoveAccess": "Erişimi kaldırmadan önce sor",
-      "askRemoveAccessDescription": "Bir botu paylaştığınız biri erişimini kaybetmeden önce onay iste.",
       "permissionDefaultShort": "Varsayılan",
       "permissionDefaultTooltip": "Ayarlar → Ajanlar bölümünden",
       "permissionDefaultTooltipOnHost": "{{host}} üzerindeki Ayarlar → Ajanlar bölümünden",
@@ -2606,12 +2557,8 @@
       "permissionHostUnreadable": "Varsayılan: {{host}} şu anda okunamıyor · Kaynak: {{link}}",
       "permissionHostUnreadableOnHost": "Varsayılan: {{host}} şu anda okunamıyor · Kaynak: {{host}} üzerindeki {{link}}",
       "discordStatus": {
-        "checking": "Kontrol ediliyor",
-        "unknown": "Kontrol edilemiyor",
-        "linkDiscord": "Discord'u bağla",
-        "notInstalled": "Yüklü değil"
+        "checking": "Kontrol ediliyor"
       },
-      "noDiscordBots": "Discord'da henüz bot yok",
       "noTelegramBots": "Telegram'da henüz bot yok",
       "noLarkBots": "Feishu / Lark üzerinde henüz bot yok",
       "queueFollowUps": "Bot çalışırken takip mesajlarını sıraya al",
@@ -2628,9 +2575,7 @@
       "modeAuto": "Yükle",
       "modeOffDescription": "Arka planda kontrol yapılmaz. İstediğiniz zaman elle kontrol edin.",
       "modeNotifyDescription": "Arka planda kontrol eder ve bir güncelleme hazır olduğunda size bildirir.",
-      "modeAutoDescription": "Uygun güncellemeleri indirir ve yüklemek için otomatik olarak yeniden başlatır.",
-      "teamDisabled": "Ekibiniz tarafından devre dışı bırakıldı",
-      "teamRequired": "Ekibiniz tarafından zorunlu tutuluyor"
+      "modeAutoDescription": "Uygun güncellemeleri indirir ve yüklemek için otomatik olarak yeniden başlatır."
     },
     "accounts": {
       "codexRemoveHome": "Orca, bu hesaba ait Codex klasörünü {{host}} üzerinden siler. Kayıtlı oturum açma bilgileri ve MCP oturumları da silinir. Bu işlem geri alınamaz. Bu hesap seçiliyse bir sonraki Codex oturumu sistem varsayılanıyla açılır.",
@@ -2677,17 +2622,6 @@
       "lf": "LF",
       "crlf": "CRLF"
     },
-    "sharedLinks": {
-      "bots": "Botlar",
-      "skills": "Beceriler",
-      "title": "Paylaşılan bağlantılar",
-      "description": "Yayımladığınız bağlantılar.",
-      "keywordBots": "botlar",
-      "keywordSkills": "beceriler",
-      "keywordShare": "paylaş",
-      "botsOff": "Yayımladığınız bot bağlantılarını görmek için botları açın.",
-      "openBots": "Botları aç"
-    },
     "breadcrumb": {
       "back": "{{label}} sayfasına dön",
       "settings": "Ayarlar",
@@ -2702,15 +2636,11 @@
       "moreResults": "{{value0}} sonuç daha var · daraltmak için yazmaya devam edin"
     },
     "browserUse": {
-      "teamDisabled": "Ekibiniz Tarayıcı Kullanımı özelliğini kapattı.",
       "importIntoRepo": "Ajanların bu repository'nin yeni sekmelerinde kullanabilmesi için giriş bilgilerini {{profile}} profiline aktarın.",
       "importIntoWorkspace": "Ajanların bu çalışma alanının yeni sekmelerinde kullanabilmesi için giriş bilgilerini {{profile}} profiline aktarın.",
       "importIntoNewTabs": "Ajanların yeni sekmelerde kullanabilmesi için giriş bilgilerini {{profile}} profiline aktarın.",
       "importIntoProfile": "Ajanların kullanabilmesi için giriş bilgilerini {{profile}} profiline aktarın.",
       "importProfileFailed": "{{profile}} oluşturulamadı. Tekrar deneyin."
-    },
-    "keepAwake": {
-      "teamDisabled": "“Bilgisayarı uyanık tut” ekibiniz tarafından kapatıldı."
     },
     "keepScreenOn": {
       "title": "Ekranı açık tut",
@@ -3042,91 +2972,6 @@
         "retryLoad": "Yeniden dene"
       }
     },
-    "shareSkills": {
-      "hostReadFailed": "{{host}} üzerindeki beceri yayımlama ayarları yüklenemedi.",
-      "hostUnsupported": "{{host}} üzerinde beceri yayımlama kullanılamıyor."
-    },
-    "linkedAccounts": {
-      "unlink": "Bağlantıyı kes",
-      "linkAccount": "Hesabı bağla",
-      "anotherAccount": "Başka bir hesap",
-      "link": "Bağla",
-      "waiting": "{{service}} bekleniyor…",
-      "cancel": "İptal",
-      "none": "Bağlı değil",
-      "title": "Bağlı hesaplar",
-      "signedOutOnHost": "{{host}} ile Orca'da yeniden oturum açın.",
-      "signedOut": "Orca'da yeniden oturum açın.",
-      "unreachable": "Orca Cloud'a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-      "retry": "Yeniden dene",
-      "unlinkTitle": "{{service}} üzerindeki {{name}} bağlantısı kesilsin mi?",
-      "unlinkNoteWorkspace": "Sizinle paylaşılan botlar, o çalışma alanında sizin olduğunuzu anlayamaz.",
-      "unlinkNote": "Sizinle paylaşılan botlar, {{service}} üzerinde sizin olduğunuzu anlayamaz.",
-      "slackOff": "Slack bağlantısı henüz kullanılamıyor.",
-      "unlinkTitleIn": "{{workspace}} içindeki {{name}} bağlantısı kesilsin mi?"
-    },
-    "deleteAccount": {
-      "groupTitle": "Orca hesabı",
-      "error": {
-        "rateLimitedTitle": "Çok fazla istek",
-        "expiredTitle": "Oturumun süresi doldu",
-        "previewTitle": "Hesabınız kontrol edilemedi",
-        "previewDetail": "Yeniden deneyin veya <mail>help@stably.ai</mail> adresine e-posta gönderin.",
-        "rateLimitedDetail": "Bir dakika bekleyip yeniden deneyin.",
-        "expiredDetail": "Hesabınızı kontrol etmek için yeniden oturum açın.",
-        "startRateLimitedDetail": "Hiçbir şey değiştirilmedi. Bir dakika bekleyip yeniden deneyin.",
-        "alreadyFrozenTitle": "Hesap zaten kilitli",
-        "alreadyFrozenDetail": "Yardım için <mail>help@stably.ai</mail> adresine e-posta gönderin.",
-        "afterFreezeTitle": "Silme işlemi başladı ancak bir sorun oluştu",
-        "afterFreezeDetail": "Bize bildirim gönderildi. Yardıma ihtiyacınız varsa <mail>help@stably.ai</mail> adresinden iletişime geçin.",
-        "afterFreezeToast": "Bize bildirim gönderildi. Yardıma ihtiyacınız varsa help@stably.ai adresinden iletişime geçin.",
-        "unknownOutcomeDetail": "Yeniden denemeden önce tekrar kontrol edin. Sorularınız için: <mail>help@stably.ai</mail>.",
-        "startTitle": "Silme işlemi başlatılamadı",
-        "startDetail": "Hiçbir şey değiştirilmedi. Yeniden deneyin veya <mail>help@stably.ai</mail> adresine e-posta gönderin.",
-        "unknownOutcomeTitle": "Silme işlemi doğrulanamadı"
-      },
-      "toast": {
-        "title": "Orca hesabınız siliniyor",
-        "description": "Oturumunuz kapatıldı.",
-        "descriptionSignOutFailed": "Bu cihazı temizlemek için oturumu elle kapatın."
-      },
-      "dialogTitle": "Orca hesabınız silinsin mi?",
-      "dialogDescription": "Bu işlem Orca hesabınızı (<email>{{email}}</email>) ve bulut verilerini kalıcı olarak siler. Geri alınamaz.",
-      "teamBlockedDescription": "Kendi başınıza silme seçeneği, bir ekipte bulunmayan hesaplar içindir.",
-      "catchAllBlockedDescription": "Bu hesabı otomatik olarak silemiyoruz.",
-      "dialogDescriptionNoEmail": "Bu işlem Orca hesabınızı ve bulut verilerini kalıcı olarak siler. Geri alınamaz.",
-      "localDataStays": "Bu bilgisayardaki projeler ve dosyalar korunur.",
-      "confirmEmailLabel": "Onaylamak için <email>{{email}}</email> yazın",
-      "close": "Kapat",
-      "cancel": "İptal",
-      "checkAgain": "Yeniden kontrol et",
-      "tryAgain": "Yeniden dene",
-      "confirmButton": "Hesabı sil",
-      "checking": "Hesabınız kontrol ediliyor…",
-      "readyAnnouncement": "Hesap kontrolü tamamlandı. Onaylamak için e-posta adresinizi yazın.",
-      "blocker": {
-        "manualSupportDetail": "Hesabınızı silmenize e-postayla yardımcı olacağız.",
-        "emailSupport": "help@stably.ai adresine e-posta gönder",
-        "ownerTitle": "{{name}} ekibinin sahibisiniz",
-        "ownerTitleGeneric": "Bir ekibin sahibisiniz",
-        "memberTitle": "{{name}} ekibindesiniz",
-        "memberTitleGeneric": "Bir ekiptesiniz",
-        "ownerDetail": "Ekibin sahipliğini başka birine devredin ve sizi ekipten çıkarmasını isteyin ya da ekibi silin.",
-        "memberDetail": "{{name}} ekibinin bir yöneticisinden sizi ekipten çıkarmasını isteyin, ardından hesabınızı silin.",
-        "memberDetailGeneric": "Bir ekip yöneticisinden sizi ekipten çıkarmasını isteyin, ardından hesabınızı silin.",
-        "openTeam": "Ekibi aç"
-      },
-      "title": "Orca hesabını sil",
-      "description": "Orca hesabınızı ve bulut verilerini kalıcı olarak siler.",
-      "triggerButton": "Hesabı sil…",
-      "keywords": {
-        "deleteAccount": "hesabı sil",
-        "removeAccount": "hesabı kaldır",
-        "erase": "kalıcı olarak sil",
-        "closeAccount": "hesabı kapat",
-        "gdpr": "GDPR"
-      }
-    },
     "projects": {
       "showCheckouts": "{{name}} için checkout'ları göster",
       "scripts": "Betikler",
@@ -3364,17 +3209,6 @@
           "memory": "bellek",
           "performance": "performans",
           "startup": "başlangıç"
-        }
-      },
-      "slackQuestionCards": {
-        "title": "Bots için Slack soru kartları",
-        "description": "Bir öğe için yanıtınız gerektiğinde Bots Slack'te bir soru kartı gönderir.",
-        "kw": {
-          "slack": "slack",
-          "question": "soru",
-          "cards": "kartlar",
-          "bots": "botlar",
-          "items": "öğeler"
         }
       }
     },
@@ -3834,21 +3668,9 @@
         "orca": {
           "profiles": {
             "612f7f6861": "Profil oluşturulamadı",
-            "319d7cf39b": "Bulut profili oluşturuldu",
-            "d6e764e7db": "Bu profili yeniden bağla",
-            "f0c9e11a6d": "Bulut profili oluşturulamadı",
-            "8b8fa73174": "Orca Cloud oturum açma yapılandırılmamış",
-            "33290e88ed": "Profil bağlanamadı",
-            "9fcb07a796": "Profil bağlandı",
-            "2f6c78a039": "Profil kimlik doğrulaması yenilenemedi",
-            "a37b5e6d37": "Orca oturumu kapatıldı",
-            "83600521e7": "Çıkış yapılamadı",
-            "76deec8f58": "Organizasyon değiştirilemedi",
             "7d4bc516ee": "Profil değiştirilemedi",
             "f518e89aa5": "Proje bu profilde zaten mevcut",
-            "f03ae7f27b": "Proje aktarılamadı",
-            "signInTimedOut": "Oturum açma zaman aşımına uğradı",
-            "authStatusFailed": "Kuruluşunuzun oturum açma durumu doğrulanamadı."
+            "f03ae7f27b": "Proje aktarılamadı"
           }
         },
         "runtime": {
@@ -4840,12 +4662,8 @@
         "pluginsTitle": "Eklentiler",
         "pluginsDescription": "Orca eklentilerini yükleyin ve yönetin.",
         "tasksDescription": "Sağlayıcıları bağlayın, Linear becerisini yükleyin ve Görevler bölümünde nelerin görüneceğini seçin.",
-        "artifactsTitle": "Artifact'ler",
-        "artifactsDescription": "HTML ve Markdown dosyalarını ekibinizle paylaşın ve genel bağlantılarını yönetin.",
         "automationsTitle": "Otomasyonlar",
-        "automationsDescription": "Ajan işini zamanlayın ve Otomasyonlar'ın kenar çubuğunda görünüp görünmeyeceğini seçin.",
-        "shareSkillsTitle": "Becerileri paylaş",
-        "shareSkillsDescription": "Becerilerinizi listelenmemiş bir bağlantıyla paylaşın. Bağlantıya sahip olan herkes onları yükleyebilir."
+        "automationsDescription": "Ajan işini zamanlayın ve Otomasyonlar'ın kenar çubuğunda görünüp görünmeyeceğini seçin."
       },
       "useAppMenuPaste": {
         "pasteTooLarge": "Yapıştırılan içerik çok büyük."
@@ -8326,20 +8144,14 @@
           "6a62a0168c": "Eşleşme yok",
           "cd7893fbc1": "Beceriler taranıyor",
           "35b9a724a0": "Kullanılabilir",
-          "c13b82793c": "Yüklemeleri yönet",
-          "aee7b99cc6": "Bağlantıdan yükle",
           "filterProvider": "Ajana göre filtrele",
           "allSources": "Tümü",
           "clearFilters": "Filtreleri temizle",
           "closeSkills": "Becerileri kapat",
           "closeTooltip": "Kapat · Esc",
           "moreActions": "Diğer işlemler",
-          "sharedLinks": "Paylaşılan bağlantılar",
-          "emptyCopy": "Taranan beceri klasörleri boş. Paylaşılan bir paket yükleyin veya bir beceri ekledikten sonra yenileyin.",
           "retry": "Yeniden dene",
-          "remoteShareNotice": "Bu beceriler {{host}} üzerinde bulunuyor. Paylaşmak için o makinede Beceriler bölümünü açın.",
           "viewSwitch": "Göster",
-          "searchLinks": "Bağlantılarda ara",
           "deleteSkills": "Becerileri sil…"
         },
         "SkillFreshnessNudge": {
@@ -8395,136 +8207,16 @@
           "updateServer": "Sunucudaki Orca'yı güncelle",
           "connectHost": "SSH sunucusuna bağlan"
         },
-        "SkillShareDialog": {
-          "reconnect": "Paylaşmadan önce Orca hesabınıza yeniden bağlanın.",
-          "unconfigured": "Paylaşmadan önce bir Orca Cloud hesabı bağlayın.",
-          "prepareFailed": "Bu beceri paylaşıma hazırlanamadı.",
-          "publishCancelled": "Yükleme iptal edildi. Hazırlanan kopya yeniden denemek için hala kullanılabilir.",
-          "publishFailed": "Bu beceri yayımlanamadı. Hazırlanan kopya yeniden denemek için hala kullanılabilir.",
-          "nameTaken": "“{{name}}” beceri adı zaten kullanılıyor. Paylaşmak için becerinizin adını değiştirin.",
-          "copied": "Paylaşım bağlantısı kopyalandı",
-          "preparing": "Önizleme hazırlanıyor…",
-          "ready": "Beceri bağlantısı hazır",
-          "title": "Beceriyi paylaş",
-          "0f07fa2a79": "Beceriyi yayımla",
-          "7aa4ba0dba": "Yeni sürüm yayımla",
-          "3a51d0f34f": "Yüklemeyi iptal et",
-          "e9d652ae3d": "İptal ediliyor…",
-          "30985d4fc0": "İptal",
-          "3af85f6add": "Bitti",
-          "publishBundle": "Paketi yayımla",
-          "cancelRequestFailed": "Orca iptal isteğini gönderemedi. Yükleme yine de tamamlanabilir."
-        },
         "SkillCard": {
-          "d25a1b8ae6": "Beceriyi paylaş",
           "01c5a16e01": "{{value0}} seçin"
         },
         "SkillInstallDialog": {
-          "39acb9e8f4": "Beceriyi yükle",
-          "59c3b76cdd": "Yüklemeyi yeniden dene",
-          "241e72f9d6": "Yükleniyor…",
-          "05588076a9": "Yüklemeyi iptal et",
-          "d198ec91e5": "Kapat",
-          "fcbec627cc": "Paylaşılan beceriyi yükle",
-          "01c5a14e01": "Paylaşılan becerileri yükle",
-          "opening": "Bu bağlantı açılıyor…"
-        },
-        "SkillInstallManagementDialog": {
-          "8095927ff3": "Kapat",
-          "64c71cf7b9": "Orca bu makineye henüz hiç beceri yüklemedi.",
-          "6cb1fbe039": "Bu bilgisayar",
-          "3677ae58e7": "Orca'nın bir bağlantıdan yüklediği beceriler. Yeniden yükleyin, önceki bir sürüme dönün veya kaldırın.",
-          "44d118a8f7": "Orca tarafından yüklendi",
-          "dab29e4b54": "{{installed}} yüklendi · {{updated}} güncellendi · {{keptLocal}} yerelde tutuldu"
-        },
-        "SkillInstallReviewContent": {
-          "89e2601162": "Sil ve değiştir",
-          "a5675fb371": "içerik buldu ve bu içeriğe dokunmadı. Bu içeriği koruyun veya açıkça silip bu sürümle değiştirin.",
-          "37d990b94c": "değiştirilmiş",
-          "2a31912f14": "Orca",
-          "651b7d8a57": "Yerel kopya için karar gerekiyor",
-          "66270286ac": "· Güvenle yeniden deneyebilirsiniz.",
-          "157de228b4": "Beceriyi incele",
-          "69236de8d6": "Kontrol ediliyor…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
-          "93eb0fe8c7": "Orca beceri bağlantısı",
-          "releaseNotes": "Sürüm notları:",
-          "targetHeader": "Yükleme Hedefi",
-          "placementsChecked_one": "{{count}} kurulum konumu kontrol edildi.",
-          "placementsChecked_other": "{{count}} kurulum konumu kontrol edildi."
-        },
-        "SkillInstallTargetFields": {
-          "8e6a972229": "Bu makinede bilinen bir çalışma alanı yok.",
-          "7a366323e7": "Klasör",
-          "d628c416a2": "Git worktree",
-          "5845cfe543": "Bir worktree veya klasör seçin",
-          "0e5b43a9e3": "Çalışma alanı",
-          "0c10a406fb": "WSL ·",
-          "e5b0d15e64": "Ana bilgisayar işletim sistemi",
-          "cb47652227": "Yürütme ortamı",
-          "a4dfd33095": "Tek çalışma alanı",
-          "c779621aa0": "Genel beceriler",
-          "63cc9e31fe": "Hedef",
-          "0785d0a503": "- güncelleme gerekli",
-          "8562dd1e6e": "Bu bilgisayar",
-          "b8a0b706ad": "Makine"
-        },
-        "SkillInstallWorkspaceCombobox": {
-          "search": "Çalışma alanlarında ara...",
-          "empty": "Çalışma alanı bulunamadı."
-        },
-        "SkillShareReviewContent": {
-          "6d6233a3a4": "Bağlantıyı kopyala",
-          "0142581727": "Yükleniyor…",
-          "bf02d6ed9e": "Bu sürümde ne değişti?",
-          "f0c0411549": "Sürüm notları",
-          "c15d90c10b": "Bağlı bir Orca Cloud hesabı gerekiyor.",
-          "b3b1d4b911": "SHA-256",
-          "2dca0b720b": "Yeni beceri sürümü yayımla",
-          "bundleReady": "Beceri paketi bağlantısı hazır",
-          "publishBundleVersion": "Yeni beceri paketi sürümü yayımla",
-          "shareBundle": "Beceri paketini paylaş",
-          "publishingLink": "Bağlantı yayımlanıyor…",
-          "verifyingPackage": "Paket doğrulanıyor…"
-        },
-        "SkillBundleInstallFlow": {
-          "01c5a13e01": "Kapat",
-          "01c5a13e02": "Yüklemeyi iptal et",
-          "01c5a13e03": "Yükleniyor…"
-        },
-        "SkillBundleInstallOutcome": {
-          "01c5a12e01": "Yüklendi",
-          "01c5a12e02": "Güncellendi",
-          "01c5a12e03": "Değişmedi",
-          "01c5a12e04": "Yerelde tutuldu",
-          "01c5a12e07": "Paket yüklemesi dikkat gerektiriyor.",
-          "01c5a12e08": "Beceriler yüklendi ve doğrulandı.",
-          "01c5a12e10": "Yeniden deneme gerekiyor",
-          "selectedChecked_other": "Seçilen {{count}} beceri kontrol edildi.",
-          "selectedChecked_one": "Seçilen {{count}} beceri kontrol edildi."
-        },
-        "SkillBundleInstallReview": {
-          "01c5a11e09": "Sürüm notları:",
-          "01c5a11e0d": "Tümünü seç",
-          "01c5a11e11": "Yerel kopyalar için karar gerekiyor",
-          "01c5a11e12": "Orca bu yerel kopyaları varsayılan olarak koruyacaktır. Yalnızca silip değiştirmek istediğiniz kopyaları seçin.",
-          "01c5a11e13": "{{value0}} ({{value1}}) değiştir"
-        },
-        "SkillShareSelectionControls": {
-          "01c5a15e02": "Becerileri paylaş",
-          "01c5a15e06": "Paylaşmak için bu beceriyi sahibi olan makinede açın.",
-          "01c5a15e07": "Paylaşmadan önce bu beceriyi yükleyin.",
-          "01c5a15e08": "Yalnızca ana dizin ve çalışma alanı becerileri paylaşılabilir.",
-          "01c5a15e09": "Bu adla bir beceri, başka bir kaynaktan zaten seçildi."
-        },
-        "skill-install-progress-state": {
-          "currentSkill": "{{value1}} becerinin {{value0}}. tanesi yükleniyor: {{value2}}…"
+          "39acb9e8f4": "Beceriyi yükle"
         },
         "SkillRow": {
           "updatedUnknown": "Tarih yok",
           "pathCopied": "Yol kopyalandı",
           "copyPath": "Yolu kopyala",
-          "notShareable": "Paylaşılamaz",
           "detailPath": "Yol",
           "skillActions": "{{value0}} için işlemler",
           "viewDetails": "Ayrıntıları görüntüle",
@@ -8560,94 +8252,14 @@
           "skill_one": "{{count}} beceri",
           "source_other": "{{count}} kaynak",
           "source_one": "{{count}} kaynak",
-          "file_other": "{{count}} dosya",
-          "file_one": "{{count}} dosya",
-          "link_other": "{{count}} bağlantı",
-          "link_one": "{{count}} bağlantı",
           "result_other": "{{count}} sonuç",
           "result_one": "{{count}} sonuç",
-          "share_other": "{{count}} beceriyi paylaş",
-          "share_one": "{{count}} beceriyi paylaş",
-          "install_other": "{{count}} beceriyi yükle",
-          "install_one": "{{count}} beceriyi yükle",
-          "retry_other": "{{count}} beceri için yeniden dene",
-          "retry_one": "{{count}} beceri için yeniden dene",
           "deleted_other": "{{count}} beceri silindi",
           "deleted_one": "{{count}} beceri silindi"
         },
         "host": {
           "local": "Bu makine",
           "remote": "Bağlı çalışma zamanı"
-        },
-        "share": {
-          "fileExecutable": "çalıştırılabilir",
-          "fileScript": "betik",
-          "reviewFiles": "Çalıştırılabilen dosyaları incele",
-          "reviewSkills": "Dahil edilen becerileri incele",
-          "releaseNotesVersion": "Sürüm notları",
-          "releaseNotesOptional": "Sürüm notları ekleyin (isteğe bağlı)",
-          "releaseNotesFirst": "Bu sürümü açıklayın",
-          "manageLinks": "Bağlantıyı yönet",
-          "noExecutableContent": "Betik veya çalıştırılabilir dosya yok",
-          "newVersionDescriptionPlain": "Mevcut bağlantıya yeni bir sürüm ekler.",
-          "accessSummaryPlain": "Listelenmemiş bağlantı; sahip olan herkes bunu yükleyebilir.",
-          "script_other": "{{count}} betik",
-          "script_one": "{{count}} betik",
-          "executable_other": "{{count}} çalıştırılabilir dosya",
-          "executable_one": "{{count}} çalıştırılabilir dosya"
-        },
-        "description": {
-          "showLess": "Daha az göster",
-          "showMore": "Daha fazla göster"
-        },
-        "install": {
-          "authorizing": "Paket erişimi yetkilendiriliyor…",
-          "installing": "İndiriliyor, doğrulanıyor ve yükleniyor…",
-          "selectSkill": "En az bir beceri seçin.",
-          "chooseWorkspace": "Bir çalışma alanı seçin.",
-          "reconnectBeforeInstalling": "Yüklemeden önce Orca hesabınıza yeniden bağlanın.",
-          "bundleVerificationFailed": "Orca istenen paketi doğrulayamadan yükleme başarısız oldu.",
-          "destinationAlreadyFinished": "Hedef bu yüklemeyi zaten tamamlamıştı.",
-          "enterShareLink": "Bir Orca beceri paylaşım bağlantısı girin.",
-          "shareUnavailable": "Bu paylaşım kullanılamıyor. Bağlantı geçersiz, süresi dolmuş veya iptal edilmiş olabilir.",
-          "requestedVersionVerificationFailed": "Orca istenen sürümü doğrulayamadan yükleme başarısız oldu.",
-          "versionVerificationFailed": "Orca istenen sürümü doğrulayamadı.",
-          "inspectManagedFailed": "Orca bu makinedeki yönetilen yüklemeleri inceleyemedi.",
-          "reconnectForVersionHistory": "Sürüm geçmişini yüklemek için Orca hesabınıza yeniden bağlanın.",
-          "versionHistoryUnavailable": "Bu beceri için sürüm geçmişi kullanılamıyor.",
-          "bundleSkillsMissing": "Bu sürüm, yüklü paket becerilerinden hiçbirini içermiyor.",
-          "reconnectBeforeVersionChange": "Sürüm değiştirmeden önce Orca hesabınıza yeniden bağlanın.",
-          "removeFailed": "Orca bu beceriyi güvenle kaldıramadı.",
-          "agentsLabel": "Ajanlar",
-          "agentNotInstalled": "Yüklü değil",
-          "agentsNone": "Ajan seçilmedi",
-          "agentsSelected": "Şunlar için yükleniyor: {{value0}}",
-          "linkHint": "Bir bağlantıyı açmak hiçbir zaman bir şey yüklemez; önce siz incelersiniz.",
-          "rowNeedsDecision": "Karar gerekiyor",
-          "rowInstalled": "Zaten yüklü",
-          "rowUpdate": "Güncelle",
-          "rowNew": "Yeni",
-          "chooseSkills": "Bu bağlantıdan neyin yükleneceğini seçin.",
-          "singleRunnableWarning": "Bu beceri betikler veya ikili dosyalar içeriyor.",
-          "reviewRunnableFiles": "Betikler veya ikili dosyalar içeriyor",
-          "reviewSupportingFiles": "Destekleyici dosyaları incele",
-          "reviewInstructions": "Bu beceri hakkında",
-          "supportingFileWarning": "Seçilen beceriler, SKILL.md dışında {{fileCount}} içeriyor.",
-          "agentAccessWarning": "Beceriler, ajanınızın izleyebileceği talimatlar içerir. Yalnızca bu paylaşım bağlantısının kaynağına güveniyorsanız devam edin.",
-          "fileBinary": "ikili",
-          "fileRunnable": "çalıştırılabilir",
-          "agentsCountBadge": "{{count}} seçildi",
-          "targetAgentsHeader": "Hedef Ajanlar",
-          "deselectAll": "Tüm seçimleri kaldır",
-          "selectAll": "Tümünü seç",
-          "canonicalHeader": "Standart Ajanlar (Her Zaman Dahil)",
-          "canonicalExplanation": "Bu ajanlar, Orca'nın varsayılan yükleme konumu olan {{root}} dizinini doğrudan okur:",
-          "additionalAgentsHeader": "Ek Ajan Dizinleri",
-          "namesAndMore": "{{names}} ve {{count}} tane daha",
-          "agentCount_other": "{{count}} ajan",
-          "agentCount_one": "{{count}} ajan",
-          "runnableWarningOfSelected_other": "Seçilen {{count}} beceriden {{affectedCount}} tanesi betik veya ikili dosya içeriyor: {{affected}}.",
-          "runnableWarningOfSelected_one": "Seçilen {{count}} beceriden {{affectedCount}} tanesi betik veya ikili dosya içeriyor: {{affected}}."
         },
         "filter": {
           "allAgents": "Tüm ajanlar",
@@ -8656,7 +8268,6 @@
         "SkillsSelectionHeader": {
           "exit": "Seçimden çık",
           "exitTooltip": "Seçimden çık · Esc",
-          "title": "Paylaşılacak becerileri seçin",
           "selectAll": "Uygun {{count}} öğenin tümünü seç",
           "clear": "Temizle",
           "deleteTitle": "Silinecek becerileri seçin"
@@ -8665,47 +8276,6 @@
           "agents": "Ajanlar",
           "updated": "Güncellendi",
           "copy": "Kopyala"
-        },
-        "SkillSharedLinkRow": {
-          "contentsUnavailable": "Bu bağlantının içeriği yüklenemedi.",
-          "loading": "İçerik yükleniyor…",
-          "deleteFailed": "Orca bunu Cloud'dan silemedi.",
-          "deleted": "Cloud'dan silindi",
-          "moreActions": "{{name}} için diğer işlemler",
-          "deletePackage": "Cloud'dan sil"
-        },
-        "SkillSharedLinksView": {
-          "loading": "Paylaşılan bağlantılar yükleniyor…",
-          "noMatches": "Bu aramayla eşleşen bağlantı yok."
-        },
-        "managedInstall": {
-          "versionLabel": "Sürüm",
-          "editedWarning": "Silmeyi seçmediğiniz sürece düzenlemeleriniz korunur.",
-          "finishInstall": "Yüklemeyi tamamla",
-          "useVersion": "Bu sürümü kullan",
-          "reinstall": "Yeniden yükle",
-          "cancel": "İptal",
-          "confirmRemove": "Kaldırmayı onayla",
-          "remove": "Kaldır",
-          "discardEditsRemove": "Değişiklikleri at ve kaldır",
-          "discardEdits": "Değişiklikleri at ve yeniden yükle",
-          "titleMore": "{{name}} +{{count}}",
-          "scopeWorkspace": "Bu çalışma alanı",
-          "scopeGlobal": "Her yerde",
-          "installedOn": "{{date}} tarihinde yüklendi",
-          "stateEdited": "Yüklendikten sonra düzenlendi",
-          "stateMissing": "Dosyalar eksik",
-          "skillEdited": "Düzenlendi",
-          "skillMissing": "Eksik",
-          "versionCurrent": "{{date}} (yüklü)",
-          "installElsewhere": "Başka bir yere yükle…"
-        },
-        "skillWarningPreview": {
-          "bundleDescription": "Her uyarı düzeyini kapsayan bir önizleme paketi.",
-          "instructionsOnlyDescription": "Tamamen SKILL.md içinde yer alan talimatlar.",
-          "supportingFilesDescription": "Ana talimatların ötesinde okunabilir referans dosyaları içerir.",
-          "runnableFilesDescription": "Bir ajanın erişiminizle çalıştırabileceği betikler içerir.",
-          "binaryFilesDescription": "Şeffaf olmayan varlıklar ve çalıştırılabilir bir ikili dosya içerir."
         },
         "SkillDelete": {
           "dismissResults": "Kapat",
@@ -8771,20 +8341,6 @@
           "replaceMovesFileOnHost": "Değiştirme işlemi bu dosyayı {{host}} üzerindeki {{folder}} konumuna taşır.",
           "replaceMovesCopy": "Değiştirme işlemi bu kopyayı {{folder}} konumuna taşır.",
           "replaceMovesCopyOnHost": "Değiştirme işlemi bu kopyayı {{host}} üzerindeki {{folder}} konumuna taşır."
-        },
-        "installResult": {
-          "installed": "Yüklendi ve doğrulandı.",
-          "updated": "Güncellendi ve doğrulandı.",
-          "unchanged": "Bu sürümün aynısı zaten yüklü.",
-          "partial": "Yüklendi, ancak en az bir ajan için kurulum konumu kontrol edilmeli.",
-          "removed": "Kaldırıldı.",
-          "cancelled": "Yükleme iptal edildi.",
-          "incomplete": "Yükleme tamamlanmadı."
-        },
-        "managedRemoval": {
-          "removed": "{{removed}} kaldırıldı.",
-          "removedPreserved_other": "{{removed}} kaldırıldı · değiştirilmiş {{count}} beceri korundu.",
-          "removedPreserved_one": "{{removed}} kaldırıldı · değiştirilmiş {{count}} beceri korundu."
         },
         "skillFreshnessAutoUpdate": {
           "strandedTitle": "Orca, {{value0}} üzerindeki düzenlemelerinizi yedekleyemedi",
@@ -9236,7 +8792,6 @@
           "0ccba862b8": "GitHub görevlerini aç",
           "fee535205b": "Görevler",
           "d599269755": "Kenar çubuğundan gizle",
-          "artifacts": "Artifact'ler",
           "skills": "Beceriler"
         },
         "SidebarRepositoryFilterSection": {
@@ -11331,8 +10886,6 @@
           "pairingQrError": "Bu eşleştirme kodu QR kod olarak oluşturulamadı. Bunun yerine kodu Orca Mobile'a kopyalayın.",
           "pairingCodeReady": "Eşleştirme kodu hazır",
           "copyPairingCode": "Eşleştirme kodunu kopyala",
-          "diagnosticsCopied": "Tanılama bilgileri kopyalandı",
-          "diagnosticsCopyFailed": "Tanılama bilgileri kopyalanamadı",
           "5e2c7a1f84": "Düzenin değişmemesi için telefon boyutunu koruyun veya masaüstü boyutuna dönün. Daha sonra boyutlandırmak için bildirim çubuğundaki Geri yükle veya Tümünü geri yükle seçeneklerini kullanın.",
           "codeRefreshesAutomatically": "Kod otomatik olarak yenilenir. Kopyalanan kod en fazla 10 dakika çalışır.",
           "legacyEncryption": "Eski şifreleme kullanıyor. Bu cihazdaki Orca uygulamasını güncelleyin.",
@@ -13595,7 +13148,6 @@
               "671eb4173c": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
               "ffd52a96e4": "Mobil",
               "682293cadf": "Sol kenar çubuğunun üstünde Orca Mobil düğmesini gösterin.",
-              "e4f4daea0e": "aktarım",
               "5d5af8e041": "iphone",
               "74618577c7": "mobil",
               "5e5b8878bf": "telefon",
@@ -14629,13 +14181,6 @@
           "notificationPlayground": "Bildirim oyun alanı",
           "notificationPlaygroundDescription": "Toast düzenini, kurtarma eylemlerini ve uzun metin sarmalamasını kontrol etmek için yalnızca geliştirmede kullanılan tetikleyiciler.",
           "devOnly": "Yalnızca geliştirme",
-          "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "Birinci taraf bulut girişinin yalnızca geliştirme için önizlemesi. Üretimde gizlidir; geliştirmede ORCA_CLOUD_API_URL ve ORCA_CLOUD_CLIENT_ID ayarlandığında kenar çubuğu hesap değiştiricisinde de görünür.",
-          "orcaCloudStatus": "Durum",
-          "orcaCloudSignOut": "Çıkış yap",
-          "orcaCloudConnect": "Profili bağla",
-          "orcaCloudRefresh": "Durumu yenile",
-          "orcaCloudNotConfigured": "Bu geliştirme sürümünde Orca Cloud girişini önizlemek için ORCA_CLOUD_API_URL ve ORCA_CLOUD_CLIENT_ID ayarlayın.",
           "deleteAnywayClicked": "Yine de Sil'e tıklandı"
         },
         "EphemeralVmRecipeRow": {
@@ -14775,35 +14320,14 @@
           "567633ff50": "Sağ tık yapıştırır. Control+tıklama menüyü açar.",
           "c64497148a": "Sağ tıklama panoyu yapıştırır. Control tuşuyla tıklamak bağlam menüsünü açar."
         },
-        "MobilePairingConnectionOptions": {
-          "ready": "Hazır",
-          "connecting": "Bağlanıyor",
-          "available": "Kullanılabilir",
-          "reconnecting": "Yeniden bağlanıyor",
-          "unavailable": "Kullanılamıyor",
-          "pathGroup": "Telefonun bu bilgisayara ulaşma yolu",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "Telefon mobil veri veya herhangi bir Wi-Fi üzerinde olabilir. Yalnızca Relay için oturum açma gerekir.",
-          "relayUnavailable": "Orca Relay bu sürümde kullanılamıyor. LAN kullanın.",
-          "signIn": "Relay için oturum aç",
-          "signInAgain": "Tekrar oturum aç",
-          "localTitle": "LAN",
-          "localDescription": "Telefon bu Wi-Fi'de olmalı veya Tailscale üzerinden bağlanmalıdır. Hesap gerekmez.",
-          "retrying": "Yeniden deneniyor",
-          "relayCell": "Relay hücresi",
-          "relaySignInDetail": "Bu masaüstünde Orca oturumu açar ve telefonu Orca sunucuları üzerinden yönlendirir. LAN için hesap gerekmez."
-        },
         "MobilePairingSetupSection": {
           "title": "Bir telefonu eşleştir",
           "overview": "Bir QR kodu oluşturun, ardından Orca Mobile'da Masaüstünü Eşleştir bölümünden tarayın.",
-          "step1Title": "Bağlantı",
           "step2Title": "Bu bilgisayarın adresi",
           "step2LocalDescription": "Telefonun bu adrese Tailscale veya Wi-Fi üzerinden erişebilmesi gerekir.",
           "regenerate": "QR kodunu yeniden oluştur",
           "generate": "QR kodu oluştur",
-          "refresh": "Ağ arayüzlerini yenile",
-          "step2RelayDescription": "Wi-Fi veya Tailscale üzerinden daha hızlı bir yakın bağlantı seçin. Uzaktayken Relay çalışmaya devam eder.",
-          "step2RelayDisclosure": "Daha hızlı bir yerel yol da kullan"
+          "refresh": "Ağ arayüzlerini yenile"
         },
         "MachineNameField": {
           "label": "Makine adı",
@@ -14825,9 +14349,6 @@
           "howToUseDescription": "Linear becerisi yüklü, bağlantılı bir worktree için istem kopyalamak üzere tıklayın.",
           "manageConnectionHint": "Bağlı Linear çalışma alanlarını ve API anahtarlarını şurada gözden geçirin:",
           "manageConnectionLink": "Entegrasyonlar"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "Orca Relay beta aşamasındadır."
         },
         "EditorFontFamilySetting": {
           "description": "Düzenleyiciler, fark görünümleri ve Markdown kodu için geçerlidir. Terminal yazı tipini kullanmak için boş bırakın.",
@@ -14974,7 +14495,6 @@
           "placeholder": "/Users/you/plugins/my-plugin veya C:\\Users\\you\\plugins\\my-plugin",
           "add": "Yol ekle",
           "dialogTitle": "Geliştirme klasörleri",
-          "teamDisabled": "Geliştirme klasörleri ekibiniz tarafından kapatıldı.",
           "reviewHelp": "Bir kez incelenir. Sonraki kod değişiklikleri sormadan çalışır."
         },
         "PluginInstallDialog": {
@@ -15271,76 +14791,6 @@
           "title": "macOS izinleri terminallerde uygulanmıyor",
           "63b8513f1e": "Oturumları Yönet'i aç"
         },
-        "artifacts": {
-          "signIn": "Orca'da oturum aç",
-          "title": "Artifact'ler",
-          "description": "HTML ve Markdown dosyalarını ekibinizle paylaşın ve herkese açık bağlantılarını yönetin.",
-          "howToTitle": "Artifact'ler nasıl kullanılır",
-          "howToDescription": "HTML veya Markdown dosyalarını herkese açık bağlantılar olarak yayınlayıp ekibinizle paylaşın.",
-          "shareStepTitle": "Paylaşılacak bir dosya seçin",
-          "shareStepDescription": "Bir HTML veya Markdown dosyası açıp Artifact olarak paylaş'ı seçin ya da bir ajandan paylaşmasını isteyin.",
-          "linkStepTitle": "Herkese açık bağlantıyı kopyalayın",
-          "linkStepDescription": "Yayınladıktan sonra bağlantıyı kopyalayıp ekibinize gönderin.",
-          "manageStepTitle": "Orca'da yönetin",
-          "manageStepDescription": "Bağlantıları önizlemek veya kaldırmak için Artifact'leri kenar çubuğundan açın.",
-          "showButtonDescription": "Artifact'ler kısayolunu kenar çubuğunda gösterin.",
-          "openArtifactsDescriptionV2": "Hesabınız üzerinden paylaşılan bağlantıları önizleyin, kopyalayın ve yönetin.",
-          "signInTitle": "Artifact paylaşmak için oturum açın",
-          "signInDescription": "Artifact yüklemek ve herkese açık bağlantılarını yönetmek için Orca hesabınızı kullanın.",
-          "signInAgain": "Tekrar oturum aç",
-          "enableStepTitle": "Artifact paylaşımını etkinleştir",
-          "enableStepWebDescription": "Sunucu cihazdaki Orca masaüstü uygulamasında Ayarlar → Artifact'ler'i açıp yayınlamayı etkinleştirin.",
-          "enableStepDescription": "Yukarıdaki “Herkese açık artifact bağlantıları yayınlamaya izin ver”i açın.",
-          "allowPublishing": "Herkese açık artifact bağlantıları yayınlamaya izin ver",
-          "allowPublishingWebDescription": "Yalnızca masaüstü. Bu ayarı değiştirmek için sunucu cihazda Ayarlar → Artifact'ler'i açın.",
-          "allowPublishingDescription": "Bağlantıya sahip herkes yayımlanan HTML veya Markdown'ı görebilir. Bağlantılar, Artifacts'ten silinene kadar herkese açık kalır.",
-          "howToDescriptionDisabled": "HTML veya Markdown dosyalarını herkese açık bağlantılar olarak yayınlamak için yukarıdan artifact paylaşımını etkinleştirin.",
-          "allowPublishingSearchDescription": "Orca'nın HTML ve Markdown dosyalarını herkese açık bağlantılar olarak yayınlamasına izin verin.",
-          "keywordArtifacts": "artifact'ler",
-          "keywordShare": "paylaş",
-          "keywordPublish": "yayınla",
-          "keywordPublic": "herkese açık",
-          "keywordPermission": "izin",
-          "keywordHtml": "HTML",
-          "keywordMarkdown": "Markdown",
-          "keywordUpload": "yükle",
-          "09f41ce46c": "Artifact'ler düğmesini göster",
-          "7b2b114099": "Artifact'leri aç"
-        },
-        "orcaAccount": {
-          "connected": "Bağlı",
-          "reconnectRequired": "Oturumunuzun süresi doldu. Bulut özelliklerini kullanmak için tekrar oturum açın.",
-          "unavailable": "Orca oturum açma bu sürümde kullanılamıyor.",
-          "signedOut": "Artifacts, Orca Relay ve diğer bulut özelliklerini kullanmak için oturum açın.",
-          "checking": "Hesap durumu kontrol ediliyor…",
-          "account": "Orca hesabı",
-          "signOut": "Oturumu kapat",
-          "signInAgain": "Tekrar oturum aç",
-          "signIn": "Orca'da oturum aç",
-          "title": "Orca Hesabı",
-          "description": "Çalışmanızı anında paylaşın ve nerede olursanız olun Orca Mobile'dan masaüstünüze ulaşın.",
-          "searchDescription": "Artifact'ler ve Orca Relay tarafından kullanılan hesapta oturum açın veya kapatın.",
-          "managed": "Orca ayarlarının bir kısmı ekibiniz tarafından yönetiliyor.",
-          "deviceReportNamedViewers": "{{teams}} içindeki sahipler ve yöneticiler bu cihazdan gelen raporları görüntüleyebilir.",
-          "deviceReportViewers": "Ekip sahipleri ve yöneticileri bu cihazdan gelen raporları görüntüleyebilir.",
-          "reportingDetails": "Cihaz raporlama ayrıntıları",
-          "reportingDisclosure": "Cihazlar görünümü; Orca sürümünüzü, yayın kanalını, cihaz adını, platformu, güncelleme durumunu, Orca'nın yükleyemediği gerekli eklentileri ve cihazın en son ne zaman rapor verdiğini gösterir.",
-          "benefitsTitle": "Hesabınıza dahil",
-          "artifactsTitle": "Artifact paylaşımı",
-          "artifactsDescription": "HTML ve Markdown dosyalarını yayınlayın, ardından paylaşılan her bağlantıyı Orca'dan yönetin.",
-          "relayTitle": "Orca Relay",
-          "relayDescription": "Orca Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
-          "skillsTitle": "Beceri paylaşımı",
-          "skillsDescription": "Becerileri listelenmeyen bir bağlantıyla paylaşın ve diğer cihazlara yükleyin.",
-          "keywordAccount": "hesap",
-          "keywordLogin": "giriş",
-          "keywordLogout": "çıkış",
-          "keywordSignIn": "oturum aç",
-          "keywordSignOut": "oturumu kapat",
-          "keywordRelay": "relay",
-          "keywordCloud": "bulut",
-          "mdmManaged": "Kuruluşunuz bu cihazda oturum açmanızı zorunlu kılıyor."
-        },
         "automations": {
           "showButtonDescription": "Otomasyonlar kısayolunu kenar çubuğunda gösterin.",
           "howItWorksTitle": "Otomasyonlar nasıl çalışır",
@@ -15383,53 +14833,6 @@
           "notEnforced": "Kaydedildi, ancak bu çalışma zamanı tarafından uygulanmıyor (karışık sürümlü sunucu).",
           "refreshAccounts": "GitHub hesaplarını yenile",
           "b3249d1abc": "GitHub Hesabı"
-        },
-        "shareSkills": {
-          "description": "Becerilerinizi listelenmeyen bir bağlantıyla paylaşın. Bağlantıya sahip herkes bunları yükleyebilir.",
-          "allowAgentPublishing": "Ajanların ve Orca CLI'nin beceri bağlantıları yayınlamasına izin ver",
-          "allowAgentPublishingDescription": "Komutların adlandırılmış becerileri yayımlamasına izin verin. Klasörler betik, ayar veya gizli bilgi içerebileceğinden varsayılan olarak kapalıdır.",
-          "allowAgentPublishingWebDescription": "Yalnızca masaüstü. Bu ayarı değiştirmek için sunucu cihazda Ayarlar → Becerileri paylaş bölümünü açın.",
-          "selectTitle": "Bir veya daha fazla beceri seçin",
-          "selectDescription": "Beceriler bölümünü açın, Becerileri paylaş seçeneğini seçin ve tek bir bağlantı üzerinden paylaşılacak becerileri belirleyin.",
-          "reviewTitle": "İnceleyin ve yayınlayın",
-          "reviewDescription": "Değiştirilemez paketi yüklemeden önce dahil edilen dosyaları, betikleri ve yürütülebilir dosyaları inceleyin.",
-          "copyTitle": "Listelenmeyen bağlantıyı kopyalayın",
-          "copyDescription": "Bağlantıya sahip herkes oturum açmadan tüm becerileri veya seçilenleri inceleyip yükleyebilir.",
-          "manageTitle": "Bağlantıları yönetin veya iptal edin",
-          "manageDescription": "İptal etmek gelecekteki erişimi engeller. Başka bir makineye zaten yüklenmiş beceriler orada kalır.",
-          "linkTitle": "Listelenmeyen beceri bağlantıları",
-          "linkDescription": "Paketler listelenmez. Bağlantıya sahip herkes erişebilir; bu yüzden yalnızca güvendiğiniz kişilerle paylaşın.",
-          "signInTitle": "Beceri paylaşmak için oturum açın",
-          "signInWebDescription": "Yayınlama ve bağlantı yönetimi Orca masaüstü uygulamasında kullanılabilir.",
-          "signInDescription": "Paketleri yayınlamak ve bağlantılarını yönetmek için Orca hesabınızı kullanın. Alıcıların hesaba ihtiyacı yoktur.",
-          "signInAgain": "Tekrar oturum aç",
-          "signIn": "Orca'da oturum aç",
-          "howToTitle": "Beceriler nasıl paylaşılır",
-          "howToDescription": "Tek bir beceriyi veya 30 becerilik bir koleksiyon gibi bir paketi tek bir bağlantı üzerinden yayınlayın.",
-          "openSkillsDescription": "Bir paket yayınlayın, bir bağlantıdan yükleyin veya yüklü ve paylaşılan becerileri yönetin.",
-          "searchDescription": "Becerilerinizi listelenmeyen bir bağlantıyla paylaşın. Bağlantıya sahip herkes bunları yükleyebilir.",
-          "linksReconnect": "Paylaşılan bağlantıları yönetmek için tekrar oturum açın.",
-          "linksUnavailable": "Paylaşılan bağlantılar şu anda kullanılamıyor.",
-          "linkCopied": "Paylaşım bağlantısı kopyalandı",
-          "linkRevoked": "Bağlantı iptal edildi",
-          "revokeFailed": "Orca bu bağlantıyı iptal edemedi.",
-          "activeLinks": "Etkin paylaşılan bağlantılar",
-          "activeLinksDescription": "Yalnızca bağlantıya sahip kişiler onu açabilir. Gelecekteki incelemeyi ve yüklemeyi engellemek için bir bağlantıyı paylaşımdan kaldırın.",
-          "noActiveLinks": "Etkin bağlantı yok. Bir tane oluşturmak için Beceriler bölümünden bir beceri paketi yayınlayın.",
-          "copyLink": "Bağlantıyı kopyala",
-          "confirmUnshare": "Paylaşımdan kaldırmayı onayla",
-          "unshare": "Paylaşımdan kaldır",
-          "showButton": "Beceriler düğmesini göster",
-          "showButtonDescription": "Beceriler kısayolunu kenar çubuğunda gösterin.",
-          "keywordSkills": "beceriler",
-          "keywordShare": "paylaş",
-          "keywordBundle": "paket",
-          "keywordLink": "bağlantı",
-          "keywordUnlisted": "listelenmeyen",
-          "keywordRevoke": "iptal et",
-          "ca754fefa1": "Becerileri paylaş",
-          "57e360b791": "Beceriler bölümünde yönet",
-          "c07ba8ab0b": "Beceriler bölümünü aç"
         },
         "bitbucket": {
           "credentials": {
@@ -18731,17 +18134,13 @@
           "d0b52871ce": "Telefonlarınız eşleştirildi.",
           "051978a785": "Telefonunuz eşleştirildi.",
           "pairingQrError": "Bu eşleştirme kodu QR koduna dönüştürülemedi. Bunun yerine kodu Orca Mobile'a kopyalayın.",
-          "noRelayCode": "Kullanılabilir eşleştirme kodu yok",
           "noPairingCode": "Kullanılabilir eşleştirme kodu yok",
-          "qrSignInRequired": "Relay eşleştirme kodu oluşturmak için oturum açın",
           "qrRenderFailed": "QR kodu oluşturulamadı, aşağıdaki kodu kopyalayın",
           "qrGeneratePrompt": "Devam etmek için bir eşleştirme kodu oluşturun",
           "pairingCodeReady": "Eşleştirme kodu hazır",
           "pairThisMac": "Bu Mac'i eşleştirin.",
           "pairThisPc": "Bu PC'yi eşleştirin.",
           "pairThisComputer": "Bu bilgisayarı eşleştirin.",
-          "directAddressDisclosure": "Yerel bağlantı",
-          "directAddressHint": "Wi-Fi veya Tailscale üzerinden daha hızlı bir yakın bağlantı seçin. Uzaktayken Relay çalışmaya devam eder.",
           "androidHelp": {
             "guide": "Kurulum kılavuzu"
           },
@@ -18755,9 +18154,7 @@
           "3c1f7168bb": "Eşleştirme kodu kopyalandı",
           "4c8bd11c1a": "Eşleştirme kodu oluşturulamadı",
           "4e1eb5d55c": "Cihaz iptal edilemedi",
-          "255372e6e8": "Cihaz iptal edildi",
-          "diagnosticsCopied": "Tanılama bilgileri kopyalandı",
-          "diagnosticsCopyFailed": "Tanılama bilgileri kopyalanamadı"
+          "255372e6e8": "Cihaz iptal edildi"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Kapat · Esc",
@@ -18848,30 +18245,7 @@
           "repair-unverified": "Windows Güvenlik Duvarı erişimi doğrulanamadı",
           "blocked-title": "Windows Orca Mobile'ı engelliyor olabilir",
           "blocked-description": "Var olan bir gelen Engelle kuralı, eşleştirme istisnasını geçersiz kılabilir. Onarım, bu Orca uygulaması için çakışan TCP kurallarını kaldırır ve ardından Özel ağlarda {{port}} bağlantı noktasına izin verir.",
-          "repair": "Güvenlik duvarı erişimini onar",
-          "relay-note": "Eşleştirme Orca Relay üzerinden çalışmaya devam eder; bu izin yalnızca daha hızlı bir yerel bağlantı sağlar."
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Orca Relay yeniden deneniyor…",
-          "unavailableTitle": "Orca Relay bu masaüstünde kullanılamıyor.",
-          "title": "Relay eşleştirme kodu oluşturulamadı.",
-          "retryingBody": "Yeni bir eşleştirme kodu oluşturuluyor. Uzak bir bağlantı üzerinden bu biraz zaman alabilir.",
-          "unavailableBody": "Tailscale veya aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
-          "body": "Yeniden deneyin veya Tailscale ya da aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
-          "useLan": "Yerel Ağı kullan",
-          "retrying": "Yeniden deneniyor…",
-          "retry": "Relay'i yeniden dene",
-          "copyDiagnostics": "Tanılama bilgilerini kopyala",
-          "reconnectTitle": "Orca hesap oturumunuzun süresi doldu.",
-          "reconnectBody": "Orca Relay'i kullanmak için tekrar oturum açın veya Tailscale ya da aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
-          "notEntitledTitle": "Orca Relay bu Orca hesabına dahil değil.",
-          "certificateBody": "Orca sunucunun sertifikasını doğrulayamadı. Başka bir ağ deneyin veya Tailscale ya da aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
-          "rateLimitedBody": "Orca Relay meşgul. Bir dakika bekleyip yeniden deneyin veya Tailscale ya da aynı Wi‑Fi üzerinden eşleştirmek için LAN kullanın.",
-          "signInTitle": "Orca Relay için Orca hesabı gerekir.",
-          "signInBody": "Orca Relay'i kullanmak için Ayarlar > Orca Hesabı bölümünden oturum açın veya Tailscale ya da aynı Wi‑Fi üzerinden eşleştirmek için LAN'ı kullanın."
-        },
-        "relayClockSkewMessage": {
-          "message": "Bilgisayarınızın saati yaklaşık {{seconds}} saniye farklı. Otomatik saat ayarını açıp yeniden deneyin."
+          "repair": "Güvenlik duvarı erişimini onar"
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "Kapat",
@@ -18884,11 +18258,9 @@
           "pairedRuntimeTitle": "Uzak istemci eşleştirildi",
           "cliBadge": "CLI",
           "localBadge": "Bu bilgisayar",
-          "relayBadge": "Relay",
           "cliBody": "Bu bilgisayarda komut satırından oluşturuldu. <code>orca pair</code> komutunu siz çalıştırmadıysanız erişimi iptal edin.",
           "pairedLoopbackBody": "{{deviceName}} bu bilgisayardan bağlandı. Bu bağlantıyı beklemiyorsanız erişimi iptal edin.",
           "pairedPublicBody": "{{deviceName}} harici bir ağdan bağlandı. Bu bağlantıyı beklemiyorsanız erişimi iptal edin.",
-          "pairedRelayBody": "{{deviceName}}, Orca Relay üzerinden bağlandı.",
           "pairedLocalNetworkBody": "{{deviceName}} yerel ağınızda bağlandı.",
           "revokeError": "Erişim iptal edilemedi. Bağlı cihazları incelemek için Ayarlar bölümünü açın.",
           "manage": "Yönet",
@@ -18899,10 +18271,6 @@
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}}, Tailnet üzerinden bağlandı.",
           "okay": "Tamam"
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "Yerel bağlantı",
-          "relayOnly": "Yalnızca Relay: eşleştirme bu bilgisayarı Wi‑Fi veya Tailscale ağınıza açmaz."
         }
       },
       "gitlab": {
@@ -21928,18 +21296,6 @@
           "copy": "Kopyala"
         }
       },
-      "orca": {
-        "profiles": {
-          "signout": {
-            "confirm": {
-              "title": "Orca'dan çıkış yapılsın mı?",
-              "description": "Yeniden oturum açana kadar Artifact'ler ve Orca Relay kullanılamayacak. Yerel projeleriniz ve worktree'leriniz etkilenmeyecek.",
-              "cancel": "İptal",
-              "action": "Çıkış yap"
-            }
-          }
-        }
-      },
       "linear-issue-attribute-filter-dropdowns": {
         "removeFilter": "{{value0}} filtresini kaldır",
         "teamRequired": "Bu çalışma alanı için durum, atanan kişi ve etiketleri yüklemek üzere bir takım seçin.",
@@ -22021,8 +21377,7 @@
         },
         "PluginListRow": {
           "official": "Resmi"
-        },
-        "PluginListGroup": {}
+        }
       },
       "terminalPane": {
         "useManualTerminalWorktreeParking": {
@@ -22055,146 +21410,6 @@
         "streamBrowserUnavailable": "Uzak tarayıcı kullanılamıyor. Sunucudaki kurulumunu kontrol edin.",
         "streamRestartFailed": "Uzak tarayıcı akışı yeniden başlatılamadı.",
         "streamCapabilityUnsupported": "Seçilen çalışma zamanı uzak tarayıcı akışını desteklemiyor."
-      },
-      "artifacts": {
-        "ArtifactsPage": {
-          "signInAgain": "Artifact'leri yüklemek için Orca'da yeniden oturum açın.",
-          "loadFailed": "Artifact'ler yüklenemedi.",
-          "deleteDescription": "\"{{name}}\" artık genel bağlantısında kullanılamayacak.",
-          "delete": "Sil",
-          "deleteFailed": "Artifact silinemedi.",
-          "title": "Artifact'ler",
-          "refresh": "Yenile",
-          "shareSignInHeading": "Artifact'leri paylaşmak için oturum açın",
-          "shareSignInCopy": "Artifact'leri yüklemek ve genel bağlantılarını yönetmek için Orca hesabınızı kullanın.",
-          "signIn": "Orca'da oturum aç",
-          "empty": "Paylaşılan artifact yok",
-          "emptyCopy": "Bir HTML veya Markdown dosyası açın ve Artifact olarak paylaş'ı seçin, ya da ajanınızdan paylaşmasını isteyin.",
-          "deleteArtifact": "Artifact'i sil",
-          "moreAvailable": "Daha fazla artifact mevcut",
-          "moreAvailableCopy": "Devam etmek için sonraki sayfayı yükleyin.",
-          "loadMoreFailed": "Daha fazla artifact yüklenemedi.",
-          "publishingOff": "Yayınlama kapalı",
-          "publishingOffCopy": "Bu cihazda henüz genel bir artifact bağlantısı oluşturabilecek bir şey yok. Ayarlar → Artifact'ler'den yayınlamaya izin verin, ardından açık bir HTML veya Markdown dosyasından paylaşın ya da ajanınızdan isteyin.",
-          "openArtifactsSettings": "Yapıt ayarları",
-          "retry": "Yeniden dene",
-          "reconnectHeading": "Orca'da yeniden oturum açın",
-          "reconnectCopy": "Hesabınız üzerinden paylaşılan artifact'leri görüntülemek ve yönetmek için yeniden oturum açın.",
-          "signInAgainAction": "Yeniden oturum aç",
-          "unconfiguredCopy": "Orca hesap girişi bu makinede henüz yapılandırılmadı.",
-          "openAccountSettings": "Hesap ayarlarını aç",
-          "deleteManyDescription_one": "{{count}} artifact'e artık herkese açık bağlantısı üzerinden erişilemeyecek.",
-          "deleteManyDescription_other": "{{count}} artifact'e artık herkese açık bağlantıları üzerinden erişilemeyecek.",
-          "deleteNamedFailed": "“{{name}}” silinemedi.",
-          "deleteBatchStopped_one": "“{{name}}” silinemedi. Kalan {{count}} artifact silinmedi.",
-          "deleteBatchStopped_other": "“{{name}}” silinemedi. Kalan {{count}} artifact silinmedi.",
-          "deleted_one": "{{count}} artifact silindi",
-          "deleted_other": "{{count}} artifact silindi"
-        },
-        "copySuccess": "Artifact bağlantısı kopyalandı",
-        "copyFailed": "Artifact bağlantısı kopyalanamadı",
-        "copyLink": "Bağlantıyı kopyala",
-        "openInBrowser": "Tarayıcıda aç",
-        "preview": "Artifact önizlemesi",
-        "previewUnavailable": "Önizleme kullanılamıyor",
-        "previewUnavailableDescription": "Görüntülemek için bu artifact'i tarayıcınızda açın.",
-        "actions": "Artifact işlemleri",
-        "ArtifactActions": {
-          "more": "Daha fazla artifact işlemi"
-        },
-        "ArtifactCollection": {
-          "loadMore": "Daha fazla yükle",
-          "noMatchingArtifacts": "Eşleşen artifact yok"
-        },
-        "ArtifactDetailHeader": {
-          "publicLink": "Bu bağlantıya sahip olan herkes görüntüleyebilir",
-          "close": "Kapat"
-        },
-        "updatedAt": "{{when}} güncellendi",
-        "updatedRecently": "yakın zamanda",
-        "expiryUnknown": "Son kullanma tarihi bilinmiyor",
-        "expired": "Bağlantının süresi doldu",
-        "expires": "Bağlantının süresi {{when}} doluyor",
-        "ArtifactPublishButton": {
-          "a4a49da6af": "Artifact olarak paylaş",
-          "confirmTitle": "Artifact olarak paylaş",
-          "confirmDescription": "Bu, geçerli dosyayı URL'ye sahip herkesin görüntüleyebileceği bir bağlantıda yayınlar.",
-          "accountTitle": "Orca hesabı",
-          "accountDescription": "Bu bağlantıyı oluşturmak ve yönetmek için oturum açın.",
-          "signInAgain": "Yeniden oturum aç",
-          "signIn": "Oturum aç",
-          "publishingOffTitle": "Artifact paylaşımı kapalı",
-          "publishingOffDescription": "Herkese açık bağlantılar hakkında bilgi alın ve Ayarlar bölümünde paylaşımı etkinleştirin.",
-          "openSettings": "Artifact'ler ayarlarını aç",
-          "sharing": "Paylaşılıyor…",
-          "sharePublicLink": "Bağlantı oluştur",
-          "shareAnyway": "Yine de paylaş",
-          "publishedDescription": "Bu bağlantıya sahip olan herkes paylaşılan dosyayı görüntüleyebilir.",
-          "checkingLink": "Mevcut bir bağlantı kontrol ediliyor…",
-          "checkFailed": "Mevcut bir bağlantı kontrol edilemedi.",
-          "tryAgain": "Yeniden dene"
-        },
-        "artifact-publish-flow": {
-          "9a078a0c65": "Artifact paylaşımı kullanılamıyor",
-          "bba20daa6d": "Orca'da oturum açın ve tekrar deneyin.",
-          "54b1805328": "Artifact paylaşılamadı",
-          "430019efd0": "Artifact paylaşıldı",
-          "2fc727c831": "Artifact güncellendi",
-          "fbb5018602": "Bu dosya boş.",
-          "6112db5a1c": "Bu artifact paylaşılamayacak kadar büyük.",
-          "e2ed5acd8c": "Orca bu dosyayı okuyamadı. Bir çalışma alanından açın ve tekrar deneyin.",
-          "visualUnreadable": "Bu görsel paylaşılmak üzere okunamadı.",
-          "6d475e9b25": "Yalnızca yerel HTML ve Markdown dosyaları artifact olarak paylaşılabilir.",
-          "29a406be09": "Artifact'ler metin içermelidir."
-        },
-        "ArtifactPublishedLinkPanel": {
-          "copyLink": "Bağlantıyı kopyala",
-          "openLink": "Bağlantıyı aç",
-          "updating": "Güncelleniyor…",
-          "update": "Paylaşılan içeriği güncelle"
-        },
-        "ArtifactDetailDrawer": {
-          "description": "Bu paylaşılan artifact'i önizleyin ve yönetin."
-        },
-        "ArtifactListSearchField": {
-          "label": "Artifact'leri ara",
-          "placeholder": "Ara...",
-          "clear": "Aramayı temizle"
-        },
-        "ArtifactListTableHeader": {
-          "name": "Ad",
-          "type": "Tür",
-          "size": "Boyut",
-          "updated": "Güncellendi",
-          "expires": "Süresi Doluyor",
-          "actions": "İşlemler",
-          "selectAll": "Tümünü seç"
-        },
-        "ArtifactsPageSkeleton": {
-          "loading": "Artifact'ler yükleniyor"
-        },
-        "expiredCompact": "Süresi doldu",
-        "typeMarkdown": "Markdown",
-        "typeHtml": "HTML",
-        "ArtifactListFilterMenu": {
-          "clearFilters": "Filtreleri temizle",
-          "any": "Tüm zamanlar",
-          "today": "Bugün",
-          "pastWeek": "Son 7 gün",
-          "pastMonth": "Son 30 gün",
-          "anyExpiry": "Tümü",
-          "withinWeek": "7 gün içinde",
-          "expired": "Süresi doldu"
-        },
-        "ArtifactListRow": {
-          "select": "{{name}} öğesini seç"
-        },
-        "ArtifactListSelectionBar": {
-          "delete": "Sil",
-          "clear": "Temizle",
-          "selected_one": "{{count}} seçili",
-          "selected_other": "{{count}} seçili"
-        }
       },
       "native": {
         "chat": {
@@ -22283,20 +21498,6 @@
         "label": "{{value0}} bağlantısını çalışma alanından kaldır",
         "description": "Orca, bu çalışma alanı için {{value0}} {{value1}} ayrıntılarını gizleyecek. {{value2}} üzerindeki {{value0}} ve branch değişmeyecek."
       },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "Oturumunuz kapatıldı",
-        "3e8f5c2a91": "Kapat",
-        "7b4d9e1f2a": "Artifact paylaşımını, Orca Relay'i ve beceri paylaşımını geri yüklemek için {{value0}} olarak yeniden oturum açın.",
-        "5a1c8d3e6f": "Artifact paylaşımını, Orca Relay'i ve beceri paylaşımını geri yüklemek için yeniden oturum açın.",
-        "1f6b2c9d4e": "Geri kazandıklarınız",
-        "8d2e4f7a1b": "Artifact paylaşımı",
-        "2c9a5b6e8d": "HTML ve Markdown dosyalarını yayınlayın ve tüm paylaşılan bağlantıları Orca'dan yönetin.",
-        "6e3f1a9c5b": "Orca Relay",
-        "4b7d2e8f1a": "Orca Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
-        "9a4c6b2d7e": "Beceri paylaşımı",
-        "3d8e5f1b9c": "Becerileri listelenmemiş bir bağlantının arkasında paylaşın ve kullandığınız herhangi bir makineye kurun.",
-        "c5b3e8a17d": "Orca'da oturum aç"
-      },
       "web": {
         "preloadApi": {
           "cursorAccounts": {
@@ -22329,12 +21530,7 @@
         "19af906d12": "Filtreyi kaydet"
       },
       "OrcaSignInProgress": {
-        "waiting": "Tarayıcınızda oturum açmanız bekleniyor",
-        "copyLink": "Oturum açma bağlantısını kopyala",
-        "copied": "Oturum açma bağlantısı kopyalandı",
-        "copyFailed": "Bağlantı kopyalanamadı.",
-        "signingIn": "Oturum açılıyor…",
-        "cancel": "İptal"
+        "signingIn": "Oturum açılıyor…"
       },
       "plainSshTerminal": {
         "open": "Düz SSH terminali",
@@ -22583,30 +21779,6 @@
       },
       "NewWorkspaceComposerFooter": {
         "create": "Oluştur"
-      },
-      "ManagedSignInGate": {
-        "invalidTitle": "Kuruluş ilkesi hatası",
-        "invalidDescription": "Bu cihazdaki yönetilen Orca yapılandırması geçersiz. İlkeyi düzeltmek için BT yöneticinize başvurun.",
-        "orgMismatchTitle": "Kuruluş hesabı gerekli",
-        "orgMismatchDescription": "Mevcut hesabınız bu cihaz için onaylanmış bir kuruluşun üyesi değil. Onaylanmış bir iş hesabıyla oturum açın.",
-        "offlineExpiredTitle": "Kuruluş oturumunuzu yenileyin",
-        "offlineExpiredDescription": "Orca'nın kuruluş oturumunuzu çevrimiçi olarak doğrulaması gerekiyor. İnternete bağlanın ve yenileyin ya da yeniden oturum açın.",
-        "signInTitle": "Orca'yı kullanmak için oturum açın",
-        "signInDescriptionWithDomain": "Bu cihaz kuruluşunuz tarafından yönetiliyor. Devam etmek için {{domain}} hesabınızla oturum açın.",
-        "signInDescription": "Bu cihaz kuruluşunuz tarafından yönetiliyor. Devam etmek için iş hesabınızla oturum açın.",
-        "managedBadge": "Kuruluş tarafından yönetiliyor",
-        "signedInAs": "Şu anda {{email}} olarak oturum açtınız.",
-        "refreshSession": "Oturumu yenile",
-        "signInAgain": "Yeniden oturum aç",
-        "signInAction": "Kuruluşunuzla oturum aç",
-        "signOut": "Oturumu kapat",
-        "orgSwitchTitle": "Onaylanmış bir kuruluşa geçin",
-        "orgSwitchDescription": "Etkin kuruluşunuz bu cihaz için onaylanmamış. Devam etmek için onaylanmış bir kuruluşa geçin.",
-        "switchToNamedOrg": "{{org}} kuruluşuna geç",
-        "switchOrg": "Kuruluş değiştir",
-        "statusErrorTitle": "Kuruluş erişimi doğrulanamıyor",
-        "statusErrorDescription": "Orca, kuruluşunuzun oturum açma durumunu kontrol edemedi. Devam etmek için yeniden deneyin.",
-        "retryStatusCheck": "Yeniden dene"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -23995,7 +23167,6 @@
       "visualImageNotAnImage": "Görsel dosyası değil",
       "visualImageTooLarge": "Görsel çok büyük",
       "visualImageUnavailable": "Görsel kullanılamıyor",
-      "visualShareImagesLeftOut": "Bazı görseller paylaşılan kopyaya sığmıyor ve yer tutucu olarak görünecek: {{names}}",
       "visualLoading": "Görselleştirme yükleniyor",
       "visualOpenInNewTab": "Yeni sekmede aç",
       "promptSuggestion": {
@@ -24166,13 +23337,7 @@
       "connectorOffer": {
         "heading": "Bir hizmet bağla",
         "connectService": "{{service}} hizmetine bağlan",
-        "connected": "Bağlandı",
-        "connectedIn": "Bağlı olduğu yerler: {{places}}",
-        "pausedStatus": "Duraklatıldı",
-        "addOrg": "Kuruluş ekle",
-        "addWorkspace": "Çalışma alanı ekle",
-        "githubAsYou": "Ayrıca gh oturumunuzu kullanarak GitHub’da sizin adınıza çalışabilir.",
-        "linearAsYou": "Ayrıca Orca’daki kendi Linear oturumunuzu kullanarak Linear’da sizin adınıza çalışabilir."
+        "connected": "Bağlandı"
       },
       "toolAdded": {
         "removed": "Kaldırıldı",
@@ -24741,10 +23906,7 @@
         "delete": "Slack’ten sil",
         "postedFrom": "Orca’dan gönderildi · Hedef: {{place}}",
         "retry": "Yeniden dene",
-        "rewindStays": "Daha önce Slack’e gönderilen mesajlar orada kalır.",
-        "switch": "Bu sohbeti Slack’te paylaş",
-        "tooltipOff": "Mesajlarınız Orca’da kalır",
-        "tooltipOn": "Mesajlarınız ve {{bot}} botunun yanıtları bu Slack yazışmasına da gönderilir"
+        "rewindStays": "Daha önce Slack’e gönderilen mesajlar orada kalır."
       },
       "typedBy": {
         "anotherComputer": "başka bir bilgisayar",
@@ -24927,25 +24089,12 @@
         "allMixedRegion": "Çalışanlar, alt ajanlar ve arka plan komutları",
         "unknownAgent": "Ajan"
       },
-      "webhookSetup": {
-        "heading": "Webhook kur",
-        "keyAndSecret": "Anahtar ve imzalama sırrı",
-        "copiedReceipt": "✓ URL kopyalandı",
-        "signingSecret": "İmzalama sırrı",
-        "addSecret": "Ekle…",
-        "noSecret": "Yok",
-        "sampleCall": "Örnek çağrı",
-        "sampleNote": "Gerçek bir çalıştırma başlatır",
-        "send": "Gönder"
-      },
       "dock": {
         "label": "Mesaj kutusu ve istemler"
       },
       "automationSaved": {
         "resultsInRuns": "her çalıştırmada sonuçlar",
         "paused": "duraklatıldı",
-        "webhookHint": "Hizmetinizi bu URL'ye yönlendirin",
-        "gettingUrl": "URL alınıyor…",
         "editDraft": "“{{name}}” otomasyonunu şu şekilde değiştir: ",
         "resultsInEachRun": "Her çalıştırmada",
         "resultsChat": "Sohbet",
@@ -25202,10 +24351,7 @@
         "turnedOff_other": "Etrafı inceleme kapatıldı: son {{count}} inceleme tamamlanamadı. Ayarlar bölümünden yeniden açın."
       },
       "sharedHeld": {
-        "waiting": "{{owner}} kullanıcısının bilgisayarı bekleniyor",
-        "notSent": "Gönderilmedi",
-        "sendAgain": "Yeniden gönder",
-        "notHeld": "Yeniden gönderilemedi"
+        "sendAgain": "Yeniden gönder"
       },
       "needsYou": {
         "tag": "Sizden işlem bekliyor",
@@ -26238,15 +25384,6 @@
           "retry": "Yeniden dene"
         }
       },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} üzerindeki botların Slack, GitHub, Linear ve webhook bağlantılarında kullanılan Orca hesabı.",
-          "unread": "{{host}} üzerindeki Orca hesabı okunamadı. {{host}} üzerindeki Orca’yı güncelleyin veya bağlantıyı yeniden kurun.",
-          "signInThere": "Oturum açmak için {{host}} üzerinde `orca auth login` komutunu çalıştırın.",
-          "wslConnecting": "{{host}} ana makinesine bağlanıyor…",
-          "wslNotConnected": "Orca hesabını görmek veya oturum açmak için Ayarlar → Uzak Orca sunucuları bölümünden {{host}} ana makinesini bağlayın."
-        }
-      },
       "hostScope": {
         "loadFailed": "Bu ana makinenin ayarları yüklenemedi.",
         "updateHostToChange": "Bu ayarı orada değiştirmek için {{host}} üzerindeki Orca'yı güncelleyin.",
@@ -26271,39 +25408,10 @@
           "localDescription": "Telefon, {{host}} ile aynı ağda veya Tailscale üzerinde olmalıdır.",
           "offline": "{{host}} çevrimdışı. Telefon eşleştirmek için {{host}} ile yeniden bağlantı kurun.",
           "overview": "Telefonunuz doğrudan {{host}} ile bağlanır.",
-          "pathGroup": "Telefonun {{host}} ile nasıl bağlantı kuracağı",
-          "relayDescription": "Telefon mobil veri veya herhangi bir Wi‑Fi kullanabilir. {{host}} üzerindeki Orca hesabını kullanır.",
-          "relayNotEntitled": "Orca Relay, {{host}} üzerinde oturum açılan Orca hesabına dahil değil.",
-          "relayOnlyNote": "Yalnızca Relay: {{host}} yalnızca kendi yerel adresini dinlediği için telefonunuz Orca Relay üzerinden bağlanır.",
-          "relaySignedOutTitle": "Relay için {{host}} üzerinde Orca oturumu açmanız gerekir.",
-          "signInHost": "{{host}} için Orca oturumu aç",
-          "signInWaiting": "Tarayıcınızda oturum açmayı onaylayın. Onay kodu: {{code}}",
-          "terminalFallback": "O zamana kadar {{host}} üzerindeki bir terminalde şunu çalıştırın:",
           "title": "{{host}} ile telefon eşleştir",
-          "updateRequired": "Buradan telefon eşleştirmek için {{host}} üzerindeki Orca'yı güncelleyin.",
-          "useRelay": "Relay kullan"
+          "updateRequired": "Buradan telefon eşleştirmek için {{host}} üzerindeki Orca'yı güncelleyin."
         },
         "remoteHostDescription": "{{host}} üzerindeki terminalleri ve ajanları telefonunuzdan kontrol edin."
-      },
-      "wslHosts": {
-        "account": {
-          "signedOutHeading": "Orca oturumu kapalı",
-          "expiredHeading": "Oturumun süresi doldu",
-          "signedOutDetail": "Doğrudan telefon erişimi için gereklidir.",
-          "updateFirst": "Doğrudan telefon erişimi için oturum açmak üzere Orca'yı güncelleyin.",
-          "cantSave": "Oturum kaydedilemiyor: {{reason}}",
-          "confirmCode": "Tarayıcınızda <userCode>{{code}}</userCode> kodunu onaylayın.",
-          "signIn": "Oturum aç",
-          "signInAgain": "Yeniden oturum aç",
-          "mobileGroupHeader": "Doğrudan telefon erişimi için WSL ana makinelerinde oturum açın.",
-          "mobileSignedOutShort": "Oturum kapalı",
-          "mobileExpiredShort": "Oturumun süresi doldu",
-          "mobileUpdateFirstShort": "Önce Orca'yı güncelleyin",
-          "mobileSingleSignedOut": "oturum açılmamış — doğrudan telefon erişimi için gereklidir.",
-          "mobileSingleExpired": "oturumun süresi doldu — doğrudan telefon erişimi için gereklidir.",
-          "mobileSingleUpdateFirst": "doğrudan telefon erişimi için Orca güncellemesi gerekiyor.",
-          "mobileSingleCantSave": "oturum kaydedilemiyor: {{reason}}"
-        }
       },
       "TerminalPredictiveEcho": {
         "allRemoteHosts": "Tüm uzak ana makineler",
@@ -26975,8 +26083,8 @@
       "answer": "Mevcut oturumları koru.",
       "answering": "Yanıtlanan:",
       "askAnything": "İstediğinizi sorun",
-      "askIn": "Herkes ona soru sorabilir",
-      "askInPlaces": "Slack, GitHub veya Linear üzerinden",
+      "askIn": "Şuradan istek gönderin",
+      "askInPlaces": "Telegram veya Feishu / Lark",
       "checksPassed": "Kontroller geçti",
       "closed": "Kapalı",
       "cta": "Bot oluştur",
@@ -27037,7 +26145,6 @@
       "slackReady": "İncelemeye hazır.",
       "slackReply": "İlgileniyorum. 4 ajanı paralel çalıştırıyorum.",
       "slackReview": "Değişiklikleri inceledim. Küçük ekranlardaki iki boşluk sorununu düzelttim.",
-      "slackThread": "İleti dizisi",
       "slackTyping": "{{name}} yazıyor",
       "taskDesktop": "Masaüstü ayarlar düzeni",
       "taskMobile": "Mobil ayarlar ekranı",
@@ -30058,14 +29165,8 @@
       "runsIn": "Çalıştığı yer",
       "runsInNew": "Her seferinde yeni bir sohbet",
       "resultsTo": "Sonuçları şuraya gönder",
-      "resultsToChannel": "Bir kanal",
-      "resultsToChannelNeedsSlack": "Bir kanal (önce Slack’i bağlayın)",
       "resultsToThread": "Olayın konuşma dizisi",
-      "resultsToThreadNeedsEvents": "Olayın gerçekleştiği yazışma (yalnızca olayla tetiklenen yeni sohbetlerde)",
-      "resultsToThreadUnsupported": "Olayın gerçekleştiği yazışma (Orca Cloud henüz desteklemiyor)",
       "resultsToNone": "Hiçbir yere",
-      "channelPlaceholder": "#kanal veya Slack bağlantısı",
-      "channelLabel": "Kanal",
       "prompt": "Ne yapmalı?",
       "when": "Ne zaman",
       "option": "Bot · {{name}}",
@@ -30077,10 +29178,6 @@
       "fieldPlaceholder": "Bot veya proje seçin",
       "search": "Botlarda ve projelerde ara…",
       "searchEmpty": "Aramanızla eşleşen bot veya proje yok.",
-      "resultsToLinear": "Bir Linear kaydı",
-      "resultsToLinearNeedsLinear": "Bir Linear sorunu (önce Linear’ı bağlayın)",
-      "linearIssuePlaceholder": "İş kaydı anahtarı (ör. ENG-123) veya Linear bağlantısı",
-      "linearIssueLabel": "Linear kaydı",
       "linearIssueInvalid": "Sonuçların gönderileceği Linear sorununun anahtarını girin (ör. ENG-123).",
       "never": "Hiçbir zaman",
       "noSchedule": "Yalnızca olay olduğunda",
@@ -30142,8 +29239,8 @@
     },
     "wontFire": "Çalışmayacak: {{connectors}} bağlantısı gerekiyor",
     "eventsWontFire": "Yalnızca zamanlamaya göre çalışır: Olaylar için {{connectors}} bağlantısı gerekiyor",
-    "webhooksOff": "Çalışmayacak: Orca Cloud henüz webhook’ları desteklemiyor",
-    "webhooksOffScheduled": "Yalnızca zamanlamaya göre çalışır: Orca Cloud henüz webhook’ları desteklemiyor",
+    "webhooksOff": "Barındırılan etkinlikler kullanılamıyor.",
+    "webhooksOffScheduled": "Yalnızca zamanlamaya göre çalışır. Barındırılan etkinlikler kullanılamıyor.",
     "openConnectors": "Bağlayıcıları aç",
     "hostUnreachable": "{{host}} sunucusuna ulaşılamadı. Yeniden bağlandığında tekrar deneyin.",
     "once": "Bir kez",
@@ -30527,28 +29624,15 @@
       "needYou_one": "{{count}} sizi bekliyor",
       "needYou_other": "{{count}} sizi bekliyor",
       "addNamed": "{{name}} ekle",
-      "signInChanged": "Bu bilgisayardaki Orca oturumu değişti. Yeniden bağlanmak için oturum açın.",
       "addAnotherWorkspace": "Başka bir çalışma alanı ekle",
-      "addGitHubAccess": "Repository veya kuruluş ekle",
-      "addAnotherOrg": "Başka bir kuruluş ekle",
-      "setUpInChat": "Sohbette kur",
       "manage": "Yönet",
       "manageNamed": "{{name}} ayarlarını yönet",
       "clearSearch": "Aramayı temizle",
-      "slack": "Slack kanallarından ve doğrudan mesajlardan botla sohbet edin.",
-      "discord": "Discord kanallarında, yazışmalarında ve doğrudan mesajlarda botla sohbet edin.",
-      "linear": "Botu @ ile anarak veya atayarak ona sorun verin ve Linear olaylarında otomasyon başlatın.",
-      "github": "Botu @ ile anarak ona iş verin ve GitHub olaylarında otomasyon başlatın.",
-      "webhooks": "Herhangi bir aracın veya betiğin bir web isteğiyle botu başlatmasına izin verin. Kurulumu sohbette yapın.",
-      "addBack": "Geri ekle",
-      "addBackNamed": "{{name}} öğesini geri ekle",
       "google": "Botun Gmail, Takvim ve Drive'ınızda çalışmasını sağlayın ve yeni e-postalarda otomasyon başlatın.",
-      "addOrg": "Kuruluş ekle",
       "addWorkspace": "Çalışma alanı ekle",
       "finishInBrowser": "İşlemi tarayıcınızda tamamlayın",
       "emptyNote": "Slack, GitHub ve Linear'da {{name}} botuna ulaşın. Kullanabileceği Google ve diğer uygulamaları bağlayın.",
       "add": "Ekle",
-      "addAnotherServer": "Başka bir sunucu ekle",
       "telegram": "Telegram gruplarından, forum konularından ve doğrudan mesajlardan botla sohbet edin.",
       "lark": "Feishu veya Lark gruplarından ve doğrudan mesajlardan botla sohbet edin.",
       "title": "Bağlayıcılar"
@@ -31045,7 +30129,6 @@
       "colorSlate": "Arduvaz grisi",
       "colorWhite": "Beyaz",
       "computer": "Bilgisayar",
-      "computerAccountHint": "Botun çalıştığı yer; Orca oturumu {{account}} hesabıyla açık.",
       "hostNeedsServer": "Orca sunucusu gerekli",
       "hostNeedsServerHint": "Botları çalıştırmak için Ayarlar → Uzak Orca Sunucuları bölümünde {{host}} üzerinde bir Orca sunucusu kurun.",
       "pictureColor": "Arka plan rengi",
@@ -31068,7 +30151,6 @@
       "hostUnreachable": "{{host}} adresine ulaşılamıyor",
       "hostUpdate": "{{host}} üzerindeki Orca'yı güncelle",
       "hostNoBots": "{{host}} üzerindeki Orca henüz bot çalıştıramıyor",
-      "hostAs": "{{account}} olarak",
       "hostReconnect": "Yeniden bağlan",
       "hostReconnecting": "Yeniden bağlanılıyor…",
       "hostUpdateAction": "Güncelle",
@@ -31282,14 +30364,7 @@
         "composio": "Composio",
         "more": "Diğer"
       },
-      "setUpNamed": "{{name}} kur",
-      "setUp": "Kur",
       "couldNotConnect": "{{app}} bağlantısı kurulamadı",
-      "webhooks": {
-        "line": "Herhangi bir araç veya betikten gelen olaylar",
-        "title": "Webhook ekle",
-        "how": "{{bot}} bunu sizinle sohbette yapılandırır. Önce otomasyonu neyin başlatacağını sorar, ardından çağrılacak adresi verir."
-      },
       "close": "Kapat",
       "signingIn": "Oturum açılıyor",
       "add": "Ekle",
@@ -31697,7 +30772,7 @@
       "onHost": "{{host}} üzerinde",
       "title": "Sohbetler",
       "search": "Sohbetlerde ve çalışanlarda ara",
-      "empty": "Yan sohbetler, Slack ve Linear yazışmaları ve otomasyon çalıştırmaları burada listelenir. Her birinin altında başlattığı çalışanları görebilirsiniz.",
+      "empty": "Yan sohbetler ve otomasyon çalıştırmaları burada listelenir. Her birinin altında başlattığı çalışanları görebilirsiniz.",
       "handedOverInline": "devredildi",
       "fromClosedChatInline": "kapalı sohbetten",
       "newTag": "Yeni",
@@ -31717,21 +30792,11 @@
       "needsYouCount": "{{count}} sizi bekliyor",
       "hideOlder": "Eski kayıtları gizle",
       "noMessages": "Henüz mesaj yok",
-      "searchPerson": "{{name}} adlı kişinin sohbetlerinde ara",
-      "searchOwn": "Sohbetlerinde ara",
-      "noneFromPerson": "{{name}} adlı kişiden sohbet yok.",
-      "noneFromYou": "Senden sohbet yok.",
-      "filter": {
-        "label": "Kişiye göre filtrele",
-        "you": "Sen",
-        "everyone": "Herkes"
-      },
       "kindConnector": "{{source}} sohbeti"
     },
     "needs": {
       "chat": "{{name}} ile sohbetiniz",
       "worker": "Çalışan: {{name}}",
-      "access": "{{person}} erişim istedi",
       "connector": "{{name}} için yeniden oturum açmanız veya sorunu gidermeniz gerekiyor.",
       "fixConnector": "{{name}} öğesini aç",
       "open": "Aç",
@@ -31949,28 +31014,6 @@
       "deleting": "Siliniyor…",
       "deleteFailed": "{{name}} silinemedi",
       "deleteDescription": "<name/> ve çalıştırma geçmişini sil."
-    },
-    "cloudSignIn": {
-      "eventsHostChat": "{{source}} olayları için {{host}} üzerinde Orca Cloud oturumu açılması gerekiyor. Oturum açıldığında bu kuralı kaydedeceğim.",
-      "signIn": "Oturum aç",
-      "webhooksHostChat": "Webhook'lar için {{host}} üzerinde Orca Cloud oturumu açılması gerekiyor. Oturum açıldığında onu oluşturacağım.",
-      "webhooksNotReaching": "Orca Cloud {{name}} botuna ulaşamıyor, bu yüzden henüz webhook oluşturamıyor.",
-      "automationScheduledOnly": "Yalnızca zamanlamasına göre çalışır. Orca oturumu kapalıyken olay tetikleyicileri duraklatılır.",
-      "automationPaused": "Orca oturumu kapalıyken duraklatıldı",
-      "botOff": "Orca oturumu kapalı · Slack, olaylar ve paylaşım devre dışı",
-      "accessRequests": "Erişim istekleri için Orca'da oturum açmanız gerekir.",
-      "slack": "Slack, Orca Cloud üzerinden bağlanır. Devam etmek için Orca'da oturum açın.",
-      "github": "GitHub, Orca Cloud üzerinden bağlanır. Devam etmek için Orca'da oturum açın.",
-      "linear": "Linear, Orca Cloud üzerinden bağlanır. Devam etmek için Orca'da oturum açın.",
-      "cancel": "İptal",
-      "paused": "Oturum kapalı olduğu için duraklatıldı",
-      "needsSignIn": "Oturum açmak gerekiyor",
-      "toldBot": "Artık Orca Cloud'da oturum açtım.",
-      "signedIn": "Orca oturumu açık",
-      "continue": "Devam et",
-      "webhooksChat": "Webhook oluşturmak için Orca Cloud oturumu gerekir. Oturum açtığınızda oluşturacağım.",
-      "eventsChat": "{{source}} olayları için Orca Cloud oturumu gerekir. Oturum açtığınızda bu kuralı kaydedeceğim.",
-      "discord": "Discord, Orca Cloud üzerinden bağlanır. Devam etmek için Orca'da oturum açın."
     },
     "errors": {
       "unsavedDrafts": "Klasöründe kaydedilmemiş düzenleyici değişiklikleri var. Bunları kaydedin veya kapatın, ardından silmeyi tekrar deneyin.",
@@ -32197,43 +31240,11 @@
       "botWorkspaceUnavailable": "Bu ajanın çalışma alanı şu anda burada kullanılamıyor, bu yüzden sayfa orada açılamıyor.",
       "signIn": {
         "readAgain": "Tekrar dene",
-        "unconfigured": "{{host}} üzerindeki Orca, Orca Cloud oturum açma desteği olmadan derlenmiş. Oturum açmak için oraya Orca'nın yayın sürümünü yükleyin.",
-        "unread": "{{host}} üzerindeki Orca oturumu okunamadı.",
-        "updateFirst": "{{host}} üzerindeki Orca'yı güncelleyin, ardından buradan oturum açın.",
-        "copied": "Bağlantı kopyalandı.",
-        "copyLink": "Bağlantıyı kopyala",
-        "cancel": "İptal",
-        "again": "{{host}} üzerinde yeniden oturum aç",
-        "start": "{{host}} üzerinde oturum aç",
-        "trust": "{{host}} ile eşleştirilmiş herkes bu sunucudaki hesabın bağlayıcılarını kullanabilir.",
-        "waitingFirstSystemBrowser": "Tarayıcınızda {{host}} için kullanılacak Orca hesabıyla oturum açın. Sayfada {{code}} kodunun göründüğünü kontrol edin.",
-        "waitingSystemBrowser": "Tarayıcınızda onaylayın. Sayfada {{code}} kodunun göründüğünü kontrol edin.",
-        "otherSite": "Sunucu başka bir site için oturum açma bağlantısı gönderdiğinden açılmadı.",
         "openBrowserFailed": "Tarayıcınız açılamadı. Yeniden deneyin."
-      },
-      "errors": {
-        "signedOut": "{{service}} bağlantısını kurmak için {{host}} üzerinde Orca Cloud oturumu açın.",
-        "accountChanged": "{{host}} üzerindeki Orca oturumu değişti. Baştan başlayın.",
-        "accountChangedHere": "Bu bilgisayardaki Orca oturumu değişti. Baştan başlayın.",
-        "notRouted": "{{service}} sayfasının {{host}} üzerindeki Orca tarayıcısında açılması gerekiyor. {{host}} bağlantısını yeniden kurup baştan başlayın."
       },
       "thisComputer": "bu bilgisayar",
       "pageUnrouted": "Bu sayfayı {{host}} üzerindeki tarayıcıda açmak için sunucuya ulaşılamıyor. {{host}} bağlantısını yeniden kurup tekrar deneyin.",
-      "createBotToConnect": "Bunu bağlamak için {{host}} üzerinde bir bot oluşturun.",
-      "notice": {
-        "notReachingHost": "Slack, Linear ve GitHub, {{host}} üzerindeki botlara ulaşamıyor.",
-        "notReaching": "Slack, Linear ve GitHub, {{name}} botuna ulaşamıyor.",
-        "updateNeeded": "{{name}} botunun bağlayıcılarını buradan yapılandırmak için {{host}} üzerindeki Orca'yı güncelleyin.",
-        "unreachable": "{{host}}, Orca Cloud'a ulaşamıyor.",
-        "cantSave": "{{host}}, Orca oturumunu kaydedemiyor: {{reason}}",
-        "cantSaveNext": "{{host}} üzerinde anahtar zincirinin kilidini açın veya yeni bir zincir oluşturun. Ardından orada Orca'yı yeniden başlatıp buradan oturum açın.",
-        "lapsed": "{{host}} üzerinde {{email}} için açılan Orca oturumu değişti.",
-        "lapsedNoEmail": "{{host}} üzerindeki Orca oturumu değişti.",
-        "signedOut": "{{host}} üzerinde Orca oturumu açık değil.",
-        "linksBelong": "{{name}} botunun bağlayıcıları {{email}} hesabına ait.",
-        "signedOutFirst": "{{host}} üzerinde Orca oturumu açık olmadığı için {{name}} henüz Slack, Linear veya GitHub'ı kullanamıyor.",
-        "linksBelongElsewhere": "{{name}} botunun bağlayıcıları başka bir Orca hesabına ait."
-      }
+      "createBotToConnect": "Bunu bağlamak için {{host}} üzerinde bir bot oluşturun."
     },
     "import": {
       "menu": "Başka bir uygulamadan içe aktar…",
@@ -32310,9 +31321,6 @@
       },
       "memoryFiles_one": "{{count}} dosya",
       "memoryFiles_other": "{{count}} dosya",
-      "shareAction": "Paylaş",
-      "sharing": "Paylaşım",
-      "sharingOn": "Açık",
       "youAndOthers_one": "Siz ve {{count}} kişi daha",
       "youAndOthers_other": "Siz ve {{count}} kişi daha",
       "pathCopied": "Yol kopyalandı",
@@ -32320,7 +31328,6 @@
       "computerFoot": "Bağlayıcıları, araçları ve dosyaları bu bilgisayarda bulunur.",
       "pairedServer": "Eşleştirilmiş sunucu · Bu botun sohbetlerini, araçlarını ve otomasyonlarını çalıştırır",
       "thisComputerDetail": "Bu bilgisayar",
-      "orcaAccount": "Orca hesabı",
       "folder": "Klasör",
       "copyPath": "Yolu kopyala",
       "topicFiles": "Konu dosyaları",
@@ -32340,7 +31347,6 @@
       "reading": "{{file}} okunuyor…",
       "soulLeaveDescription": "Ayrılmadan önce düzenlemenizi koruyun veya dosyanın şimdiki hâlini kullanın.",
       "openFileFailed": "{{name}} klasörü açılamadı.",
-      "accountChecking": "Kontrol ediliyor…",
       "noHome": "{{name}} botunun kişilik ve bellek dosyaları buradan açılamıyor. Bu dosyalar {{path}} konumundaki klasöründe tutulur.",
       "unreadOffline": "{{host}} yeniden bağlandığında {{file}} açılır.",
       "items": "Öğeler",
@@ -32350,170 +31356,11 @@
       }
     },
     "share": {
-      "cancelSignIn": "Oturum açmayı iptal et",
-      "duplicateSkill": "Aynı adla {{folder}} içinde · paylaşılmaz",
-      "linkNoLongerAvailable": "Bu paylaşım bağlantısı artık kullanılamıyor.",
-      "linkStatusUnavailable": "Paylaşım bağlantısı kontrol edilemedi",
-      "loadingLinks": "Paylaşılan bağlantılar yükleniyor…",
-      "notShared": "Paylaşılmıyor",
-      "previewChanged": "Önizleme değişti. Yayımlamadan önce inceleyin.",
-      "receive": {
-        "fromLinkMenu": "Bir bağlantıdan…",
-        "fromLink": "Bağlantıdan",
-        "pasteDescription": "Sizinle paylaşılan bağlantıyı yapıştırın.",
-        "link": "Bağlantı",
-        "continue": "Devam et",
-        "have": "Bu bot zaten sizde var",
-        "haveDetail": "{{name}} · oluşturulma tarihi: {{date}}",
-        "close": "Kapat",
-        "open": "Aç",
-        "stopped": "Bu bağlantı artık çalışmıyor",
-        "stoppedDetail": "Paylaşan kişiden yeni bir bağlantı isteyin.",
-        "origin": "{{who}} tarafından paylaşılan bağlantıdan",
-        "originAnonymous": "Paylaşılan bağlantıdan",
-        "back": "Geri",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
-      },
-      "signInToPublish": "Yayımlamak için oturum aç",
-      "stopSharing": "Paylaşımı durdur",
-      "invite": {
-        "invitedYou": "{{owner}} sizi davet etti",
-        "view": "Daveti gör",
-        "sharedWithYou": "{{owner}} sizinle paylaştı",
-        "uses": "Kullanır",
-        "ownWorkspace": "{{owner}} adlı kişinin bilgisayarında kendi sohbetleriniz, terminalleriniz ve tarayıcı sekmeleriniz olur; {{owner}} adlı kişinin hesaplarını kullanırsınız.",
-        "everyoneSeesChats": "Erişimi olan herkes {{name}} ajanının tüm sohbetlerini görür.",
-        "pausesThere": "O bilgisayar kapalıyken duraklar."
-      },
-      "none": "Yok",
-      "noPurpose": "Henüz amaç belirtilmedi",
-      "updatedAt": "Güncelleme: {{date}}",
-      "upToDate": "Güncel",
-      "changedSince": "Bot o zamandan beri değişti",
-      "copied": "Kopyalandı",
-      "publishedJustNow": "Az önce yayımlandı",
-      "nextUpdate": "Sonraki güncelleme",
-      "sameLink": "Mevcut bağlantı güncellenir. Daha önce oluşturulmuş kopyalar değişmez.",
-      "reload": "Yeniden yükle",
-      "movedHere": "Bu bağlantı başka bir yerde güncellendi.",
-      "updating": "Güncelleniyor…",
-      "publishing": "Yayınlanıyor…",
-      "secretFoundTitle": "Gizli bilgi bulundu",
-      "secretWhere": "{{where}}, satır {{line}}: {{flag}}",
       "view": "Görüntüle",
-      "goToLine": "Satıra git",
-      "openFailed": "Orca bu dosyayı açamadı.",
-      "description": "Bağlantıya sahip herkes bir kopya oluşturabilir.",
-      "removeSecret": "Yayımlamak için gizli bilgiyi kaldırın",
-      "cancel": "İptal",
-      "updateLink": "Bağlantıyı güncelle",
-      "publishLink": "Bağlantıyı yayımla",
       "lines": "{{count}} satır",
-      "flagOnLine": "{{line}}. satırda {{flag}}",
-      "memory": "Hafıza",
-      "all": "Tümü",
-      "previewFile": "{{name}} önizlemesi",
-      "memoryLimit": "En fazla {{count}} dosya",
-      "linkCopied": "Bağlantı kopyalandı",
-      "stopped": "{{name}} için paylaşım durduruldu",
-      "webhookNotShared": "Webhook · paylaşılmadı",
-      "commandNotShared": "Komut · paylaşılmadı",
-      "fileLinkNotShared": "Sembolik bağlantı veya sabit bağlantı içeriyor · paylaşılmadı",
-      "outsideSkill": "{{project}} projesinin dışından",
-      "outsideSkillWith": "{{project}} projesinin dışından · {{description}}",
-      "tooLargeNotShared": "Çok büyük · paylaşılmadı",
-      "unreadableNotShared": "Okunamıyor · paylaşılmamış",
-      "overLimitNotShared": "Beceri sınırını aşıyor · paylaşılmadı",
-      "setupNote": "Kurulum notu",
-      "skills": "Beceriler",
-      "automations": "Otomasyonlar",
-      "tools": "Araçlar",
-      "includeMemory": "Hafızayı dahil et",
-      "safetyCheck": "Güvenlik denetimi",
-      "countOf": "Seçilen: {{picked}} / {{all}}",
       "oneLine": "1 satır",
-      "soul": "Kişilik",
-      "add": "Ekle",
-      "binaryFile": "İçerik metin olmadığı için gösterilmiyor.",
-      "updatedJustNow": "Az önce güncellendi",
-      "done": "Tamam",
-      "stopTitle": "{{name}} için paylaşım durdurulsun mu?",
-      "stopDescription": "Bağlantı artık çalışmaz.",
-      "copyLink": "Bağlantıyı kopyala",
-      "moreActions": "{{name}} için diğer işlemler",
-      "openLink": "{{name}} bağlantısını aç",
-      "noLinks": "Bot bağlantısı yok. Bir botu ayarlarından paylaşabilirsiniz.",
-      "flag": {
-        "secret": "Gizli bilgi",
-        "pipeToShell": "İndirilen bir betiği çalıştırır",
-        "sudo": "Yönetici olarak çalışır",
-        "sendsFile": "Dosya gönderir",
-        "hiddenUnicode": "Gizli karakterler",
-        "runnable": "Çalıştırılabilir dosya"
-      },
-      "secretFound": "1 gizli bilgi bulundu",
-      "secretsFound": "{{count}} gizli bilgi bulundu",
-      "oneWarning": "1 uyarı",
-      "warnings": "{{count}} uyarı",
-      "nothingFound": "Sonuç bulunamadı",
-      "whereLine": "{{where}}, satır {{line}}",
-      "reconnect": "Paylaşmak için Orca’da yeniden oturum açın.",
-      "signIn": "Paylaşmak için Orca’da oturum açın.",
-      "review": {
-        "reviewAgain": "Yeniden incele",
-        "oneFlag": "{{summary}}: {{where}} içinde {{flag}}",
-        "updated": "{{who}} bu botu güncelledi. Yeniden inceleyin.",
-        "theSharer": "Paylaşan kişi",
-        "notNow": "Şimdi değil",
-        "createBot": "Bot oluştur…",
-        "accounts": "Bağlanacak hesaplar",
-        "leftOut": "Dahil edilmedi",
-        "none": "Yok",
-        "oneNote": "1 not",
-        "notes": "{{count}} not",
-        "off": "Kapalı",
-        "suggested": "Önerildi · {{when}}",
-        "contact": "{{host}} ile iletişim kurmasına izin ver",
-        "files_one": "{{count}} dosya",
-        "files_other": "{{count}} dosya",
-        "flagLine": "{{flag}}, satır {{line}}",
-        "byline": "{{who}} · {{date}} · İncelenmedi",
-        "someone": "Birisi",
-        "notIncluded": "Dahil değil",
-        "memoryIndex": "Paylaşılan notlarla birlikte botun bellek indeksi"
-      },
-      "notIncluded": "Dahil değil",
-      "copy": {
-        "viewOriginal": "Özgün sürümü görüntüle",
-        "originalGone": "Artık kullanılamıyor",
-        "copiedFrom": "Kopyalandığı kişi: {{who}}",
-        "sharedBy": "Paylaşan: {{who}}"
-      },
-      "error": {
-        "blocked": "Paylaşılacak içerikte gizli bilgi bulundu. Bu bilgiyi kaldırıp yeniden deneyin.",
-        "noteSecret": "Kurulum notunda gizli bilgi olabilir. Bu bilgiyi kaldırıp yeniden deneyin.",
-        "expired": "Paylaşım önizlemesinin süresi doldu. “Botu paylaş”ı yeniden açın.",
-        "prepareAgain": "Bu arada bot başka bir pencereden paylaşıldı. “Botu paylaş”ı yeniden açın.",
-        "stopped": "Bu bağlantı devre dışı bırakıldı. Yeni bağlantı oluşturmak için yeniden yayımlayın.",
-        "moved": "Bu bağlantı başka bir yerde güncellendi. Güncel hâlini görmek için “Botu paylaş”ı yeniden açın.",
-        "unavailable": "Orca Cloud henüz bot paylaşımlarını kabul etmiyor.",
-        "avatarRefused": "Orca Cloud botun resmini kabul etmedi. Başka bir resim seçip yeniden deneyin.",
-        "tooLarge": "Bu bot paylaşılamayacak kadar büyük. Bazı bellek dosyalarını veya becerileri paylaşım dışında bırakıp yeniden deneyin.",
-        "unreachable": "Orca Cloud'a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "newerSchema": "Bu paylaşılan botu açmak için Orca'yı güncelleyin.",
-        "packageInvalid": "Bu paylaşılan bot açılamadı. Paylaşan kişiden yeni bir bağlantı isteyin."
-      },
-      "shareBot": "Botu paylaş…",
-      "manageSharing": "Paylaşımı yönet…",
-      "isShared": "{{name}} paylaşılıyor",
-      "manageLinks": "Bağlantıları yönet",
-      "shareCopy": "Bir kopya gönder…",
       "sharedBy": "{{name}} tarafından paylaşıldı",
-      "sharedWith": "{{names}} ile paylaşıldı",
-      "ownersComputer": "{{name}} adlı kişinin bilgisayarı",
-      "requestFailed": "İstek yanıtlanamadı. Yeniden deneyin.",
-      "accept": "Kabul et",
-      "decline": "Reddet"
+      "ownersComputer": "{{name}} adlı kişinin bilgisayarı"
     },
     "upNext": {
       "lookNow": "Şimdi göz at",
@@ -32534,181 +31381,12 @@
       "newSuggestions": "{{count}} yeni öneri · Görmek için tıklayın"
     },
     "webhooks": {
-      "delete": {
-        "withAutomation": {
-          "confirm": "İkisini de sil",
-          "note": "Bu otomasyonu başka hiçbir şey başlatmadığı için çalıştırma geçmişiyle birlikte silinir. Webhook'un URL'si çalışmayı bırakır ve hâlâ bekleyen çağrılar iptal edilir.",
-          "title": "“{{automation}}” ve webhook'u silinsin mi?"
-        },
-        "open": "Hook'u sil…",
-        "title": "“{{automation}}” için webhook silinsin mi?",
-        "note": "URL'si çalışmayı bırakır ve hâlâ bekleyen çağrılar iptal edilir. Yeni bir webhook yeni bir URL alır.",
-        "confirm": "Webhook'u sil",
-        "done": "Webhook silindi"
-      },
-      "hookCount": "{{count}} hook",
-      "hookCount_one": "{{count}} hook",
-      "hookCount_other": "{{count}} hook",
-      "lastCallLower": "son çağrı {{ago}}",
-      "noCallsLower": "henüz çağrı yok",
-      "status": {
-        "paused": "Duraklatıldı",
-        "receiving": "Alınıyor",
-        "noCalls": "Henüz çağrı yok",
-        "on": "Açık",
-        "orphaned": "Bağlı değil",
-        "pending": "Kuruluyor",
-        "lastCall": "Son çağrı: {{ago}} önce",
-        "signatureValid": "{{sender}} imzası geçerli"
-      },
-      "setUpDraft": "Şunu yapan bir webhook kur: ",
       "name": "Webhook'lar",
-      "howToCall": "Nasıl çağrılır?",
-      "howToCallText": "Herhangi bir araç veya betik, webhook URL’sine POST isteği gönderebilir. Her webhook tek bir otomasyonu başlatır. Sonuçlar otomasyonun ayarlarında belirtilen yere gönderilir. Webhook eklemek için {{bot}} botuna <code>Şu durumda çalışacak bir webhook kur: …</code> yazın.",
-      "hooks": "Hook'lar",
-      "addInChat": "Sohbette ekle",
-      "editDraft": "“{{automation}}” otomasyonunun ne zaman çalışacağını değiştir: ",
-      "orphanedNote": "{{bot}} botunun Orca'sı bu otomasyonu artık listelemiyor, bu yüzden çağrılar çalıştırılmıyor.",
-      "checksLabel": "Kontroller",
-      "checks": {
-        "change": "Değiştir…",
-        "add": "İmza ekle…",
-        "key": "URL'deki veya üst bilgideki anahtar",
-        "generated": "{{sender}} imzası, kendi imzalama sırrıyla",
-        "pasted": "{{sender}} imzası, sizin {{sender}} sırrınızla"
-      },
-      "starts": "Başlatır",
-      "onlyWhen": "Yalnızca şu durumda",
-      "editInChat": "Sohbette düzenle",
-      "everyCall": "Her çağrı",
-      "quotes": "Alıntılar",
-      "sample": {
-        "send": "Örnek çağrı gönder",
-        "sent": "Örnek çağrı gönderildi",
-        "note": "Örnek, gerçek bir çalıştırma başlatır."
-      },
-      "rotate": {
-        "open": "Anahtarı yenile…",
-        "done": "Anahtar yenilendi. Yeni URL'yi kopyalayın.",
-        "title": "“{{automation}}” için anahtar yenilensin mi?",
-        "note": "URL yeni bir anahtar alır. Her göndericiyi bununla güncelleyin.",
-        "overlap": "Eski anahtar 24 saat çalışmaya devam etsin",
-        "overlapNote": "Siz güncellerken göndericiler çalışmaya devam eder.",
-        "stop": "Eski anahtarı şimdi durdur",
-        "stopCancels": "Sızdırılmış bir anahtar için. İçeri aldığı {{count}} bekleyen çağrı iptal edilir.",
-        "stopCancels_one": "Sızdırılmış bir anahtar için. İçeri aldığı {{count}} bekleyen çağrı iptal edilir.",
-        "stopCancels_other": "Sızdırılmış bir anahtar için. İçeri aldığı {{count}} bekleyen çağrı iptal edilir.",
-        "stopNote": "Sızdırılmış bir anahtar için.",
-        "confirm": "Anahtarı yenile"
-      },
-      "resume": "Devam ettir",
-      "pause": "Duraklat",
-      "recentCalls": "Son çağrılar",
-      "showFewer": "Daha az göster",
-      "showAll": "Tümünü göster",
-      "noCalls": "Henüz çağrı yok.",
-      "cancel": "İptal",
-      "secret": {
-        "saved": "İmzalama sırrı kaydedildi",
-        "generatedTitle": "İmzalama sırrı hazır",
-        "generatedNote": "Bunu {{sender}} webhook ayarlarına kopyalayın. Bundan sonra çağrılar onun imzasını taşımalı.",
-        "done": "Tamam",
-        "copied": "Sır kopyalandı",
-        "copy": "Sırrı kopyala",
-        "changeTitle": "İmzalama sırrını değiştir",
-        "addTitle": "İmzalama sırrı ekle",
-        "note": "Orca bundan sonra yalnızca bu sırla imzalanmış çağrıları kabul eder; böylece sızdırılmış bir URL tek başına “{{automation}}” otomasyonunu başlatamaz.",
-        "sender": "Gönderici",
-        "generateNote": "Bu sırrı Orca oluşturur. Ardından onu {{sender}} içine kopyalarsınız.",
-        "mode": "Gizli anahtarın kaynağı",
-        "modeGenerate": "Orca bir tane oluşturur",
-        "modePaste": "Göndericininkini yapıştır",
-        "pasteNote": "Gönderici size kendi sırrını verdiğinde bunu kullanın.",
-        "paste": "{{sender}} sırrı",
-        "generate": "Sır oluştur",
-        "save": "Kaydet",
-        "change": "İmzalama sırrı: {{sender}} · Değiştir…",
-        "add": "İmzalama sırrı ekle…"
-      },
-      "paused": "Webhook duraklatıldı",
-      "resumed": "Webhook devam ettirildi",
-      "copiedUrl": "URL kopyalandı",
-      "copiedKey": "Anahtar kopyalandı",
-      "copyFailed": "Kopyalanamadı. Tekrar deneyin.",
       "resultsToChat": "sonuçlar sohbete",
       "resultsToThread": "sonuçlar olayın ileti dizisine",
       "resultsNowhere": "sonuçlar gönderilmedi",
       "resultsToPlace": "sonuçlar şuraya: {{place}}",
-      "hostOffline": "{{bot}} botunun bilgisayarı çevrimdışı",
-      "hostNeedsUpdate": "{{bot}} bunu yapabilmeden önce Orca'nızın güncellenmesi gerekiyor.",
-      "errors": {
-        "notFound": "Bu webhook silindi.",
-        "unavailable": "Webhook'lar şu anda kullanılamıyor.",
-        "signedOut": "Orca oturumu kapalı olduğu için duraklatıldı."
-      },
-      "calls": {
-        "refused": "Reddedildi ×{{count}}",
-        "refusedDetail": "yanlış anahtar veya imza · hiçbir şey tutulmadı",
-        "overBudget": "Bütçe aşıldı ×{{count}}",
-        "overBudgetDetail": "çok fazla çağrı · hiçbir şey tutulmadı",
-        "duplicate": "Yinelenen ×{{count}}",
-        "duplicateDetail": "zaten alındı",
-        "sample": "örnek",
-        "queued": "Sırada",
-        "queuedDetail": "{{bot}} botunun bilgisayarı bekleniyor",
-        "delivered": "Teslim edildi",
-        "deliveredDetail": "{{bot}} botunun bilgisayarında",
-        "ignored": "Yok sayıldı",
-        "ignoredDetail": "Yalnızca şu durumda koşulunu karşılamadı",
-        "paused": "Duraklatıldı",
-        "pausedDetail": "hiçbir şey başlatılmadı",
-        "cancelled": "İptal Edildi",
-        "cancelledDetail": "önce duraklatıldı, yenilendi veya silindi",
-        "waiting": "Bekliyor",
-        "waitingDetail": "saatlik çalıştırma sınırı nedeniyle",
-        "started": "Başlatıldı",
-        "folded": "Birleştirildi",
-        "foldedDetail": "sayıldı, çalıştırmaya gösterilmedi",
-        "refusedOne": "Reddedildi",
-        "missed": "Atlandı",
-        "missedDetail": "otomasyonun kaçırılan çalıştırma süresi geçti",
-        "unavailable": "Kullanılamıyor",
-        "completed": "Tamam",
-        "failed": "Başarısız",
-        "unverifiable": "Doğrulanamıyor",
-        "unverifiableDetail": "{{bot}} botunun bilgisayarına ulaşılamıyor",
-        "run": "çalıştırma #{{number}}",
-        "chat": "Sohbet",
-        "runIn": "{{place}} içinde çalıştırma #{{number}}"
-      },
-      "where": {
-        "is": "{{values}} değerinde",
-        "isNot": "{{values}} değil",
-        "contains": "{{values}} içerir",
-        "exists": "mevcut",
-        "missing": "eksik",
-        "text": "gövde “{{text}}” içerir",
-        "subject": "konusu {{subject}}",
-        "and": ", ve "
-      },
-      "copy": "Kopyala",
-      "url": "URL",
-      "hide": "Gizle",
-      "reveal": "Göster",
-      "copyUrl": "URL'yi kopyala",
-      "headerKey": "Üst bilgi anahtarı",
-      "copyKey": "Anahtarı kopyala",
-      "card": {
-        "title": "Webhook",
-        "starts": "Webhook · “{{automation}}” otomasyonunu başlatır"
-      },
-      "theBot": "bot",
-      "fallbackNamed": "“{{automation}}” webhook’u etkin. URL’sini bilgisayarınızda Orca’nın Ayarlar › Botlar › {{bot}} › Webhook’lar bölümünden kopyalayın. Duraklatmak veya silmek için burada {{bot}} botuna yazın.",
-      "fallback": "Bu webhook etkin. URL’sini bilgisayarınızda Orca’nın bot ayarlarındaki Webhook’lar bölümünden kopyalayın. Duraklatmak veya silmek için burada bota yazın.",
-      "copiedNoClear": "İşiniz bitince panoyu temizleyin. Bu tarayıcı sizin yerinize panoyu her zaman temizleyemeyebilir.",
-      "pausedSignedOut": "{{hooks}} · Oturum kapalı olduğu için duraklatıldı",
-      "copied": "Kopyalandı",
-      "startsAutomation": "“{{automation}}” · {{results}}"
+      "copyUrl": "URL'yi kopyala"
     },
     "failures": {
       "lookUnfinished": "Son göz atma tamamlanmadı.",
@@ -33057,190 +31735,12 @@
       },
       "lostLogin": "Kayıtlı oturum açma bilgisi veya anahtar eksik"
     },
-    "slack": {
-      "setup": {
-        "checking": "Slack denetleniyor…",
-        "retry": "Yeniden deneyin",
-        "settingUp": "Slack uygulamanız kuruluyor…",
-        "create": "Slack uygulaması oluştur",
-        "waiting": "Slack bekleniyor…",
-        "waitingDetail": "Kurulumu Slack’te tamamlayın. Yeni uygulamalar yönetici onayı gerektiriyorsa {{name}} onay verildiğinde çalışma alanına katılır. İstek reddedilirse “Yeniden kur” seçeneği aynı uygulamayı kullanır.",
-        "close": "Kapat",
-        "installAgain": "Yeniden yükle",
-        "uncertain": "Slack, {{name}} adlı bir uygulama oluşturmuş olabilir ancak Orca bu uygulamayı kullanamıyor. Uygulama Slack’in uygulama ayarlarında görünüyorsa silip kurulumu yeniden başlatın.",
-        "uncertainChecked": "Slack’i kontrol ettim: Böyle bir uygulama yok veya uygulamayı sildim",
-        "again": "Yeniden kur",
-        "done": "Tamam",
-        "pick": "Bir Slack çalışma alanı seçin.",
-        "another": "Başka bir çalışma alanı bağla",
-        "isIn": "{{name}} Slack’e eklendi",
-        "ready": "Slack uygulamanız hazır. Kurulumu tamamlamak için Slack’te onay verin.",
-        "approve": "Slack’te onayla",
-        "approveAsYourself": "Slack’te kendi hesabınızla onay verin. Onayı başka bir tarayıcıda mı vereceksiniz?",
-        "waitingAdmin": "Yeni uygulamalar yönetici onayı gerektiriyorsa {{name}} onay verildiğinde çalışma alanına katılır. İstek reddedilirse “Yeniden kur” seçeneği aynı uygulamayı kullanır.",
-        "newLink": "Yeni bağlantı al",
-        "linkCopied": "Bağlantı kopyalandı",
-        "copyLink": "Bağlantıyı kopyala",
-        "linkUntil": "({{time}} saatine kadar yalnızca bir kez kullanılabilir).",
-        "linkOnce": "(tek kullanımlıktır).",
-        "tryIt": "Herhangi bir kanalda veya doğrudan mesajda deneyin",
-        "preview": {
-          "label": "Slack’te soru sormak için @{{name}} yazarak bottan bahsedin.",
-          "now": "şimdi",
-          "you": "Siz",
-          "ask": "<mention/> bu yazışmayı özetle",
-          "reply": "Hemen ilgileniyorum."
-        },
-        "connectAnother": "Başka bir Slack çalışma alanı bağla",
-        "continue": "Kuruluma devam et",
-        "connect": "Slack’e bağlan",
-        "openInSlack": "Slack’te mesaj gönder",
-        "cancel": "İptal",
-        "prepare": "Bu botun Slack uygulamasını kurmak için devam edin, ardından Slack'te onaylayın."
-      },
-      "connection": {
-        "appSettings": "Slack uygulama ayarları",
-        "removeNote": "Bağlantıyı kaldırırsanız Slack’ten yeni iş gelmez. Uygulama Slack’ten silinmez.",
-        "none": "Henüz Slack’te değil.",
-        "add": "Slack’e ekle",
-        "waiting": "Slack’te kurulumun tamamlanması bekleniyor.",
-        "unfinished": "Slack kurulumu tamamlanmadı.",
-        "finish": "Kurulumu tamamla",
-        "removeConfirm": "Kaldır",
-        "update": "Slack’te güncelle",
-        "installedBy": "Kuran: {{installer}}",
-        "removeFromTitle": "{{name}}, {{place}} konumundan kaldırılsın mı?",
-        "signIn": "Oturum aç",
-        "updatePermissions": "Slack izinlerini güncelle…"
-      },
-      "token": {
-        "open": "Yapılandırma belirteci al",
-        "step1": "Slack uygulama ayarlarında “Your App Configuration Tokens” bölümünü bulun ve “Generate Token”ı seçin.",
-        "step2": "Botunuz için çalışma alanını seçin.",
-        "step3": "Yenileme belirtecini (Refresh Token) kopyalayıp aşağıya yapıştırın.",
-        "kept": "Orca Cloud, bu çalışma alanındaki sonraki botlarınızın yeniden kullanabilmesi için bu belirteci şifreli olarak saklar.",
-        "label": "Yapılandırma yenileme belirteci",
-        "accessPasted": "Bu, erişim belirteci (Access Token). Yanındaki yenileme belirtecini (Refresh Token) kopyalayın.",
-        "openSettings": "Slack uygulama ayarlarını aç",
-        "generate": "Bu çalışma alanı için belirteç oluştur",
-        "copyRefresh": "Yenileme belirtecini (Refresh Token) kopyala",
-        "linkCopied": "Slack uygulama ayarları bağlantısı kopyalandı",
-        "copyFailed": "{{url}} kopyalanamadı"
-      },
-      "workspaces": {
-        "otherTeam": "Bu belirteç başka bir çalışma alanına ait. Orca belirteci o çalışma alanı için saklar.",
-        "reconnected": "Slack çalışma alanı yeniden bağlandı.",
-        "reconnectTitle": "Slack çalışma alanını yeniden bağla",
-        "reconnectFor": "Çalışma alanı {{teamId}}",
-        "reconnect": "Yeniden bağlan",
-        "forgotten": "Kayıtlı belirteç kaldırıldı. Mevcut botlar Slack’te kalır. Bu çalışma alanına yeni bot eklemek için yeni bir belirteç gerekir.",
-        "description": "Orca Cloud, her botun Slack uygulamasını oluşturabilmek için çalışma alanı başına bir şifreli belirteç saklar.",
-        "forget": "Unut",
-        "title": "Slack çalışma alanları",
-        "descriptionFor": "Orca Cloud, {{account}} hesabı için her çalışma alanında bir şifreli belirteç saklar. Bu belirteçle kurulan botların sahibi, bağlantıyı kuran Slack kullanıcısıdır.",
-        "installedBy": "{{bot}} · Kuran: @{{user}}"
-      },
-      "errors": {
-        "notAToken": "Bu bir yapılandırma yenileme belirteci değil. Doğru belirteç xoxe- ile başlar.",
-        "grantExpired": "Slack artık bu çalışma alanının belirtecini kabul etmiyor. Yeni bir belirteç oluşturup buraya yapıştırın.",
-        "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
-        "slackUnavailable": "Slack yanıt vermedi. Yeniden deneyin.",
-        "slackRefused": "Slack uygulamanın kurulmasına izin vermedi.",
-        "slackRefusedReason": "Slack uygulamanın kurulmasına izin vermedi: {{reason}}",
-        "unknownBot": "Bu bot henüz Orca Cloud’da görünmüyor. Bir dakika sonra yeniden deneyin.",
-        "wrongWorkspace": "Bu botun Slack uygulaması başka bir çalışma alanında. Önce uygulamayı Slack’ten kaldırın.",
-        "notInstalled": "Önce bu botu Slack’e ekleyin.",
-        "signedOut": "Slack’i bağlamak için Orca Cloud’da oturum açın.",
-        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "handOffExpired": "Bu aktarımın süresi dolmuş veya bağlantı zaten kullanılmış. Yeniden deneyin.",
-        "tripExpired": "Slack işlemi tamamlanamadı. Daha yeni bir oturum açma işlemi bunun yerini almış olabilir. Yeniden başlayın.",
-        "wrongAccount": "Bu oturum açma işlemi başka bir Orca hesabından başlatıldı. Bu hesaptan Slack ile yeniden oturum açın."
-      },
-      "howToAsk": "Bir kanalda <code>@{{name}}</code> yazarak bottan bahsedin veya bota doğrudan mesaj gönderin.",
-      "handOff": {
-        "confirmMac": "Bu Mac’teki Orca, Slack uygulamasını {{email}} hesabının belirteciyle oluşturur. {{host}} yalnızca bu botun uygulamasına erişebilir.",
-        "confirm": "Bu bilgisayardaki Orca, Slack uygulamasını {{email}} hesabının belirteciyle oluşturur. {{host}} yalnızca bu botun uygulamasına erişebilir.",
-        "offerMac": "Bu Mac’te Orca oturumu {{email}} hesabıyla açık. Bu hesabın {{workspace}} için zaten bir belirteci var.",
-        "offer": "Bu bilgisayarda Orca oturumu {{email}} hesabıyla açık. Bu hesabın {{workspace}} için zaten bir belirteci var.",
-        "use": "Bunu kullan →",
-        "question": "Bunun yerine {{device}} cihazınızdaki Slack oturumu kullanılsın mı?",
-        "firstQuestion": "{{device}} cihazınızda Slack oturumu zaten açık. Bu oturum kullanılsın mı?",
-        "useDevice": "{{device}} oturumunu kullan",
-        "questionHere": "Bunun yerine bu bilgisayardaki Slack oturumu kullanılsın mı?",
-        "firstQuestionHere": "Bu bilgisayarda Slack oturumu zaten açık. Bu oturum kullanılsın mı?",
-        "useHere": "Bu bilgisayarın oturumunu kullan",
-        "anotherWay": "Başka bir yolla kur"
-      },
-      "postAs": {
-        "orcaUser": "Orca kullanıcısı",
-        "thisComputer": "Bu bilgisayar",
-        "caption": "Bu botun Slack yazışmalarında",
-        "approve": "Slack’te onayla",
-        "cancel": "İptal",
-        "viaOrca": "{{name}} (Orca aracılığıyla)",
-        "app": "UYGULAMA",
-        "sample": "Ondan sonra yayımla",
-        "line": "Orca’dan bir Slack yazışmasına verdiğiniz yanıt <picker>{{name}}</picker> adına gönderilir",
-        "waitingOn": "{{name}} adına gönderim yapabilmek için {{installer}} kullanıcısının Slack’te onay vermesi gerekiyor.",
-        "waiting": "{{name}} adına gönderim yapabilmek için Slack’te onay gerekiyor."
-      },
-      "mentionLine": "Bir kanalda veya doğrudan mesajda <code>@{{name}}</code> yazarak bottan bahsedin.",
-      "reconnect": {
-        "expiredTitle": "Slack belirtecinin süresi doldu",
-        "whyMine": "Her bilgisayar kendi Slack belirtecini saklar. Slack artık {{email}} hesabının kullandığı belirteci kabul etmiyor.",
-        "whyHost": "Her bilgisayar kendi Slack belirtecini saklar. Slack artık {{host}} üzerinde kullanılan belirteci kabul etmiyor.",
-        "why": "Slack artık bu çalışma alanının kayıtlı belirtecini kabul etmiyor.",
-        "submit": "Yeniden bağlan",
-        "about": "Slack belirteçleri hakkında",
-        "kept": "Orca Cloud, buradaki sonraki botlarınızın yeniden kullanabilmesi için yeni belirteci şifreli olarak saklar.",
-        "mineMac": "Bu Mac’teki belirtecin süresi doldu. Yeni bir belirteç yapıştırın.",
-        "mine": "Bu bilgisayardaki belirtecin süresi doldu. Yeni bir belirteç yapıştırın.",
-        "paste": "Yeniden bağlanmak için yeni bir belirteç yapıştırın.",
-        "expiredOnTitle": "{{host}} üzerindeki Slack oturumunun süresi doldu",
-        "signInAgain": "Yeniden oturum aç",
-        "neededTitle": "Slack bu çalışma alanı için bir belirteç gerektiriyor",
-        "whyNeeded": "Orca’nın bu çalışma alanı için çalışan bir Slack belirteci yok.",
-        "pasteNeeded": "Devam etmek için bir belirteç yapıştırın.",
-        "continue": "Devam et"
-      },
-      "problem": {
-        "reconnecting": "{{host}} bağlantısının yeniden kurulması bekleniyor…",
-        "reconnectingNext": "{{host}} yeniden bağlandığında Orca, Slack'i tekrar kontrol eder.",
-        "offline": "Orca, {{host}} sunucusuna ulaşamıyor.",
-        "offlineNext": "{{host}} üzerinde Orca'nın çalıştığını kontrol edip yeniden bağlanın. {{host}} yeniden bağlandığında Orca, Slack'i tekrar kontrol eder.",
-        "otherUser": "Bağlantıyı başka bir Slack hesabı onayladı.",
-        "otherUserNext": "Slack bağlantısını başka bir hesap onayladığı için {{bot}} sizin adınıza işlem yapamıyor. Yeni bir bağlantı alın ve kendi Slack hesabınızda oturum açtıktan sonra onaylayın.",
-        "expired": "Slack oturum açma işlemi tamamlanmadı.",
-        "expiredNext": "Slack bağlantısının süresi, bağlantı onaylanmadan doldu.",
-        "tokenRejected": "Slack bu çalışma alanının belirtecini reddetti.",
-        "tokenRejectedNext": "Slack uygulaması kaldırılmış veya belirteç iptal edilmiş olabilir. {{bot}} kurulumunu yinelemek için belirteci değiştirin.",
-        "reconnect": "Yeniden bağlan",
-        "replaceToken": "Belirteci değiştir",
-        "details": "Ayrıntılar",
-        "reconnectFailed": "Orca hâlâ {{host}} sunucusuna ulaşamıyor."
-      },
-      "approve": {
-        "noteUntil": "{{time}} saatine kadar, yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın; Orca Cloud onayı {{host}} sunucusuna iletir.",
-        "note": "Yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın; Orca Cloud onayı {{host}} sunucusuna iletir.",
-        "noteUntilHere": "{{time}} saatine kadar, yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın.",
-        "noteHere": "Yalnızca bir kez çalışır. Orada Slack’e kendi hesabınızla giriş yapın.",
-        "linkLabel": "Slack onay bağlantısı",
-        "copied": "Kopyalandı",
-        "copyFailed": "Bağlantı kopyalanamadı. Bunun yerine alandaki bağlantıyı kopyalayın."
-      },
-      "connect": {
-        "linked": "Slack bağlandı."
-      },
-      "setupTitle": "Slack'i kur"
-    },
     "whoCanAsk": {
       "searching": "Aranıyor…",
       "incomplete": "Listede herkes görünmüyor. Birini bulmak için adına göre arayın.",
       "add": "Ekle",
       "you": "Siz",
       "owner": "Sahip",
-      "needsSlack": "Çalışma alanınızdan kişi seçebilmek için önce {{name}} botunu Slack’e ekleyin.",
-      "outsiders": "{{workspace}} çalışma alanındaki diğer kişilere, size başvurmalarını isteyen özel bir mesaj gönderilir.",
       "removePerson": "{{name}} adlı kişiyi kaldır",
       "showMore": "{{count}} tane daha göster",
       "selectedHeading": "Seçili",
@@ -33248,10 +31748,6 @@
       "selected": "{{count}} seçili",
       "addOne": "1 kişi ekle",
       "addMany": "{{count}} kişi ekle",
-      "searchIn": "{{workspace}} çalışma alanında kişi ara",
-      "peopleIn": "{{workspace}} çalışma alanındaki kişiler",
-      "noOneNamed": "{{workspace}} çalışma alanında “{{query}}” adlı kimse yok",
-      "noMatchDetail": "{{workspace}} adlı Slack çalışma alanındaki üyeleri, konukları ve diğer kuruluşlardan katılan kişileri ekleyebilirsiniz. Bunların dışındaki kişilere, size başvurmalarını isteyen özel bir mesaj gönderilir.",
       "cap": "Buraya en fazla {{count}} kişi eklenebilir.",
       "saving": "Kaydediliyor…",
       "retry": "Yeniden deneyin",
@@ -33338,7 +31834,6 @@
       "description": "{{name}} botunun ana sohbeti {{agent}} ile baştan başlar. Mevcut sohbet geçmişte saklanır.",
       "kept": "Korunanlar: ruh, bellek, otomasyonlar, bağlayıcılar",
       "notKept": "Korunmayan: mevcut konuşma",
-      "threads": "Orca’da zaten bir sohbeti olan Slack yazışmaları aynı ajanı kullanmaya devam eder",
       "action": "{{agent}} ajanına geç"
     },
     "avatar": {
@@ -33376,226 +31871,19 @@
     },
     "linear": {
       "connection": {
-        "unlinked": "{{workspace}} çalışma alanındaki Linear hesabınızı bağlamak için kurulumu tamamlayın.",
-        "removeNote": "{{workspace}} çalışma alanındaki kişiler artık bota sorun atayamaz. Botun Linear kullanıcı listesi temizlenir. Orca bu çalışma alanında kurulu kalır.",
-        "removeConfirm": "Kaldır",
-        "finishSetup": "Kurulumu tamamla"
-      },
-      "setup": {
-        "copied": "Bağlantı kopyalandı.",
-        "copyForAdmin": "Yönetici bağlantısını kopyala",
-        "close": "Kapat",
-        "checking": "Linear denetleniyor…",
-        "retry": "Yeniden deneyin",
-        "install": "Orca henüz {{workspace}} çalışma alanında kurulu değil. Bir Linear yöneticisinin Orca’yı herkes için bir kez kurması yeterlidir.",
-        "installing": "Kurulum bekleniyor…",
-        "noInstallYet": "Orca o çalışma alanında henüz kurulu değil.",
-        "finish": "Tamam",
-        "title": "{{name}} botunu Linear’a ekle",
-        "titleOn": "Linear’da {{name}}",
-        "isOn": "{{name}} Linear’a bağlı",
-        "connectTitle": "Linear'ı bağla",
-        "tryIt": "Herhangi bir Linear sorununda deneyin",
-        "orLabel": "veya etiketi ekleyin",
-        "actsOnHost": "Orca, {{host}} üzerinden bu Linear kullanıcısı adına işlem yapar.",
-        "actsAsYou": "Orca bu bilgisayardan Linear’da sizin adınıza işlem yapar."
-      },
-      "whoCanAsk": {
-        "outsiders": "{{workspace}} çalışma alanındaki diğer kişilere, size başvurmalarını isteyen herkese açık bir yanıt gönderilir.",
-        "needsSetup": "{{workspace}} çalışma alanındaki Linear hesabınızı bağlamak için kurulumu tamamlayın. Ardından kişileri buradan seçin.",
-        "noMatchDetail": "{{workspace}} adlı Linear çalışma alanının üyelerini ve konuklarını ekleyebilirsiniz. Diğer kişilere, size başvurmalarını isteyen herkese açık bir yanıt gönderilir."
-      },
-      "account": {
-        "defaultBot": "İsteklerim için varsayılan bot",
-        "askEachTime": "Hangi bot olduğunu sor",
-        "otherComputer": "Başka bir bilgisayardaki bot",
-        "title": "Linear",
-        "description": "Linear’ın hangi isteklerin size ait olduğunu belirlemek için kullandığı, her çalışma alanındaki Linear hesabınız.",
-        "linkedAs": "{{name}} olarak bağlandı",
-        "unlink": "Bağlantıyı kaldır",
-        "linkHelp": "Linear hesabınızı bağlamak veya başka bir Orca hesabından buraya taşımak için bir botun Bağlayıcılar bölümünden Linear’ı bağlayın.",
-        "descriptionOnHost": "{{host}} üzerindeki botların sahibi olan ve adına işlem yaptıkları Linear kullanıcısı. Oturum bilgileri {{host}} üzerinde kalır.",
-        "reconnect": "Yeniden bağlan",
-        "linkFromApp": "Linear hesabınızı {{host}} ile eşleştirilmiş bir bilgisayarda Orca üzerinden bağlayın."
-      },
-      "errors": {
-        "off": "Linear desteği yakında geliyor.",
-        "notLinked": "Hesabınızı bağlamak için bir botun Bağlayıcılar bölümünden Linear’ı bağlayın.",
-        "alreadyLinked": "Bu Orca hesabı, o çalışma alanında başka bir Linear kullanıcısına bağlı. Önce Ayarlar › Botlar › Linear bölümünden mevcut bağlantıyı kaldırın.",
-        "notAMember": "Linear çalışma alanından kişi seçebilmek için o alanın tam üyesi olmanız gerekir.",
-        "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
-        "unavailable": "Linear yanıt vermedi. Yeniden deneyin.",
-        "signedOut": "Linear’ı bağlamak için Orca Cloud’da oturum açın.",
-        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "wrongAccount": "Oturum açma işlemi başka bir Orca hesabından başlatılmış. Linear’ı bu hesaptan yeniden bağlayın.",
-        "replaced": "Linear bağlantısı tamamlanmadı. Sonradan başlatılan bir Linear veya GitHub bağlantısı bu işlemin yerini almış olabilir. Baştan başlayın."
-      },
-      "howToAsk": "Bir sorunda <code>@Orca {{handle}}</code> yazarak bottan bahsedin veya <code>bot:{{handle}}</code> etiketini ekleyin.",
-      "connect": {
-        "who": "{{workspace}} çalışma alanında {{name}}",
-        "button": "Linear'ı bağla",
-        "waiting": "Linear oturumunu açma işlemini tarayıcınızda tamamlayın…",
-        "turnOn": "{{name}} özelliğini aç",
-        "connected": "Linear bağlandı.",
-        "stuck": "Linear’da “Could not find OAuth client” hatasını mı görüyorsunuz? Orca’nın Linear uygulaması henüz bu çalışma alanına açık değil. Uygulamanın sahibi olan çalışma alanının bir yöneticisi, uygulamayı herkese açık hâle getirmeli.",
-        "another": "Başka bir çalışma alanı kullan",
-        "pick": "Bir Linear çalışma alanı seçin.",
-        "pickWorkspace": "Oturum açıp {{name}} botunun çalışacağı Linear çalışma alanını seçin."
-      },
-      "signOut": {
-        "title": "{{workspace}} çalışma alanındaki oturum kapatılsın mı?",
-        "one": "{{bots}} şu anda orada yanıt veriyor. Bu çalışma alanında yeniden oturum açana kadar yanıt vermeyecek.",
-        "many": "{{bots}} şu anda orada yanıt veriyor. Bu çalışma alanında yeniden oturum açana kadar yanıt vermeyecekler."
+        "removeConfirm": "Kaldır"
       }
     },
     "github": {
-      "whoCanAsk": {
-        "search": "GitHub kullanıcı adına göre ara",
-        "outsiders": "GitHub’daki diğer kişilere, size başvurmalarını isteyen herkese açık bir yanıt gönderilir.",
-        "needsSetup": "GitHub hesabınızı bağlamak için kurulumu tamamlayın. Ardından kişileri buradan seçin.",
-        "found": "GitHub’daki kişiler",
-        "noUser": "“{{query}}” adlı bir GitHub kullanıcısı yok",
-        "exactOnly": "GitHub’da birini bulmak için kullanıcı adını eksiksiz yazın.",
-        "typeUsername": "GitHub kullanıcı adını yazın"
-      },
-      "connection": {
-        "description": "{{repos}} · @{{login}} olarak oturum açıldı",
-        "unlinked": "GitHub hesabınızı bağlamak için GitHub ile oturum açın.",
-        "notInstalled": "@{{login}} olarak oturum açtınız. Orca uygulamasını çalışmasına izin verdiğiniz repository'lere kurun.",
-        "removeNote": "Kullanıcılar artık GitHub üzerinden bota istekte bulunamaz. Botun GitHub kullanıcı listesi temizlenir. Orca uygulaması kurulu kalır.",
-        "removeConfirm": "Kaldır",
-        "finishSetup": "Kurulumu tamamla",
-        "orgDescription": "{{repos}} · @{{login}} olarak oturum açıldı",
-        "addAccount": "Başka bir GitHub hesabı ekle",
-        "refresh": "Yenile"
-      },
-      "setup": {
-        "close": "Kapat",
-        "checking": "GitHub denetleniyor…",
-        "retry": "Yeniden deneyin",
-        "installing": "Kurulumun tamamlanması veya kuruluş sahiplerinden birinin onay vermesi bekleniyor…",
-        "finish": "Tamam",
-        "pushesAsYou": "{{name}} bu bilgisayardan sizin Git oturumunuzu kullanarak kod gönderir.",
-        "addMore": "Repository veya kuruluş ekle",
-        "checkingInstalls": "GitHub’daki değişiklikler kontrol ediliyor…",
-        "noChanges": "GitHub’dan henüz yeni repository veya kuruluş gelmedi.",
-        "titleOn": "GitHub’da {{name}}",
-        "repositories": "Repository'ler",
-        "isOn": "{{name}} GitHub’a bağlı",
-        "new": "Yeni",
-        "openAgain": "Yeniden aç",
-        "added": "GitHub’dan eklenenler: {{names}}.",
-        "pushesOnHost": "{{name}}, {{host}} üzerinden kendi Git kimlik bilgilerini kullanarak kod gönderir.",
-        "tryIt": "Herhangi bir sorunda veya PR'da deneyin",
-        "preview": {
-          "label": "{{name}} botuna soru sormak için bir sorunda veya pull request'te {{command}} yazın. Örneğin “{{command}} {{ask}}” yazarsanız {{name}} şu yanıtı verir: “{{reply}}”.",
-          "commented": "az önce yorum yaptı",
-          "ask": "bu PR’ı incele",
-          "bot": "bot",
-          "reply": "Hemen ilgileniyorum."
-        },
-        "connectTitle": "GitHub’a bağlan",
-        "manage": "Yönet",
-        "cancel": "İptal",
-        "installApp": "Uygulamayı yükle",
-        "add": "Ekle",
-        "addTitle": "{{name}} ekle",
-        "addShort": "Ekle",
-        "allRepos": "Tüm repolar",
-        "repoCount_one": "{{count}} repo",
-        "repoCount_other": "{{count}} repo",
-        "finishInYourBrowser": "Tarayıcınızda tamamlayın…",
-        "whoCanAsk": "Kimler sorabilir"
-      },
-      "account": {
-        "defaultBot": "İsteklerim için varsayılan bot",
-        "askEachTime": "Hangi bot olduğunu sor",
-        "otherComputer": "Başka bir bilgisayardaki bot",
-        "title": "GitHub",
-        "description": "Botlarınızın hangi yorumların size ait olduğunu anlamak için kullandığı GitHub hesabınız.",
-        "linked": "Bu Orca hesabına bağlı",
-        "unlink": "Bağlantıyı kaldır",
-        "unlinked": "Hesabınızı bağlamak için bir botun Bağlayıcılar bölümünden GitHub’ı ekleyin.",
-        "descriptionOnHost": "{{host}} üzerindeki botların sahibi olan ve adına işlem yaptıkları GitHub kullanıcısı.",
-        "descriptionPlural": "Botlarınızın hangi yorumların size ait olduğunu anlamak için kullandığı GitHub hesaplarınız.",
-        "descriptionOnHostPlural": "{{host}} üzerindeki botların sahibi olan ve adına işlem yaptıkları GitHub kullanıcıları.",
-        "linkedAs": "{{login}} olarak bağlandı",
-        "reconnect": "Yeniden bağlan",
-        "linkFromApp": "GitHub hesabınızı {{host}} ile eşleştirilmiş bir bilgisayarda Orca üzerinden bağlayın.",
-        "linkedOnHost": "{{host}} üzerinde kullanılan Orca hesabına bağlı"
-      },
-      "errors": {
-        "off": "GitHub desteği yakında geliyor.",
-        "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
-        "unavailable": "GitHub yanıt vermedi. Yeniden deneyin.",
-        "signedOut": "GitHub’ı bağlamak için Orca Cloud’da oturum açın.",
-        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "wrongAccount": "Oturum açma işlemi başka bir Orca hesabından başlatılmış. Bu Orca hesabından GitHub ile yeniden oturum açın.",
-        "alreadyLinked": "Bu Orca hesabı başka bir GitHub kullanıcısına bağlı. Önce Ayarlar › Botlar › GitHub bölümünden mevcut bağlantıyı kaldırın.",
-        "replaced": "GitHub bağlantısı tamamlanmadı. Sonradan başlatılan bir Linear veya GitHub bağlantısı bu işlemin yerini almış olabilir. Baştan başlayın."
-      },
-      "howToAsk": "Bir sorunda veya pull request'te <code>{{mention}} {{handle}} …</code> yazarak bottan bahsedin.",
-      "allRepositories": "{{account}} hesabındaki tüm repository'ler",
-      "connect": {
-        "button": "GitHub’a bağlan",
-        "waiting": "GitHub oturumunu açma işlemini tarayıcınızda tamamlayın…",
-        "requested": "Kuruluş sahiplerinden birine Orca uygulaması için onay isteği gönderildi.",
-        "notInstalled": "Orca uygulaması henüz hiçbir repository'nizde kurulu değil.",
-        "connected": "GitHub bağlandı.",
-        "pickRepositories": "Oturum açıp {{name}} botunun hangi repository'lerde çalışabileceğini seçin.",
-        "readsOnly": "Orca yalnızca GitHub kullanıcı adınızı ve kullanıcı kimliğinizi okur.",
-        "ipAllowList": "Kuruluşunuzun IP izin listesi Orca'yı engelliyor. GitHub kuruluş ayarlarınızda IP allow list altında \"Enable IP allow list configuration for installed GitHub Apps\" seçeneğini açın."
-      },
-      "allRepositoriesShort": "tüm repository'ler",
-      "signOut": {
-        "title": "@{{login}} hesabının GitHub oturumu kapatılsın mı?",
-        "one": "{{bots}} şu anda GitHub’da yanıt veriyor. @{{login}} olarak yeniden oturum açana kadar yanıt vermeyecek.",
-        "many": "{{bots}} şu anda GitHub’da yanıt veriyor. @{{login}} olarak yeniden oturum açana kadar yanıt vermeyecekler."
-      },
       "pill": {
-        "saved": "GitHub değişikliklerinizi kaydetti",
-        "addedRepositories_one": "{{count}} repository eklendi",
-        "addedRepositories_other": "{{count}} repository eklendi",
-        "added": "{{names}} eklendi",
-        "adding": "<name/> GitHub’a ekleniyor",
-        "stop": "{{name}} botunu GitHub’a ekleme işlemini durdur",
         "expand": "Genişlet",
         "stopTip": "Durdur"
-      },
-      "repositoriesIn": "{{accounts}} hesaplarındaki repository'ler",
-      "repositoryCount_one": "{{accounts}} hesaplarında {{count}} repository",
-      "repositoryCount_other": "{{accounts}} hesaplarında {{count}} repository",
-      "ghSignedOut": {
-        "thisComputer": "bu bilgisayar",
-        "status": "{{host}} üzerindeki gh oturumu kapalı",
-        "line": "{{host}} üzerindeki gh oturumu kapalı. Orada <code>gh auth login</code> komutunu çalıştırın.",
-        "copy": "{{text}} komutunu kopyala"
       }
-    },
-    "accessRequest": {
-      "toast": "{{person}}, {{name}} botuna erişim istedi",
-      "toastMany": "{{count}} kişi botlarınıza erişim istedi",
-      "review": "İncele",
-      "reviewButton": "İncele…",
-      "heading": "Erişim izni istiyor",
-      "decline": "Reddet",
-      "full": "{{person}} adlı kişiyi eklemeden önce listeden birini kaldırın.",
-      "notOwner": "Bu istek başka bir Orca hesabına ait. İncelemek için botun sahibi olarak oturum açın.",
-      "expired": "Bu istek daha önce açılmış veya süresi dolmuş. Bekleyen istekleri görmek için botun ayarlarını açın.",
-      "failed": "İstek açılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-      "notHere": "Bu istek başka bir bilgisayarda çalışan bir bot için. Bağlantıyı botun çalıştığı bilgisayarda açın.",
-      "decideFailed": "Yanıtınız kaydedilemedi. Yeniden deneyin."
     },
     "connect": {
       "cancel": "İptal",
       "signedInAs": "{{who}} olarak oturum açıldı",
-      "notYou": "Siz değil misiniz?",
-      "signOut": {
-        "twoBots": "{{first}} ve {{second}}",
-        "botsAndOneOther": "{{first}}, {{second}} ve 1 kişi daha",
-        "botsAndOthers": "{{first}}, {{second}} ve {{others}} kişi daha",
-        "action": "Oturumu kapat"
-      }
+      "notYou": "Siz değil misiniz?"
     },
     "connector": {
       "howToAsk": "Nasıl istekte bulunulur?",
@@ -33732,16 +32020,6 @@
       "toolConnected": "{{count}} uygulama bağlı · {{custody}}",
       "keyRejected": "Anahtar kabul edilmedi",
       "keyRejectedRow": "Anahtar değiştirilene kadar {{bot}} botunun tüm Composio uygulamaları duraklatıldı. Bağlantılarınız Composio’da korunur.",
-      "events": {
-        "title": "{{trigger}} tetiklendiğinde Composio, {{bot}} botunu çağırsın",
-        "replaceNote": "Composio projeniz şu anda olayları başka bir adrese gönderiyor. Kurulumu tamamlarsanız olaylar buraya gönderilir; önceki adrese artık ulaşmaz.",
-        "replace": "Değiştir ve kur",
-        "setUp": "Kur",
-        "byHand": "Elle kurulum",
-        "done": "✓ Kuruldu",
-        "chosenByHand": "Bu adımı Composio’da yapıyorum",
-        "oneAddressNote": "Orca, oturumunuz için {{trigger}} tetikleyicisini etkinleştirir. Composio projenizdeki tüm olaylar tek bir adresten Orca’ya ulaşır ve her biri ilgili bota iletilir."
-      },
       "removeKey": {
         "title": "Composio anahtarınız kaldırılsın mı?",
         "description": "Botlarınız Composio uygulamalarına erişimini kaybeder. Uygulamalarınızdaki oturumlar Composio’da korunur.",
@@ -33768,13 +32046,6 @@
       "addTool": "Ekle",
       "checkLimit": "Yeniden kontrol et",
       "planLimitDetail": "Yeni bir ay başlayana veya başka bir plana geçene kadar Composio çağrıları durdurur.",
-      "byHand": {
-        "copy": "{{bot}} botunun adresini kopyalayın.",
-        "paste": "Composio’da proje ayarlarını açın. “Webhooks” bölümüne gidip adresi yapıştırın.",
-        "open": "Composio’yu aç",
-        "done": "Tamam",
-        "doneNote": "Ardından Orca, {{trigger}} tetikleyicisini etkinleştirir ve Composio’nun imzalama anahtarını kaydeder."
-      },
       "disconnectTitle": "{{app}} bağlantısı kesilsin mi?",
       "disconnectNote": "{{bot}} artık {{app}} uygulamasını kullanamaz. İstediğiniz zaman yeniden bağlayabilirsiniz.",
       "viaComposio": "Composio üzerinden",
@@ -33807,7 +32078,6 @@
       "hidePaused": "Duraklatılan botları gizle",
       "hideSleepingWorkers": "Uykudaki alt ajanları gizle",
       "hideSleepingWorkersAria": "Botun alt ajanlarına ait çalışma alanlarında çalışan bir işlem yoksa bu alanları gizle",
-      "hideShared": "Paylaşılan ajanları gizle",
       "hideSleepingBots": "Uykudaki botları gizle",
       "hideSleepingBotsAria": "Çalışan işi, sizi bekleyen işi veya okunmamış öğesi olmayan botları gizle",
       "noneMatch": "Bu filtrelerle eşleşen bot yok.",
@@ -33950,134 +32220,12 @@
       }
     },
     "teamShare": {
-      "shareWithTeammates": "Ekip arkadaşlarıyla paylaş…",
-      "addLabel": "Kişi ekle",
-      "done": "Bitti",
-      "emailNotSent": "E-posta henüz gönderilmedi",
-      "invite": "{{email}} kişisini davet et",
-      "inviteActions": "{{name}} için davet işlemleri",
-      "invited": "Davet edildi",
-      "noMatch": "{{query}} için eşleşme yok",
-      "owner": "Sahip",
-      "peopleWithAccess": "Erişimi olan kişiler",
-      "remove": "Kaldır",
-      "removePerson": "{{name}} kişisini kaldır",
-      "resendInvite": "Daveti yeniden gönder",
-      "suggestions": "Öneriler",
-      "thisComputer": "bu bilgisayar",
-      "title": "{{name}} öğesini paylaş",
-      "you": "{{name}} (siz)",
-      "declined": "Reddedildi",
-      "personActions": "{{name}} için işlemler",
-      "shareAgain": "Yeniden paylaş",
-      "cancel": "İptal",
-      "shareStaged": "Paylaş",
-      "discardOne": "{{name}} adlı kişiye erişim verilmeyecek.",
-      "discardMany": "Bu kişilere erişim verilmeyecek.",
-      "discard": "Vazgeç",
-      "keepEditing": "Düzenlemeye devam et",
-      "discardTitleOne": "Davetten vazgeçilsin mi?",
-      "discardTitleMany": "{{count}} davetten vazgeçilsin mi?",
-      "removeAccess": {
-        "title": "{{name}} adlı kişinin erişimi kaldırılsın mı?",
-        "body": "{{firstName}} artık {{agent}} ajanına erişemeyecek ve cihazlarının bağlantısı kesilecek. Bilgisayarınızdaki çalışma alanı terminalleriyle birlikte kapanacak ve bu kişi için oluşturulan otomasyonlar duraklatılacak. Sohbetleri kalacak.",
-        "confirm": "Erişimi kaldır"
-      },
-      "addPlaceholderOrca": "E-posta veya Orca hesabı",
-      "namesAnd": " ve ",
-      "namesAndOneOther": "{{first}}, {{second}} ve 1 kişi daha",
-      "namesAndOthers": "{{first}}, {{second}} ve {{count}} kişi daha",
-      "accessWarning": "Paylaştığınız kişiler, sizinle aynı erişim düzeyine sahip olarak {{name}} aracılığıyla {{host}} ana makinesini ve hesaplarınızı kullanır.",
-      "back": "Geri",
-      "give": {
-        "files": "Komut çalıştırabilir ve tüm dosyalarınızı değiştirebilir",
-        "accounts": "GitHub ve Google gibi hesaplarınızı kullanabilir",
-        "chats": "{{name}} adlı kişinin tüm sohbetlerini, sizinkiler de dahil, okuyabilir",
-        "titleOne": "Bilgisayarınızdaki {{name}} için {{person}} adlı kişiye erişim verilsin mi?",
-        "titleMany": "Bilgisayarınızdaki {{name}} için {{count}} kişiye erişim verilsin mi?",
-        "confirm": "Erişim ver",
-        "warning": "Bu bilgisayarda sizinle aynı erişime sahip olacaklar."
-      },
-      "teammate": "Ekip arkadaşı"
-    },
-    "sharingPage": {
-      "teammates": "Ekip arkadaşları",
-      "add": "Ekle",
-      "copyLink": "Kopya paylaş",
-      "createCopyLink": "Kopya bağlantısı oluştur",
-      "anyoneCanCopy": "Bağlantıya sahip herkes bir kopya oluşturabilir",
-      "linkActions": "Bağlantı işlemleri",
-      "changeIncluded": "Nelerin dahil olduğunu değiştir…",
-      "stopSharing": "Paylaşımı durdur…",
-      "allYourLinks": "Tüm bağlantıların",
-      "alreadyUpToDate": "Bağlantı zaten güncel"
+      "owner": "Sahip"
     },
     "discord": {
-      "errors": {
-        "capacityReached": "Orca şu anda daha fazla Discord sunucusuna eklenemiyor. Daha sonra yeniden deneyin.",
-        "off": "Discord henüz kullanılamıyor.",
-        "notAllowed": "Bu Orca hesabı için Discord henüz etkin değil.",
-        "notLinked": "Önce Discord hesabınızı bağlayın, ardından yeniden deneyin.",
-        "notInstalled": "Orca bu Discord sunucusunda yüklü değil.",
-        "notConnected": "Bu Discord sunucusunun bağlantısı zaten kesilmiş.",
-        "notAMember": "Bağlı Discord hesabınız bu sunucunun üyesi olmalıdır.",
-        "replaced": "Discord oturum açma işlemi tamamlanmadı. Daha yeni bir oturum açma işlemi bunun yerini almış olabilir. Yeniden başlayın.",
-        "wrongAccount": "Bu oturum açma işlemi başka bir Orca hesabından başlatıldı. Discord'u bu hesaptan yeniden bağlayın.",
-        "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
-        "unavailable": "Discord yanıt vermedi. Yeniden deneyin.",
-        "signedOut": "Discord'u bağlamak için Orca Cloud'da oturum açın.",
-        "unreachable": "Orca Cloud'a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
-      },
       "setup": {
-        "preview": {
-          "ask": "bugünkü dağıtımı özetle",
-          "label": "{{name}} botuna sormak için bir Discord kanalında {{command}} etiketleyin. Örneğin: “{{example}}”.",
-          "now": "şimdi",
-          "you": "Siz"
-        },
-        "title": "{{name}} adlı botu Discord'a ekle",
-        "workspaceCap": "{{name}}, Linear, GitHub ve Discord genelinde {{limit}} bağlayıcı çalışma alanı hakkından {{used}} tanesini kullanıyor (Discord, doğrudan mesajlar için de 1 hak kullanır). Başka bir sunucu eklemeden önce bir çalışma alanını kaldırın.",
-        "isOn": "{{name}}, Discord'da",
-        "connectTitle": "Discord'u bağla",
-        "checking": "Discord kontrol ediliyor…",
         "close": "Kapat",
-        "retry": "Yeniden dene",
-        "tryIt": "Orca'nın görebildiği herhangi bir kanalda deneyin",
-        "doneNote": "Şu anda yalnızca siz {{name}} adlı bota soru sorabilirsiniz. İstediğiniz zaman Bağlayıcılar bölümünden kişi veya Discord rolü ekleyebilirsiniz.",
-        "finish": "Bitti",
-        "copyInvite": "Davet bağlantısını kopyala",
-        "inviteNoteUntil": "{{time}} zamanına kadar tek kullanımlıktır. Orca, tanımadığı sunuculardan otomatik olarak ayrılır.",
-        "stillWaiting": "Discord yüklemesi hâlâ bekleniyor…",
-        "waitingInstall": "Discord'da Orca'yı sunucunuza eklemeyi tamamlayın…",
-        "newLink": "Yeni bağlantı al",
-        "step1Title": "Discord hesabınızı bağlayın",
-        "step1Desc": "{{name}} adlı botun hangi Discord hesabına ait olduğunu Orca'nın bilmesi için kendi tarayıcınızda Discord ile oturum açın. Bu adım kişiseldir ve paylaşılamaz.",
-        "step2Title": "Discord'a ekle",
-        "step2Desc": "Orca uygulamasını bir sunucuya yükleyin veya bir sunucu yöneticisiyle tek kullanımlık davet paylaşın.",
-        "existingServers": "Zaten yüklü olduğu sunucular",
-        "addToServer": "Ekle",
-        "step2InviteHint": "Yalnızca Orca uygulamasını yükler — hiç kimsenin Discord hesabını bağlamaz. Kendiniz onaylayın veya bu tek kullanımlık daveti bir sunucu yöneticisine gönderin.",
-        "preparingLink": "Davet bağlantısı hazırlanıyor…",
-        "addToDiscord": "Discord'a ekle",
-        "linkButton": "Discord'u bağla",
         "done": "Bitti"
-      },
-      "connect": {
-        "linked": "Discord bağlandı.",
-        "waiting": "Discord hesabını bağlama işlemini tarayıcınızda tamamlayın…"
-      },
-      "howToAsk": "Bir ileti dizisi başlatmak için kanalda <code>@Orca</code> etiketini kullanın veya doğrudan bu botu seçmek için <code>@Orca {{handle}}</code> yazın. Devam etmek için ileti dizisinde yanıt verin.",
-      "connection": {
-        "installedBy": "yükleyen: {{name}}",
-        "yourDefaultHere": "Buradaki varsayılanınız: {{name}}",
-        "removeSharedNote": "{{server}} sunucusundaki kişiler artık {{name}} adlı bota soru soramaz ve buradaki Discord kişileri ile rolleri temizlenir. Hesabınız {{server}} sunucusunda bağlı kalır; başka bir bilgisayar kullanmıyorsa Ayarlar › Discord bölümünden bağlantıyı kesin.",
-        "removeLastNote": "{{server}} sunucusundaki kişiler artık {{name}} adlı bota soru soramaz ve buradaki Discord kişileri ile rolleri temizlenir. Orca, {{server}} sunucusunun hesabınızla bağlantısını keser ve başka bir Orca hesabı hâlâ kullanıyorsa Discord'da kalır.",
-        "removeConfirm": "Kaldır",
-        "disconnectRetryHint": "{{error}} {{server}} sunucusunun bağlantısını Ayarlar › Discord bölümünden yeniden kesmeyi deneyebilirsiniz.",
-        "finishSetup": "Kurulumu tamamla",
-        "unlinked": "{{server}} sunucusunda yanıt vermek için Discord hesabınızı bağlayın.",
-        "notInstalled": "Orca, {{server}} sunucusunda yüklü değil.",
-        "keptOnOtherComputer": "{{server}} bağlı kaldı — başka bir bilgisayarda hâlâ kullanılıyor."
       },
       "whoCanAsk": {
         "deletedRole": "Silinmiş rol",
@@ -34085,38 +32233,8 @@
         "roleNote": "{{server}} sunucusunda {{roles}} rolüne sahip herkes {{name}} adlı bota soru sorabilir ve araçlarını kullanabilir. Onaylar için yine {{owner}} gerekir.",
         "addOneRole": "1 rol ekle",
         "addSelected": "{{count}} tane ekle",
-        "searchIn": "{{server}} sunucusunda Discord rolleri veya kişileri ara",
-        "rolesHeading": "Discord rolleri",
-        "peopleIn": "{{server}} sunucusunda görülenler",
-        "add": "Kişi veya Discord rolü ekle",
-        "noMatch": "“{{query}}” ile eşleşen rol veya kişi yok",
-        "noMatchDetail": "Orca'nın {{server}} sunucusunda gördüğü Discord rolleri ve kişiler eklenebilir. Diğer herkese size danışmalarını söyleyen bir yanıt gider.",
-        "outsiders": "{{server}} sunucusundaki diğer herkese size danışmalarını söyleyen bir yanıt gider.",
-        "needsSetup": "Discord'u bağlamak ve Orca'yı {{server}} sunucusuna yüklemek için kurulumu tamamlayın, ardından buradan rol veya kişi seçin.",
         "you": "siz"
-      },
-      "account": {
-        "title": "Discord",
-        "descriptionOnHost": "{{host}} üzerinde ad belirtmeden @Orca etiketini kullandığınızda seçilecek kişisel varsayılanınız.",
-        "description": "Her sunucu ve doğrudan mesajlar için, ad belirtmeden @Orca etiketini kullandığınızda seçilecek kişisel varsayılanınız.",
-        "disconnectTitle": "{{server}} sunucusunun bağlantısı kesilsin mi?",
-        "disconnectNote": "{{server}} sunucusunun Orca hesabınızla bağlantısını keser. Hesabınızdaki başka bir bilgisayarın bu sunucuyu hâlâ kullanmadığından emin olun. Başka bir Orca hesabı hâlâ kullanıyorsa Orca Discord'da kalır.",
-        "disconnect": "Bağlantıyı kes",
-        "dmAndFallback": "Doğrudan mesajlar ve yedek seçim",
-        "linkedAs": "@{{username}} olarak bağlandı",
-        "globalDefaultLabel": "Doğrudan mesajlar ve yedek seçim için varsayılanınız",
-        "noBotsInServer": "Bu sunucuda bot yok",
-        "yourDefaultHere": "Bu sunucudaki varsayılanınız",
-        "serverDefaultLabel": "{{server}} sunucusundaki varsayılanınız",
-        "linkFromApp": "Discord'u {{host}} ile eşleştirilmiş bir bilgisayardaki Orca'dan bağlayın.",
-        "unlinked": "Hesabınızı bağlamak için Bağlayıcılar veya Ayarlar › Hesaplar › Bağlı hesaplar bölümünden Discord'u ekleyin."
-      },
-      "signOut": {
-        "title": "Discord'da @{{username}} oturumu kapatılsın mı?",
-        "one": "{{bots}} şu anda Discord'da yanıt veriyor. @{{username}} olarak yeniden oturum açana kadar yanıt vermeyi durdurur.",
-        "many": "{{bots}} şu anda Discord'da yanıt veriyor. @{{username}} olarak yeniden oturum açana kadar yanıt vermeyi durdururlar."
-      },
-      "setupTitle": "Discord'u kur"
+      }
     },
     "connectorBrowser": {
       "openIn": "Şurada aç…",
@@ -34130,15 +32248,6 @@
       "copyLinkDetail": "Başka bir tarayıcıda veya cihazda açın."
     },
     "people": {
-      "tab": "Kişiler",
-      "search": "Kişilerde ara",
-      "youOwner": "Siz · sahip",
-      "viewTabs": "Sekmeleri görüntüle",
-      "removeAccess": "Erişimi kaldır…",
-      "noMatch": "Eşleşen kimse yok.",
-      "newSinceLooked": "Son baktığınızdan beri yeni",
-      "emptyNote": "Ekip arkadaşlarınız, bilgisayarınızda çalışan {{name}} ile kendilerine ait bir çalışma alanı edinir. Çalışmaları size görünür kalır.",
-      "shareButton": "Paylaş",
       "viewing": "{{name}} adlı kişinin çalışma alanı görüntüleniyor",
       "back": "Geri",
       "backTip": "Geri (Esc)",
@@ -34171,7 +32280,6 @@
         "webhookError": "Mevcut webhook'un bağlantısı kesilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
         "privacyHint": "Gruplar için <code>@BotFather</code> içinde Group Privacy ayarını kapatın (<code>/setprivacy</code>) veya {{name}} adlı botu grup yöneticisi yapın.",
         "done": "Bitti",
-        "signedOutError": "Telegram'ı bağlamak için Orca Cloud'da oturum açın.",
         "useToken": "Bunun yerine BotFather belirteci kullan",
         "tokenLead": "{{link}} içinde bir bot oluşturun ve belirtecini yapıştırın.",
         "tokenLabel": "Bot belirteci",
@@ -34284,12 +32392,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "App Secret yapıştırın",
-        "storageNote": "{{host}} üzerinde saklanır. Orca Cloud'a asla gönderilmez. Bağlandıktan sonra Orca kalan konsol adımlarını gösterir.",
+        "storageNote": "{{host}} üzerinde saklanır. Bağlandıktan sonra Orca kalan konsol adımlarını gösterir.",
         "connect": "Bağlan",
         "copyPairingCode": "Eşleştirme mesajını kopyala",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Uygulamanın size ait olduğunu Orca'nın bilmesi için {{service}} içinde {{name}} adlı bota bu mesajı doğrudan mesaj olarak gönderin.",
-        "updateStorageNote": "{{host}} üzerinde saklanır. Orca Cloud’a asla gönderilmez.",
+        "updateStorageNote": "{{host}} üzerinde saklanır.",
         "saveAndReconnect": "Kaydet ve yeniden bağlan",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> bölümüne gidin, ardından yeni <strong>App Secret</strong> değerini aşağıya yapıştırın. Farklı bir uygulama kullanmak için bu bağlayıcıyı kaldırıp yeniden kurun."
       },
@@ -34382,10 +32490,6 @@
         "denied": "Erişime izin verilmedi. Bu sekmeyi kapatabilirsiniz.",
         "expired": "Bu oturum açma işleminin süresi doldu. Orca’da yeniden başlatın."
       }
-    },
-    "sharedAgents": {
-      "ownerOffline": "{{ownerName}} kullanıcısının bilgisayarı çevrimdışı",
-      "unshared": "Bu ajan artık paylaşılmıyor."
     },
     "windowMenu": {
       "busy": "Bot zaten pencereler arasında taşınıyor.",
@@ -34493,7 +32597,7 @@
     "homeAgentSwitch": {
       "title": "{{name}}, {{agent}} ajanına geçirilsin mi?",
       "action": "{{agent}} ajanına geç",
-      "body": "Bu sohbet, yeni sohbetler ve otomasyonlar {{agent}} kullanacak. Diğer sohbetler ve Slack yazışmaları değişmeyecek."
+      "body": "Bu sohbet, yeni sohbetler ve otomasyonlar {{agent}} kullanacak. Diğer sohbetler değişmeyecek."
     },
     "followUpsChangeNotice": {
       "title": "Yeni: botlar mesajları erken okur",
@@ -34521,9 +32625,7 @@
     "blockedByTeam": "Ekibiniz tarafından engellendi.",
     "requiredFailures": {
       "toast": "Gerekli bir eklenti yüklenemedi",
-      "open": "Eklentileri aç",
-      "label": "Ekibiniz tarafından zorunlu tutuluyor",
-      "body": "Orca {{plugin}} eklentisini yükleyemedi."
+      "open": "Eklentileri aç"
     },
     "frameSaveAs": {
       "title": "Dosyayı Kaydet",
@@ -34902,8 +33004,6 @@
     "more": "Daha fazla",
     "customize": "Özelleştir",
     "pageRegion": "Sayfa",
-    "account": "Hesap",
-    "signIn": "Oturum aç",
     "activity": "Etkinlik",
     "activityNew": "Yeni etkinlik",
     "autoHide": "Çubuğu otomatik gizle",
@@ -35183,13 +33283,10 @@
     }
   },
   "activityInbox": {
-    "accessRequest": "{{name}} erişim istedi",
-    "accessContext": "Erişim isteği · {{source}}",
     "caughtUp": "Her şey güncel",
     "caughtUpDetail": "Sizi bekleyen ajanlar, sizin için görevi olan botlar ve tamamlanan işler burada görünür. Çalışan ajanlar çalışma alanı kartlarında kalır.",
     "itemNeedsYou": "Sizi bekliyor",
     "itemNoLongerNeedsYou": "Artık sizi beklemiyor",
-    "accessContextExpires": "Erişim isteği · {{source}} · {{left}} içinde sona erer",
     "toDo": "Yapılacak",
     "rowCount_one": "{{count}} öğe",
     "rowCount_other": "{{count}} öğe",
@@ -35390,34 +33487,6 @@
       "detail": "Tamamlamak için Orca'yı yeniden açın.",
       "switchedTitle": "Profil değiştirildi",
       "movedTitle": "Proje taşındı"
-    },
-    "auth": {
-      "errors": {
-        "differentAccount": "Kayıtlı oturum farklı bir Orca hesabına ait. Yeniden oturum açın."
-      }
-    },
-    "session": {
-      "errors": {
-        "unsupportedFormat": "Desteklenmeyen oturum biçimi.",
-        "savedByHeadlessServer": "Bu Orca hesabı oturumu, Orca’nın başsız sunucusu tarafından kaydedildi. Burada yeniden oturum açın.",
-        "savedByDesktopApp": "Bu Orca hesabı oturumu, Orca uygulaması tarafından kaydedildi. Bu sunucuda yeniden oturum açın.",
-        "osEncryptionUnavailable": "İşletim sistemi destekli şifreleme kullanılamıyor.",
-        "invalidSavedSession": "Geçersiz kayıtlı oturum.",
-        "unsafeFormat": "Güvenli olmayan oturum biçimi.",
-        "readFailed": "Kayıtlı Orca hesabı oturumu okunamıyor: okuma başarısız oldu.",
-        "decryptFailed": "Kayıtlı Orca hesabı oturumunun şifresi çözülemedi."
-      }
-    },
-    "managedPolicy": {
-      "errors": {
-        "allowedOrgIdsWithoutSignIn": "requireSignIn değeri false olduğunda allowedOrgIds ayarlanamaz.",
-        "invalidAllowedOrgIds": "Yönetilen ilkede geçersiz allowedOrgIds değeri.",
-        "invalidDisableTelemetry": "Yönetilen ilkede geçersiz disableTelemetry değeri.",
-        "invalidOfflineGraceHours": "offlineGraceHours, 1 ile {{max}} arasında bir tam sayı olmalıdır.",
-        "invalidRequireSignIn": "Yönetilen ilkede geçersiz requireSignIn değeri.",
-        "invalidSsoDomainHint": "Yönetilen ilkede geçersiz ssoDomainHint değeri.",
-        "notObject": "Yönetilen ilke bir JSON nesnesi veya sözlük olmalıdır."
-      }
     }
   },
   "auth": {
@@ -35426,24 +33495,12 @@
       "returnAndTryAgain": "Orca’ya dönüp yeniden deneyin.",
       "closeTabReturnOrca": "Bu sekmeyi kapatıp Orca’ya dönebilirsiniz.",
       "nothingToFinish": "Burada tamamlanacak bir işlem yok. Orca’ya dönün.",
-      "notForThisOrca": "Bu oturum açma işlemi bu Orca örneği için değil. Orca’ya dönüp yeniden deneyin.",
       "stoppedWaiting": "Orca bu oturum açma işlemini beklemeyi durdurdu. Yeniden oturum açmak için Orca’ya dönün.",
       "alreadyReturned": "Bu oturum açma işlemi zaten tamamlanıp geri döndü. Orca’ya dönün.",
       "htmlLang": "tr",
       "closeTabReturnApp": "Bu sekmeyi kapatıp uygulamaya dönebilirsiniz.",
-      "orcaCancelled": "Orca oturum açma işlemi iptal edildi",
-      "orcaFailed": "Orca oturum açma işlemini tamamlayamadı",
-      "tryAgainWithError": "Orca’ya dönüp yeniden deneyin. ({{error}})",
-      "invalidOrcaResponse": "Geçersiz Orca oturum açma yanıtı.",
-      "orcaCancelledMessage": "Orca oturum açma işlemi iptal edildi.",
-      "orcaFailedTryAgain": "Orca oturum açma işlemi başarısız oldu. Orca’ya dönüp yeniden deneyin.",
       "checkInOrca": "Oturum açma işleminin tamamlanıp tamamlanmadığını kontrol etmek için Orca’ya dönün.",
       "finishingInOrca": "Orca’da tamamlanıyor"
-    }
-  },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "{{source}} ile oturum açıldı"
     }
   },
   "crashReporting": {
@@ -35576,9 +33633,6 @@
     "antigravityKeychainUnanswered": "Anahtar Zinciri yanıt vermedi. Kilidini açıp tekrar deneyin.",
     "antigravityKeychainDenied": "Orca'nın Anahtar Zinciri'ndeki agy oturumuna erişimi reddedildi. Hesapları göstermek veya değiştirmek için sorulduğunda izin verin.",
     "antigravityMultipleSignInRequests": "Antigravity birden fazla Google oturum açma isteği başlattı.",
-    "orcaAccountCertificateFailed": "Orca oturum açma sunucusunun sertifikasını doğrulayamadı ({{code}}). Ağ veya proxy ayarlarınızı kontrol edin.",
-    "orcaAccountOrgPolicyInvalid": "Bu cihazda geçersiz bir kuruluş ilkesi var ({{error}}). BT yöneticinizle iletişime geçin.",
-    "orcaAccountOrgNotApproved": "Bu cihaz kuruluşunuz tarafından yönetiliyor. Onaylı bir kuruluşa ait bir hesapla oturum açın.",
     "gitAmInProgress": "Commit yapmadan önce devam eden git am işlemini tamamlayın veya iptal edin.",
     "noMergeInProgress": "Devam eden bir birleştirme yok.",
     "rebaseStateChanged": "Denetim sırasında rebase durumu değişti.",

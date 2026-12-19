@@ -17,7 +17,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { appStoreActions } from '@/store/actions'
-import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { RELEASES_URL } from '../../../../../shared/updater/release-repository'
 
 import { SelfHostedPushSetting } from './SelfHostedPushSetting'
@@ -64,7 +63,6 @@ export function MobileSettingsPane({
               </button>
               {t('auto.components.settings.MobileSettingsPane.installOutro', ', then pair below.')}
             </p>
-            <MobileRelayBetaNotice />
           </div>
         </SearchableSetting>
 

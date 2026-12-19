@@ -40,7 +40,6 @@ import {
   resumeWindowOwnershipAfterQuitAborted
 } from '../../window/ownership/window-ownership-quit'
 import { quitAttemptCoordinator } from '../../window/quit-attempt-coordinator'
-import { fenceMainProcessCloudOnQuit } from '../cloud-startup/cloud-lifecycle'
 import { stopQuitService } from './quit-service-stop'
 import { installedBundleRestart } from './installed-bundle-restart'
 
@@ -150,7 +149,6 @@ function installWillQuitHandler(): void {
     if (!quitTeardownStartGate.tryStart(event)) {
       return
     }
-    fenceMainProcessCloudOnQuit()
     stopQuitService('hook status updates', () => state.core.uninstallHookStatusRepublish?.())
     state.core.uninstallHookStatusRepublish = null
     stopQuitService('keep-awake status updates', () => state.unsubscribeAgentAwakeStatusChanges?.())

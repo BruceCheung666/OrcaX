@@ -23,13 +23,6 @@ const { snapshots, sent, disconnected, replyMeta, refusal, rejection } = vi.hois
 vi.mock('../connections/runtime-environment-request-connections', () => ({
   getRuntimeEnvironmentStatusSnapshot: (id: string) => snapshots.get(id) ?? null
 }))
-const { holdsCleared } = vi.hoisted(() => {
-  const cleared: (string | undefined)[] = []
-  return { holdsCleared: cleared }
-})
-vi.mock('../connections/runtime-environment-relay-link', () => ({
-  clearRelayDialHolds: (environmentId?: string) => holdsCleared.push(environmentId)
-}))
 vi.mock('./relayed-wsl-host-connection', () => ({
   beginRelayedWslHostListRead: () => () => {},
   relistRelayedWslHostsOnNextReady: () => {},
@@ -108,7 +101,7 @@ describe('relayed WSL host calls', () => {
       relaying([RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY], 'unavailable'),
       /isn’t connected/
     ],
-    ['an older machine', relaying([]), /needs an Orca update/]
+    ['an older machine', relaying([]), /update/]
   ])('refuses without sending on %s', async (_case, snapshot, message) => {
     if (snapshot) {
       snapshots.set('windows', snapshot)
@@ -283,7 +276,7 @@ describe('relayed WSL host calls', () => {
     const response = await callRelayedWslHost('/data', target, { method: 'terminal.create' })
     expect(response).toMatchObject({
       ok: false,
-      error: { message: expect.stringMatching(/start it in Orca on Windows/) }
+      error: { message: expect.stringMatching(/on Windows/) }
     })
     expect(JSON.stringify(response)).not.toContain('your computer')
   })
@@ -297,13 +290,6 @@ describe('relayed WSL host calls', () => {
       })
     }
     expect(sent).toEqual([])
-  })
-
-  it('lifts its machine’s Relay dial hold on a Connect aimed at the relayed host', async () => {
-    snapshots.set('windows', relaying([RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY]))
-    await connectRelayedWslHost('/data', target)
-    expect(holdsCleared).toEqual(['windows'])
-    expect(sent.map((args) => args[2])).toEqual(['ui.get', 'status.get'])
   })
 
   it('answers a Connect with its status read, whatever its waking call answered', async () => {

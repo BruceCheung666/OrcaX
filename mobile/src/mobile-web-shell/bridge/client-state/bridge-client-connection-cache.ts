@@ -25,12 +25,10 @@ export class BridgeConnectionCache {
     return this.held
   }
 
-  // Older shells send no path; relay with nothing pending is what pages assumed before they did.
   pathSource(): BridgeConnectionPathSource {
     return {
-      getActivePath: () => this.require().activePath ?? 'relay',
+      getActivePath: () => this.require().activePath ?? 'lan',
       getPendingPath: () => this.require().pendingPath ?? null,
-      getRelayHostReachability: () => this.require().relayHostReachability ?? 'connecting',
       onConnectionPathChange: (listener) => this.onPathChange(listener)
     }
   }

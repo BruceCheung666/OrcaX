@@ -85,16 +85,23 @@ generated from older inputs. Expo caches iOS Simulator builds only, not physical
 `pnpm native fingerprint` prints the current hashes. On pull requests, the `Mobile native fingerprint`
 job reports in its summary whether the PR changes them, which means dev clients need a native rebuild.
 
-## Pair With Desktop Orca
+## Pair directly with OrcaX
 
-1. Open Orca desktop.
-2. Go to Settings > Mobile.
-3. Scan the pairing QR code from the mobile app.
-4. Confirm the mobile host endpoint is `ws://<desktop-ip>:6768`.
+1. Connect the phone and computer to the same LAN, or make sure they can reach each other over Tailscale.
+2. In desktop **Settings → Mobile**, enable pairing and select the LAN or Tailscale address reachable from your phone.
+3. Scan the QR code or paste the pairing code in OrcaX Mobile. Confirm the computer and address before connecting.
 
-For the Android emulator, use `ws://10.0.2.2:6768`. For a physical phone, use the desktop LAN IP, for example `ws://192.168.0.179:6768`.
+A phone on the LAN might use `ws://192.168.0.179:6768`. The Android emulator can reach the host at `ws://10.0.2.2:6768`. If an address changes, edit the saved computer first. Pair again if the desktop has revoked this device.
 
-If the phone has a stale host entry, remove it from the app and pair again.
+Existing direct pairings, legacy device tokens and direct codes using `orca://pair` still work. A QR code containing both a direct address and an old Relay invite uses only the direct address. Mobile no longer supports Relay connections, signing in to an Orca cloud account or publishing and opening cloud bot shares. Model provider accounts on the computer remain available.
+
+## Alerts on your phone
+
+**In-app alerts** are on by default. With the app in the foreground and the computer connected, alerts arrive over the encrypted direct connection. They need no notification permission, device push token or gateway. Tap an alert to open its workspace, or dismiss it with the close button. By default, the workspace you are viewing stays quiet. Reconnecting does not replay old alerts.
+
+On iOS and Android, **Settings → Notifications** has separate switches for in-app alerts and **Native push notifications**. Native push is optional and can reach a background or closed app. To use it, [deploy a push gateway](../push/README.md) with APNs or FCM credentials for your app build. Enter its HTTPS origin under **Settings → Mobile → Self-hosted push service** on the desktop, then enable native push on the phone and grant system permission. Use the push test on the phone to check delivery. The away-only and sound options apply to native push. If the same event arrives over both channels while the app is open, only the first eligible delivery is shown.
+
+To check direct delivery, keep native push off, connect to a desktop and leave the phone on the home screen. Trigger a permission request in another workspace. Confirm that a single banner appears, that it opens the intended workspace, and that disabling in-app alerts prevents another banner. Repeat on Tailscale with the phone off the desktop LAN.
 
 ## Development Paths
 

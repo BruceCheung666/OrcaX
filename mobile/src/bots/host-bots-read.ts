@@ -1,6 +1,5 @@
 import * as z from 'zod'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../src/shared/execution-host/execution-host'
-import type { ConnectorCloudStatus } from '../../../src/shared/bots/connector-cloud-status'
 import {
   BOTS_CREATE_RUNTIME_CAPABILITY,
   BOTS_GROUPS_RUNTIME_CAPABILITY,
@@ -57,9 +56,7 @@ export type HostBotsRead =
       needsYou: Readonly<Record<string, number>>
       /** When those counts next change, as one goes stale or a snoozed one comes back. */
       needsYouChangeInMs?: number
-      /** The host's Orca Cloud link; absent from an older host, which keeps today's card line. */
-      connectorStatus?: ConnectorCloudStatus
-      /** Its Orca Cloud answers an event in that event's thread, for an automation's results. */
+      /** The host answers an event in that event's thread, for an automation's results. */
       threadReplies?: boolean
     }
   | { kind: 'no-capability' }
@@ -178,8 +175,7 @@ const botHomeChatOpen = bindDeferredRpcOperation(
   })
 )
 
-/** This account's Home Chat with the agent, started by the host on first open (a shared agent's host
- *  opens the teammate's own); throws when it failed other than by the host's refusal. */
+/** The host starts the bot's home chat on first open. */
 export async function openBotHomeChat(
   client: RpcClient,
   botId: string,

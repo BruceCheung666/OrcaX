@@ -12,8 +12,7 @@ import { hostConnectionEpoch } from '../../query/host-status-query'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { HostWorktreeInfo } from '../../worktree/catalog/home-worktree-info'
-import { compareHomeBotRows, homeBotRows } from './home-bot-rows'
-import { useHomeSharedAgentRows } from './use-home-shared-agent-rows'
+import { homeBotRows } from './home-bot-rows'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import {
   homeBotsQuery,
@@ -242,19 +241,12 @@ export function useHomeBots(args: {
       }
     }
   }, [subscribed, fresh, reads, hydrated, bots.activityByHost])
-  // Agents shared with a computer's account list among its own, by the same order.
-  const botsReadAt = useMemo(
-    () => Object.fromEntries(Object.entries(reads).map(([id, read]) => [id, read?.readAt])),
-    [reads]
-  )
-  const shared = useHomeSharedAgentRows(homeHosts, hostStates, botsReadAt)
   const listed = useMemo(
     () => ({
       ...bots,
-      rows: shared.length === 0 ? bots.rows : [...bots.rows, ...shared].sort(compareHomeBotRows),
       firstListed
     }),
-    [bots, shared, firstListed]
+    [bots, firstListed]
   )
   return listed
 }

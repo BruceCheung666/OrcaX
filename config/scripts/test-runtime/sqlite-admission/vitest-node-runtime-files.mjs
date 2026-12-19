@@ -15,9 +15,7 @@ const NODE_RUNTIME_INCLUDE = [
   // Its Windows held-file case needs Node's no-sharing open, which Bun ignores.
   'src/main/filesystem/open-file-check.test.ts',
   // The stand-in Relay cell pauses its sockets' TCP reads as the real cell does, which needs Node's net.
-  'src/main/runtime/rpc/server/runtime-one-link-relay-fault.test.ts',
   'src/main/runtime/rpc/server/runtime-one-link-stream-lifecycle.test.ts',
-  'src/main/runtime/rpc/server/runtime-one-link-relay-e2ee-fault.test.ts',
   // Forks the plugin host entry over Node's advanced-serialization IPC, as Electron main does.
   'src/main/plugins/workers/plugin-host-entry.test.ts',
   // A failed write must surface as Node's async stream 'error', as on Electron main's stdio.

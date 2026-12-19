@@ -53,7 +53,7 @@ export function BotAppsList({
 }): React.JSX.Element {
   const t = useTranslate()
   const customRow = (app: CustomApp): React.JSX.Element => (
-    <CustomAppRow key={app.id} app={app} onOpen={onCustom} onManage={onManage} />
+    <CustomAppRow key={app.id} app={app} onOpen={onCustom} />
   )
   const customTitle = t('bots.apps.custom.name', 'Custom')
   const appsTitle = t('bots.apps.appsCaption', 'Apps')

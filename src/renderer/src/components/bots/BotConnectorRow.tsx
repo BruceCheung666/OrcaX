@@ -4,8 +4,6 @@ import type { Bot } from '../../../../shared/bot-types'
 import { BotConnectorSection } from './bot-connector-people'
 import { BotHowToAsk } from './BotHowToAsk'
 import { BotWhoCanAskList, type BotWhoCanAskService } from './BotWhoCanAskList'
-import { useWhoCanAskRequests } from './use-bot-who-can-ask'
-import { AttentionDot } from './AttentionDot'
 import { BotFoldChevron } from './BotFoldChevron'
 import {
   BotConnectorPageSections,
@@ -161,7 +159,6 @@ export function BotConnectorRow(props: {
 }): React.JSX.Element {
   const t = useTranslate()
   const { bot, add, link, remove, people } = props
-  const requests = useWhoCanAskRequests(bot, people)
   return (
     <BotConnectorRowFrame
       icon={null}
@@ -172,17 +169,6 @@ export function BotConnectorRow(props: {
       checking={props.checking}
       fix={props.fix}
       defaultOpen={props.defaultOpen}
-      notice={
-        requests.length > 0 ? (
-          <span className="flex shrink-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
-            <AttentionDot />
-            {t('settings.bots.connectorRequests', '{{count}} requests', {
-              count: requests.length,
-              defaultValue_one: '{{count}} request'
-            })}
-          </span>
-        ) : null
-      }
       actions={{
         add,
         addAccount: props.addAccount,

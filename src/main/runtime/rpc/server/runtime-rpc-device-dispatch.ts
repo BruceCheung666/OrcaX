@@ -1,39 +1,20 @@
-// One authenticated device's call, once its message is parsed and routed: shared by full pairings and
-// teammates' share devices, which get only what `dispatchForDevice` gives every device.
 import { parseRuntimeClientCapabilities } from '../callers/runtime-client-capabilities'
-import { randomUUID } from 'node:crypto'
 import type { WebSocket } from 'ws'
 import type { DeviceScope } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RpcCallerScope } from '../callers/rpc-caller-scope'
-import type { PersonWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
-import { homeAnswerToView } from '../../../bots/team-share/teammate-view-caller'
 import type { RpcRequest, RpcResponse } from '../core'
 import type { RpcDispatchStreamingOptions } from '../dispatch/dispatcher-stream-options'
 import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import type { RpcBinarySender } from '../transports/rpc-binary-sender'
 import type { DeviceEntry } from './pairing/device-entry'
-import {
-  botShareCallerScopeOf,
-  botSharePrincipalOf,
-  type DevicePrincipal
-} from './pairing/device-principal'
-import type { BotShareDevice } from './pairing/bot-share-device-store'
-import type {
-  ConnectorDelivery,
-  ConnectorDeliveryResult
-} from '../../../../shared/connectors/connector-cloud-contract'
-import { deliverBotShareHeldMessage } from '../../../bots/team-share/bot-share-held-messages'
-import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
-import { remoteRuntimeClientCapabilities } from '../../../../shared/remote-runtime/remote-runtime-client-capabilities'
+import type { DevicePrincipal } from './pairing/device-principal'
 import { registerSocketDeviceKey } from './runtime-rpc-device-key-registration'
 import { injectDeviceScope } from './runtime-rpc-device-scope-stamp'
 import { delegatedDevicesContext } from './pairing/delegated-devices-context'
 import { classifyRuntimeLongPoll } from './runtime-rpc-long-poll'
-import { RuntimeRpcBotShareDevices } from './runtime-rpc-bot-share-devices'
+import { RuntimeRpcMobileDevices } from './runtime-rpc-mobile-devices'
 import { exchangeSocketPairingTicket } from './runtime-rpc-pairing-ticket-exchange'
 import { createPairingDirectEndpointsReader } from './pairing/network/pairing-direct-endpoints'
-import { socketPairingRpcContext } from './runtime-rpc-socket-pairing-context'
 import { limitRuntimeRpcReplySize } from './runtime-rpc-reply-size-limit'
 import {
   effectiveStagedReplyCapabilities,
@@ -59,7 +40,7 @@ type PairedDeviceContext = Pick<
   | 'pairingDirectEndpoints'
 >
 
-export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
+export class RuntimeRpcDeviceDispatch extends RuntimeRpcMobileDevices {
   protected readonly stagedReplies = new RuntimeRpcStagedReplies(() => this.runtime.getRuntimeId())
   private readonly readPairingDirectEndpoints = createPairingDirectEndpointsReader(
     () => this.transports.find((transport) => transport.kind === 'websocket')?.endpoint ?? null
@@ -151,8 +132,6 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
       scope: DeviceScope
       principal: DevicePrincipal
       callerScope: RpcCallerScope
-      /** A teammate's view of another's workspace: its answers name the view where the Home is. */
-      view?: PersonWorkspaceKey
       /** Caller-read stager when admitted via `stagedReplies.admit(...)`. */
       stager?: AdmittedRpcRequest['stager']
       /** Stamped on this connection's status.get, beside the runtime's own capabilities. */
@@ -205,11 +184,7 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
     // A stream on a channel lives until a reply ends it (an answer, an error or `end`; the client
     // ends it there too), the client closes the channel, or the socket closes. A subscribe handler
     // returns once it registers, so its return is not the stream's end.
-    const sendReply = (answer: RpcResponse): void => {
-      const response =
-        device.view && answer.ok
-          ? { ...answer, result: homeAnswerToView(answer.result, device.view) }
-          : answer
+    const sendReply = (response: RpcResponse): void => {
       const whole = replyForRequest(JSON.stringify(response))
       if (!whole || !response.ok || !response.streaming || isEndResult(response.result)) {
         channel?.release()
@@ -235,7 +210,6 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
         // A stream on a channel reads by what its own socket would have declared.
         clientCapabilities: channel?.capabilities.current ?? caps,
         capabilitySource: channel?.capabilities ?? authenticatedSocket?.capabilitySource,
-        pairing: socketPairingRpcContext(this.mobileRelayPairingProvider, authenticatedSocket),
         ...paired,
         signal,
         sendBinary: channel?.sendBinary ?? sendBinary,
@@ -278,58 +252,5 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
       sendBinary,
       capabilities
     )
-  }
-
-  /** A teammate's message held while this host was away: see `deliverBotShareHeldMessage`. */
-  async deliverBotShareHeldMessage(
-    delivery: Extract<ConnectorDelivery, { kind: 'share_send' }>
-  ): Promise<ConnectorDeliveryResult> {
-    const devices = this.botShareDevices
-    if (!devices) {
-      return { outcome: 'refused', reason: 'unknown_device' }
-    }
-    return await deliverBotShareHeldMessage(
-      {
-        hostKeypair: this.e2eeKeypair,
-        bots: this.runtime.bots,
-        devices,
-        call: (device, method, params) => this.callAsBotShareDevice(device, method, params),
-        fence: (sessionId) =>
-          getStructuredAgentSessionHost()?.deps.store.getConversation(sessionId)?.currentFence ??
-          null
-      },
-      delivery
-    )
-  }
-
-  /** One call as a share device with no socket (its held message), admitted as its socket's calls
-   *  are: the share allowlist and guard, then the handler. */
-  protected async callAsBotShareDevice(
-    device: BotShareDevice,
-    method: string,
-    params: unknown
-  ): Promise<unknown> {
-    const principal = botSharePrincipalOf(device)
-    const clientCapabilities = remoteRuntimeClientCapabilities(
-      ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES
-    )
-    const response = await this.dispatcher.dispatch(
-      { id: randomUUID(), authToken: '', method, params },
-      {
-        authenticatedCallerFingerprint: principal.callerFingerprint,
-        clientId: principal.clientId,
-        pairedDeviceId: device.deviceId,
-        pairedDeviceParentId: device.parentDeviceId,
-        // As the teammate's desktop would send it live: its handshake's capabilities, which take a
-        // send's answer at acceptance.
-        clientKind: 'runtime',
-        callerScope: botShareCallerScopeOf(device, clientCapabilities),
-        clientCapabilities
-      }
-    )
-    if (!response.ok) {
-      throw new Error(response.error.message || response.error.code)
-    }
-    return response.result
   }
 }

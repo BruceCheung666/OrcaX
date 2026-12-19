@@ -32,12 +32,10 @@ import {
 } from '../../worktree/agent-lineage/agent-row-display'
 import type { HomeAgentEntry, HostWorktreeInfo } from '../../worktree/catalog/home-worktree-info'
 import type { BotWorkspaceLiveCounts } from '../../../../src/shared/bots/bot-sidebar-workspaces'
-import type { ConnectorAccessRequest } from '../../../../src/shared/connector-bot-access-contract'
 import { hostBotWorkerCounts, lazyHostBotLineage } from '../../bots/host-bot-worker-lines'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { resolveWorktreeHostId } from '../../worktree/row-presentation/worktree-host-context-labels'
 import { composeWorktreeHostIdentity } from '../../../../src/shared/worktree/host-qualified-identity'
-import type { HomeSharedAgentRow } from './use-home-shared-agent-rows'
 
 export type HomeRowBase = {
   /** Unique across computers, and the same whichever computer relays a server's bot. */
@@ -54,7 +52,7 @@ export type HomeRowBase = {
   age: string | null
   unread: boolean
   /** Its Needs you count (`mobileBotRowNeedsYou`), from the facts its computer's Bots list counts:
-   *  its asks, its workers', its items and the people asking. The Bots badge sums these, and they sort
+   *  its asks, its workers' and its items. The Bots badge sums these, and they sort
    *  it first. */
   needsYou: number
   activityAt: number
@@ -74,10 +72,7 @@ export type HomeBotRow =
       asking: boolean
       /** Its items in Needs you, as its computer counts them; absent on a kept row. */
       itemsNeedingYou?: number
-      /** The people asking it for access; absent on a kept row. */
-      accessRequests?: readonly ConnectorAccessRequest[]
     })
-  | HomeSharedAgentRow
   | (HomeRowBase & {
       kind: 'group'
       group: BotGroup
@@ -172,18 +167,14 @@ export function botRow(
   bot: PhoneBot,
   agents: readonly HomeAgentEntry[],
   now: number,
-  /** Its workers, the people asking for access, and its own chats and others' work (`bots.chats.own`),
+  /** Its workers, its own chats and others' work (`bots.chats.own`),
    *  as its computer's Bots list reads them. */
   asks: {
     workers?: BotWorkspaceLiveCounts
-    access: readonly ConnectorAccessRequest[]
     own?: { chats?: readonly BotRowLineChat[]; others?: BotOthersWork }
   },
   t: Translate
 ): HomeBotRow {
-  const accessRequests = asks.access.filter(
-    (request) => request.botId === bot.id && request.expiresAt > now
-  )
   const othersWork = asks.own?.others
   const facts = {
     paused: bot.paused,
@@ -195,7 +186,7 @@ export function botRow(
       ...(asks.own?.chats ? { chats: asks.own.chats } : {}),
       waits: answer.waits[bot.id] ?? [],
       ...(asks.workers ? { workers: asks.workers } : {}),
-      itemsNeedingYou: (answer.needsYou[bot.id] ?? 0) + accessRequests.length
+      itemsNeedingYou: answer.needsYou[bot.id] ?? 0
     }
   }
   const rows = readersRows(
@@ -225,12 +216,10 @@ export function botRow(
     line,
     asking,
     itemsNeedingYou: answer.needsYou[bot.id] ?? 0,
-    accessRequests,
     preview: asking
       ? waitsLine(
           {
             asks: needsYou - (asks.workers?.permission ?? 0) - facts.line.itemsNeedingYou,
-            access: accessRequests.length,
             workers: asks.workers?.permission ?? 0,
             items: answer.needsYou[bot.id] ?? 0
           },

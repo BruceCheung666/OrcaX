@@ -37,7 +37,7 @@ function retryDelayFor(error: unknown): number | null {
   if (isRpcDeliveryUnknown(error) && !isHostNotConnectedError(error)) {
     return 0
   }
-  // A GitHub read whose path or account check moved mid-read (a LAN/relay switch) sent nothing; the connected
+  // A GitHub read whose path or account check moved mid-read (a network change) sent nothing; the connected
   // edge never fires for that switch, so the read starts again at once on the new path.
   if (error instanceof Error && error.message === GITHUB_CONNECTION_CHANGED) {
     return 0

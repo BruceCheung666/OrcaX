@@ -65,13 +65,6 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
   unsubs.push(window.api.ui.onOpenSettings(openSettingsFromShortcut))
   registerMobilePairingIpcBridge(unsubs)
 
-  const unsubscribeOpenSkillShare = window.api.ui.onOpenSkillShare?.((shareId) => {
-    useAppStore.getState().openSkillShare(shareId)
-  })
-  if (unsubscribeOpenSkillShare) {
-    unsubs.push(unsubscribeOpenSkillShare)
-  }
-
   // Why: a tray "Settings…" click can fire before this attaches; consume any queued intent (?. guards stale preload).
   void window.api.ui
     .consumePendingOpenSettings?.()
@@ -81,17 +74,6 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
       }
     })
     .catch(() => {})
-
-  const pendingSkillShare = window.api.ui.consumePendingSkillShare?.()
-  if (pendingSkillShare && typeof pendingSkillShare.then === 'function') {
-    void pendingSkillShare
-      .then((shareId) => {
-        if (shareId) {
-          useAppStore.getState().openSkillShare(shareId)
-        }
-      })
-      .catch(() => {})
-  }
 
   unsubs.push(window.api.ui.onOpenPluginInstallLink?.(openPluginInstallLink) ?? (() => {}))
   const pendingPluginLink = window.api.ui.consumePendingPluginInstallLink?.()

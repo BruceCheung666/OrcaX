@@ -12,7 +12,6 @@ import { useMobileNativeChatTranscriptRows } from './use-mobile-native-chat-tran
 vi.mock('react-native', () => ({
   AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) }
 }))
-vi.mock('../../slack-mirror/MobileSlackMirrorSheet', () => ({ MobileSlackMirrorSheet: () => null }))
 
 let clock = 0
 const say = (id: string, role: NativeChatMessage['role'], text: string): NativeChatMessage => ({

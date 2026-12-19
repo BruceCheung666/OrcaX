@@ -11,10 +11,6 @@ import {
   BOT_TOOL_ADDED_CARD_COPY as TOOL,
   type BotToolAddedCardSay
 } from '../../../../../../src/shared/bots/bot-tool-added-card-view'
-import {
-  WEBHOOK_CARD_COPY as WEBHOOK,
-  type WebhookCardSay
-} from '../../../../../../src/shared/bots/webhook-card-view'
 import type { BotCardCopyValues } from '../../../../../../src/shared/native-chat/bot-cards/bot-card-copy'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 
@@ -85,17 +81,4 @@ const TOOL_PIECES: Pieces<keyof typeof TOOL> = {
 
 export function mobileBotToolAddedSay(t: Translate): BotToolAddedCardSay {
   return (id) => TOOL_PIECES[id](t)
-}
-
-const WEBHOOK_PIECES: Pieces<keyof typeof WEBHOOK> = {
-  title: (t) => t('chat.botCards.webhook.title', WEBHOOK.title),
-  starts: (t, values) => t('chat.botCards.webhook.starts', WEBHOOK.starts, values),
-  sampleNote: (t) => t('chat.botCards.webhook.sampleNote', WEBHOOK.sampleNote),
-  sendSample: (t) => t('chat.botCards.webhook.sendSample', WEBHOOK.sendSample),
-  secretAdd: (t) => t('chat.botCards.webhook.secretAdd', WEBHOOK.secretAdd),
-  secretChange: (t, values) => t('chat.botCards.webhook.secretChange', WEBHOOK.secretChange, values)
-}
-
-export function mobileWebhookCardSay(t: Translate): WebhookCardSay {
-  return (id, values) => WEBHOOK_PIECES[id](t, values)
 }

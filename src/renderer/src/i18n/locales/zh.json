@@ -63,7 +63,6 @@
       "remoteHosts": "远程主机",
       "mobile": "移动端",
       "integrations": "集成",
-      "sharing": "共享",
       "workspacesInput": "工作区与输入",
       "terminal": "终端",
       "gitReview": "Git 与代码审查",
@@ -911,17 +910,6 @@
       "710343e374": "格式化程序命令",
       "placeholder": "npx --no-install prettier --stdin-filepath \"${file}\""
     },
-    "sharedLinks": {
-      "bots": "Bots",
-      "skills": "技能",
-      "title": "分享链接",
-      "description": "你已发布的链接",
-      "keywordBots": "bots",
-      "keywordSkills": "技能",
-      "keywordShare": "分享",
-      "botsOff": "开启 bots 以查看你已发布的 bot 链接。",
-      "openBots": "打开 Bots"
-    },
     "groupHooks": {
       "example": "示例：在每个仓库中创建一个工作树（仅限此计算机）",
       "useExample": "使用此示例",
@@ -1238,7 +1226,6 @@
       "keywordCooldown": "冷却",
       "keywordSecurity": "安全",
       "1b4d825e0e": "更新延迟",
-      "teamManaged": "由你的团队设置",
       "keywordDefer": "推迟",
       "keywordSupplyChain": "供应链"
     },
@@ -1369,7 +1356,6 @@
       "keepMine": "保留我的版本",
       "connectors": "连接器",
       "connectorsDescription": "人们可以通过这些渠道联系你的 bots",
-      "noSlackWorkspaces": "还没有 Slack 工作区",
       "comingSoon": "即将推出",
       "pageTitle": "Bots > {{name}}",
       "fileSaveFailed": "无法保存文件",
@@ -1379,27 +1365,8 @@
       "enable": "启用 bots",
       "enableDescription": "显示本地和远程 bots，并允许本地 bots 接收消息和运行自动化。关闭后隐藏 bots，但保留文件、记忆和聊天。",
       "slackStatus": {
-        "unknown": "无法检查",
-        "notInstalled": "未安装",
-        "waiting": "等待安装",
         "updateNeeded": "需要更新"
       },
-      "avatarSlackNote": "Slack 会同步头像，但不包括颜色或装扮",
-      "avatarSlackNoteColor": "Slack 会同步头像，但不包括颜色",
-      "linearStatus": {
-        "checking": "检查中",
-        "unknown": "无法检查",
-        "unlinked": "未关联",
-        "notInstalled": "未安装 Orca"
-      },
-      "noLinearBots": "Linear 上还没有 bots",
-      "githubStatus": {
-        "checking": "检查中",
-        "unknown": "无法检查",
-        "unlinked": "未关联",
-        "notInstalled": "未安装 Orca"
-      },
-      "noGitHubBots": "GitHub 上还没有 bots",
       "connectorPeopleCount": "{{count}} 人有访问权限",
       "whoCanAsk": "谁可以向 {{bot}} 提问",
       "addConnector": "添加连接器",
@@ -1534,11 +1501,6 @@
       },
       "notifyCouldNotFinishOnHostDescription": "当自动化运行或工作者失败时。只有与 {{host}} 配对的手机会收到通知",
       "group": {
-        "noAccount": "Orca 账户",
-        "notSignedIn": "未登录 · {{computers}}",
-        "yourAccount": "你的账户 · {{computers}}",
-        "signedOut": "已从 Orca 退出登录",
-        "signInChanged": "Orca 登录已变更",
         "updateNeeded": "请更新 {{host}} 上的 Orca，以便在此管理其 bots",
         "offline": "无法连接到 {{host}}",
         "relayedWslUpdateNeeded": "请更新 {{machine}} 上此 WSL 主机中的 Orca，以便在此管理其 bots",
@@ -1568,9 +1530,6 @@
       "soulEmpty": "还没有指令。双击或选择“编辑”开始撰写",
       "muteNotifications": "静音通知",
       "muteNotificationsDescription": "不再发送系统通知。未读圆点仍会显示",
-      "teamDisabled": "你的团队已关闭 Bots",
-      "askRemoveAccess": "移除访问权限前询问",
-      "askRemoveAccessDescription": "在与你共享 bot 的人失去访问权限之前进行确认",
       "permissionDefaultShort": "默认",
       "permissionDefaultTooltip": "来自「设置 → 智能体」",
       "permissionDefaultTooltipOnHost": "来自 {{host}} 上的「设置 → 智能体」",
@@ -1584,12 +1543,8 @@
       "permissionHostUnreadable": "默认：暂时无法读取 {{host}} 的设置 · 来源：{{link}}",
       "permissionHostUnreadableOnHost": "默认：暂时无法读取 {{host}} 的设置 · 来源：{{host}} 上的 {{link}}",
       "discordStatus": {
-        "checking": "正在检查",
-        "unknown": "无法检查",
-        "linkDiscord": "关联 Discord",
-        "notInstalled": "未安装"
+        "checking": "正在检查"
       },
-      "noDiscordBots": "Discord 上还没有 bots",
       "noTelegramBots": "Telegram 上还没有 bots",
       "noLarkBots": "飞书 / Lark 上还没有 bots",
       "queueFollowUps": "bot 工作时将后续消息排队",
@@ -1606,22 +1561,9 @@
       "modeAuto": "安装",
       "modeOffDescription": "不在后台检查。可随时手动检查。",
       "modeNotifyDescription": "在后台检查，并在更新就绪时通知你。",
-      "modeAutoDescription": "下载符合条件的更新，并自动重启以完成安装。",
-      "teamDisabled": "已被你的团队禁用",
-      "teamRequired": "你的团队要求启用"
-    },
-    "cloudConsole": {
-      "manageInBrowser": "在浏览器中管理",
-      "openFailed": "无法打开浏览器，请重试",
-      "teamAdmin": {
-        "title": "团队与管理员",
-        "description": "在浏览器中管理你的团队"
-      },
-      "signInFailed": "无法登录控制台",
-      "signInFailedDetail": "浏览器仍然打开了控制台，请在其中登录后继续"
+      "modeAutoDescription": "下载符合条件的更新，并自动重启以完成安装。"
     },
     "mobile": {
-      "teamDisabledRelay": "你的团队已关闭 Orca Relay，请使用局域网",
       "directPairing": "请将两台设备连接到同一局域网或 Tailscale 网络。",
       "pushTitle": "自托管推送服务",
       "pushDescription": "输入你的服务器地址以接收手机通知。留空并保存即可关闭推送。",
@@ -1631,21 +1573,12 @@
       "pushKeyword": "推送",
       "pushUrlKeyword": "网址"
     },
-    "computerUse": {
-      "teamDisabled": "你的团队已关闭“计算机控制”"
-    },
     "browserUse": {
-      "teamDisabled": "你的团队已关闭浏览器使用",
       "importIntoRepo": "将登录信息导入 {{profile}}，供智能体在此仓库的新标签页中使用。",
       "importIntoWorkspace": "将登录信息导入 {{profile}}，供智能体在此工作区的新标签页中使用。",
       "importIntoNewTabs": "将登录信息导入 {{profile}}，供智能体在新标签页中使用。",
       "importIntoProfile": "将登录信息导入 {{profile}}，供智能体使用。",
       "importProfileFailed": "无法创建 {{profile}}，请重试"
-    },
-    "artifacts": {
-      "teamDisabled": "你的团队已关闭产物分享",
-      "hostReadFailed": "无法从 {{host}} 加载产物发布设置",
-      "hostUnsupported": "{{host}} 上的产物发布不可用"
     },
     "mcpServers": {
       "custom": {
@@ -1975,9 +1908,6 @@
         "retryLoad": "重试"
       }
     },
-    "keepAwake": {
-      "teamDisabled": "你的团队已关闭「保持电脑唤醒」。"
-    },
     "keepScreenOn": {
       "title": "保持屏幕常亮",
       "description": "OrcaX 防止此电脑休眠期间，屏幕保持常亮。关闭此设置后，屏幕可以关闭并锁定。",
@@ -1986,91 +1916,6 @@
       "menuRequired": "此电脑需要屏幕常亮才能不休眠",
       "keywordScreen": "屏幕",
       "keywordLock": "锁定"
-    },
-    "shareSkills": {
-      "hostReadFailed": "无法从 {{host}} 加载技能发布设置。",
-      "hostUnsupported": "{{host}} 不支持发布技能。"
-    },
-    "linkedAccounts": {
-      "unlink": "解除关联",
-      "linkAccount": "关联账户",
-      "anotherAccount": "其他账户",
-      "link": "关联",
-      "waiting": "正在等待 {{service}}…",
-      "cancel": "取消",
-      "none": "未关联",
-      "title": "已关联的账户",
-      "signedOutOnHost": "请在 {{host}} 上重新登录 Orca。",
-      "signedOut": "请重新登录 Orca。",
-      "unreachable": "无法连接到 Orca Cloud。请检查网络连接后重试。",
-      "retry": "重试",
-      "unlinkTitle": "要解除与 {{service}} 账户 {{name}} 的关联吗？",
-      "unlinkNoteWorkspace": "在该工作区中，共享给你的 bots 将无法识别你的身份。",
-      "unlinkNote": "在 {{service}} 上，共享给你的 bots 将无法识别你的身份。",
-      "slackOff": "暂不支持关联 Slack。",
-      "unlinkTitleIn": "要解除与 {{workspace}} 中的账户 {{name}} 的关联吗？"
-    },
-    "deleteAccount": {
-      "groupTitle": "Orca 账户",
-      "error": {
-        "rateLimitedTitle": "请求过多",
-        "expiredTitle": "会话已过期",
-        "previewTitle": "无法检查你的账户",
-        "previewDetail": "请重试，或发送邮件至 <mail>help@stably.ai</mail>。",
-        "rateLimitedDetail": "请等待一分钟后重试。",
-        "expiredDetail": "请重新登录以检查你的账户。",
-        "startRateLimitedDetail": "未做任何更改。请等待一分钟后重试。",
-        "alreadyFrozenTitle": "账户已被锁定",
-        "alreadyFrozenDetail": "如需帮助，请发送邮件至 <mail>help@stably.ai</mail>。",
-        "afterFreezeTitle": "删除已开始，但遇到了问题",
-        "afterFreezeDetail": "我们已收到通知。如需帮助，请联系 <mail>help@stably.ai</mail>。",
-        "afterFreezeToast": "我们已收到通知。如需帮助，请联系 help@stably.ai。",
-        "unknownOutcomeDetail": "重试前请再次检查。如有疑问，请联系 <mail>help@stably.ai</mail>。",
-        "startTitle": "无法开始删除",
-        "startDetail": "未做任何更改。请重试，或发送邮件至 <mail>help@stably.ai</mail>。",
-        "unknownOutcomeTitle": "无法确认删除结果"
-      },
-      "toast": {
-        "title": "正在删除你的 Orca 账户",
-        "description": "你已退出登录。",
-        "descriptionSignOutFailed": "请手动退出登录以清除此设备上的登录状态。"
-      },
-      "dialogTitle": "删除你的 Orca 账户？",
-      "dialogDescription": "此操作将永久删除你的 Orca 账户（<email>{{email}}</email>）及其云端数据。此操作无法撤销。",
-      "teamBlockedDescription": "自助删除仅适用于不在任何团队中的账户。",
-      "catchAllBlockedDescription": "我们无法自动删除此账户。",
-      "dialogDescriptionNoEmail": "此操作将永久删除你的 Orca 账户及其云端数据。此操作无法撤销。",
-      "localDataStays": "这台电脑上的项目和文件会保留。",
-      "confirmEmailLabel": "输入 <email>{{email}}</email> 以确认",
-      "close": "关闭",
-      "cancel": "取消",
-      "checkAgain": "重新检查",
-      "tryAgain": "重试",
-      "confirmButton": "删除账户",
-      "checking": "正在检查你的账户…",
-      "readyAnnouncement": "账户检查完成。请输入你的邮箱以确认。",
-      "blocker": {
-        "manualSupportDetail": "我们会通过邮件帮你删除账户。",
-        "emailSupport": "发送邮件至 help@stably.ai",
-        "ownerTitle": "你是 {{name}} 的所有者",
-        "ownerTitleGeneric": "你是某个团队的所有者",
-        "memberTitle": "你是 {{name}} 的成员",
-        "memberTitleGeneric": "你是某个团队的成员",
-        "ownerDetail": "将其他人设为所有者并请其将你移除，或删除该团队。",
-        "memberDetail": "请 {{name}} 的管理员将你移出团队，之后你再删除自己的账户。",
-        "memberDetailGeneric": "请团队管理员将你移出团队，之后你再删除自己的账户。",
-        "openTeam": "打开团队"
-      },
-      "title": "删除 Orca 账户",
-      "description": "永久删除你的 Orca 账户及其云端数据。",
-      "triggerButton": "删除账户…",
-      "keywords": {
-        "deleteAccount": "删除账户",
-        "removeAccount": "移除账户",
-        "erase": "清除",
-        "closeAccount": "注销账户",
-        "gdpr": "GDPR"
-      }
     },
     "projects": {
       "showCheckouts": "显示 {{name}} 的检出目录",
@@ -2309,17 +2154,6 @@
           "memory": "内存",
           "performance": "性能",
           "startup": "启动"
-        }
-      },
-      "slackQuestionCards": {
-        "title": "Bots 的 Slack 提问卡片",
-        "description": "事项需要你回答时，Bots 会在 Slack 中通过卡片提问。",
-        "kw": {
-          "slack": "slack",
-          "question": "问题",
-          "cards": "卡片",
-          "bots": "机器人",
-          "items": "事项"
         }
       }
     },
@@ -2779,21 +2613,9 @@
         "orca": {
           "profiles": {
             "612f7f6861": "创建配置文件失败",
-            "319d7cf39b": "已创建云配置文件",
-            "d6e764e7db": "请重新连接此配置文件",
-            "f0c9e11a6d": "创建云配置文件失败",
-            "8b8fa73174": "未配置 Orca Cloud 登录",
-            "33290e88ed": "连接配置文件失败",
-            "9fcb07a796": "配置文件已连接",
-            "2f6c78a039": "刷新配置文件身份验证失败",
-            "a37b5e6d37": "已从 Orca 退出登录",
-            "83600521e7": "退出登录失败",
-            "76deec8f58": "切换组织失败",
             "7d4bc516ee": "切换配置文件失败",
             "f518e89aa5": "该项目已存在于那个配置文件中",
-            "f03ae7f27b": "转移项目失败",
-            "signInTimedOut": "登录超时",
-            "authStatusFailed": "无法验证你的组织登录状态。"
+            "f03ae7f27b": "转移项目失败"
           }
         },
         "runtime": {
@@ -3785,12 +3607,8 @@
         "pluginsTitle": "插件",
         "pluginsDescription": "安装和管理 Orca 插件",
         "tasksDescription": "连接提供商、安装 Linear 技能，并选择任务中显示的内容",
-        "artifactsTitle": "产物",
-        "artifactsDescription": "与团队分享 HTML 和 Markdown 文件，并管理其公开链接",
         "automationsTitle": "自动化",
-        "automationsDescription": "安排智能体工作，并控制侧边栏是否显示自动化",
-        "shareSkillsTitle": "分享技能",
-        "shareSkillsDescription": "通过非公开链接分享技能，任何拥有链接的人都可以安装"
+        "automationsDescription": "安排智能体工作，并控制侧边栏是否显示自动化"
       },
       "useAppMenuPaste": {
         "pasteTooLarge": "粘贴内容过大"
@@ -7256,28 +7074,15 @@
           "08a321a984": "没有技能匹配当前搜索和筛选条件",
           "cd7893fbc1": "正在扫描技能",
           "35b9a724a0": "可用",
-          "c13b82793c": "管理安装",
-          "aee7b99cc6": "从链接安装",
           "filterProvider": "按智能体筛选",
           "allSources": "全部",
           "clearFilters": "清除筛选",
           "closeSkills": "关闭技能",
           "closeTooltip": "关闭 · Esc",
           "moreActions": "更多操作",
-          "sharedLinks": "分享链接",
-          "emptyCopy": "扫描的技能文件夹为空，请安装共享包，或添加技能后刷新",
           "retry": "重试",
-          "remoteShareNotice": "这些技能位于 {{host}}，请在该机器上打开“技能”以进行共享",
           "viewSwitch": "显示",
-          "searchLinks": "搜索链接",
           "deleteSkills": "删除技能…"
-        },
-        "SkillShareSelectionControls": {
-          "01c5a15e02": "分享技能",
-          "01c5a15e06": "请在此技能所属的设备上打开它以进行分享",
-          "01c5a15e07": "请先安装此技能再分享",
-          "01c5a15e08": "只能分享主目录和工作区技能",
-          "01c5a15e09": "已从其他来源选择了同名技能"
         },
         "SkillRow": {
           "updatedUnknown": "无日期",
@@ -7287,7 +7092,6 @@
           "skillActions": "{{value0}} 的操作",
           "viewDetails": "查看详情",
           "deleteSkill": "删除…",
-          "notShareable": "不可分享",
           "notDeletable": "不可删除"
         },
         "SkillsList": {
@@ -7314,24 +7118,14 @@
           "deleteLink_other": "{{count}} 个链接",
           "skill_other": "{{count}} 个技能",
           "source_other": "{{count}} 个来源",
-          "file_other": "{{count}} 个文件",
-          "link_other": "{{count}} 个链接",
           "result_other": "{{count}} 个结果",
-          "share_other": "分享 {{count}} 个技能",
-          "install_other": "安装 {{count}} 个技能",
-          "retry_other": "重试 {{count}} 个技能",
           "deleted_other": "已删除 {{count}} 个技能",
           "delete_one": "删除 {{count}} 个技能",
           "deleteFolder_one": "{{count}} 个文件夹",
           "deleteLink_one": "{{count}} 个链接",
           "skill_one": "{{count}} 个技能",
           "source_one": "{{count}} 个来源",
-          "file_one": "{{count}} 个文件",
-          "link_one": "{{count}} 个链接",
           "result_one": "{{count}} 个结果",
-          "share_one": "共享 {{count}} 个技能",
-          "install_one": "安装 {{count}} 个技能",
-          "retry_one": "重试 {{count}} 个技能",
           "deleted_one": "已删除 {{count}} 个技能"
         },
         "filter": {
@@ -7341,7 +7135,6 @@
         "SkillsSelectionHeader": {
           "exit": "退出选择",
           "exitTooltip": "退出选择 · Esc",
-          "title": "选择要共享的技能",
           "selectAll": "选择全部 {{count}} 个符合条件的项目",
           "clear": "清除",
           "deleteTitle": "选择要删除的技能"
@@ -7435,234 +7228,11 @@
           "nothing_other": "所选的 {{count}} 个技能均无法从此处删除",
           "nothing_one": "所选的 {{count}} 个技能无法从此处删除。"
         },
-        "SkillShareDialog": {
-          "reconnect": "请重新登录 Orca 账户后再分享",
-          "unconfigured": "请先连接 Orca Cloud 账户再分享",
-          "prepareFailed": "无法准备要分享的技能",
-          "publishCancelled": "上传已取消，准备好的副本仍可用于重试",
-          "publishFailed": "无法发布此技能，准备好的副本仍可用于重试",
-          "nameTaken": "技能名称“{{name}}”已被使用，请重命名你的技能后再共享",
-          "copied": "分享链接已复制",
-          "preparing": "正在准备预览…",
-          "ready": "技能链接已就绪",
-          "title": "分享技能",
-          "0f07fa2a79": "发布技能",
-          "7aa4ba0dba": "发布新版本",
-          "3a51d0f34f": "取消上传",
-          "e9d652ae3d": "正在取消…",
-          "30985d4fc0": "取消",
-          "3af85f6add": "完成",
-          "publishBundle": "发布技能包",
-          "cancelRequestFailed": "Orca 无法发送取消请求，上传仍可能完成"
-        },
         "SkillCard": {
-          "d25a1b8ae6": "分享技能",
           "01c5a16e01": "选择 {{value0}}"
         },
         "SkillInstallDialog": {
-          "39acb9e8f4": "安装技能",
-          "59c3b76cdd": "重试安装",
-          "241e72f9d6": "正在安装…",
-          "05588076a9": "取消安装",
-          "d198ec91e5": "关闭",
-          "fcbec627cc": "安装共享技能",
-          "01c5a14e01": "安装共享技能",
-          "opening": "正在打开此链接…"
-        },
-        "SkillInstallManagementDialog": {
-          "8095927ff3": "关闭",
-          "64c71cf7b9": "Orca 尚未在此计算机上安装任何技能",
-          "6cb1fbe039": "此计算机",
-          "3677ae58e7": "Orca 通过链接安装的技能。可以重新安装、回退到早期版本或将其删除",
-          "44d118a8f7": "由 Orca 安装",
-          "dab29e4b54": "已安装 {{installed}} 个 · 已更新 {{updated}} 个 · 本地保留 {{keptLocal}} 个"
-        },
-        "SkillInstallReviewContent": {
-          "89e2601162": "放弃并替换",
-          "a5675fb371": "内容，因此未做改动，你可以保留它，也可以明确放弃并替换为此版本",
-          "37d990b94c": "已更改的",
-          "2a31912f14": "Orca 发现",
-          "651b7d8a57": "需要决定如何处理本地副本",
-          "66270286ac": "· 可以安全重试",
-          "157de228b4": "查看技能",
-          "69236de8d6": "正在检查…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
-          "93eb0fe8c7": "Orca 技能链接",
-          "releaseNotes": "发行说明：",
-          "targetHeader": "安装目标",
-          "placementsChecked_one": "已检查 {{count}} 个安装位置",
-          "placementsChecked_other": "已检查 {{count}} 个安装位置"
-        },
-        "SkillInstallTargetFields": {
-          "8e6a972229": "此计算机上没有已知的工作区",
-          "7a366323e7": "文件夹",
-          "d628c416a2": "Git 工作树",
-          "5845cfe543": "选择工作树或文件夹",
-          "0e5b43a9e3": "工作区",
-          "0c10a406fb": "WSL ·",
-          "e5b0d15e64": "主机操作系统",
-          "cb47652227": "执行环境",
-          "a4dfd33095": "单个工作区",
-          "c779621aa0": "全局技能",
-          "63cc9e31fe": "目标位置",
-          "0785d0a503": "— 需要更新",
-          "8562dd1e6e": "此计算机",
-          "b8a0b706ad": "计算机"
-        },
-        "SkillInstallWorkspaceCombobox": {
-          "search": "搜索工作区…",
-          "empty": "未找到工作区"
-        },
-        "SkillShareReviewContent": {
-          "6d6233a3a4": "复制链接",
-          "0142581727": "正在上传…",
-          "bf02d6ed9e": "此版本有哪些更改？",
-          "f0c0411549": "发行说明",
-          "c15d90c10b": "需要已连接的 Orca Cloud 账户",
-          "b3b1d4b911": "SHA-256",
-          "2dca0b720b": "发布技能新版本",
-          "bundleReady": "技能包链接已就绪",
-          "publishBundleVersion": "发布技能包新版本",
-          "shareBundle": "分享技能包",
-          "publishingLink": "正在发布链接…",
-          "verifyingPackage": "正在验证技能包…"
-        },
-        "SkillBundleInstallFlow": {
-          "01c5a13e01": "关闭",
-          "01c5a13e02": "取消安装",
-          "01c5a13e03": "正在安装…"
-        },
-        "SkillBundleInstallOutcome": {
-          "01c5a12e01": "已安装",
-          "01c5a12e02": "已更新",
-          "01c5a12e03": "未更改",
-          "01c5a12e04": "已保留本地版本",
-          "01c5a12e07": "技能包安装需要处理",
-          "01c5a12e08": "技能已安装并通过验证",
-          "01c5a12e10": "需要重试",
-          "selectedChecked_other": "已检查 {{count}} 个所选技能",
-          "selectedChecked_one": "已检查 {{count}} 个所选技能。"
-        },
-        "SkillBundleInstallReview": {
-          "01c5a11e09": "发行说明：",
-          "01c5a11e0d": "全选",
-          "01c5a11e11": "需要决定如何处理本地副本",
-          "01c5a11e12": "Orca 默认会保留这些本地副本，请只选择要放弃并替换的副本",
-          "01c5a11e13": "替换 {{value0}}（{{value1}}）"
-        },
-        "skill-install-progress-state": {
-          "currentSkill": "正在安装第 {{value0}} 个，共 {{value1}} 个：{{value2}}…"
-        },
-        "share": {
-          "fileExecutable": "可执行文件",
-          "fileScript": "脚本",
-          "reviewFiles": "检查可运行的文件",
-          "reviewSkills": "检查包含的技能",
-          "releaseNotesVersion": "发行说明",
-          "releaseNotesOptional": "添加发行说明（可选）",
-          "releaseNotesFirst": "描述此版本",
-          "manageLinks": "管理链接",
-          "noExecutableContent": "无脚本或可执行文件",
-          "newVersionDescriptionPlain": "向现有链接添加新版本",
-          "accessSummaryPlain": "非公开链接——任何拥有链接的人都可以安装",
-          "script_other": "{{count}} 个脚本",
-          "executable_other": "{{count}} 个可执行文件",
-          "script_one": "{{count}} 个脚本",
-          "executable_one": "{{count}} 个可执行文件"
-        },
-        "description": {
-          "showLess": "收起",
-          "showMore": "展开"
-        },
-        "install": {
-          "authorizing": "正在授权软件包访问…",
-          "installing": "正在下载、验证并安装…",
-          "selectSkill": "至少选择一个技能",
-          "chooseWorkspace": "请选择工作区",
-          "reconnectBeforeInstalling": "安装前请重新连接你的 Orca 账户",
-          "bundleVerificationFailed": "Orca 尚未验证所请求的技能包，安装便已失败",
-          "destinationAlreadyFinished": "目标位置已完成此次安装",
-          "enterShareLink": "请输入 Orca 技能分享链接",
-          "shareUnavailable": "此分享内容不可用，链接可能无效、已过期或已被撤销",
-          "requestedVersionVerificationFailed": "Orca 尚未验证所请求的版本，安装便已失败",
-          "versionVerificationFailed": "Orca 无法验证请求的版本",
-          "inspectManagedFailed": "Orca 无法检查此计算机上由其管理的安装",
-          "reconnectForVersionHistory": "请重新连接你的 Orca 账户以加载版本历史记录",
-          "versionHistoryUnavailable": "此技能没有可用的版本历史记录",
-          "bundleSkillsMissing": "此版本不包含已安装技能包中的任何技能",
-          "reconnectBeforeVersionChange": "更改版本前请重新连接你的 Orca 账户",
-          "removeFailed": "Orca 无法安全移除此技能",
-          "agentsLabel": "智能体",
-          "agentNotInstalled": "未安装",
-          "agentsNone": "未选择智能体",
-          "agentsSelected": "将为以下智能体安装：{{value0}}",
-          "linkHint": "打开链接不会安装任何内容——你会先进行检查",
-          "rowNeedsDecision": "需要决定",
-          "rowInstalled": "已安装",
-          "rowUpdate": "更新",
-          "rowNew": "新增",
-          "chooseSkills": "选择要从此链接安装的内容",
-          "singleRunnableWarning": "此技能包含脚本或二进制文件",
-          "reviewRunnableFiles": "包含脚本或二进制文件",
-          "reviewSupportingFiles": "查看支持文件",
-          "reviewInstructions": "关于此技能",
-          "supportingFileWarning": "所选技能除 SKILL.md 外还包含 {{fileCount}} 个文件",
-          "agentAccessWarning": "技能包含智能体可能遵循的说明，仅当你信任此分享链接的来源时才继续",
-          "fileBinary": "二进制文件",
-          "fileRunnable": "可运行文件",
-          "agentsCountBadge": "已选择 {{count}} 个",
-          "targetAgentsHeader": "目标智能体",
-          "deselectAll": "取消全选",
-          "selectAll": "全选",
-          "canonicalHeader": "标准智能体（始终包含）",
-          "canonicalExplanation": "这些智能体原生读取 {{root}}，Orca 默认会安装到此处：",
-          "additionalAgentsHeader": "其他智能体目录",
-          "namesAndMore": "{{names}}，另有 {{count}} 个",
-          "agentCount_other": "{{count}} 个智能体",
-          "runnableWarningOfSelected_other": "所选的 {{count}} 个技能中有 {{affectedCount}} 个包含脚本或二进制文件：{{affected}}",
-          "agentCount_one": "{{count}} 个智能体",
-          "runnableWarningOfSelected_one": "所选的 {{count}} 个技能中有 {{affectedCount}} 个包含脚本或二进制文件：{{affected}}。"
-        },
-        "SkillSharedLinkRow": {
-          "contentsUnavailable": "无法加载此链接包含的内容",
-          "loading": "正在加载内容…",
-          "deleteFailed": "Orca 无法从云端删除此内容",
-          "deleted": "已从云端删除",
-          "moreActions": "{{name}} 的更多操作",
-          "deletePackage": "从云端删除"
-        },
-        "SkillSharedLinksView": {
-          "loading": "正在加载分享链接…",
-          "noMatches": "没有符合搜索条件的链接"
-        },
-        "managedInstall": {
-          "versionLabel": "版本",
-          "editedWarning": "除非你选择放弃，否则你的编辑会予以保留",
-          "finishInstall": "完成安装",
-          "useVersion": "使用此版本",
-          "reinstall": "重新安装",
-          "cancel": "取消",
-          "confirmRemove": "确认移除",
-          "remove": "移除",
-          "discardEditsRemove": "放弃更改并移除",
-          "discardEdits": "放弃更改并重新安装",
-          "titleMore": "{{name}} +{{count}}",
-          "scopeWorkspace": "此工作区",
-          "scopeGlobal": "所有位置",
-          "installedOn": "安装于 {{date}}",
-          "stateEdited": "安装后已编辑",
-          "stateMissing": "文件缺失",
-          "skillEdited": "已编辑",
-          "skillMissing": "缺失",
-          "versionCurrent": "{{date}}（已安装）",
-          "installElsewhere": "安装到其他位置…"
-        },
-        "skillWarningPreview": {
-          "bundleDescription": "涵盖所有警告级别的预览技能包",
-          "instructionsOnlyDescription": "所有说明均包含在 SKILL.md 中",
-          "supportingFilesDescription": "除主要说明外，还包含可读的参考文件",
-          "runnableFilesDescription": "包含智能体可能使用你的权限运行的脚本",
-          "binaryFilesDescription": "包含内容不透明的资源和一个可执行二进制文件"
+          "39acb9e8f4": "安装技能"
         },
         "skillPlanOpCopy": {
           "busy": "另一个安装仍在运行",
@@ -7701,20 +7271,6 @@
           "replaceMovesFileOnHost": "替换会将此文件移动到 {{host}} 上的 {{folder}}",
           "replaceMovesCopy": "替换会将此副本移动到 {{folder}}",
           "replaceMovesCopyOnHost": "替换会将此副本移动到 {{host}} 上的 {{folder}}"
-        },
-        "installResult": {
-          "installed": "已安装并验证",
-          "updated": "已更新并验证",
-          "unchanged": "已安装完全相同的版本",
-          "partial": "已安装，但部分智能体的安装位置需要处理",
-          "removed": "已移除",
-          "cancelled": "安装已取消",
-          "incomplete": "安装未完成"
-        },
-        "managedRemoval": {
-          "removed": "已移除 {{removed}} 个",
-          "removedPreserved_other": "已移除 {{removed}} 个 · 已保留 {{count}} 个已修改的技能",
-          "removedPreserved_one": "已移除 {{removed}} 个 · 保留了 {{count}} 个已修改的技能。"
         },
         "skillFreshnessAutoUpdate": {
           "strandedTitle": "Orca 无法备份你对 {{value0}} 的修改",
@@ -8131,7 +7687,6 @@
           "0ccba862b8": "打开 GitHub 任务",
           "fee535205b": "任务",
           "d599269755": "从侧边栏隐藏",
-          "artifacts": "产物",
           "skills": "技能"
         },
         "SidebarRepositoryFilterSection": {
@@ -10204,8 +9759,6 @@
           "pairingQrError": "无法将此配对码呈现为二维码，请改为将其复制到 Orca Mobile",
           "pairingCodeReady": "配对码已就绪",
           "copyPairingCode": "复制配对码",
-          "diagnosticsCopied": "诊断信息已复制",
-          "diagnosticsCopyFailed": "复制诊断信息失败",
           "5e2c7a1f84": "保持手机尺寸以避免重新排版，或恢复桌面尺寸。以后可使用横幅上的“恢复”或“全部恢复”调整大小。",
           "codeRefreshesAutomatically": "配对码会自动刷新。复制的配对码最多可使用 10 分钟",
           "legacyEncryption": "使用旧版加密。请在此设备上更新 Orca 应用",
@@ -12458,7 +12011,6 @@
               "671eb4173c": "通过手机控制终端和智能体",
               "ffd52a96e4": "移动端",
               "682293cadf": "在左侧边栏顶部显示 Orca Mobile 按钮",
-              "e4f4daea0e": "中继",
               "5d5af8e041": "iPhone",
               "74618577c7": "移动端",
               "5e5b8878bf": "手机",
@@ -13573,13 +13125,6 @@
           "notificationPlayground": "通知测试面板",
           "notificationPlaygroundDescription": "用于检查提示布局、恢复操作和长文案换行的开发触发器",
           "devOnly": "仅开发",
-          "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "开发环境云登录预览(生产隐藏)，配置 ORCA_CLOUD_API_URL 与 ORCA_CLOUD_CLIENT_ID 后可出现在账户切换器",
-          "orcaCloudStatus": "状态",
-          "orcaCloudSignOut": "退出登录",
-          "orcaCloudConnect": "连接配置文件",
-          "orcaCloudRefresh": "刷新状态",
-          "orcaCloudNotConfigured": "设置 ORCA_CLOUD_API_URL 和 ORCA_CLOUD_CLIENT_ID 以在此开发版本中预览 Orca Cloud 登录",
           "deleteAnywayClicked": "已点击“仍然删除”"
         },
         "EphemeralVmRecipeRow": {
@@ -13719,35 +13264,14 @@
           "567633ff50": "右键点击粘贴。Control+点击打开菜单。",
           "c64497148a": "右键点击粘贴剪贴板内容，按住 Control 键点击打开上下文菜单"
         },
-        "MobilePairingConnectionOptions": {
-          "ready": "就绪",
-          "connecting": "正在连接",
-          "available": "可用",
-          "reconnecting": "正在重新连接",
-          "unavailable": "不可用",
-          "signIn": "登录以使用 Relay",
-          "localDescription": "手机必须连接此 Wi‑Fi 或通过 Tailscale，无需账号",
-          "pathGroup": "手机访问此电脑的方式",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "手机可通过蜂窝网络或任意 Wi‑Fi 连接，仅 Relay 需要登录",
-          "relayUnavailable": "此版本不支持 Orca Relay，请使用局域网",
-          "signInAgain": "重新登录",
-          "localTitle": "局域网",
-          "retrying": "正在重试",
-          "relayCell": "中继单元",
-          "relaySignInDetail": "将此桌面登录到 Orca，并通过 Orca 的服务器路由手机，LAN 无需账户"
-        },
         "MobilePairingSetupSection": {
           "title": "配对手机",
           "regenerate": "重新生成",
           "generate": "生成二维码",
           "refresh": "刷新网络接口",
           "overview": "生成二维码，然后在 Orca Mobile 的“配对桌面端”中扫描",
-          "step1Title": "连接方式",
           "step2Title": "此电脑的地址",
-          "step2LocalDescription": "手机必须能通过 Tailscale 或 Wi‑Fi 访问此地址",
-          "step2RelayDescription": "选择更快的附近 Wi-Fi 或 Tailscale 连接。外出时仍可使用 Relay。",
-          "step2RelayDisclosure": "也可使用更快的本地连接"
+          "step2LocalDescription": "手机必须能通过 Tailscale 或 Wi‑Fi 访问此地址"
         },
         "MachineNameField": {
           "label": "机器名称",
@@ -13769,9 +13293,6 @@
           "howToUseDescription": "点击可复制提示词，用于已安装 Linear 技能的关联工作树。",
           "manageConnectionHint": "可在此查看已连接的 Linear 工作区和 API 密钥：",
           "manageConnectionLink": "集成"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "Orca Relay 目前处于测试阶段"
         },
         "EditorFontFamilySetting": {
           "description": "适用于编辑器、差异视图和 Markdown 代码。留空以使用终端字体。",
@@ -13904,7 +13425,6 @@
           "pathLabel": "开发插件文件夹路径",
           "placeholder": "插件文件夹路径",
           "add": "添加路径",
-          "teamDisabled": "你的团队已关闭开发文件夹",
           "reviewHelp": "只审核一次。之后的代码修改会直接运行",
           "dialogTitle": "开发文件夹"
         },
@@ -14283,76 +13803,6 @@
           "title": "macOS 权限授权未到达终端",
           "63b8513f1e": "打开管理会话"
         },
-        "artifacts": {
-          "signIn": "登录 Orca",
-          "title": "产物",
-          "description": "与团队分享 HTML 和 Markdown 文件，并管理其公开链接",
-          "howToTitle": "如何使用产物",
-          "howToDescription": "将 HTML 或 Markdown 文件发布为公开链接，然后分享给团队",
-          "shareStepTitle": "选择要分享的文件",
-          "shareStepDescription": "打开 HTML 或 Markdown 文件并选择分享为产物，或让智能体分享",
-          "linkStepTitle": "复制公开链接",
-          "linkStepDescription": "发布后，复制链接并发送给团队",
-          "manageStepTitle": "在 Orca 中管理",
-          "manageStepDescription": "从侧边栏打开产物以预览或移除链接",
-          "showButtonDescription": "在侧边栏显示产物快捷入口",
-          "openArtifactsDescriptionV2": "预览、复制并管理通过账户分享的链接",
-          "signInTitle": "登录以分享产物",
-          "signInDescription": "使用 Orca 账户上传产物并管理其公开链接",
-          "signInAgain": "重新登录",
-          "enableStepTitle": "启用产物分享",
-          "enableStepWebDescription": "在主机设备的 Orca 桌面应用中打开 设置 → 产物并启用发布",
-          "enableStepDescription": "打开上方的“允许发布公开产物链接”",
-          "allowPublishing": "允许发布公开产物链接",
-          "allowPublishingWebDescription": "仅桌面端，请在主机设备上打开 设置 → 产物以更改此设置",
-          "allowPublishingDescription": "任何持有链接的人都能查看已发布的 HTML 或 Markdown。链接保持公开，直到在“产物”中删除。",
-          "howToDescriptionDisabled": "在上方启用产物分享，以将 HTML 或 Markdown 文件发布为公开链接",
-          "allowPublishingSearchDescription": "允许 Orca 将 HTML 和 Markdown 文件发布为公开链接",
-          "keywordArtifacts": "产物",
-          "keywordShare": "分享",
-          "keywordPublish": "发布",
-          "keywordPublic": "公开",
-          "keywordPermission": "权限",
-          "keywordHtml": "HTML",
-          "keywordMarkdown": "Markdown",
-          "keywordUpload": "上传",
-          "09f41ce46c": "显示工件按钮",
-          "7b2b114099": "打开工件"
-        },
-        "orcaAccount": {
-          "connected": "已连接",
-          "reconnectRequired": "会话已过期，请重新登录以使用云功能",
-          "unavailable": "此构建不支持 Orca 登录",
-          "signedOut": "登录以使用产物、Orca Relay 和其他云功能。",
-          "checking": "正在检查账户状态…",
-          "account": "Orca 账户",
-          "signOut": "退出登录",
-          "signInAgain": "重新登录",
-          "signIn": "登录 Orca",
-          "title": "Orca 账户",
-          "description": "即时分享工作，并随时通过 Orca Mobile 访问桌面",
-          "searchDescription": "登录或退出产物和 Orca Relay 使用的账户",
-          "managed": "你的团队管理着部分 Orca 设置",
-          "deviceReportNamedViewers": "{{teams}} 的所有者和管理员可以查看此设备的报告",
-          "deviceReportViewers": "团队所有者和管理员可以查看此设备的报告",
-          "reportingDetails": "设备报告详情",
-          "reportingDisclosure": "“设备”视图会显示你的 Orca 版本、发布渠道、设备名称、平台、更新状态、Orca 无法安装的必需插件，以及设备上次报告的时间",
-          "benefitsTitle": "账户已包含",
-          "artifactsTitle": "产物分享",
-          "artifactsDescription": "发布 HTML 和 Markdown 文件，然后在 Orca 中管理所有分享链接",
-          "relayTitle": "Orca Relay",
-          "relayDescription": "通过蜂窝网络或任意 Wi-Fi 将 Orca Mobile 连接到此桌面",
-          "skillsTitle": "技能分享",
-          "skillsDescription": "通过不公开列出的链接共享技能，并在其他设备上安装。",
-          "keywordAccount": "账户",
-          "keywordLogin": "登录",
-          "keywordLogout": "退出登录",
-          "keywordSignIn": "登录",
-          "keywordSignOut": "退出登录",
-          "keywordRelay": "中继",
-          "keywordCloud": "云",
-          "mdmManaged": "你的组织要求在此设备上登录。"
-        },
         "automations": {
           "showButtonDescription": "在侧边栏显示自动化快捷入口",
           "howItWorksTitle": "自动化如何工作",
@@ -14372,53 +13822,6 @@
           "keywordRuns": "运行",
           "d92f253d2d": "显示自动化按钮",
           "9cb6e73d53": "开放式自动化"
-        },
-        "shareSkills": {
-          "description": "通过非公开链接分享技能，任何拥有链接的人都可以安装",
-          "allowAgentPublishing": "允许智能体和 Orca CLI 发布技能链接",
-          "allowAgentPublishingDescription": "允许命令发布指定名称的技能。由于文件夹可能包含脚本、设置或密钥，此项默认关闭。",
-          "allowAgentPublishingWebDescription": "仅限桌面端，请在主机设备上打开“设置 → 分享技能”更改此设置",
-          "selectTitle": "选择一个或多个技能",
-          "selectDescription": "打开“技能”，选择“分享技能”，然后选择要通过同一链接打包的技能",
-          "reviewTitle": "检查并发布",
-          "reviewDescription": "上传不可变的技能包前，请检查其中的文件、脚本和可执行文件",
-          "copyTitle": "复制非公开链接",
-          "copyDescription": "任何拥有链接的人无需登录即可查看并安装全部或所选技能",
-          "manageTitle": "管理或撤销链接",
-          "manageDescription": "撤销链接会阻止后续访问，已安装到其他设备的技能仍会保留",
-          "linkTitle": "非公开技能链接",
-          "linkDescription": "技能包不会公开列出。任何持有链接的人都有访问权限，请仅与信任的人分享。",
-          "signInTitle": "登录以分享技能",
-          "signInWebDescription": "请在 Orca 桌面应用中发布和管理链接",
-          "signInDescription": "使用 Orca 账户发布技能包并管理链接，接收者无需账户",
-          "signInAgain": "重新登录",
-          "signIn": "登录 Orca",
-          "howToTitle": "如何分享技能",
-          "howToDescription": "通过一个链接发布单个技能或包含多个技能的技能包",
-          "openSkillsDescription": "发布技能包、从链接安装，或管理已安装和已分享的技能",
-          "searchDescription": "通过非公开链接分享技能，任何拥有链接的人都可以安装",
-          "linksReconnect": "请重新登录以管理分享链接",
-          "linksUnavailable": "分享链接当前不可用",
-          "linkCopied": "分享链接已复制",
-          "linkRevoked": "链接已撤销",
-          "revokeFailed": "Orca 无法撤销此链接，",
-          "activeLinks": "有效的分享链接",
-          "activeLinksDescription": "只有拥有链接的人才能打开，取消分享可阻止后续查看和安装",
-          "noActiveLinks": "没有有效链接，请从“技能”中发布技能包以创建链接",
-          "copyLink": "复制链接",
-          "confirmUnshare": "确认取消分享",
-          "unshare": "取消分享",
-          "showButton": "显示“技能”按钮",
-          "showButtonDescription": "在侧边栏显示“技能”快捷入口",
-          "keywordSkills": "技能",
-          "keywordShare": "分享",
-          "keywordBundle": "技能包",
-          "keywordLink": "链接",
-          "keywordUnlisted": "非公开",
-          "keywordRevoke": "撤销",
-          "ca754fefa1": "分享技能",
-          "57e360b791": "管理技能",
-          "c07ba8ab0b": "开放技能"
         },
         "bitbucket": {
           "credentials": {
@@ -17210,7 +16613,7 @@
             "525259fa17": "堆栈详细信息暂时不可用"
           },
           "CreateHostedReviewBasePicker": {
-            "205ef284fa": "基地支部",
+            "205ef284fa": "目标分支",
             "bb4b41d563": "来自 {{value0}}",
             "5a9315b61a": "没有分支匹配“{{value0}}”，无论如何，按 Enter 键即可使用它",
             "da4d57c9c2": "留空以使用 {{value0}}"
@@ -17661,11 +17064,7 @@
           "d0b52871ce": "你的手机已配对",
           "051978a785": "你的手机已配对",
           "pairingQrError": "无法将此配对码呈现为二维码，请改为将其复制到 Orca Mobile",
-          "directAddressDisclosure": "本地连接",
-          "directAddressHint": "选择更快的附近 Wi-Fi 或 Tailscale 连接。外出时仍可使用 Relay。",
-          "noRelayCode": "没有可用的配对码",
           "noPairingCode": "没有可用的配对码",
-          "qrSignInRequired": "登录以创建 Relay 配对码",
           "qrRenderFailed": "无法渲染二维码 — 请复制下方代码",
           "qrGeneratePrompt": "生成配对码以继续",
           "pairingCodeReady": "配对码已就绪",
@@ -17685,9 +17084,7 @@
           "3c1f7168bb": "配对码已复制",
           "4c8bd11c1a": "生成配对码失败",
           "4e1eb5d55c": "撤销设备失败",
-          "255372e6e8": "设备已撤销",
-          "diagnosticsCopied": "诊断信息已复制",
-          "diagnosticsCopyFailed": "复制诊断信息失败"
+          "255372e6e8": "设备已撤销"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "关闭 · Esc",
@@ -17778,30 +17175,7 @@
           "repair-unverified": "无法验证 Windows 防火墙访问权限",
           "blocked-title": "Windows 可能正在阻止 Orca Mobile",
           "blocked-description": "现有的入站阻止规则可能会覆盖配对例外，修复将移除此 Orca 应用的冲突 TCP 规则，然后在专用网络上允许端口 {{port}}",
-          "repair": "修复防火墙访问权限",
-          "relay-note": "配对仍可通过 Orca Relay 进行 — 允许后只是额外获得更快的本地连接"
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "正在重试 Orca Relay…",
-          "unavailableTitle": "此桌面不可用 Orca Relay",
-          "title": "无法创建 Relay 配对码",
-          "retryingBody": "正在创建新配对码，远程连接时可能需要一点时间",
-          "unavailableBody": "使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
-          "body": "请重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
-          "useLan": "使用 LAN",
-          "retrying": "正在重试…",
-          "retry": "重试 Relay",
-          "copyDiagnostics": "复制诊断信息",
-          "reconnectTitle": "你的 Orca 账户会话已过期",
-          "reconnectBody": "请重新登录以使用 Orca Relay，或通过 Tailscale 或同一 Wi‑Fi 使用局域网配对",
-          "notEntitledTitle": "此 Orca 账户不包含 Orca Relay",
-          "certificateBody": "Orca 无法验证服务器证书。请尝试其他网络，或选择 LAN，通过 Tailscale 或同一 Wi‑Fi 配对。",
-          "rateLimitedBody": "Orca Relay 正忙，请等待一分钟再重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
-          "signInTitle": "Orca Relay 需要 Orca 账户。",
-          "signInBody": "请在「设置 > Orca 账户」中登录以使用 Orca Relay，或使用局域网通过 Tailscale 或同一 Wi-Fi 进行配对。"
-        },
-        "relayClockSkewMessage": {
-          "message": "你的电脑时钟偏差约 {{seconds}} 秒。请开启自动设置时间，然后重试"
+          "repair": "修复防火墙访问权限"
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "关闭",
@@ -17814,11 +17188,9 @@
           "pairedRuntimeTitle": "远程客户端已配对",
           "cliBadge": "CLI",
           "localBadge": "本机",
-          "relayBadge": "中继",
           "cliBody": "此链接通过本机命令行创建。如果你没有运行过 <code>orca pair</code>，请撤销链接。",
           "pairedLoopbackBody": "{{deviceName}} 已从本机连接。如果这不是你预期的连接，请撤销访问权限。",
           "pairedPublicBody": "{{deviceName}} 已从外部网络连接。如果这不是你预期的连接，请撤销访问权限。",
-          "pairedRelayBody": "{{deviceName}} 已通过 Orca Relay 连接。",
           "pairedLocalNetworkBody": "{{deviceName}} 已通过你的局域网连接。",
           "revokeError": "无法撤销访问权限。请打开设置查看已连接的设备。",
           "manage": "管理",
@@ -17829,10 +17201,6 @@
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} 已通过 Tailnet 连接。",
           "okay": "知道了"
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "本地连接",
-          "relayOnly": "仅使用 Relay：配对时不会向你的 Wi‑Fi 或 Tailscale 网络开放此电脑。"
         }
       },
       "gitlab": {
@@ -20858,18 +20226,6 @@
           "copy": "复制"
         }
       },
-      "orca": {
-        "profiles": {
-          "signout": {
-            "confirm": {
-              "title": "退出 Orca？",
-              "description": "重新登录前，产物和 Orca Relay 将不可用，本地项目和工作树不会受到影响",
-              "cancel": "取消",
-              "action": "退出登录"
-            }
-          }
-        }
-      },
       "linear-issue-attribute-filter-dropdowns": {
         "removeFilter": "移除 {{value0}} 筛选器",
         "teamRequired": "选择一个团队以加载此工作区的状态、负责人和标签",
@@ -20943,7 +20299,6 @@
           "clearSearch": "清除搜索",
           "notInstalled": "未安装"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "官方"
         }
@@ -20961,146 +20316,6 @@
         "unresolvedChip": "{{value0}} 个未解决",
         "noChecks": "未找到检查项",
         "passingSummary": "{{value0}}/{{value1}} 个检查通过"
-      },
-      "artifacts": {
-        "ArtifactsPage": {
-          "deleteDescription": "“{{name}}” 将无法再通过其公开链接访问",
-          "delete": "删除",
-          "signInAgain": "重新登录 Orca 以加载产物",
-          "loadFailed": "无法加载产物",
-          "deleteFailed": "无法删除该产物",
-          "title": "产物",
-          "refresh": "刷新",
-          "shareSignInHeading": "登录以共享产物",
-          "shareSignInCopy": "使用你的 Orca 账户上传产物并管理其公开链接",
-          "signIn": "登录 Orca",
-          "empty": "没有已分享的产物",
-          "emptyCopy": "打开 HTML 或 Markdown 文件并选择分享为产物，或让智能体分享",
-          "deleteArtifact": "删除产物",
-          "moreAvailable": "还有更多产物",
-          "moreAvailableCopy": "加载下一页以继续",
-          "loadMoreFailed": "无法加载更多产物",
-          "publishingOff": "发布已关闭",
-          "publishingOffCopy": "此设备尚不能创建公开产物链接，请在 设置 → 产物中允许发布，然后从打开的 HTML 或 Markdown 文件分享，或让智能体分享",
-          "openArtifactsSettings": "制品设置",
-          "retry": "重试",
-          "reconnectHeading": "重新登录 Orca",
-          "reconnectCopy": "重新登录以查看和管理通过账户分享的产物",
-          "signInAgainAction": "重新登录",
-          "unconfiguredCopy": "此机器尚未配置 Orca 账户登录",
-          "openAccountSettings": "打开账户设置",
-          "deleteManyDescription_other": "{{count}} 个产物将无法再通过其公开链接访问",
-          "deleteNamedFailed": "无法删除“{{name}}”",
-          "deleteBatchStopped_other": "无法删除“{{name}}”，另有 {{count}} 个未删除",
-          "deleteManyDescription_one": "{{count}} 个产物将不再可通过其公开链接访问。",
-          "deleteBatchStopped_one": "无法删除“{{name}}”。另有 {{count}} 项未被删除。",
-          "deleted_one": "已删除 {{count}} 个产物",
-          "deleted_other": "已删除 {{count}} 个产物"
-        },
-        "ArtifactPublishButton": {
-          "a4a49da6af": "分享为产物",
-          "confirmTitle": "分享为产物",
-          "confirmDescription": "这会将当前文件发布到任何持有 URL 的人都可以查看的链接",
-          "accountTitle": "Orca 账户",
-          "accountDescription": "登录以创建和管理此链接",
-          "signInAgain": "重新登录",
-          "signIn": "登录",
-          "publishingOffTitle": "产物分享已关闭",
-          "publishingOffDescription": "了解公开链接，并在设置中启用分享",
-          "openSettings": "打开产物设置",
-          "sharing": "正在分享…",
-          "sharePublicLink": "生成链接",
-          "shareAnyway": "仍要分享",
-          "publishedDescription": "任何持有此链接的人都可以查看已分享的文件",
-          "checkingLink": "正在检查是否已有链接…",
-          "checkFailed": "无法检查是否已有链接",
-          "tryAgain": "重试"
-        },
-        "artifact-publish-flow": {
-          "9a078a0c65": "产物分享不可用",
-          "bba20daa6d": "请登录 Orca 后重试",
-          "54b1805328": "无法分享产物",
-          "430019efd0": "产物已分享",
-          "2fc727c831": "产物已更新",
-          "fbb5018602": "此文件为空",
-          "6112db5a1c": "此产物过大，无法分享",
-          "e2ed5acd8c": "Orca 无法读取此文件，请从工作区打开后再试",
-          "visualUnreadable": "无法读取此可视化内容以进行分享",
-          "6d475e9b25": "只有本地 HTML 和 Markdown 文件可作为产物分享",
-          "29a406be09": "产物必须包含文本"
-        },
-        "ArtifactPublishedLinkPanel": {
-          "copyLink": "复制链接",
-          "openLink": "打开链接",
-          "updating": "正在更新…",
-          "update": "更新已分享内容"
-        },
-        "copySuccess": "已复制产物链接",
-        "copyFailed": "无法复制产物链接",
-        "copyLink": "复制链接",
-        "openInBrowser": "在浏览器中打开",
-        "preview": "产物预览",
-        "previewUnavailable": "预览不可用",
-        "previewUnavailableDescription": "在浏览器中打开此产物以查看",
-        "actions": "产物操作",
-        "ArtifactActions": {
-          "more": "更多产物操作"
-        },
-        "ArtifactCollection": {
-          "loadMore": "加载更多",
-          "noMatchingArtifacts": "没有匹配的产物"
-        },
-        "ArtifactDetailHeader": {
-          "publicLink": "任何持有此链接的人都可以查看",
-          "close": "关闭"
-        },
-        "updatedAt": "更新于 {{when}}",
-        "updatedRecently": "最近",
-        "expiryUnknown": "过期时间未知",
-        "expired": "链接已过期",
-        "expires": "链接将于 {{when}} 过期",
-        "ArtifactDetailDrawer": {
-          "description": "预览和管理此已分享的产物"
-        },
-        "ArtifactListSearchField": {
-          "label": "搜索产物",
-          "placeholder": "搜索…",
-          "clear": "清除搜索"
-        },
-        "ArtifactListTableHeader": {
-          "name": "名称",
-          "type": "类型",
-          "size": "大小",
-          "updated": "更新时间",
-          "expires": "过期时间",
-          "actions": "操作",
-          "selectAll": "全选"
-        },
-        "ArtifactsPageSkeleton": {
-          "loading": "正在加载产物"
-        },
-        "expiredCompact": "已过期",
-        "typeMarkdown": "Markdown",
-        "typeHtml": "HTML",
-        "ArtifactListFilterMenu": {
-          "clearFilters": "清除筛选",
-          "any": "任意时间",
-          "today": "今天",
-          "pastWeek": "过去 7 天",
-          "pastMonth": "过去 30 天",
-          "anyExpiry": "任意",
-          "withinWeek": "7 天内",
-          "expired": "已过期"
-        },
-        "ArtifactListRow": {
-          "select": "选择 {{name}}"
-        },
-        "ArtifactListSelectionBar": {
-          "delete": "删除",
-          "clear": "清除",
-          "selected_other": "已选择 {{count}} 项",
-          "selected_one": "已选择 {{count}} 项"
-        }
       },
       "ComposerParentWorktreePicker": {
         "searchPlaceholder": "搜索工作树...",
@@ -21228,20 +20443,6 @@
         "label": "取消 {{value0}} 与工作区的关联",
         "description": "Orca 将在此工作区隐藏 {{value0}} {{value1}} 的详情，{{value2}} 上的 {{value0}} 和分支不会更改"
       },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "你已退出登录",
-        "3e8f5c2a91": "关闭",
-        "7b4d9e1f2a": "以 {{value0}} 重新登录以恢复产物分享、Orca Relay 和技能分享",
-        "5a1c8d3e6f": "重新登录以恢复产物分享、Orca Relay 和技能分享",
-        "1f6b2c9d4e": "重新登录后可用",
-        "8d2e4f7a1b": "产物分享",
-        "2c9a5b6e8d": "发布 HTML 和 Markdown 文件，并在 Orca 中管理所有分享链接",
-        "6e3f1a9c5b": "Orca Relay",
-        "4b7d2e8f1a": "通过蜂窝网络或任意 Wi-Fi 将 Orca Mobile 连接到此桌面",
-        "9a4c6b2d7e": "技能分享",
-        "3d8e5f1b9c": "通过非公开链接分享技能，并在你使用的任何计算机上安装",
-        "c5b3e8a17d": "登录 Orca"
-      },
       "web": {
         "preloadApi": {
           "cursorAccounts": {
@@ -21274,12 +20475,7 @@
         "19af906d12": "保存筛选器"
       },
       "OrcaSignInProgress": {
-        "waiting": "正在等待在浏览器中登录",
-        "copyLink": "复制登录链接",
-        "copied": "已复制登录链接",
-        "copyFailed": "无法复制链接",
-        "signingIn": "正在登录…",
-        "cancel": "取消"
+        "signingIn": "正在登录…"
       },
       "plainSshTerminal": {
         "open": "纯 SSH 终端",
@@ -21528,30 +20724,6 @@
         "noWslDistros": "没有找到 WSL 发行版",
         "wslDistro": "WSL 发行版",
         "wslDistroHint": "这台电脑上的 Linux 发行版"
-      },
-      "ManagedSignInGate": {
-        "invalidTitle": "组织策略错误",
-        "invalidDescription": "此设备的 Orca 托管配置无效。请联系你的 IT 管理员修复该策略。",
-        "orgMismatchTitle": "需要组织账户",
-        "orgMismatchDescription": "你当前的账户不属于任何获准在此设备上使用的组织。请使用已批准的工作账户登录。",
-        "offlineExpiredTitle": "刷新你的组织会话",
-        "offlineExpiredDescription": "Orca 需要在线确认你的组织会话。请连接互联网后刷新或重新登录。",
-        "signInTitle": "登录以使用 Orca",
-        "signInDescriptionWithDomain": "此设备由你的组织管理。请使用你的 {{domain}} 账户登录以继续。",
-        "signInDescription": "此设备由你的组织管理。请使用你的工作账户登录以继续。",
-        "managedBadge": "由组织管理",
-        "signedInAs": "当前登录账户为 {{email}}。",
-        "refreshSession": "刷新会话",
-        "signInAgain": "重新登录",
-        "signInAction": "使用你的组织账户登录",
-        "signOut": "退出登录",
-        "orgSwitchTitle": "切换到已批准的组织",
-        "orgSwitchDescription": "你当前的组织未获准用于此设备。请切换到已批准的组织以继续。",
-        "switchToNamedOrg": "切换到 {{org}}",
-        "switchOrg": "切换组织",
-        "statusErrorTitle": "无法验证组织访问权限",
-        "statusErrorDescription": "Orca 无法检查你的组织登录状态。请重试以继续。",
-        "retryStatusCheck": "重试"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -22897,7 +22069,6 @@
       "visualImageNotAnImage": "不是图片文件",
       "visualImageTooLarge": "图片太大",
       "visualImageUnavailable": "图片不可用",
-      "visualShareImagesLeftOut": "部分图片无法放入分享的副本，将以占位符显示：{{names}}",
       "visualLoading": "正在加载可视化",
       "visualOpenInNewTab": "在新标签页中打开",
       "promptSuggestion": {
@@ -23412,17 +22583,6 @@
         "elsewhereSpoken_one": "其他聊天中有 {{count}} 个工作智能体正在运行",
         "unknownAgent": "智能体"
       },
-      "webhookSetup": {
-        "heading": "设置 Webhook",
-        "keyAndSecret": "密钥和签名密钥",
-        "copiedReceipt": "✓ 已复制 URL",
-        "signingSecret": "签名密钥",
-        "addSecret": "添加…",
-        "noSecret": "无",
-        "sampleCall": "示例调用",
-        "sampleNote": "会启动一次真实运行",
-        "send": "发送"
-      },
       "editDeliveryNotice": "编辑",
       "signIn": {
         "title": "登录 {{agent}} 即可开始聊天"
@@ -23773,10 +22933,7 @@
         "delete": "从 Slack 中删除",
         "postedFrom": "已从 Orca 发布到 {{place}}",
         "retry": "重试",
-        "rewindStays": "已发布到 Slack 的消息会保留在 Slack 中",
-        "switch": "将此聊天发布到 Slack",
-        "tooltipOff": "你的消息只留在 Orca 中",
-        "tooltipOn": "你的消息和 {{bot}} 的回复也会发布到此 Slack 话题"
+        "rewindStays": "已发布到 Slack 的消息会保留在 Slack 中"
       },
       "typedBy": {
         "anotherComputer": "另一台电脑",
@@ -23868,8 +23025,6 @@
       "automationSaved": {
         "resultsInRuns": "结果留在每次运行中",
         "paused": "已暂停",
-        "webhookHint": "将你的服务指向此 URL",
-        "gettingUrl": "正在获取 URL…",
         "editDraft": "修改“{{name}}”，让它 ",
         "resultsInEachRun": "在每次运行中",
         "resultsChat": "聊天",
@@ -23896,13 +23051,7 @@
       "connectorOffer": {
         "heading": "连接服务",
         "connectService": "连接 {{service}}",
-        "connected": "已连接",
-        "connectedIn": "已在 {{places}} 中连接",
-        "pausedStatus": "已暂停",
-        "addOrg": "添加组织",
-        "addWorkspace": "添加工作区",
-        "githubAsYou": "它也可以通过你的 gh 登录，以你的身份在 GitHub 上工作",
-        "linearAsYou": "它也可以通过你自己在 Orca 中的 Linear 登录，以你的身份在 Linear 中工作"
+        "connected": "已连接"
       },
       "toolAdded": {
         "removed": "已移除",
@@ -24036,10 +23185,7 @@
         "hostUnreachable": "无法连接 {{host}}，暂时无法切换智能体"
       },
       "sharedHeld": {
-        "waiting": "正在等待 {{owner}} 的电脑",
-        "notSent": "未发送",
-        "sendAgain": "重新发送",
-        "notHeld": "无法重新发送"
+        "sendAgain": "重新发送"
       },
       "needsYou": {
         "tag": "需要你",
@@ -25178,15 +24324,6 @@
           "retry": "重试"
         }
       },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} 运行时所用的 Orca 账户，用于其 bots 的 Slack、GitHub、Linear 和 Webhook",
-          "unread": "无法读取 {{host}} 的 Orca 账户。请更新或重新连接 {{host}}",
-          "signInThere": "在 {{host}} 上运行 `orca auth login` 以登录",
-          "wslConnecting": "正在连接到 {{host}}…",
-          "wslNotConnected": "请在「设置 → 远程 Orca 服务器」中连接 {{host}}，以查看或登录其 Orca 账户。"
-        }
-      },
       "hostScope": {
         "loadFailed": "无法加载此主机的设置",
         "updateHostToChange": "请更新 {{host}} 上的 Orca 以在那里更改此设置",
@@ -25211,39 +24348,10 @@
           "localDescription": "手机必须与 {{host}} 处于同一网络或 Tailscale 中。",
           "offline": "{{host}} 已离线。请重新连接到 {{host}} 以配对手机。",
           "overview": "你的手机会直接连接到 {{host}}。",
-          "pathGroup": "手机连接 {{host}} 的方式",
-          "relayDescription": "手机可通过蜂窝网络或任意 Wi‑Fi 连接。使用 {{host}} 上的 Orca 账户。",
-          "relayNotEntitled": "{{host}} 登录的 Orca 账户不包含 Orca Relay。",
-          "relayOnlyNote": "仅限 Relay：{{host}} 仅监听本机回环地址，因此你的手机将通过 Orca Relay 连接。",
-          "relaySignedOutTitle": "{{host}} 需要登录 Orca 才能使用 Relay。",
-          "signInHost": "为 {{host}} 登录 Orca",
-          "signInWaiting": "请在浏览器中批准登录。确认码：{{code}}",
-          "terminalFallback": "在此之前，请在 {{host}} 的终端中运行此命令：",
           "title": "将手机配对到 {{host}}",
-          "updateRequired": "请先更新 {{host}} 上的 Orca，再从此处配对手机。",
-          "useRelay": "使用 Relay"
+          "updateRequired": "请先更新 {{host}} 上的 Orca，再从此处配对手机。"
         },
         "remoteHostDescription": "通过手机控制 {{host}} 上的终端和智能体。"
-      },
-      "wslHosts": {
-        "account": {
-          "signedOutHeading": "已退出 Orca 登录",
-          "expiredHeading": "登录已过期",
-          "signedOutDetail": "手机直连需要此登录状态。",
-          "updateFirst": "请先更新 Orca 再登录以启用手机直连。",
-          "cantSave": "无法保存登录状态：{{reason}}",
-          "confirmCode": "请在浏览器中确认 <userCode>{{code}}</userCode>。",
-          "signIn": "登录",
-          "signInAgain": "重新登录",
-          "mobileGroupHeader": "登录 WSL 主机以启用手机直连。",
-          "mobileSignedOutShort": "已退出登录",
-          "mobileExpiredShort": "登录已过期",
-          "mobileUpdateFirstShort": "请先更新 Orca",
-          "mobileSingleSignedOut": "未登录——手机直连需要此登录状态。",
-          "mobileSingleExpired": "登录已过期——手机直连需要此登录状态。",
-          "mobileSingleUpdateFirst": "需要更新 Orca 才能启用手机直连。",
-          "mobileSingleCantSave": "无法保存登录状态：{{reason}}"
-        }
       },
       "TerminalPredictiveEcho": {
         "allRemoteHosts": "所有远程主机",
@@ -26985,8 +26093,8 @@
       "alwaysOnLead": "始终在线",
       "alwaysOn": "你不在时也会接手工作",
       "teamLead": "团队的一员",
-      "askIn": "任何人都可以向它提问，就在",
-      "askInPlaces": "Slack、GitHub 或 Linear",
+      "askIn": "可通过以下服务发送请求",
+      "askInPlaces": "Telegram 或飞书 / Lark",
       "learnsLead": "边做边学",
       "learns": "会记住你教给它的东西",
       "agents": "支持你在用的智能体",
@@ -27012,7 +26120,6 @@
       "taskMobile": "移动端设置界面",
       "taskScreenshots": "截图测试",
       "taskTypes": "类型错误",
-      "slackThread": "话题",
       "slackChannel": "# mobile",
       "slackPerson": "Jordan Lee",
       "slackAsk": "设置页面在移动端显示有问题，你能接手吗？",
@@ -27073,7 +26180,7 @@
       "emptyDiff": "无可用文本差异",
       "includeRepo": "在批处理中包含 {{name}}",
       "excluded": "已排除",
-      "pushPr": "推送与 PR",
+      "pushPr": "推送并打开 PR 页面",
       "loadingDiff": "正在加载差异…",
       "allRepos": "所有仓库",
       "refresh": "刷新仓库",
@@ -27088,7 +26195,7 @@
       "commit": "提交",
       "batchCommit": "提交（{{count}}）",
       "commitPlaceholder": "提交消息",
-      "batchPushPr": "推送与 PR ({{count}})",
+      "batchPushPr": "推送并打开 PR 页面（{{count}}）",
       "includedSummary": "已包含 {{included}} / {{total}} 个仓库",
       "includeAll": "全部包含",
       "unavailable": "不可用",
@@ -27109,9 +26216,9 @@
       "hasConflicts": "请在提交或推送前解决合并冲突。",
       "mixedBranches": "分支不一致。请选择单个仓库或对齐分支以继续。",
       "missingCheckout": "请先在 {{path}} 恢复原始检出，然后刷新。",
-      "stagedCount": "{{count}} 项仅暂存",
-      "stagedCount_one": "{{count}} 项仅暂存",
-      "stagedCount_other": "{{count}} 项仅暂存",
+      "stagedCount": "仅提交已暂存的内容（{{count}} 个文件）",
+      "stagedCount_one": "仅提交已暂存的内容（{{count}} 个文件）",
+      "stagedCount_other": "仅提交已暂存的内容（{{count}} 个文件）",
       "unavailableDiff": "文件或检出不可用。请恢复它们或刷新仓库列表。",
       "retryDiff": "重试差异"
     },
@@ -30106,14 +29213,8 @@
       "runsIn": "运行位置",
       "runsInNew": "每次新建对话",
       "resultsTo": "结果发送到",
-      "resultsToChannel": "频道",
-      "resultsToChannelNeedsSlack": "频道（请先连接 Slack）",
       "resultsToThread": "事件所在的话题",
-      "resultsToThreadNeedsEvents": "事件所在的话题（需事件触发且每次新建对话）",
-      "resultsToThreadUnsupported": "事件所在的话题（Orca Cloud 尚不支持）",
       "resultsToNone": "不发送",
-      "channelPlaceholder": "#频道名或 Slack 链接",
-      "channelLabel": "频道",
       "prompt": "它要做什么？",
       "when": "运行时机",
       "option": "Bot · {{name}}",
@@ -30126,10 +29227,6 @@
       "fieldPlaceholder": "选择 bot 或项目",
       "search": "搜索 bots 和项目…",
       "searchEmpty": "没有与搜索匹配的 bots 或项目",
-      "resultsToLinear": "Linear 议题",
-      "resultsToLinearNeedsLinear": "Linear 议题（请先连接 Linear）",
-      "linearIssuePlaceholder": "议题编号（例如 ENG-123）或 Linear 链接",
-      "linearIssueLabel": "Linear 议题",
       "linearIssueInvalid": "请输入接收结果的 Linear 议题，例如 ENG-123",
       "never": "从不",
       "noSchedule": "仅由事件触发",
@@ -30191,8 +29288,8 @@
     },
     "wontFire": "无法运行：需要 {{connectors}} 连接器",
     "eventsWontFire": "仅按计划运行：需要 {{connectors}} 连接器",
-    "webhooksOff": "无法运行：Orca Cloud 尚不支持 Webhook",
-    "webhooksOffScheduled": "仅按计划运行：Orca Cloud 尚不支持 Webhook",
+    "webhooksOff": "托管事件不可用。",
+    "webhooksOffScheduled": "仅按计划运行。托管事件不可用。",
     "openConnectors": "打开连接器",
     "hostUnreachable": "无法连接到 {{host}}，待其恢复后请重试",
     "once": "一次",
@@ -30687,30 +29784,17 @@
     "connectors": {
       "tab": "连接器",
       "addNamed": "添加 {{name}}",
-      "signInChanged": "此电脑的 Orca 登录已更改。请重新登录以重新连接",
       "addAnotherWorkspace": "添加其他工作区",
-      "addGitHubAccess": "添加仓库或组织",
-      "addAnotherOrg": "添加其他组织",
-      "setUpInChat": "在聊天中设置",
       "manage": "管理",
       "manageNamed": "管理 {{name}}",
       "clearSearch": "清除搜索",
-      "slack": "在 Slack 频道和私信中与 bot 聊天",
-      "discord": "在 Discord 频道、话题和私信中与 bot 聊天",
-      "linear": "通过 @ 提及 bot 或将议题分配给它来移交议题，并在发生 Linear 事件时启动自动化",
-      "github": "通过 @ 提及把工作交给 bot，并在发生 GitHub 事件时启动自动化",
-      "webhooks": "让任何工具或脚本通过 Web 请求启动 bot。可在聊天中设置",
-      "addBack": "重新添加",
-      "addBackNamed": "重新添加 {{name}}",
       "google": "让 bot 在你的 Gmail、日历和云端硬盘中工作，并在收到新邮件时启动自动化",
-      "addOrg": "添加组织",
       "addWorkspace": "添加工作区",
       "finishInBrowser": "在浏览器中完成",
       "emptyNote": "在 Slack、GitHub 和 Linear 中联系 {{name}}。连接它可以使用的 Google 及其他应用。",
       "add": "添加",
       "needYou_one": "{{count}} 个需要你",
       "needYou_other": "{{count}} 个需要你",
-      "addAnotherServer": "添加另一个服务器",
       "telegram": "在 Telegram 群组、论坛话题和私信中与 bot 聊天。",
       "lark": "在飞书或 Lark 群组和私信中与 bot 聊天。",
       "title": "连接器"
@@ -31200,7 +30284,6 @@
       "hostNoBots": "{{host}} 上的 Orca 暂时无法运行 bots",
       "hostNeedsServer": "需要 Orca 服务器",
       "hostNeedsServerHint": "要运行 bots，请在“设置 → 远程 Orca 服务器”中为 {{host}} 设置 Orca 服务器",
-      "hostAs": "以 {{account}} 身份",
       "hostReconnect": "重新连接",
       "hostReconnecting": "正在重新连接…",
       "hostUpdateAction": "更新",
@@ -31226,7 +30309,6 @@
       "colorGraphite": "石墨灰",
       "colorInk": "墨黑",
       "computer": "电脑",
-      "computerAccountHint": "bot 运行的位置，以 {{account}} 身份登录 Orca",
       "useChatDefaults": "使用聊天默认设置",
       "chatDefault": "聊天默认",
       "usingChatDefault": "正在使用你的聊天默认设置。后台运行使用你的“智能体”设置",
@@ -31463,11 +30545,6 @@
       },
       "closeKeepsSigningIn": "登录会在浏览器中继续进行",
       "openPageAgain": "再次打开页面",
-      "webhooks": {
-        "title": "添加 Webhook",
-        "line": "来自任意工具或脚本的事件",
-        "how": "{{bot}} 会在聊天中和你一起设置：它会先询问由什么来启动它，然后给你要调用的地址"
-      },
       "custom": {
         "title": "通过 URL 添加应用",
         "line": "{{bot}} 要使用的任意 MCP 服务器",
@@ -31597,8 +30674,6 @@
       },
       "filters": "按应用筛选",
       "searchAdded": "搜索已添加的应用",
-      "setUp": "设置",
-      "setUpNamed": "设置 {{name}}",
       "couldNotConnect": "无法连接 {{app}}",
       "startupFailedTag": "失败"
     },
@@ -31668,7 +30743,6 @@
     },
     "needs": {
       "chat": "你与 {{name}} 的聊天",
-      "access": "{{person}} 请求访问权限",
       "connector": "{{name}} 需要你重新登录或进行修复",
       "fixConnector": "打开 {{name}}",
       "open": "打开",
@@ -31715,7 +30789,7 @@
       "onHost": "在 {{host}} 上",
       "title": "聊天",
       "search": "搜索聊天和工作者",
-      "empty": "支线聊天、Slack 和 Linear 话题以及自动化运行都会显示在这里，并附带各自启动的工作者",
+      "empty": "支线聊天以及自动化运行都会显示在这里，并附带各自启动的工作者",
       "handedOverInline": "已移交",
       "fromClosedChatInline": "来自已关闭的聊天",
       "newTag": "新",
@@ -31739,15 +30813,6 @@
       "needsYouCount": "{{count}} 项需要你",
       "personHome": "{{name}} 的 Home",
       "noMessages": "暂无消息",
-      "searchPerson": "搜索 {{name}} 的聊天",
-      "searchOwn": "搜索你的聊天",
-      "noneFromPerson": "没有 {{name}} 的聊天。",
-      "noneFromYou": "没有你的聊天。",
-      "filter": {
-        "label": "按人员筛选",
-        "you": "你",
-        "everyone": "所有人"
-      },
       "kindConnector": "{{source}} 聊天"
     },
     "items": {
@@ -32166,30 +31231,10 @@
       "mentionOwnChats": "你的其他聊天",
       "mentionLabelChat": "提及的 bot：{{name}}，聊天"
     },
-    "accessRequest": {
-      "toast": "{{person}} 请求访问 {{name}}",
-      "toastMany": "{{count}} 人请求访问你的 bots",
-      "review": "审核",
-      "reviewButton": "审核…",
-      "heading": "请求访问权限",
-      "decline": "拒绝",
-      "full": "请先移除一个人，再添加 {{person}}",
-      "notOwner": "此请求是发给另一个 Orca 账户的。请以 bot 所有者的身份登录后再审核",
-      "expired": "此请求已被打开过或已过期。请打开 bot 的设置查看待处理的请求",
-      "failed": "无法打开此请求。请检查网络连接，然后重试",
-      "notHere": "此请求针对的是另一台电脑上的 bot。请在运行该 bot 的电脑上打开此链接",
-      "decideFailed": "无法保存你的决定，请重试"
-    },
     "connect": {
       "cancel": "取消",
       "signedInAs": "已以 {{who}} 身份登录",
-      "notYou": "不是你？",
-      "signOut": {
-        "twoBots": "{{first}} 和 {{second}}",
-        "botsAndOneOther": "{{first}}、{{second}} 和另外 1 个 bot",
-        "botsAndOthers": "{{first}}、{{second}} 和另外 {{others}} 个 bot",
-        "action": "退出登录"
-      }
+      "notYou": "不是你？"
     },
     "tabs": {
       "homeDetail": "主聊天：bot 的主要对话。它的记忆、自动化以及他人的请求都会汇集到这里",
@@ -32472,170 +31517,11 @@
       "announcement": "{{matches}}。{{paused}}"
     },
     "share": {
-      "none": "无",
-      "noPurpose": "还没有用途说明",
-      "updatedAt": "更新于 {{date}}",
-      "upToDate": "已是最新",
-      "changedSince": "Bot 此后已更改",
-      "copied": "已复制",
-      "linkStatusUnavailable": "无法检查分享链接",
-      "linkNoLongerAvailable": "此分享链接已不可用",
-      "publishedJustNow": "刚刚发布",
-      "nextUpdate": "下次更新",
-      "sameLink": "仍发布到同一链接。已创建的副本保持不变",
-      "reload": "重新加载",
-      "movedHere": "此链接已在其他地方更新",
-      "updating": "正在更新…",
-      "publishing": "正在发布…",
-      "previewChanged": "预览已更改。请先查看再发布",
-      "secretFoundTitle": "发现密钥",
-      "secretWhere": "{{flag}}，位于 {{where}} 第 {{line}} 行",
       "view": "查看",
-      "goToLine": "转到该行",
-      "openFailed": "Orca 无法打开此文件",
-      "description": "任何拥有链接的人都可以创建副本",
-      "removeSecret": "移除密钥后才能发布",
-      "cancel": "取消",
-      "updateLink": "更新链接",
-      "publishLink": "发布链接",
-      "signInToPublish": "登录以发布",
-      "cancelSignIn": "取消登录",
       "lines": "{{count}} 行",
-      "flagOnLine": "{{flag}}，位于第 {{line}} 行",
-      "memory": "记忆",
-      "all": "全部",
-      "previewFile": "预览 {{name}}",
-      "memoryLimit": "最多 {{count}} 个文件",
-      "linkCopied": "链接已复制",
-      "stopped": "已停止分享 {{name}}",
-      "webhookNotShared": "Webhook · 未分享",
-      "commandNotShared": "命令 · 未分享",
-      "fileLinkNotShared": "含符号链接或硬链接 · 未分享",
-      "outsideSkill": "来自 {{project}} 外",
-      "outsideSkillWith": "来自 {{project}} 外 · {{description}}",
-      "tooLargeNotShared": "过大 · 未分享",
-      "unreadableNotShared": "无法读取 · 未分享",
-      "overLimitNotShared": "超出技能数量上限 · 未分享",
-      "notShared": "未分享",
-      "setupNote": "设置说明",
-      "skills": "技能",
-      "automations": "自动化",
-      "tools": "工具",
-      "includeMemory": "包含记忆",
-      "safetyCheck": "安全检查",
-      "countOf": "已选 {{picked}}/{{all}}",
       "oneLine": "1 行",
-      "soul": "灵魂",
-      "add": "添加",
-      "binaryFile": "不是文本文件，因此不显示",
-      "updatedJustNow": "刚刚更新",
-      "stopSharing": "停止分享",
-      "done": "完成",
-      "stopTitle": "要停止分享 {{name}} 吗？",
-      "stopDescription": "链接将失效",
-      "copyLink": "复制链接",
-      "moreActions": "{{name}} 的更多操作",
-      "openLink": "打开 {{name}} 的链接",
-      "loadingLinks": "正在加载分享链接…",
-      "noLinks": "没有 bot 链接。可在 bot 的设置中分享它",
-      "flag": {
-        "secret": "密钥",
-        "pipeToShell": "运行下载的脚本",
-        "sudo": "以管理员身份运行",
-        "sendsFile": "发送文件",
-        "hiddenUnicode": "隐藏字符",
-        "runnable": "可运行文件"
-      },
-      "secretFound": "发现 1 个密钥",
-      "secretsFound": "发现 {{count}} 个密钥",
-      "oneWarning": "1 个警告",
-      "warnings": "{{count}} 个警告",
-      "nothingFound": "未发现问题",
-      "whereLine": "{{where}} 第 {{line}} 行",
-      "reconnect": "请重新登录 Orca 以分享",
-      "signIn": "请登录 Orca 以分享",
-      "receive": {
-        "fromLinkMenu": "从链接创建…",
-        "fromLink": "从链接创建",
-        "pasteDescription": "粘贴别人分享的链接",
-        "link": "链接",
-        "continue": "继续",
-        "have": "你已拥有此 bot",
-        "haveDetail": "{{name}} · 创建于 {{date}}",
-        "close": "关闭",
-        "open": "打开",
-        "stopped": "此链接已失效",
-        "stoppedDetail": "请向分享者索取新链接",
-        "origin": "来自 {{who}} 的链接",
-        "originAnonymous": "来自分享链接",
-        "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
-      },
-      "review": {
-        "reviewAgain": "重新检查",
-        "oneFlag": "{{summary}}：{{flag}}，位于 {{where}}",
-        "updated": "{{who}} 更新了此 bot。请重新检查",
-        "theSharer": "分享者",
-        "notNow": "暂不",
-        "createBot": "创建 bot…",
-        "accounts": "需要连接的账户",
-        "leftOut": "已排除",
-        "none": "无",
-        "oneNote": "1 条笔记",
-        "notes": "{{count}} 条笔记",
-        "off": "关闭",
-        "suggested": "建议 · {{when}}",
-        "contact": "允许它访问 {{host}}",
-        "files_other": "{{count}} 个文件",
-        "flagLine": "{{flag}}，第 {{line}} 行",
-        "byline": "{{who}} · {{date}} · 未经审核",
-        "someone": "某人",
-        "notIncluded": "未包含",
-        "memoryIndex": "它的记忆索引，包含分享的笔记",
-        "files_one": "{{count}} 个文件"
-      },
-      "notIncluded": "未包含",
-      "copy": {
-        "viewOriginal": "查看原始版本",
-        "originalGone": "已不可用",
-        "copiedFrom": "复制自 {{who}}",
-        "sharedBy": "由 {{who}} 分享"
-      },
-      "error": {
-        "blocked": "要分享的内容中发现了密钥。请移除后重试",
-        "noteSecret": "设置说明中似乎包含密钥。请移除后重试",
-        "expired": "此分享预览已过期。请重新打开“分享 bot”",
-        "prepareAgain": "在此期间，此 bot 已从另一个窗口分享。请重新打开“分享 bot”",
-        "stopped": "此链接已停用。发布即可生成新链接",
-        "moved": "此链接已在其他地方更新。请重新打开“分享 bot”查看",
-        "unavailable": "Orca Cloud 暂不支持分享 bot",
-        "avatarRefused": "Orca Cloud 拒绝了 bot 的头像。请换一个头像后重试",
-        "tooLarge": "此 bot 太大，无法分享。请去掉部分记忆或技能后重试",
-        "unreachable": "无法连接到 Orca Cloud。请检查网络连接后重试。",
-        "newerSchema": "请更新 Orca 以打开这个共享 bot。",
-        "packageInvalid": "无法打开这个共享 bot。请向分享者索取新链接。"
-      },
-      "duplicateSkill": "同名，位于 {{folder}} · 不会分享",
-      "invite": {
-        "invitedYou": "{{owner}} 邀请了你",
-        "view": "查看邀请",
-        "sharedWithYou": "{{owner}} 与你共享了它",
-        "uses": "使用",
-        "ownWorkspace": "你会在 {{owner}} 的电脑上拥有自己的聊天、终端和浏览器标签页，并使用 {{owner}} 的账号。",
-        "everyoneSeesChats": "所有有权访问的人都能看到 {{name}} 的全部聊天。",
-        "pausesThere": "那台电脑关机时它会暂停。"
-      },
-      "shareBot": "分享 bot…",
-      "manageSharing": "管理分享…",
-      "isShared": "{{name}} 已分享",
-      "manageLinks": "管理链接",
-      "shareCopy": "发送副本…",
       "sharedBy": "由 {{name}} 共享",
-      "sharedWith": "已共享给 {{names}}",
-      "ownersComputer": "{{name}} 的电脑",
-      "requestFailed": "无法回应此请求。请重试。",
-      "accept": "接受",
-      "decline": "拒绝"
+      "ownersComputer": "{{name}} 的电脑"
     },
     "automations": {
       "paused": "已暂停",
@@ -32702,45 +31588,13 @@
       "nextAt": "下次 {{time}}"
     },
     "host": {
-      "errors": {
-        "signedOut": "要连接 {{service}}，请先让 {{host}} 登录 Orca Cloud",
-        "accountChanged": "{{host}} 的 Orca 登录已变更。请重新开始",
-        "accountChangedHere": "此电脑的 Orca 登录已变更。请重新开始",
-        "notRouted": "{{service}} 的页面必须在 Orca 中 {{host}} 的浏览器里打开。请重新连接 {{host}}，然后重新开始"
-      },
       "thisComputer": "此电脑",
       "pageUnrouted": "无法连接到 {{host}}，因此无法在其浏览器中打开此页面。请重新连接 {{host}}，然后重试",
       "createBotToConnect": "请在 {{host}} 上创建 bot 以连接此项。",
       "botWorkspaceUnavailable": "此智能体的工作区目前在这里不可用，因此无法在其中打开该页面",
       "signIn": {
-        "copied": "已复制链接",
-        "copyLink": "复制链接",
-        "cancel": "取消",
-        "again": "重新登录 {{host}}",
-        "start": "在 {{host}} 上登录",
-        "trust": "任何与 {{host}} 配对的人都可以使用其账户的连接器",
-        "updateFirst": "请先更新 {{host}} 上的 Orca，然后从这里登录",
-        "unconfigured": "{{host}} 上的 Orca 构建时未包含 Orca Cloud 登录。请在该主机上安装 Orca 正式版后再登录",
-        "unread": "无法读取 {{host}} 的 Orca 登录状态",
         "readAgain": "重试",
-        "waitingFirstSystemBrowser": "请在浏览器中使用 {{host}} 应使用的 Orca 账户登录，并核对页面显示的验证码为 {{code}}。",
-        "waitingSystemBrowser": "请在浏览器中批准，并核对页面显示的验证码为 {{code}}。",
-        "otherSite": "服务器发送了其他网站的登录链接，因此未打开。",
         "openBrowserFailed": "无法打开浏览器。请重试。"
-      },
-      "notice": {
-        "notReachingHost": "Slack、Linear 和 GitHub 无法连接到 {{host}} 上的 bots",
-        "notReaching": "Slack、Linear 和 GitHub 无法连接到 {{name}}",
-        "updateNeeded": "请更新 {{host}} 上的 Orca，以便从这里设置 {{name}} 的连接器",
-        "unreachable": "{{host}} 无法连接到 Orca Cloud",
-        "cantSave": "{{host}} 无法保存 Orca 登录信息：{{reason}}",
-        "cantSaveNext": "请在 {{host}} 上解锁或设置钥匙串，并在那里重启 Orca，然后在这里为它登录",
-        "lapsed": "{{host}} 上 {{email}} 的 Orca 登录已变更",
-        "lapsedNoEmail": "{{host}} 的 Orca 登录已变更",
-        "signedOut": "{{host}} 未登录 Orca",
-        "linksBelong": "{{name}} 的连接器属于 {{email}}",
-        "signedOutFirst": "{{host}} 未登录 Orca，因此 {{name}} 暂时无法使用 Slack、Linear 或 GitHub",
-        "linksBelongElsewhere": "{{name}} 的连接器属于另一个 Orca 账户"
       }
     },
     "settingsPage": {
@@ -32886,7 +31740,6 @@
       "computerFoot": "它的连接器、工具和文件位于此电脑上",
       "pairedServer": "已配对的服务器 · 运行此 bot 的聊天、工具和自动化",
       "thisComputerDetail": "此电脑",
-      "orcaAccount": "Orca 账户",
       "folder": "文件夹",
       "copyPath": "复制路径",
       "topicFiles": "主题文件",
@@ -32904,11 +31757,9 @@
       "backToItems": "返回主页",
       "backToBots": "返回 Bots",
       "crumb": "Bot 设置",
-      "sharing": "分享",
       "reading": "正在读取 {{file}}…",
       "soulLeaveDescription": "离开前，请选择保留你的编辑，或使用文件的当前内容",
       "openFileFailed": "无法打开 {{name}} 的文件夹",
-      "accountChecking": "检查中…",
       "noHome": "无法在此打开 {{name}} 的灵魂与记忆。它们保存在其文件夹 {{path}} 中",
       "unreadOffline": "{{host}} 恢复连接后即可打开 {{file}}",
       "items": "事项",
@@ -32926,8 +31777,6 @@
         "mornings": "每天早上"
       },
       "youAndOthers_other": "你和另外 {{count}} 人",
-      "shareAction": "分享",
-      "sharingOn": "已开启",
       "memoryFiles_one": "{{count}} 个文件",
       "youAndOthers_one": "你和另外 {{count}} 人",
       "tidyUpShort": {
@@ -32935,205 +31784,14 @@
         "sevenDays": "每 7 天"
       }
     },
-    "cloudSignIn": {
-      "automationScheduledOnly": "仅按计划运行：未登录 Orca 期间，事件触发已暂停",
-      "automationPaused": "未登录 Orca 期间已暂停",
-      "botOff": "未登录 Orca · Slack、事件和分享已关闭",
-      "accessRequests": "访问请求需要登录 Orca",
-      "signIn": "登录",
-      "slack": "Slack 通过 Orca Cloud 连接。请登录 Orca 以继续",
-      "github": "GitHub 通过 Orca Cloud 连接。请登录 Orca 以继续",
-      "linear": "Linear 通过 Orca Cloud 连接。请登录 Orca 以继续",
-      "cancel": "取消",
-      "paused": "未登录期间已暂停",
-      "needsSignIn": "需要登录",
-      "toldBot": "我现在已登录 Orca Cloud",
-      "signedIn": "已登录 Orca",
-      "continue": "继续",
-      "webhooksChat": "Webhook 需要登录 Orca Cloud。你登录后，我就会创建它",
-      "eventsChat": "{{source}} 事件需要登录 Orca Cloud。你登录后，我就会保存这条规则",
-      "webhooksHostChat": "Webhook 需要 {{host}} 登录 Orca Cloud。它登录后，我就会创建它",
-      "eventsHostChat": "{{source}} 事件需要 {{host}} 登录 Orca Cloud。它登录后，我就会保存这条规则",
-      "webhooksNotReaching": "Orca Cloud 无法连接到 {{name}}，因此暂时无法创建 Webhook",
-      "discord": "Discord 通过 Orca Cloud 连接。请登录 Orca 以继续。"
-    },
     "newChatWithAgent": "与 {{name}} 的新聊天 · {{agent}}",
     "webhooks": {
-      "hookCount": "{{count}} 个 Webhook",
-      "hookCount_one": "{{count}} 个 Webhook",
-      "hookCount_other": "{{count}} 个 Webhook",
-      "lastCallLower": "上次调用：{{ago}}",
-      "noCallsLower": "尚无调用",
-      "status": {
-        "paused": "已暂停",
-        "receiving": "接收中",
-        "noCalls": "尚无调用",
-        "on": "已开启",
-        "orphaned": "未连接",
-        "pending": "设置中",
-        "lastCall": "上次调用：{{ago}}",
-        "signatureValid": "{{sender}} 签名有效"
-      },
-      "setUpDraft": "设置一个 Webhook，用于 ",
       "name": "Webhook",
-      "howToCall": "调用方式",
-      "howToCallText": "任何工具或脚本都可以向 Webhook 的 URL 发送 POST 请求。每个 Webhook 会启动一个自动化，结果会发送到该自动化指定的位置。要添加 Webhook，请告诉 {{bot}}：<code>设置一个 Webhook，用于…</code>",
-      "hooks": "Webhook",
-      "addInChat": "在聊天中添加",
-      "editDraft": "修改“{{automation}}”的运行时机： ",
-      "orphanedNote": "{{bot}} 的 Orca 已不再列出此自动化，因此不会处理调用",
-      "checksLabel": "验证",
-      "checks": {
-        "change": "更改…",
-        "add": "添加签名…",
-        "key": "URL 或请求头中的密钥",
-        "generated": "{{sender}} 签名（使用其签名密钥）",
-        "pasted": "{{sender}} 签名（使用你的 {{sender}} 密钥）"
-      },
-      "starts": "启动",
-      "onlyWhen": "仅当",
-      "editInChat": "在聊天中编辑",
-      "everyCall": "每次调用",
-      "quotes": "引用字段",
-      "sample": {
-        "send": "发送示例调用",
-        "sent": "示例调用已发送",
-        "note": "示例调用会启动一次真实运行"
-      },
-      "rotate": {
-        "open": "轮换密钥…",
-        "done": "密钥已轮换。请复制新的 URL",
-        "title": "要轮换“{{automation}}”的密钥吗？",
-        "note": "URL 将获得新的密钥。请用它更新所有发送方",
-        "overlap": "旧密钥继续有效 24 小时",
-        "overlapNote": "在你更新发送方期间，它们仍可正常工作",
-        "stop": "立即停用旧密钥",
-        "stopCancels": "适用于密钥泄露的情况。经旧密钥接收、仍在等待的 {{count}} 个调用将被取消",
-        "stopCancels_one": "适用于密钥泄露的情况。通过该密钥接收的 {{count}} 个待处理调用将被取消",
-        "stopCancels_other": "适用于密钥泄露的情况。经旧密钥接收、仍在等待的 {{count}} 个调用将被取消",
-        "stopNote": "适用于密钥泄露的情况",
-        "confirm": "轮换密钥"
-      },
-      "resume": "恢复",
-      "pause": "暂停",
-      "delete": {
-        "open": "删除 Webhook…",
-        "title": "要删除“{{automation}}”的 Webhook 吗？",
-        "note": "其 URL 将失效，仍在等待的调用会被取消。新的 Webhook 会获得新的 URL",
-        "confirm": "删除 Webhook",
-        "done": "Webhook 已删除",
-        "withAutomation": {
-          "title": "要删除“{{automation}}”及其 Webhook 吗？",
-          "note": "没有其他方式会启动此自动化，因此它会连同运行历史一起删除。该 Webhook 的 URL 将失效，仍在等待的调用会被取消",
-          "confirm": "全部删除"
-        }
-      },
-      "recentCalls": "最近调用",
-      "showFewer": "收起",
-      "showAll": "显示全部",
-      "noCalls": "尚无调用",
-      "cancel": "取消",
-      "secret": {
-        "saved": "签名密钥已保存",
-        "generatedTitle": "签名密钥已就绪",
-        "generatedNote": "请将其复制到 {{sender}} 的 Webhook 设置中。此后，调用必须带有用它生成的签名",
-        "done": "完成",
-        "copied": "已复制密钥",
-        "copy": "复制密钥",
-        "changeTitle": "更改签名密钥",
-        "addTitle": "添加签名密钥",
-        "note": "之后 Orca 只接受用此密钥签名的调用，因此仅凭泄露的 URL 无法启动“{{automation}}”",
-        "sender": "发送方",
-        "generateNote": "此密钥由 Orca 生成。接下来请将其复制到 {{sender}} 中",
-        "mode": "密钥来源",
-        "modeGenerate": "由 Orca 生成",
-        "modePaste": "粘贴发送方的密钥",
-        "pasteNote": "当发送方提供了自己的密钥时使用此项",
-        "paste": "{{sender}} 密钥",
-        "generate": "生成密钥",
-        "save": "保存",
-        "change": "签名密钥：{{sender}} · 更改…",
-        "add": "添加签名密钥…"
-      },
-      "paused": "Webhook 已暂停",
-      "resumed": "Webhook 已恢复",
-      "copiedUrl": "已复制 URL",
-      "copiedKey": "已复制密钥",
-      "copyFailed": "无法复制，请重试",
       "resultsToChat": "结果发送到聊天",
       "resultsToThread": "结果发送到事件所在的话题",
       "resultsNowhere": "结果不发送",
       "resultsToPlace": "结果发送到 {{place}}",
-      "hostOffline": "{{bot}} 的电脑已离线",
-      "hostNeedsUpdate": "你的 Orca 需要更新，{{bot}} 才能执行此操作",
-      "errors": {
-        "notFound": "此 Webhook 已被删除",
-        "unavailable": "Webhook 暂时不可用",
-        "signedOut": "未登录 Orca 期间已暂停"
-      },
-      "calls": {
-        "refused": "已拒绝 ×{{count}}",
-        "refusedDetail": "密钥或签名错误 · 未保留任何内容",
-        "overBudget": "超出限额 ×{{count}}",
-        "overBudgetDetail": "调用过多 · 未保留任何内容",
-        "duplicate": "重复 ×{{count}}",
-        "duplicateDetail": "此前已收到",
-        "sample": "示例",
-        "queued": "已排队",
-        "queuedDetail": "等待 {{bot}} 的电脑",
-        "delivered": "已送达",
-        "deliveredDetail": "在 {{bot}} 的电脑上",
-        "ignored": "已忽略",
-        "ignoredDetail": "不符合“仅当”条件",
-        "paused": "已暂停",
-        "pausedDetail": "未启动任何运行",
-        "cancelled": "已取消",
-        "cancelledDetail": "Webhook 先被暂停、轮换密钥或删除",
-        "waiting": "等待中",
-        "waitingDetail": "已达每小时运行次数上限",
-        "started": "已启动",
-        "folded": "已并入",
-        "foldedDetail": "已计入，未展示给运行",
-        "refusedOne": "已拒绝",
-        "missed": "已跳过",
-        "missedDetail": "已超过自动化的错过运行宽限期",
-        "unavailable": "不可用",
-        "completed": "已完成",
-        "failed": "失败",
-        "unverifiable": "无法验证",
-        "unverifiableDetail": "无法连接到 {{bot}} 的电脑",
-        "run": "运行 #{{number}}",
-        "chat": "聊天",
-        "runIn": "运行 #{{number}}（{{place}}）"
-      },
-      "where": {
-        "is": "是 {{values}}",
-        "isNot": "不是 {{values}}",
-        "contains": "包含 {{values}}",
-        "exists": "存在",
-        "missing": "不存在",
-        "text": "请求正文包含“{{text}}”",
-        "subject": "涉及 {{subject}}",
-        "and": "，并且 "
-      },
-      "copy": "复制",
-      "url": "URL",
-      "hide": "隐藏",
-      "reveal": "显示",
-      "copyUrl": "复制 URL",
-      "headerKey": "请求头密钥",
-      "copyKey": "复制密钥",
-      "card": {
-        "title": "Webhook",
-        "starts": "Webhook · 启动“{{automation}}”"
-      },
-      "theBot": "该 bot",
-      "fallbackNamed": "Webhook“{{automation}}”已生效。请在电脑上的 Orca 中复制其 URL：设置 › Bots › {{bot}} › Webhook。要暂停或删除它，请在这里告诉 {{bot}}",
-      "fallback": "此 Webhook 已生效。请在电脑上的 Orca 中，从 bot 设置的“Webhook”下复制其 URL。要暂停或删除它，请在这里告诉 bot",
-      "copiedNoClear": "用完后请清空剪贴板；此浏览器无法保证会替你清空",
-      "pausedSignedOut": "{{hooks}} · 未登录期间已暂停",
-      "copied": "已复制",
-      "startsAutomation": "“{{automation}}” · {{results}}"
+      "copyUrl": "复制 URL"
     },
     "handToBot": {
       "cantMove": "无法从这里将 {{name}} 移到 {{bot}} 下",
@@ -33172,7 +31830,6 @@
       "hideSleepingBotsAria": "隐藏没有运行中任务、没有待你处理事项、也没有未读内容的 bots",
       "hideSleepingWorkers": "隐藏休眠的工作者",
       "hideSleepingWorkersAria": "隐藏没有任何内容在运行的 bot 工作者工作区",
-      "hideShared": "隐藏共享智能体",
       "hideSleepingBots": "隐藏休眠的 bots",
       "noneMatch": "没有符合这些筛选条件的 bots。",
       "hidePoppedOut": "隐藏已弹出到独立窗口的 bots"
@@ -33190,127 +31847,9 @@
       "checkedConnections": "已检查连接"
     },
     "github": {
-      "whoCanAsk": {
-        "search": "按 GitHub 用户名搜索",
-        "outsiders": "GitHub 上的其他人会收到一条公开回复，可借此向你申请访问权限",
-        "needsSetup": "完成设置以关联你的 GitHub 账户，然后在此选择人员",
-        "found": "GitHub 上的人员",
-        "noUser": "没有名为“{{query}}”的 GitHub 用户",
-        "exactOnly": "GitHub 只能按确切的用户名查找用户",
-        "typeUsername": "输入 GitHub 用户名"
-      },
-      "connection": {
-        "description": "{{repos}} · 已以 @{{login}} 身份登录",
-        "unlinked": "使用 GitHub 登录以关联你的 GitHub 账户",
-        "notInstalled": "已以 @{{login}} 身份登录。请在允许它工作的仓库上安装 Orca 应用",
-        "removeNote": "大家将无法再在 GitHub 上向它提问，它的 GitHub 人员名单也会被清空。Orca 应用不会被卸载",
-        "removeConfirm": "移除",
-        "finishSetup": "完成设置",
-        "orgDescription": "{{repos}} · 已以 @{{login}} 身份登录",
-        "addAccount": "添加另一个 GitHub 账户",
-        "refresh": "刷新"
-      },
-      "setup": {
-        "close": "关闭",
-        "checking": "正在检查 GitHub…",
-        "retry": "重试",
-        "installing": "正在等待安装完成或组织所有者批准…",
-        "finish": "完成",
-        "pushesAsYou": "{{name}} 会使用你自己的 git 凭据从此电脑推送代码",
-        "addMore": "添加仓库或组织",
-        "checkingInstalls": "正在检查 GitHub 上的更改…",
-        "noChanges": "GitHub 上还没有新的仓库或组织",
-        "titleOn": "GitHub 中的 {{name}}",
-        "repositories": "仓库",
-        "isOn": "{{name}} 已接入 GitHub",
-        "new": "新增",
-        "openAgain": "再次打开",
-        "added": "已从 GitHub 添加：{{names}}",
-        "pushesOnHost": "{{name}} 会在 {{host}} 上使用该电脑的 git 凭据推送代码",
-        "tryIt": "在任意议题或 PR 中试用",
-        "preview": {
-          "label": "在议题或 PR 中提及 {{command}} 即可向 {{name}} 提问。例如“{{command}} {{ask}}”，{{name}} 会回复“{{reply}}”",
-          "commented": "刚刚发表了评论",
-          "ask": "评审这个 PR",
-          "reply": "收到，马上处理",
-          "bot": "bot"
-        },
-        "connectTitle": "连接 GitHub",
-        "manage": "管理",
-        "add": "添加",
-        "addShort": "添加",
-        "addTitle": "添加 {{name}}",
-        "allRepos": "所有仓库",
-        "cancel": "取消",
-        "finishInYourBrowser": "请在浏览器中完成…",
-        "installApp": "安装应用",
-        "repoCount_other": "{{count}} 个仓库",
-        "whoCanAsk": "谁可以提问",
-        "repoCount_one": "{{count}} 个仓库"
-      },
-      "account": {
-        "defaultBot": "处理我的请求的默认 bot",
-        "askEachTime": "询问使用哪个 bot",
-        "otherComputer": "另一台电脑上的 bot",
-        "title": "GitHub",
-        "description": "你的 GitHub 账户，让你的 bots 知道哪些评论是你发的",
-        "linked": "已关联到此 Orca 账户",
-        "unlink": "取消关联",
-        "unlinked": "请在 bot 的“连接器”中添加 GitHub，以关联你的账户",
-        "descriptionOnHost": "{{host}} 上的 bots 以此 GitHub 用户的身份工作，并归其所有",
-        "descriptionPlural": "你的 GitHub 账户，让 bots 知道哪些评论是你发的",
-        "descriptionOnHostPlural": "{{host}} 上的 bots 以这些 GitHub 用户的身份工作，并归他们所有",
-        "linkedAs": "已关联为 {{login}}",
-        "reconnect": "重新连接",
-        "linkFromApp": "请在与 {{host}} 配对的电脑上通过 Orca 关联 GitHub",
-        "linkedOnHost": "已关联到 {{host}} 的 Orca 账户"
-      },
-      "errors": {
-        "off": "GitHub 即将推出",
-        "rateLimited": "尝试次数过多。请等待一分钟，然后重试",
-        "unavailable": "GitHub 未响应。请重试",
-        "signedOut": "登录 Orca Cloud 以连接 GitHub",
-        "unreachable": "无法连接到 Orca Cloud。请检查网络连接，然后重试",
-        "wrongAccount": "此登录是从另一个 Orca 账户发起的。请从当前账户重新使用 GitHub 登录",
-        "alreadyLinked": "此 Orca 账户已关联到另一个 GitHub 用户。请先在“设置 › Bots › GitHub”中取消关联",
-        "replaced": "GitHub 连接未完成，可能已被之后发起的 Linear 或 GitHub 连接取代。请重新开始"
-      },
-      "howToAsk": "在议题或 PR 中提及 <code>{{mention}} {{handle}} …</code>",
-      "allRepositories": "{{account}} 的所有仓库",
-      "connect": {
-        "button": "连接 GitHub",
-        "waiting": "请在浏览器中完成 GitHub 登录…",
-        "requested": "已请求组织所有者批准 Orca 应用",
-        "notInstalled": "Orca 应用尚未安装在你的任何仓库上",
-        "connected": "已连接 GitHub",
-        "pickRepositories": "登录并选择 {{name}} 可以在哪些仓库中工作",
-        "readsOnly": "Orca 只会读取你的 GitHub 用户名和 ID",
-        "ipAllowList": "你所在组织的 IP 允许列表阻止了 Orca。请在 GitHub 组织设置的“IP 允许列表”下开启“Enable IP allow list configuration for installed GitHub Apps”。"
-      },
-      "allRepositoriesShort": "所有仓库",
-      "signOut": {
-        "title": "要退出 GitHub 账户 @{{login}} 吗？",
-        "one": "{{bots}} 目前在 GitHub 上响应请求。在你重新以 @{{login}} 身份登录之前，它将停止响应",
-        "many": "{{bots}} 目前在 GitHub 上响应请求。在你重新以 @{{login}} 身份登录之前，它们将停止响应"
-      },
       "pill": {
-        "saved": "GitHub 已保存你的更改",
-        "addedRepositories_one": "已添加 {{count}} 个仓库",
-        "addedRepositories_other": "已添加 {{count}} 个仓库",
-        "added": "已添加 {{names}}",
-        "adding": "正在将 <name/> 添加到 GitHub",
-        "stop": "停止将 {{name}} 添加到 GitHub",
         "expand": "展开",
         "stopTip": "停止"
-      },
-      "repositoriesIn": "{{accounts}} 中的仓库",
-      "repositoryCount_one": "{{accounts}} 中的 {{count}} 个仓库",
-      "repositoryCount_other": "{{accounts}} 中的 {{count}} 个仓库",
-      "ghSignedOut": {
-        "thisComputer": "这台电脑",
-        "status": "gh 已退出登录（{{host}}）",
-        "line": "gh 已退出登录（{{host}}），请在该电脑上运行 <code>gh auth login</code>",
-        "copy": "复制 {{text}}"
       }
     },
     "access": {
@@ -33494,7 +32033,6 @@
       "description": "{{name}} 的主聊天将在 {{agent}} 上重新开始。当前对话会保留在历史记录中",
       "kept": "保留：灵魂、记忆、自动化、连接器",
       "notKept": "不保留：当前对话",
-      "threads": "已有 Orca 聊天的 Slack 话题会保留该聊天的智能体",
       "action": "切换到 {{agent}}"
     },
     "paused": {
@@ -33570,16 +32108,6 @@
       "toolConnected": "已连接 {{count}} 个 · {{custody}}",
       "keyRejected": "密钥未被接受",
       "keyRejectedRow": "在替换密钥之前，{{bot}} 的所有 Composio 应用都将暂停。你的连接仍保留在 Composio 中",
-      "events": {
-        "title": "让 Composio 在 {{trigger}} 触发时调用 {{bot}}",
-        "replaceNote": "你的 Composio 项目已将事件发送到另一个地址。完成此设置后，事件将改为发送到这里，原地址将不再收到事件",
-        "replace": "替换并设置",
-        "setUp": "立即设置",
-        "byHand": "手动设置",
-        "done": "✓ 已设置",
-        "chosenByHand": "在 Composio 中手动设置",
-        "oneAddressNote": "Orca 会为你登录的账户启用 {{trigger}}。你的 Composio 项目的事件都会发送到 Orca 的同一个地址，再分别转给对应的 bot"
-      },
       "removeKey": {
         "title": "要移除你的 Composio 密钥吗？",
         "description": "你的 bots 将无法再使用 Composio 应用。你的应用登录信息仍保留在 Composio 中",
@@ -33606,13 +32134,6 @@
       "addTool": "添加",
       "checkLimit": "重新检查",
       "planLimitDetail": "Composio 会暂停调用，直到新的月份开始或你更换套餐",
-      "byHand": {
-        "copy": "复制 {{bot}} 的地址",
-        "paste": "在 Composio 中打开项目设置，进入 Webhooks，然后粘贴该地址",
-        "open": "打开 Composio",
-        "done": "完成",
-        "doneNote": "随后 Orca 会启用 {{trigger}}，并保存 Composio 的签名密钥"
-      },
       "disconnectTitle": "要断开与 {{app}} 的连接吗？",
       "disconnectNote": "{{bot}} 将无法再使用 {{app}}。你可以随时重新连接",
       "viaComposio": "通过 Composio",
@@ -33633,76 +32154,7 @@
     },
     "linear": {
       "connection": {
-        "unlinked": "完成设置以关联你在 {{workspace}} 中的 Linear 账户",
-        "removeNote": "{{workspace}} 中的人将无法再把议题交给它，它的 Linear 人员名单也会被清空。Orca 不会从该工作区卸载",
-        "removeConfirm": "移除",
-        "finishSetup": "完成设置"
-      },
-      "setup": {
-        "copied": "已复制链接",
-        "copyForAdmin": "复制链接发给管理员",
-        "close": "关闭",
-        "checking": "正在检查 Linear…",
-        "retry": "重试",
-        "install": "Orca 尚未安装到 {{workspace}}。Linear 管理员只需为所有人安装一次",
-        "installing": "正在等待安装…",
-        "noInstallYet": "Orca 尚未安装到该工作区",
-        "finish": "完成",
-        "title": "将 {{name}} 添加到 Linear",
-        "titleOn": "Linear 中的 {{name}}",
-        "isOn": "{{name}} 已接入 Linear",
-        "connectTitle": "连接 Linear",
-        "tryIt": "在任意 Linear 议题上试试",
-        "orLabel": "或添加标签",
-        "actsOnHost": "Orca 会在 {{host}} 上以该 Linear 用户的身份操作",
-        "actsAsYou": "Orca 会从此电脑以你的身份在 Linear 中操作"
-      },
-      "whoCanAsk": {
-        "outsiders": "{{workspace}} 中的其他人会收到一条公开回复，可借此向你申请访问权限",
-        "needsSetup": "完成设置以关联你在 {{workspace}} 中的 Linear 账户，然后在此选择人员",
-        "noMatchDetail": "可以添加 Linear 工作区 {{workspace}} 的成员和访客。其他人会收到一条公开回复，可借此向你申请访问权限"
-      },
-      "account": {
-        "defaultBot": "处理我的请求的默认 bot",
-        "askEachTime": "询问使用哪个 bot",
-        "otherComputer": "另一台电脑上的 bot",
-        "title": "Linear",
-        "description": "你在每个工作区中的 Linear 账户，让 Linear 知道哪些请求是你发出的",
-        "linkedAs": "已关联为 {{name}}",
-        "unlink": "取消关联",
-        "linkHelp": "要关联你的 Linear 账户，或将其从另一个 Orca 账户移到这里，请在 bot 的“连接器”中连接 Linear",
-        "descriptionOnHost": "{{host}} 上的 bots 以此 Linear 用户的身份操作，并归其所有。登录信息保存在 {{host}} 上",
-        "reconnect": "重新连接",
-        "linkFromApp": "请在与 {{host}} 配对的电脑上通过 Orca 关联 Linear"
-      },
-      "errors": {
-        "off": "Linear 即将推出",
-        "notLinked": "请在 bot 的“连接器”中连接 Linear，以关联你的账户",
-        "alreadyLinked": "此 Orca 账户已关联到该工作区中的另一个 Linear 用户。请先在“设置 › Bots › Linear”中取消关联",
-        "notAMember": "只有该 Linear 工作区的正式成员才能从中选择人员",
-        "rateLimited": "尝试次数过多。请等待一分钟，然后重试",
-        "unavailable": "Linear 未响应。请重试",
-        "signedOut": "登录 Orca Cloud 以连接 Linear",
-        "unreachable": "无法连接到 Orca Cloud。请检查网络连接，然后重试",
-        "wrongAccount": "此登录是从另一个 Orca 账户发起的。请从当前账户重新连接 Linear",
-        "replaced": "Linear 连接未完成，可能已被之后发起的 Linear 或 GitHub 连接取代。请重新开始"
-      },
-      "howToAsk": "在议题中提及 <code>@Orca {{handle}}</code>，或添加标签 <code>bot:{{handle}}</code>",
-      "connect": {
-        "who": "{{workspace}} 中的 {{name}}",
-        "button": "连接 Linear",
-        "waiting": "请在浏览器中完成 Linear 登录…",
-        "turnOn": "启用 {{name}}",
-        "connected": "已连接 Linear",
-        "stuck": "卡在显示“Could not find OAuth client”的 Linear 页面上？Orca 的 Linear 应用尚未向此工作区开放。拥有该应用的工作区的管理员必须将其设为公开",
-        "another": "使用其他工作区",
-        "pick": "选择一个 Linear 工作区",
-        "pickWorkspace": "登录并选择 {{name}} 要在其中工作的 Linear 工作区"
-      },
-      "signOut": {
-        "title": "要从 {{workspace}} 退出登录吗？",
-        "one": "{{bots}} 目前在该工作区响应请求。在你重新登录此工作区之前，它将停止响应",
-        "many": "{{bots}} 目前在该工作区响应请求。在你重新登录此工作区之前，它们将停止响应"
+        "removeConfirm": "移除"
       }
     },
     "whoCanAsk": {
@@ -33711,8 +32163,6 @@
       "add": "添加",
       "you": "你",
       "owner": "所有者",
-      "needsSlack": "请先将 {{name}} 添加到 Slack，才能从你的工作区中选择人员",
-      "outsiders": "{{workspace}} 中的其他人会收到一条私密提示，可借此向你申请访问权限",
       "removePerson": "移除 {{name}}",
       "showMore": "再显示 {{count}} 人",
       "selectedHeading": "已选择",
@@ -33720,10 +32170,6 @@
       "selected": "已选择 {{count}} 人",
       "addOne": "添加 1 人",
       "addMany": "添加 {{count}} 人",
-      "searchIn": "在 {{workspace}} 中搜索人员",
-      "peopleIn": "{{workspace}} 中的人员",
-      "noOneNamed": "{{workspace}} 中没有名为“{{query}}”的人",
-      "noMatchDetail": "可以添加 Slack 工作区 {{workspace}} 中的成员、访客以及来自其他组织的人员。其他人会收到一条私密提示，可借此向你申请访问权限",
       "cap": "此处最多 {{count}} 人",
       "saving": "正在保存…",
       "retry": "重试",
@@ -33775,182 +32221,6 @@
       "unsavedDrafts": "它的文件夹中有未保存的编辑器更改。请先保存或关闭这些更改，然后再删除",
       "avatarHomeUnreadable": "无法读取已保存的头像。请重新选择",
       "folderNotOwned": "无法验证此 bot 的文件夹"
-    },
-    "slack": {
-      "setup": {
-        "checking": "正在检查 Slack…",
-        "retry": "重试",
-        "settingUp": "正在设置你的 Slack 应用…",
-        "create": "创建 Slack 应用",
-        "waiting": "正在等待 Slack…",
-        "waitingDetail": "请在 Slack 中完成操作。如果你的工作区需要管理员批准新应用，{{name}} 会在管理员批准后加入。如果管理员拒绝，点击“重新安装”会复用同一个应用",
-        "close": "关闭",
-        "installAgain": "重新安装",
-        "uncertain": "Slack 可能已创建一个名为 {{name}} 的应用，但 Orca 无法使用它。如果该应用存在，请在 Slack 应用设置中将其删除，然后重新设置",
-        "uncertainChecked": "我已检查 Slack：没有这个应用，或我已将其删除",
-        "again": "重新设置",
-        "done": "完成",
-        "pick": "选择一个 Slack 工作区",
-        "another": "连接其他工作区",
-        "isIn": "{{name}} 已加入 Slack",
-        "ready": "你的 Slack 应用已准备就绪。请在 Slack 中批准以完成设置",
-        "approve": "在 Slack 中批准",
-        "approveAsYourself": "请以你本人的身份在 Slack 中批准。要在其他浏览器中批准？",
-        "waitingAdmin": "如果你的工作区需要管理员批准新应用，{{name}} 会在管理员批准后加入。如果管理员拒绝，点击“重新安装”会复用同一个应用",
-        "newLink": "获取新链接",
-        "linkCopied": "链接已复制",
-        "copyLink": "复制链接",
-        "linkUntil": "（仅可使用一次，{{time}} 前有效）",
-        "linkOnce": "（仅可使用一次）",
-        "tryIt": "在任意频道或私信中试试",
-        "preview": {
-          "label": "在 Slack 中提及 @{{name}} 即可向它提问",
-          "now": "刚刚",
-          "you": "你",
-          "ask": "<mention/> 总结一下这个话题",
-          "reply": "收到，马上处理"
-        },
-        "connectAnother": "连接其他 Slack 工作区",
-        "continue": "继续设置",
-        "connect": "连接 Slack",
-        "openInSlack": "在 Slack 中给它发消息",
-        "cancel": "取消",
-        "prepare": "继续设置此机器人的 Slack 应用，然后在 Slack 中批准。"
-      },
-      "problem": {
-        "reconnecting": "正在等待 {{host}} 重新连接…",
-        "reconnectingNext": "{{host}} 恢复后，Orca 会重新检查 Slack。",
-        "offline": "Orca 无法连接到 {{host}}",
-        "offlineNext": "请确认 {{host}} 上的 Orca 正在运行，然后重新连接。{{host}} 恢复后，Orca 会重新检查 Slack。",
-        "otherUser": "另一个 Slack 账号批准了此连接",
-        "otherUserNext": "登录了另一个 Slack 账号的人批准了 Slack 链接，因此 {{bot}} 无法以你的身份操作。请获取新链接，并在登录你自己的 Slack 账号后批准",
-        "expired": "Slack 登录未完成",
-        "expiredNext": "Slack 链接在有人批准连接前已过期",
-        "tokenRejected": "Slack 拒绝了此工作区的令牌",
-        "tokenRejectedNext": "这通常发生在 Slack 应用被移除或令牌被撤销之后。请更换令牌，重新设置 {{bot}}",
-        "reconnect": "重新连接",
-        "replaceToken": "更换令牌",
-        "details": "详细信息",
-        "reconnectFailed": "Orca 仍无法连接到 {{host}}"
-      },
-      "connection": {
-        "appSettings": "Slack 应用设置",
-        "removeNote": "移除后，它将不再接收来自 Slack 的新工作。这不会删除 Slack 中的应用",
-        "none": "尚未加入 Slack",
-        "add": "添加到 Slack",
-        "waiting": "正在等待在 Slack 中完成安装",
-        "unfinished": "Slack 设置未完成",
-        "finish": "完成设置",
-        "removeConfirm": "移除",
-        "update": "在 Slack 中更新",
-        "installedBy": "由 {{installer}} 安装",
-        "removeFromTitle": "要将 {{name}} 从 {{place}} 中移除吗？",
-        "signIn": "登录",
-        "updatePermissions": "更新 Slack 权限…"
-      },
-      "token": {
-        "open": "获取配置令牌",
-        "step1": "在 Slack 应用设置中找到“Your App Configuration Tokens”，然后选择“Generate Token”",
-        "step2": "选择 bot 要加入的工作区",
-        "step3": "复制 Refresh Token 并粘贴到下方",
-        "kept": "Orca Cloud 会加密保存此令牌，以便你之后在此工作区创建的机器人可以重复使用它。",
-        "label": "配置刷新令牌",
-        "accessPasted": "这是 Access Token。请复制它旁边的 Refresh Token",
-        "openSettings": "打开 Slack 应用设置",
-        "generate": "为此工作区生成令牌",
-        "copyRefresh": "复制 Refresh Token",
-        "linkCopied": "已复制 Slack 应用设置链接",
-        "copyFailed": "无法复制 {{url}}"
-      },
-      "workspaces": {
-        "otherTeam": "该令牌属于另一个工作区。Orca 会为那个工作区保留它",
-        "reconnected": "Slack 工作区已重新连接",
-        "reconnectTitle": "重新连接 Slack 工作区",
-        "reconnectFor": "工作区 {{teamId}}",
-        "reconnect": "重新连接",
-        "forgotten": "已忘记。已在该工作区的 bots 会留在 Slack 中；新 bots 加入该工作区需要新令牌",
-        "description": "对于 Slack，Orca Cloud 会为每个工作区加密保存一个令牌，用于创建各个 bot 的应用",
-        "forget": "忘记",
-        "title": "Slack 工作区",
-        "descriptionFor": "Orca Cloud 会为 {{account}} 在每个工作区加密保存一个令牌。连接该工作区的 Slack 用户拥有通过该令牌安装的 bots",
-        "installedBy": "{{bot}}，由 @{{user}} 安装"
-      },
-      "errors": {
-        "notAToken": "这不是配置刷新令牌。配置刷新令牌以 xoxe- 开头",
-        "grantExpired": "Slack 不再接受此工作区的令牌。请生成新令牌并粘贴",
-        "rateLimited": "尝试次数过多。请等待一分钟，然后重试",
-        "slackUnavailable": "Slack 未响应。请重试",
-        "slackRefused": "Slack 拒绝设置该应用",
-        "slackRefusedReason": "Slack 拒绝设置该应用：{{reason}}",
-        "unknownBot": "Orca Cloud 尚未识别此 bot。请过一分钟后重试",
-        "wrongWorkspace": "此 bot 的 Slack 应用位于另一个工作区。请先将其从 Slack 中移除",
-        "notInstalled": "请先将此 bot 添加到 Slack",
-        "signedOut": "登录 Orca Cloud 以连接 Slack",
-        "unreachable": "无法连接到 Orca Cloud。请检查网络连接，然后重试",
-        "handOffExpired": "该移交已过期或已被使用。请重试",
-        "tripExpired": "Slack 登录未完成，可能已有新的登录请求替代了本次请求。请重新开始。",
-        "wrongAccount": "此次登录由另一个 Orca 账户发起。请从当前账户重新使用 Slack 登录。"
-      },
-      "howToAsk": "在频道中提及 <code>@{{name}}</code>，或给它发私信",
-      "handOff": {
-        "confirmMac": "此 Mac 上的 Orca 会使用 {{email}} 的令牌创建 Slack 应用。{{host}} 只会获得此 bot 的应用",
-        "confirm": "此电脑上的 Orca 会使用 {{email}} 的令牌创建 Slack 应用。{{host}} 只会获得此 bot 的应用",
-        "offerMac": "此 Mac 已以 {{email}} 身份登录 Orca，该账户已有 {{workspace}} 的令牌",
-        "offer": "此电脑已以 {{email}} 身份登录 Orca，该账户已有 {{workspace}} 的令牌",
-        "use": "使用它 →",
-        "question": "改用你的 {{device}} 上的 Slack 登录？",
-        "firstQuestion": "你的 {{device}} 已登录 Slack。使用该登录？",
-        "useDevice": "使用 {{device}} 的登录",
-        "questionHere": "改用这台电脑的 Slack 登录？",
-        "firstQuestionHere": "这台电脑已登录 Slack。使用该登录？",
-        "useHere": "使用这台电脑的登录",
-        "anotherWay": "用其他方式设置"
-      },
-      "postAs": {
-        "orcaUser": "Orca 用户",
-        "thisComputer": "此电脑",
-        "caption": "在此 bot 的 Slack 话题中",
-        "approve": "在 Slack 中批准",
-        "cancel": "取消",
-        "viaOrca": "{{name}}（通过 Orca）",
-        "app": "应用",
-        "sample": "那之后就发布吧",
-        "line": "你从 Orca 回复 Slack 话题时，会以 <picker>{{name}}</picker> 的身份发布",
-        "waitingOn": "切换为 {{name}} 需要 {{installer}} 在 Slack 中批准",
-        "waiting": "切换为 {{name}} 需要在 Slack 中获得批准"
-      },
-      "mentionLine": "在频道或私信中提及 <code>@{{name}}</code>",
-      "reconnect": {
-        "expiredTitle": "Slack 令牌已过期",
-        "whyMine": "每台电脑各自保存 Slack 令牌。Slack 已不再接受 {{email}} 使用的令牌",
-        "whyHost": "每台电脑各自保存 Slack 令牌。Slack 已不再接受 {{host}} 使用的令牌",
-        "why": "Slack 已不再接受此工作区保存的令牌",
-        "submit": "重新连接",
-        "about": "关于 Slack 令牌",
-        "kept": "Orca Cloud 会加密保存新令牌，以便你之后在这里创建的机器人可以重复使用它。",
-        "mineMac": "这台 Mac 上的令牌已过期。请粘贴新令牌",
-        "mine": "这台电脑上的令牌已过期。请粘贴新令牌",
-        "paste": "粘贴新令牌以重新连接",
-        "expiredOnTitle": "{{host}} 上的 Slack 登录已过期",
-        "signInAgain": "重新登录",
-        "neededTitle": "Slack 需要此工作区的令牌",
-        "whyNeeded": "Orca 没有此工作区可用的 Slack 令牌",
-        "pasteNeeded": "请粘贴令牌以继续",
-        "continue": "继续"
-      },
-      "approve": {
-        "noteUntil": "仅可使用一次，有效期至 {{time}}。请在那里以你自己的身份登录 Slack；Orca Cloud 会把批准结果传回 {{host}}",
-        "note": "仅可使用一次。请在那里以你自己的身份登录 Slack；Orca Cloud 会把批准结果传回 {{host}}",
-        "noteUntilHere": "仅可使用一次，有效期至 {{time}}。请在那里以你自己的身份登录 Slack",
-        "noteHere": "仅可使用一次。请在那里以你自己的身份登录 Slack",
-        "linkLabel": "Slack 批准链接",
-        "copied": "已复制",
-        "copyFailed": "无法复制链接。请改为从输入框中复制。"
-      },
-      "connect": {
-        "linked": "已关联 Slack。"
-      },
-      "setupTitle": "设置 Slack"
     },
     "page": {
       "serverDownTitle": "无法连接到 {{host}}",
@@ -34101,134 +32371,12 @@
       "lostLogin": "已保存的登录信息或密钥缺失"
     },
     "teamShare": {
-      "shareWithTeammates": "与队友分享…",
-      "addLabel": "添加成员",
-      "done": "完成",
-      "emailNotSent": "邀请邮件尚未发送",
-      "invite": "邀请 {{email}}",
-      "inviteActions": "{{name}} 的邀请操作",
-      "invited": "已邀请",
-      "noMatch": "没有与「{{query}}」匹配的结果",
-      "owner": "所有者",
-      "peopleWithAccess": "有访问权限的成员",
-      "remove": "移除",
-      "removePerson": "移除 {{name}}",
-      "resendInvite": "重新发送邀请",
-      "suggestions": "推荐",
-      "thisComputer": "本机",
-      "title": "共享 {{name}}",
-      "you": "{{name}}（你）",
-      "declined": "已拒绝",
-      "personActions": "{{name}} 的操作",
-      "shareAgain": "再次共享",
-      "cancel": "取消",
-      "shareStaged": "共享",
-      "discardOne": "{{name}} 将不会获得访问权限。",
-      "discardMany": "这些成员将不会获得访问权限。",
-      "discard": "放弃",
-      "keepEditing": "继续编辑",
-      "discardTitleOne": "要放弃邀请吗？",
-      "discardTitleMany": "要放弃 {{count}} 个邀请吗？",
-      "removeAccess": {
-        "title": "要移除 {{name}} 的访问权限吗？",
-        "body": "{{firstName}} 将失去对 {{agent}} 的访问权限，其设备也会与该智能体断开连接。对方在你电脑上的工作区及其中的终端将关闭，为对方创建的自动化将暂停。对方的聊天会保留。",
-        "confirm": "移除访问权限"
-      },
-      "addPlaceholderOrca": "邮箱或 Orca 账户",
-      "namesAnd": " 和 ",
-      "namesAndOneOther": "{{first}}、{{second}} 和另外 1 人",
-      "namesAndOthers": "{{first}}、{{second}} 和另外 {{count}} 人",
-      "accessWarning": "获得共享权限的人可以通过 {{name}} 使用 {{host}} 和你的账户，拥有与你相同的访问权限。",
-      "back": "返回",
-      "give": {
-        "files": "运行命令，更改你的任何文件",
-        "accounts": "使用你的账户，例如 GitHub 和 Google 账户",
-        "chats": "读取 {{name}} 的所有聊天，包括你的聊天",
-        "titleOne": "要允许 {{person}} 访问你电脑上的 {{name}} 吗？",
-        "titleMany": "要允许 {{count}} 人访问你电脑上的 {{name}} 吗？",
-        "confirm": "授予访问权限",
-        "warning": "他们在这台电脑上将拥有与你相同的访问权限。"
-      },
-      "teammate": "队友"
-    },
-    "sharingPage": {
-      "teammates": "队友",
-      "add": "添加",
-      "copyLink": "分享副本",
-      "createCopyLink": "创建副本链接",
-      "anyoneCanCopy": "任何拥有链接的人都可以创建副本",
-      "linkActions": "链接操作",
-      "changeIncluded": "更改包含的内容…",
-      "stopSharing": "停止分享…",
-      "allYourLinks": "你的所有链接",
-      "alreadyUpToDate": "链接已是最新"
+      "owner": "所有者"
     },
     "discord": {
-      "errors": {
-        "capacityReached": "目前无法将 Orca 添加到更多 Discord 服务器。请稍后重试。",
-        "off": "Discord 暂不可用。",
-        "notAllowed": "此 Orca 账户尚未开通 Discord 功能。",
-        "notLinked": "请先关联你的 Discord 账户，然后重试。",
-        "notInstalled": "该 Discord 服务器尚未安装 Orca。",
-        "notConnected": "该 Discord 服务器已断开连接。",
-        "notAMember": "你关联的 Discord 账户必须是该服务器的成员。",
-        "replaced": "Discord 登录未完成，可能已被更新的登录请求取代。请重新开始。",
-        "wrongAccount": "此次登录由另一个 Orca 账户发起。请从当前账户重新关联 Discord。",
-        "rateLimited": "尝试次数过多。请等待一分钟后重试。",
-        "unavailable": "Discord 没有响应。请重试。",
-        "signedOut": "请登录 Orca Cloud 以连接 Discord。",
-        "unreachable": "无法连接 Orca Cloud。请检查网络连接后重试。"
-      },
       "setup": {
-        "preview": {
-          "ask": "总结今天的部署",
-          "label": "在 Discord 频道中提及 {{command}} 即可向 {{name}} 提问。例如：“{{example}}”。",
-          "now": "刚刚",
-          "you": "你"
-        },
-        "title": "将 {{name}} 添加到 Discord",
-        "workspaceCap": "{{name}} 已使用 Linear、GitHub 和 Discord 共用的 {{limit}} 个连接器工作区名额中的 {{used}} 个（Discord 私信也占用 1 个名额）。请先移除一个工作区，再添加其他服务器。",
-        "isOn": "{{name}} 已加入 Discord",
-        "connectTitle": "连接 Discord",
-        "checking": "正在检查 Discord…",
         "close": "关闭",
-        "retry": "重试",
-        "tryIt": "在 Orca 能看到的任一频道中试用",
-        "doneNote": "目前只有你能向 {{name}} 提问。你可以随时前往「连接器」添加用户或 Discord 身份组。",
-        "finish": "完成",
-        "copyInvite": "复制邀请链接",
-        "inviteNoteUntil": "有效期至 {{time}}，仅可使用一次。Orca 会自动退出无法识别的服务器。",
-        "stillWaiting": "仍在等待完成 Discord 安装…",
-        "waitingInstall": "请在 Discord 中完成将 Orca 添加到服务器的操作…",
-        "newLink": "获取新链接",
-        "step1Title": "关联你的 Discord 账户",
-        "step1Desc": "请在自己的浏览器中登录 Discord，以便 Orca 确认哪个 Discord 账户拥有 {{name}}。此步骤只能由你本人完成。",
-        "step2Title": "添加到 Discord",
-        "step2Desc": "将 Orca 应用安装到服务器，或向服务器管理员分享一次性邀请链接。",
-        "existingServers": "已安装 Orca 的服务器",
-        "addToServer": "添加",
-        "step2InviteHint": "此邀请仅用于安装 Orca 应用，不会关联任何人的 Discord 账户。你可以自己批准，也可以将这条一次性邀请链接发给服务器管理员。",
-        "preparingLink": "正在准备邀请链接…",
-        "addToDiscord": "添加到 Discord",
-        "linkButton": "关联 Discord",
         "done": "完成"
-      },
-      "connect": {
-        "linked": "已关联 Discord。",
-        "waiting": "请在浏览器中完成 Discord 关联…"
-      },
-      "howToAsk": "在频道中提及 <code>@Orca</code> 即可开启讨论串，也可以提及 <code>@Orca {{handle}}</code> 直接选中当前这个。在同一讨论串中回复即可继续对话。",
-      "connection": {
-        "installedBy": "由 {{name}} 安装",
-        "yourDefaultHere": "你在此服务器的默认对象：{{name}}",
-        "removeSharedNote": "{{server}} 中的用户将无法再向 {{name}} 提问，此处为其设置的 Discord 用户和身份组也会被清除。你的账户仍与 {{server}} 保持连接；如果没有其他电脑使用此连接，可前往「设置 › Discord」断开连接。",
-        "removeLastNote": "{{server}} 中的用户将无法再向 {{name}} 提问，此处为其设置的 Discord 用户和身份组也会被清除。Orca 会断开 {{server}} 与你的账户的连接；如果仍有其他 Orca 账户在使用该服务器，Orca 会留在服务器中。",
-        "removeConfirm": "移除",
-        "disconnectRetryHint": "{{error}} 你可以前往「设置 › Discord」重试断开与 {{server}} 的连接。",
-        "finishSetup": "完成设置",
-        "unlinked": "请关联你的 Discord 账户，以便在 {{server}} 中回复。",
-        "notInstalled": "{{server}} 尚未安装 Orca。",
-        "keptOnOtherComputer": "其他电脑仍在使用 {{server}}，已保留连接。"
       },
       "whoCanAsk": {
         "deletedRole": "已删除的身份组",
@@ -34236,49 +32384,10 @@
         "roleNote": "在 {{server}} 中拥有 {{roles}} 的任何人都可以向 {{name}} 提问并使用其工具。需要批准的操作仍须由 {{owner}} 批准。",
         "addOneRole": "添加 1 个身份组",
         "addSelected": "添加 {{count}} 项",
-        "searchIn": "搜索 {{server}} 中的 Discord 身份组或用户",
-        "rolesHeading": "Discord 身份组",
-        "peopleIn": "已在 {{server}} 中见到的用户",
-        "add": "添加用户或 Discord 身份组",
-        "noMatch": "未找到与“{{query}}”匹配的身份组或用户",
-        "noMatchDetail": "可以添加 {{server}} 中的 Discord 身份组，以及 Orca 在该服务器中见到过的用户。其他人会收到回复，提示他们来找你。",
-        "outsiders": "{{server}} 中的其他用户会收到回复，提示他们来找你。",
-        "needsSetup": "请先完成设置，关联 Discord 并在 {{server}} 中安装 Orca，然后在这里选择身份组或用户。",
         "you": "你"
-      },
-      "account": {
-        "title": "Discord",
-        "descriptionOnHost": "在 {{host}} 上提及 @Orca 而未指定名称时，由你设置的默认对象回复。",
-        "description": "提及 @Orca 而未指定名称时，由你设置的默认对象回复。可以分别为各服务器和私信设置默认对象。",
-        "disconnectTitle": "要断开与 {{server}} 的连接吗？",
-        "disconnectNote": "此操作会断开 {{server}} 与你的 Orca 账户的连接。请确认该账户下的其他电脑已不再使用此连接。如果仍有其他 Orca 账户在使用该服务器，Orca 会留在服务器中。",
-        "disconnect": "断开连接",
-        "dmAndFallback": "私信和默认回退",
-        "linkedAs": "已关联 @{{username}}",
-        "globalDefaultLabel": "你的私信及无单独设置时的默认对象",
-        "noBotsInServer": "此服务器中没有机器人",
-        "yourDefaultHere": "你在此服务器的默认对象",
-        "serverDefaultLabel": "你在 {{server}} 中的默认对象",
-        "linkFromApp": "请在已与 {{host}} 配对的电脑上打开 Orca 并关联 Discord。",
-        "unlinked": "请在「连接器」或「设置 › 账户 › 已关联的账户」中添加 Discord，以关联你的账户。"
-      },
-      "signOut": {
-        "title": "要退出 Discord 账户 @{{username}} 吗？",
-        "one": "目前由 {{bots}} 在 Discord 中回复。退出后，需要重新登录 @{{username}} 才会恢复回复。",
-        "many": "目前由 {{bots}} 在 Discord 中回复。退出后，它们都会停止回复，直到你重新登录 @{{username}}。"
-      },
-      "setupTitle": "设置 Discord"
+      }
     },
     "people": {
-      "tab": "成员",
-      "search": "搜索成员",
-      "youOwner": "你 · 所有者",
-      "viewTabs": "查看标签页",
-      "removeAccess": "移除访问权限…",
-      "noMatch": "没有匹配的成员。",
-      "newSinceLooked": "自上次查看以来的新增内容",
-      "emptyNote": "每位队友都有自己的 {{name}} 工作区，运行在你的电脑上。你可以查看他们的工作。",
-      "shareButton": "共享",
       "viewing": "正在查看 {{name}} 的工作区",
       "back": "返回",
       "backTip": "返回（Esc）",
@@ -34311,7 +32420,6 @@
         "webhookError": "无法断开现有 Webhook。请检查网络连接后重试。",
         "privacyHint": "如需在群组中使用，请在 <code>@BotFather</code> 中关闭群组隐私模式（<code>/setprivacy</code>），或将 {{name}} 设为群组管理员。",
         "done": "完成",
-        "signedOutError": "请登录 Orca Cloud 以连接 Telegram。",
         "useToken": "改用 BotFather 令牌",
         "tokenLead": "在 {{link}} 中创建一个机器人并粘贴其令牌。",
         "tokenLabel": "机器人令牌",
@@ -34424,12 +32532,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "粘贴 App Secret",
-        "storageNote": "保存在 {{host}} 上，绝不会发送到 Orca Cloud。连接后，Orca 会显示剩余的控制台步骤。",
+        "storageNote": "保存在 {{host}} 上。连接后，Orca 会显示剩余的控制台步骤。",
         "connect": "连接",
         "copyPairingCode": "复制配对消息",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "在 {{service}} 中私信将此消息发送给 {{name}}，以便 Orca 确认你拥有该应用。",
-        "updateStorageNote": "保存在 {{host}} 上，绝不会发送到 Orca Cloud。",
+        "updateStorageNote": "保存在 {{host}} 上。",
         "saveAndReconnect": "保存并重新连接",
         "updateSecretTail": "→ <strong>凭证与基础信息</strong>，然后将新的 <strong>App Secret</strong> 粘贴到下方。如需改用其他应用，请移除此连接器后重新设置。"
       },
@@ -34522,10 +32630,6 @@
         "denied": "未授予访问权限。你可以关闭此标签页。",
         "expired": "此登录已过期。请在 Orca 中重新开始。"
       }
-    },
-    "sharedAgents": {
-      "ownerOffline": "{{ownerName}} 的电脑处于离线状态",
-      "unshared": "此智能体已停止共享。"
     },
     "windowMenu": {
       "busy": "bot 正在窗口间移动。",
@@ -34633,7 +32737,7 @@
     "homeAgentSwitch": {
       "title": "将 {{name}} 切换到 {{agent}}？",
       "action": "切换到 {{agent}}",
-      "body": "此聊天、新聊天和自动化将使用 {{agent}}。其他聊天和 Slack 话题不会改变。"
+      "body": "此聊天、新聊天和自动化将使用 {{agent}}。其他聊天不会改变。"
     },
     "followUpsChangeNotice": {
       "title": "新变化：机器人会更早读取消息",
@@ -34775,9 +32879,7 @@
     "blockedByTeam": "已被你的团队阻止",
     "requiredFailures": {
       "toast": "无法安装必需的插件",
-      "open": "打开插件",
-      "label": "团队要求",
-      "body": "Orca 无法安装 {{plugin}}"
+      "open": "打开插件"
     },
     "frameSaveAs": {
       "title": "保存文件",
@@ -35112,9 +33214,7 @@
     "workspaces": "工作区",
     "more": "更多",
     "customize": "自定义",
-    "account": "账户",
     "pageRegion": "页面",
-    "signIn": "登录",
     "activity": "活动",
     "activityNew": "新活动",
     "autoHide": "自动隐藏导航栏",
@@ -35183,13 +33283,10 @@
     }
   },
   "activityInbox": {
-    "accessRequest": "{{name}} 请求访问权限",
-    "accessContext": "访问请求 · {{source}}",
     "caughtUp": "已全部处理",
     "caughtUpDetail": "等待你的智能体、有任务给你的 bots 以及已完成的工作会显示在这里。运行中的智能体留在工作区卡片上。",
     "itemNeedsYou": "需要你",
     "itemNoLongerNeedsYou": "不再需要你",
-    "accessContextExpires": "访问请求 · {{source}} · {{left}} 后过期",
     "toDo": "待办",
     "noMatchingActivity": "没有匹配的活动",
     "clearFilters": "清除筛选",
@@ -35390,34 +33487,6 @@
       "detail": "重新打开 Orca 以完成。",
       "switchedTitle": "已切换配置文件",
       "movedTitle": "已移动项目"
-    },
-    "auth": {
-      "errors": {
-        "differentAccount": "已保存的登录信息属于另一个 Orca 账户。请重新登录。"
-      }
-    },
-    "session": {
-      "errors": {
-        "unsupportedFormat": "不支持的会话格式。",
-        "savedByHeadlessServer": "此 Orca 账户登录信息由 Orca 无头服务器保存。请在此处重新登录。",
-        "savedByDesktopApp": "此 Orca 账户登录信息由 Orca 应用保存。请在此服务器上重新登录。",
-        "osEncryptionUnavailable": "系统级加密不可用。",
-        "invalidSavedSession": "已保存的会话无效。",
-        "unsafeFormat": "不安全的会话格式。",
-        "readFailed": "无法读取已保存的 Orca 账户会话：读取失败。",
-        "decryptFailed": "无法解密已保存的 Orca 账户会话。"
-      }
-    },
-    "managedPolicy": {
-      "errors": {
-        "allowedOrgIdsWithoutSignIn": "当 requireSignIn 为 false 时，无法设置 allowedOrgIds。",
-        "invalidAllowedOrgIds": "托管策略中的 allowedOrgIds 值无效。",
-        "invalidDisableTelemetry": "托管策略中的 disableTelemetry 值无效。",
-        "invalidOfflineGraceHours": "offlineGraceHours 必须是 1 到 {{max}} 之间的整数。",
-        "invalidRequireSignIn": "托管策略中的 requireSignIn 值无效。",
-        "invalidSsoDomainHint": "托管策略中的 ssoDomainHint 值无效。",
-        "notObject": "托管策略必须是 JSON 对象或字典。"
-      }
     }
   },
   "auth": {
@@ -35426,24 +33495,12 @@
       "returnAndTryAgain": "请返回 Orca 重试。",
       "closeTabReturnOrca": "你可以关闭此标签页并返回 Orca。",
       "nothingToFinish": "此处没有待完成的操作。请返回 Orca。",
-      "notForThisOrca": "此登录不适用于当前 Orca。请返回 Orca 重试。",
       "stoppedWaiting": "Orca 已停止等待此登录。请返回 Orca 重新登录。",
       "alreadyReturned": "此登录已收到响应。请返回 Orca。",
       "htmlLang": "zh-CN",
       "closeTabReturnApp": "你可以关闭此标签页并返回应用。",
-      "orcaCancelled": "已取消 Orca 登录",
-      "orcaFailed": "Orca 无法完成登录",
-      "tryAgainWithError": "请返回 Orca 重试。（{{error}}）",
-      "invalidOrcaResponse": "无效的 Orca 登录响应。",
-      "orcaCancelledMessage": "已取消 Orca 登录。",
-      "orcaFailedTryAgain": "Orca 登录失败。请返回 Orca 重试。",
       "checkInOrca": "返回 Orca 查看登录是否完成。",
       "finishingInOrca": "正在 Orca 中完成"
-    }
-  },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "已登录 {{source}}"
     }
   },
   "crashReporting": {
@@ -35576,9 +33633,6 @@
     "antigravityKeychainUnanswered": "钥匙串未响应。请解锁后重试。",
     "antigravityKeychainDenied": "Orca 被拒绝访问钥匙串中 agy 的登录信息。系统提示时请允许访问，以便显示或切换账户。",
     "antigravityMultipleSignInRequests": "Antigravity 发起了多个 Google 登录请求。",
-    "orcaAccountCertificateFailed": "Orca 无法验证登录服务器的证书（{{code}}）。请检查网络或代理设置。",
-    "orcaAccountOrgPolicyInvalid": "此设备的组织策略无效（{{error}}）。请联系你的 IT 管理员。",
-    "orcaAccountOrgNotApproved": "此设备由你的组织管理。请使用属于已批准组织的账户登录。",
     "gitAmInProgress": "提交前请先完成或中止正在进行的 git am。",
     "noMergeInProgress": "没有正在进行的合并。",
     "rebaseStateChanged": "检查期间变基状态已更改。",

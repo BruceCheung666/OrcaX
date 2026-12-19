@@ -2,14 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { refreshBotHostOrcaAccount, useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { translate } from '@/i18n/i18n'
 import { encodePairingQrDataUrl } from '@/lib/remote-pairing/pairing-qr-data-url'
 import { useMobilePairingDevicePolling } from '../../../mobile/pairing/mobile-pairing-device-polling'
 import { usePairingOfferExpiry } from '../../../mobile/use-pairing-offer-expiry'
 import type { PairedMobileDevice } from '../../../mobile/paired-mobile-devices'
-import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { MobilePairingConnectionMode } from '../../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import {
   PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
   PAIRED_DESKTOP_LIST_MOBILE_METHOD,
@@ -18,7 +15,6 @@ import {
   type PairedDesktopMobileOfferResult,
   type PairedDesktopRevokeMobileResult
 } from '../../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import type { MobileRelayMintFailure } from '../../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 
 const MAX_SAME_EXPIRY_RETRIES = 2
 const SAME_EXPIRY_RETRY_LEAD_MS = 95_000
@@ -26,7 +22,6 @@ const SAME_EXPIRY_RETRY_LEAD_MS = 95_000
 export type RemoteMobileOfferUnavailable = {
   reason: string
   guidance: string
-  relayFailure?: MobileRelayMintFailure
 }
 
 type QrOfferState = {
@@ -44,9 +39,7 @@ export function useRemoteMobilePairing(args: {
   connected: boolean
 }) {
   const { environmentId, capable, connected } = args
-  const hostId = toRuntimeExecutionHostId(environmentId)
   const mountedRef = useMountedRef()
-  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>('automatic')
   const [offer, setOffer] = useState<QrOfferState | null>(null)
   const [unavailable, setUnavailable] = useState<RemoteMobileOfferUnavailable | null>(null)
   const [loading, setLoading] = useState(false)
@@ -56,8 +49,6 @@ export function useRemoteMobilePairing(args: {
   const lastOfferExpiryRef = useRef<number | null>(null)
   const sameExpiryRetriesRef = useRef(0)
   const liveRef = useRef({ connected, capable, deviceCount: 0 })
-  const account = useBotHostOrcaAccount(hostId, capable && connected)
-  const prevAccountStateRef = useRef(account?.state)
 
   const live = connected && capable
   const [wasLive, setWasLive] = useState(live)
@@ -79,16 +70,6 @@ export function useRemoteMobilePairing(args: {
       sameExpiryRetriesRef.current = 0
     }
   }, [connected, capable, devices.length])
-
-  const clearOffer = useCallback(() => {
-    requestIdRef.current += 1
-    lastOfferExpiryRef.current = null
-    sameExpiryRetriesRef.current = 0
-    setOffer(null)
-    setUnavailable(null)
-    setLoading(false)
-    setDeviceCountAtQr(null)
-  }, [])
 
   const loadDevices = useCallback(async () => {
     if (!capable || !connected) {
@@ -122,13 +103,10 @@ export function useRemoteMobilePairing(args: {
   }, [capable, connected, loadDevices])
 
   const generateOffer = useCallback(
-    async (
-      opts: { rotate?: boolean; mode?: MobilePairingConnectionMode; fromExpiry?: boolean } = {}
-    ) => {
+    async (opts: { rotate?: boolean; fromExpiry?: boolean } = {}) => {
       if (!capable || !connected) {
         return
       }
-      const mode = opts.mode ?? connectionMode
       const requestId = ++requestIdRef.current
       setLoading(true)
       setUnavailable(null)
@@ -141,7 +119,7 @@ export function useRemoteMobilePairing(args: {
         const result = await callRuntimeRpc<PairedDesktopMobileOfferResult>(
           { kind: 'environment', environmentId },
           PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
-          { connectionMode: mode, ...(opts.rotate ? { rotate: true } : {}) }
+          { connectionMode: 'local-only', ...(opts.rotate ? { rotate: true } : {}) }
         )
         if (!isActive()) {
           return
@@ -179,12 +157,8 @@ export function useRemoteMobilePairing(args: {
           setDeviceCountAtQr(null)
           setUnavailable({
             reason: result.reason,
-            guidance: result.guidance,
-            relayFailure: result.relayFailure
+            guidance: result.guidance
           })
-          if (result.relayFailure?.code === 'relay_signed_out') {
-            void refreshBotHostOrcaAccount(hostId, { fresh: true })
-          }
         }
         if (mountedRef.current && requestId === requestIdRef.current) {
           setLoading(false)
@@ -203,18 +177,7 @@ export function useRemoteMobilePairing(args: {
         }
       }
     },
-    [capable, connected, connectionMode, environmentId, hostId, loadDevices, mountedRef]
-  )
-
-  const changeConnectionMode = useCallback(
-    (nextMode: MobilePairingConnectionMode) => {
-      if (nextMode === connectionMode) {
-        return
-      }
-      setConnectionMode(nextMode)
-      clearOffer()
-    },
-    [clearOffer, connectionMode]
+    [capable, connected, environmentId, loadDevices, mountedRef]
   )
 
   const revokeDevice = useCallback(
@@ -244,30 +207,6 @@ export function useRemoteMobilePairing(args: {
     [environmentId, loadDevices]
   )
 
-  // Auto-retry once the host finishes signing in, or clear an automatic offer on sign-out.
-  useEffect(() => {
-    const prev = prevAccountStateRef.current
-    prevAccountStateRef.current = account?.state
-    if (connectionMode !== 'automatic') {
-      return
-    }
-    if (prev === 'signed-in' && account?.state !== 'signed-in') {
-      // Drop any displayed offer without erasing a relay_signed_out recovery notice.
-      requestIdRef.current += 1
-      setOffer(null)
-      setLoading(false)
-      setDeviceCountAtQr(null)
-      return
-    }
-    if (
-      prev !== 'signed-in' &&
-      account?.state === 'signed-in' &&
-      unavailable?.relayFailure?.code === 'relay_signed_out'
-    ) {
-      void generateOffer({ rotate: true })
-    }
-  }, [account?.state, clearOffer, connectionMode, generateOffer, unavailable])
-
   usePairingOfferExpiry(
     connected && capable ? (offer?.qrExpiresAt ?? null) : null,
     () => void generateOffer({ fromExpiry: true })
@@ -280,8 +219,6 @@ export function useRemoteMobilePairing(args: {
   })
 
   return {
-    connectionMode,
-    changeConnectionMode,
     qrDataUrl: offer?.qrDataUrl ?? null,
     qrSize: offer?.qrSize ?? null,
     pairingUrl: offer?.pairingUrl ?? null,

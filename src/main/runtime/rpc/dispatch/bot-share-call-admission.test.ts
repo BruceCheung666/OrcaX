@@ -22,7 +22,6 @@ import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { OrcaRuntimeService } from '../../orca-runtime'
 import type { BotShareCallerScope } from '../callers/rpc-caller-scope'
 import {
-  BOT_SHARE_SCOPED_METHODS,
   SHARE_BY_ATTACHMENT,
   SHARE_BY_BOT,
   SHARE_BY_BOT_FOLDER,
@@ -32,10 +31,6 @@ import {
 import { FileDirRead, FileTreePath } from '../../../../shared/rpc-contract/filesystem/files-params'
 import { confinedFolderRead, confinedFolderWatch } from '../methods/files/files-bot-folder-read'
 import { FileOpen } from '../../../../shared/rpc-contract/filesystem/files-target-params'
-import {
-  BotSlackBot,
-  BotSlackSetUp
-} from '../../../../shared/rpc-contract/bots-connector-setup-params'
 import { botShareMethodNames } from '../methods/rpc-method-share'
 import { defineMethod } from '../core'
 import { AgentSessionAttachmentStore } from '../../../native-chat/agent-session-attachments/agent-session-attachment-store'
@@ -276,20 +271,6 @@ beforeEach(() => {
         permission: 'workspace',
         share: SHARE_BY_BOT_FOLDER,
         params: FileOpen,
-        handler: ran
-      }),
-      defineMethod({
-        name: 'bots.slack.state',
-        permission: 'accounts-admin',
-        share: SHARE_BY_BOT,
-        params: BotSlackBot,
-        handler: ran
-      }),
-      defineMethod({
-        name: 'bots.slack.setUpApp',
-        permission: 'accounts-admin',
-        share: 'not-shared',
-        params: BotSlackSetUp,
         handler: ran
       }),
       defineMethod({
@@ -636,15 +617,6 @@ describe('the share guard', () => {
     expect(forwarded).toEqual(['before'])
   })
 
-  it('reads the shared bot’s connectors only, and none of their setup', async () => {
-    expect(errorCode(await call('bots.slack.state', { botId: SHARED.id }))).toBeNull()
-    expect(errorCode(await call('bots.slack.state', { botId: OTHER.id }))).toBe('not_found')
-    expect(errorCode(await call('bots.slack.state', {}))).not.toBeNull()
-    expect(errorCode(await call('bots.slack.setUpApp', { botId: SHARED.id, teamId: 'T1' }))).toBe(
-      'forbidden'
-    )
-  })
-
   it('stages an upload for any chat of the shared agent, so it can’t probe another agent’s', async () => {
     const upload = (sessionId: string) =>
       call('agentSessionAttachment.uploadStart', { sessionId, name: 'a.txt', byteLength: 1 })
@@ -775,8 +747,7 @@ describe('the share guard', () => {
 
   // The whole share surface, read off each method's own decision: a change here is a security review.
   it('shares exactly these methods, each scoped one with its view', () => {
-    // The shared agent's connectors are teammate-connectors.test.ts's.
-    const connectors = /^(bots\.(composio|googleSetup|slack|tools)|google|webhooks)\./
+    const connectors = /^(bots\.(composio|googleSetup|tools)|google)\./
     const shared = botShareMethodNames().filter((name) => !connectors.test(name))
     expect(shared.sort()).toEqual(
       [
@@ -833,15 +804,8 @@ describe('the share guard', () => {
         'bots.offer.answer',
         'bots.roster',
         'bots.session.start',
-        'botShare.provisionPhone',
-        'botShare.revokePhone',
-        'pairing.getEndpoints',
-        'pairing.provisionRelay',
         'status.get',
         'bots.activity',
-        'bots.discord.state',
-        'bots.github.state',
-        'bots.linear.state',
         'files.list',
         'files.read',
         'files.readChunk',
@@ -856,6 +820,14 @@ describe('the share guard', () => {
     const scoped = ALL_RPC_METHODS.filter(
       (method) => method.share !== 'not-shared' && method.share.kind === 'scoped'
     ).map((method) => method.name)
-    expect(scoped.sort()).toEqual([...BOT_SHARE_SCOPED_METHODS].sort())
+    expect(scoped.sort()).toEqual([
+      'agentSession.subscribeStatus',
+      'bots.agentChoices',
+      'bots.chats.own',
+      'bots.list',
+      'bots.roster',
+      'google.status',
+      'status.get'
+    ])
   })
 })

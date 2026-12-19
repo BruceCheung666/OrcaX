@@ -1,6 +1,5 @@
 import type { CommandHandler } from './dispatch'
 import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
-import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
 import { BROWSER_HANDLER_GROUPS } from '../browser/browser-handler-groups'
 import { JIRA_HANDLER_GROUP } from '../jira/jira-handler-group'
@@ -44,25 +43,12 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['account add', 'account list', 'account select', 'account rm'],
     load: async () => (await import('../accounts/account.js')).ACCOUNT_HANDLERS
   },
-  AUTH_HANDLER_GROUP,
-  {
-    name: 'artifacts',
-    keys: [
-      'artifacts list',
-      'artifacts share',
-      'artifacts update',
-      'artifacts unshare',
-      'artifacts delete'
-    ],
-    load: async () => (await import('../artifacts/artifacts.js')).ARTIFACT_HANDLERS
-  },
   {
     name: 'automations',
     keys: [
       'automations list',
       'automations show',
       'automations create',
-      'automations watch-pr',
       'automations edit',
       'automations remove',
       'automations run',
@@ -246,9 +232,9 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   ...HOST_HANDLER_GROUPS,
   {
-    name: 'skill-sharing',
-    keys: ['skills installed', 'skills share'],
-    load: async () => (await import('../skills/skill-sharing.js')).SKILL_SHARING_HANDLERS
+    name: 'installed-skills',
+    keys: ['skills installed'],
+    load: async () => (await import('../skills/installed-skills.js')).INSTALLED_SKILL_HANDLERS
   },
   ...PLUGIN_HANDLER_GROUPS,
   {

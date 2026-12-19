@@ -24,7 +24,6 @@ import {
   relayedWslHostCallBudgets,
   relayedWslHostStillStarting
 } from './relayed-wsl-host-wake-wait'
-import { clearRelayDialHolds } from '../connections/runtime-environment-relay-link'
 import type { RuntimeCapability } from '../../../../shared/remote-runtime/protocol/protocol-version'
 import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
@@ -308,7 +307,6 @@ export async function connectRelayedWslHost(
   target: RelayedWslHostTarget,
   timeoutMs?: number
 ): Promise<RuntimeRpcResponse<RuntimeStatus>> {
-  clearRelayDialHolds(target.pairedEnvironmentId)
   // Its answer, or a timeout or unready socket, is the status read's to give: it runs regardless.
   await callRelayedWslHost(userDataPath, target, { method: 'ui.get', timeoutMs, wake: true }).catch(
     () => undefined

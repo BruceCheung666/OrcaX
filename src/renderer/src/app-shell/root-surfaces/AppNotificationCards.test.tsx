@@ -16,9 +16,6 @@ import '../../components/agent-cli-update/AgentCliUpdateCard'
 vi.mock('../../components/star-nag/StarNagCard', () => ({
   StarNagCard: () => <div data-testid="star-nag-mounted" />
 }))
-vi.mock('../../components/unexpected-signout/UnexpectedSignoutCard', () => ({
-  UnexpectedSignoutCard: () => <div data-testid="unexpected-signout-mounted" />
-}))
 vi.mock(
   '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard',
   () => ({
@@ -233,7 +230,6 @@ describe('AppNotificationCards AgentCliUpdateCard', () => {
       expect(screen.queryByRole('complementary', { name: 'Update available' })).toBeNull()
       expect(screen.queryByText('Chat UI is here')).toBeNull()
       expect(screen.queryByTestId('star-nag-mounted')).toBeNull()
-      expect(screen.queryByTestId('unexpected-signout-mounted')).toBeNull()
       expect(screen.queryByTestId('codex-shared-settings-mounted')).toBeNull()
 
       const cleanupCard = await screen.findByRole('group', { name: 'Deleting workspaces' })

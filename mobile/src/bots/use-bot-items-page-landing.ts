@@ -7,12 +7,11 @@ export type BotPanelOpen =
   | { tab: 'items' }
   /** `only`: opened from outside the bot (Activity), so leaving the page leaves the bot too. */
   | { item: string; only?: true }
-  | { access: string; only?: true }
   /** Settings, on one of its pages. */
   | { settings: BotSettingsTarget }
   | { automation: string }
 
-type LandingPage = 'access' | 'settings' | `item:${string}` | `automation:${string}`
+type LandingPage = 'settings' | `item:${string}` | `automation:${string}`
 
 /** The panel's pager; opened only for one page, that page's Back leaves the panel, with no list to go back to. */
 export function useBotPanelPager(open: BotPanelOpen, onClose: () => void) {
@@ -21,8 +20,8 @@ export function useBotPanelPager(open: BotPanelOpen, onClose: () => void) {
 }
 
 /** Each open lands where it was asked: the list, or a page pushed over it. The first is already sliding
- *  in as the Items page's own push, so it shows in place before paint; a later one (docked) slides. An
- *  access request's page opens once its request is read. System Back and the edge swipe pop one page.
+ *  in as the Items page's own push, so it shows in place before paint; a later one (docked) slides.
+ *  System Back and the edge swipe pop one page.
  *  Each Settings open mounts it afresh, on the page asked for. */
 export function useBotItemsPageLanding(
   open: BotPanelOpen,
@@ -58,13 +57,11 @@ export function useBotItemsPageLanding(
     landed.current = true
     if ('item' in open) {
       land(`item:${open.item}`)
-    } else if ('access' in open && open.only) {
-      showPage('access')
     } else if ('settings' in open) {
       land('settings')
     } else if ('automation' in open) {
       land(`automation:${open.automation}`)
-    } else if (!('access' in open)) {
+    } else {
       forget()
     }
   }, [open, openPage, showPage, forget])

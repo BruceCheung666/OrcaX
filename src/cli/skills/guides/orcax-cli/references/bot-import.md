@@ -105,5 +105,5 @@ Their answer arrives as an ordinary message ("Import all of it", or what to leav
 5. Tools. For each kept MCP server, `ORCAX bot tools add <its URL or command> --name <its name>`, without any key, header or env value. If it signs in in a browser, `ORCAX bot tools connect <name>`.
 6. Summary. Write `import/done.json` and run `ORCAX bot import done --file import/done.json`:
    `{"app":"OpenClaw","name":"Molty","created":[{"kind":"soul","what":"Soul","detail":"who Molty is, in its own words"},{"kind":"automations","what":"3 automations","detail":"paused"}],"stayed":["WhatsApp","Discord","chat history","model settings"],"paused":3}`
-   Then, for each connector a kept item needs and you don't have, `ORCAX bot connectors --offer <slack|github|linear>`, one card each. Rebuild an event routine as an automation only after its connector is connected.
+   Keep unsupported integrations off and record them in the summary. Check event support with `ORCAX automations trigger-options --bot <name>`.
 7. End with one line: turn the automations on once the old bot is switched off in its app. When your owner asks you to turn them on, check first whether the old app is still running (step 1); if it is, say which automation would run twice next and when, and turn them on only if they say to go ahead.

@@ -55,9 +55,7 @@ export function tasksRouteScreenMountAdapters(
         subscribeHostState: () => () => {},
         getState: () => 'connected',
         getActivePath: () => 'lan',
-        getPendingPath: () => null,
-        isPairingRejected: () => false,
-        getRelayHostReachability: () => 'connecting'
+        getPendingPath: () => null
       })
       // Use a holder because the component cannot assign an external bare binding.
       const observed: { model?: ReturnType<typeof useRoute> } = {}

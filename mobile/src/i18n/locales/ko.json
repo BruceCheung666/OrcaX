@@ -158,13 +158,10 @@
   },
   "app": {
     "mobileOnboarding": {
-      "notificationSettingsFailed": "알림 설정을 업데이트하지 못했습니다. 다시 시도하세요.",
-      "progress": "온보딩 진행 상황",
-      "saveChoiceFailed": "선택 사항을 저장하지 못했습니다. 다시 시도하세요.",
-      "stepProgress": "{{total}}단계 중 {{step}}단계"
+      "saveChoiceFailed": "선택 사항을 저장하지 못했습니다. 다시 시도하세요."
     },
     "notifications": {
-      "description": "앱을 닫아도 에이전트 알림을 받을 수 있습니다. 알림은 Orca의 푸시 서비스와 Apple 또는 Google을 통해 전달됩니다."
+      "description": "앱이 닫혀 있어도 직접 호스팅하는 게이트웨이가 Apple 또는 Google을 통해 알림을 보냅니다."
     },
     "pair": {
       "backToHome": "홈으로 돌아가기",
@@ -467,20 +464,7 @@
         "remove": "제거"
       },
       "webhook": {
-        "title": "웹훅",
-        "starts": "웹훅 · “{{automation}}” 시작",
-        "sampleNote": "샘플은 실제 실행을 시작합니다.",
-        "sendSample": "샘플 호출 보내기",
-        "secretAdd": "서명 시크릿 추가…",
-        "secretChange": "서명 시크릿: {{sender}} · 변경…",
-        "paused": "일시 중지됨",
-        "orphaned": "연결되지 않음",
-        "pending": "설정 중",
-        "noCalls": "아직 호출 없음",
-        "lastCall": "마지막 호출 {{ago}}",
-        "copied": "복사됨",
-        "copyUrl": "URL 복사",
-        "copyFailed": "복사 다시 시도"
+        "title": "웹훅"
       },
       "memory": {
         "added": "추가됨",
@@ -679,19 +663,6 @@
         "cancel": "취소",
         "keyFirst": "먼저 Composio 키를 추가하세요.",
         "connect": "{{app}} 연결",
-        "byHandCopy": "{{bot}}의 주소를 복사하세요.",
-        "byHandPaste": "Composio에서 프로젝트 설정의 Webhooks를 열고 붙여넣으세요.",
-        "byHandOpen": "Composio 열기",
-        "byHandDone": "완료",
-        "byHandDoneNote": "그러면 Orca가 {{trigger}}을(를) 켜고 Composio의 서명 시크릿을 저장합니다.",
-        "eventsTitle": "{{trigger}} 발생 시 Composio가 {{bot}}을(를) 호출하도록 설정",
-        "eventsReplaceNote": "Composio 프로젝트가 이미 다른 주소로 이벤트를 보내고 있습니다. 이렇게 설정하면 이벤트가 대신 여기로 오고, 기존 주소로는 더 이상 가지 않습니다.",
-        "eventsOneAddressNote": "Orca가 내 연결 계정에 {{trigger}} 트리거를 켭니다. Composio 프로젝트의 이벤트는 하나의 주소로 Orca에 도착하고, 각 이벤트는 해당하는 봇에게 전달됩니다.",
-        "eventsDone": "✓ 설정됨",
-        "eventsChosenByHand": "Composio에서 직접 설정",
-        "eventsReplace": "교체하고 설정",
-        "eventsSetUp": "설정하기",
-        "eventsByHand": "직접 설정",
         "keyAdded": "✓ 키 추가됨",
         "declined": "요청 닫음",
         "keyRejectedTitle": "Composio 키 교체",
@@ -715,21 +686,6 @@
         "custody": "앱 로그인 정보는 Composio가 보관합니다.",
         "browseOnComputer": "더 많은 앱은 컴퓨터의 Orca에서 봇의 도구를 열어 찾아보세요.",
         "browse": "더 많은 앱 찾아보기"
-      },
-      "webhookSetup": {
-        "heading": "웹훅 설정",
-        "on": "켜짐",
-        "hint": "서비스가 이 URL을 호출하도록 설정하세요",
-        "gettingUrl": "URL 가져오는 중…",
-        "keyAndSecret": "키와 서명 시크릿",
-        "headerKey": "헤더 키",
-        "copy": "복사",
-        "signingSecret": "서명 시크릿",
-        "noSecret": "없음",
-        "sampleCall": "샘플 호출",
-        "sampleNote": "실제 실행이 시작됩니다",
-        "send": "보내기",
-        "copiedReceipt": "✓ URL 복사됨"
       }
     },
     "pairedServerAsk": {
@@ -1549,13 +1505,6 @@
       "turnedOff_one": "주변 둘러보기가 꺼졌습니다: 최근 {{count}}회 확인에 실패했습니다. 설정에서 다시 켜세요.",
       "turnedOff_other": "주변 둘러보기가 꺼졌습니다: 최근 {{count}}회 확인에 실패했습니다. 설정에서 다시 켜세요."
     },
-    "sharedHeld": {
-      "waiting": "{{owner}}의 컴퓨터 대기 중",
-      "notSent": "전송되지 않음",
-      "notHeld": "다시 보낼 수 없음",
-      "waitingShort": "대기 중",
-      "sendAgain": "다시 보내기"
-    },
     "attachmentPreview": {
       "tooLarge": "이 파일은 너무 커서 미리 볼 수 없습니다.",
       "openOnComputer": "이 파일 형식은 휴대폰에서 미리 볼 수 없습니다. 컴퓨터에서 {{name}}을(를) 여세요.",
@@ -1732,7 +1681,10 @@
     "unknown": "알 수 없음",
     "waitingForHost": "호스트 대기 중…",
     "connectingToHost": "호스트에 연결 중…",
-    "loading": "불러오는 중…"
+    "loading": "불러오는 중…",
+    "paste": "붙여넣기",
+    "all": "모두",
+    "undo": "실행 취소"
   },
   "components": {
     "accountsSnapshot": {
@@ -2308,9 +2260,6 @@
         "files": "파일"
       },
       "slackMirror": {
-        "retry": "다시 시도",
-        "switch": "이 채팅을 Slack에 게시",
-        "delete": "Slack에서 삭제",
         "channel": "{{channel}} 스레드에도 게시",
         "detailChannel": "내 메시지와 {{bot}}의 답변입니다. {{channel}}의 모든 사람이 볼 수 있습니다. 도구 호출과 워커는 Orca에만 남습니다.",
         "detailExternal": "내 메시지와 {{bot}}의 답변입니다. 워크스페이스 밖의 사람을 포함해 {{channel}}의 모든 사람이 볼 수 있습니다. 도구 호출과 워커는 Orca에만 남습니다.",
@@ -2341,7 +2290,6 @@
         "theirDm": "{{name}}과(와) {{bot}}의 DM에도 게시",
         "thread": "Slack 스레드에도 게시"
       },
-      "dismissDeliveryNotice": "닫기",
       "goal": {
         "sentAsGoal": "목표로 보냄"
       },
@@ -2476,26 +2424,15 @@
   },
   "connection": {
     "connectionHealth": {
-      "checkConnection": "연결 상태를 확인하세요.",
       "connectFailed": "연결할 수 없음",
       "connected": "연결됨",
       "connecting": "연결 중…",
-      "connectingViaRelay": "Relay를 통해 연결 중…",
       "desktopUnreachable": "데스크톱에 연결할 수 없음",
       "disconnected": "연결 끊김",
-      "hostFallback": "호스트",
       "hostOffline": "{{host}} 오프라인",
-      "hostOfflineDetail": "컴퓨터가 절전 모드가 아닌지, Orca가 실행 중인지, 로그인되어 있는지 확인하세요.",
       "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "페어링이 유효하지 않습니다. 데스크톱과 다시 페어링하세요.",
-      "relayAccessRefreshDetail": "{{host}}와(과) 같은 네트워크에서 한 번 연결해 Relay 액세스를 갱신하세요. 계속 거부되면 다시 페어링하세요",
-      "rePairDetail": "데스크톱과 다시 페어링하세요.",
       "reconnecting": "다시 연결 중…",
-      "relayAccessRefused": "Relay가 {{host}}에 대한 액세스를 거부했습니다",
-      "relayConnectFailed": "Relay를 통해 연결할 수 없음",
-      "relayUnreachable": "Relay에 연결할 수 없음",
-      "signInDetail": "다시 연결하려면 데스크톱에서 Orca에 로그인하세요.",
-      "signInRequired": "{{host}}에서 로그인 필요",
       "tailscaleHint": "Tailscale 확인"
     },
     "connectionPathLabel": {
@@ -2672,30 +2609,11 @@
       "handshakeTimeoutNextStep": "데스크톱에서 호환되는 Orca 버전이 실행 중인지 확인하고 다시 시도하세요.",
       "healthy": "연결 상태가 양호합니다.",
       "healthyViaPath": "{{path}}을(를) 통한 연결 상태가 양호합니다.",
-      "keepOpenRetryAuto": "Orca를 열어 두세요. 복구가 자동으로 다시 시도됩니다.",
       "livenessTimeout": "{{path}}이(가) 인증된 상태 확인에 응답하지 않습니다.",
       "livenessTimeoutNextStep": "Orca가 만료된 세션을 닫고 복구를 시작했습니다.",
       "noActionNeeded": "조치가 필요하지 않습니다.",
       "pathLanDirect": "LAN/직접 연결",
       "pathTailscaleDirect": "Tailscale/직접 연결",
-      "relayCredentialRefused": "Relay가 이 기기의 Relay 자격 증명을 거부했습니다(종료 코드 {{code}}).",
-      "relayCredentialRefusedNextStep": "데스크톱 네트워크에 한 번 연결하여 Relay 액세스를 새로고침하거나 다시 페어링하세요.",
-      "relayDialBeforeCell": "Relay 셀이 응답하기 전에 연결 시도가 실패했습니다.",
-      "relayDialClosedNextStep": "Relay 복구가 다시 시도되는 동안 Orca를 열어 두세요.",
-      "relayDialClosedRetry": "Relay가 코드 {{code}}(으)로 연결을 종료했습니다. 복구를 다시 시도합니다.",
-      "relayHostOffline": "Relay가 응답했지만 데스크톱이 연결되어 있지 않습니다(종료 코드 {{code}}, 호스트 오프라인).",
-      "relayHostOfflineNextStep": "데스크톱이 깨어 있고 Orca가 실행 중이며 Orca Cloud에 로그인되어 있는지 확인하세요.",
-      "relayPending": "Relay 복구가 선택되었지만 더 구체적인 실패 원인이 아직 기록되지 않았습니다.",
-      "relayPendingNextStep": "다음 복구 이벤트가 기록되는 동안 이 페이지를 열어 두세요.",
-      "relayRecoveryInProgress": "Relay 복구가 진행 중입니다. 다시 시도하는 동안 Orca를 열어 두세요.",
-      "relayResumeRejected": "Relay가 저장된 재개 자격 증명을 거부했습니다.",
-      "relaySessionFailed": "활성 Relay 세션이 예기치 않게 종료되었습니다.",
-      "relaySessionFailedNextStep": "Orca가 Relay 복구를 시작했습니다. 이벤트 기록에 셀 종료 원인이 포함되어 있습니다.",
-      "relayUnavailable": "Relay 서비스를 일시적으로 사용할 수 없습니다.",
-      "relayUnavailableRetry": "Relay 서비스를 일시적으로 사용할 수 없어 {{delay}} 후 다시 시도하도록 Orca에 요청했습니다.",
-      "relayUnreachable": "휴대폰이 Relay 셀에 연결할 수 없습니다(전송 종료 코드 {{code}}).",
-      "relayUnreachableNextStep": "이 휴대폰의 네트워크 연결을 확인하세요. Relay 복구가 자동으로 다시 시도됩니다.",
-      "repairPhone": "이 휴대폰을 다시 페어링하세요.",
       "suspendedDial": "연결 제한 시간 알림 전달이 지연되었습니다. 앱이 일시 중단되었을 수 있습니다.",
       "suspendedDialNextStep": "Orca가 연결을 확인하기 위해 다시 연결 중입니다. 재시도하는 동안 앱을 열어 두세요.",
       "tailscaleTimeout": "저장된 Tailscale 엔드포인트가 연결 시간 초과 전에 응답하지 않았습니다.",
@@ -2998,11 +2916,9 @@
       "offManyBody": "봇을 켜려면 각 컴퓨터에서 Orca를 열고 설정 › Bots › 봇 활성화로 이동하세요.",
       "waits": {
         "questions_other": "질문 {{count}}개",
-        "access_other": "접근 요청 {{count}}건",
         "workers_other": "워커 {{count}}개",
         "items_other": "항목 {{count}}개",
         "questions_one": "질문 {{count}}개",
-        "access_one": "접근 요청 {{count}}건",
         "workers_one": "워커 {{count}}개",
         "items_one": "항목 {{count}}개"
       },
@@ -3052,7 +2968,7 @@
       "removeComputerFailed": "컴퓨터 제거 실패",
       "removeComputerTitle": "컴퓨터 제거",
       "removeComputerMessage": "\"{{name}}\"을(를) 제거하시겠습니까? 나중에 다시 페어링할 수 있습니다.",
-      "sameNetworkOnly": "같은 Wi-Fi 또는 Tailscale에서만 연결됩니다. 어디서나 연결하려면 컴퓨터의 Orca에서 로그인한 후 다시 페어링하세요."
+      "directNetwork": "같은 로컬 네트워크나 Tailscale을 통해 연결하세요."
     },
     "bottomBar": {
       "newWorkspace": "새 워크스페이스"
@@ -3260,7 +3176,6 @@
       "creatingWorkspace": "워크스페이스 만드는 중…"
     },
     "hostScreenHeader": {
-      "sharedLinks": "공유 링크",
       "accounts": "계정",
       "floatingWorkspace": "플로팅 워크스페이스",
       "hideSidebar": "사이드바 숨기기",
@@ -3488,23 +3403,11 @@
     }
   },
   "onboarding": {
-    "notificationOnboardingPreview": {
-      "claudeNeedsInput": "Claude 입력 필요",
-      "codexFinished": "Codex 작업 완료",
-      "now": "지금",
-      "testsPassing": "테스트를 통과했습니다.",
-      "waitingOnYou": "응답을 기다리고 있습니다."
-    },
     "onboardingPage": {
-      "enableNotifications": "알림 켜기",
       "keepTerminal": "터미널 유지",
-      "notNow": "나중에",
-      "notificationsTitle": "에이전트의 요청을 놓치지 마세요",
       "openInTerminal": "터미널에서 세션 열기",
       "sessionViewTitle": "세션을 어떻게 열까요?",
-      "skipNotifications": "지금은 알림 설정 건너뛰기",
       "sessionViewLine": "설정 → 채팅에서 언제든지 변경할 수 있습니다.",
-      "notificationsLine": "컴퓨터가 유휴 상태일 때 에이전트가 작업을 마치거나 확인이 필요하면 Orca 푸시 서비스가 이 휴대폰에 알려 줍니다.",
       "useChatUi": "채팅 사용"
     }
   },
@@ -4892,11 +4795,6 @@
       "uncheckable": "Orca가 이 터미널에서 실행 중인 항목을 확인하지 못했습니다. 다시 시도하세요.",
       "unconfirmed": "Orca가 채팅이 열렸는지 확인하지 못했습니다. 다시 시도하기 전에 탭을 확인하세요."
     },
-    "textSizeSheet": {
-      "chatTitle": "채팅 텍스트",
-      "size": "크기",
-      "moreChat": "추가 텍스트 설정"
-    },
     "terminalToolbar": {
       "directionPad": "방향 패드",
       "moveDirectionPad": "방향 패드 이동",
@@ -5058,19 +4956,19 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "알림 전송 설정을 불러오지 못했습니다. 다시 시도하려면 이 화면을 다시 여세요.",
       "saveFailed": "알림 전송 설정을 저장하지 못했습니다. 다시 시도하세요.",
-      "updateDesktopHint": "이 휴대폰에서 알림을 받으려면 업데이트된 호스트를 페어링하세요.",
-      "needsNewerOrca": "이 휴대폰에서 알림을 받으려면 더 최신 버전이 필요합니다."
+      "updateDesktopHint": "푸시 알림을 받으려면 자체 호스팅 게이트웨이를 설정한 컴퓨터에 연결하세요.",
+      "needsNewerOrca": "푸시 알림을 사용하려면 데스크톱 앱을 업데이트하세요."
     },
     "notificationDisplayTest": {
-      "accepted": "Orca 푸시 서비스에서 요청을 접수했습니다. 알림이 도착했는지 확인하세요.",
+      "accepted": "푸시 게이트웨이에서 요청을 접수했습니다. 알림이 도착했는지 확인하세요.",
       "connectDesktop": "데스크톱에 연결한 후 다시 시도하세요.",
       "description": "푸시 알림 전달을 테스트하거나, 푸시를 사용할 수 없으면 로컬 알림을 테스트합니다.",
       "desktopUnreachable": "데스크톱에 연결하지 못했습니다. 다시 시도하세요.",
       "loadFailed": "페어링된 데스크톱 목록을 불러오지 못했습니다.",
       "pairDesktop": "데스크톱을 페어링한 후 다시 시도하세요.",
-      "pushServiceFailed": "Orca 푸시 서비스를 통해 전송하지 못했습니다. 다시 시도하세요.",
-      "hostClockSkew": "{{host}}의 시계가 {{seconds}}초 어긋나 있어 Orca 푸시 서비스가 거부했습니다. 시계를 정확한 시간으로 맞춘 후 다시 시도하세요.",
-      "hostClockSkewDuration": "{{host}}의 시계가 {{duration}} 어긋나 있어 Orca 푸시 서비스가 거부했습니다. 시계를 정확한 시간으로 맞춘 후 다시 시도하세요.",
+      "pushServiceFailed": "푸시 게이트웨이를 통해 전송하지 못했습니다. 다시 시도하세요.",
+      "hostClockSkew": "{{host}}의 시계가 {{seconds}}초 어긋나 있어 푸시 게이트웨이가 거부했습니다. 시계를 정확한 시간으로 맞춘 후 다시 시도하세요.",
+      "hostClockSkewDuration": "{{host}}의 시계가 {{duration}} 어긋나 있어 푸시 게이트웨이가 거부했습니다. 시계를 정확한 시간으로 맞춘 후 다시 시도하세요.",
       "rateLimited": "알림이 너무 많습니다. 나중에 다시 시도하세요.",
       "sendButton": "테스트 알림 보내기",
       "sendFailed": "테스트 푸시 알림을 전송하지 못했습니다.",
@@ -5089,9 +4987,9 @@
     },
     "notificationSettingsScreen": {
       "description": "에이전트가 입력을 요청하거나 작업을 완료하면 이 기기에서 알림을 받으세요.",
-      "enableNotifications": "알림 활성화",
+      "enableNotifications": "시스템 푸시 알림",
       "loadFailed": "알림 설정을 불러오지 못했습니다. 다시 시도하세요.",
-      "notificationsBlocked": "시스템 설정에서 알림이 비활성화되어 있습니다.",
+      "notificationsBlocked": "시스템 설정에서 푸시 알림이 꺼져 있습니다.",
       "openSettings": "설정 열기",
       "openSettingsFailed": "시스템 설정을 열지 못했습니다. 다시 시도하세요.",
       "saveFailed": "알림 설정을 저장하지 못했습니다. 다시 시도하세요.",
@@ -5150,15 +5048,8 @@
     "bots": {
       "memoryAlreadySaved": "이미 메모리에 있는 내용입니다.",
       "memoryNoFact": "먼저 내용을 입력하세요.",
-      "slackStatus": {
-        "notInstalled": "설치되지 않음",
-        "unknown": "확인할 수 없음",
-        "updateNeeded": "업데이트 필요",
-        "waiting": "설치 대기 중"
-      },
       "addConnector": "커넥터 추가",
       "connectors": "커넥터",
-      "retry": "다시 시도",
       "memoryHistory": {
         "today": "오늘",
         "yesterday": "어제",
@@ -5184,20 +5075,7 @@
         "tidied_one": "{{count}}줄 정리",
         "tidyUp": "정리 · 실행 취소하면 MEMORY.md 변경 사항을 모두 되돌립니다",
         "undo": "실행 취소"
-      },
-      "githubStatus": {
-        "notInstalled": "Orca가 설치되지 않음",
-        "unlinked": "연결되지 않음"
-      },
-      "linearStatus": {
-        "unlinked": "연결되지 않음",
-        "notInstalled": "Orca가 설치되지 않음"
       }
-    },
-    "sharedLinks": {
-      "title": "공유 링크",
-      "bots": "Bots",
-      "description": "게시한 링크입니다."
     }
   },
   "sourceControl": {
@@ -7330,23 +7208,12 @@
     },
     "host": {
       "errors": {
-        "signedOut": "{{service}}을(를) 연결하려면 {{host}}에서 Orca Cloud에 로그인하세요.",
-        "accountChanged": "{{host}}의 Orca 로그인이 변경되었습니다. 다시 시작하세요.",
-        "notRouted": "{{host}}에서는 {{service}} 페이지를 Orca 브라우저에서 열어야 합니다. {{host}}을(를) 다시 연결한 다음 다시 시작하세요.",
-        "updateMobile": "이 휴대폰에서 {{service}}을(를) 연결하려면 Orca 모바일을 업데이트하세요."
+        "notRouted": "{{host}}에서는 {{service}} 페이지를 Orca 브라우저에서 열어야 합니다. {{host}}을(를) 다시 연결한 다음 다시 시작하세요."
       }
-    },
-    "cloudSignIn": {
-      "paused": "로그아웃되어 일시 중지됨",
-      "needsSignIn": "로그인 필요"
     },
     "setup": {
       "for": "{{name}}용",
       "copyHowToAsk": "{{text}} 복사"
-    },
-    "settingsView": {
-      "sharing": "공유",
-      "sharingOn": "켜짐"
     },
     "memory": {
       "source": "출처: {{source}}",
@@ -7409,7 +7276,6 @@
     },
     "link": {
       "updateOrca": "Orca 업데이트",
-      "openRequestFailed": "요청을 열 수 없습니다",
       "botNotFound": "봇을 찾을 수 없습니다",
       "openOn": "{{name}}을(를) 열 컴퓨터",
       "pairTitle": "컴퓨터 페어링",
@@ -7443,115 +7309,13 @@
       "readFailedTitle": "활동을 불러오지 못했습니다",
       "unavailableTitle": "활동을 사용할 수 없음"
     },
-    "slack": {
-      "errors": {
-        "notAToken": "구성 Refresh Token이 아닙니다. 구성 Refresh Token은 xoxe-로 시작합니다.",
-        "grantExpired": "Slack이 이 워크스페이스의 토큰을 더 이상 받지 않습니다. 새 토큰을 생성해 붙여넣으세요.",
-        "rateLimited": "시도 횟수가 너무 많습니다. 1분 뒤에 다시 시도하세요.",
-        "slackUnavailable": "Slack이 응답하지 않았습니다. 다시 시도하세요.",
-        "slackRefused": "Slack이 앱 설정을 거부했습니다.",
-        "slackRefusedReason": "Slack이 앱 설정을 거부했습니다: {{reason}}",
-        "unknownBot": "Orca Cloud에 아직 이 봇이 등록되지 않았습니다. 1분 뒤에 다시 시도하세요.",
-        "wrongWorkspace": "이 봇의 Slack 앱은 다른 워크스페이스에 있습니다. 먼저 Slack에서 제거하세요.",
-        "notInstalled": "먼저 이 봇을 Slack에 추가하세요.",
-        "unreachable": "Orca Cloud에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요."
-      },
-      "setup": {
-        "checking": "Slack 확인 중…",
-        "isIn": "{{name}}이(가) Slack에 추가되었습니다",
-        "retry": "다시 시도",
-        "connectAnother": "다른 Slack 워크스페이스 연결",
-        "connect": "Slack 연결",
-        "cancel": "취소",
-        "reconnectShort": "다시 연결",
-        "createShort": "생성",
-        "settingUp": "Slack 앱을 설정하는 중…",
-        "readyTitle": "Slack 앱이 준비되었습니다",
-        "prepare": "계속해서 이 봇의 Slack 앱을 설정한 다음 Slack에서 승인하세요.",
-        "continue": "설정 계속",
-        "readyDetail": "Slack에서 승인하면 완료됩니다. 워크스페이스에서 새 앱에 관리자 승인이 필요하면, 관리자가 승인한 뒤 {{name}}이(가) 참여합니다.",
-        "approve": "Slack에서 승인",
-        "waiting": "Slack을 기다리는 중…",
-        "newLink": "새 링크 받기",
-        "uncertain": "Slack에 Orca가 사용할 수 없는 {{name}} 앱이 만들어졌을 수 있습니다. Slack 앱 설정에 그 앱이 있으면 삭제한 다음 다시 설정하세요.",
-        "uncertainChecked": "Slack을 확인했습니다. 그런 앱이 없거나 삭제했습니다",
-        "again": "다시 설정",
-        "tryIt": "아무 채널이나 DM에서 사용해 보세요",
-        "openInSlack": "Slack에서 메시지 보내기",
-        "preview": {
-          "askPlain": "@{{name}} 이 스레드 요약해 줘"
-        },
-        "pick": "Slack 워크스페이스를 선택하세요.",
-        "another": "다른 워크스페이스 연결"
-      },
-      "connection": {
-        "installedBy": "{{installer}}이(가) 설치함",
-        "waiting": "Slack에서 설치를 기다리는 중입니다.",
-        "none": "아직 Slack에 없습니다.",
-        "unfinished": "Slack 설정이 완료되지 않았습니다.",
-        "removeFromTitle": "{{place}}에서 {{name}}을(를) 제거할까요?",
-        "removeNote": "제거하면 Slack에서 새 작업을 받지 않습니다. Slack의 앱은 삭제되지 않습니다.",
-        "removeConfirm": "제거",
-        "add": "Slack에 추가",
-        "finish": "설정 완료",
-        "update": "Slack에서 업데이트",
-        "appSettings": "Slack 앱 설정",
-        "updatePermissions": "Slack 권한 업데이트…"
-      },
-      "mentionLinePlain": "채널이나 DM에서 @{{name}}을(를) 멘션하세요.",
-      "replies": "답글",
-      "postAs": {
-        "title": "게시 이름",
-        "changeOn": "{{host}}에서 변경하세요",
-        "orcaUser": "Orca 사용자",
-        "viaOrca": "{{name}} (Orca 경유)",
-        "sample": "그다음에 배포해 주세요",
-        "linePlain": "Orca에서 Slack 스레드에 답글을 달면 {{name}}(으)로 게시됩니다.",
-        "approve": "Slack에서 승인",
-        "waitingOn": "{{name}}(으)로 바꾸려면 {{installer}}이(가) Slack에서 승인해야 합니다.",
-        "waiting": "{{name}}(으)로 바꾸려면 Slack에서 승인해야 합니다."
-      },
-      "token": {
-        "open": "구성 토큰 받기",
-        "step1": "Slack 앱 설정에서 “Your App Configuration Tokens”를 찾아 Generate Token을 선택하세요.",
-        "step2": "봇을 둘 워크스페이스를 선택하세요.",
-        "step3": "Refresh Token을 복사해 아래에 붙여넣으세요.",
-        "label": "구성 Refresh Token",
-        "paste": "붙여넣기",
-        "accessPasted": "Access Token을 붙여넣었습니다. 바로 옆에 있는 Refresh Token을 복사하세요.",
-        "kept": "Orca Cloud가 이 토큰을 암호화해 보관하므로, 이 워크스페이스에 앞으로 추가할 봇에서도 다시 사용할 수 있습니다.",
-        "step2Title": "워크스페이스 선택",
-        "step3Title": "Refresh Token 붙여넣기"
-      },
-      "problem": {
-        "otherUser": "다른 Slack 계정이 연결을 승인했습니다.",
-        "otherUserNext": "다른 Slack 계정으로 로그인한 사람이 Slack 링크를 승인해서 {{bot}}이(가) 나를 대신해 작업할 수 없습니다. 새 링크를 받아 내 Slack 계정으로 로그인한 상태에서 승인하세요.",
-        "expired": "Slack 로그인이 완료되지 않았습니다.",
-        "expiredNext": "아무도 연결을 승인하기 전에 Slack 링크가 만료되었습니다.",
-        "code": "코드",
-        "computer": "컴퓨터",
-        "workspace": "워크스페이스"
-      },
-      "reconnect": {
-        "whyNeeded": "Orca에 이 워크스페이스에서 사용할 수 있는 Slack 토큰이 없습니다.",
-        "continue": "계속",
-        "stopped": "Slack이 {{host}}에서 사용하는 토큰을 더 이상 받지 않습니다."
-      }
-    },
     "connectors": {
       "back": "커넥터로 돌아가기",
-      "addOrg": "조직 추가",
-      "addWorkspace": "워크스페이스 추가",
-      "addAnotherWorkspace": "다른 워크스페이스 추가",
-      "backShort": "뒤로",
-      "addGitHubAccess": "저장소 또는 조직 추가",
-      "addBack": "다시 추가",
-      "addBackNamed": "{{name}} 다시 추가"
+      "backShort": "뒤로"
     },
     "connector": {
       "titleSeparator": " · ",
-      "actions": "{{name}} 작업",
-      "removeFrom": "{{place}}에서 제거…"
+      "actions": "{{name}} 작업"
     },
     "composio": {
       "viaComposio": "Composio 경유",
@@ -7590,130 +7354,15 @@
       "checkAgain": "다시 확인",
       "toolName": "Composio 앱"
     },
-    "linear": {
-      "whoCanAsk": {
-        "needsSetup": "설정을 마쳐 {{workspace}}의 내 Linear 계정을 연결한 다음, 여기에서 사람을 선택하세요.",
-        "noMatchDetail": "{{workspace}} Linear의 멤버와 게스트를 추가할 수 있습니다. 그 밖의 사람에게는 나에게 요청하라는 공개 답글이 달립니다."
-      },
-      "errors": {
-        "off": "Linear는 곧 지원됩니다.",
-        "replaced": "Linear 연결이 완료되지 않았습니다. 더 최근에 시작한 Linear 또는 GitHub 연결이 대신했을 수 있습니다. 다시 시작하세요.",
-        "wrongAccount": "이 로그인은 다른 Orca 계정에서 시작되었습니다. 이 계정에서 Linear를 다시 연결하세요.",
-        "alreadyLinked": "이 Orca 계정은 해당 워크스페이스의 다른 Linear 사용자와 연결되어 있습니다. 먼저 Linear 페이지의 ⋯에서 연결을 해제하세요.",
-        "notAMember": "Linear 워크스페이스의 정식 멤버만 그 워크스페이스에서 사람을 선택할 수 있습니다.",
-        "rateLimited": "시도 횟수가 너무 많습니다. 1분 뒤에 다시 시도하세요.",
-        "unavailable": "Linear가 응답하지 않았습니다. 다시 시도하세요."
-      },
-      "connection": {
-        "removeNote": "{{workspace}}의 사람들이 더 이상 이 봇에 이슈를 맡길 수 없고, 봇의 Linear 사람 목록이 지워집니다. Orca는 그 워크스페이스에 계속 설치되어 있습니다.",
-        "removeConfirm": "제거",
-        "finishSetup": "설정 완료"
-      },
-      "howToAskPlain": "이슈에서 @Orca {{handle}}을(를) 멘션하거나 bot:{{handle}} 라벨을 추가하세요.",
-      "setup": {
-        "isOn": "{{name}}이(가) Linear에 연결되었습니다",
-        "checking": "Linear 확인 중…",
-        "retry": "다시 시도",
-        "install": "{{workspace}}에 아직 Orca가 설치되지 않았습니다. Linear 관리자가 모두를 위해 한 번 설치하면 됩니다.",
-        "copyForAdmin": "관리자용 링크 복사",
-        "installing": "설치를 기다리는 중…",
-        "copied": "링크를 복사했습니다.",
-        "connectTitle": "Linear 연결",
-        "close": "닫기",
-        "tryIt": "아무 Linear 이슈에서 사용해 보세요",
-        "orLabelLine": "또는 {{label}} 라벨을 추가하세요."
-      },
-      "connect": {
-        "another": "다른 워크스페이스 사용",
-        "stuck": "Linear 페이지에 “Could not find OAuth client”가 표시되고 넘어가지 않나요? Orca의 Linear 앱이 아직 이 워크스페이스에 공개되지 않았습니다. 앱을 소유한 워크스페이스의 관리자가 앱을 공개로 설정해야 합니다.",
-        "pick": "Linear 워크스페이스를 선택하세요.",
-        "handoffPick": "워크스페이스를 고른 뒤 Authorize를 선택하세요.",
-        "signIn": "Linear에 로그인",
-        "pickSubtitle": "{{name}}이(가) 작업할 워크스페이스를 선택하세요"
-      },
-      "address": "linear.app/{{urlKey}}",
-      "account": {
-        "unlink": "Linear 계정 연결 해제",
-        "reconnect": "다시 연결"
-      }
-    },
-    "github": {
-      "whoCanAsk": {
-        "needsSetup": "설정을 마쳐 내 GitHub 계정을 연결한 다음, 여기에서 사람을 선택하세요.",
-        "exactOnly": "GitHub에서는 정확한 사용자 이름으로만 사람을 찾을 수 있습니다.",
-        "search": "GitHub 사용자 이름으로 검색",
-        "found": "GitHub 사용자",
-        "noUser": "사용자 이름이 “{{query}}”인 GitHub 계정이 없습니다",
-        "typeUsername": "GitHub 사용자 이름을 입력하세요"
-      },
-      "errors": {
-        "off": "GitHub는 곧 지원됩니다.",
-        "replaced": "GitHub 연결이 완료되지 않았습니다. 더 최근에 시작한 Linear 또는 GitHub 연결이 대신했을 수 있습니다. 다시 시작하세요.",
-        "wrongAccount": "이 로그인은 다른 Orca 계정에서 시작되었습니다. 이 계정에서 GitHub로 다시 로그인하세요.",
-        "alreadyLinked": "이 Orca 계정은 다른 GitHub 사용자와 연결되어 있습니다. 먼저 GitHub 페이지의 ⋯에서 연결을 해제하세요.",
-        "unavailable": "GitHub가 응답하지 않았습니다. 다시 시도하세요."
-      },
-      "setup": {
-        "isOn": "{{name}}이(가) GitHub에 연결되었습니다",
-        "repositories": "저장소",
-        "checking": "GitHub 확인 중…",
-        "retry": "다시 시도",
-        "installing": "설치 또는 조직 소유자의 승인을 기다리는 중…",
-        "install": "Orca 앱 설치",
-        "finish": "완료",
-        "connectTitle": "GitHub 연결",
-        "close": "닫기",
-        "tryIt": "아무 이슈나 PR에서 사용해 보세요",
-        "preview": {
-          "ask": "이 PR 리뷰해 줘"
-        },
-        "pushesOnHost": "{{name}}의 코드는 {{host}}에 설정된 git 로그인으로 푸시됩니다."
-      },
-      "connection": {
-        "removeNote": "사람들이 더 이상 GitHub에서 이 봇에 요청할 수 없고, 봇의 GitHub 사람 목록이 지워집니다. Orca 앱은 계속 설치되어 있습니다.",
-        "removeConfirm": "제거",
-        "finishSetup": "설정 완료",
-        "refresh": "새로고침",
-        "addAnotherAccount": "다른 계정 추가"
-      },
-      "allRepositories": "{{account}}의 모든 저장소",
-      "account": {
-        "unlink": "GitHub 계정 연결 해제",
-        "reconnect": "다시 연결"
-      },
-      "howToAskPlain": "이슈나 PR에서 {{mention}} {{handle}} …처럼 멘션하세요.",
-      "addMore": "저장소 또는 조직 추가",
-      "checkingInstalls": "GitHub에서 변경 사항을 확인하는 중…",
-      "connect": {
-        "readsOnly": "Orca는 GitHub 사용자 이름과 ID만 읽습니다.",
-        "requested": "조직 소유자에게 Orca 앱 승인을 요청했습니다.",
-        "notInstalled": "아직 내 저장소 어디에도 Orca 앱이 설치되지 않았습니다.",
-        "handoffPick": "로그인한 뒤 저장소를 선택하세요.",
-        "signIn": "GitHub에 로그인",
-        "pickSubtitle": "작업할 수 있는 저장소를 선택하세요",
-        "ipAllowList": "조직의 IP 허용 목록이 Orca를 차단하고 있습니다. GitHub 조직 설정의 IP 허용 목록에서 \"Enable IP allow list configuration for installed GitHub Apps\"를 켜세요."
-      },
-      "allRepositoriesShort": "모든 저장소",
-      "ghSignedOut": {
-        "line": "{{host}}에서 gh에 로그인되어 있지 않습니다. 해당 컴퓨터에서 gh auth login을 실행하세요.",
-        "copy": "{{text}} 복사"
-      }
-    },
     "connect": {
-      "finishOnHost": "{{host}}의 Orca에서 {{service}} 연결을 마치세요.",
-      "otherComputer": "다른 컴퓨터의 봇",
-      "askEachTime": "어느 봇인지 묻기",
       "account": "계정",
-      "linkedAs": "연결된 계정",
-      "defaultBot": "내 요청을 맡을 기본 봇",
       "opensOnHost": "{{host}}의 Orca 브라우저에서 열립니다.",
-      "signedInAs": "{{who}}(으)로 로그인됨",
       "continueOn": "{{host}}에서 계속하세요",
       "openSignInPage": "로그인 페이지 열기",
       "cancel": "취소",
       "signInTo": "{{app}}에 로그인",
       "updatesWhenDone": "완료하면 여기에 반영됩니다.",
-      "turnOnShort": "켜기"
+      "waitingSignIn": "브라우저 로그인 대기 중"
     },
     "google": {
       "isOn": "{{name}}에서 Google을 켰습니다",
@@ -7805,12 +7454,6 @@
       }
     },
     "settings": {
-      "remove": "제거",
-      "removeName": "{{name}} 제거",
-      "declineName": "{{name}} 거절",
-      "reviewName": "{{name}} 검토",
-      "removeConfirmTitle": "{{name}}을(를) 제거할까요?",
-      "removeConfirmMessage": "{{name}}은(는) 더 이상 {{botName}}에게 요청할 수 없습니다.",
       "active": "활성",
       "activeDetail": "메시지에 답하고 자동화를 실행합니다.",
       "permissions": "권한",
@@ -7833,25 +7476,13 @@
       "schedule": "일정",
       "items": "항목",
       "access": "접근",
-      "whoCanAsk": "요청할 수 있는 사람",
       "deleteBot": "봇 삭제…",
-      "accountChecking": "확인 중…",
-      "signedOut": "Orca에서 로그아웃했습니다",
-      "orcaAccount": "Orca 계정",
       "folder": "폴더",
       "copyPath": "경로 복사",
       "pathCopied": "경로 복사됨",
-      "withAccess": "{{service}}: 접근 가능한 사람 {{people}}명",
-      "requests_one": "요청 {{count}}건",
-      "requests_other": "요청 {{count}}건",
-      "onlyYou": "나만",
       "model": "모델",
       "effort": "추론 수준",
       "modelDefault": "기본값",
-      "signInChanged": "Orca 로그인이 변경됨",
-      "whoCanAskName": "{{name}}에게 요청할 수 있는 사람",
-      "you": "나",
-      "owner": "소유자",
       "soulAndMemory": "소울과 메모리",
       "memoryFiles_one": "파일 {{count}}개",
       "memoryFiles_other": "파일 {{count}}개",
@@ -7922,14 +7553,8 @@
     },
     "connectorOffer": {
       "connected": "연결됨",
-      "paused": "{{host}}에서 Orca에 로그인할 때까지 일시 중지됩니다.",
       "onComputer": "컴퓨터에서 Orca를 열고 이 채팅의 카드에서 연결하세요.",
-      "addGitHubAccess": "컴퓨터에서 Orca를 열고 이 채팅의 카드에서 저장소 또는 조직을 추가하세요.",
-      "addWorkspace": "컴퓨터에서 Orca를 열고 이 채팅의 카드에서 다른 워크스페이스를 추가하세요.",
-      "slack": "Slack 채널과 다이렉트 메시지에서 봇과 채팅하세요.",
       "google": "봇이 Gmail, 캘린더, Drive에서 작업할 수 있게 하고, 새 메일로 자동화를 시작하세요.",
-      "linear": "봇을 @멘션하거나 할당해 이슈를 맡기고, Linear 이벤트로 자동화를 시작하세요.",
-      "github": "봇을 @멘션해 작업을 맡기고, GitHub 이벤트로 자동화를 시작하세요.",
       "heading": "서비스 연결",
       "connect": "{{service}} 연결"
     },
@@ -8771,7 +8396,6 @@
       "whereItRuns": "{{need}} · 실행 중인 곳에서 여세요",
       "actionFor": "{{action}}: {{title}}",
       "open": "열기",
-      "access": "{{person}}님이 접근 권한을 요청함",
       "fixConnector": "{{name}} 열기",
       "pairedAsk": "{{from}}이(가) {{name}}에게 메시지를 보내려고 합니다",
       "connectorFix": "로그인하거나 문제를 해결하세요",
@@ -8783,96 +8407,6 @@
       "changed": "답변이 전송되기 전에 바뀌었습니다. 다시 확인하세요.",
       "alreadySent": "이미 보냈습니다.",
       "questionWithCount": "{{question}} · 질문 {{count}}개"
-    },
-    "access": {
-      "titleOne": "{{person}}님에게 {{name}}에 대한 접근 권한을 줄까요?",
-      "titleMany": "{{count}}명에게 {{name}}에 대한 접근 권한을 줄까요?",
-      "place": "{{connector}} ({{workspace}})",
-      "confirmWarning": "{{computer}}에서 나를 대신해 작업하게 됩니다.",
-      "confirmComputer": "명령 실행 및 파일 변경",
-      "confirmNoApprovals": "먼저 확인하지 않고 작업",
-      "confirmMaySkipApprovals": "먼저 확인하지 않고 작업할 수 있음",
-      "confirmApproveOne": "{{person}}님이 봇의 확인 요청을 승인할 수 있음",
-      "confirmApproveMany": "이들이 봇의 확인 요청을 승인할 수 있음",
-      "confirmGoogle": "내 Google 계정 사용",
-      "confirmGitHub": "나를 대신해 GitHub에서 댓글 작성 및 푸시",
-      "confirmLinear": "나를 대신해 Linear 이슈 업데이트",
-      "descriptionOne": "{{person}}님은 {{place}}에서 {{name}}에게 요청할 수 있게 되며, 이를 통해 {{computer}}에서 나를 대신해 명령을 실행하고, 파일을 열거나 변경하고, 연결된 내 계정을 사용하고, 봇의 확인 요청을 승인할 수 있습니다.",
-      "account": "이 사람의 {{connector}} 계정: {{identity}}",
-      "yourAccess": "요청에는 상대방의 권한이 아니라 내 권한이 사용됩니다. {{name}}이(가) {{there}}에서 할 수 있는 일이라면 무엇이든 요청할 수 있습니다.",
-      "removeAnyTime": "언제든지 ‘요청할 수 있는 사람’에서 제거할 수 있습니다.",
-      "thisComputer": "이 컴퓨터",
-      "here": "여기",
-      "thisServer": "이 서버",
-      "executionComputer": "이 에이전트가 실행되는 컴퓨터",
-      "there": "그곳",
-      "confirm": "접근 권한 주기",
-      "heading": "접근 권한 요청",
-      "decline": "거절",
-      "review": "검토…",
-      "full": "{{person}}님을 추가하려면 먼저 다른 사람을 제거하세요.",
-      "decideFailed": "응답을 저장하지 못했습니다. 다시 시도하세요.",
-      "whoCanAsk": "{{name}}에게 요청할 수 있는 사람",
-      "summaryOnlyYou": "나만 {{name}}에게 요청할 수 있습니다.",
-      "summaryOne": "나와 {{person}}님이 {{name}}에게 요청할 수 있습니다.",
-      "summarySome": "나, {{people}}, {{last}}이(가) {{name}}에게 요청할 수 있습니다.",
-      "summaryMany": "나와 다른 {{count}}명이 {{name}}에게 요청할 수 있습니다.",
-      "controlNone": "추가하는 사람은 누구나 {{name}}을(를) 통해 {{computer}}에서 나를 대신해 명령을 실행하고, 파일을 열거나 변경하고, 연결된 내 계정을 사용할 수 있습니다.",
-      "controlOne": "{{person}}님은 {{name}}을(를) 통해 {{computer}}에서 나를 대신해 명령을 실행하고, 파일을 열거나 변경하고, 연결된 내 계정을 사용할 수 있습니다.",
-      "controlMany": "이들은 {{name}}을(를) 통해 {{computer}}에서 나를 대신해 명령을 실행하고, 파일을 열거나 변경하고, 연결된 내 계정을 사용할 수 있습니다.",
-      "reachHeading": "{{name}}의 접근 범위",
-      "reachComputer": "{{computer}}의 내 파일, 명령, 계정",
-      "reachComputerDetail": "아래 권한이 허용하는 범위에서 나를 대신합니다.",
-      "reachPermission": "새 대화는 {{mode}} 모드로 시작",
-      "reachPermissionUnknown": "새 대화는 내 채팅 권한 설정으로 시작",
-      "permissionFellBack": "{{agent}}에는 {{mode}} 모드가 없어 {{name}}은(는) 승인 요청 모드를 사용합니다.",
-      "codexAsk": "Codex 샌드박스: 요청이 승인될 때까지 읽기 전용입니다.",
-      "codexOwnSandbox": "Codex는 설정된 자체 샌드박스를 사용합니다.",
-      "codexNoSandbox": "Codex 샌드박스가 없습니다.",
-      "whoeverAskedApproves": "봇이 확인을 구하면 봇에게 요청한 사람이 승인할 수 있습니다.",
-      "reachLinear": "나를 대신해 Linear 이슈에 댓글 작성, 업데이트 및 생성",
-      "reachSlack": "Slack에서 {{name}}(으)로 게시",
-      "reachGitHub": "나를 대신해 GitHub에서 댓글 작성, 리뷰 및 푸시",
-      "reachGoogleEmail": "내 이메일 읽기 및 보내기",
-      "reachGoogleCalendar": "내 캘린더 사용",
-      "reachGoogleDrive": "내 Drive 파일 사용",
-      "reachGoogleDocs": "내 문서 읽기 및 편집",
-      "reachGoogleSheets": "내 스프레드시트 읽기 및 편집",
-      "reachGoogleUnknown": "로그인할 때 허용한 범위 안에서 내 Google 계정 사용",
-      "trust": "내 컴퓨터를 맡겨도 될 만큼 신뢰하는 사람만 추가하세요.",
-      "adviceHeading": "공유하기 전에",
-      "fixOnlyMe": "{{name}}을(를) 나만 사용하기",
-      "fixOnlyMeDetail": "여기에 추가한 사람들을 제거합니다.",
-      "fixOnlyMeAction": "나만 남기기",
-      "fixGoogle": "{{name}}의 Google 끄기",
-      "fixGoogleDetail": "다음 Google 요청부터 나를 포함한 모든 사람에게 적용됩니다.",
-      "fixGoogleAction": "끄기",
-      "fixGoogleDone": "{{name}}의 Google이 꺼졌습니다.",
-      "fixAsk": "새 대화를 승인 요청 모드로 시작",
-      "fixAskDetail": "{{name}}이(가) 더 많은 작업에서 먼저 확인을 구합니다. 봇에게 요청한 사람은 계속 승인할 수 있습니다. 이미 열린 대화는 기존 권한을 유지합니다.",
-      "fixAskDetailCodex": "이후 Codex는 요청이 승인될 때까지 읽기 전용으로 작업합니다. 봇에게 요청한 사람은 계속 승인할 수 있습니다. 이미 열린 대화는 기존 권한을 유지합니다.",
-      "fixAskAction": "전환",
-      "fixOnlyMeConfirm": "{{name}}을(를) 나만 사용할까요?",
-      "fixOnlyMeConfirmDetail": "{{people}}은(는) 더 이상 {{name}}에게 요청할 수 없습니다. 다시 접근 권한을 주려면 먼저 내 확인을 거쳐야 합니다.",
-      "fixAskConfirm": "새 대화를 승인 요청 모드로 시작할까요?",
-      "fixOnlyMeFailed": "{{names}}을(를) 제거하지 못했습니다. 다시 시도하세요.",
-      "fixAskDone": "이제 새 대화는 승인 요청 모드로 시작합니다.",
-      "undo": "실행 취소",
-      "separateBot": "팀용 봇을 따로 만들면 권한, Google 사용 여부, 도구를 별도로 가집니다. 그래도 {{computer}}에서 나를 대신해 실행됩니다.",
-      "newBot": "새 봇…",
-      "whatTheyCanDo": "{{person}}님이 할 수 있는 일",
-      "reject": "거부",
-      "controlBrief": "이들은 여기서 나를 대신해 작업할 수 있습니다.",
-      "controlBriefIfAdded": "추가하는 사람은 누구나 여기서 나를 대신해 작업할 수 있습니다.",
-      "controlBriefOnHost": "이들은 {{computer}}에서 나를 대신해 작업할 수 있습니다.",
-      "controlBriefIfAddedOnHost": "추가하는 사람은 누구나 {{computer}}에서 나를 대신해 작업할 수 있습니다.",
-      "yourComputer": "내 컴퓨터"
-    },
-    "accessDecide": {
-      "expired": "이 요청은 이미 응답되었거나 만료되었습니다.",
-      "grantedNotAdded": "접근 권한을 주었지만 {{person}}님이 아직 목록에 없습니다. Orca가 추가할 예정입니다.",
-      "signedOut": "요청에 응답하려면 컴퓨터에서 Orca에 로그인하세요.",
-      "whatTheyCanDoMany": "이들이 할 수 있는 일"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",
@@ -8912,156 +8446,10 @@
       "until": "{{time}}까지"
     },
     "webhooks": {
-      "copiedUrl": "URL 복사됨",
-      "copyFailed": "복사하지 못했습니다. 다시 시도하세요.",
-      "resume": "재개",
-      "pause": "일시 중지",
-      "more": "추가 작업",
-      "orphanedNote": "{{bot}}의 Orca에 이 자동화가 더 이상 없어서 호출이 실행되지 않습니다.",
-      "url": "URL",
-      "copy": "복사",
-      "copyUrl": "URL 복사",
-      "checksLabel": "체크",
-      "starts": "시작",
-      "onlyWhen": "다음 경우에만",
-      "editInChat": "채팅에서 편집",
-      "editDraft": "‘{{automation}}’이(가) 실행되는 시점을 변경해 주세요: ",
-      "quotes": "발췌",
-      "sample": {
-        "send": "샘플 호출 보내기",
-        "note": "샘플은 실제 실행을 시작합니다.",
-        "sent": "샘플 호출을 보냄"
-      },
-      "rotate": {
-        "open": "키 교체…",
-        "confirm": "키 교체",
-        "note": "URL에 새 키가 붙습니다. 모든 발신자를 새 키로 업데이트하세요.",
-        "overlap": "이전 키를 24시간 동안 계속 유효하게 두기",
-        "overlapNote": "업데이트하는 동안에도 발신자는 계속 작동합니다.",
-        "stop": "이전 키를 지금 중지",
-        "stopCancels_one": "유출된 키용. 그 키로 들어온 대기 중인 호출 {{count}}개가 취소됩니다.",
-        "stopCancels_other": "유출된 키용. 그 키로 들어온 대기 중인 호출 {{count}}개가 취소됩니다.",
-        "stopNote": "유출된 키용.",
-        "done": "키가 교체되었습니다. 새 URL을 복사하세요.",
-        "action": "교체"
-      },
-      "secret": {
-        "add": "서명 시크릿 추가…",
-        "generatedTitle": "서명 시크릿 준비됨",
-        "done": "완료",
-        "copy": "시크릿 복사",
-        "copied": "시크릿 복사됨",
-        "changeTitle": "서명 시크릿 변경",
-        "addTitle": "서명 시크릿 추가",
-        "sender": "발신자",
-        "modeGenerate": "Orca가 생성",
-        "modePaste": "발신자의 시크릿 붙여 넣기",
-        "generateNote": "Orca가 이 시크릿을 만듭니다. 다음으로 {{sender}}에 복사해 넣으세요.",
-        "paste": "{{sender}} 시크릿",
-        "save": "저장",
-        "saved": "서명 시크릿 저장됨",
-        "copyInto": "{{sender}}의 웹훅 설정에 복사해 넣으세요.",
-        "title": "서명 시크릿",
-        "create": "생성",
-        "changeOpen": "서명 시크릿 변경…",
-        "back": "서명 시크릿으로 돌아가기"
-      },
-      "delete": {
-        "open": "훅 삭제…",
-        "title": "‘{{automation}}’의 웹훅을 삭제할까요?",
-        "note": "URL이 더 이상 작동하지 않고, 대기 중인 호출은 취소됩니다. 새 웹훅은 새 URL을 받습니다.",
-        "confirm": "웹훅 삭제",
-        "done": "웹훅이 삭제됨",
-        "withAutomation": {
-          "title": "‘{{automation}}’ 및 해당 웹훅을 삭제할까요?",
-          "note": "이 자동화는 다른 시작 조건이 없어 실행 기록과 함께 삭제됩니다. 웹훅의 URL이 더 이상 작동하지 않고, 대기 중인 호출은 취소됩니다.",
-          "confirm": "둘 다 삭제"
-        }
-      },
-      "recentCalls": "최근 호출",
-      "showFewer": "간략히 표시",
-      "showAll": "모두 보기",
-      "noCalls": "아직 호출이 없습니다.",
-      "cancel": "취소",
-      "lastCallLower": "마지막 호출 {{ago}}",
-      "noCallsLower": "아직 호출 없음",
-      "status": {
-        "on": "켜짐",
-        "noCalls": "아직 호출 없음",
-        "paused": "일시 중지됨",
-        "receiving": "수신 중"
-      },
-      "hookCount_one": "훅 {{count}}개",
-      "hookCount_other": "훅 {{count}}개",
       "name": "웹훅",
-      "addInChat": "채팅에서 추가",
-      "setUpDraft": "다음과 같은 웹훅을 설정해 주세요: ",
-      "resumed": "웹훅이 재개됨",
-      "paused": "웹훅 일시 중지됨",
-      "resultsToChat": "결과를 채팅으로",
-      "resultsToThread": "결과를 이벤트의 스레드로",
-      "resultsNowhere": "결과 보내지 않음",
-      "resultsToPlace": "결과를 {{place}}(으)로",
-      "checks": {
-        "key": "URL 또는 헤더의 키",
-        "generated": "{{sender}} 서명, 해당 서명 시크릿 사용",
-        "pasted": "{{sender}} 서명, 내 {{sender}} 시크릿 사용"
-      },
-      "where": {
-        "is": "{{values}}임",
-        "isNot": "{{values}}이(가) 아님",
-        "contains": "{{values}} 포함",
-        "exists": "있음",
-        "missing": "없음",
-        "text": "본문에 ‘{{text}}’ 포함",
-        "subject": "{{subject}}에 관한 것",
-        "and": ", 그리고 "
-      },
-      "everyCall": "모든 호출",
-      "hostOffline": "{{bot}}의 컴퓨터가 오프라인입니다",
       "errors": {
-        "notFound": "이 웹훅은 삭제되었습니다.",
-        "unavailable": "지금은 웹훅을 사용할 수 없습니다."
-      },
-      "calls": {
-        "run": "실행 #{{number}}",
-        "chat": "채팅",
-        "runIn": "{{place}}의 실행 #{{number}}",
-        "refused": "거부됨 ×{{count}}",
-        "refusedDetail": "잘못된 키 또는 서명 · 아무것도 보관하지 않음",
-        "overBudget": "한도 초과 ×{{count}}",
-        "overBudgetDetail": "호출이 너무 많음 · 아무것도 보관하지 않음",
-        "duplicate": "중복 ×{{count}}",
-        "duplicateDetail": "이미 받음",
-        "sample": "샘플",
-        "queued": "대기 중",
-        "queuedDetail": "{{bot}}의 컴퓨터를 기다리는 중",
-        "delivered": "전달됨",
-        "deliveredDetail": "{{bot}}의 컴퓨터에서",
-        "ignored": "무시됨",
-        "ignoredDetail": "조건(다음 경우에만)과 일치하지 않음",
-        "paused": "일시 중지됨",
-        "pausedDetail": "아무것도 시작되지 않음",
-        "cancelled": "취소됨",
-        "cancelledDetail": "먼저 일시 중지, 교체 또는 삭제됨",
-        "waiting": "대기 중",
-        "waitingDetail": "시간당 실행 한도 때문에",
-        "started": "시작됨",
-        "folded": "묶임",
-        "foldedDetail": "집계됨, 실행에는 표시되지 않음",
-        "refusedOne": "거부됨",
-        "missed": "건너뜀",
-        "missedDetail": "자동화의 누락 실행 유예 시간을 지남",
-        "unavailable": "확인할 수 없음",
-        "completed": "완료",
-        "failed": "실패",
-        "unverifiable": "확인 불가",
-        "unverifiableDetail": "{{bot}}의 컴퓨터에 연결할 수 없습니다"
-      },
-      "copiedKey": "키 복사됨",
-      "back": "웹훅으로 돌아가기",
-      "needsNewerOrca": "웹훅을 사용하려면 더 최신 버전이 필요합니다.",
-      "startsAutomation": "“{{automation}}” · {{results}}"
+        "unavailable": "이 버전의 OrcaX는 웹훅을 지원하지 않습니다."
+      }
     },
     "errors": {
       "generic": "문제가 발생했습니다. 다시 시도하세요."
@@ -9103,9 +8491,6 @@
       "toolsMany": "MCP 서버 {{count}}개: {{names}}",
       "startAgent": "{{agent}} 시작"
     },
-    "accessRequest": {
-      "review": "리뷰"
-    },
     "picture": {
       "invalid": "그 사진을 사용할 수 없습니다. PNG 또는 JPG 이미지를 선택하세요.",
       "permissionDenied": "사진 접근 권한이 거부되었습니다.",
@@ -9128,7 +8513,6 @@
       "title": "이름과 사진",
       "mascot": "마스코트",
       "choosePhoto": "사진에서 선택",
-      "slackToo": "Slack의 봇 사진도 변경됩니다.",
       "outfit": "의상",
       "outfitNone": "의상 없음",
       "outfitTie": "넥타이",
@@ -9607,9 +8991,6 @@
       "filter": "필터",
       "filterActive": "필터, {{filter}}",
       "all": "모든 앱",
-      "webhooks": {
-        "line": "모든 도구나 스크립트의 이벤트"
-      },
       "category": {
         "coding": "코딩",
         "chat": "채팅",
@@ -9637,176 +9018,6 @@
       "appsCaption": "앱",
       "addByUrl": "URL로 추가"
     },
-    "share": {
-      "signInOtherSite": "컴퓨터가 다른 사이트의 로그인 링크를 보내서 열지 않았습니다.",
-      "invite": {
-        "invitedYou": "{{owner}}님이 초대했습니다",
-        "view": "초대 보기",
-        "sharedWithYou": "{{owner}}님이 공유했습니다",
-        "ownWorkspace": "{{owner}}님의 컴퓨터에서 내 채팅, 터미널, 브라우저 탭을 따로 갖고 {{owner}}님의 계정을 사용합니다.",
-        "everyoneSeesChats": "접근 권한이 있는 모든 사람이 {{name}}의 모든 채팅을 볼 수 있습니다.",
-        "pausesThere": "그 컴퓨터가 꺼져 있는 동안에는 일시 중지됩니다.",
-        "uses": "사용"
-      },
-      "original": {
-        "copiedFrom": "복사한 곳: {{who}}",
-        "viewOriginal": "원본 보기",
-        "originalGone": "더 이상 사용할 수 없음",
-        "sharedBy": "공유한 사람: {{who}}"
-      },
-      "receive": {
-        "fromLink": "링크에서",
-        "pasteDescription": "다른 사람이 공유한 링크를 붙여넣으세요.",
-        "ask": "승인 요청",
-        "askDetail": "링크로 만든 봇의 기본 선택",
-        "full": "전체 액세스",
-        "fullDetail": "묻지 않고 명령 실행",
-        "chatsDetail": "내 채팅 권한 설정으로 시작",
-        "origin": "{{who}}의 링크에서",
-        "originAnonymous": "공유 링크에서",
-        "back": "뒤로",
-        "continue": "계속",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
-        "link": "링크",
-        "paste": "붙여넣기",
-        "have": "이미 이 봇이 있습니다",
-        "haveDetail": "{{name}} · {{date}}에 만듦",
-        "open": "열기",
-        "stopped": "이 링크는 더 이상 작동하지 않습니다",
-        "stoppedDetail": "공유한 사람에게 새 링크를 요청하세요.",
-        "sharedBot": "공유된 봇"
-      },
-      "binaryFile": "텍스트가 아니어서 표시하지 않습니다.",
-      "linkCopied": "링크를 복사했습니다",
-      "copyFailed": "링크를 복사하지 못했습니다",
-      "previewChanged": "미리보기가 변경되었습니다. 게시하기 전에 검토하세요.",
-      "movedHere": "이 링크가 다른 곳에서 업데이트되었습니다.",
-      "shareBot": "봇 공유…",
-      "countOf": "{{all}}개 중 {{picked}}개",
-      "removeSecret": "게시하려면 시크릿을 제거하세요",
-      "title": "봇 공유",
-      "noPurpose": "아직 목적 없음",
-      "linkStatusUnavailable": "공유 링크를 확인할 수 없습니다",
-      "updatedJustNow": "방금 업데이트됨",
-      "publishedJustNow": "방금 게시됨",
-      "description": "링크가 있는 사람은 누구나 사본을 만들 수 있습니다.",
-      "updatedAt": "{{date}}에 업데이트됨",
-      "upToDate": "최신 상태",
-      "changedSince": "이후 봇이 변경됨",
-      "copyLink": "링크 복사",
-      "secretFoundTitle": "시크릿 발견",
-      "secretWhere": "{{where}} {{line}}번째 줄에 {{flag}}",
-      "view": "보기",
-      "nextUpdate": "다음 업데이트",
-      "sameLink": "같은 링크로 연결됩니다. 이미 만들어진 사본은 그대로 유지됩니다.",
-      "none": "없음",
-      "soul": "소울",
-      "skills": "스킬",
-      "automations": "자동화",
-      "tools": "도구",
-      "includeMemory": "메모리 포함",
-      "notIncluded": "포함되지 않음",
-      "setupNote": "설정 메모",
-      "add": "추가",
-      "safetyCheck": "안전 점검",
-      "done": "완료",
-      "waitingSignIn": "브라우저 로그인 대기 중",
-      "signInFor": "{{host}}의 Orca 로그인을 진행합니다.",
-      "cancelSignIn": "로그인 취소",
-      "signIn": "공유하려면 Orca에 로그인하세요.",
-      "signInToPublish": "게시하려면 로그인",
-      "reload": "새로고침",
-      "updateLink": "링크 업데이트",
-      "publishLink": "링크 게시",
-      "previewFile": "{{name}} 미리보기",
-      "outsideSkillWith": "{{project}} 외부에서 가져옴 · {{description}}",
-      "outsideSkill": "{{project}} 외부에서 가져옴",
-      "duplicateSkill": "같은 이름, {{folder}}에 있음 · 공유되지 않음",
-      "all": "모두",
-      "memoryLimit": "파일 최대 {{count}}개",
-      "flagOnLine": "{{line}}번째 줄에 {{flag}}",
-      "memory": "메모리",
-      "review": {
-        "notIncluded": "포함되지 않음",
-        "reviewAgain": "다시 검토",
-        "accounts": "연결할 계정",
-        "leftOut": "제외됨",
-        "none": "없음",
-        "byline": "{{who}} · {{date}} · 검토되지 않음",
-        "someone": "누군가",
-        "oneNote": "메모 1개",
-        "notes": "메모 {{count}}개",
-        "updated": "{{who}}이(가) 이 봇을 업데이트했습니다. 다시 검토하세요.",
-        "theSharer": "공유한 사람",
-        "createBot": "봇 만들기…",
-        "contact": "{{host}}에 연결 허용",
-        "files": "파일 {{count}}개",
-        "flagLine": "{{flag}}, {{line}}번째 줄",
-        "off": "꺼짐",
-        "suggested": "추천 · {{when}}",
-        "memoryIndex": "공유된 메모와 함께 포함되는 메모리 색인",
-        "flagIn": "{{where}}에 {{flag}}",
-        "files_one": "파일 {{count}}개",
-        "files_other": "파일 {{count}}개"
-      },
-      "lines": "{{count}}줄",
-      "backToSharing": "공유로 돌아가기",
-      "backToLinks": "공유 링크로 돌아가기",
-      "manageLinks": "링크 관리",
-      "notShared": "공유되지 않음",
-      "loadingLinks": "공유 링크 로드 중…",
-      "isShared": "{{name}} 공유 중",
-      "stopSharing": "공유 중지",
-      "stopTitle": "{{name}} 공유를 중지할까요?",
-      "stopDescription": "링크가 더 이상 작동하지 않습니다.",
-      "stopping": "중지하는 중…",
-      "stopped": "{{name}} 공유를 중지했습니다",
-      "moreActions": "{{name}}에 대한 추가 작업",
-      "noLinks": "봇 링크가 없습니다. 봇 설정에서 봇을 공유하세요.",
-      "error": {
-        "blocked": "공유할 내용에서 시크릿이 발견되었습니다. 제거한 다음 다시 시도하세요.",
-        "noteSecret": "설정 메모에 시크릿이 들어 있는 것 같습니다. 제거한 다음 다시 시도하세요.",
-        "expired": "이 공유 미리보기가 만료되었습니다. 봇 공유를 다시 여세요.",
-        "prepareAgain": "그사이 다른 창에서 이 봇이 공유되었습니다. 봇 공유를 다시 여세요.",
-        "stopped": "이 링크는 중지되었습니다. 새 링크를 만들려면 게시하세요.",
-        "moved": "이 링크가 다른 곳에서 업데이트되었습니다. 확인하려면 봇 공유를 다시 여세요.",
-        "unavailable": "Orca Cloud는 아직 봇 공유를 지원하지 않습니다.",
-        "avatarRefused": "Orca Cloud가 봇 사진을 거부했습니다. 다른 사진을 선택한 다음 다시 시도하세요.",
-        "tooLarge": "이 봇은 너무 커서 공유할 수 없습니다. 메모리나 스킬 일부를 제외한 다음 다시 시도하세요.",
-        "unreachable": "Orca Cloud에 연결할 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요.",
-        "newerSchema": "이 공유된 봇을 열려면 Orca를 업데이트하세요.",
-        "packageInvalid": "이 공유된 봇을 열 수 없습니다. 공유한 사람에게 새 링크를 요청하세요."
-      },
-      "reconnect": "공유하려면 Orca에 다시 로그인하세요.",
-      "flag": {
-        "secret": "시크릿",
-        "pipeToShell": "다운로드한 스크립트 실행",
-        "sudo": "관리자 권한으로 실행",
-        "sendsFile": "파일 전송",
-        "hiddenUnicode": "숨겨진 문자",
-        "runnable": "실행 가능한 파일"
-      },
-      "secretFound": "시크릿 1개 발견",
-      "secretsFound": "시크릿 {{count}}개 발견",
-      "oneWarning": "경고 1개",
-      "warnings": "경고 {{count}}개",
-      "nothingFound": "발견된 항목 없음",
-      "whereLine": "{{where}}, {{line}}번째 줄",
-      "oneLine": "1줄",
-      "webhookNotShared": "웹훅 · 공유되지 않음",
-      "commandNotShared": "명령 · 공유되지 않음",
-      "fileLinkNotShared": "심볼릭 링크 또는 하드 링크 포함 · 공유되지 않음",
-      "tooLargeNotShared": "너무 큼 · 공유되지 않음",
-      "unreadableNotShared": "읽을 수 없음 · 공유되지 않음",
-      "overLimitNotShared": "스킬 한도 초과 · 공유되지 않음",
-      "linkNoLongerAvailable": "이 공유 링크는 더 이상 사용할 수 없습니다.",
-      "sameLinkShort": "이미 만들어진 사본은 그대로 유지됩니다.",
-      "shareCopy": "사본 보내기…",
-      "sharedBy": "{{name}}님이 공유함",
-      "requestFailed": "요청에 응답하지 못했습니다. 다시 시도하세요.",
-      "accept": "수락",
-      "decline": "거절"
-    },
     "settingsPage": {
       "off": "꺼짐",
       "lastLooked": "마지막 둘러보기 {{when}}",
@@ -9814,25 +9025,6 @@
       "yesterday": "어제",
       "lastTidied": "마지막 정리 {{when}}",
       "yesterdayAt": "어제 {{time}}"
-    },
-    "whoCanAsk": {
-      "cap": "여기에는 최대 {{count}}명까지 추가할 수 있습니다.",
-      "addPeople": "사람 추가",
-      "addFailed": "{{names}}을(를) 추가하지 못했습니다.",
-      "fullBot": "아무도 추가되지 않았습니다. {{names}}을(를) 추가하면 봇 하나에 허용되는 {{count}}명을 넘습니다.",
-      "fullWorkspace": "아무도 추가되지 않았습니다. {{names}}을(를) 추가하면 이 워크스페이스에 허용되는 {{count}}명을 넘습니다.",
-      "retry": "다시 시도",
-      "searching": "검색 중…",
-      "cancel": "취소",
-      "selectedHeading": "선택됨",
-      "incomplete": "일부 사람만 표시됩니다. 이름으로 검색해 찾으세요.",
-      "searchIn": "{{workspace}}에서 사람 검색",
-      "peopleIn": "{{workspace}}의 사람",
-      "noOneNamed": "{{workspace}}에 “{{query}}”(이)라는 사람이 없습니다",
-      "needsSlack": "워크스페이스에서 사람을 선택하려면 먼저 {{name}}을(를) Slack에 추가하세요.",
-      "noMatchDetail": "{{workspace}} Slack의 멤버, 게스트, 다른 조직의 사람을 추가할 수 있습니다. 그 밖의 사람에게는 나에게 요청하라는 비공개 안내가 표시됩니다.",
-      "add": "추가",
-      "allAdded": "이미 모두 요청할 수 있습니다"
     },
     "usageLimit": {
       "continuesAt": "{{time}}에 계속",
@@ -9852,7 +9044,6 @@
       "takesOverList": "{{names}}을(를) 맡습니다. 해당 에이전트는 계속 실행됩니다.",
       "runsOn": "실행 위치",
       "cantReach": "{{host}}에 연결할 수 없습니다. 다른 컴퓨터를 선택하세요.",
-      "otherAccount": "{{host}}은(는) 자체 Orca 계정({{email}})을 사용합니다. 해당 컴퓨터의 봇은 그 계정으로 게시하고 연결합니다.",
       "agent": "에이전트",
       "computer": "컴퓨터",
       "computerMessage": "봇이 실행되는 위치입니다.",
@@ -9866,25 +9057,7 @@
       "agentAsked": "{{bot}}에서 {{agent}} 사용을 요청했습니다.",
       "agentAskedUnavailableOn": "{{bot}}에서 {{agent}} 사용을 요청했지만 {{computer}}에서는 실행할 수 없습니다."
     },
-    "shared": {
-      "chatOf": "{{name}} · {{owner}}님이 공유함",
-      "offline": "{{owner}}의 컴퓨터가 오프라인입니다. 메시지는 대기하다가 다시 연결되면 전송됩니다.",
-      "back": "봇 목록으로 돌아가기",
-      "removedTitle": "더 이상 {{name}}에 액세스할 수 없습니다",
-      "removedTitleUnnamed": "더 이상 이 봇에 액세스할 수 없습니다",
-      "removedBody": "{{owner}}님이 공유를 중지했습니다.",
-      "backToBots": "봇 목록으로 돌아가기",
-      "newChat": "새 채팅",
-      "yourChats": "내 채팅",
-      "backLabel": "봇",
-      "reconnecting": "{{owner}}의 컴퓨터에 다시 연결 중…"
-    },
-    "newAgentChatUnavailable": "사용할 수 없음",
-    "sharedAgents": {
-      "ownerOffline": "{{ownerName}}님의 컴퓨터가 오프라인입니다",
-      "unshared": "이 에이전트는 더 이상 공유되지 않습니다.",
-      "notSent": "전송되지 않았습니다. 다시 시도하세요."
-    }
+    "newAgentChatUnavailable": "사용할 수 없음"
   },
   "sidebar": {
     "cardSlot": {
@@ -10123,8 +9296,6 @@
     "antigravityKeychainUnanswered": "키체인이 응답하지 않았습니다. 잠금을 해제하고 다시 시도하세요.",
     "antigravityKeychainDenied": "Orca가 키체인의 agy 로그인 정보에 접근하는 것이 거부되었습니다. 계정을 표시하거나 전환하려면 요청 시 허용하세요.",
     "antigravityMultipleSignInRequests": "Antigravity가 둘 이상의 Google 로그인 요청을 시작했습니다.",
-    "orcaAccountOrgPolicyInvalid": "이 기기의 조직 정책이 잘못되었습니다({{error}}). IT 관리자에게 문의하세요.",
-    "orcaAccountOrgNotApproved": "이 기기는 조직에서 관리합니다. 승인된 조직에 속한 계정으로 로그인하세요.",
     "gitAmInProgress": "커밋하기 전에 진행 중인 git am을 완료하거나 중단하세요.",
     "noMergeInProgress": "진행 중인 병합이 없습니다.",
     "googleSignInNetwork": "Orca가 이 컴퓨터에서 Google에 연결하지 못했습니다. VPN, 프록시 또는 HTTPS 검사를 확인한 뒤 다시 시도하세요.",
@@ -10177,9 +9348,6 @@
     "clean": "변경 없음"
   },
   "activity": {
-    "access": {
-      "title": "{{person}}님이 {{bot}}에게 질문하려고 합니다"
-    },
     "options": {
       "localClear": "이 기기에서 지웠습니다. 다른 기기와의 동기화는 확인되지 않았습니다.",
       "clearRead": "읽은 항목 지우기"

@@ -1,5 +1,4 @@
 import { useState, useSyncExternalStore } from 'react'
-import { readRequests } from '@/lib/bot-access-requests'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
@@ -10,13 +9,11 @@ import { readBots, subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { isBotWorkspaceId, selectBotWorkspaceIdsKey } from './activity-inbox-bot-workspace'
 import {
-  isLiveAccessRequest,
   hasActivityInboxAgentAttention,
   hasActivityInboxBotAttention,
   readActivityInboxBotKeys,
   subscribeToBotsAndSeen
 } from './activity-inbox'
-import { useLiveAccessRequests } from './use-live-access-requests'
 import { botsWithItemMarkedUnread } from './activity-inbox-bot-item-marks'
 
 // Same-turn heartbeats keep the epoch, so they never rerun the scan; turn and freshness changes bump it.
@@ -87,7 +84,6 @@ export function readActivityInboxAttention(state: AppState): boolean {
     ) ||
     (enabled &&
       (hasActivityInboxBotAttention(enabled) ||
-        readRequests().some((request) => isLiveAccessRequest(request)) ||
         createMarkedUnreadSelector()(
           state.botItemActivityMarks,
           readActivityInboxBotKeys(enabled)
@@ -131,10 +127,9 @@ export function useActivityInboxAttention(): ActivityInboxAttention {
     selectMarkedUnread(botItemActivityMarks, countedBotKeys)
   )
   // A request is a to-do: it lights the dot until it is decided or expires.
-  const access = useLiveAccessRequests().length > 0
   return {
     agents,
-    bots: botsEnabled && (botTasks || unreadMarkBotKeys !== '' || access),
+    bots: botsEnabled && (botTasks || unreadMarkBotKeys !== ''),
     unreadMarkBotKeys: botsEnabled ? unreadMarkBotKeys : ''
   }
 }

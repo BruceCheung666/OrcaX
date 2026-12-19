@@ -34,7 +34,6 @@ import {
   commitOrcadCandidateWithHealth,
   orcadCandidateUncommitted
 } from '../orcad/host-lifecycle/orcad-supervisor-channel'
-import { installOrcadConnectorHost } from '../orcad/orcad-orca-account'
 import {
   attachOrcadRuntimeServices,
   installOrcadDaemonProviderRelayRoute,
@@ -43,6 +42,7 @@ import {
   registerOrcadRuntimeShutdownSteps,
   repairOrcadDuplicatePtyPanes,
   startOrcadHostSearchAndModels,
+  startOrcadLocalBotHost,
   startOrcadManagedRuntimeReleases
 } from '../orcad/host-runtime/orcad-runtime-attachments'
 
@@ -179,7 +179,7 @@ export async function activateBackendRuntime(
   const { createOrcadPairedEnvironmentOptions } =
     await import('../orcad/host-runtime/orcad-paired-environment-options')
   const pairedEnvironments = createOrcadPairedEnvironmentOptions()
-  // A headless host runs its connectors and automations from startup.
+  // A headless host runs its bots and automations from startup.
   await (await import('../runtime/construction/bot-subsystems-slot')).loadBotSubsystems()
   const getAdditionalCodexHomePaths = (): readonly string[] =>
     codexAccountHomes.listSessionHomes().concat(accountLaunch?.listCodexSessionHomes() ?? [])
@@ -211,7 +211,7 @@ export async function activateBackendRuntime(
   bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)
   profileShutdown.paneGrids = profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
-  const relay = await attachOrcadRuntimeServices({
+  await attachOrcadRuntimeServices({
     runtime,
     store: profileStore,
     userDataPath: runtimeUserDataPath,
@@ -266,7 +266,7 @@ export async function activateBackendRuntime(
   registerCleanup(hooks)
   await publishOrcadRuntimeGraph(runtime)
 
-  const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
+  registerCleanup(startOrcadLocalBotHost(runtime, profileStore, runtimeUserDataPath))
 
   const bindHost = resolveOrcadBindHost(host.options.bind)
   const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
@@ -305,8 +305,6 @@ export async function activateBackendRuntime(
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
   const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
-  connector.connect()
-  relay.start(rpc)
   registerCleanup(watchDesktopPushService(profileStore, { runtime, runtimeRpc: rpc }))
   console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
 

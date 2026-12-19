@@ -1,6 +1,11 @@
 import type { Translate } from '../i18n/mobile-i18n'
-import { PairingCodeRejectedError } from './pairing-candidate-race'
 import { RuntimeAccessLinkError } from './mobile-pairing-offer-scope'
+
+export class PairingCodeRejectedError extends Error {
+  constructor() {
+    super('desktop rejected the pairing code')
+  }
+}
 
 /** Failure copy for a first pairing from the scan or confirm screen. */
 export function getPairingFailureMessage(args: {

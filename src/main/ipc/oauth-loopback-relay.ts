@@ -14,8 +14,8 @@ import {
   serveHeldLoopbackCallback,
   type HeldLoopbackReturn,
   type LoopbackBindHost
-} from '../orca-profiles/cloud-auth/loopback-callback'
-import { orcaCallbackReceivedPage } from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
+} from '../auth/oauth/loopback-callback'
+import { orcaCallbackReceivedPage } from '../auth/oauth/callback-page'
 import {
   oauthLoopbackHoldPendingHtml,
   oauthLoopbackOutcomeHtml,

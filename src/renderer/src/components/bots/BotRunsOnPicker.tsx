@@ -76,7 +76,7 @@ export function BotRunsOnPicker({
   const t = useTranslate()
   const computerErrorId = useId()
   const agentErrorId = useId()
-  const { host, otherAccount } = hostChoice
+  const { host } = hostChoice
   const updatable = useServerUpdatable()
   const canUpdate = Boolean(host.environmentId && updatable(host.environmentId))
   const computerError =
@@ -87,11 +87,6 @@ export function BotRunsOnPicker({
     botCreateHostBlockedHint(host, canUpdate, t) ??
     (hostChoice.defaultUnavailable
       ? botCreateDefaultUnavailableHint(hostChoice.defaultUnavailable, t)
-      : null) ??
-    (otherAccount
-      ? t('bots.new.computerAccountHint', 'Where the bot runs, signed in to Orca as {{account}}.', {
-          account: otherAccount
-        })
       : null)
   const noAgents = model.state === 'settled' && choices.length === 0
   const computerRef = useRef<HTMLDivElement>(null)

@@ -1,4 +1,3 @@
-import { join } from 'node:path'
 import type { StatsCollector } from '../stats/collector'
 import type { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { toAgentStatusIpcPayload } from '../agent-hooks/server/server-status-identity'
@@ -13,7 +12,6 @@ import {
   AgentStatusObservedPaneIdentities,
   type AgentStatusObservedPaneIdentityCapture
 } from '../runtime/terminal/identity/agent-status-observed-pane-identity'
-import { skillPackageDownloadOrigins } from '../skills/runtime-transfer/skill-package-download-origins'
 import type {
   RuntimeAccountsHostPort,
   RuntimeDesktopHostPorts,
@@ -30,7 +28,6 @@ export type SharedRuntimeConstructionOptions = {
   observedPaneIdentities?: AgentStatusObservedPaneIdentities
   attestAgentHookCompatibilityAuthority?: boolean
   legacyStructuredSessionTabIds?: readonly string[]
-  servedOrcaProfileId?: string
   skillTransactionRecovery?: Promise<unknown>
   applySessionSearchSettings?: RuntimeConstructionDependencies['applySessionSearchSettings']
   workspaceSleepPlatform?: RuntimeConstructionDependencies['workspaceSleepPlatform']
@@ -80,9 +77,6 @@ export function buildSharedRuntimeConstructionDeps(options: SharedRuntimeConstru
       : {}),
     // Headless hosts cannot promote into desktop windows unless a desktop host port says otherwise.
     getDesktopWindowStatus: desktopHost?.getDesktopWindowStatus ?? (() => 'blocked'),
-    ...(options.servedOrcaProfileId !== undefined
-      ? { servedOrcaProfileId: options.servedOrcaProfileId }
-      : {}),
     ...(options.attestAgentHookCompatibilityAuthority
       ? {
           attestAgentHookCompatibilityAuthority: (candidate) =>
@@ -167,20 +161,4 @@ export function attachSharedRuntimeHostPorts(
       onUpdated(changed)
     })
   }
-}
-
-export function configureSharedBotShareClient(
-  runtime: OrcaRuntimeService,
-  options: { userDataPath: string; isPackaged: boolean }
-): void {
-  const { userDataPath, isPackaged } = options
-  runtime.setBotShareClient(
-    async () =>
-      (await import('../bots/sharing/bot-share-client')).BotShareClient.forProfile(userDataPath),
-    {
-      temporaryRoot: join(userDataPath, 'bot-share-downloads'),
-      allowedOrigins: skillPackageDownloadOrigins(!isPackaged),
-      requireHttps: isPackaged
-    }
-  )
 }

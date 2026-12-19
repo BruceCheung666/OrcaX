@@ -1,8 +1,4 @@
 import { emitPageAppInactive } from './bridge-app-inactive'
-import {
-  isPageConnectorReturnWaiting,
-  onPageConnectorReturnWaitStart
-} from './bridge-connector-return'
 
 type EditableField = Element & { readonly readOnly?: boolean; readonly disabled?: boolean }
 
@@ -47,7 +43,6 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
   // Text of typed fields that left the document: a composer React remounts carries it into a node nobody typed in.
   const carried = new Set<string>()
   let armed: (() => void) | null = null
-  let stopWaitStart: (() => void) | null = null
   const fire = (): void => {
     const retract = armed
     disarm()
@@ -59,8 +54,6 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
       : new MutationObserver((records) => opensModal(records) && fire())
   function disarm(): void {
     armed = null
-    stopWaitStart?.()
-    stopWaitStart = null
     observer?.disconnect()
   }
   doc.addEventListener(
@@ -98,7 +91,6 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
       const safe = !requestInFlight && !hasDraft() && doc.querySelector(MODAL) === null
       if (safe && retract !== null) {
         armed = retract
-        stopWaitStart = onPageConnectorReturnWaitStart(fire)
         observer?.observe(doc, { subtree: true, childList: true, attributeFilter: ['aria-modal'] })
       }
       return safe
@@ -135,7 +127,6 @@ export function createBridgeAppPresence(args: {
       const safe =
         sent !== null &&
         swapSafety !== null &&
-        !isPageConnectorReturnWaiting() &&
         swapSafety.answer(
           sent.some(args.hasRequest),
           reloading ? () => args.notifySwapSafe(false, round) : null

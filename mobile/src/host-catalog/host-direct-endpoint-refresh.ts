@@ -18,39 +18,25 @@ export function directEndpointListedByHost(
  * desktop can say an address is no longer its own; a still-listed endpoint is kept even when it prefers
  * another. Candidates are dialed, never saved, until the phone authenticates at one: an address that
  * left for a moment (Wi-Fi reconnect, Tailscale restart) must not strand the row elsewhere.
- *
- * `crossPaths` is for a phone on Relay, where the saved endpoint may or may not answer: the desktop's
- * addresses on the other path (Tailscale for a LAN row, LAN for a Tailscale row) are tried too. A
- * still-listed row is re-dialed first, so a saved address that still answers is kept.
  */
 export function directEndpointCandidates(
   row: HostDirectEndpointFields,
-  endpoints: readonly string[],
-  options: { crossPaths?: boolean } = {}
+  endpoints: readonly string[]
 ): readonly string[] {
-  const listed = endpoints.includes(row.endpoint)
   if (
     row.directEndpointOrigin !== 'host' ||
     endpoints.length === 0 ||
-    (listed && !options.crossPaths)
+    endpoints.includes(row.endpoint)
   ) {
     return NO_CANDIDATES
   }
   const tailscale = isTailscaleEndpoint(row.endpoint)
   // The same address on two interfaces is one dial.
   const unique = [...new Set(endpoints)]
-  const sameKind = listed
-    ? [row.endpoint]
-    : nearestFirst(
-        row.endpoint,
-        unique.filter((candidate) => isTailscaleEndpoint(candidate) === tailscale)
-      )
-  if (!options.crossPaths) {
-    return sameKind
-  }
-  const otherKind = unique.filter((candidate) => isTailscaleEndpoint(candidate) !== tailscale)
-  // An unlisted Tailscale row's replacements trail LAN: the phone's Tailscale may be off too.
-  return listed || !tailscale ? [...sameKind, ...otherKind] : [...otherKind, ...sameKind]
+  return nearestFirst(
+    row.endpoint,
+    unique.filter((candidate) => isTailscaleEndpoint(candidate) === tailscale)
+  )
 }
 
 // On a multi-homed desktop, the address nearest the old one (a DHCP move stays in its subnet) is

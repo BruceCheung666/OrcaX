@@ -7,8 +7,6 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../shared/settings/host-owned-settings'
-import { ArtifactCloudService } from '../../../artifacts/artifact-cloud-service'
-import { SkillCloudService } from '../../../skills/cloud/skill-cloud-package-service'
 import { Store } from '../../../persistence/loading-store/store'
 import {
   closeTestStores,
@@ -31,6 +29,11 @@ vi.mock('../../../claude/agent-view/agent-view-service', () => ({
   getClaudeAgentViewService: () => ({ reconcile: async () => {} })
 }))
 
+// The shared protocol still names two retired sharing settings that no client can change.
+const WRITABLE_DESKTOP_KEYS = PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS.filter(
+  (key) => key !== 'artifactSharingEnabled' && key !== 'agentSkillSharingEnabled'
+)
+
 let directory: string
 beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), 'orca-relayed-browser-settings-'))
@@ -44,8 +47,7 @@ const person = [ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY]
 // A value each desktop-only key accepts that differs from its default.
 const written = {
   terminalScopeHistoryByWorktree: false,
-  artifactSharingEnabled: true,
-  agentSkillSharingEnabled: true,
+  selfHostedPushUrl: 'https://push.example.test',
   nestedWorkerMaxDepth: 9,
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true
@@ -64,9 +66,7 @@ function syncedEntries() {
 
 it('refuses a relayed browser’s desktop-only settings on the host, and lets the desktop app write them', async () => {
   // Every desktop-only key is covered, including ones added later.
-  expect(Object.keys(written).toSorted()).toEqual(
-    [...PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS].toSorted()
-  )
+  expect(Object.keys(written).toSorted()).toEqual(WRITABLE_DESKTOP_KEYS.toSorted())
   const entries = syncedEntries()
   expect(entries.map((entry) => [entry.phoneKey.startsWith('browser:'), entry.browser])).toEqual([
     [true, true],
@@ -78,8 +78,6 @@ it('refuses a relayed browser’s desktop-only settings on the host, and lets th
   const [browserChild, appChild] = host.upsertDelegatedMobileDevices(windows, entries)
   const store = createSqliteTestStore(Store, { dataFile: join(directory, 'state.json') })
   const runtime = new OrcaRuntimeService(store)
-  runtime.setArtifactService(new ArtifactCloudService(directory, () => true))
-  runtime.setSkillCloudService(new SkillCloudService(directory))
   const dispatcher = new RpcDispatcher({ runtime, methods: CLIENT_UI_METHODS })
   const update = (child: typeof browserChild, params: unknown) =>
     dispatcher.dispatch(

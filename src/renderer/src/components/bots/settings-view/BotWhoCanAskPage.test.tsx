@@ -7,7 +7,6 @@ import { useBots } from '@/lib/bot-catalog'
 import { publishBots } from '@/lib/bot-catalog-snapshot'
 import { refreshBotLark } from '@/lib/bot-lark-state'
 import { refreshBotTelegram } from '@/lib/bot-telegram-state'
-import { useAppStore } from '@/store'
 import type { Bot, BotLarkApp, BotTelegramLink } from '../../../../../shared/bot-types'
 import type { ConnectorLarkAppStatus } from '../../../../../shared/connector-bot-lark-contract'
 import type { ConnectorTelegramBotStatus } from '../../../../../shared/connector-bot-telegram-contract'
@@ -113,7 +112,6 @@ function Harness({ showCards }: { showCards?: boolean }): React.JSX.Element {
 
 describe('BotWhoCanAskPage with Feishu/Lark and Telegram', () => {
   const originalApi = window.api
-  const originalAuth = useAppStore.getState().orcaProfileAuthStatus
   let currentBot: Bot
   let liveLarkApp: ConnectorLarkAppStatus
   let liveTelegramBot: ConnectorTelegramBotStatus
@@ -133,14 +131,6 @@ describe('BotWhoCanAskPage with Feishu/Lark and Telegram', () => {
       pollState: 'connected',
       canReadAllGroupMessages: true
     }
-    useAppStore.setState({
-      orcaProfileAuthStatus: {
-        activeProfileId: 'local',
-        configured: true,
-        state: 'local',
-        persistence: 'none'
-      }
-    })
     Reflect.set(window, 'api', {
       runtime: {
         call: async ({ method, params }: { method: string; params?: unknown }) => {
@@ -202,7 +192,6 @@ describe('BotWhoCanAskPage with Feishu/Lark and Telegram', () => {
   afterEach(() => {
     cleanup()
     publishBots([])
-    useAppStore.setState({ orcaProfileAuthStatus: originalAuth })
     Reflect.set(window, 'api', originalApi)
   })
 

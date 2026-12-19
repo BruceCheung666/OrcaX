@@ -26,12 +26,16 @@ import { telegramConnectorOn } from '../../../telegram/telegram-switch'
 export async function updateBot(params: BotUpdateParams, context: RpcContext) {
   const u = params.updates
   const isTeammate = Boolean(botShareScopeOf(context))
-  if (u.slackMirror !== undefined) {
-    const refusal = 'Only the owner can change what posts to Slack'
-    ownerOnly(context, refusal)
-    if (isTeammate) {
-      throw new InvalidArgumentError(refusal)
-    }
+  if (
+    u.slackMirror !== undefined ||
+    u.slack !== undefined ||
+    u.slackApps !== undefined ||
+    u.linear !== undefined ||
+    u.linearWorkspaces !== undefined ||
+    u.github !== undefined ||
+    u.discordServers !== undefined
+  ) {
+    throw new InvalidArgumentError('Hosted connector bindings are unavailable.')
   }
   if (u.telegramBots !== undefined && !telegramConnectorOn()) {
     throw new Error(BOT_TELEGRAM_OFF)
@@ -52,17 +56,7 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
       throw new InvalidArgumentError(refusal)
     }
   }
-  if (
-    isTeammate &&
-    (u.slack !== undefined ||
-      u.slackApps !== undefined ||
-      u.linear !== undefined ||
-      u.linearWorkspaces !== undefined ||
-      u.github !== undefined ||
-      u.discordServers !== undefined ||
-      u.telegramBots !== undefined ||
-      u.larkApps !== undefined)
-  ) {
+  if (isTeammate && (u.telegramBots !== undefined || u.larkApps !== undefined)) {
     throw new InvalidArgumentError(
       'Only the owner can change connector bindings through bots.update.'
     )

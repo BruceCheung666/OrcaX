@@ -28,7 +28,7 @@ type RegistrationClient = {
   isDeviceKeyAuthenticated?: () => boolean
 }
 
-type RegistrationLogger = (
+export type RegistrationLogger = (
   level: 'info' | 'success' | 'warn',
   message: string,
   detail?: string

@@ -2,7 +2,7 @@ import { Easing } from 'react-native-reanimated'
 import { EASE_OUT } from '../../components/motion/sheet-motion-values'
 import type { HomeDestinationId } from './home-tab-order'
 
-/** The pages Home itself shows; Tasks and Artifacts open over it. */
+/** The pages Home itself shows; Tasks opens over it. */
 export const HOME_TABS = ['feed', 'bots', 'agents', 'usage', 'automations', 'activity'] as const
 export type HomeTabId = (typeof HOME_TABS)[number]
 

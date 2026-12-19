@@ -81,8 +81,7 @@ export const runtimeEnvironmentsApi = {
     pairingCode: string
   }): Promise<VerifyAndAddRuntimeEnvironmentResult> =>
     ipcRenderer.invoke('runtimeEnvironments:repairFromPairingCode', args),
-  bindTeammateView: (args: { view: string; environmentId: string }): Promise<void> =>
-    ipcRenderer.invoke('runtimeEnvironments:bindTeammateView', args),
+  bindTeammateView: (): Promise<void> => Promise.resolve(),
   resolve: (args: { selector: string }): Promise<PublicKnownRuntimeEnvironment> =>
     ipcRenderer.invoke('runtimeEnvironments:resolve', args),
   remove: (args: { selector: string }): Promise<RuntimeEnvironmentRemoval> =>

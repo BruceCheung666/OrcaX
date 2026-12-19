@@ -5,9 +5,8 @@ import {
   PAIRING_TICKET_EXCHANGE_RUNTIME_CAPABILITY
 } from '../../../src/shared/remote-runtime/pairing/ticket-exchange-capability'
 import type { HostStatusReply } from '../transport/hosts/host-status-reply-schema'
-import type { PairingCandidateClient } from './mobile-relay-physical-client'
-import type { MobileRelayPairingJournal } from './mobile-relay-pairing-journal'
-import type { PairingRelayLogger } from '../diagnostics/connection/pairing-relay-log'
+import type { UnvalidatedRpcRequestPort } from '../transport/rpc/unvalidated-rpc-request-port'
+import type { RegistrationLogger } from './mobile-device-key-registration'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
 
@@ -31,10 +30,10 @@ function toHex(bytes: Uint8Array): string {
  * accepting the scanned code until then, so every failure here just keeps today's behaviour.
  */
 export async function exchangePairingTicket(args: {
-  client: PairingCandidateClient
+  client: UnvalidatedRpcRequestPort
   status: HostStatusReply | null
   ticket: string
-  log: PairingRelayLogger
+  log: RegistrationLogger
   randomBytes?: (length: number) => Uint8Array
 }): Promise<string> {
   if (!args.status?.capabilities?.includes(PAIRING_TICKET_EXCHANGE_RUNTIME_CAPABILITY)) {
@@ -54,26 +53,5 @@ export async function exchangePairingTicket(args: {
       error instanceof Error ? error.message : String(error)
     )
     return args.ticket
-  }
-}
-
-/**
- * Recovery republishes from the journal, so it must hold the exchanged token before the host does.
- * If that write fails, keep the scanned token everywhere: the desktop still accepts it.
- */
-export async function adoptExchangedToken(
-  journal: MobileRelayPairingJournal,
-  deviceToken: string,
-  saveJournal: (journal: MobileRelayPairingJournal) => Promise<void>
-): Promise<MobileRelayPairingJournal> {
-  if (deviceToken === journal.secrets.deviceToken) {
-    return journal
-  }
-  const exchanged = { ...journal, secrets: { ...journal.secrets, deviceToken } }
-  try {
-    await saveJournal(exchanged)
-    return exchanged
-  } catch {
-    return journal
   }
 }

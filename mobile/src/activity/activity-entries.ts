@@ -5,7 +5,6 @@ import {
   isBotItemSnoozed,
   type BotItem
 } from '../../../src/shared/bots/bot-items'
-import type { ConnectorAccessRequest } from '../../../src/shared/connector-bot-access-contract'
 import {
   agentStatusGroup,
   asTopLevel,
@@ -23,13 +22,6 @@ export type ActivityBotRow = Extract<HomeBotRow, { kind: 'bot' }>
 export type ActivityEntry =
   | { kind: 'agent'; key: string; at: number; row: AgentListRow }
   | { kind: 'item'; key: string; at: number; bot: ActivityBotRow; item: BotItem }
-  | {
-      kind: 'access'
-      key: string
-      at: number
-      bot: ActivityBotRow
-      request: ConnectorAccessRequest
-    }
 
 export type ActivityList = {
   /** Newest first; activity-order ranks them for the screen. */
@@ -43,13 +35,11 @@ export type ActivityListOptions = {
   now: number
 }
 
-/** Bots on a live computer that have items or people waiting: the only bots whose items are read. */
+/** Bots on a live computer that have items waiting: the only bots whose items are read. */
 export function activityAskingBots(rows: readonly HomeBotRow[]): ActivityBotRow[] {
   return rows.filter(
     (row): row is ActivityBotRow =>
-      row.kind === 'bot' &&
-      !row.offline &&
-      ((row.itemsNeedingYou ?? 0) > 0 || (row.accessRequests?.length ?? 0) > 0)
+      row.kind === 'bot' && !row.offline && (row.itemsNeedingYou ?? 0) > 0
   )
 }
 
@@ -67,7 +57,7 @@ function isUpdate(row: AgentListRow): boolean {
   return group === 'failed' || (group === 'done' && !row.entry.bot)
 }
 
-/** Bot items and access requests leave when answered, so each one listed still waits. */
+/** Bot items leave when answered, so each one listed still waits. */
 export const activityEntryNeedsYou = (entry: ActivityEntry): boolean =>
   entry.kind !== 'agent' || rowNeedsYou(entry.row)
 
@@ -113,18 +103,6 @@ export function buildActivityList(
         at: botItemActivityAt(item, now),
         bot,
         item
-      })
-    }
-    for (const request of bot.accessRequests ?? []) {
-      if (request.expiresAt <= now) {
-        continue
-      }
-      entries.push({
-        kind: 'access',
-        key: `${bot.key}\naccess:${request.requestId}`,
-        at: request.createdAt,
-        bot,
-        request
       })
     }
   }

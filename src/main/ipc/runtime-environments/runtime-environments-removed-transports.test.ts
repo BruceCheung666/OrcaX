@@ -4,12 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
-import type * as SavedIds from './catalog/runtime-environment-saved-ids'
 import type { Store } from '../../persistence/loading-store/store'
 
-const { getPathMock, reads, browserRelease } = vi.hoisted(() => ({
+const { getPathMock, browserRelease } = vi.hoisted(() => ({
   getPathMock: vi.fn(),
-  reads: { started: 0, settled: 0 },
   browserRelease: { fail: false }
 }))
 vi.mock('electron', () => ({
@@ -17,20 +15,6 @@ vi.mock('electron', () => ({
   app: { getPath: getPathMock },
   ipcMain: { handle: vi.fn(), on: vi.fn(), removeHandler: vi.fn(), removeAllListeners: vi.fn() }
 }))
-vi.mock('./catalog/runtime-environment-saved-ids', async (importOriginal) => {
-  const actual = await importOriginal<typeof SavedIds>()
-  return {
-    readSavedRuntimeEnvironmentIds: (
-      ...args: Parameters<typeof actual.readSavedRuntimeEnvironmentIds>
-    ) => {
-      reads.started += 1
-      return actual.readSavedRuntimeEnvironmentIds(...args).then((saved) => {
-        reads.settled += 1
-        return saved
-      })
-    }
-  }
-})
 // Unrelated IPC registrations and recorders; the removal path itself runs for real.
 vi.mock('./connectivity/runtime-environment-connectivity-handlers', () => ({
   registerRuntimeEnvironmentConnectivityHandlers: vi.fn(),
@@ -77,14 +61,6 @@ import {
   registerRuntimeEnvironmentHandlers
 } from './runtime-environments'
 import { onRuntimeEnvironmentTransportPublished } from './connections/runtime-environment-transport-publication'
-import { bindPairedTeammateView } from '../../../shared/remote-runtime/pairing/paired-teammate-views'
-import {
-  NO_SHARED_HOSTS,
-  setSharedHosts
-} from '../../../shared/remote-runtime/pairing/shared-host-keys'
-import { personWorkspaceKey } from '../../../shared/workspace/identity/person-workspace-key'
-import { teammateViewOwner } from '../../../shared/workspace/identity/teammate-view-owner-name'
-
 const userDataPath = mkdtempSync(join(tmpdir(), 'orca-removed-desktop-'))
 getPathMock.mockReturnValue(userDataPath)
 let fixture: Awaited<ReturnType<typeof startRemovedServerFixture>>
@@ -142,27 +118,20 @@ const expectStaysConnected = async (id: string): Promise<void> => {
   expect(published).toBe(1)
   expect(fixture.held().has(id)).toBe(true)
 }
-// A teammate's workspace viewed through one of this computer's paired servers.
-const viewThrough = (hostId: string, folderWorkspaceId: string): string => {
-  const view = personWorkspaceKey({ folderWorkspaceId, botId: 'bot', accountId: 'account' })
-  bindPairedTeammateView(view, hostId)
-  return teammateViewOwner(view)
-}
-
 beforeAll(async () => {
   useUserDataPath()
   fixture = await startRemovedServerFixture(userDataPath)
   // Loads the browser runtime stand-in, as opening a paired browser page would.
   await import('../../browser/client-hosts/lifecycle/paired-runtime-browser-client-host-runtime')
-  for (const id of [fixture.keptId, 'gone', 'late', 'same', 'viewed', 'readd']) {
+  for (const id of [fixture.keptId, 'gone', 'late', 'same']) {
     saved.set(id, undefined)
   }
   write()
-  await registerRuntimeEnvironmentHandlers(store, () => null)
+  await registerRuntimeEnvironmentHandlers(store)
 })
 beforeEach(useUserDataPath)
 afterAll(() => {
-  fixture.close()
+  fixture?.close()
   rmSync(userDataPath, { recursive: true, force: true })
 })
 
@@ -212,70 +181,6 @@ describe('desktop: a server removed outside Settings stops redialing', () => {
     await vi.waitFor(() => expect(fixture.held().has('same')).toBe(true), { timeout: 5_000 })
 
     await expectStaysConnected('same')
-  })
-
-  it('keeps a same-id re-add written while the kept shares are still loading', async () => {
-    fixture.dial('readd')
-    await vi.waitFor(() => expect(fixture.held().has('readd')).toBe(true), { timeout: 5_000 })
-    let sharesLoaded = (): void => {}
-    const loading = new Promise<void>((resolve) => (sharesLoaded = resolve))
-    setSharedHosts({ ...NO_SHARED_HOSTS, ready: () => loading })
-    let republished = 0
-    const stop = onRuntimeEnvironmentTransportPublished((environmentId) => {
-      republished += environmentId === 'readd' ? 1 : 0
-    })
-    try {
-      // Removed, then re-added under the same id, both while the shares load. No scan can finish
-      // while they load, so these waits only prove each write reached the watch (its session
-      // cleanup read settles); the scan after loading is proved by the sentinel.
-      // A pass a late watch event started (Linux reports one write as truncate + write) may be past
-      // the old shares' gate; its saved-list read must land before the removal, not after it.
-      await vi.waitFor(() => expect(reads.settled).toBe(reads.started), { timeout: 5_000 })
-      let before = reads.settled
-      remove('readd')
-      await vi.waitFor(() => expect(reads.settled).toBeGreaterThan(before), { timeout: 5_000 })
-      before = reads.settled
-      saved.set('readd', 2)
-      write()
-      await vi.waitFor(() => expect(reads.settled).toBeGreaterThan(before), { timeout: 5_000 })
-
-      sharesLoaded()
-      await writeAndScan()
-      fixture.dial('readd')
-      await nextTurn()
-
-      // The socket opened before the re-add was never torn down, so using it publishes nothing.
-      expect(republished).toBe(0)
-      expect(fixture.held().has('readd')).toBe(true)
-    } finally {
-      // Released even when an assertion failed, so no later test waits on the shares.
-      sharesLoaded()
-      stop()
-      setSharedHosts(NO_SHARED_HOSTS)
-    }
-  })
-
-  it('keeps a teammate view of a kept server, which holds connections under its own id', async () => {
-    await expectStaysConnected(viewThrough(fixture.keptId, 'kept-view'))
-  })
-
-  it('retires a teammate view once the server it reaches is removed', async () => {
-    const view = viewThrough('viewed', 'removed-view')
-    fixture.dial(view)
-    await vi.waitFor(() => expect(fixture.held().has(view)).toBe(true), { timeout: 5_000 })
-
-    remove('viewed')
-
-    await vi.waitFor(() => expect(fixture.held().has(view)).toBe(false), { timeout: 5_000 })
-  })
-
-  it('keeps an agent shared with this computer, which is never a saved server', async () => {
-    setSharedHosts({ ...NO_SHARED_HOSTS, keptEnvironmentIds: () => ['shared-agent'] })
-    try {
-      await expectStaysConnected('shared-agent')
-    } finally {
-      setSharedHosts(NO_SHARED_HOSTS)
-    }
   })
 
   it('does not cut short callers awaiting a re-pair when the browser host release fails', async () => {

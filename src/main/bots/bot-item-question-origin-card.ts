@@ -8,26 +8,14 @@ import {
   type SlackPlace
 } from '../../shared/connectors/slack-mirror-state'
 
-// Default off until the host opts in via Settings -> Experimental (`experimentalSlackQuestionCards`).
 export const BOT_ITEM_QUESTION_ORIGIN_CARD_ENABLED = false
-
-let readHostSlackQuestionCards: () => boolean = () => BOT_ITEM_QUESTION_ORIGIN_CARD_ENABLED
-
-/** Binds the live host setting reader (`experimentalSlackQuestionCards`); defaults to off. */
-export function installBotItemSlackQuestionCardsReader(read: () => boolean): void {
-  readHostSlackQuestionCards = read
-}
-
-export function botItemSlackQuestionCardsEnabled(): boolean {
-  return readHostSlackQuestionCards()
-}
 
 export function botItemQuestionOriginEnabled(deps: {
   enabled?: boolean | (() => boolean)
 }): boolean {
   return typeof deps.enabled === 'function'
     ? deps.enabled()
-    : (deps.enabled ?? botItemSlackQuestionCardsEnabled())
+    : (deps.enabled ?? BOT_ITEM_QUESTION_ORIGIN_CARD_ENABLED)
 }
 
 // `post-${postId}` must fit connector ref messageId's 128-char cap.

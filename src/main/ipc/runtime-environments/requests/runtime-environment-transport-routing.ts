@@ -29,9 +29,8 @@ import {
 import { shouldUseSharedControlEnvelope } from '../connections/runtime-environment-shared-control-envelope'
 import { sendEnvelopedOneShotCall } from './runtime-environment-runtime-pinned-send'
 import { resumeAfterIdleStop } from './runtime-environment-idle-stop-resume'
-import { answerSharedHostFirst } from './runtime-environment-shared-hosts'
 import { prepareSharedHostOutboundParams } from '../shared-host-folder-scope'
-import { openRelayHostLink } from '../connections/runtime-environment-relay-host-link'
+import { requireDirectConnection } from '../connections/runtime-environment-one-link'
 import {
   isRuntimeEnvironmentManuallyDisconnected,
   runtimeEnvironmentManualDisconnectReason
@@ -63,9 +62,7 @@ export async function callRuntimeEnvironment(
 ): Promise<Rpc.RuntimeRpcResponse<unknown>> {
   const [userDataPath, selector, method, params, ...rest] = args
   const rawParams = prepareSharedHostOutboundParams(selector, method, params)
-  return answerSharedHostFirst(selector, method, rawParams, (sent, sentParams) =>
-    callPairedRuntimeEnvironment(userDataPath, selector, sent, sentParams, ...rest)
-  )
+  return callPairedRuntimeEnvironment(userDataPath, selector, method, rawParams, ...rest)
 }
 
 /** callRuntimeEnvironment past the share's own answers; for a caller that asked them already. */
@@ -215,7 +212,7 @@ async function callPairedRuntimeEnvironmentInner(
           }
           const { environment: currentEnvironment, expected } = prepared
           const pairedConnection = getPreferredPairedRuntimeConnection(currentEnvironment)
-          openRelayHostLink(currentEnvironment.id, pairedConnection)
+          requireDirectConnection(pairedConnection)
           endpoint = pairedConnection.endpoint
           const effectiveTimeoutMs = timeoutMs ?? DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS
           const sharedControlEnvelope = shouldUseSharedControlEnvelope(method, rawParams, envelope)

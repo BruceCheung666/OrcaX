@@ -2,7 +2,6 @@
 // (bot-connector-entries) that need the owner, from the reads the Connectors page shares. Each opens
 // the connector's own page in Settings › Connectors.
 import { useMemo } from 'react'
-import { botLinearWorkspaces, botSlackApps } from '../../../../src/shared/bot-types'
 import { botConnectorTitleLine } from '../../../../src/shared/bots/bot-connector-titles'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -18,8 +17,6 @@ import type { ConnectorPage } from './connector-pages'
 import { usePhoneGoogleStatus } from './phone-google-accounts'
 import { useReadsAtMostEveryMinute } from './phone-connector-reads'
 import { useSharedBotTools } from '../tools/use-bot-tools-page'
-import { usePhoneBotSlack } from './use-phone-bot-slack'
-import { usePhoneGitHubAccount, usePhoneLinearAccount } from './use-phone-connector-account'
 
 export type PhoneConnectorNeed = {
   key: string
@@ -35,12 +32,6 @@ export type PhoneConnectorNeed = {
 /** Where a need is fixed: the connector's page, as the desktop's Open {{name}} opens its row. */
 function needPage(entry: PhoneConnectorEntry): ConnectorPage | null {
   switch (entry.kind) {
-    case 'slack':
-      return { kind: 'slack', teamId: entry.teamId }
-    case 'linear':
-      return { kind: 'linear', workspaceId: entry.linear.workspaceId }
-    case 'github':
-      return { kind: 'github', installationId: entry.installation?.installationId ?? null }
     case 'google':
       return { kind: 'google' }
     case 'composio':
@@ -49,6 +40,9 @@ function needPage(entry: PhoneConnectorEntry): ConnectorPage | null {
       return entry.problem === 'key' ? { kind: 'composio-key' } : { kind: 'list' }
     case 'app':
       return { kind: 'tool', name: entry.tool.name, signIn: false }
+    case 'slack':
+    case 'linear':
+    case 'github':
     case 'discord':
     case 'telegram':
     case 'imessage':
@@ -70,10 +64,7 @@ export function phoneConnectorNeeds(
     if (!entry.needsOwner || !page || (entry.kind === 'google' && !googleRead)) {
       return []
     }
-    const need =
-      entry.kind === 'slack' && entry.updateNeeded
-        ? t('settings.bots.slackStatus.updateNeeded', 'Update needed')
-        : t('bots.needs.connectorFix', 'Sign in or fix it')
+    const need = t('bots.needs.connectorFix', 'Sign in or fix it')
     return [
       {
         key: entry.key,
@@ -104,20 +95,6 @@ export function usePhoneConnectorNeeds({
   const t = useMobileTranslation()
   const shown = client !== null
   const again = useReadsAtMostEveryMinute(reads)
-  const slack = usePhoneBotSlack(
-    client,
-    hostKey,
-    bot.id,
-    again,
-    shown && botSlackApps(bot).length > 0
-  )
-  const linear = usePhoneLinearAccount(
-    client,
-    hostKey,
-    shown && botLinearWorkspaces(bot).length > 0,
-    again
-  )
-  const github = usePhoneGitHubAccount(client, hostKey, shown && bot.github !== null, again)
   const google = usePhoneGoogleStatus(client, hostKey, shown && bot.google === true, again)
   const composio = useMobileComposio(client, hostKey, bot.id)
   const tools = useSharedBotTools(client, hostKey, bot.id, shown, again)
@@ -126,9 +103,6 @@ export function usePhoneConnectorNeeds({
       phoneConnectorNeeds(
         {
           bot,
-          slack: slack.view,
-          linear: linear.view,
-          githubState: github.view.status === 'ready' ? github.view.value : null,
           googleEmails: (google.status?.accounts ?? []).map((account) => account.email),
           composio,
           tools,
@@ -138,6 +112,6 @@ export function usePhoneConnectorNeeds({
         google.status !== null,
         t
       ),
-    [bot, slack.view, linear.view, github.view, google.status, composio, tools, hostName, t]
+    [bot, google.status, composio, tools, hostName, t]
   )
 }

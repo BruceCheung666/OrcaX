@@ -42,8 +42,6 @@ export function notificationTestScreenMountAdapters(
         getState: () => 'connected',
         getActivePath: () => 'lan',
         getPendingPath: () => null,
-        isPairingRejected: () => false,
-        getRelayHostReachability: () => 'connecting',
         getAllClients: () => [{ hostId: HOST, client }],
         subscribeHostState: () => () => {},
         subscribeAllHosts: () => () => {}

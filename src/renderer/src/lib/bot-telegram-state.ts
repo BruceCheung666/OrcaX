@@ -30,19 +30,6 @@ async function askTelegram(hostId: ExecutionHostId): Promise<BotTelegramView> {
 const telegram = createConnectorHostState<BotTelegramView>({
   loading: { status: 'loading' },
   ask: askTelegram,
-  shape: (cur) =>
-    cur.status !== 'ready'
-      ? null
-      : JSON.stringify(
-          cur.telegram.bots.map((b) => [
-            b.telegramBotId,
-            b.botUsername,
-            b.pollState,
-            b.canReadAllGroupMessages,
-            b.ownerTelegramUserId
-          ])
-        ),
-  returnUrl: () => null,
   // A failed read tries again too, so the card recovers once the host answers; off hosts are skipped.
   followBotsSettings: (view) => view.status === 'ready' || view.status === 'failed'
 })

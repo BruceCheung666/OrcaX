@@ -7,9 +7,15 @@ OrcaX 是 [Orca](https://github.com/stablyai/orca) 的进阶版，独立维护�
 ## 安装与首次启动
 
 - 应用显示为「OrcaX」，macOS 应用文件为 `OrcaX.app`，Windows 主程序为 `OrcaX.exe`，Linux 可执行文件为 `orcax`。桌面安装包以 `orcax-` 或 `orcax_` 开头。macOS 使用临时签名，Windows 安装包未签名。请从本仓库的发布页下载安装并核对校验值。
-- OrcaX 使用独立的 `orcax` 数据目录。首次启动从空白配置开始，请添加项目、登录账号并重新配对设备。已有 Orca 的安装和数据可以保留。
+- OrcaX 使用独立的 `orcax` 数据目录。首次启动从空白配置开始，请添加项目、配置所用模型供应商的凭证并重新配对设备。已有 Orca 的安装和数据可以保留。
 - iOS、Android 和 HarmonyOS 版使用各自的签名配置。新包可以与旧包共存。请用 OrcaX 扫描电脑生成的配对二维码，或粘贴配对码。
 - 无桌面的 Linux 服务器可使用 `orcax-server-linux-x64.tar.gz` 或 `orcax-server-linux-arm64.tar.gz`。解压后使用 `bin/orcax`，默认 systemd 用户服务为 `orcax-server.service`。
+
+## 手机连接与通知
+
+OrcaX 无需 Orca 账号。手机和主机通过局域网或 Tailscale 直连。请在「设置 → 移动设备」选择手机可达的主机地址，再扫码配对。旧配对如果只有公网中继地址，需要重新配对。
+
+手机在前台且与主机保持连接时可以接收实时提醒。后台推送默认关闭。需要时可[部署独立 Push 服务](push/README.md)，在设置中选择目标主机，再在移动设备设置中填写自己的网关地址。每台主机独立配置，清空地址即可关闭。服务端需要与手机应用构建匹配的 APNs 或 FCM 凭证。
 
 ## 命令行和项目配置
 
@@ -21,7 +27,7 @@ OrcaX 不上传产品使用统计、崩溃报告或诊断日志。桌面端可�
 
 配对主机、调用模型、发送附件、检查更新等功能仍会连接相应的服务。详见[本地诊断说明](docs/site/content/docs/telemetry.mdx)。
 
-以下功能示意图和部分技术文档来自原项目，可能显示旧名称。外部集成和云服务需要各自的账号与服务配置。
+以下功能示意图和部分技术文档来自原项目，可能显示旧名称。OrcaX 不提供上游的账号、云分享或公网中继服务。
 
 ## Features
 

@@ -144,14 +144,11 @@ export function MobileHomeActivityTab(props: {
   ]
 
   const openBotEntry = useCallback(
-    (entry: Extract<ActivityEntry, { kind: 'item' | 'access' }>) =>
-      openBotHome(
-        entry.bot,
-        entry.bot.bot,
-        entry.kind === 'item'
-          ? { paneKey: botItemPaneKey(entry.item.uid), itemOnly: true }
-          : { accessRequestId: entry.request.requestId, itemOnly: true }
-      ),
+    (entry: Extract<ActivityEntry, { kind: 'item' }>) =>
+      openBotHome(entry.bot, entry.bot.bot, {
+        paneKey: botItemPaneKey(entry.item.uid),
+        itemOnly: true
+      }),
     [openBotHome]
   )
 

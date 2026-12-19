@@ -162,13 +162,10 @@
   },
   "app": {
     "mobileOnboarding": {
-      "notificationSettingsFailed": "Não foi possível atualizar as configurações de notificações. Tente novamente.",
-      "progress": "Progresso da integração",
-      "saveChoiceFailed": "Não foi possível salvar sua escolha. Tente novamente.",
-      "stepProgress": "Etapa {{step}} de {{total}}"
+      "saveChoiceFailed": "Não foi possível salvar sua escolha. Tente novamente."
     },
     "notifications": {
-      "description": "Receba alertas dos agentes mesmo com o app fechado. Enviados pelo serviço de notificações push do Orca e pela Apple ou pelo Google."
+      "description": "Seu próprio gateway envia alertas pela Apple ou pelo Google mesmo com o aplicativo fechado."
     },
     "pair": {
       "backToHome": "Voltar ao início",
@@ -1218,20 +1215,7 @@
         "remove": "Remover"
       },
       "webhook": {
-        "title": "Webhook",
-        "starts": "Webhook · inicia “{{automation}}”",
-        "sampleNote": "Uma amostra inicia uma execução real.",
-        "sendSample": "Enviar uma chamada de amostra",
-        "secretAdd": "Adicionar segredo de assinatura…",
-        "secretChange": "Segredo de assinatura: {{sender}} · Alterar…",
-        "paused": "Pausado",
-        "orphaned": "Não conectado",
-        "pending": "Configurando",
-        "noCalls": "Ainda não há chamadas",
-        "lastCall": "Última chamada {{ago}}",
-        "copied": "Copiado",
-        "copyUrl": "Copiar URL",
-        "copyFailed": "Tentar copiar novamente"
+        "title": "Webhook"
       },
       "memory": {
         "added": "Adicionado",
@@ -1430,19 +1414,6 @@
         "cancel": "Cancelar",
         "keyFirst": "Adicione sua chave do Composio primeiro.",
         "connect": "Conectar {{app}}",
-        "byHandCopy": "Copie o endereço de {{bot}}.",
-        "byHandPaste": "No Composio, abra as configurações do seu projeto, depois Webhooks, e cole o endereço.",
-        "byHandOpen": "Abrir Composio",
-        "byHandDone": "Concluído",
-        "byHandDoneNote": "O Orca então ativa o {{trigger}} e salva o segredo de assinatura do Composio.",
-        "eventsTitle": "Fazer o Composio chamar {{bot}} em {{trigger}}",
-        "eventsReplaceNote": "Seu projeto no Composio já envia os eventos para outro endereço. Ao configurar isto, eles passam a ser enviados para cá, e aquele endereço deixa de recebê-los.",
-        "eventsOneAddressNote": "O Orca ativa o {{trigger}} para seu login. Os eventos do seu projeto no Composio chegam ao Orca em um endereço só, e cada um vai para o bot correspondente.",
-        "eventsDone": "✓ Configurado",
-        "eventsChosenByHand": "Fazendo no Composio",
-        "eventsReplace": "Substituir e configurar",
-        "eventsSetUp": "Configurar",
-        "eventsByHand": "Configuração manual",
         "keyAdded": "✓ Chave adicionada",
         "declined": "Dispensado",
         "keyRejectedTitle": "Substitua sua chave do Composio",
@@ -1466,21 +1437,6 @@
         "custody": "Seus logins nos apps ficam com o Composio.",
         "browseOnComputer": "Veja mais apps nas Ferramentas do bot no Orca do seu computador.",
         "browse": "Ver mais apps"
-      },
-      "webhookSetup": {
-        "heading": "Configurar um webhook",
-        "on": "Ativado",
-        "hint": "Aponte seu serviço para esta URL",
-        "gettingUrl": "Obtendo a URL…",
-        "keyAndSecret": "Chave e segredo de assinatura",
-        "headerKey": "Chave do cabeçalho",
-        "copy": "Copiar",
-        "signingSecret": "Segredo de assinatura",
-        "noSecret": "Nenhum",
-        "sampleCall": "Chamada de exemplo",
-        "sampleNote": "Inicia uma execução real",
-        "send": "Enviar",
-        "copiedReceipt": "✓ URL copiada"
       }
     },
     "eventRow": {
@@ -1598,13 +1554,6 @@
       "turnedOff_one": "Olhar ao redor desativado: a última {{count}} verificação falhou. Ative novamente em Configurações.",
       "turnedOff_other": "Olhar ao redor desativado: as últimas {{count}} verificações falharam. Ative novamente em Configurações.",
       "turnedOff_many": "Olhar ao redor desativado: as últimas {{count}} verificações falharam. Ative novamente em Configurações."
-    },
-    "sharedHeld": {
-      "waiting": "Aguardando o computador de {{owner}}",
-      "notSent": "Não enviada",
-      "notHeld": "Não foi possível enviar novamente",
-      "waitingShort": "Aguardando",
-      "sendAgain": "Enviar novamente"
     },
     "attachmentPreview": {
       "tooLarge": "Este arquivo é grande demais para pré-visualizar.",
@@ -1787,7 +1736,10 @@
     },
     "waitingForHost": "Aguardando host…",
     "connectingToHost": "Conectando ao host…",
-    "loading": "Carregando…"
+    "loading": "Carregando…",
+    "paste": "Colar",
+    "all": "Todos",
+    "undo": "Desfazer"
   },
   "components": {
     "accountsSnapshot": {
@@ -2370,9 +2322,6 @@
         "via": "{{name}} via {{bot}}"
       },
       "slackMirror": {
-        "retry": "Tentar novamente",
-        "switch": "Publicar este chat no Slack",
-        "delete": "Excluir do Slack",
         "channel": "Também publica na thread de {{channel}}",
         "detailChannel": "Suas mensagens e as respostas de {{bot}}. Todos em {{channel}} podem vê-las. Chamadas de ferramentas e workers ficam no Orca.",
         "detailExternal": "Suas mensagens e as respostas de {{bot}}. Todos em {{channel}} podem vê-las, inclusive pessoas de fora do seu workspace. Chamadas de ferramentas e workers ficam no Orca.",
@@ -2403,7 +2352,6 @@
         "theirDm": "Também publica na DM de {{name}} com {{bot}}",
         "thread": "Também publica na thread do Slack"
       },
-      "dismissDeliveryNotice": "Dispensar",
       "typedBy": {
         "anotherComputer": "outro computador",
         "fromVia": "De {{name}} via {{computer}}",
@@ -2548,26 +2496,15 @@
   },
   "connection": {
     "connectionHealth": {
-      "checkConnection": "Verifique sua conexão",
       "connectFailed": "Não foi possível conectar",
       "connected": "Conectado",
       "connecting": "Conectando…",
-      "connectingViaRelay": "Conectando via Relay…",
       "desktopUnreachable": "Não foi possível acessar o desktop",
       "disconnected": "Desconectado",
-      "hostFallback": "Host",
       "hostOffline": "{{host}} está off-line",
-      "hostOfflineDetail": "Verifique se o computador não está suspenso, se o Orca está em execução e se você entrou na sua conta",
       "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "Pareamento inválido — pareie novamente com seu desktop",
-      "relayAccessRefreshDetail": "Conecte-se uma vez na mesma rede que {{host}} para renovar o acesso ao Relay. Se o Relay continuar recusando, pareie novamente",
-      "rePairDetail": "Pareie novamente com seu desktop",
       "reconnecting": "Reconectando…",
-      "relayAccessRefused": "O Relay recusou o acesso para {{host}}",
-      "relayConnectFailed": "Não foi possível conectar via Relay",
-      "relayUnreachable": "Não foi possível acessar o Relay",
-      "signInDetail": "Entre no Orca no seu desktop para se reconectar",
-      "signInRequired": "Login necessário em {{host}}",
       "tailscaleHint": "verifique o Tailscale"
     },
     "connectionPathLabel": {
@@ -2745,30 +2682,11 @@
       "handshakeTimeoutNextStep": "Confirme se o desktop está executando uma versão compatível do Orca e tente novamente.",
       "healthy": "A conexão está saudável.",
       "healthyViaPath": "A conexão está saudável via {{path}}.",
-      "keepOpenRetryAuto": "Mantenha o Orca aberto; a recuperação deve tentar novamente automaticamente.",
       "livenessTimeout": "{{path}} parou de responder às verificações de integridade autenticadas.",
       "livenessTimeoutNextStep": "O Orca encerrou a sessão obsoleta e iniciou a recuperação.",
       "noActionNeeded": "Nenhuma ação necessária.",
       "pathLanDirect": "LAN/direta",
       "pathTailscaleDirect": "Tailscale/direta",
-      "relayCredentialRefused": "O Relay recusou a credencial de Relay deste dispositivo (código de fechamento {{code}}).",
-      "relayCredentialRefusedNextStep": "Conecte-se uma vez na rede do desktop para atualizar o acesso ao Relay ou pareie novamente.",
-      "relayDialBeforeCell": "A discagem do Relay falhou antes de a célula responder.",
-      "relayDialClosedNextStep": "Mantenha o Orca aberto enquanto a recuperação do Relay tenta novamente.",
-      "relayDialClosedRetry": "O Relay encerrou a discagem com o código {{code}}; a recuperação tentará novamente.",
-      "relayHostOffline": "O Relay respondeu, mas o desktop não está conectado a ele (código de fechamento {{code}}, host offline).",
-      "relayHostOfflineNextStep": "Verifique se o desktop está ativo, o Orca está em execução e conectado ao Orca Cloud.",
-      "relayPending": "A recuperação por Relay está selecionada, mas nenhuma falha mais específica foi registrada ainda.",
-      "relayPendingNextStep": "Mantenha esta página aberta enquanto o próximo evento de recuperação é registrado.",
-      "relayRecoveryInProgress": "Recuperação por Relay em andamento; mantenha o Orca aberto enquanto ele tenta novamente.",
-      "relayResumeRejected": "O Relay recusou a credencial de retomada salva.",
-      "relaySessionFailed": "A sessão ativa do Relay foi encerrada inesperadamente.",
-      "relaySessionFailedNextStep": "O Orca iniciou a recuperação do Relay; o histórico de eventos inclui o motivo do fechamento da célula.",
-      "relayUnavailable": "O serviço de Relay ficou temporariamente indisponível.",
-      "relayUnavailableRetry": "O serviço de Relay ficou temporariamente indisponível e pediu ao Orca para tentar novamente em {{delay}}.",
-      "relayUnreachable": "O telefone não conseguiu alcançar a célula do Relay (fechamento de transporte {{code}}).",
-      "relayUnreachableNextStep": "Verifique a conexão de rede deste telefone; a recuperação do Relay tenta novamente automaticamente.",
-      "repairPhone": "Pareie este telefone novamente.",
       "suspendedDial": "A entrega do prazo de conexão atrasou; o app pode ter sido suspenso.",
       "suspendedDialNextStep": "O Orca está rediscando para verificar a conexão. Mantenha o app aberto enquanto ele tenta novamente.",
       "tailscaleTimeout": "O endpoint Tailscale salvo não respondeu antes do tempo limite de conexão.",
@@ -3100,7 +3018,7 @@
       "removeComputerFailed": "Não foi possível remover o host",
       "removeComputerTitle": "Remover host",
       "removeComputerMessage": "Remover \"{{name}}\"? Você pode parear novamente mais tarde.",
-      "sameNetworkOnly": "Só conecta na mesma rede Wi-Fi ou pelo Tailscale. Para se conectar de qualquer lugar, entre na sua conta no desktop e pareie novamente"
+      "directNetwork": "Conecte-se à mesma rede local ou use o Tailscale."
     },
     "stats": {
       "agentTime": "Tempo de agente",
@@ -3150,9 +3068,6 @@
         "questions_one": "{{count}} pergunta",
         "questions_many": "{{count}} perguntas",
         "questions_other": "{{count}} perguntas",
-        "access_one": "{{count}} pedido de acesso",
-        "access_many": "{{count}} pedidos de acesso",
-        "access_other": "{{count}} pedidos de acesso",
         "workers_one": "{{count}} worker",
         "workers_many": "{{count}} workers",
         "workers_other": "{{count}} workers",
@@ -3346,7 +3261,6 @@
       "notConnected": "Não conectado",
       "tasks": "Tarefas",
       "automations": "Automações",
-      "sharedLinks": "Links compartilhados",
       "mcpServers": "Servidores MCP",
       "moreActions": "Mais ações"
     },
@@ -3569,23 +3483,11 @@
     }
   },
   "onboarding": {
-    "notificationOnboardingPreview": {
-      "claudeNeedsInput": "Claude precisa da sua resposta",
-      "codexFinished": "Codex terminou",
-      "now": "agora",
-      "testsPassing": "Os testes estão passando.",
-      "waitingOnYou": "Aguardando você."
-    },
     "onboardingPage": {
-      "enableNotifications": "Ativar notificações",
       "keepTerminal": "Manter terminal",
-      "notNow": "Agora não",
-      "notificationsTitle": "Saiba quando um agente precisar de você",
       "openInTerminal": "Abrir sessões no terminal",
       "sessionViewTitle": "Como as sessões devem ser abertas?",
-      "skipNotifications": "Pular notificações por enquanto",
       "sessionViewLine": "Você pode mudar isso a qualquer momento em Configurações → Chat.",
-      "notificationsLine": "O serviço de notificações push do Orca avisa este celular quando um agente termina ou precisa de você enquanto seu computador está inativo.",
       "useChatUi": "Usar interface de chat"
     }
   },
@@ -5022,11 +4924,6 @@
       "uncheckable": "O Orca não conseguiu verificar o que está em execução neste terminal. Tente novamente.",
       "unconfirmed": "O Orca não conseguiu confirmar que o chat foi aberto. Verifique suas abas antes de tentar novamente."
     },
-    "textSizeSheet": {
-      "chatTitle": "Texto do chat",
-      "size": "Tamanho",
-      "moreChat": "Mais configurações de texto"
-    },
     "terminalToolbar": {
       "directionPad": "Direcional",
       "moveDirectionPad": "Mover direcional",
@@ -5191,19 +5088,19 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "Não foi possível carregar as configurações de entrega. Reabra esta tela para tentar novamente.",
       "saveFailed": "Não foi possível salvar as configurações de entrega. Tente novamente.",
-      "updateDesktopHint": "Pareie um host atualizado para receber notificações neste celular.",
-      "needsNewerOrca": "As notificações neste celular requerem uma versão mais recente."
+      "updateDesktopHint": "Para receber notificações push, conecte um computador configurado com um gateway hospedado por você.",
+      "needsNewerOrca": "As notificações push exigem uma versão mais recente do aplicativo para computador."
     },
     "notificationDisplayTest": {
-      "accepted": "O serviço de notificações push do Orca aceitou o teste. Verifique se a notificação chegou.",
+      "accepted": "O gateway de notificações push aceitou o teste. Verifique se a notificação chegou.",
       "connectDesktop": "Conecte um desktop e tente novamente.",
       "description": "Teste a entrega de notificações push ou uma notificação local quando o push não estiver disponível.",
       "desktopUnreachable": "Não foi possível acessar o desktop. Tente novamente.",
       "loadFailed": "Não foi possível carregar os desktops pareados.",
       "pairDesktop": "Pareie um desktop e tente novamente.",
-      "pushServiceFailed": "Não foi possível enviar pelo serviço de notificações push do Orca. Tente novamente.",
-      "hostClockSkew": "O relógio de {{host}} está {{seconds}} segundos errado, por isso o serviço push do Orca o recusou. Ajuste o relógio para a hora correta e tente novamente.",
-      "hostClockSkewDuration": "O relógio de {{host}} está {{duration}} errado, por isso o serviço push do Orca o recusou. Ajuste o relógio para a hora correta e tente novamente.",
+      "pushServiceFailed": "Não foi possível enviar pelo gateway de notificações push. Tente novamente.",
+      "hostClockSkew": "O relógio de {{host}} está {{seconds}} segundos errado, por isso o gateway de notificações push o recusou. Ajuste o relógio para a hora correta e tente novamente.",
+      "hostClockSkewDuration": "O relógio de {{host}} está {{duration}} errado, por isso o gateway de notificações push o recusou. Ajuste o relógio para a hora correta e tente novamente.",
       "rateLimited": "Notificações demais. Tente novamente mais tarde.",
       "sendButton": "Enviar Notificação de Teste",
       "sendFailed": "Não foi possível enviar o teste de notificação push.",
@@ -5222,9 +5119,9 @@
     },
     "notificationSettingsScreen": {
       "description": "Receba notificações neste dispositivo quando um agente precisar da sua resposta ou concluir uma tarefa.",
-      "enableNotifications": "Ativar notificações",
+      "enableNotifications": "Notificações push",
       "loadFailed": "Não foi possível carregar as configurações de notificações. Tente novamente.",
-      "notificationsBlocked": "As notificações estão desativadas nas configurações do sistema.",
+      "notificationsBlocked": "As notificações push estão desativadas nas configurações do sistema.",
       "openSettings": "Abrir Configurações",
       "openSettingsFailed": "Não foi possível abrir as configurações do sistema. Tente novamente.",
       "saveFailed": "Não foi possível salvar as configurações de notificações. Tente novamente.",
@@ -5284,15 +5181,8 @@
     "bots": {
       "memoryAlreadySaved": "Essa informação já está na memória.",
       "memoryNoFact": "Escreva algumas palavras primeiro.",
-      "slackStatus": {
-        "notInstalled": "Não instalado",
-        "unknown": "Não foi possível verificar",
-        "updateNeeded": "Atualização necessária",
-        "waiting": "Aguardando instalação"
-      },
       "addConnector": "Adicionar um conector",
       "connectors": "Conectores",
-      "retry": "Tentar novamente",
       "memoryHistory": {
         "today": "Hoje",
         "yesterday": "Ontem",
@@ -5319,20 +5209,7 @@
         "tidied_many": "Arrumou {{count}} linhas",
         "tidyUp": "Arrumação · Desfazer restaura todas as alterações dela no MEMORY.md",
         "undo": "Desfazer"
-      },
-      "githubStatus": {
-        "notInstalled": "Orca não instalado",
-        "unlinked": "Não vinculado"
-      },
-      "linearStatus": {
-        "unlinked": "Não vinculado",
-        "notInstalled": "Orca não instalado"
       }
-    },
-    "sharedLinks": {
-      "title": "Links compartilhados",
-      "bots": "Bots",
-      "description": "Links que você publicou."
     }
   },
   "sourceControl": {
@@ -7468,7 +7345,6 @@
   "bots": {
     "link": {
       "updateOrca": "Atualize o Orca",
-      "openRequestFailed": "Não foi possível abrir o pedido",
       "botNotFound": "Bot não encontrado",
       "openOn": "Abrir {{name}} em",
       "pairTitle": "Emparelhar um computador",
@@ -7503,12 +7379,6 @@
       "unavailableTitle": "Atividade indisponível"
     },
     "settings": {
-      "remove": "Remover",
-      "removeName": "Remover {{name}}",
-      "declineName": "Recusar {{name}}",
-      "reviewName": "Revisar {{name}}",
-      "removeConfirmTitle": "Remover {{name}}?",
-      "removeConfirmMessage": "{{name}} não poderá mais pedir nada a {{botName}}.",
       "active": "Ativo",
       "activeDetail": "Responde a mensagens e executa automações.",
       "permissions": "Permissões",
@@ -7531,25 +7401,13 @@
       "schedule": "Programação",
       "items": "Itens",
       "access": "Acesso",
-      "whoCanAsk": "Quem pode pedir",
       "deleteBot": "Excluir bot…",
-      "accountChecking": "Verificando…",
-      "signedOut": "Sessão do Orca encerrada",
-      "orcaAccount": "Conta do Orca",
       "folder": "Pasta",
       "copyPath": "Copiar caminho",
       "pathCopied": "Caminho copiado",
-      "withAccess": "{{service}}: {{people}} com acesso",
-      "requests_one": "{{count}} pedido",
-      "requests_other": "{{count}} pedidos",
-      "onlyYou": "Só você",
       "model": "Modelo",
       "effort": "Esforço",
       "modelDefault": "Padrão",
-      "signInChanged": "O login do Orca mudou",
-      "whoCanAskName": "Quem pode pedir para {{name}}",
-      "you": "Você",
-      "owner": "Proprietário",
       "soulAndMemory": "Alma e memória",
       "memoryFiles_many": "{{count}} arquivos",
       "memoryFiles_one": "{{count}} arquivo",
@@ -7573,7 +7431,6 @@
       "deleteDetailNoPath": "A pasta dele continua em {{host}}, com a alma e a memória.",
       "backToAgent": "Voltar para Agente e modelo",
       "useChatDefaults": "Usar os padrões dos chats",
-      "requests_many": "{{count}} pedidos",
       "tidyEveryDayLine": "Todos os dias após {{time}}",
       "tidyEveryWeekLine": "A cada 7 dias após {{time}}"
     },
@@ -7622,14 +7479,8 @@
     },
     "connectorOffer": {
       "connected": "Conectado",
-      "paused": "Pausado até {{host}} fazer login no Orca.",
       "onComputer": "Conecte-o no Orca do seu computador, pelo cartão neste chat.",
-      "addGitHubAccess": "Adicione repositórios ou organizações no Orca do seu computador, pelo cartão neste chat.",
-      "addWorkspace": "Adicione outro workspace no Orca do seu computador, pelo cartão neste chat.",
-      "slack": "Converse com o bot em canais e mensagens diretas do Slack.",
       "google": "Deixe o bot trabalhar no seu Gmail, Agenda e Drive e inicie automações em novos e-mails.",
-      "linear": "Passe issues ao bot mencionando-o com @ ou atribuindo a ele, e inicie automações em eventos do Linear.",
-      "github": "Passe trabalho ao bot mencionando-o com @ e inicie automações em eventos do GitHub.",
       "heading": "Conectar um serviço",
       "connect": "Conectar {{service}}"
     },
@@ -8477,7 +8328,6 @@
       "whereItRuns": "{{need}} · abra onde ele é executado",
       "actionFor": "{{action}}: {{title}}",
       "open": "Abrir",
-      "access": "{{person}} pediu acesso",
       "fixConnector": "Abrir {{name}}",
       "pairedAsk": "{{from}} quer enviar mensagens para {{name}}",
       "connectorFix": "Entre ou corrija",
@@ -8490,96 +8340,6 @@
       "alreadySent": "Já foi enviado.",
       "questionWithCount": "{{question}} · {{count}} perguntas"
     },
-    "access": {
-      "titleOne": "Conceder a {{person}} acesso a {{name}}?",
-      "titleMany": "Conceder a {{count}} pessoas acesso a {{name}}?",
-      "place": "{{connector}} ({{workspace}})",
-      "confirmWarning": "Quem receber acesso vai agir como você. Dispositivo: {{computer}}.",
-      "confirmComputer": "Executar comandos e alterar arquivos",
-      "confirmNoApprovals": "Age sem perguntar antes",
-      "confirmMaySkipApprovals": "Pode agir sem perguntar antes",
-      "confirmApproveOne": "{{person}} pode aprovar as solicitações dele",
-      "confirmApproveMany": "Eles podem aprovar as solicitações dele",
-      "confirmGoogle": "Usar sua conta do Google",
-      "confirmGitHub": "Comentar e fazer push no GitHub como você",
-      "confirmLinear": "Atualizar issues do Linear como você",
-      "descriptionOne": "{{person}} poderá pedir para {{name}} pelo {{place}} e, por meio dele, trabalhar em {{computer}} como você: executar comandos, abrir e alterar arquivos, usar suas contas conectadas e aprovar as solicitações dele.",
-      "account": "Conta do {{connector}} da pessoa: {{identity}}",
-      "yourAccess": "As solicitações usam o seu acesso, não o de quem pede. Tudo o que {{name}} puder fazer {{there}} pode ser pedido a ele.",
-      "removeAnyTime": "Você pode removê-los de Quem pode pedir a qualquer momento.",
-      "thisComputer": "este computador",
-      "here": "aqui",
-      "thisServer": "este servidor",
-      "executionComputer": "o computador em que este agente é executado",
-      "there": "lá",
-      "confirm": "Conceder acesso",
-      "heading": "Pedindo acesso",
-      "decline": "Recusar",
-      "review": "Revisar…",
-      "full": "Remova alguém antes de adicionar {{person}}.",
-      "decideFailed": "Não foi possível salvar sua resposta. Tente novamente.",
-      "whoCanAsk": "Quem pode pedir para {{name}}",
-      "summaryOnlyYou": "Apenas você pode pedir para {{name}}.",
-      "summaryOne": "Você e {{person}} podem pedir para {{name}}.",
-      "summarySome": "Você, {{people}} e {{last}} podem pedir para {{name}}.",
-      "summaryMany": "Você e {{count}} outras pessoas podem pedir para {{name}}.",
-      "controlNone": "Qualquer pessoa que você adicionar pode usar {{name}} para trabalhar em {{computer}} como você: executar comandos, abrir e alterar arquivos e usar suas contas conectadas.",
-      "controlOne": "{{person}} pode usar {{name}} para trabalhar em {{computer}} como você: executar comandos, abrir e alterar arquivos e usar suas contas conectadas.",
-      "controlMany": "Eles podem usar {{name}} para trabalhar em {{computer}} como você: executar comandos, abrir e alterar arquivos e usar suas contas conectadas.",
-      "reachHeading": "O que {{name}} pode acessar",
-      "reachComputer": "Seus arquivos, comandos e contas em {{computer}}",
-      "reachComputerDetail": "Como você, na medida em que a permissão abaixo permitir.",
-      "reachPermission": "Novas conversas começam em {{mode}}",
-      "reachPermissionUnknown": "Novas conversas começam a partir da sua configuração de permissão do chat",
-      "permissionFellBack": "{{agent}} não tem o modo {{mode}}, então {{name}} usa Pedir aprovação.",
-      "codexAsk": "Sandbox do Codex: somente leitura até que uma solicitação seja aprovada.",
-      "codexOwnSandbox": "Codex usa sua sandbox configurada.",
-      "codexNoSandbox": "Sem sandbox do Codex.",
-      "whoeverAskedApproves": "Se perguntar, quem pediu pode aprovar.",
-      "reachLinear": "Comentar, atualizar e criar issues do Linear como você",
-      "reachSlack": "Postar no Slack como {{name}}",
-      "reachGitHub": "Comentar, revisar e fazer push no GitHub como você",
-      "reachGoogleEmail": "Ler e enviar seu e-mail",
-      "reachGoogleCalendar": "Usar sua agenda",
-      "reachGoogleDrive": "Usar seus arquivos do Drive",
-      "reachGoogleDocs": "Ler e editar seus Docs",
-      "reachGoogleSheets": "Ler e editar suas Planilhas",
-      "reachGoogleUnknown": "Sua conta do Google, na medida em que você permitiu ao entrar",
-      "trust": "Adicione apenas pessoas em quem você confiaria no seu teclado.",
-      "adviceHeading": "Antes de compartilhar",
-      "fixOnlyMe": "Mantenha {{name}} só para você",
-      "fixOnlyMeDetail": "Remove as pessoas que você adicionou aqui.",
-      "fixOnlyMeAction": "Manter só para mim",
-      "fixGoogle": "Desativar Google para {{name}}",
-      "fixGoogleDetail": "Para todos, inclusive você, a partir da próxima solicitação dele ao Google.",
-      "fixGoogleAction": "Desativar",
-      "fixGoogleDone": "Google está desativado para {{name}}.",
-      "fixAsk": "Iniciar novas conversas em Pedir aprovação",
-      "fixAskDetail": "{{name}} pede aprovação antes de mais etapas do trabalho. Quem pediu ainda pode aprovar. Conversas já abertas mantêm a permissão atual.",
-      "fixAskDetailCodex": "O Codex passa a trabalhar em modo somente leitura até que uma solicitação seja aprovada. Quem pediu ainda pode aprovar. Conversas já abertas mantêm a permissão atual.",
-      "fixAskAction": "Alternar",
-      "fixOnlyMeConfirm": "Manter {{name}} só para você?",
-      "fixOnlyMeConfirmDetail": "{{name}} não vai mais receber pedidos de {{people}}. Para dar acesso de novo, você precisará confirmar primeiro.",
-      "fixAskConfirm": "Iniciar novas conversas em Pedir aprovação?",
-      "fixOnlyMeFailed": "Não foi possível remover {{names}}. Tente novamente.",
-      "fixAskDone": "Novas conversas começam em Pedir aprovação.",
-      "undo": "Desfazer",
-      "separateBot": "Um bot separado para a equipe tem permissão, opção do Google e ferramentas próprias. Ele continua sendo executado em {{computer}} como você.",
-      "newBot": "Novo bot…",
-      "whatTheyCanDo": "O que {{person}} pode fazer",
-      "reject": "Rejeitar",
-      "controlBrief": "Quem tem acesso pode agir como você aqui.",
-      "controlBriefIfAdded": "Qualquer pessoa que você adicionar pode agir como você aqui.",
-      "controlBriefOnHost": "Quem tem acesso pode agir como você. Dispositivo: {{computer}}.",
-      "controlBriefIfAddedOnHost": "Qualquer pessoa que você adicionar pode agir como você em {{computer}}.",
-      "yourComputer": "seu computador"
-    },
-    "accessDecide": {
-      "expired": "Esta solicitação já foi respondida ou expirou.",
-      "grantedNotAdded": "O acesso foi concedido, mas {{person}} ainda não está na lista. O Orca vai adicionar essa pessoa.",
-      "signedOut": "Entre no Orca no seu computador para responder às solicitações.",
-      "whatTheyCanDoMany": "O que eles podem fazer"
-    },
     "waits": {
       "cancel": "Cancelar",
       "cancelNamed": "Parar de esperar por {{name}}",
@@ -8587,158 +8347,10 @@
       "until": "Até {{time}}"
     },
     "webhooks": {
-      "copiedUrl": "URL copiada",
-      "copyFailed": "Não foi possível copiar. Tente novamente.",
-      "resume": "Retomar",
-      "pause": "Pausar",
-      "more": "Mais ações",
-      "orphanedNote": "O Orca de {{bot}} não lista mais esta automação, então as chamadas não são executadas.",
-      "url": "URL",
-      "copy": "Copiar",
-      "copyUrl": "Copiar URL",
-      "checksLabel": "Checks",
-      "starts": "Inicia",
-      "onlyWhen": "Só quando",
-      "editInChat": "Editar no chat",
-      "editDraft": "Altere quando “{{automation}}” é executada: ",
-      "quotes": "Trechos",
-      "sample": {
-        "send": "Enviar uma chamada de amostra",
-        "note": "Uma amostra inicia uma execução real.",
-        "sent": "Chamada de amostra enviada"
-      },
-      "rotate": {
-        "open": "Rotacionar chave…",
-        "confirm": "Rotacionar chave",
-        "note": "A URL recebe uma nova chave. Atualize todos os remetentes com ela.",
-        "overlap": "Manter a chave antiga funcionando por 24 horas",
-        "overlapNote": "Os remetentes continuam funcionando enquanto você os atualiza.",
-        "stop": "Desativar a chave antiga agora",
-        "stopCancels_one": "Para uma chave vazada. {{count}} chamada em espera que ela deixou passar é cancelada.",
-        "stopCancels_other": "Para uma chave vazada. {{count}} chamadas em espera que ela deixou passar são canceladas.",
-        "stopNote": "Para uma chave vazada.",
-        "done": "Chave rotacionada. Copie a nova URL.",
-        "action": "Rotacionar",
-        "stopCancels_many": "Para uma chave vazada. {{count}} chamadas em espera que ela deixou passar são canceladas."
-      },
-      "secret": {
-        "add": "Adicionar segredo de assinatura…",
-        "generatedTitle": "Segredo de assinatura pronto",
-        "done": "Concluído",
-        "copy": "Copiar segredo",
-        "copied": "Segredo copiado",
-        "changeTitle": "Alterar segredo de assinatura",
-        "addTitle": "Adicionar segredo de assinatura",
-        "sender": "Remetente",
-        "modeGenerate": "O Orca cria um",
-        "modePaste": "Colar o do remetente",
-        "generateNote": "O Orca cria este segredo. Depois você o copia no {{sender}}.",
-        "paste": "Segredo do {{sender}}",
-        "save": "Salvar",
-        "saved": "Segredo de assinatura salvo",
-        "copyInto": "Copie-o nas configurações de webhook do {{sender}}.",
-        "title": "Segredo de assinatura",
-        "create": "Criar",
-        "changeOpen": "Alterar segredo de assinatura…",
-        "back": "Voltar para o segredo de assinatura"
-      },
-      "delete": {
-        "open": "Excluir hook…",
-        "title": "Excluir o webhook de “{{automation}}”?",
-        "note": "A URL dele para de funcionar e as chamadas ainda pendentes são canceladas. Um novo webhook recebe uma nova URL.",
-        "confirm": "Excluir webhook",
-        "done": "Webhook excluído",
-        "withAutomation": {
-          "title": "Excluir “{{automation}}” e seu webhook?",
-          "note": "Nada mais inicia esta automação, então ela é excluída com seu histórico de execuções. A URL do webhook para de funcionar, e as chamadas ainda em espera são canceladas.",
-          "confirm": "Excluir ambos"
-        }
-      },
-      "recentCalls": "Chamadas recentes",
-      "showFewer": "Mostrar menos",
-      "showAll": "Mostrar tudo",
-      "noCalls": "Ainda não há chamadas.",
-      "cancel": "Cancelar",
-      "lastCallLower": "última chamada {{ago}}",
-      "noCallsLower": "ainda sem chamadas",
-      "status": {
-        "on": "Ativado",
-        "noCalls": "Ainda não há chamadas",
-        "paused": "Pausado",
-        "receiving": "Recebendo"
-      },
-      "hookCount_one": "{{count}} hook",
-      "hookCount_other": "{{count}} hooks",
       "name": "Webhooks",
-      "addInChat": "Adicionar no chat",
-      "setUpDraft": "Configure um webhook que ",
-      "resumed": "Webhook retomado",
-      "paused": "Webhook pausado",
-      "resultsToChat": "resultados para o chat",
-      "resultsToThread": "resultados para a thread do evento",
-      "resultsNowhere": "resultados não enviados",
-      "resultsToPlace": "resultados para {{place}}",
-      "checks": {
-        "key": "A chave na URL ou no cabeçalho",
-        "generated": "Assinatura do {{sender}}, com o segredo de assinatura dele",
-        "pasted": "Assinatura do {{sender}}, com seu segredo do {{sender}}"
-      },
-      "where": {
-        "is": "é {{values}}",
-        "isNot": "não é {{values}}",
-        "contains": "contém {{values}}",
-        "exists": "está presente",
-        "missing": "está ausente",
-        "text": "o corpo contém “{{text}}”",
-        "subject": "é sobre {{subject}}",
-        "and": ", e "
-      },
-      "everyCall": "Toda chamada",
-      "hostOffline": "O computador de {{bot}} está offline",
       "errors": {
-        "notFound": "Este webhook foi excluído.",
-        "unavailable": "Os webhooks não estão disponíveis no momento."
-      },
-      "calls": {
-        "run": "execução nº {{number}}",
-        "chat": "Chat",
-        "runIn": "execução nº {{number}} em {{place}}",
-        "refused": "Recusado ×{{count}}",
-        "refusedDetail": "chave ou assinatura errada · nada guardado",
-        "overBudget": "Acima do orçamento ×{{count}}",
-        "overBudgetDetail": "chamadas demais · nada guardado",
-        "duplicate": "Duplicado ×{{count}}",
-        "duplicateDetail": "já recebido",
-        "sample": "amostra",
-        "queued": "Na fila",
-        "queuedDetail": "aguardando o computador de {{bot}}",
-        "delivered": "Entregue",
-        "deliveredDetail": "no computador de {{bot}}",
-        "ignored": "Ignorado",
-        "ignoredDetail": "não atendeu a Só quando",
-        "paused": "Pausado",
-        "pausedDetail": "nada iniciado",
-        "cancelled": "Cancelado",
-        "cancelledDetail": "pausado, rotacionado ou excluído antes",
-        "waiting": "Em espera",
-        "waitingDetail": "pelo limite de execuções por hora",
-        "started": "Iniciado",
-        "folded": "Agrupado",
-        "foldedDetail": "contado, não mostrado à execução",
-        "refusedOne": "Recusado",
-        "missed": "Ignorado",
-        "missedDetail": "fora da tolerância de execuções perdidas da automação",
-        "unavailable": "Indisponível",
-        "completed": "Concluído",
-        "failed": "Falhou",
-        "unverifiable": "Não verificável",
-        "unverifiableDetail": "Não é possível acessar o computador de {{bot}}"
-      },
-      "copiedKey": "Chave copiada",
-      "back": "Voltar para Webhooks",
-      "hookCount_many": "{{count}} hooks",
-      "needsNewerOrca": "Os webhooks requerem uma versão mais recente.",
-      "startsAutomation": "“{{automation}}” · {{results}}"
+        "unavailable": "Esta versão do OrcaX não oferece suporte a webhooks."
+      }
     },
     "errors": {
       "generic": "Algo deu errado. Tente novamente."
@@ -8780,9 +8392,6 @@
       "toolsOne": "1 servidor MCP: {{names}}",
       "toolsMany": "{{count}} servidores MCP: {{names}}"
     },
-    "accessRequest": {
-      "review": "Revisão"
-    },
     "picture": {
       "invalid": "Não foi possível usar essa imagem. Escolha uma imagem PNG ou JPG.",
       "permissionDenied": "Permissão de acesso às fotos negada",
@@ -8816,8 +8425,7 @@
       "colorInk": "Tinta",
       "title": "Nome e imagem",
       "mascot": "Mascote",
-      "choosePhoto": "Escolher em Fotos",
-      "slackToo": "Também altera a imagem do seu bot no Slack."
+      "choosePhoto": "Escolher em Fotos"
     },
     "agentSwitch": {
       "title": "Mudar {{name}} para {{agent}}?",
@@ -9288,9 +8896,6 @@
       "filter": "Filtro",
       "filterActive": "Filtro, {{filter}}",
       "all": "Todos os apps",
-      "webhooks": {
-        "line": "Eventos de qualquer ferramenta ou script"
-      },
       "category": {
         "coding": "Programação",
         "chat": "Chat",
@@ -9318,177 +8923,6 @@
       "appsCaption": "Apps",
       "addByUrl": "Adicionar por URL"
     },
-    "share": {
-      "receive": {
-        "fromLink": "A partir de um link",
-        "pasteDescription": "Cole um link que alguém compartilhou.",
-        "ask": "Pedir aprovação",
-        "askDetail": "Escolhida para bots criados a partir de um link",
-        "full": "Acesso total",
-        "fullDetail": "Executa comandos sem perguntar",
-        "chatsDetail": "Começa a partir da sua configuração de permissão do chat",
-        "origin": "Do link de {{who}}",
-        "originAnonymous": "De um link compartilhado",
-        "back": "Voltar",
-        "continue": "Continuar",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
-        "link": "Link",
-        "paste": "Colar",
-        "have": "Você já tem este bot",
-        "haveDetail": "{{name}} · criado em {{date}}",
-        "open": "Abrir",
-        "stopped": "Este link não funciona mais",
-        "stoppedDetail": "Peça um novo a quem compartilhou.",
-        "sharedBot": "Bot compartilhado"
-      },
-      "binaryFile": "Não é texto, então não é mostrado.",
-      "linkCopied": "Link copiado",
-      "copyFailed": "Não foi possível copiar o link",
-      "previewChanged": "A prévia mudou. Revise-a antes de publicar.",
-      "movedHere": "Este link foi atualizado em outro lugar.",
-      "shareBot": "Compartilhar bot…",
-      "countOf": "{{picked}} de {{all}}",
-      "removeSecret": "Remova o segredo para publicar",
-      "title": "Compartilhar bot",
-      "noPurpose": "Ainda sem propósito",
-      "linkStatusUnavailable": "Não foi possível verificar o link de compartilhamento",
-      "updatedJustNow": "Atualizado agora mesmo",
-      "publishedJustNow": "Publicado agora mesmo",
-      "description": "Qualquer pessoa com o link pode fazer uma cópia.",
-      "updatedAt": "Atualizado em {{date}}",
-      "upToDate": "Em dia",
-      "changedSince": "Bot alterado desde então",
-      "copyLink": "Copiar link",
-      "secretFoundTitle": "Segredo encontrado",
-      "secretWhere": "{{flag}} em {{where}}, linha {{line}}",
-      "view": "Ver",
-      "nextUpdate": "Próxima atualização",
-      "sameLink": "Vai para o mesmo link. Cópias já feitas permanecem como estão.",
-      "none": "Nenhum",
-      "soul": "Alma",
-      "skills": "Skills",
-      "automations": "Automações",
-      "tools": "Ferramentas",
-      "includeMemory": "Incluir memória",
-      "notIncluded": "Não incluído",
-      "setupNote": "Nota de configuração",
-      "add": "Adicionar",
-      "safetyCheck": "Verificação de segurança",
-      "done": "Concluído",
-      "waitingSignIn": "Aguardando login no seu navegador",
-      "signInFor": "Conecta {{host}} ao Orca.",
-      "cancelSignIn": "Cancelar login",
-      "signIn": "Entre no Orca para compartilhar.",
-      "signInToPublish": "Entrar para publicar",
-      "reload": "Recarregar",
-      "updateLink": "Atualizar link",
-      "publishLink": "Publicar link",
-      "previewFile": "Visualizar {{name}}",
-      "outsideSkillWith": "De fora de {{project}} · {{description}}",
-      "outsideSkill": "De fora de {{project}}",
-      "duplicateSkill": "Mesmo nome, em {{folder}} · não compartilhada",
-      "all": "Todos",
-      "memoryLimit": "Até {{count}} arquivos",
-      "flagOnLine": "{{flag}} na linha {{line}}",
-      "memory": "Memória",
-      "review": {
-        "notIncluded": "Não incluído",
-        "reviewAgain": "Revisar de novo",
-        "accounts": "Contas para conectar",
-        "leftOut": "Deixado de fora",
-        "none": "Nenhum",
-        "byline": "{{who}} · {{date}} · Não revisado",
-        "someone": "Alguém",
-        "oneNote": "1 nota",
-        "notes": "{{count}} notas",
-        "updated": "{{who}} atualizou este bot. Revise de novo.",
-        "theSharer": "Quem compartilhou",
-        "createBot": "Criar bot…",
-        "contact": "Permitir contato com {{host}}",
-        "files": "{{count}} arquivos",
-        "flagLine": "{{flag}}, linha {{line}}",
-        "off": "Desativada",
-        "suggested": "Sugerido · {{when}}",
-        "memoryIndex": "Seu índice de memória, com as notas compartilhadas",
-        "flagIn": "{{flag}} em {{where}}",
-        "files_one": "{{count}} arquivo",
-        "files_many": "{{count}} arquivos",
-        "files_other": "{{count}} arquivos"
-      },
-      "lines": "{{count}} linhas",
-      "backToSharing": "Voltar para Compartilhamento",
-      "backToLinks": "Voltar para Links compartilhados",
-      "manageLinks": "Gerenciar links",
-      "notShared": "Não compartilhado",
-      "loadingLinks": "Carregando links compartilhados…",
-      "isShared": "{{name}} está compartilhado",
-      "stopSharing": "Parar de compartilhar",
-      "stopTitle": "Parar de compartilhar {{name}}?",
-      "stopDescription": "O link para de funcionar.",
-      "stopping": "Parando…",
-      "stopped": "Compartilhamento de {{name}} interrompido",
-      "moreActions": "Mais ações para {{name}}",
-      "noLinks": "Nenhum link de bot. Compartilhe um bot pelas configurações dele.",
-      "error": {
-        "blocked": "Foi encontrado um segredo no conteúdo a ser compartilhado. Remova-o e tente novamente.",
-        "noteSecret": "A nota de configuração parece conter um segredo. Remova-o e tente novamente.",
-        "expired": "Esta prévia de compartilhamento expirou. Abra Compartilhar bot de novo.",
-        "prepareAgain": "Este bot foi compartilhado de outra janela enquanto isso. Abra Compartilhar bot de novo.",
-        "stopped": "Este link foi desativado. Publique para criar um novo link.",
-        "moved": "Este link foi atualizado em outro lugar. Abra Compartilhar bot de novo para vê-lo.",
-        "unavailable": "O Orca Cloud ainda não aceita compartilhamentos de bots.",
-        "avatarRefused": "O Orca Cloud recusou a imagem do bot. Escolha outra imagem e tente novamente.",
-        "tooLarge": "Este bot é grande demais para compartilhar. Deixe de fora parte da memória ou das skills e tente novamente.",
-        "unreachable": "Não foi possível acessar o Orca Cloud. Verifique sua conexão e tente novamente.",
-        "newerSchema": "Atualize o Orca para abrir este bot compartilhado.",
-        "packageInvalid": "Não foi possível abrir este bot compartilhado. Peça um novo link a quem compartilhou."
-      },
-      "reconnect": "Entre no Orca de novo para compartilhar.",
-      "flag": {
-        "secret": "Segredo",
-        "pipeToShell": "Executa um script baixado",
-        "sudo": "Executa como administrador",
-        "sendsFile": "Envia um arquivo",
-        "hiddenUnicode": "Caracteres ocultos",
-        "runnable": "Arquivo executável"
-      },
-      "secretFound": "1 segredo encontrado",
-      "secretsFound": "{{count}} segredos encontrados",
-      "oneWarning": "1 aviso",
-      "warnings": "{{count}} avisos",
-      "nothingFound": "Nada encontrado",
-      "whereLine": "{{where}}, linha {{line}}",
-      "oneLine": "1 linha",
-      "webhookNotShared": "Webhook · não compartilhado",
-      "commandNotShared": "Comando · não compartilhado",
-      "fileLinkNotShared": "Tem um link simbólico ou físico · não compartilhado",
-      "tooLargeNotShared": "Grande demais · não compartilhado",
-      "unreadableNotShared": "Não pode ser lido · não compartilhado",
-      "overLimitNotShared": "Acima do limite de skills · não compartilhado",
-      "linkNoLongerAvailable": "Este link de compartilhamento não está mais disponível.",
-      "signInOtherSite": "O computador enviou um link de login de outro site, então ele não foi aberto.",
-      "original": {
-        "viewOriginal": "Ver original",
-        "originalGone": "Não está mais disponível",
-        "copiedFrom": "Copiado de {{who}}",
-        "sharedBy": "Compartilhado por {{who}}"
-      },
-      "sameLinkShort": "Cópias já feitas permanecem como estão.",
-      "invite": {
-        "invitedYou": "{{owner}} convidou você",
-        "view": "Ver convite",
-        "sharedWithYou": "{{owner}} compartilhou com você",
-        "ownWorkspace": "Você tem suas próprias conversas, terminais e abas do navegador no computador de {{owner}}, usando as contas de {{owner}}.",
-        "everyoneSeesChats": "Todos com acesso veem todas as conversas de {{name}}.",
-        "pausesThere": "Ele pausa enquanto esse computador está desligado.",
-        "uses": "Usa"
-      },
-      "shareCopy": "Enviar uma cópia…",
-      "sharedBy": "Compartilhado por {{name}}",
-      "requestFailed": "Não foi possível responder à solicitação. Tente novamente.",
-      "accept": "Aceitar",
-      "decline": "Recusar"
-    },
     "settingsPage": {
       "off": "Desativado",
       "lastLooked": "última olhada {{when}}",
@@ -9496,25 +8930,6 @@
       "today": "hoje",
       "yesterday": "ontem",
       "lastTidied": "última arrumação {{when}}"
-    },
-    "whoCanAsk": {
-      "cap": "{{count}} pessoas é o máximo aqui.",
-      "addPeople": "Adicionar pessoas",
-      "addFailed": "Não foi possível adicionar {{names}}.",
-      "fullBot": "Ninguém foi adicionado: com {{names}}, o limite de {{count}} pessoas por bot seria ultrapassado.",
-      "fullWorkspace": "Ninguém foi adicionado: com {{names}}, o limite de {{count}} pessoas deste workspace seria ultrapassado.",
-      "retry": "Tentar novamente",
-      "searching": "Buscando…",
-      "cancel": "Cancelar",
-      "selectedHeading": "Selecionados",
-      "incomplete": "Nem todos estão listados. Busque por nome para encontrar alguém.",
-      "searchIn": "Buscar pessoas em {{workspace}}",
-      "peopleIn": "Pessoas em {{workspace}}",
-      "noOneNamed": "Ninguém chamado “{{query}}” em {{workspace}}",
-      "needsSlack": "Adicione {{name}} ao Slack primeiro para escolher pessoas do seu workspace.",
-      "noMatchDetail": "Membros, convidados e pessoas de outras organizações no Slack de {{workspace}} podem ser adicionados. Qualquer outra pessoa recebe uma nota privada dizendo para falar com você.",
-      "add": "Adicionar",
-      "allAdded": "Quem você encontrou já pode pedir"
     },
     "usageLimit": {
       "continuesAt": "Continua às {{time}}",
@@ -9534,7 +8949,6 @@
       "takesOverList": "Assume {{names}}. Os agentes deles continuam em execução.",
       "runsOn": "Executado em",
       "cantReach": "Não foi possível acessar {{host}}. Escolha outro computador.",
-      "otherAccount": "{{host}} usa a própria conta do Orca ({{email}}). Os bots dele publicam e se conectam com essa conta.",
       "agent": "Agente",
       "computer": "Computador",
       "computerMessage": "Onde o bot é executado.",
@@ -9596,125 +9010,16 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Faça login no Orca Cloud em {{host}} para conectar {{service}}.",
-        "accountChanged": "O login do Orca de {{host}} mudou. Comece de novo.",
-        "notRouted": "A página do {{service}} precisa abrir no navegador do Orca para {{host}}. Reconecte {{host}} e comece de novo.",
-        "updateMobile": "Atualize o Orca Mobile para conectar {{service}} a partir deste telefone."
+        "notRouted": "A página do {{service}} precisa abrir no navegador do Orca para {{host}}. Reconecte {{host}} e comece de novo."
       }
-    },
-    "slack": {
-      "errors": {
-        "notAToken": "Isso não é um refresh token de configuração. Ele começa com xoxe-.",
-        "grantExpired": "O Slack não aceita mais o token deste workspace. Gere um novo e cole-o.",
-        "rateLimited": "Muitas tentativas. Aguarde um minuto e tente novamente.",
-        "slackUnavailable": "O Slack não respondeu. Tente novamente.",
-        "slackRefused": "O Slack se recusou a configurar o app.",
-        "slackRefusedReason": "O Slack se recusou a configurar o app: {{reason}}",
-        "unknownBot": "O Orca Cloud ainda não viu este bot. Tente novamente em um minuto.",
-        "wrongWorkspace": "O app deste bot no Slack está em outro workspace. Remova-o do Slack primeiro.",
-        "notInstalled": "Adicione este bot ao Slack primeiro.",
-        "unreachable": "Não é possível acessar o Orca Cloud. Verifique sua conexão e tente novamente."
-      },
-      "setup": {
-        "checking": "Verificando o Slack…",
-        "isIn": "{{name}} está no Slack",
-        "retry": "Tentar novamente",
-        "connectAnother": "Conectar outro workspace do Slack",
-        "connect": "Conectar Slack",
-        "cancel": "Cancelar",
-        "reconnectShort": "Reconectar",
-        "createShort": "Criar",
-        "settingUp": "Configurando seu app do Slack…",
-        "readyTitle": "Seu app do Slack está pronto",
-        "prepare": "Continue para configurar o app do Slack deste bot e depois aprove-o no Slack.",
-        "continue": "Continuar configuração",
-        "readyDetail": "Aprove-o no Slack para concluir. Se o seu workspace exigir que um administrador aprove novos apps, {{name}} entra quando o app for aprovado.",
-        "approve": "Aprovar no Slack",
-        "waiting": "Aguardando o Slack…",
-        "newLink": "Gerar link novo",
-        "uncertain": "O Slack pode ter criado um app chamado {{name}} que o Orca não consegue usar. Exclua-o nas configurações de apps do Slack se ele estiver lá e configure de novo.",
-        "uncertainChecked": "Verifiquei o Slack: não existe esse app, ou eu o excluí",
-        "again": "Configurar de novo",
-        "tryIt": "Experimente em qualquer canal ou DM",
-        "openInSlack": "Enviar mensagem no Slack",
-        "preview": {
-          "askPlain": "@{{name}} resuma esta thread"
-        },
-        "pick": "Escolha um workspace do Slack.",
-        "another": "Conectar outro workspace"
-      },
-      "connection": {
-        "installedBy": "instalado por {{installer}}",
-        "waiting": "Aguardando a instalação no Slack.",
-        "none": "Ainda não está no Slack.",
-        "unfinished": "A configuração do Slack não terminou.",
-        "removeFromTitle": "Remover {{name}} de {{place}}?",
-        "removeNote": "A remoção interrompe novos trabalhos vindos do Slack. O app não é excluído do Slack.",
-        "removeConfirm": "Remover",
-        "add": "Adicionar ao Slack",
-        "finish": "Concluir configuração",
-        "update": "Atualizar no Slack",
-        "appSettings": "Configurações do app no Slack",
-        "updatePermissions": "Atualizar permissões do Slack…"
-      },
-      "mentionLinePlain": "Mencione @{{name}} em um canal ou DM.",
-      "replies": "Respostas",
-      "postAs": {
-        "title": "Publicar como",
-        "changeOn": "Altere em {{host}}",
-        "orcaUser": "Usuário do Orca",
-        "viaOrca": "{{name}} (via Orca)",
-        "sample": "Pode publicar depois disso",
-        "linePlain": "Quando você responde a uma thread do Slack pelo Orca, a resposta é publicada como {{name}}.",
-        "approve": "Aprovar no Slack",
-        "waitingOn": "Mudar para {{name}} exige que {{installer}} aprove no Slack.",
-        "waiting": "Mudar para {{name}} exige aprovação no Slack."
-      },
-      "token": {
-        "open": "Obter token de configuração",
-        "step1": "Nas configurações do app no Slack, encontre “Your App Configuration Tokens” e escolha Generate Token.",
-        "step2": "Selecione o workspace do seu bot.",
-        "step3": "Copie o Refresh Token e cole abaixo.",
-        "label": "Refresh token de configuração",
-        "paste": "Colar",
-        "accessPasted": "Esse é o Access Token. Copie o Refresh Token, o que fica ao lado.",
-        "kept": "O Orca Cloud mantém este token criptografado para que seus próximos bots neste workspace possam reutilizá-lo.",
-        "step2Title": "Escolher o workspace",
-        "step3Title": "Colar o Refresh Token"
-      },
-      "problem": {
-        "otherUser": "Outra conta do Slack aprovou a conexão.",
-        "otherUserNext": "Alguém conectado a outra conta do Slack aprovou o link do Slack, então {{bot}} não pode agir como você. Gere um novo link e aprove-o enquanto estiver conectado à sua própria conta do Slack.",
-        "expired": "O login do Slack não terminou.",
-        "expiredNext": "O link do Slack expirou antes de alguém aprovar a conexão.",
-        "code": "Código",
-        "computer": "Computador",
-        "workspace": "Workspace"
-      },
-      "reconnect": {
-        "whyNeeded": "O Orca não tem um token do Slack válido para este workspace.",
-        "continue": "Continuar",
-        "stopped": "O Slack deixou de aceitar o token que {{host}} usa."
-      }
-    },
-    "cloudSignIn": {
-      "paused": "Em pausa até fazer login",
-      "needsSignIn": "Login necessário"
     },
     "connectors": {
       "back": "Voltar para Conectores",
-      "addOrg": "Adicionar organização",
-      "addWorkspace": "Adicionar workspace",
-      "addAnotherWorkspace": "Adicionar outro workspace",
-      "backShort": "Voltar",
-      "addGitHubAccess": "Adicionar repositórios ou organizações",
-      "addBack": "Adicionar de volta",
-      "addBackNamed": "Adicionar {{name}} de volta"
+      "backShort": "Voltar"
     },
     "connector": {
       "titleSeparator": " · ",
-      "actions": "Ações de {{name}}",
-      "removeFrom": "Remover de {{place}}…"
+      "actions": "Ações de {{name}}"
     },
     "composio": {
       "viaComposio": "via Composio",
@@ -9756,10 +9061,6 @@
     "setup": {
       "for": "para {{name}}",
       "copyHowToAsk": "Copiar {{text}}"
-    },
-    "settingsView": {
-      "sharing": "Compartilhamento",
-      "sharingOn": "Ativado"
     },
     "memory": {
       "source": "De {{source}}",
@@ -9816,130 +9117,15 @@
       "remove": "Remover",
       "removeProject": "Remover {{project}}"
     },
-    "linear": {
-      "whoCanAsk": {
-        "needsSetup": "Conclua a configuração para vincular sua conta do Linear em {{workspace}} e depois escolha as pessoas aqui.",
-        "noMatchDetail": "Membros e convidados do Linear de {{workspace}} podem ser adicionados. Qualquer outra pessoa recebe uma resposta pública dizendo para falar com você."
-      },
-      "errors": {
-        "off": "O Linear chega em breve.",
-        "replaced": "O Linear não concluiu. Uma conexão mais recente com o Linear ou o GitHub pode ter substituído esta. Comece de novo.",
-        "wrongAccount": "Este login foi iniciado em outra conta do Orca. Conecte o Linear novamente a partir desta.",
-        "alreadyLinked": "Esta conta do Orca está vinculada a outro usuário do Linear nesse workspace. Desvincule-a pelo ⋯ na página do Linear primeiro.",
-        "notAMember": "Apenas membros plenos do workspace do Linear podem escolher pessoas dele.",
-        "rateLimited": "Muitas tentativas. Aguarde um minuto e tente novamente.",
-        "unavailable": "O Linear não respondeu. Tente novamente."
-      },
-      "connection": {
-        "removeNote": "As pessoas em {{workspace}} não podem mais passar issues para ele, e a lista de pessoas do Linear dele é limpa. O Orca continua instalado lá.",
-        "removeConfirm": "Remover",
-        "finishSetup": "Concluir configuração"
-      },
-      "howToAskPlain": "Mencione @Orca {{handle}} em uma issue ou adicione o rótulo bot:{{handle}}.",
-      "setup": {
-        "isOn": "{{name}} está no Linear",
-        "checking": "Verificando o Linear…",
-        "retry": "Tentar novamente",
-        "install": "O Orca ainda não está instalado em {{workspace}}. Um administrador do Linear o instala uma vez para todos.",
-        "copyForAdmin": "Copiar link para o administrador",
-        "installing": "Aguardando a instalação…",
-        "copied": "Link copiado.",
-        "connectTitle": "Conectar Linear",
-        "close": "Fechar",
-        "tryIt": "Experimente em qualquer issue do Linear",
-        "orLabelLine": "Ou adicione o rótulo {{label}}."
-      },
-      "connect": {
-        "another": "Usar outro workspace",
-        "stuck": "Travou em uma página do Linear que diz “Could not find OAuth client”? O app do Orca no Linear ainda não está liberado para este workspace. Um administrador do workspace dono do app precisa torná-lo público.",
-        "pick": "Escolha um workspace do Linear.",
-        "handoffPick": "Escolha o workspace e depois Authorize.",
-        "signIn": "Entrar no Linear",
-        "pickSubtitle": "Escolha o workspace em que {{name}} trabalha"
-      },
-      "address": "linear.app/{{urlKey}}",
-      "account": {
-        "unlink": "Desvincular conta do Linear",
-        "reconnect": "Reconectar"
-      }
-    },
-    "github": {
-      "whoCanAsk": {
-        "needsSetup": "Conclua a configuração para vincular sua conta do GitHub e depois escolha as pessoas aqui.",
-        "exactOnly": "O GitHub só encontra pessoas pelo nome de usuário exato.",
-        "search": "Buscar por nome de usuário do GitHub",
-        "found": "Pessoas no GitHub",
-        "noUser": "Nenhum usuário do GitHub chamado “{{query}}”",
-        "typeUsername": "Digite um nome de usuário do GitHub"
-      },
-      "errors": {
-        "off": "O GitHub chega em breve.",
-        "replaced": "O GitHub não concluiu. Uma conexão mais recente com o Linear ou o GitHub pode ter substituído esta. Comece de novo.",
-        "wrongAccount": "Este login foi iniciado em outra conta do Orca. Entre com o GitHub novamente nesta conta.",
-        "alreadyLinked": "Esta conta do Orca está vinculada a outro usuário do GitHub. Desvincule-a pelo ⋯ na página do GitHub primeiro.",
-        "unavailable": "O GitHub não respondeu. Tente novamente."
-      },
-      "setup": {
-        "isOn": "{{name}} está no GitHub",
-        "repositories": "Repositórios",
-        "checking": "Verificando o GitHub…",
-        "retry": "Tentar novamente",
-        "installing": "Aguardando a instalação ou a aprovação de um proprietário da organização…",
-        "install": "Instalar o app Orca",
-        "finish": "Concluído",
-        "connectTitle": "Conectar GitHub",
-        "close": "Fechar",
-        "tryIt": "Experimente em qualquer issue ou PR",
-        "preview": {
-          "ask": "revise este PR"
-        },
-        "pushesOnHost": "{{name}} faz push de código a partir de {{host}} com o login git de lá."
-      },
-      "connection": {
-        "removeNote": "As pessoas não podem mais pedir nada a ele no GitHub, e a lista de pessoas do GitHub dele é limpa. O app Orca continua instalado.",
-        "removeConfirm": "Remover",
-        "finishSetup": "Concluir configuração",
-        "refresh": "Atualizar",
-        "addAnotherAccount": "Adicionar outra conta"
-      },
-      "allRepositories": "Todos os repositórios de {{account}}",
-      "account": {
-        "unlink": "Desvincular conta do GitHub",
-        "reconnect": "Reconectar"
-      },
-      "howToAskPlain": "Mencione {{mention}} {{handle}} … em uma issue ou um pull request.",
-      "addMore": "Adicionar repositórios ou uma organização",
-      "checkingInstalls": "Verificando alterações no GitHub…",
-      "connect": {
-        "readsOnly": "O Orca lê apenas seu nome de usuário e ID do GitHub.",
-        "requested": "Foi solicitado a um proprietário da organização que aprove o app Orca.",
-        "notInstalled": "O app Orca ainda não está em nenhum dos seus repositórios.",
-        "handoffPick": "Entre e escolha os repositórios.",
-        "signIn": "Entrar no GitHub",
-        "pickSubtitle": "Escolha os repositórios em que ele pode trabalhar",
-        "ipAllowList": "A lista de IPs permitidos da sua organização bloqueia o Orca. Nas configurações da sua organização no GitHub, em IP allow list, ative \"Enable IP allow list configuration for installed GitHub Apps\"."
-      },
-      "allRepositoriesShort": "todos os repositórios",
-      "ghSignedOut": {
-        "line": "O gh está desconectado em {{host}}. Execute gh auth login lá.",
-        "copy": "Copiar {{text}}"
-      }
-    },
     "connect": {
-      "finishOnHost": "Termine de conectar o {{service}} no Orca em {{host}}.",
-      "otherComputer": "Um bot em outro computador",
-      "askEachTime": "Perguntar qual bot",
       "account": "Conta",
-      "linkedAs": "Vinculada como",
-      "defaultBot": "Bot padrão para meus pedidos",
       "opensOnHost": "Abre no navegador do Orca em {{host}}.",
-      "signedInAs": "Conectado como {{who}}",
       "continueOn": "Continuar em {{host}}",
       "openSignInPage": "Abrir página de login",
       "cancel": "Cancelar",
       "signInTo": "Entrar no {{app}}",
       "updatesWhenDone": "Isto é atualizado quando você terminar.",
-      "turnOnShort": "Ativar"
+      "waitingSignIn": "Aguardando login no seu navegador"
     },
     "google": {
       "isOn": "Google ativado para {{name}}",
@@ -10072,25 +9258,7 @@
       "reorderTitle": "Reordenar bots",
       "reorder": "Reordenar…"
     },
-    "shared": {
-      "chatOf": "{{name}} · Compartilhado por {{owner}}",
-      "offline": "O computador de {{owner}} está offline. As mensagens aguardam e são enviadas quando ele voltar.",
-      "back": "Voltar para bots",
-      "removedTitle": "Você não tem mais acesso a {{name}}",
-      "removedTitleUnnamed": "Você não tem mais acesso a este bot",
-      "removedBody": "{{owner}} parou de compartilhá-lo com você.",
-      "backToBots": "Voltar para bots",
-      "newChat": "Novo chat",
-      "yourChats": "Seus chats",
-      "backLabel": "Bots",
-      "reconnecting": "Reconectando ao computador de {{owner}}…"
-    },
-    "newAgentChatUnavailable": "Indisponível",
-    "sharedAgents": {
-      "ownerOffline": "O computador de {{ownerName}} está offline",
-      "unshared": "Este agente não está mais compartilhado.",
-      "notSent": "Não enviado; tente novamente."
-    }
+    "newAgentChatUnavailable": "Indisponível"
   },
   "hostMutation": {
     "renameOffline": "{{host}} está offline. Seu texto fica aqui até que você possa salvar.",
@@ -10340,8 +9508,6 @@
     "antigravityKeychainUnanswered": "O chaveiro não respondeu. Desbloqueie-o e tente novamente.",
     "antigravityKeychainDenied": "O acesso do Orca ao login do agy no chaveiro foi negado. Permita quando solicitado para mostrar ou trocar de conta.",
     "antigravityMultipleSignInRequests": "O Antigravity iniciou mais de uma solicitação de login do Google.",
-    "orcaAccountOrgPolicyInvalid": "Este dispositivo tem uma política de organização inválida ({{error}}). Entre em contato com seu administrador de TI.",
-    "orcaAccountOrgNotApproved": "Este dispositivo é gerenciado pela sua organização. Entre com uma conta pertencente a uma organização aprovada.",
     "gitAmInProgress": "Conclua ou aborte o git am em andamento antes de fazer commit.",
     "noMergeInProgress": "Não há nenhum merge em andamento.",
     "googleSignInNetwork": "O Orca não conseguiu contatar o Google a partir deste computador. Verifique sua VPN, proxy ou inspeção HTTPS e tente novamente.",
@@ -10372,9 +9538,6 @@
     "piDialogTooLarge": "O Pi solicitou uma caixa de diálogo grande demais ou que excedeu o limite de diálogos abertos, então o Orca a cancelou."
   },
   "activity": {
-    "access": {
-      "title": "{{person}} quer fazer um pedido a {{bot}}"
-    },
     "options": {
       "localClear": "Removido aqui. A sincronização com outros dispositivos não foi confirmada.",
       "clearRead": "Limpar itens lidos"

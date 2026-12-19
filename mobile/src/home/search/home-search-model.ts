@@ -66,10 +66,8 @@ export function homeSearchWorkspaces(
     `${host}\u0000${executionHost ?? LOCAL_EXECUTION_HOST_ID}\u0000${id}`
   const botHomes = new Set<string>()
   for (const row of bots) {
-    if (row.kind !== 'shared') {
-      const home = botHomeWorktreeId(row.kind === 'bot' ? row.bot : row.group)
-      botHomes.add(keyOf(row.pairedHostId, row.executionHost, home))
-    }
+    const home = botHomeWorktreeId(row.kind === 'bot' ? row.bot : row.group)
+    botHomes.add(keyOf(row.pairedHostId, row.executionHost, home))
   }
   return hosts.flatMap((host) =>
     (worktreeInfo[host.id]?.rows ?? [])

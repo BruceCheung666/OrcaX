@@ -34,13 +34,7 @@ import {
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildRemoteSettingsSections(
-  {
-    isMac,
-    isWebClient,
-    isDev,
-    optInOnlyExperiments,
-    accountSelfDeleteAvailable = false
-  }: SettingsNavigationBuildOptions,
+  { isMac, isWebClient, isDev, optInOnlyExperiments }: SettingsNavigationBuildOptions,
   runtimeEnvironmentsSearchEntry: SettingsNavSection['searchEntries'][number],
   t: Translate = translate
 ): SettingsNavSection[] {
@@ -110,9 +104,7 @@ export function buildRemoteSettingsSections(
               'Low-level compatibility settings for troubleshooting.'
             ),
             icon: Wrench,
-            searchEntries: getAdvancedPaneSearchEntries({
-              includeDeleteAccount: accountSelfDeleteAvailable
-            }),
+            searchEntries: getAdvancedPaneSearchEntries(),
             group: 'advanced'
           }
         ]

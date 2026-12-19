@@ -14,10 +14,7 @@ import { triggerError, triggerMediumImpact } from '../platform/haptics/haptics'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { botAvatarUpload, botDelete, botUpdate } from './bot-sheet-operations'
 import { MobileBotSettingsOffline } from './MobileBotSettingsOffline'
-import { phoneAccessHost } from './bot-access-request-copy'
-import type { BotAccessRequests } from './use-bot-access-requests'
 import type { RouteBot } from './use-route-bot'
-import { readConnectionStatusProbe } from '../transport/connection/runtime-status-probe'
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
 import { useBackClaim } from '../navigation/use-back-claim'
 import { isHostNotConnectedError } from '../query/host-query-errors'
@@ -25,23 +22,17 @@ import {
   MobileBotSettingsRoot,
   MobileBotStalePage,
   type BotSettingsTarget,
-  type SettingsFeature,
   type SettingsRootPage
 } from './MobileBotSettingsRoot'
 import { MobileBotPermissionsPage } from './MobileBotPermissionsPage'
 import { MobileBotIdentityPage } from './MobileBotIdentityPage'
 import { MobileBotAgentPage } from './MobileBotAgentPage'
 import { MobileBotComputerPage } from './MobileBotComputerPage'
-import { MobileBotWhoCanAskPage } from './MobileBotWhoCanAskPage'
 import { ensureBotHomeChat } from './host-bots-read'
 import { useMobileBotConnectorSettings } from './connectors/MobileBotConnectors'
 import { useBotSoulMemorySkills } from './use-bot-soul-memory-skills'
-import { useMobileBotSharingSettings } from './sharing/MobileBotSharing'
-import { useBotSharedFromSettings } from './sharing/MobileBotSharedFrom'
 import { botSaveErrorMessage } from './mobile-bot-sheet-copy'
 import { useBotScheduleSettings } from './MobileBotScheduleSettings'
-import { whoCanAskLine } from './bot-settings-lines'
-import { DrillRow } from '../host-screen/workspace-options/workspace-option-rows'
 
 /** Pages that claim Back themselves, for the pages they open. */
 const OWN_BACK: readonly SettingsRootPage[] = ['tools', 'look-around', 'tidy-up', 'original']
@@ -52,7 +43,6 @@ export function MobileBotSettingsTab(props: {
   client: RpcClient | null
   showToast: (message: string, durationMs?: number) => void
   /** Null without a route bot. */
-  accessRequests: BotAccessRequests | null
   /** Look now, for an agent that looks around. */
   upNext: { lookNow: () => void; busy: boolean }
   /** Settings as a page of its own, headed with a back to where it opened from; absent as a tab. */
@@ -71,10 +61,8 @@ export function MobileBotSettingsTab(props: {
   const t = useMobileTranslation()
   const hostUpdateLine = useHostUpdateToast().message
   const { bot, applyBot } = props.routeBot
-  const status = props.client ? readConnectionStatusProbe(props.client) : undefined
   const takesColor = useRouteCapability(BOTS_AVATAR_COLOR_RUNTIME_CAPABILITY)
   const takesOutfit = useRouteCapability(BOTS_AVATAR_OUTFIT_RUNTIME_CAPABILITY)
-  const accessBot = { ...bot, accessHost: phoneAccessHost(status) }
   const [saving, setSaving] = useState(false)
   const locked = saving || !props.online
   const offlineBanner = <MobileBotSettingsOffline hostName={props.hostName} client={props.client} />
@@ -89,8 +77,6 @@ export function MobileBotSettingsTab(props: {
         }
       : null
   )
-  const access = props.accessRequests
-  const sharing = useMobileBotSharingSettings(props, offlineBanner)
   const backToSettings = {
     label: t('bots.lookAround.back', 'Back to Settings'),
     onPress: closePage
@@ -121,8 +107,6 @@ export function MobileBotSettingsTab(props: {
     }
   }
   const connectors = useMobileBotConnectorSettings(props, offlineBanner, {
-    accessBot,
-    save,
     initialPage: typeof props.initialPage === 'object' ? props.initialPage : undefined
   })
   const knows = useBotSoulMemorySkills(props, offlineBanner, page, setPage, save)
@@ -133,38 +117,7 @@ export function MobileBotSettingsTab(props: {
     setPage,
     save
   })
-  const whoCanAsk: SettingsFeature = {
-    rows: [
-      {
-        key: 'who-can-ask',
-        group: 'access',
-        node: (
-          <DrillRow
-            label={t('bots.settings.whoCanAsk', 'Who can ask')}
-            value={whoCanAskLine(bot.members, access?.requests.length ?? 0, t)}
-            detail
-            onPress={() => setPage('who-can-ask')}
-          />
-        )
-      }
-    ],
-    page:
-      page === 'who-can-ask' ? (
-        <MobileBotWhoCanAskPage
-          {...props}
-          bot={accessBot}
-          access={access}
-          locked={locked}
-          banner={offlineBanner}
-          onBack={backToSettings}
-          save={save}
-          setSaving={setSaving}
-        />
-      ) : null
-  }
-  // In the desktop's order within each group: Access is Connectors, Who can ask, Tools, then Skills.
-  const sharedFrom = useBotSharedFromSettings(props, { banner: offlineBanner, page, setPage })
-  const features = [sharedFrom, schedule, connectors, whoCanAsk, knows, sharing]
+  const features = [schedule, connectors, knows]
 
   const upload = async (png: string): Promise<boolean> => {
     if (!props.client) {
@@ -285,8 +238,6 @@ export function MobileBotSettingsTab(props: {
     if (page === 'computer') {
       return (
         <MobileBotComputerPage
-          client={props.client}
-          online={props.online}
           hostName={props.hostName}
           folderPath={props.home.folderPath}
           banner={offlineBanner}

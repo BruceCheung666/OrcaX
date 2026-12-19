@@ -251,47 +251,6 @@ export async function startComposioSetupInChat(
   await openBotHomeTab(bot)
 }
 
-export type ComposioEventsStatus = {
-  target: 'none' | 'ours' | 'other'
-  on: boolean
-  /** The project's events hook, the by-hand steps' address; unsigned until a setup ends. */
-  ingress?: { hookId: string; signed: boolean }
-}
-
-export function readComposioEvents(
-  bot: BotRef,
-  hookId: string,
-  trigger: string
-): Promise<ComposioEventsStatus> {
-  return callBotRpc(bot, 'bots.composio.eventsStatus', { botId: bot.id, hookId, trigger })
-}
-
-/**
- * The events card's one click, or the by-hand steps' Done with the events hook they showed;
- * `replace` is the owner's yes to taking the project's events over.
- */
-export async function setUpComposioEvents(
-  bot: BotRef,
-  hookId: string,
-  trigger: { slug: string; config?: string },
-  how: 'new' | 'replace' | { byHand: string }
-): Promise<ComposioEventsStatus> {
-  await callBotRpc(bot, 'bots.composio.setUpEvents', {
-    botId: bot.id,
-    hookId,
-    trigger: trigger.slug,
-    ...(trigger.config ? { config: trigger.config } : {}),
-    ...(how === 'replace' ? { replace: true } : {}),
-    ...(typeof how === 'object' ? { byHand: how.byHand } : {})
-  })
-  return readComposioEvents(bot, hookId, trigger.slug)
-}
-
-/** "I'll do it in Composio": makes the project's events hook, which the by-hand steps copy. */
-export function composioEventsByHand(bot: BotRef, hookId: string): Promise<unknown> {
-  return callBotRpc(bot, 'bots.composio.eventsByHand', { botId: bot.id, hookId })
-}
-
 /** For tests: forget every read. */
 export function resetComposioClientForTest(): void {
   entries.clear()

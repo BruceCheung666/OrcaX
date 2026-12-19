@@ -1,6 +1,5 @@
 import { memo } from 'react'
 import { Text, View } from 'react-native'
-import { accessRequestPerson } from '../../../src/shared/bots/bot-access-request'
 import {
   agentRowSwipeActions,
   clearSwipeAction,
@@ -31,7 +30,6 @@ import { activityEntryNeedsYou, activityEntryUnread, type ActivityEntry } from '
 import { MobileProjectTile } from './MobileProjectTile'
 import type { ActivityProject } from './use-activity-projects'
 
-type BotEntry = Extract<ActivityEntry, { kind: 'item' | 'access' }>
 type ItemEntry = Extract<ActivityEntry, { kind: 'item' }>
 
 const AVATAR_SIZE = 36
@@ -46,20 +44,6 @@ function rowText(entry: ActivityEntry, project: ActivityProject | null, t: Trans
       title: entry.item.title,
       preview: itemQuestionLine(entry.item, t) ?? '',
       source: entry.bot.title,
-      failed: false
-    }
-  }
-  if (entry.kind === 'access') {
-    const { request, bot } = entry
-    return {
-      title: t('activity.access.title', '{{person}} wants to ask {{bot}}', {
-        person: accessRequestPerson(request),
-        bot: bot.title
-      }),
-      preview: [request.source === 'slack' ? 'Slack' : 'Linear', request.workspaceName]
-        .filter(Boolean)
-        .join(' · '),
-      source: bot.title,
       failed: false
     }
   }
@@ -90,7 +74,7 @@ export const MobileActivityRow = memo(function MobileActivityRow(props: {
   host: HostProfile | null
   nameDesktop: boolean
   handlers: AgentListRowHandlers
-  onOpenBot: (entry: BotEntry) => void
+  onOpenBot: (entry: ItemEntry) => void
   onClearItem: (entry: ItemEntry) => void
 }) {
   const t = useMobileTranslation()
@@ -104,11 +88,10 @@ export const MobileActivityRow = memo(function MobileActivityRow(props: {
   const place = [source, props.nameDesktop ? desktop : null].filter(Boolean).join(' · ')
   const needsYou = activityEntryNeedsYou(entry)
   const unread = activityEntryUnread(entry)
-  const swipe = agentRow
-    ? agentRowSwipeActions(agentRow, handlers, colors, t)
-    : entry.kind === 'item'
-      ? { trailing: clearSwipeAction(() => props.onClearItem(entry), colors, t) }
-      : {}
+  const swipe =
+    entry.kind === 'agent'
+      ? agentRowSwipeActions(entry.row, handlers, colors, t)
+      : { trailing: clearSwipeAction(() => props.onClearItem(entry), colors, t) }
   const leading = needsYou ? undefined : swipe.leading
   const longPress = agentRow
     ? () => {

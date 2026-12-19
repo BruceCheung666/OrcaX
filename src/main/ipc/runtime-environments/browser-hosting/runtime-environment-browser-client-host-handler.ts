@@ -8,8 +8,6 @@ import { pairedRuntimeBrowserClientHostViewer } from '../../../browser/client-ho
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { prepareRuntimeEnvironmentBrowserPlacement } from './runtime-environment-browser-placement'
 import { isTeammateViewSelector } from '../../../bots/team-share/teammate-view-caller'
-import { isHostWindowDocument } from '../teammate-view/teammate-view-channel'
-import { prepareTeammateViewBrowserPlacement } from '../teammate-view/teammate-view-browser-host'
 
 export function registerRuntimeEnvironmentBrowserClientHostHandler(
   options: {
@@ -20,13 +18,16 @@ export function registerRuntimeEnvironmentBrowserClientHostHandler(
 ): void {
   ipc.handle(
     'runtimeEnvironments:prepareBrowserClientHostPlacement',
-    async (event, input: unknown): Promise<BrowserPageCreationPlacement> => {
+    async (_event, input: unknown): Promise<BrowserPageCreationPlacement> => {
       const args = BrowserClientHostPlacementPreparationRequest.parse(input)
       const enabled = options.getSettings().browserClientHostedRemoteEnabled !== false
-      // A view answers its own placement, as it answers its calls and streams.
-      return isTeammateViewSelector(args.selector)
-        ? prepareTeammateViewBrowserPlacement({ ...args, enabled }, isHostWindowDocument(event))
-        : prepareRuntimeEnvironmentBrowserPlacement(options.getUserDataPath(), { ...args, enabled })
+      if (isTeammateViewSelector(args.selector)) {
+        throw new Error('Shared workspaces are unavailable.')
+      }
+      return prepareRuntimeEnvironmentBrowserPlacement(options.getUserDataPath(), {
+        ...args,
+        enabled
+      })
     }
   )
   ipc.handle(

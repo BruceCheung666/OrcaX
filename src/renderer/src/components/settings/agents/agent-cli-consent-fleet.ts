@@ -14,10 +14,9 @@ import {
   agentCliUpdateHostTarget
 } from '@/store/slices/runtime-host-updates/agent-cli-update-check-scope'
 import { PrioritySemaphore } from '../../../../../shared/concurrency/priority-semaphore'
-import {
-  agentCliPolicy,
-  type AgentCliPolicy,
-  type AgentCliUpdateMode as Mode
+import type {
+  AgentCliPolicy,
+  AgentCliUpdateMode as Mode
 } from '../../../../../shared/updater/agent-cli-update-mode'
 import type { AppState } from '@/store/types'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
@@ -125,9 +124,6 @@ export function exclusion({ skip, consent }: Machine): Outcome | undefined {
 }
 
 export function useConsentFleet(scope: SettingsHostScope) {
-  const policy = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    agentCliPolicy(orcaProfileAuthStatus)
-  )
   const visible = useAppStateViewActive()
   const environments = useAppStoreKey('runtimeEnvironments')
   // Wakes on every host status write but re-renders only when a field the fleet reads changes.
@@ -152,7 +148,7 @@ export function useConsentFleet(scope: SettingsHostScope) {
     const controller = new AbortController()
     reads.current = { controller, selected: '', requested: new Set() }
     return () => controller.abort()
-  }, [visible, policy])
+  }, [visible])
   const [batch, setBatch] = useState<{ mode: Mode; results: Result[]; total: number }>()
   const [local, setLocal] = useState<string>()
   const { hosts, aliases } = useMemo(
@@ -203,7 +199,7 @@ export function useConsentFleet(scope: SettingsHostScope) {
           }
         })
     }
-  }, [cache, current, hosts, picked, local, visible, remember, policy, allRequested])
+  }, [cache, current, hosts, picked, local, visible, remember, allRequested])
   const saving = !!batch && batch.results.length < batch.total
   const save = (mode: Mode, targets = machines, retrying?: Map<string, Outcome>) => {
     if (saving) {

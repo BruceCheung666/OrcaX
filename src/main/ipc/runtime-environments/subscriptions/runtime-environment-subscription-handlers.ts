@@ -1,12 +1,9 @@
 import { ipcMain } from 'electron'
 import { registerRuntimeEnvironmentSubscriptionControls } from './runtime-environment-binary-payload'
-import {
-  runtimeEnvironmentSubscriptionId,
-  type RuntimeEnvironmentSubscribeArgs,
-  type RuntimeEnvironmentSubscriptionHandlerDependencies
+import type {
+  RuntimeEnvironmentSubscribeArgs,
+  RuntimeEnvironmentSubscriptionHandlerDependencies
 } from './runtime-environment-subscription-setup'
-import { isHostWindowDocument } from '../teammate-view/teammate-view-channel'
-import { openTeammateViewSubscription } from '../teammate-view/teammate-view-window-subscription'
 import { isTeammateViewSelector } from '../../../bots/team-share/teammate-view-caller'
 import { subscribeRuntimeEnvironmentForDocument } from './runtime-environment-document-subscription'
 import { electronDocumentEndpoint } from '../../../backend-desktop/electron-document-endpoint'
@@ -16,15 +13,16 @@ export function registerRuntimeEnvironmentSubscriptionHandlers(
 ): void {
   ipcMain.handle(
     'runtimeEnvironments:subscribe',
-    (event, subscribe: RuntimeEnvironmentSubscribeArgs) =>
-      isTeammateViewSelector(subscribe.selector)
-        ? openTeammateViewSubscription(
-            electronDocumentEndpoint(event),
-            { ...subscribe, subscriptionId: runtimeEnvironmentSubscriptionId(subscribe) },
-            isHostWindowDocument(event),
-            args.remoteRuntimeSubscriptions
-          )
-        : subscribeRuntimeEnvironmentForDocument(args, electronDocumentEndpoint(event), subscribe)
+    (event, subscribe: RuntimeEnvironmentSubscribeArgs) => {
+      if (isTeammateViewSelector(subscribe.selector)) {
+        throw new Error('Shared workspaces are unavailable.')
+      }
+      return subscribeRuntimeEnvironmentForDocument(
+        args,
+        electronDocumentEndpoint(event),
+        subscribe
+      )
+    }
   )
   registerRuntimeEnvironmentSubscriptionControls(
     args.pendingSubscriptions,

@@ -5,12 +5,11 @@ import { AgentWorkingSpinner } from '@/components/agent/status/AgentWorkingSpinn
 import { BotItemStatusIcon } from '@/components/bots/items/BotItemStatusIcon'
 import { BOT_MASCOT_URLS } from '@/components/bots/bot-mascots'
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
-import { SlackIcon } from '@/components/icons/SlackIcon'
+import { TelegramIcon } from '@/components/icons/TelegramIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { cueOn, SLACK_PAGE } from './bots-tip-timeline'
 import { BotsTipScroll, on } from './bots-tip-pieces'
 
-// Sample data drawn as Slack would print it: times, a duration and the repo, never translated.
 const ASKED_AT = '9:41 AM'
 const AGENTS_TOOK = '3m 12s'
 const PR_SOURCE = 'GitHub · web-app'
@@ -44,7 +43,6 @@ function BotMessage({
   )
 }
 
-/** Page 1: asked in a Slack thread, the bot runs agents, a reviewer bot checks, a pull request lands. */
 // Memoized: a page off screen keeps its frame and skips the 30 fps renders of the shown page.
 export const BotsTipSlackVisual = memo(function BotsTipSlackVisual({
   t: time
@@ -64,8 +62,8 @@ export const BotsTipSlackVisual = memo(function BotsTipSlackVisual({
     <div className="relative flex h-full flex-col items-center justify-center overflow-hidden p-6">
       <div className="bt-slack">
         <div className="bt-slack-head">
-          <SlackIcon />
-          {t('featureTips.botsTeammate.slackThread', 'Thread')}
+          <TelegramIcon />
+          {t('bots.telegram.serviceName', 'Telegram')}
           <small>{t('featureTips.botsTeammate.slackChannel', '# mobile')}</small>
         </div>
         <BotsTipScroll>

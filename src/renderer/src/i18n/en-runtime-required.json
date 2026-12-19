@@ -218,24 +218,6 @@
           "cleared_other": "Cleared {{count}} completed agents"
         }
       },
-      "artifacts": {
-        "ArtifactListSelectionBar": {
-          "selected_one": "{{count}} selected",
-          "selected_other": "{{count}} selected"
-        },
-        "ArtifactListTableHeader": {
-          "name": "Name",
-          "size": "Size"
-        },
-        "ArtifactsPage": {
-          "deleteBatchStopped_one": "Could not delete “{{name}}”. {{count}} more was not deleted.",
-          "deleteBatchStopped_other": "Could not delete “{{name}}”. {{count}} more were not deleted.",
-          "deleteManyDescription_one": "{{count}} artifact will no longer be available at its public link.",
-          "deleteManyDescription_other": "{{count}} artifacts will no longer be available at their public links.",
-          "deleted_one": "{{count}} artifact deleted",
-          "deleted_other": "{{count}} artifacts deleted"
-        }
-      },
       "automations": {
         "AutomationDetail": {
           "graceHours_one": "{{count}} hour",
@@ -860,13 +842,6 @@
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
         },
-        "mobile": {
-          "settings": {
-            "search": {
-              "e4f4daea0e": "relay"
-            }
-          }
-        },
         "restartServer": {
           "terminalsRunning_one": "{{count}} terminal is still running on this host. Close it, then restart Orca’s server.",
           "terminalsRunning_other": "{{count}} terminals are still running on this host. Close them, then restart Orca’s server."
@@ -1081,10 +1056,6 @@
         }
       },
       "skills": {
-        "SkillBundleInstallOutcome": {
-          "selectedChecked_one": "{{count}} selected skill checked.",
-          "selectedChecked_other": "{{count}} selected skills checked."
-        },
         "SkillDelete": {
           "nothing_one": "The {{count}} selected skill cannot be deleted from here.",
           "nothing_other": "None of the {{count}} selected skills can be deleted from here."
@@ -1105,11 +1076,6 @@
           "updated_one": "Updated {{count}} skill",
           "updated_other": "Updated {{count}} skills"
         },
-        "SkillInstallReviewContent": {
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
-          "placementsChecked_one": "{{count}} placement checked.",
-          "placementsChecked_other": "{{count}} placements checked."
-        },
         "count": {
           "deleteFolder_one": "{{count}} folder",
           "deleteFolder_other": "{{count}} folders",
@@ -1119,38 +1085,12 @@
           "delete_other": "Delete {{count}} skills",
           "deleted_one": "Deleted {{count}} skill",
           "deleted_other": "Deleted {{count}} skills",
-          "file_one": "{{count}} file",
-          "file_other": "{{count}} files",
-          "install_one": "Install {{count}} skill",
-          "install_other": "Install {{count}} skills",
-          "link_one": "{{count}} link",
-          "link_other": "{{count}} links",
           "result_one": "{{count}} result",
           "result_other": "{{count}} results",
-          "retry_one": "Retry {{count}} skill",
-          "retry_other": "Retry {{count}} skills",
-          "share_one": "Share {{count}} skill",
-          "share_other": "Share {{count}} skills",
           "skill_one": "{{count}} skill",
           "skill_other": "{{count}} skills",
           "source_one": "{{count}} source",
           "source_other": "{{count}} sources"
-        },
-        "install": {
-          "agentCount_one": "{{count}} agent",
-          "agentCount_other": "{{count}} agents",
-          "runnableWarningOfSelected_one": "{{affectedCount}} of {{count}} selected skill include scripts or binary files: {{affected}}.",
-          "runnableWarningOfSelected_other": "{{affectedCount}} of {{count}} selected skills include scripts or binary files: {{affected}}."
-        },
-        "managedRemoval": {
-          "removedPreserved_one": "{{removed}} removed · {{count}} modified skill preserved.",
-          "removedPreserved_other": "{{removed}} removed · {{count}} modified skills preserved."
-        },
-        "share": {
-          "executable_one": "{{count}} executable",
-          "executable_other": "{{count}} executables",
-          "script_one": "{{count}} script",
-          "script_other": "{{count}} scripts"
         }
       },
       "stats": {
@@ -1737,17 +1677,6 @@
       "whoeverAskedApproves": "If it asks, whoever asked can approve.",
       "yourComputer": "your computer"
     },
-    "accessRequest": {
-      "decideFailed": "Couldn’t save your answer. Try again.",
-      "decline": "Decline",
-      "expired": "This request was already opened or has expired. Open the bot’s settings to see what is waiting.",
-      "failed": "Couldn’t open this request. Check your connection, then try again.",
-      "full": "Remove someone before adding {{person}}.",
-      "heading": "Asking for access",
-      "notHere": "This request is for a bot on another computer. Open the link on the computer that runs it.",
-      "notOwner": "This request is for another Orca account. Sign in as the bot’s owner to review it.",
-      "reviewButton": "Review…"
-    },
     "apps": {
       "composioLine": {
         "airtable": "Bases, tables and records",
@@ -1782,14 +1711,18 @@
         "cloudflare": "Manage Workers, DNS and the rest of an account",
         "context7": "Current docs and examples for code libraries",
         "datadog": "Search logs, metrics and monitors",
+        "discord": "Channels, threads, and direct messages",
+        "github": "Mentions and events on issues and PRs",
         "gitlab": "Read and update issues and merge requests",
         "granola": "Search meeting notes and transcripts",
         "intercom": "Search conversations, contacts and articles",
+        "linear": "Assigned issues and mentions",
         "neon": "Run SQL and manage Postgres branches",
         "netlify": "Deploy sites and check their builds",
         "notion": "Search, read and edit pages",
         "posthog": "Query product analytics and feature flags",
         "sentry": "Look into errors and the events behind them",
+        "slack": "Messages and mentions",
         "stripe": "Look up payments, customers and subscriptions",
         "supabase": "Query databases and manage projects",
         "todoist": "Add, sort and complete tasks",
@@ -1916,18 +1849,6 @@
       "toolValueMissing": "Enter a value for each row, or remove the row.",
       "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them."
     },
-    "github": {
-      "pill": {
-        "addedRepositories_one": "Added {{count}} repository",
-        "addedRepositories_other": "Added {{count}} repositories"
-      },
-      "repositoryCount_one": "{{count}} repository in {{accounts}}",
-      "repositoryCount_other": "{{count}} repositories in {{accounts}}",
-      "setup": {
-        "repoCount_one": "{{count}} repo",
-        "repoCount_other": "{{count}} repos"
-      }
-    },
     "groups": {
       "allBotsCount": "All bots · {{count}}",
       "correctMention": "Correct mention",
@@ -2051,50 +1972,15 @@
     },
     "share": {
       "ownersComputer": "{{name}}’s computer",
-      "receive": {
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
-      },
-      "review": {
-        "files_one": "{{count}} file",
-        "files_other": "{{count}} files"
-      }
+      "view": "View"
     },
-    "slack": {
-      "postAs": {
-        "line": "When you reply to a Slack thread from Orca, it posts as <picker>{{name}}</picker>"
-      },
-      "setup": {
-        "preview": {
-          "ask": "<mention/> summarize this thread"
-        }
-      }
+    "templates": {
+      "fromLink": "From a link"
     },
     "upNext": {
       "newSuggestions": "{{count}} new suggestions · click to see",
       "newSuggestions_one": "{{count}} new suggestion · click to see",
       "newSuggestions_other": "{{count}} new suggestions · click to see"
-    },
-    "webhooks": {
-      "card": {
-        "starts": "Webhook · starts “{{automation}}”",
-        "title": "Webhook"
-      },
-      "hookCount": "{{count}} hooks",
-      "hookCount_one": "{{count}} hook",
-      "hookCount_other": "{{count}} hooks",
-      "rotate": {
-        "stopCancels": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
-        "stopCancels_one": "For a leaked key. {{count}} waiting call it let in is cancelled.",
-        "stopCancels_other": "For a leaked key. {{count}} waiting calls it let in are cancelled."
-      },
-      "sample": {
-        "note": "A sample starts a real run.",
-        "send": "Send a sample call"
-      },
-      "secret": {
-        "add": "Add signing secret…",
-        "change": "Signing secret: {{sender}} · Change…"
-      }
     },
     "whoCanAsk": {
       "removeAllPrompt_one": "Remove all {{count}}?",
@@ -3214,11 +3100,6 @@
           "lastRunRemoved_one": "Last run {{when}} removed 1 workspace.",
           "lastRunRemoved_other": "Last run {{when}} removed {{count}} workspaces."
         }
-      },
-      "wslHosts": {
-        "account": {
-          "confirmCode": "Confirm <userCode>{{code}}</userCode> in your browser."
-        }
       }
     },
     "tab": {
@@ -3422,9 +3303,6 @@
     "googleSignInSaveFailed": "Orca couldn’t save the Google account on this computer. Try again.",
     "mcpServerRemoved": "Orca removed this server. Your next message restarts the chat without it.",
     "noMergeInProgress": "There is no merge in progress.",
-    "orcaAccountCertificateFailed": "Orca couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.",
-    "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
-    "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
     "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it.",
     "rebaseStateChanged": "Rebase state changed while checking.",
     "skillSourceAntigravityPlugin": "Antigravity plugin {{plugin}}",
@@ -3682,17 +3560,6 @@
         "neverHeading_other": "Never saved for {{count}} sites"
       }
     },
-    "deleteAccount": {
-      "confirmEmailLabel": "Type <email>{{email}}</email> to confirm",
-      "dialogDescription": "This permanently deletes your Orca account (<email>{{email}}</email>) and its cloud data. You can’t undo it.",
-      "error": {
-        "afterFreezeDetail": "We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help.",
-        "alreadyFrozenDetail": "Email <mail>help@stably.ai</mail> for help.",
-        "previewDetail": "Try again, or email <mail>help@stably.ai</mail>.",
-        "startDetail": "Nothing was changed. Try again, or email <mail>help@stably.ai</mail>.",
-        "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
-      }
-    },
     "mcp": {
       "serverCount_one": "{{count}} server",
       "serverCount_other": "{{count}} servers"
@@ -3767,9 +3634,6 @@
         "staleTerminals_other": "{{count}} agent terminals use an older MCP setup"
       }
     },
-    "mobile": {
-      "directPairing": "Connect both devices to the same network or Tailscale."
-    },
     "network": {
       "proxyUrlErrors": {
         "invalid": "Enter a valid proxy URL.",
@@ -3801,7 +3665,6 @@
       "plugins": "Plugins",
       "privacySecurity": "Privacy & security",
       "remoteHosts": "Remote hosts",
-      "sharing": "Sharing",
       "skillsMcp": "Skills & MCP",
       "terminal": "Terminal",
       "usageAccounts": "Usage & accounts",

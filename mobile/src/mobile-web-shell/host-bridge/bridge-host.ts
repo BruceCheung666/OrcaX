@@ -19,7 +19,6 @@ import { createBridgeInitFrame } from '../bridge/protocol/bridge-init-frame'
 import { createBridgeHostReplySender } from './bridge-host-reply-sender'
 import { createBridgeHostFrames } from './bridge-host-frames'
 import { createBridgeHostBack } from './bridge-host-back'
-import { createBridgeHostConnectorReturn } from './bridge-host-connector-return'
 import { createBridgeHostTerminalKeyRail } from './bridge-host-terminal-key-rail'
 import { createBridgeNotifyForwarder } from '../host-streams/bridge-host-notify'
 import { createBridgeHostRoute } from './bridge-host-route'
@@ -29,7 +28,7 @@ import type { BridgeHost, BridgeHostOptions } from './bridge-host-contract'
 
 // Bind the host structurally to one RPC client; the protocol lets pages name no other host. Native origin checks reject expired sessions, and init caps are enforced here.
 export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
-  const { client, buildId, sessionId, pageRoutes, host, readHostStatus, bypassesVerdict } = options
+  const { client, buildId, sessionId, pageRoutes, host, readHostStatus } = options
   const granted: readonly string[] = [...BRIDGE_SHELL_GRANTS, ...options.routeGrants]
   // Validate manifest pairs like the route: a pair refused by the page would invalidate the entire init.
   const parsedRouteGrants =
@@ -75,8 +74,7 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
   })
   const { postJson, sendJson, send, sendError } = frames
 
-  const verdict = createBridgeVerdictHold(readHostStatus, sendError, bypassesVerdict)
-  void options.bypassesVerdictSettled?.then(() => !closed && verdict.releaseBypassing(dispatch))
+  const verdict = createBridgeVerdictHold(readHostStatus, sendError)
   const subscriptions = new BridgeHostSubscriptions({
     client,
     holdReplay: verdict.holdReplay,
@@ -182,13 +180,6 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
     onClaim: (claimed) => options.onPageBackClaim(claimed),
     ...(options.sessionBack === undefined ? {} : { established: options.sessionBack })
   })
-  const connectorReturn = createBridgeHostConnectorReturn({
-    send,
-    deliverable,
-    reads: () => pageReaders.connectorReturnFrames,
-    onClaim: (sources, reassert) => options.onConnectorReturnClaim?.(sources, reassert),
-    established: options.sessionBack?.connectorReturnSources
-  })
 
   const terminalKeyRail = createBridgeHostTerminalKeyRail({
     send,
@@ -202,8 +193,7 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
     initSent: () => initSent,
     route: () => routes.current(),
     onBackClaim: back.readClaim,
-    onTerminalKeyRailClaim: terminalKeyRail.readClaim,
-    onConnectorReturnClaim: connectorReturn.readClaim
+    onTerminalKeyRailClaim: terminalKeyRail.readClaim
   })
 
   function settleAll(notify: boolean): void {
@@ -228,7 +218,6 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
       serving = true
       pageReaders.ready(message)
       back.readReady()
-      connectorReturn.readReady()
       // Dropped like the Back claim: a page still showing a terminal claims again on this `init`.
       terminalKeyRail.readClaim(false)
       // Every time it is asked, not once: the page re-asks on a backoff, and each ask is answered
@@ -277,7 +266,6 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
         settleAll(false)
         serving = false
         back.drop()
-        connectorReturn.drop()
         terminalKeyRail.readClaim(false)
         return
     }
@@ -288,7 +276,7 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
       send({ v: BRIDGE_PROTOCOL_VERSION, type: 'state', connection: snapshot(state) })
     }
   })
-  // A relay dial can start or fail without a state change; the page labels the dial from these.
+  // The path can change without a state change; the page labels the dial from these.
   const unsubscribeConnectionPath =
     client.onConnectionPathChange?.(() => {
       if (pageReaders.connectionPathFrames && deliverable()) {
@@ -336,12 +324,10 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
         send({ v: BRIDGE_PROTOCOL_VERSION, ...frame })
       }
     },
-    sendConnectorReturn: connectorReturn.send,
     sendBack: back.send,
     readSessionBack: () => ({
       ...back.read(),
       ...pageReaders.retained(),
-      ...connectorReturn.retained(),
       ...terminalKeyRail.retained()
     }),
     dispose

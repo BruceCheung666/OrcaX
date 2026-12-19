@@ -39,7 +39,7 @@ import { useStructuredAgentSessionContextUsage } from '../../usage/use-structure
 import { useStructuredAgentSessionRailOutline } from '../../viewport/rail/use-structured-agent-session-rail-outline'
 import { useStructuredAgentSessionQueuedMessages } from '../../queue/use-structured-agent-session-queued-messages'
 import { structuredConversationCommandRunner } from './writes/structured-conversation-command-send'
-import { useSharedBotHeldMessages } from './delivery/shared-bot-held-messages'
+import { EMPTY_HELD_MESSAGES } from './delivery/shared-bot-held-messages'
 import { hostStatesTurnScopes } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-membership'
 import { useStructuredAgentSessionRewind } from '../../messages/actions/use-structured-agent-session-rewind'
 import { useStructuredAgentSessionTranscript } from './use-structured-agent-session-transcript'
@@ -55,7 +55,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     target,
     transportEnabled = true
   } = args
-  const held = useSharedBotHeldMessages(target, sessionId)
+  const held = EMPTY_HELD_MESSAGES
   const {
     state,
     stateRef,

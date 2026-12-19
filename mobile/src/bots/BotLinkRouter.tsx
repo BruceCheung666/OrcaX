@@ -8,24 +8,16 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { getUiIntlLocale } from '../i18n/ui-intl-locale'
 import { NewWorkspaceLoadingDrawer } from '../new-workspace/NewWorkspaceLoadingDrawer'
 import type { HostProfile } from '../host-catalog/host-profile'
-import { redeemBotAccessRequest } from './bot-access-request-redeem'
 import {
-  accessRequestRefusalLine,
   botItemLinkNotOwnerLine,
   botLinkMissingLine,
   BOT_LINK_UPDATE_NOTICE,
   botLinkUnreachableLine,
   botLinkUpdateNeededLine
 } from './bot-link-copy'
-import {
-  redeemOnFirstHost,
-  resolveAccessRequestNotHere,
-  resolveBotLink,
-  type BotLinkMatch,
-  type BotLinkResolution
-} from '../../../src/shared/bots/bot-link-resolution'
+import { resolveBotLink, type BotLinkMatch } from '../../../src/shared/bots/bot-link-resolution'
 import { withLinkedItem, type BotLinkTarget } from './bot-link-target'
-import { botPlaceClient, useOpenBotHome } from './use-open-bot-home'
+import { useOpenBotHome } from './use-open-bot-home'
 import type { BotLinkComputerAnswer } from './bot-link-host-reads'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../src/shared/execution-host/execution-host'
 import {
@@ -179,25 +171,14 @@ function BotLinkResolver({
   onDone: () => void
 }) {
   const t = useMobileTranslation()
-  const { hosts, answers, computers, clientFor } = gate
-  const [redeemed, setRedeemed] = useState<BotLinkResolution | null>(null)
+  const { hosts, answers, computers } = gate
   const [pickerOpen, setPickerOpen] = useState(true)
   const pickedRef = useRef<BotLinkMatch | null>(null)
-  const redeemStartedRef = useRef(false)
   const settledRef = useRef(false)
-  // A redeem answering after Cancel or a newer link must neither alert nor open.
-  const liveRef = useRef(true)
-  useEffect(() => {
-    liveRef.current = true
-    return () => {
-      liveRef.current = false
-    }
-  }, [])
-  const botResolution = useMemo(
+  const resolution = useMemo(
     () => (target.kind === 'bot' && answers ? resolveBotLink(target.botId, answers) : null),
     [target, answers]
   )
-  const resolution = target.kind === 'bot' ? botResolution : redeemed
   const thread = target.kind === 'bot' && target.conversation !== undefined
   const hostsById = useMemo(() => new Map(hosts.map((host) => [host.id, host])), [hosts])
   // Answers name computers by key; a relayed server by its own name.
@@ -225,46 +206,6 @@ function BotLinkResolver({
     },
     [computers, answers, target]
   )
-
-  useEffect(() => {
-    if (target.kind !== 'access-request' || answers === null || redeemStartedRef.current) {
-      return
-    }
-    redeemStartedRef.current = true
-    const redeemingHostIds = answers.flatMap(({ hostId, answer }) =>
-      answer.kind === 'bots' ? [hostId] : []
-    )
-    void redeemOnFirstHost(redeemingHostIds, (key) => {
-      const computer = computers.get(key)
-      const client = computer && clientFor(computer.pairedHostId)
-      return client && computer
-        ? redeemBotAccessRequest(botPlaceClient(client, computer), target.token)
-        : Promise.resolve({ kind: 'failed' as const })
-    }).then((redemption) => {
-      if (!liveRef.current) {
-        return
-      }
-      if (redemption.kind === 'not-here') {
-        setRedeemed(resolveAccessRequestNotHere(answers))
-        return
-      }
-      if (redemption.kind !== 'redeemed') {
-        Alert.alert(
-          t('bots.link.openRequestFailed', 'Couldn’t open request'),
-          accessRequestRefusalLine(redemption)
-        )
-        onDone()
-        return
-      }
-      // The request names the bot; open it on the host that took the request.
-      setRedeemed(
-        resolveBotLink(
-          redemption.botId,
-          answers.filter(({ hostId }) => hostId === redemption.hostId)
-        )
-      )
-    })
-  }, [target, answers, computers, clientFor, onDone, t])
 
   useEffect(() => {
     if (

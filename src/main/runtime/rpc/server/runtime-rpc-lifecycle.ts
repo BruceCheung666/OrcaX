@@ -1,6 +1,7 @@
 import { stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { isPlaceholderMobileDeviceLabel } from '../../../../shared/remote-runtime/pairing/mobile-device-label'
 import { placeUnshownLiveTerminalsBestEffort } from '../../terminal/adoption/unshown-live-terminal-placement'
 import type { RuntimeTransportMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import type { RpcTransport } from '../transport'
@@ -15,10 +16,11 @@ import {
   wsFallbackPortLadder,
   writeWsFallbackPort
 } from '../transports/websocket/ws-fallback-port-store'
+import type { DeviceEntry } from './pairing/device-entry'
 import type { DeviceRegistry } from './pairing/device-registry'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import { UnpairedDeviceAuthThrottle } from '../mobile/unpaired-device-auth-throttle'
-import { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
+import { MobileSocketWiring, type AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import { createServeNetworkSourceGuard } from './serve-network-source-policy'
 import { RuntimeRpcWebSocketDispatch } from './runtime-rpc-websocket-dispatch'
 import {
@@ -35,12 +37,13 @@ import {
   daemonSocketDirIsTrusted,
   ensureDaemonSocketDir
 } from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
-import { forgetPeerViewPicks } from '../../../bots/team-share/teammate-peer-view-request'
 import { isBrowserEngineSidecarLaunch } from '../callers/browser-engine-sidecar-launch'
 import {
   loadHostDescriptor,
   publishHostDescriptor
 } from '../../hosts/platform-probe/host-descriptor'
+
+const MOBILE_LABEL_WAIT_MS = 5_000
 
 export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
   async start(): Promise<void> {
@@ -101,10 +104,6 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       if (pairingIdentity.ok) {
         // Servers that came into contact before the phone list was readable are checked now.
         this.queueRelayPhonesChanged()
-        // A connector that said hello before this (orca serve) says it again, now with hostKey.
-        this.runtime.notifyBotShareHostKeyReady()
-        // Phone credential removals a quit left queued go to Orca Cloud again.
-        void this.phoneCredentialOutbox.drain()
         this.hostDescriptor = await loadHostDescriptor(this.userDataPath)
         publishHostDescriptor(this.runtime.getRuntimeId(), this.hostDescriptor)
         try {
@@ -218,6 +217,38 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
     }
   }
 
+  private notifyFirstPairing(
+    socket: AuthenticatedMobileSocket,
+    { deviceId, name, scope }: DeviceEntry
+  ): void {
+    const source = socket.transport.sourceClass ?? 'private'
+    const pairing = { deviceId, scope, source, pairedAt: Date.now() }
+    const notify = (deviceName: string): void =>
+      this.emitDesktopPairingNotification({ kind: 'device-paired', ...pairing, deviceName })
+    if (scope !== 'mobile' || !isPlaceholderMobileDeviceLabel(name)) {
+      notify(name)
+    } else if (!socket.transcriptHashB64) {
+      notify('')
+    } else {
+      // Only the first socket may supply the label, even when several phones share a ticket.
+      const wiring = this.mobileSocketWiring
+      const timer = setTimeout(() => socket.finishPairingNotification?.(), MOBILE_LABEL_WAIT_MS)
+      timer.unref()
+      socket.finishPairingNotification = (label = '') => {
+        clearTimeout(timer)
+        delete socket.finishPairingNotification
+        if (
+          this.stopping ||
+          this.mobileSocketWiring !== wiring ||
+          !this.deviceRegistry?.getDevice(deviceId)
+        ) {
+          return
+        }
+        notify(isPlaceholderMobileDeviceLabel(label) ? '' : label)
+      }
+    }
+  }
+
   // Direct/relay sockets share session wiring captured by brokers; swap transports within it during rebind or relay identity/binary/revocation state is lost.
   protected ensureMobileSocketWiring(
     deviceRegistry: DeviceRegistry,
@@ -233,7 +264,6 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
     const connectionLog = this.startClientConnectionLog()
     const mobileSocketWiring = new MobileSocketWiring({
       deviceRegistry,
-      ...(this.botShareDevices ? { botShareDevices: this.botShareDevices } : {}),
       e2eeKeypair,
       onText: (socket, plaintext, reply, sendBinary) => {
         void this.trackSocketRequest(socket, plaintext, reply, () =>
@@ -253,23 +283,10 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       },
       onReady: (socket, firstPairedDevice) => {
         connectionLog.record('connected', socket)
-        if (socket.transport.transport === 'direct') {
-          this.authenticatedSourceRecorder.note(socket.transport.sourceClass)
-        }
+        this.authenticatedSourceRecorder.note(socket.transport.sourceClass)
         if (firstPairedDevice) {
-          this.emitDesktopPairingNotification({
-            kind: 'device-paired',
-            deviceId: firstPairedDevice.deviceId,
-            deviceName: firstPairedDevice.name,
-            scope: firstPairedDevice.scope,
-            source:
-              socket.transport.transport === 'relay'
-                ? 'relay'
-                : (socket.transport.sourceClass ?? 'private'),
-            pairedAt: Date.now()
-          })
+          this.notifyFirstPairing(socket, firstPairedDevice)
         }
-        this.mobileRelayPairingProvider?.onDemandStateChanged?.()
         if (socket.clientCapabilities.includes(AGENT_LAUNCH_RUNTIME_CAPABILITY)) {
           this.runtime.noteAgentLaunchClientReady?.()
         }
@@ -277,9 +294,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
 
         void placeUnshownLiveTerminalsBestEffort(this.runtime)
 
-        // Update capabilities once per socket; only phones send their own later update. A
-        // teammate's window never changes how this host raises its own unread flags.
-        if (socket.device.scope === 'runtime' && !socket.device.botShare) {
+        if (socket.device.scope === 'runtime') {
           this.noteRemoteRuntimeClientReady(socket)
           this.runtime.sidebarFacts?.noteRuntimeClient(
             socket.connectionId,
@@ -291,6 +306,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         if (!socket) {
           return
         }
+        socket.finishPairingNotification?.()
         this.abortWebSocketDispatches(socket.ws)
         this.stagedReplies.dropSocket(socket.ws)
         this.mobileDesktopRelay?.closePhoneConnection(socket.connectionId)
@@ -301,7 +317,6 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         void this.runtime.stagedFileSaves?.abortConnection(socket.connectionId)
         this.binaryMessageRouter.deleteConnection(socket.connectionId)
         this.declaredDesktopClients.forget(socket.connectionId)
-        forgetPeerViewPicks(this.runtime, socket.device)
         connectionLog.record('disconnected', socket)
         if (!hasOtherConnections) {
           this.runtime.onClientDisconnected(socket.device.deviceId)
@@ -310,11 +325,8 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
           }
         }
       },
-      // Relay handles authorization upstream; only direct failures prompt local re-pairing.
-      onUnpairedDeviceAuthFailure: (metadata) => {
-        if (metadata.transport === 'direct') {
-          this.unpairedDeviceAuthThrottle?.recordFailure()
-        }
+      onUnpairedDeviceAuthFailure: () => {
+        this.unpairedDeviceAuthThrottle?.recordFailure()
       }
     })
     this.mobileSocketWiring = mobileSocketWiring

@@ -1,9 +1,7 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BrowserPage } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import {
-  installSharedBotHostCatalog,
-  sharedBotHostsAnswered
-} from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
+import { sharedBotHostsAnswered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import type { PendingClientHostedBrowserClose } from './client-hosted-browser-close-intents'
 import { replayClientHostedBrowserCloseIntents } from './client-hosted-browser-close-intent-replay'
 import { closeBrowserWorkspaceTabOnHosts } from './browser-workspace-tab-close'

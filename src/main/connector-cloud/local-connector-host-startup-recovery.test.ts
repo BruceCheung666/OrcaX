@@ -2,7 +2,6 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type * as z from 'zod'
 import { BotSchema, type Bot, type BotLarkApp, type BotTelegramLink } from '../../shared/bot-types'
 import {
   LOCAL_CONNECTOR_CREDENTIALS_UNREADABLE,
@@ -18,7 +17,6 @@ import {
   TelegramCredentialStore
 } from '../telegram/telegram-credential-store'
 import { installTelegramHost, type TelegramHostService } from '../telegram/telegram-host-install'
-import { clearActiveTelegramPairings } from '../telegram/telegram-setup-service'
 import type { RpcContext } from '../runtime/rpc/core'
 import { BOT_LARK_METHODS } from '../runtime/rpc/methods/bots-lark'
 import { BOT_TELEGRAM_METHODS } from '../runtime/rpc/methods/bots-telegram'
@@ -73,38 +71,12 @@ async function callRpc<T>(
   return (method.handler as (p: unknown, c: RpcContext) => Promise<T>)(params, ctx)
 }
 
-function makeFakeCloud(baseUrl: string) {
-  return {
-    call: async <TSchema extends z.ZodType>(
-      path: string,
-      body: unknown,
-      schema: TSchema,
-      opts?: { method?: 'GET' | 'POST' }
-    ) => {
-      const res = await fetch(`${baseUrl}${path}`, {
-        method: opts?.method ?? 'POST',
-        ...(body !== undefined
-          ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
-          : {})
-      })
-      if (!res.ok) {
-        return { ok: false as const, status: res.status, error: `http_${res.status}` }
-      }
-      const parsed = schema.safeParse(JSON.parse((await res.text()) || 'null'))
-      return parsed.success
-        ? { ok: true as const, value: parsed.data }
-        : { ok: false as const, status: res.status, error: 'invalid_response' }
-    }
-  }
-}
-
 describe('local connector host startup failure & recovery (Lark + Telegram real wiring)', () => {
   const dirs: string[] = []
   let previousSecretStore: PropertyDescriptor | undefined
   let encryptionAvailable = true
 
   beforeEach(() => {
-    clearActiveTelegramPairings()
     encryptionAvailable = true
     previousSecretStore = Object.getOwnPropertyDescriptor(globalThis, SECRET_STORE_SLOT)
     setSecretStore({
@@ -435,7 +407,6 @@ describe('local connector host startup failure & recovery (Lark + Telegram real 
     }
     let bots: Bot[] = [makeBot({ telegramBots: [linkRecord] })]
     let activeHost: TelegramHostService | null = null
-    const cloud = makeFakeCloud(fake.baseUrl)
 
     const installed = installTelegramHost({
       deps: {
@@ -463,7 +434,6 @@ describe('local connector host startup failure & recovery (Lark + Telegram real 
             return activeHost
           },
           telegramHostLifecycle: installed,
-          getConnectorCloud: () => cloud,
           bots: {
             list: () => bots,
             update: async (id: string, updater: (saved: Bot) => Partial<Bot>) => {
@@ -482,25 +452,6 @@ describe('local connector host startup failure & recovery (Lark + Telegram real 
       >(BOT_TELEGRAM_METHODS, 'bots.telegram.state', null, ctx)
       expect(failedState).toEqual({ ok: false, error: LOCAL_CONNECTOR_CREDENTIALS_UNREADABLE })
       expect(activeHost).toBeNull()
-
-      // 2. Starting one-tap pairing is allowed while unreadable, and cancelling leaves the failure intact.
-      const started = await callRpc<{ ok: boolean; value?: { pairingId: string } }>(
-        BOT_TELEGRAM_METHODS,
-        'bots.telegram.startPairing',
-        { botId: 'bot-maya', replaceTelegramBotId: TELEGRAM_BOT_ID },
-        ctx
-      )
-      expect(started.ok).toBe(true)
-      await callRpc(
-        BOT_TELEGRAM_METHODS,
-        'bots.telegram.cancelPairing',
-        { pairingId: started.value!.pairingId },
-        ctx
-      )
-      expect(await callRpc(BOT_TELEGRAM_METHODS, 'bots.telegram.state', null, ctx)).toEqual({
-        ok: false,
-        error: LOCAL_CONNECTOR_CREDENTIALS_UNREADABLE
-      })
 
       // 4. A rejected token or unsealable secret store leaves the old file byte-for-byte untouched.
       const badToken = await callRpc(
@@ -563,79 +514,6 @@ describe('local connector host startup failure & recovery (Lark + Telegram real 
           bots: [expect.objectContaining({ telegramBotId: TELEGRAM_BOT_ID })]
         }
       })
-
-      // 6. One-tap pairing recovery also replaces unreadable bots.enc and starts the host.
-      installed.stop()
-      activeHost = null
-      writeFileSync(credPath, Buffer.from([0x00, 0x01, 0x02, 0xff, 0xfe]))
-      const installedPair = installTelegramHost({
-        deps: {
-          userDataPath: dir,
-          credentialStore: new TelegramCredentialStore(credPath),
-          apiBaseUrl: fake.baseUrl,
-          getBots: () => bots,
-          seam: () => null,
-          host: () => ({}),
-          updateBot: async (id, updater) => {
-            bots = bots.map((entry) => (entry.id === id ? { ...entry, ...updater(entry) } : entry))
-          }
-        },
-        onInstance: (service) => {
-          activeHost = service
-        },
-        isEnabled: () => true
-      })
-      try {
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: real RpcContext wiring for Telegram one-tap recovery
-        const pairCtx = {
-          runtime: {
-            get telegramHost() {
-              return activeHost
-            },
-            telegramHostLifecycle: installedPair,
-            getConnectorCloud: () => cloud,
-            bots: ctx.runtime.bots
-          }
-        } as unknown as RpcContext
-        expect(await callRpc(BOT_TELEGRAM_METHODS, 'bots.telegram.state', null, pairCtx)).toEqual({
-          ok: false,
-          error: LOCAL_CONNECTOR_CREDENTIALS_UNREADABLE
-        })
-        const pairStart = await callRpc<{
-          ok: boolean
-          value?: { pairingId: string; suggestedUsername: string }
-        }>(
-          BOT_TELEGRAM_METHODS,
-          'bots.telegram.startPairing',
-          { botId: 'bot-maya', replaceTelegramBotId: TELEGRAM_BOT_ID },
-          pairCtx
-        )
-        expect(pairStart.ok).toBe(true)
-        fake.completePairing(pairStart.value!.pairingId, {
-          token: TELEGRAM_TOKEN,
-          botUsername: pairStart.value!.suggestedUsername,
-          ownerUserId: '5001',
-          ownerName: 'Maya Lin',
-          ownerUsername: 'mayalin'
-        })
-        const polled = await callRpc<{ ok: boolean; value?: { status: string } }>(
-          BOT_TELEGRAM_METHODS,
-          'bots.telegram.pollPairing',
-          { pairingId: pairStart.value!.pairingId },
-          pairCtx
-        )
-        expect(polled).toMatchObject({ ok: true, value: { status: 'connected' } })
-        expect(activeHost).not.toBeNull()
-        const afterPair = await callRpc<{ ok: boolean; value?: { bots: unknown[] } }>(
-          BOT_TELEGRAM_METHODS,
-          'bots.telegram.state',
-          null,
-          pairCtx
-        )
-        expect(afterPair.ok && afterPair.value?.bots).toHaveLength(1)
-      } finally {
-        installedPair.stop()
-      }
     } finally {
       installed.stop()
       await fake.close()

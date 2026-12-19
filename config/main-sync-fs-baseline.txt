@@ -22,8 +22,6 @@
 4 src/main/amp/hook-service.ts
 2 src/main/amp/managed-plugin-install-status.ts
 3 src/main/antigravity/native-file-credentials.ts
-3 src/main/artifacts/artifact-create-intent-store.ts
-2 src/main/artifacts/artifact-share-record-store.ts
 1 src/main/automations/external-managers/external-manager-discovery.ts
 2 src/main/bots/bot-access-request-watch.ts
 1 src/main/bots/bot-look-around-store.ts
@@ -135,7 +133,6 @@
 1 src/main/codex/trust/identity/codex-trust-identity.ts
 1 src/main/codex/trust/toml/config-toml-project-trust.ts
 4 src/main/composio/composio-cleanup.ts
-5 src/main/composio/composio-events-ingress.ts
 3 src/main/computer/macos-native/macos-native-provider-paths.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts
 1 src/main/copilot/hook-service.ts
@@ -256,9 +253,6 @@
 1 src/main/opencode/status-hooks/opencode-plugin-config-writer.ts
 1 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts
 3 src/main/orca-profiles/catalog/other-profile-workspace-catalog.ts
-3 src/main/orca-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
-1 src/main/orca-profiles/cloud-auth/profile-cloud-index.ts
-4 src/main/orca-profiles/cloud-session/profile-cloud-session-store.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 11 src/main/orca-profiles/profile-index-store.ts
 4 src/main/orca-profiles/project-transfer/profile-project-move-intent.ts
 3 src/main/orca-profiles/project-transfer/profile-project-move-record.ts
@@ -392,15 +386,12 @@
 7 src/main/runtime/agent-session/records/agent-session-runtime-end-record.ts
 1 src/main/runtime/client/navigation/desktop-chat-creation-history.ts
 9 src/main/runtime/host-instance-identity.ts
-2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
-5 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
 3 src/main/runtime/orchestration/db/orchestration-db-file.ts # one-shot set-aside of a corrupt database at open: copy while the failed connection is open (its close checkpoints the WAL away), remove after close
 1 src/main/runtime/orchestration/db/runtime-orchestration-database-access.ts
 2 src/main/runtime/push/push-unregister-outbox.ts
 1 src/main/runtime/rpc/methods/bots-tools.ts
 1 src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
 1 src/main/runtime/rpc/server/network-source-policy-store.ts
-1 src/main/runtime/rpc/server/pairing/bot-share-device-store.ts # one read at pairing-identity load (startup), beside the device registry; writes are async
 2 src/main/runtime/rpc/server/pairing/device-registry-corruption.ts
 2 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts
 1 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts
@@ -462,9 +453,6 @@
 6 src/main/updater/serve-update-handoff.ts
 1 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/warp-themes/discovery.ts
-1 src/main/webhooks/webhook-call-file.ts
-2 src/main/webhooks/webhook-host-ledger.ts
-1 src/main/webhooks/webhook-host-newer-agent-hooks.ts # one read of the small newer-agent hooks file per signed-in account, next to the ledger's own read (STA-16837)
 1 src/main/window/desktop-integration/custom-app-icon.ts
 3 src/main/window/desktop-integration/macos-press-and-hold-default.ts
 1 src/main/windows/windows-administrator-restart.ts

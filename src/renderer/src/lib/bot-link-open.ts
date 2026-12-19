@@ -1,33 +1,26 @@
 // "Open in Orca" and "Review in Orca" across this computer and every paired server, as the phone resolves them.
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../shared/bot-types'
-import { BOT_ACCESS_LINK_COPY } from '../../../shared/bots/bot-access-link-copy'
 import {
-  redeemOnFirstHost,
-  resolveAccessRequestNotHere,
   resolveBotLink,
   type BotLinkHostAnswer,
   type BotLinkResolution
 } from '../../../shared/bots/bot-link-resolution'
 import { openBotItemNumber, runBotItemLinkOpen } from '@/components/bots/items/bot-item-open'
-import type { BotAccessRedeemOutcome } from '../../../shared/connector-bot-access-contract'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import { reviewAccessRequest } from './bot-access-requests'
 import {
   readBotHostIds,
   readBotHostState,
   readHostBots,
-  readLiveBotHostIds,
   readUpdateNeededBotHosts
 } from './bot-catalog-snapshot'
 import { openBotHome, openBotHomeTab, refreshBots } from './bot-catalog'
-import { botHostTarget, botTarget } from './bot-hosts'
+import { botTarget } from './bot-hosts'
 import { routeBotOpen } from './workspace/ownership/route-bot-open'
 import {
   activateAiVaultStructuredSession,
@@ -58,7 +51,6 @@ import {
   sayBotItemNotOpened,
   sayNotOpened,
   sayThreadMissing,
-  sayUnreachable,
   type BotDeepLinkOutcomeLog
 } from './bot-link-open-feedback'
 
@@ -281,31 +273,4 @@ export function openBotLinkItem(botId: string, number: number): Promise<void> {
     },
     { supersede: true }
   ).catch((error: unknown) => log('failed', error))
-}
-
-/** The owner's "Review in Orca": each connected computer in turn, until the one with the request's bot takes it. */
-export async function openAccessRequestLink(token: string): Promise<void> {
-  const outcome = await redeemOnFirstHost(readLiveBotHostIds(), (hostId) =>
-    callRuntimeRpc<BotAccessRedeemOutcome>(botHostTarget(hostId), 'bots.access.redeem', {
-      token
-    }).catch((): BotAccessRedeemOutcome => ({ kind: 'failed' }))
-  )
-  if (outcome.kind === 'redeemed') {
-    return reviewAccessRequest({ ...outcome.request, hostId: outcome.hostId })
-  }
-  if (outcome.kind === 'not-here') {
-    const notHere = resolveAccessRequestNotHere(botLinkHostAnswers())
-    if (notHere.kind === 'unreachable') {
-      return sayUnreachable(notHere.hostIds)
-    }
-  }
-  toast.error(
-    outcome.kind === 'not-owner'
-      ? translate('bots.accessRequest.notOwner', BOT_ACCESS_LINK_COPY.notOwner)
-      : outcome.kind === 'expired'
-        ? translate('bots.accessRequest.expired', BOT_ACCESS_LINK_COPY.expired)
-        : outcome.kind === 'not-here'
-          ? translate('bots.accessRequest.notHere', BOT_ACCESS_LINK_COPY.notHere)
-          : translate('bots.accessRequest.failed', BOT_ACCESS_LINK_COPY.failed)
-  )
 }

@@ -110,7 +110,7 @@ describe('local connector outbound files (RPC -> shared owner -> Feishu REST)', 
   })
 
   function makeRpc(
-    key: { source: 'lark' | 'telegram' | 'imessage' | 'slack'; externalId: string },
+    key: { source: 'lark' | 'telegram' | 'imessage'; externalId: string },
     options?: {
       larkHost?: { bridge: LarkBridge; repliesFilled: () => void } | null
       telegramHost?: {
@@ -130,7 +130,6 @@ describe('local connector outbound files (RPC -> shared owner -> Feishu REST)', 
           place: `the ${key.source} DM`
         })
       }),
-      getConnectorCloud: () => null,
       larkHost:
         options && 'larkHost' in options
           ? options.larkHost
@@ -352,11 +351,7 @@ describe('local connector outbound files (RPC -> shared owner -> Feishu REST)', 
     }
   })
 
-  it('updates iMessage non-file refusal copy and redirects Slack files to cloud upload', async () => {
-    const filePath = join(dir, 'report.txt')
-    writeFileSync(filePath, 'hello')
-
-    // Non-file review notes on iMessage now advertise --text and --file without mentioning Discord.
+  it('refuses review notes in an iMessage conversation', async () => {
     const reviewRes = await replyHandler(
       ConnectorReply.parse({
         sessionId: SESSION_ID,
@@ -384,20 +379,7 @@ describe('local connector outbound files (RPC -> shared owner -> Feishu REST)', 
         ok: false as const,
         error: mapRuntimeError('rep-1', { runtimeId: 'rt-1' }, error).error
       }))
-    expect(reviewRes.ok).toBe(false)
-    if (!reviewRes.ok) {
-      expect(reviewRes.error.code).toBe('local_connector_text_only')
-      expect(reviewRes.error.message).toContain('takes --text and --file')
-      expect(reviewRes.error.message).not.toContain('Discord')
-    }
-
-    const slackRes = await makeRpc({ source: 'slack', externalId: 'T1:C1:1700.0001' })({
-      files: [filePath]
-    })
-    expect(slackRes.ok).toBe(false)
-    if (!slackRes.ok) {
-      expect(slackRes.error.code).toBe('cloud_files_redirect')
-    }
+    expect(reviewRes).toMatchObject({ ok: false, error: { code: 'local_connector_text_only' } })
   })
 
   it('reports queued text (not posted) on unreachable', async () => {

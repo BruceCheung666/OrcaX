@@ -38,7 +38,7 @@ function withSavedHome(
 
 type BotAutomationLookups = Pick<
   RuntimeAutomationController,
-  'webhooks' | 'triggerPeople' | 'cloudTriggers' | 'placeRefs' | 'botChat'
+  'triggerPeople' | 'cloudTriggers' | 'placeRefs' | 'botChat'
 >
 
 /** The rules and bot target a new automation is saved with, looked up for its bot. */
@@ -95,7 +95,7 @@ export async function patchBotAutomationUpdate(
     current.bot
   )
   if (bot) {
-    assertBotHearsEventTriggers(lookups.webhooks.hearing(bot), updates.on)
+    assertBotHearsEventTriggers(bot, updates.on)
     patch.agentId = agent
     patch.workspaceId = botAutomationTarget(bot).workspaceId
     if (patch.on) {

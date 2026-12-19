@@ -48,9 +48,7 @@ describe('getBotTargetFlags', () => {
         undefined,
         { dtstart: 0 }
       )
-    ).rejects.toThrow(
-      '--results-to must be chat, thread, owner, none, channel:<channel> or linear:<issue>'
-    )
+    ).rejects.toThrow('--results-to must be chat, owner or none')
 
     expect(call).not.toHaveBeenCalled()
   })
@@ -87,9 +85,7 @@ describe('getBotTargetFlags', () => {
         undefined,
         { dtstart: 0 }
       )
-    ).rejects.toThrow(
-      '--results-to must be chat, thread, owner, none, channel:<channel> or linear:<issue>'
-    )
+    ).rejects.toThrow('--results-to must be chat, owner or none')
   })
 
   it('keeps default runsIn and resultsTo when --runs-in and --results-to are omitted', async () => {

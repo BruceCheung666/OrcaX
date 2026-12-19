@@ -165,7 +165,6 @@ function desktopCoreNative(store: Store): DesktopCoreNative {
     isQuitting: () => state.isQuitting,
     isNativeUpdateInstallUnderWay,
     isServeMode: () => state.isServeMode,
-    servedOrcaProfileId: () => state.activeOrcaProfile?.profile.id,
     openExternal: (url) => shell.openExternal(url),
     startObservers: () => initializeMainProcessObservers(store),
     getWorkingAgentCount: () => getMaintenanceActiveWorktreeIds().length,

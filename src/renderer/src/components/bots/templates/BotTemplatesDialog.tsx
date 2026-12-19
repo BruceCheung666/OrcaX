@@ -8,7 +8,6 @@ import {
   CodeXml,
   FileText,
   LayoutGrid,
-  Link2,
   MessagesSquare,
   Plus,
   Rocket,
@@ -28,7 +27,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useBots } from '@/lib/bot-catalog'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { NewBotDialog } from '../NewBotDialog'
-import { openBotShareLink } from '../sharing/bot-share-receive-open'
 import { templateProposal } from '../../../../../shared/bots/bot-proposal'
 import {
   BOT_TEMPLATE_CATEGORIES,
@@ -181,17 +179,6 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
           <DialogTitle className="min-w-0 flex-1">
             {t('bots.templates.title', 'Bot templates')}
           </DialogTitle>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              onClose()
-              openBotShareLink(null)
-            }}
-          >
-            <Link2 className="size-4" />
-            {t('bots.templates.fromLink', 'From a link')}
-          </Button>
           <Button variant="outline" size="sm" onClick={() => openNewBot({ template: null })}>
             <Plus className="size-4" />
             {t('bots.templates.blank', 'Blank bot')}

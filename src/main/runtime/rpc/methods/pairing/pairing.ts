@@ -1,4 +1,3 @@
-import { SHARE_SELF } from '../../../../../shared/bots/bot-share-rpc-methods'
 import { defineMethod } from '../../core'
 import {
   DECLARE_ORCA_ACCOUNT_METHOD,
@@ -33,10 +32,6 @@ import { RegisterDeviceKeyParamsSchema } from '../../../../../shared/remote-runt
 import { REGISTER_DEVICE_KEY_METHOD } from '../../../../../shared/remote-runtime/pairing/device-key-capability'
 import { EXCHANGE_PAIRING_TICKET_METHOD } from '../../../../../shared/remote-runtime/pairing/ticket-exchange-capability'
 import { ExchangePairingTicketParamsSchema } from '../../../../../shared/remote-runtime/pairing/ticket-exchange-contract'
-import {
-  PairingGetEndpointsParamsSchema,
-  PairingProvisionRelayParamsSchema
-} from '../../../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
 import {
   PAIRING_GET_DIRECT_ENDPOINTS_METHOD,
   PairingGetDirectEndpointsParamsSchema
@@ -95,18 +90,6 @@ export const PAIRING_METHODS = [
     }
   }),
   defineMethod({
-    name: 'pairing.getEndpoints',
-    permission: 'pairing-admin',
-    share: SHARE_SELF,
-    params: PairingGetEndpointsParamsSchema,
-    handler: async (params, ctx) => {
-      if (!ctx.pairing) {
-        throw new Error('pairing_context_unavailable')
-      }
-      return await ctx.pairing.getEndpoints(params)
-    }
-  }),
-  defineMethod({
     name: PAIRING_GET_DIRECT_ENDPOINTS_METHOD,
     permission: 'pairing-admin',
     share: 'not-shared',
@@ -116,18 +99,6 @@ export const PAIRING_METHODS = [
         throw new Error('pairing_context_unavailable')
       }
       return { v: 1, endpoints: await ctx.pairingDirectEndpoints() }
-    }
-  }),
-  defineMethod({
-    name: 'pairing.provisionRelay',
-    permission: 'pairing-admin',
-    share: SHARE_SELF,
-    params: PairingProvisionRelayParamsSchema,
-    handler: async (params, ctx) => {
-      if (!ctx.pairing) {
-        throw new Error('pairing_context_unavailable')
-      }
-      return await ctx.pairing.provisionRelay(params)
     }
   }),
   defineMethod({

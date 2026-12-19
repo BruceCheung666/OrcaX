@@ -113,7 +113,6 @@ export function MobileBotCardHostProvider({
           ]}
           botsOn={() => bots ?? []}
           clientFor={() => host.client}
-          pairedClientFor={() => host.client}
           seed={editing}
           onClose={() => setEditing(null)}
           onCreated={(bot) => {

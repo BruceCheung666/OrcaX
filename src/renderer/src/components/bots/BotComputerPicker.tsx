@@ -56,17 +56,11 @@ export function BotComputerPicker({
   const setUpdateDialogOpen = appStoreActions.setRemoteServerUpdateDialogOpen
   const updatable = useServerUpdatable()
   const [readyAtOpen, setReadyAtOpen] = useState<ReadonlySet<ExecutionHostId> | null>(null)
-  // Only an open list reads servers' accounts and update state (both go over the network); its rows are
-  // built from what is already known, closed too, so a key that opens it arms the row it will show.
   const listOpen = readyAtOpen !== null
   const [reconnecting, setReconnecting] = useState<ReadonlySet<string>>(new Set())
   const refreshUpdates = appStoreActions.refreshRemoteServerUpdates
   const runtimeEnvironments = useAppStoreKey('runtimeEnvironments')
-  const { setListing, wslSetup } = hostChoice
-  useEffect(() => {
-    setListing(listOpen)
-    return () => setListing(false)
-  }, [listOpen, setListing])
+  const { wslSetup } = hostChoice
   // The update check asks every server, so it waits for the list, as it did behind New bot's Change.
   const needsUpdateCheck =
     listOpen &&
@@ -97,7 +91,6 @@ export function BotComputerPicker({
     hosts,
     {
       readyAtOpen,
-      otherAccountOf: hostChoice.otherAccountOf,
       updatable,
       reconnecting
     },

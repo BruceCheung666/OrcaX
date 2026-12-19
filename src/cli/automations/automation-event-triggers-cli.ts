@@ -1,9 +1,10 @@
 // The CLI side of bot automations' event triggers: --on, the event-only create schedule, and trigger-options.
 import {
+  AUTOMATION_EVENT_KINDS,
   EVENT_ONLY_SCHEDULE,
   type AutomationEventTrigger
 } from '../../shared/automation-event-triggers'
-import { offeredEvents, parseAutomationEventTrigger } from './automation-event-trigger-spec'
+import { parseAutomationEventTrigger } from './automation-event-trigger-spec'
 import {
   formatAutomationTriggerOptions,
   offeredEventSources,
@@ -20,10 +21,10 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import { getScheduleFlag } from './automation-handler-flags'
 import { callBots, findBot, type BotsListResult } from '../bots/bot'
-import { botEventSources, wontFireNote } from '../../shared/bot-event-sources'
+import { wontFireNote } from '../../shared/bot-event-sources'
 import type { AutomationListPayload } from './automation-format'
 import type { AutomationOnce } from '../../shared/automation-once'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
+import { isGoogleTrigger, GOOGLE_EVENT_SOURCES } from '../../shared/automation-google-triggers'
 
 type Flags = Map<string, string | boolean>
 
@@ -34,13 +35,13 @@ export const AUTOMATION_EVENT_TRIGGER_HANDLERS: Record<string, CommandHandler> =
     const selector = getPresentStringFlag(flags, 'bot')
     const bot = selector ? await findBot(client, selector) : undefined
     const events = Object.fromEntries(
-      offeredEventSources(source, bot).map((offered) => [offered, offeredEvents(offered, bot)])
+      offeredEventSources(source).map((offered) => [offered, AUTOMATION_EVENT_KINDS[offered]])
     )
     // The guide carries the notes a bot needs; JSON callers read it too.
     const guide = formatAutomationTriggerOptions(source, bot)
     const result = {
       events,
-      ...(bot ? { connected: botEventSources(bot) } : {}),
+      ...(bot ? { connected: bot.google ? GOOGLE_EVENT_SOURCES : [] } : {}),
       guide
     }
     printResult({ id: 'local', ok: true, result, _meta: { runtimeId: 'local' } }, json, () => guide)
@@ -54,7 +55,7 @@ export function getEventTriggersFlag(flags: Flags): AutomationEventTrigger[] | u
   }
   const specs = getRepeatedStringFlag(flags, 'on')
   if (specs.length === 0) {
-    throw new RuntimeClientError('invalid_argument', '--on needs an event, such as slack.mentioned')
+    throw new RuntimeClientError('invalid_argument', '--on needs an event, such as gmail.new_email')
   }
   if (specs.includes('none')) {
     if (specs.length > 1) {
@@ -63,7 +64,14 @@ export function getEventTriggersFlag(flags: Flags): AutomationEventTrigger[] | u
     return []
   }
   const triggers = new Map(specs.map(parseAutomationEventTrigger).map((t) => [t.id, t]))
-  return [...triggers.values()]
+  const result = [...triggers.values()]
+  if (result.some((trigger) => !isGoogleTrigger(trigger))) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Only Gmail and Calendar event triggers are available.'
+    )
+  }
+  return result
 }
 
 /** With --on, the schedule is optional; without one the automation keeps a schedule no Orca reaches. */
@@ -95,10 +103,7 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
   if (withRules.length === 0) {
     return listed
   }
-  const { bots, webhooks, connectorStatus, signInServer } = await callBots<BotsListResult>(
-    client,
-    'bots.list'
-  ).then(
+  const { bots } = await callBots<BotsListResult>(client, 'bots.list').then(
     ({ result }) => result,
     (): BotsListResult => ({ bots: [], threadReplies: false })
   )
@@ -107,15 +112,9 @@ export async function withWontFire<Listed extends { result: AutomationListPayloa
     const bot = bots.find((entry) => entry.id === target?.botId)
     const note =
       bot &&
-      wontFireNote(
-        {
-          ...bot,
-          webhooks,
-          cloudSignedOut: orcaCloudNeedsSignIn(connectorStatus),
-          ...(signInServer !== undefined ? { signInServer } : {})
-        },
-        on ?? []
-      )
+      (on?.some((rule) => !isGoogleTrigger(rule))
+        ? 'Hosted event triggers are unavailable. Choose a local schedule, Gmail or Calendar.'
+        : wontFireNote(bot, on ?? []))
     return note ? [[id, note] as const] : []
   })
   return notes.length > 0

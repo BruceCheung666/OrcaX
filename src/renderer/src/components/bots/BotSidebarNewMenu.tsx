@@ -1,5 +1,5 @@
 import React from 'react'
-import { Bot as BotIcon, Download, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
+import { Bot as BotIcon, Download, LayoutTemplate, Plus, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { openBotShareLink } from './sharing/bot-share-receive-open'
 import { openBotTemplates } from './templates/bot-templates-open'
 
 // The + menu's rows only: 28px tall (a 20px line in the item's own 4px padding), roomier than other menus.
@@ -91,12 +90,6 @@ export function BotSidebarNewMenu({
               <span className={BOT_MENU_ROW}>
                 <LayoutTemplate className="size-3.5" />
                 {t('bots.templates.browse', 'Browse templates')}
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openBotShareLink(null)}>
-              <span className={BOT_MENU_ROW}>
-                <Link2 className="size-3.5" />
-                {t('bots.share.receive.fromLinkMenu', 'From a link…')}
               </span>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={onImport}>

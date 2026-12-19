@@ -1,3 +1,4 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot } from '../../../shared/bot-types'
 import type { SharedBotHostsState, SharedBotHostView } from '../../../shared/bots/shared-bot-hosts'
@@ -5,7 +6,6 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { setBotHostListing } from './bot-catalog-snapshot'
 import { isBotHostDown, readBotHostDown } from './bot-host-views'
 import { computeBotHostListing, installBotHostListing } from './bot-host-listing'

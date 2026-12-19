@@ -249,87 +249,6 @@
     }
   },
   "bots": {
-    "access": {
-      "account": "Their {{connector}} account: {{identity}}",
-      "adviceHeading": "Before you share",
-      "codexAsk": "Codex sandbox: read-only until a request is approved.",
-      "codexNoSandbox": "No Codex sandbox.",
-      "codexOwnSandbox": "Codex uses its configured sandbox.",
-      "confirmApproveMany": "They can approve its prompts",
-      "confirmApproveOne": "{{person}} can approve its prompts",
-      "confirmComputer": "Run commands and change files",
-      "confirmGitHub": "Comment and push on GitHub as you",
-      "confirmGoogle": "Use your Google account",
-      "confirmLinear": "Update Linear issues as you",
-      "confirmMaySkipApprovals": "May act without asking first",
-      "confirmNoApprovals": "Acts without asking first",
-      "confirmWarning": "They’ll act as you on {{computer}}.",
-      "controlBrief": "They can act as you here.",
-      "controlBriefIfAdded": "Anyone you add can act as you here.",
-      "controlBriefIfAddedOnHost": "Anyone you add can act as you on {{computer}}.",
-      "controlBriefOnHost": "They can act as you on {{computer}}.",
-      "controlMany": "They can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "controlNone": "Anyone you add can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "controlOne": "{{person}} can use {{name}} to work on {{computer}} as you: run commands, open and change files, and use your connected accounts.",
-      "decideFailed": "Couldn’t save your answer. Try again.",
-      "descriptionOne": "{{person}} will be able to ask {{name}} from {{place}} and, through it, work on {{computer}} as you: run commands, open and change files, use your connected accounts, and approve its requests.",
-      "executionComputer": "the computer this agent runs on",
-      "fixAsk": "Start new conversations in Ask for approval",
-      "fixAskAction": "Switch",
-      "fixAskConfirm": "Start new conversations in Ask for approval?",
-      "fixAskDetail": "{{name}} asks before more of its work. Whoever asked can still approve. Conversations already open keep their permission.",
-      "fixAskDetailCodex": "Codex then works read-only until a request is approved. Whoever asked can still approve. Conversations already open keep their permission.",
-      "fixAskDone": "New conversations start in Ask for approval.",
-      "fixGoogle": "Turn off Google for {{name}}",
-      "fixGoogleAction": "Turn off",
-      "fixGoogleDetail": "For everyone, you included, from its next Google request.",
-      "fixGoogleDone": "Google is off for {{name}}.",
-      "fixOnlyMe": "Keep {{name}} to yourself",
-      "fixOnlyMeAction": "Keep only me",
-      "fixOnlyMeConfirm": "Keep {{name}} to yourself?",
-      "fixOnlyMeConfirmDetail": "{{people}} can no longer ask {{name}}. Giving them access again asks you first.",
-      "fixOnlyMeDetail": "Removes the people you added here.",
-      "fixOnlyMeFailed": "Couldn’t remove {{names}}. Try again.",
-      "full": "Remove someone before adding {{person}}.",
-      "heading": "Asking for access",
-      "here": "here",
-      "newBot": "New bot…",
-      "permissionFellBack": "{{agent}} has no {{mode}} mode, so {{name}} uses Ask for approval.",
-      "place": "{{connector}} ({{workspace}})",
-      "reachComputer": "Your files, commands and accounts on {{computer}}",
-      "reachComputerDetail": "As you, as far as the permission below allows.",
-      "reachGitHub": "Comment, review and push on GitHub as you",
-      "reachGoogleCalendar": "Use your calendar",
-      "reachGoogleDocs": "Read and edit your Docs",
-      "reachGoogleDrive": "Use your Drive files",
-      "reachGoogleEmail": "Read and send your email",
-      "reachGoogleSheets": "Read and edit your Sheets",
-      "reachGoogleUnknown": "Your Google account, as far as you allowed it when you signed in",
-      "reachHeading": "What {{name}} can reach",
-      "reachLinear": "Comment on, update and create Linear issues as you",
-      "reachPermission": "New conversations start in {{mode}}",
-      "reachPermissionUnknown": "New conversations start from your chat permission setting",
-      "reachSlack": "Post in Slack as {{name}}",
-      "reject": "Reject",
-      "removeAnyTime": "You can remove them from Who can ask at any time.",
-      "review": "Review…",
-      "separateBot": "A separate bot for the team gets its own permission, Google switch and tools. It still runs on {{computer}} as you.",
-      "summaryMany": "You and {{count}} other people can ask {{name}}.",
-      "summaryOne": "You and {{person}} can ask {{name}}.",
-      "summaryOnlyYou": "Only you can ask {{name}}.",
-      "summarySome": "You, {{people}} and {{last}} can ask {{name}}.",
-      "there": "there",
-      "thisComputer": "this computer",
-      "thisServer": "this server",
-      "titleMany": "Give {{count}} people access to {{name}}?",
-      "titleOne": "Give {{person}} access to {{name}}?",
-      "trust": "Add only people you’d trust at your keyboard.",
-      "whatTheyCanDo": "What {{person}} can do",
-      "whoCanAsk": "Who can ask {{name}}",
-      "whoeverAskedApproves": "If it asks, whoever asked can approve.",
-      "yourAccess": "Their requests use your access, not their own. Anything {{name}} can do {{there}}, they can ask it to do.",
-      "yourComputer": "your computer"
-    },
     "apps": {
       "composioLine": {
         "airtable": "Bases, tables and records",
@@ -364,14 +283,17 @@
         "cloudflare": "Manage Workers, DNS and the rest of an account",
         "context7": "Current docs and examples for code libraries",
         "datadog": "Search logs, metrics and monitors",
+        "github": "Mentions and events on issues and PRs",
         "gitlab": "Read and update issues and merge requests",
         "granola": "Search meeting notes and transcripts",
         "intercom": "Search conversations, contacts and articles",
+        "linear": "Assigned issues and mentions",
         "neon": "Run SQL and manage Postgres branches",
         "netlify": "Deploy sites and check their builds",
         "notion": "Search, read and edit pages",
         "posthog": "Query product analytics and feature flags",
         "sentry": "Look into errors and the events behind them",
+        "slack": "Messages and mentions",
         "stripe": "Look up payments, customers and subscriptions",
         "supabase": "Query databases and manage projects",
         "todoist": "Add, sort and complete tasks",
@@ -541,19 +463,7 @@
     },
     "settings": {
       "memoryFiles_one": "{{count}} file",
-      "memoryFiles_other": "{{count}} files",
-      "requests_one": "{{count}} request",
-      "requests_other": "{{count}} requests"
-    },
-    "share": {
-      "receive": {
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
-      },
-      "review": {
-        "files": "{{count}} files",
-        "files_one": "{{count}} file",
-        "files_other": "{{count}} files"
-      }
+      "memoryFiles_other": "{{count}} files"
     },
     "skills": {
       "count_one": "{{count}} skill",
@@ -568,14 +478,6 @@
       "moved_other": "Moved {{count}} old lines to the archive",
       "readChats_one": "read {{count}} chat",
       "readChats_other": "read {{count}} chats"
-    },
-    "webhooks": {
-      "hookCount_one": "{{count}} hook",
-      "hookCount_other": "{{count}} hooks",
-      "rotate": {
-        "stopCancels_one": "For a leaked key. {{count}} waiting call it let in is cancelled.",
-        "stopCancels_other": "For a leaked key. {{count}} waiting calls it let in are cancelled."
-      }
     }
   },
   "chat": {
@@ -650,14 +552,6 @@
         "added": "Added",
         "remove": "Remove",
         "removed": "Removed"
-      },
-      "webhook": {
-        "sampleNote": "A sample starts a real run.",
-        "secretAdd": "Add signing secret…",
-        "secretChange": "Signing secret: {{sender}} · Change…",
-        "sendSample": "Send a sample call",
-        "starts": "Webhook · starts “{{automation}}”",
-        "title": "Webhook"
       }
     },
     "goal": {
@@ -927,8 +821,6 @@
   "home": {
     "bots": {
       "waits": {
-        "access_one": "{{count}} access request",
-        "access_other": "{{count}} access requests",
         "items_one": "{{count}} item",
         "items_other": "{{count}} items",
         "questions_one": "{{count}} question",
@@ -990,8 +882,6 @@
     "googleSignInSaveFailed": "Orca couldn’t save the Google account on this computer. Try again.",
     "mcpServerRemoved": "Orca removed this server. Your next message restarts the chat without it.",
     "noMergeInProgress": "There is no merge in progress.",
-    "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
-    "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
     "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it.",
     "transcriptUnavailable": "Transcript unavailable"
   },
@@ -1198,10 +1088,6 @@
         "tidied_one": "Tidied {{count}} line",
         "tidied_other": "Tidied {{count}} lines"
       }
-    },
-    "nativeNotificationDeliverySettings": {
-      "needsNewerOrca": "Notifications on this phone need a newer version.",
-      "updateDesktopHint": "Pair an updated host to receive notifications on this phone."
     },
     "pendingCredentialCleanupCard": {
       "cleanupUnconfirmed_one": "Couldn't confirm cleanup for {{count}} credential on this device.",

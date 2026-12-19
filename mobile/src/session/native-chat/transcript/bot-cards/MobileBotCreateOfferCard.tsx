@@ -127,9 +127,8 @@ function useTakenOver(
 type OfferCardProps = Parameters<typeof MobileSameHostBotOfferCard>[0]
 
 export function MobileBotCreateOfferCard(props: OfferCardProps): React.JSX.Element {
-  const proposer = useHostBotById(props.offer.botId)
   const destination = props.offer.proposal.destination
-  return destination && proposer?.shareViewer === undefined ? (
+  return destination ? (
     <MobileRemoteBotOfferCard
       proposal={props.offer.proposal}
       destination={destination}
@@ -158,16 +157,14 @@ function MobileSameHostBotOfferCard({
   const host = useMobileBotCardHost()
   const client = host?.client ?? null
   const proposer = useHostBotById(offer.botId)
-  const teammate = proposer?.shareViewer !== undefined
   const bots = useHostBotsEntry(host?.hostKey ?? null)?.bots ?? NO_BOTS
   const takesTemplates = useRouteCapability(BOTS_TEMPLATES_RUNTIME_CAPABILITY)
   const [open, setOpen] = useMobileNativeChatDisclosure(`bot-create-card:${cardId}`, false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const answer = useMobileBotOfferAnswer(offer.botId, cardId)
-  const state = proposer ? botCreateOfferState(offer, proposer, teammate ? [] : bots) : null
-  const created =
-    !teammate && state?.kind === 'created' ? bots.find((bot) => bot.id === state.botId) : undefined
+  const state = proposer ? botCreateOfferState(offer, proposer, bots) : null
+  const created = state?.kind === 'created' ? bots.find((bot) => bot.id === state.botId) : undefined
   const taken = useTakenOver(client, created?.folderWorkspaceId, offer.proposal.worktrees)
   // Only an open card that asks for an agent asks the computer whether it can run it.
   const asked = offer.proposal.agent
@@ -178,7 +175,7 @@ function MobileSameHostBotOfferCard({
     [askedAgain]
   )
   const choices = useNewBotAgentChoices(
-    !teammate && asked && (state?.kind === 'open' || state?.kind === 'nameTaken') ? client : null,
+    asked && (state?.kind === 'open' || state?.kind === 'nameTaken') ? client : null,
     read
   )
   if (!proposer || !state || !host) {
@@ -198,9 +195,7 @@ function MobileSameHostBotOfferCard({
       ? botCreateOfferAgent(
           proposal,
           proposer,
-          view.open && !teammate
-            ? offerAgentCheck(asked, choices, t, host.hostLabel)
-            : { kind: 'ready' },
+          view.open ? offerAgentCheck(asked, choices, t, host.hostLabel) : { kind: 'ready' },
           botAgentLabel,
           say,
           created,
@@ -318,7 +313,7 @@ function MobileSameHostBotOfferCard({
           </View>
         </View>
       ) : null}
-      {!teammate && view.open && view.open.actions !== 'rename' && !runs ? (
+      {view.open && view.open.actions !== 'rename' && !runs ? (
         <MobileBotCardMeta fontScale={fontScale} lines={2}>
           {t(
             'chat.botCards.offer.unknownAgent',
@@ -332,16 +327,7 @@ function MobileSameHostBotOfferCard({
           {error ?? answer.error}
         </Text>
       ) : null}
-      {teammate ? (
-        view.open && !answer.dismissed ? (
-          <MobileBotCardActions>
-            <MobileNativeChatNoticePill
-              label={t('chat.botCards.offer.notNow', 'Not now')}
-              onPress={answer.dismiss}
-            />
-          </MobileBotCardActions>
-        ) : null
-      ) : view.open ? (
+      {view.open ? (
         <MobileBotCardActions>
           {view.open.actions === 'rename' ? (
             <MobileNativeChatNoticePill label={say('rename')} onPress={edit} />

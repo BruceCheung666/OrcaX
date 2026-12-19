@@ -10,7 +10,6 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 }))
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }))
 
-import { routeSharedAgentCalls } from '../../bots/shared-agents/shared-agent-call-routing'
 import { sendHostStatusRead } from '../../query/host-status-query'
 import { subscribeSharedClientEvents } from '../../transport/connection/shared-client-events'
 import type { HostStatusReply } from '../../transport/hosts/host-status-reply-schema'
@@ -69,15 +68,6 @@ function makeHost(args: {
   })
 }
 
-const idleSharedAgents = {
-  ready: () => Promise.resolve(),
-  loaded: () => true,
-  find: () => undefined,
-  call: () => Promise.reject(new Error('unused')),
-  subscribe: () => () => {},
-  watch: () => () => {}
-}
-
 describe('bridge host boot gating and host-open RPC dedupe', () => {
   it('suppresses state and connectionPath posts before ready so post-failed is not latched during boot', async () => {
     let state: 'handshaking' | 'connected' = 'handshaking'
@@ -133,7 +123,6 @@ describe('bridge host boot gating and host-open RPC dedupe', () => {
       getLastConnectedAt: () => connectedAt,
       getGeneration: () => 1
     })
-    const routedClient = routeSharedAgentCalls(nativeClient, 'host-1', idleSharedAgents)
     const nativeEvents: unknown[] = []
     const stopNative = subscribeSharedClientEvents(nativeClient, (event) =>
       nativeEvents.push(event)
@@ -145,7 +134,7 @@ describe('bridge host boot gating and host-open RPC dedupe', () => {
     let status: HostStatusReply | null = VALID_STATUS
     const posted: unknown[] = []
     const host = makeHost({
-      client: routedClient,
+      client: nativeClient,
       readHostStatus: () => status,
       post: async (json) => {
         posted.push(JSON.parse(json))
@@ -235,10 +224,9 @@ describe('bridge host boot gating and host-open RPC dedupe', () => {
       getLastConnectedAt: () => 500,
       getGeneration: () => 1
     })
-    const routedClient = routeSharedAgentCalls(nativeClient, 'host-1', idleSharedAgents)
     const posted: unknown[] = []
     const host = makeHost({
-      client: routedClient,
+      client: nativeClient,
       post: async (json) => {
         posted.push(JSON.parse(json))
       }
@@ -269,21 +257,22 @@ describe('bridge host boot gating and host-open RPC dedupe', () => {
       })
     )
 
-    expect(nativeClient.requests).toHaveLength(3)
-    expect(nativeClient.requests[0]!.args).toEqual(['status.get'])
-    expect(nativeClient.requests[1]!.args).toEqual(['status.get', { probe: true }, undefined])
-    expect(nativeClient.requests[2]!.args).toEqual([
-      'status.get',
-      undefined,
-      { envelope: { executionHost: 'runtime:srv-1' } }
-    ])
-
     const reply = rpcSuccess('r-1', VALID_STATUS)
     nativeClient.requests[0]!.resolve(reply)
     await expect(nativeRead).resolves.toBe(reply)
     await flushBridge()
 
     expect(posted).toEqual([expect.objectContaining({ type: 'reply', id: bareId, payload: reply })])
+    const remote = rpcSuccess('r-3', VALID_STATUS)
+    const probe = rpcSuccess('r-2', VALID_STATUS)
+    nativeClient.requests[2]!.resolve(remote)
+    await flushBridge()
+    nativeClient.requests[1]!.resolve(probe)
+    await flushBridge()
+    expect(posted.slice(1)).toEqual([
+      expect.objectContaining({ type: 'reply', id: envelopedId, payload: remote }),
+      expect.objectContaining({ type: 'reply', id: probeId, payload: probe })
+    ])
     host.dispose()
   })
 })

@@ -32,8 +32,7 @@ export function useHomeTabLabels(): Record<HomeBarItemId, string> {
     usage: t('home.tabs.usage', 'Usage'),
     activity: t('home.tabs.activity', 'Activity'),
     automations: t('home.tabs.automations', 'Automations'),
-    tasks: t('home.sections.tasks', 'Tasks'),
-    artifacts: t('home.more.artifacts', 'Artifacts')
+    tasks: t('home.sections.tasks', 'Tasks')
   }
 }
 

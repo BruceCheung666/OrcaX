@@ -49,8 +49,6 @@ function hostClientContext(
     getLastConnectedAt: () => 0,
     getActivePath: () => 'lan',
     getPendingPath: () => null,
-    isPairingRejected: () => false,
-    getRelayHostReachability: () => 'connecting',
     subscribeHostState: () => () => {},
     getAllClients: () => [{ hostId: HOST_ID, client }],
     subscribeAllHosts: () => () => {},

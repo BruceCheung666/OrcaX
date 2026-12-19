@@ -4,8 +4,6 @@ import { cn } from '../../lib/class-names'
 import type { PairingNetworkInterface } from '../../../../shared/remote-runtime/pairing/pairing-address-auto-selection'
 import { AndroidLogo, IosBrandIcon } from './MobileBrandIcons'
 import type { InstallCopy } from './mobile-platform-copy'
-import type { MobilePairingConnectionMode } from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import { MobileHeroPairingStep } from './MobileHeroPairingStep'
 import { MobileAndroidInstallHelp } from './MobileAndroidInstallHelp'
 import { useTranslate } from '@/i18n/use-translate'
@@ -27,13 +25,7 @@ type HeroFlowProps = {
   pairingUrl: string | null
   pairingEndpoint?: string | null
   pairingQrError: boolean
-  relayMintFailure: MobileRelayMintFailure | null
-  onUseLan: () => void
-  onRetryRelay: () => void
-  onCopyRelayDiagnostics: () => void
   pairLoading: boolean
-  connectionMode: MobilePairingConnectionMode
-  onConnectionModeChange: (mode: MobilePairingConnectionMode) => void
   onRegeneratePairing: () => void
   canGeneratePairing: boolean
   onCopyPairingCode: () => void
@@ -66,13 +58,7 @@ export function HeroFlow({
   pairingUrl,
   pairingEndpoint = null,
   pairingQrError,
-  relayMintFailure,
-  onUseLan,
-  onRetryRelay,
-  onCopyRelayDiagnostics,
   pairLoading,
-  connectionMode,
-  onConnectionModeChange,
   onRegeneratePairing,
   canGeneratePairing,
   onCopyPairingCode,
@@ -201,13 +187,7 @@ export function HeroFlow({
             pairingUrl={pairingUrl}
             pairingEndpoint={pairingEndpoint}
             pairingQrError={pairingQrError}
-            relayMintFailure={relayMintFailure}
-            onUseLan={onUseLan}
-            onRetryRelay={onRetryRelay}
-            onCopyRelayDiagnostics={onCopyRelayDiagnostics}
             pairLoading={pairLoading}
-            connectionMode={connectionMode}
-            onConnectionModeChange={onConnectionModeChange}
             onRegeneratePairing={onRegeneratePairing}
             canGeneratePairing={canGeneratePairing}
             onCopyPairingCode={onCopyPairingCode}

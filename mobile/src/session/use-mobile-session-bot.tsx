@@ -49,7 +49,6 @@ import {
 } from './tabs/pending-session-selection'
 import type { MobileSessionPanelRouteActionsModel } from './use-mobile-session-panel-route-actions'
 import type { MobileNewTabBotActions } from './tabs/MobileNewTabSheet'
-import type { MobileSessionItemLink } from './mobile-session-item-target'
 import { SESSION_PANE_INTENT_PARAM } from './session-pane-intent'
 import { useSessionRouteRequest } from './use-session-route-request'
 import { useOpenMobileSession } from './use-open-mobile-session'
@@ -57,12 +56,7 @@ import { ITEM_ONLY_PARAM } from '../navigation/host-stack-navigation'
 
 const ITEMS_LIST: BotPanelOpen = { tab: 'items' }
 
-/** A bot's home route: its header facts, its Items page, and its new chats from +; `access`, an access
- *  request its push asked to review, opens on the Items page. */
-export function useMobileSessionBot(
-  scope: MobileSessionPanelRouteActionsModel,
-  access: MobileSessionItemLink['access'] = null
-) {
+export function useMobileSessionBot(scope: MobileSessionPanelRouteActionsModel) {
   const {
     hostId,
     client,
@@ -233,17 +227,7 @@ export function useMobileSessionBot(
   }, [pageKey, published, canDockPanel, openBotPanelWithOptions])
   const paneRequest = useSessionRouteRequest('paneKey', SESSION_PANE_INTENT_PARAM)
   // Later notifications can reuse this session after an item opens its chat.
-  const [initial] = useState(() => (itemOnly ? { paneRequest, accessId: access?.requestId } : null))
-  const directAccess = useRef(initial?.accessId)
-  const accessId = access && itemsOnPhone ? access.requestId : null
-  useEffect(() => {
-    if (accessId && access) {
-      const only = directAccess.current === accessId
-      directAccess.current = undefined
-      access.reviewed()
-      openBotPanel(only ? { access: accessId, only: true } : { access: accessId })
-    }
-  }, [accessId, access, openBotPanel])
+  const [initial] = useState(() => (itemOnly ? paneRequest : null))
   // An item question's push or cold/handed-off Items route opens once the bot is read.
   const openedPaneRequest = useRef<typeof paneRequest>(null)
   useEffect(() => {
@@ -253,18 +237,13 @@ export function useMobileSessionBot(
     const itemUid = botItemUidOfPaneKey(paneRequest?.value)
     if (itemUid) {
       openedPaneRequest.current = paneRequest
-      openBotPanel(
-        initial?.paneRequest === paneRequest ? { item: itemUid, only: true } : { item: itemUid }
-      )
+      openBotPanel(initial === paneRequest ? { item: itemUid, only: true } : { item: itemUid })
     } else if (paneRequest?.value === BOT_ITEMS_OPEN_PANE_KEY) {
       openedPaneRequest.current = paneRequest
       openBotPanelWithOptions(ITEMS_LIST, { restored: true })
     }
   }, [paneRequest, itemsOnPhone, initial, openBotPanel, openBotPanelWithOptions])
-  const coverBot = useCoverUntilBotItemsPage(
-    pageKey,
-    Boolean(initial?.accessId || botItemUidOfPaneKey(initial?.paneRequest?.value))
-  )
+  const coverBot = useCoverUntilBotItemsPage(pageKey, Boolean(botItemUidOfPaneKey(initial?.value)))
   const now = useNow(60_000, routeBot !== null)
 
   const botStatus = useMemo(() => {

@@ -7,7 +7,6 @@ import {
   type BotItemActivityEntry
 } from '../../../../src/shared/bots/bot-item-activity'
 import { botItemActorName } from '../../../../src/shared/bots/bot-item-actor-name'
-import type { Bot } from '../../../../src/shared/bot-types'
 import { linkedWaitsOnly } from '../../../../src/shared/automations/item-wait-events'
 import type { BotItem, BotItemEvent } from '../../../../src/shared/bots/bot-items'
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
@@ -57,17 +56,15 @@ function FieldChange({ by, field, change }: { by: string; field: string; change:
 
 export function MobileBotItemEventLine({
   event,
-  item,
-  viewer
+  item
 }: {
   event: BotItemEvent
   item: BotItem
-  viewer?: Pick<Bot, 'shareViewer'>
 }): React.JSX.Element | null {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const intlLocale = intlLocaleFor(useMobileUiLocale())
-  const by = botItemActorName(event, item, t, viewer)
+  const by = botItemActorName(event, item, t)
   const { data } = event
   switch (event.kind) {
     case 'commented':

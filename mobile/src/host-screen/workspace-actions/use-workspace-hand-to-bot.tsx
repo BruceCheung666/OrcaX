@@ -103,7 +103,6 @@ export function useWorkspaceHandToBot(args: {
         computers={computers}
         botsOn={() => handBots.bots}
         clientFor={() => client}
-        pairedClientFor={() => client}
         seed={
           newBotRow
             ? {

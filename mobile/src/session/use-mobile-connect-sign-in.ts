@@ -249,13 +249,12 @@ export function useMobileConnectSignIn(
     }
   })
 
-  const trip = connectTrips.current
+  const trip = connectTrips.current?.trip
   // Only the waiting trip's own page: one that ended or was replaced meanwhile never shows.
-  const signInTrip =
-    trip?.trip.status === 'waiting' && trip.trip.page?.browserPageId === signInPageId ? trip : null
+  const signingIn = trip?.status === 'waiting' && trip.page?.browserPageId === signInPageId
   const liveSignInTab = browserTabOf(sessionTabs, signInPageId)
   const pendingFallback =
-    signInTrip &&
+    signingIn &&
     signInFallback &&
     signInFallback.hostId === hostId &&
     signInFallback.worktreeId === worktreeId &&
@@ -280,7 +279,7 @@ export function useMobileConnectSignIn(
     }
   }, [fallbackSuperseded, liveSignInPageId, signInFallback])
   const fallbackSignInTab = pendingFallback && !fallbackSuperseded ? pendingFallback.tab : null
-  const signInTab = (signInTrip && (liveSignInTab ?? fallbackSignInTab)) || null
+  const signInTab = signingIn ? (liveSignInTab ?? fallbackSignInTab) : null
 
-  return { connectTrips, signInTrip, signInTab }
+  return { connectTrips, signInTab }
 }

@@ -35,7 +35,6 @@ import { RUNTIME_ENVIRONMENT_HANDLER_CHANNELS } from './runtime-environment-hand
 import { registerLazyRuntimeEnvironmentHandlers } from './lazy-runtime-environment-handlers'
 import { reconcileOrphanedRuntimeSessions } from './catalog/runtime-environment-session-reconcile'
 import { readKnownRuntimeHostIds } from './catalog/runtime-known-host-ids'
-import { keptSharedHostEnvironmentIds } from '../../../shared/remote-runtime/pairing/shared-host-keys'
 import {
   clientHostRouteIdentities,
   hasLoadedPairedRuntimeBrowserClientHosts
@@ -171,16 +170,10 @@ async function retireStateOfRemovedEnvironments(store: Store): Promise<void> {
 
 const pendingSubscriptions = new Map<string, PendingRuntimeSubscription>()
 let stopPreferenceWatch: (() => void) | undefined
-let retireRemovedHosts: (() => Promise<void>) | null = null
 let removedServers: RemovedRuntimeEnvironmentReconciler | undefined
 let savedEnvironmentsRoot: string | null = null
 let savedEnvironmentsGeneration = 0
 let handlersRegistered = false
-
-/** A share ended or was removed: its host's saved session goes now, not at a later restart. */
-export function retireStateOfEndedSharedHosts(): Promise<void> {
-  return retireRemovedHosts?.() ?? Promise.resolve()
-}
 
 /** Saved servers' status and removal, owned by main whether or not a window opens (headless serve). */
 export async function startSavedRuntimeEnvironments(
@@ -196,9 +189,6 @@ export async function startSavedRuntimeEnvironments(
   // Settings' Remove invalidates its own server; a CLI or script removal only rewrites the
   // registry, and the server's sockets would otherwise redial until restart (#20995).
   const reconciler = createRemovedRuntimeEnvironmentReconciler({
-    // The kept shares load first, so the saved list is the read's last step: a same-id re-add
-    // written while they load is then in it, not in a gap between the read and the retirement.
-    load: async () => void (await keptSharedHostEnvironmentIds()),
     readKnown: () => readKnownRuntimeHostIds(getUserDataPath()),
     listHeldIds: listHeldEnvironmentIds,
     retire: (environmentId) => {
@@ -208,7 +198,6 @@ export async function startSavedRuntimeEnvironments(
     }
   })
   removedServers = reconciler
-  retireRemovedHosts = () => retireStateOfRemovedEnvironments(store)
   setManagedOrcadPairingRepairedListener(invalidateRuntimeEnvironmentTransport)
   setRefusedPairingHandlers({
     recover: async (environmentId) => {
@@ -268,7 +257,6 @@ export async function startSavedRuntimeEnvironments(
 
 export async function registerRuntimeEnvironmentHandlers(
   store: Store,
-  readDesktopConnectorAccount: () => string | null,
   hostInitialization?: Promise<void>,
   shouldSkipRemoteLayoutFrame?: (environmentId: string) => boolean
 ): Promise<void> {
@@ -299,7 +287,6 @@ export async function registerRuntimeEnvironmentHandlers(
   })
   registerRuntimeEnvironmentPassiveHandlers(
     getUserDataPath,
-    readDesktopConnectorAccount,
     (environment, method, response) =>
       recordHostRepoCatalogAnswer(store, environment, method, response),
     store

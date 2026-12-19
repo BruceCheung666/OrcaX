@@ -4,7 +4,6 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../src/shared/execution-host/execution-host'
-import { mobileSessionAccessTarget } from '../session/mobile-session-item-target'
 import { useOpenMobileSession } from '../session/use-open-mobile-session'
 import { useRpcClientContext } from '../transport/connection/client-context'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -31,10 +30,9 @@ type OpenBotHomeOptions = {
   homeDraft?: string
   current?: () => boolean
   item?: number
-  accessRequestId?: string
   /** An existing pane in the bot's home (such as the side chat or thread a row previewed); opens it directly without ensuring Home Chat. */
   paneKey?: string
-  /** With `paneKey` or `accessRequestId`: opens only that, so its Back returns here past the bot. */
+  /** With `paneKey`: opens only that, so its Back returns here past the bot. */
   itemOnly?: boolean
   /** The bots the computer lists, for an item another of them owns; one it doesn't list isn't there. */
   hostBots?: readonly HostBot[]
@@ -55,15 +53,7 @@ export function useOpenBotHome({ standalone = false } = {}): (
   const clients = useRpcClientContext()
   return useCallback(
     (place: BotHomePlace, bot: HostBot, options: OpenBotHomeOptions = {}) => {
-      const {
-        homeDraft,
-        current,
-        item,
-        accessRequestId,
-        paneKey,
-        itemOnly,
-        hostBots = []
-      } = options
+      const { homeDraft, current, item, paneKey, itemOnly, hostBots = [] } = options
       const openHome = (targetPaneKey?: string | null, itemUid?: string, home: HostBot = bot) =>
         openMobileSession({
           hostId: place.pairedHostId,
@@ -75,14 +65,13 @@ export function useOpenBotHome({ standalone = false } = {}): (
               ? { paneKey: targetPaneKey }
               : {}),
           standalone,
-          ...(accessRequestId ? { botItem: mobileSessionAccessTarget(accessRequestId) } : {}),
           ...(homeDraft ? { homeDraft } : {}),
           ...(itemOnly ? { itemOnly } : {}),
           ...(place.executionHost === LOCAL_EXECUTION_HOST_ID
             ? {}
             : { executionHost: place.executionHost })
         })
-      if ((accessRequestId || paneKey) && item === undefined && !homeDraft) {
+      if (paneKey && item === undefined && !homeDraft) {
         if (current?.() !== false) {
           openHome(paneKey)
         }

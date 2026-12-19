@@ -96,7 +96,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     group: 'agents',
     titleKey: 'settings.pages.skillsMcp',
     titleDefault: 'Skills & MCP',
-    members: ['share-skills', 'mcp-servers']
+    members: ['mcp-servers']
   },
   {
     id: 'remote-hosts',
@@ -118,13 +118,6 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     titleKey: 'settings.pages.integrations',
     titleDefault: 'Integrations',
     members: ['integrations', 'tasks', 'linear']
-  },
-  {
-    id: 'sharing',
-    group: 'connections',
-    titleKey: 'settings.pages.sharing',
-    titleDefault: 'Sharing',
-    members: ['artifacts', 'shared-links']
   },
   {
     id: 'workspaces-input',
@@ -187,7 +180,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     group: 'pinned',
     titleKey: 'settings.pages.usageAccounts',
     titleDefault: 'Usage & accounts',
-    members: ['orca-account', 'stats']
+    members: ['stats']
   }
 ]
 

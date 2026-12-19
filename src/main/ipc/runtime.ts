@@ -23,7 +23,6 @@ import { DesktopRuntimeSenderLifecycle } from './runtime-client/desktop-runtime-
 import { windowOfSender } from '../window/app-window-registry'
 import { runWithWindowWriteAttribution } from '../observability/window-write-attribution'
 import { publishMobileProjectSections } from '../runtime/sidebar-inputs/catalog/mobile-project-sections-snapshot'
-import { setTeammateViewHost } from './runtime-environments/teammate-view/teammate-view-channel'
 import { ensureBundledMobileWebBundleCheckedAsync } from '../runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle'
 import { warmGitBashAvailabilityWithin } from '../pty/shell-startup/git-bash'
 import { MACHINE_NAME_PUBLISH_WAIT_MS } from '../runtime/hosts/platform-probe/runtime-machine-name'
@@ -141,8 +140,6 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
     methods: EAGER_RPC_METHODS,
     lazyGroups: DEFAULT_LAZY_RPC_METHOD_GROUPS
   })
-  // The window's views of teammates' workspaces are answered by the same dispatcher.
-  setTeammateViewHost({ runtime, dispatcher })
 
   ipcMain.handle(
     'runtime:call',

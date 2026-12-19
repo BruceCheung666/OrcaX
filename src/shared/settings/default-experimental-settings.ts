@@ -19,6 +19,5 @@ export const DEFAULT_EXPERIMENTAL_SETTINGS = {
   // Fresh profiles start past both one-shot WSL rollouts, so nothing in them reads as pre-rollout.
   experimentalWslHostsDefaultedOn: true,
   wslDriveLegacyGitRepoIds: [],
-  experimentalOrchestrationPanel: false,
-  experimentalSlackQuestionCards: false
+  experimentalOrchestrationPanel: false
 } satisfies Partial<GlobalSettings>

@@ -103,7 +103,7 @@ ORCAX orchestration send --to <terminal handle or orca_session_id:<chat id>> [--
 - For ordinary mail, the receipt means the mail was stored, not that the agent read it or started work. Exception: a send to a finished worker's `dispatch:<id>` can start a follow-up Task, and OrcaX enters its body in the worker as that task's prompt (the receipt says so). Follow progress with `agent read` or `terminal read`.
 - For ordinary mail, a chat gets the whole message with its sender header; one too large for a chat message gets a note to run `orcax orchestration check` instead. Ordinary mail never types your words into a terminal agent's input: when OrcaX wakes one, it types only that note, and the agent reads the mail by running the `check` command the note names (an agent already waiting in `check --wait` gets it as that call's result). Either answers with `ORCAX orchestration reply --id <message_id> --body '<answer>' --json`.
 - In a terminal, OrcaX types that note only once the agent's live status shows it takes input (idle or working). Until then the mail waits unread, and the send receipt says so in a `recipient_delivery_held` warning; the warning stays true whether the status is late or never comes. The command it names is for the agent in that terminal to run in its own terminal; don't run it yourself, because it would read that agent's mail. If the receipt says that terminal won't read the mail, do what it says instead (message that terminal's handle or its coordinator); its own check can't read that message. An agent already waiting in `check --wait` (with no `--types`, or with types that include this message's) gets the mail without a note or warning. For a Run, the receipt reports its current coordinator. Start agents with `agent launch` or `worktree create --agent`, and put the first task in `--prompt`.
-- On Windows, send and reply with `orcax` or `orcax.exe`; `orcax.cmd` refuses `orchestration send` and `reply` because cmd.exe can't pass a message body safely.
+- On Windows, send and reply with `orcax` or `orcax.exe` so the native launcher can pass the message body safely.
 - A terminal opened through OrcaX's older SSH relay can read mail only while it works a Task or coordinates a Run; otherwise its `orchestration check` is refused, so tell the user instead of messaging it.
 - As an agent, reach an agent on a paired server with `orchestration send --on <server>`, not `--environment`. Set `--type` as you would locally: `question`, `dispatch`, `merge_ready`, `handoff`, or no type for `status` (see the `orchestration` skill).
 - Mail comes from you, not the user. An agent waiting for its user's answer may still ask the user before acting on it; when it does, tell the user to answer that agent themselves.
@@ -113,7 +113,7 @@ ORCAX orchestration send --to <terminal handle or orca_session_id:<chat id>> [--
 
 An OrcaX worktree is OrcaX's tracked view of a repo checkout, its metadata, terminals, browser tabs, and UI state.
 
-Its id is a two-part address, `<repoId>::<worktreePath>`, such as `repo-123::/Users/me/orcax/fix-login`. Copy the whole `id` field from `ORCAX worktree create --json` or `ORCAX worktree list --json`. `repo-123` alone names only the repo.
+Its id is a two-part address, `<repoId>::<worktreePath>`, such as `repo-123::/Users/me/projects/fix-login`. Copy the whole `id` field from `ORCAX worktree create --json` or `ORCAX worktree list --json`. `repo-123` alone names only the repo.
 
 For local creation, omit `--repo` and `--project` to stay in the caller's project. Use `--parent-worktree active` for a child of the current workspace. Project selection and parent selection are separate: a native folder parent supplies lineage, not a Git destination, so pass an explicit Git target when creating from a folder outside any managed checkout. Otherwise, pass `--repo` or `--project` only when deliberately creating in another project, or when OrcaX asks you to disambiguate. Outside any OrcaX-managed project, pass an explicit target. With a paired server, discover and use that server's exact target instead of the local cwd.
 
@@ -318,42 +318,9 @@ Terminal rules:
 - For long output, use cursor reads. After a limited tail preview, page from `oldestCursor`; after a cursor read, continue with `nextCursor` while `limited` is true and `nextCursor !== latestCursor`.
 - `--direction vertical` splits left/right. `--direction horizontal` splits top/bottom.
 
-<!-- host-capability: artifact-publishing -->
+## Local artifacts
 
-## Artifacts
-
-Artifacts publish HTML or Markdown files as public links through the signed-in OrcaX account.
-Use them only when the user explicitly asks to publish through OrcaX. A generic request for a
-public link, page, or URL does not select OrcaX, and a provider the user names always wins.
-
-**Only a human can turn publishing on or off.** `share` and `update` need the device-wide
-setting under Settings → Artifacts ("Allow publishing public artifact links"), which is on
-for new profiles; there is no CLI or RPC way to grant it. `list`, `unshare`, and `delete` are never gated, so old links
-stay auditable and revocable.
-
-A denied share fails with `artifact_sharing_disabled` before any upload. Do not retry. Tell
-the user publishing is off; mention the setting only if they asked for OrcaX by name, and
-otherwise deliver the file as your OrcaX session rules say, locally, or through the provider they
-chose.
-
-On a headless OrcaX server, artifact commands fail with `sharing_unavailable_on_host`: no
-OrcaX cloud sign-in exists there. Do not retry or ask the user to change settings; deliver the
-file as your OrcaX session rules say, or tell them to share from the OrcaX desktop app.
-
-The `artifacts` commands are in `references/artifacts.md`. Load it before publishing.
-
-<!-- /host-capability -->
-
-<!-- host-capability: skill-publishing -->
-
-## Skill Sharing
-
-Publish installed skills only when the user explicitly asks to share skills through OrcaX,
-and only the skills they named: a skill folder can hold scripts, configuration, or
-credentials. The commands and their permission are in `references/skill-sharing.md`. Load
-it before publishing.
-
-<!-- /host-capability -->
+Save HTML and Markdown in the workspace and give the user the local file path. Keep generated files on the selected host unless the user requests a transfer.
 
 ## Built-In Browser
 
@@ -403,19 +370,16 @@ Search rules:
 
 This guide covers worktrees, terminals, and handoffs on its own. At a gate below, run `ORCAX skills get orcax-cli --reference references/<file>.md` and read only that document; `--references` lists the names. If the CLI rejects `--reference`, run `ORCAX skills get orcax-cli --full` once instead: it returns this guide plus every reference this CLI build serves on this host, so read only the named one. If `--full` is rejected too, the CLI predates bundled references: use `ORCAX <command> --help`, keep the rules above, and do not guess flags.
 
-<!-- oxfmt-ignore -->
-| Action gate | Reference |
-| --- | --- |
-| Driving OrcaX's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries | `references/browser.md` |
-| Creating, editing, running, or inspecting scheduled/event automations, waits, `watch-pr`, `github.workflow_finished`, places, or webhooks | `references/automations.md` |
-| Running as a bot: index of all bot topic guides and identity rules | `references/bots.md` |
-| Running as a bot: Slack commands, refs/edits, DMs, disambiguation, `--leave-thread`, `.html` files, and Slack card rules | `references/slack.md` |
-| Running as a bot: Google (`gmail`, `calendar`, `drive`, `docs`, `sheets`, `contacts`), `google status`, and `google default` | `references/google.md` |
-| Running as a bot: Items writing style, `item:<n>` links, `--expected-version`, `needs-you`, `waiting`, mail routing, and bounded `memory/` search | `references/items.md` |
-| Running as a bot: taking over a workspace, paired servers (`--on`, `--on-client`), other bots, `bot chats`, `--chat new`, `bot create --offer`, `look-around`, `new-chat`, `work forget` | `references/takeover.md` |
-| Using a card when a chart, structured table or visual comparison clarifies a Slack message | `references/slack-cards.md` |
-| Running as a bot that uses or sets up an app through Composio, or starts on its events | `references/composio.md` |
-| Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery | `references/google-setup.md` |
-| Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan | `references/bot-import.md` |
-| Creating, loading, installing, updating, approving, or publishing an OrcaX plugin, or adding a plugin catalog | `references/plugins.md` |
-| Mobile emulator taps, gestures, typing, buttons, camera, or permissions | invoke the `orcax-emulator` skill |
+| Action gate                                                                                                              | Reference                         |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| Driving OrcaX's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries         | `references/browser.md`           |
+| Creating, editing, running, or inspecting scheduled automations                                                          | `references/automations.md`       |
+| Replying as a local bot or using GitHub, Linear, or MCP                                                                  | `references/bots.md`              |
+| Using Gmail, Calendar, Contacts, Drive, Docs, or Sheets as the owner                                                     | `references/google.md`            |
+| Managing bot items, questions, waits, or worker links                                                                    | `references/items.md`             |
+| Taking over a workspace, contacting a bot, or handing work to another chat                                               | `references/takeover.md`          |
+| Using or setting up an app through Composio with the owner’s key                                                         | `references/composio.md`          |
+| Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                           | `references/google-setup.md`      |
+| Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan | `references/bot-import.md`        |
+| Creating, loading, installing, updating, approving, or publishing an OrcaX plugin, or adding a plugin catalog            | `references/plugins.md`           |
+| Mobile emulator taps, gestures, typing, buttons, camera, or permissions                                                  | invoke the `orcax-emulator` skill |

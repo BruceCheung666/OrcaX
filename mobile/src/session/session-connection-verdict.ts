@@ -1,6 +1,4 @@
 import {
-  classifyConnection,
-  isConnectionDialing,
   isConnectionOutage,
   verdictDisplayLabel,
   type ConnectionVerdict
@@ -8,32 +6,6 @@ import {
 import type { ConnectionState } from '../transport/connection/connection-state'
 import { mobileSessionStatusLabel } from '../transport/connection/mobile-session-connection-copy'
 import type { Translate } from '../i18n/mobile-i18n'
-import type { MobileConnectionPath } from '../transport/connection/stable-logical-rpc-client'
-import type { RelayHostReachability } from '../transport/relay/relay-host-reachability'
-
-export type SessionConnectionVerdictInputs = {
-  state: ConnectionState
-  reconnectAttempts: number
-  lastConnectedAt: number | null
-  endpoint: string | null
-  hostName: string | null
-  // The host screen's relay inputs, so the session header gives the same verdict for the same host.
-  pendingPath: MobileConnectionPath | null
-  pairingRejected: boolean
-  relayHostReachability: RelayHostReachability
-  nowMs?: number
-}
-
-// The retry count includes Relay failures, so without relay evidence a Tailscale-pinned host
-// would read "check Tailscale" while Relay is being dialed or has named the real cause.
-export function sessionConnectionVerdict(
-  inputs: SessionConnectionVerdictInputs,
-  t: Translate
-): ConnectionVerdict {
-  const { hostName, ...rest } = inputs
-  return classifyConnection({ ...rest, hostName: hostName ?? undefined }, t)
-}
-
 /** Verdicts the header shows at once, as the host header does: an outage or a refused pairing. */
 export function isSessionErrorVerdict(verdict: ConnectionVerdict): boolean {
   return isConnectionOutage(verdict) || verdict.kind === 'auth-failed'
@@ -41,8 +13,7 @@ export function isSessionErrorVerdict(verdict: ConnectionVerdict): boolean {
 
 /** Whether the header and composer offer a redial: only for outages a redial can heal. */
 export function sessionRetryAvailable(verdict: ConnectionVerdict, canReconnect: boolean): boolean {
-  // A refused pairing or Relay credential needs a re-pair, which no redial gives.
-  return canReconnect && isConnectionOutage(verdict) && verdict.relay !== 'credential-refused'
+  return canReconnect && isConnectionOutage(verdict)
 }
 
 /** The header's status line, or null while it shows the connected place label instead. */
@@ -52,7 +23,6 @@ export function sessionStatusLine(args: {
   verdict: ConnectionVerdict
   /** The calmed state: a short self-healing drop still reads connected. */
   presentedConnState: ConnectionState
-  pendingPath: MobileConnectionPath | null
   /** sessionRetryAvailable, so the suffix appears exactly when the line is a retry button. */
   retryShown: boolean
   t: Translate
@@ -64,9 +34,6 @@ export function sessionStatusLine(args: {
   }
   if (args.presentedConnState === 'connected') {
     return null
-  }
-  if (args.pendingPath === 'relay' && isConnectionDialing(verdict)) {
-    return { label: verdict.label, withRetrySuffix: false }
   }
   return {
     label: mobileSessionStatusLabel(args.presentedConnState, args.t),

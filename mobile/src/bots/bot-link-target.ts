@@ -1,10 +1,5 @@
-import {
-  parseBotAccessRequestDeepLink,
-  parseBotDeepLink,
-  type BotDeepLink
-} from '../../../src/shared/bot-deep-link'
+import { parseBotDeepLink, type BotDeepLink } from '../../../src/shared/bot-deep-link'
 
-/** A bot link the phone opens: a bot's chat, or the owner's "Review in Orca" on a request for access. */
 // Without `sessionId` (a plain thread link) it opens the conversation's own chat, or else the bot.
 export type BotSessionLinkTarget = BotDeepLink & {
   kind: 'session'
@@ -23,7 +18,6 @@ export type BotLinkTarget =
       conversation?: BotSessionLinkTarget['conversation']
       botItem?: number
     }
-  | { kind: 'access-request'; token: string }
 
 export function parseBotLinkTarget(url: string): BotLinkTarget | null {
   const bot = parseBotDeepLink(url)
@@ -35,8 +29,7 @@ export function parseBotLinkTarget(url: string): BotLinkTarget | null {
       ? { ...bot, kind: 'session', conversation: bot.conversation }
       : { kind: 'bot', botId: bot.botId }
   }
-  const request = parseBotAccessRequestDeepLink(url)
-  return request ? { kind: 'access-request', token: request.token } : null
+  return null
 }
 
 /** What the router opens for a link, with the item a link to tracked work names kept on it, however

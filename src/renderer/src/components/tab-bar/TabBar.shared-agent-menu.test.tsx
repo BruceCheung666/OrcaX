@@ -1,3 +1,4 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { DndContext } from '@dnd-kit/core'
@@ -6,7 +7,6 @@ import { TooltipProvider } from '../ui/tooltip'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { useAppStore } from '@/store/index'
 import { publishBots, setBotHostListing, stampBotHost } from '@/lib/bot-catalog-snapshot'
-import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import type { Bot } from '../../../../shared/bot-types'
 import {
   LOCAL_EXECUTION_HOST_ID,

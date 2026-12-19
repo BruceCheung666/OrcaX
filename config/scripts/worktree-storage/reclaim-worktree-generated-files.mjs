@@ -9,14 +9,7 @@ const BUILD_OUTPUTS = ['out', 'dist', 'build']
 const OUTPUTS = [...DEPENDENCY_OUTPUTS, ...BUILD_OUTPUTS]
 export const DEFAULT_GENERATED_MIN_AGE_DAYS = 30
 export const DEFAULT_BUILD_OUTPUT_MIN_AGE_DAYS = 7
-const PACKAGE_ROOTS = [
-  [],
-  ['mobile'],
-  ['native', '*'],
-  ['src', 'packages', '*'],
-  ['cloud', 'apps', '*'],
-  ['cloud', 'packages', '*']
-]
+const PACKAGE_ROOTS = [[], ['mobile'], ['native', '*'], ['src', 'packages', '*'], ['push']]
 
 async function info(path) {
   try {

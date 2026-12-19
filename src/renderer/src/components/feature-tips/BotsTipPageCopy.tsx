@@ -1,19 +1,13 @@
 import { memo, type JSX, type ReactNode } from 'react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { GitHubIcon } from '@/components/icons/GitHubIcon'
-import { LinearIcon } from '@/components/icons/LinearIcon'
-import slackLogo from '@/assets/connector-brands/slack.svg'
+import { TelegramIcon } from '@/components/icons/TelegramIcon'
+import { LarkIcon } from '@/components/icons/LarkIcon'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { BOT_AGENTS } from '../../../../shared/bot-types'
 import { finalSentenceStop } from '../../../../shared/text/sentence-joining'
 import { FeatureTipRotatingSlot } from './FeatureTipRotatingSlot'
-
-// Product names, never translated.
-const BRAND_SLACK = 'Slack'
-const BRAND_GITHUB = 'GitHub'
-const BRAND_LINEAR = 'Linear'
 
 /** One page's copy: the title, a two-line description and three bold-lead lines. */
 function PageCopy({
@@ -80,32 +74,23 @@ export const TeammatePageCopy = memo(function TeammatePageCopy({
   slotStart: number
 }): JSX.Element {
   const t = useTranslate()
-  const askInLead = t('featureTips.botsTeammate.askIn', 'Anyone can ask it in')
+  const askInLead = t('featureTips.botsTeammate.askIn', 'Send requests through')
   const askIn = [
     {
-      key: 'slack',
-      label: BRAND_SLACK,
+      key: 'telegram',
+      label: t('bots.telegram.serviceName', 'Telegram'),
       icon: (
         <AskChip>
-          <img src={slackLogo} alt="" />
+          <TelegramIcon />
         </AskChip>
       )
     },
     {
-      key: 'github',
-      label: BRAND_GITHUB,
+      key: 'lark',
+      label: t('bots.lark.service.combined', 'Feishu / Lark'),
       icon: (
         <AskChip>
-          <GitHubIcon />
-        </AskChip>
-      )
-    },
-    {
-      key: 'linear',
-      label: BRAND_LINEAR,
-      icon: (
-        <AskChip dark>
-          <LinearIcon />
+          <LarkIcon />
         </AskChip>
       )
     }
@@ -131,7 +116,7 @@ export const TeammatePageCopy = memo(function TeammatePageCopy({
               // Page 1 shown again starts its names over.
               key={slotStart}
               items={askIn}
-              staticLabel={t('featureTips.botsTeammate.askInPlaces', 'Slack, GitHub or Linear')}
+              staticLabel={t('featureTips.botsTeammate.askInPlaces', 'Telegram or Feishu / Lark')}
             />
             {finalSentenceStop(askInLead)}
           </>

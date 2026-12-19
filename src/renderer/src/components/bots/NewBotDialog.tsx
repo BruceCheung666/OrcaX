@@ -14,7 +14,6 @@ import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/di
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { useHostBots } from '@/lib/bot-catalog'
 import { handleScreenFormSubmitKey } from '@/lib/keyboard/screen-submit-shortcut'
 import { BOT_NAME_MAX_LENGTH, type Bot } from '../../../../shared/bot-types'
 import { botCreateErrorMessage } from './bot-presentation'
@@ -52,14 +51,6 @@ import {
   shownDraft,
   shownTemplateIdentity
 } from './new-bot-draft'
-import { botShareErrorMessage } from './sharing/bot-share-error-copy'
-import {
-  createNewBotFromShare,
-  freeBotName,
-  sharedLook,
-  sharedMascot,
-  sharedPicturePng
-} from './sharing/new-bot-from-share'
 import {
   BotHostedAddProjectDialog,
   BotProjectPicker,
@@ -68,7 +59,6 @@ import {
 import { useBotDialogNameRef, type BotDialogDismissRef } from './bot-dialog-layout'
 import { NewBotDialogShell, useNewBotFocusReturn } from './NewBotDialogShell'
 import type { NewBotDialogProps } from './new-bot-dialog-types'
-import { useShareOrigin } from './sharing/NewBotFromShareParts'
 
 export function NewBotDialog(props: NewBotDialogProps): React.JSX.Element {
   return <NewBotDialogBody {...props} />
@@ -91,16 +81,12 @@ export function NewBotDialogBody({
   onImport,
   hosts,
   offerHostId,
-  fromShare,
   offerAcceptance
 }: NewBotDialogProps & { dismissRef?: BotDialogDismissRef }): React.JSX.Element {
   const t = useTranslate()
   const nameRef = useBotDialogNameRef(Boolean(dismissRef))
   const formRef = useRef<HTMLFormElement>(null)
-  // A link's name is only suggested until the owner types one: free on the picked computer.
-  const [typedName, setName] = useState<string | null>(
-    fromShare ? null : (proposal?.name ?? initialName ?? '')
-  )
+  const [typedName, setName] = useState(proposal?.name ?? initialName ?? '')
   const [addHostMode, setAddHostMode] = useState<AddRemoteHostMode | null>(null)
   const [draft, setDraft] = useState(() => draftOf(proposal, initialPurpose))
   const shown = shownDraft(proposal, draft, t)
@@ -108,23 +94,16 @@ export function NewBotDialogBody({
   const offer = useBotOfferHostChoice(open, hosts, offerHostId, offerAcceptance, proposal)
   const { hostChoice, create } = offer
   const { hostId, blocked, label } = hostChoice.host
-  const hostBots = useHostBots(hostId)
-  const name = typedName ?? (fromShare ? freeBotName(fromShare.review.bot.name, hostBots) : '')
+  const name = typedName
   const menu = useNewBotAgentMenu(hostId, open)
-  // A bot from someone else's link starts on Ask, whatever the owner's chats do.
   const runnable = agentAskedBy ? botAgentChoices(menu.model, undefined, true) : undefined
-  const agentSetup = useBotAgentSetup(menu, hostId, initialSetup, fromShare && 'ask', runnable)
+  const agentSetup = useBotAgentSetup(menu, hostId, initialSetup, undefined, runnable)
   const [creating, setCreating] = useState(false)
   const createInFlight = useRef(false)
   const [submitted, setSubmitted] = useState(false)
   const trimmedName = name.trim()
   const { markCreated, onCloseAutoFocus } = useNewBotFocusReturn(returnFocusTo)
-  const picture = useNewBotPicture(
-    useNewBotHostLooks(hostId),
-    fromShare ? sharedMascot(fromShare.review) : proposal?.mascot,
-    fromShare && sharedPicturePng(fromShare.review),
-    fromShare && sharedLook(fromShare.review)
-  )
+  const picture = useNewBotPicture(useNewBotHostLooks(hostId), proposal?.mascot)
   const { intake, face } = useNewBotDialogPicture(picture, creating)
   const shownIdentity = shownTemplateIdentity(proposal, t)
   const purposeTooLong = identityTooLong(proposal, draft, t)
@@ -160,14 +139,14 @@ export function NewBotDialogBody({
         intake.reading,
       skills: kept
     },
-    { proposal, fromShare: fromShare !== undefined, initialName, initialPurpose }
+    { proposal, fromShare: false, initialName, initialPurpose }
   )
-  const hasUnsavedDraft = hasUnsavedFormDraft || Boolean(fromShare && fromShare.toolIds.length > 0)
+  const hasUnsavedDraft = hasUnsavedFormDraft
 
   const close = (made?: Bot): void => {
     setSubmitted(false)
     nameField.clear()
-    setName(fromShare ? null : (proposal?.name ?? ''))
+    setName(proposal?.name ?? '')
     setAddHostMode(null)
     projectField.reset()
     setDraft(draftOf(proposal, initialPurpose))
@@ -178,7 +157,7 @@ export function NewBotDialogBody({
     hostChoice.reset()
     onOpenChange(false, made)
   }
-  const { handleManageHosts, confirmIfIdle, leaveDialog } = useBotDialogLeaveGuards({
+  const { handleManageHosts, leaveDialog } = useBotDialogLeaveGuards({
     createInFlight,
     hasUnsavedManageHostsDraft: hasUnsavedDraft,
     hasUnsavedInDialogDraft: hasUnsavedFormDraft,
@@ -208,43 +187,31 @@ export function NewBotDialogBody({
     createInFlight.current = true
     setCreating(true)
     const follow = followedByPicture(face, { hostId, name: trimmedName })
-    const made = fromShare ? null : editedProposal(proposal, draft, trimmedName, t)
+    const made = editedProposal(proposal, draft, trimmedName, t)
     let bot: Bot | null
     try {
-      if (fromShare) {
-        const { setup, intent } = agentSetup
-        bot = await follow(
-          createNewBotFromShare(
-            fromShare,
-            hostId,
-            { name: trimmedName, setup, intent, projectId: projectField.projectId },
-            picture
-          )
-        )
-      } else {
-        bot = await follow(
-          create(hostId, {
-            ...(made
-              ? proposalCreateParams(
-                  offer.here ? made : { ...made, worktrees: undefined },
-                  agentSetup.setup.agent,
-                  {
-                    templatePackages,
-                    skills: [...kept],
-                    templateNameShown: template ? botTemplateWord(template, 'name', t) : undefined
-                  }
-                )
-              : { name: trimmedName }),
-            ...agentSetup.setup,
-            launch: agentSetup.setup.launch,
-            avatar: picture.avatar,
-            avatarColor: picture.avatarColor,
-            avatarOutfit: picture.avatarOutfit,
-            ...(projectField.projectId ? { projectId: projectField.projectId } : {}),
-            ...(takingOver ? { takingOver } : {})
-          }).then((created) => created && picture.saveUpload(created))
-        )
-      }
+      bot = await follow(
+        create(hostId, {
+          ...(made
+            ? proposalCreateParams(
+                offer.here ? made : { ...made, worktrees: undefined },
+                agentSetup.setup.agent,
+                {
+                  templatePackages,
+                  skills: [...kept],
+                  templateNameShown: template ? botTemplateWord(template, 'name', t) : undefined
+                }
+              )
+            : { name: trimmedName }),
+          ...agentSetup.setup,
+          launch: agentSetup.setup.launch,
+          avatar: picture.avatar,
+          avatarColor: picture.avatarColor,
+          avatarOutfit: picture.avatarOutfit,
+          ...(projectField.projectId ? { projectId: projectField.projectId } : {}),
+          ...(takingOver ? { takingOver } : {})
+        }).then((created) => created && picture.saveUpload(created))
+      )
     } catch (error) {
       createInFlight.current = false
       setCreating(false)
@@ -252,9 +219,7 @@ export function NewBotDialogBody({
         nameRef.current?.focus()
         return
       }
-      toast.error(
-        fromShare ? botShareErrorMessage(error) : botCreateErrorMessage(error, made?.purpose, label)
-      )
+      toast.error(botCreateErrorMessage(error, made?.purpose, label))
       return
     }
     createInFlight.current = false
@@ -273,9 +238,9 @@ export function NewBotDialogBody({
     })
   }
 
-  const shownOrigin = useShareOrigin(fromShare) ?? origin
+  const shownOrigin = origin
   const pictureButton = { picture, intake, submitted, generate: face, disabled: creating }
-  const showTemplateLink = !proposal && !fromShare && !fromTemplates && !name && !draft.purpose
+  const showTemplateLink = !proposal && !fromTemplates && !name && !draft.purpose
   const band = picture.shownUpload
     ? pictureTintFor(picture.shownUpload)
     : (picture.color ?? DEFAULT_BOT_AVATAR_COLOR)
@@ -319,15 +284,13 @@ export function NewBotDialogBody({
               />
               {nameField.hint}
             </NewBotPictureButton>
-            {fromShare ? null : (
-              <NewBotPurposeField
-                value={shown.purpose}
-                prefilled={shownIdentity}
-                tooLong={submitted && purposeTooLong}
-                sentLength={editedProposal(proposal, draft, trimmedName, t)?.purpose.length ?? 0}
-                onChange={(purpose) => keepDraft({ ...draft, purpose })}
-              />
-            )}
+            <NewBotPurposeField
+              value={shown.purpose}
+              prefilled={shownIdentity}
+              tooLong={submitted && purposeTooLong}
+              sentLength={editedProposal(proposal, draft, trimmedName, t)?.purpose.length ?? 0}
+              onChange={(purpose) => keepDraft({ ...draft, purpose })}
+            />
           </div>
           <BotRunsOnPicker
             hostChoice={hostChoice}
@@ -377,8 +340,6 @@ export function NewBotDialogBody({
         </div>
         <NewBotDialogFooter
           onTemplate={showTemplateLink ? () => leaveDialog(openBotTemplates) : undefined}
-          shareSource={fromShare}
-          onShareBack={fromShare ? () => confirmIfIdle(fromShare.onBack) : undefined}
           creating={creating}
           hostBusy={hostChoice.busy}
         />
@@ -398,10 +359,10 @@ export function NewBotDialogBody({
       embedded={Boolean(dismissRef)}
       open={open}
       onOpenChange={handleOpenChange}
-      shared={Boolean(fromShare)}
+      shared={false}
       wide={Boolean(proposal && !template)}
       described={Boolean(shownOrigin)}
-      initialFocus={template || fromShare ? formRef : nameRef}
+      initialFocus={template ? formRef : nameRef}
       onCloseAutoFocus={onCloseAutoFocus}
       dialogs={dialogs}
     >

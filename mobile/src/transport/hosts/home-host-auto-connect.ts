@@ -1,6 +1,4 @@
 import type { ConnectionState } from '../connection/connection-state'
-import type { RelayHostReachability } from '../relay/relay-host-reachability'
-import { RPC_RECONNECT_ATTEMPT_LIMIT } from '../rpc/rpc-client-reconnect-schedule'
 import type { HostProfile } from '../../host-catalog/host-profile'
 
 export const HOME_AUTO_CONNECT_LIMIT = 3
@@ -13,8 +11,6 @@ const DIRECT_RECONNECT_STALL_ATTEMPTS = 6
 export type HomeAutoConnectClientSnapshot = {
   hostId: string
   state: ConnectionState
-  pairingRejected: boolean
-  relayHostReachability: RelayHostReachability
   reconnectAttempts: number
   lastConnectedAt: number | null
 }
@@ -44,24 +40,13 @@ const isDialing = (state: ConnectionState): boolean =>
 
 function hasHostStalledAutoConnect(
   snapshot: HomeAutoConnectClientSnapshot,
-  hasRelay: boolean,
   effectiveAttempts = snapshot.reconnectAttempts
 ): boolean {
   if (snapshot.state === 'connected' || isDialing(snapshot.state)) {
     return false
   }
-  // 'unreachable' means the phone cannot reach the Relay cell, not that the desktop is down.
-  if (
-    snapshot.state === 'auth-failed' ||
-    snapshot.pairingRejected ||
-    snapshot.relayHostReachability === 'host-offline' ||
-    snapshot.relayHostReachability === 'signed-out' ||
-    snapshot.relayHostReachability === 'credential-refused'
-  ) {
+  if (snapshot.state === 'auth-failed') {
     return true
-  }
-  if (hasRelay) {
-    return effectiveAttempts >= RPC_RECONNECT_ATTEMPT_LIMIT
   }
   const threshold =
     snapshot.lastConnectedAt === null ? DIRECT_COLD_STALL_ATTEMPTS : DIRECT_RECONNECT_STALL_ATTEMPTS
@@ -171,7 +156,7 @@ export function reconcileHomeStallState(
       }
     }
 
-    if (hasHostStalledAutoConnect(client, Boolean(host.relay), effectiveAttempts)) {
+    if (hasHostStalledAutoConnect(client, effectiveAttempts)) {
       stalled().add(client.hostId)
       if (curBaselines.has(client.hostId)) {
         baselines().delete(client.hostId)

@@ -18,34 +18,8 @@ export const mobileOnboardingStylesSheet = themedStyleSheet((colors) => ({
     fontSize: 17,
     fontWeight: '700'
   },
-  progress: {
-    position: 'absolute',
-    left: '50%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    transform: [{ translateX: -18 }]
-  },
-  progressDot: {
-    width: 7,
-    height: 7,
-    borderRadius: radii.pill,
-    backgroundColor: colors.borderSubtle
-  },
-  progressDotActive: {
-    width: 22,
-    backgroundColor: colors.textPrimary
-  },
-  carouselViewport: {
-    flex: 1,
-    overflow: 'hidden'
-  },
-  carouselTrack: {
-    height: '100%',
-    flexDirection: 'row'
-  },
   page: {
-    height: '100%'
+    flex: 1
   },
   // Allow landscape/accessibility scrolling because Back and swipe-to-skip are disabled.
   pageContent: {
@@ -58,10 +32,6 @@ export const mobileOnboardingStylesSheet = themedStyleSheet((colors) => ({
     justifyContent: 'center',
     paddingTop: spacing.lg,
     paddingBottom: spacing.md
-  },
-  notificationContent: {
-    justifyContent: 'flex-start',
-    paddingTop: spacing.xl
   },
   iconSurface: {
     width: 64,

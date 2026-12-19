@@ -14,7 +14,6 @@ import {
 } from 'lucide-react'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { Bot } from '../../../../../shared/bot-types'
 import {
   botItemEventAssignee,
@@ -371,13 +370,11 @@ export function BotItemEventCard({
   const t = useTranslate()
   const botNames = useContext(BotItemBotNamesContext)
   const [openFields, setOpenFields] = useState<ReadonlySet<string>>(() => new Set())
-  const viewerAccountId = useAppStoreKey('orcaProfileAuthStatus', (s) => s?.cloud?.userId)
   // The Activity list leaves out a wait's end it can't read.
   if (event.kind === 'wait_ended' && !itemWaitEnded(event.data)) {
     return null
   }
-  const name =
-    otherBotName(event, item, botNames) ?? botItemActorName(event, item, t, bot, viewerAccountId)
+  const name = otherBotName(event, item, botNames) ?? botItemActorName(event, item, t, bot)
   const orca = !showsBotItemSenderHeader(event.actor)
   const card = {
     avatar: <BotItemActorAvatar bot={bot} actor={event.actor} name={name} />,

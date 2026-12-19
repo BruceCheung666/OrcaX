@@ -30,20 +30,6 @@ export function sourceCountLabel(count: number, t: Translate = translate): strin
   })
 }
 
-export function fileCountLabel(count: number, t: Translate = translate): string {
-  return t('auto.components.skills.count.file', '{{count}} files', {
-    count,
-    defaultValue_one: '{{count}} file'
-  })
-}
-
-export function shareLinkCountLabel(count: number, t: Translate = translate): string {
-  return t('auto.components.skills.count.link', '{{count}} links', {
-    count,
-    defaultValue_one: '{{count}} link'
-  })
-}
-
 export function resultCountLabel(count: number, t: Translate = translate): string {
   return t('auto.components.skills.count.result', '{{count}} results', {
     count,
@@ -53,25 +39,4 @@ export function resultCountLabel(count: number, t: Translate = translate): strin
 
 export function selectedCountLabel(count: number, t: Translate = translate): string {
   return t('auto.components.skills.count.selected', '{{count}} selected', { count })
-}
-
-export function shareSelectionActionLabel(count: number, t: Translate = translate): string {
-  return t('auto.components.skills.count.share', 'Share {{count}} skills', {
-    count,
-    defaultValue_one: 'Share {{count}} skill'
-  })
-}
-
-export function installSkillsActionLabel(count: number, t: Translate = translate): string {
-  return t('auto.components.skills.count.install', 'Install {{count}} skills', {
-    count,
-    defaultValue_one: 'Install {{count}} skill'
-  })
-}
-
-export function retrySkillsActionLabel(count: number, t: Translate = translate): string {
-  return t('auto.components.skills.count.retry', 'Retry {{count}} skills', {
-    count,
-    defaultValue_one: 'Retry {{count}} skill'
-  })
 }

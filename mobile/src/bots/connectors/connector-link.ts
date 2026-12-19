@@ -1,12 +1,6 @@
 import { withGoogleAccount } from '../../../../src/shared/google/google-console-setup'
 import { openExternalLink } from '../../platform/external-links/external-link'
 
-/** GitHub's install page, from the host's own URL. */
-export function openGitHubLink(url: string): boolean {
-  return openConnectorLink(url, GITHUB_LINK_HOSTS)
-}
-
-export const GITHUB_LINK_HOSTS = ['github.com']
 export const GOOGLE_LINK_HOSTS = ['google.com']
 
 /** The normalized https URL when it is on one of `hosts` (or a subdomain); any https URL when `hosts` is omitted. */

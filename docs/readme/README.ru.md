@@ -247,8 +247,7 @@
 
 Хотите внести вклад в проект или запустить его локально? Загляните в наше руководство [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
 
-Сервис-посредник для подключения мобильного приложения к компьютеру тоже находится в этом репозитории —
-в [`cloud/`](../../cloud/README.md), с отдельным рабочим пространством pnpm и руководством по настройке.
+Код сервиса push-уведомлений и инструкция по его самостоятельному развёртыванию находятся в [`push/`](../../push/README.md).
 
 <a href="https://github.com/stablyai/orca/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=stablyai/orca" alt="Участники проекта Orca" />

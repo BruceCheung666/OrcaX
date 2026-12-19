@@ -2,7 +2,6 @@ import type { DeviceScope } from '../../../../../shared/remote-runtime/session-g
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { MobilePushRegistration } from '../../../../../shared/notifications/mobile-push-contract'
 import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
-import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 import type { NetworkSourceClass } from '../../transports/websocket/source-admission/network-source-class'
 import { createPairingTokenMatcher, hasDeviceTokenCredential } from './device-token-hash'
@@ -29,7 +28,6 @@ export type DeviceEntry = {
   lastSeenAt: number
   // Where its latest direct (non-Relay) connection came from; absent until one after this field shipped.
   lastSourceClass?: NetworkSourceClass
-  relayBinding?: RelayDeviceBinding
   mobilePairingConnectionMode?: MobilePairingConnectionMode
   // STA-2370: local-only grants prove no off-host reach for listener binding.
   pairingReach?: RuntimePairingReach
@@ -39,9 +37,6 @@ export type DeviceEntry = {
   hasRegisteredOwnPush?: true
   // Relayed phones lose access with their parent desktop grant.
   parentDeviceId?: string
-  // The Orca account a paired desktop says it is signed in to (a plain claim, set on each connect);
-  // names who typed its messages in a bot's Slack thread. A relayed phone reads its parent's.
-  orcaAccount?: DeviceOrcaAccount
   phoneKey?: string
   // Grant only at pairing; absent on older rows means no administrative powers.
   grants?: RuntimeDeviceGrant[]
@@ -84,7 +79,6 @@ export type PendingOfferOptions = {
   // Desktop UI only; absent keeps headless offers valid until scanned.
   offerTtlMs?: number
   createdByDeviceId?: string
-  // Caller-chosen id so Relay invites can mint before any pending row touches orca-devices.json.
   deviceId?: string
 }
 
@@ -237,8 +231,7 @@ export function mobilePairingConnectionModeOf(
   if (device?.scope !== 'mobile') {
     return null
   }
-  // Legacy pairings used automatic direct-first Relay fallback.
-  return device.mobilePairingConnectionMode === 'local-only' ? 'local-only' : 'automatic'
+  return 'local-only'
 }
 
 export function withPushRegistration(

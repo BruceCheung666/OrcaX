@@ -1,6 +1,5 @@
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import type { OrcaCloudTeamPolicy } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
@@ -8,23 +7,9 @@ import { getAutomaticUpdatesSettingCopy } from './automatic-updates-copy'
 import { getUpdateDelayDescription, getUpdateDelayTitle } from './update-delay-copy'
 
 export function isUpdateDelaySettingVisible(
-  settings: Parameters<typeof resolveAutomaticUpdateMode>[0],
-  teamPolicy:
-    | Pick<
-        OrcaCloudTeamPolicy,
-        'disableUpdates' | 'minimumVersion' | 'updateDelayDays' | 'forceUpdates'
-      >
-    | undefined
+  settings: Parameters<typeof resolveAutomaticUpdateMode>[0]
 ): boolean {
-  // Without async appVersion, keep searchable when minimumVersion could override disableUpdates.
-  const definitelyDisabledByTeam =
-    teamPolicy?.disableUpdates === true && teamPolicy.minimumVersion === undefined
-  return (
-    !definitelyDisabledByTeam &&
-    (resolveAutomaticUpdateMode(settings) !== 'off' ||
-      teamPolicy?.updateDelayDays !== undefined ||
-      teamPolicy?.forceUpdates === true)
-  )
+  return resolveAutomaticUpdateMode(settings) !== 'off'
 }
 
 export const getCheckForUpdatesSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({

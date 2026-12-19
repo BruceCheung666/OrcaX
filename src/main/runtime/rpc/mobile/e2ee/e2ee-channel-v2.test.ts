@@ -39,7 +39,7 @@ function createMockWs() {
   }
 }
 
-function hello(transport: 'relay' | 'direct' = 'relay'): MobileE2EEV2Hello {
+function hello(transport: 'relay' | 'direct' = 'direct'): MobileE2EEV2Hello {
   return {
     type: 'e2ee_hello',
     v: 2,
@@ -64,7 +64,7 @@ function hello(transport: 'relay' | 'direct' = 'relay'): MobileE2EEV2Hello {
   }
 }
 
-function setup(transport: 'relay' | 'direct' = 'relay') {
+function setup() {
   const ws = createMockWs()
   const onReady = vi.fn()
   const onError = vi.fn()
@@ -84,18 +84,13 @@ function setup(transport: 'relay' | 'direct' = 'relay') {
     serverSecretKey: server.secretKey,
     resolveAuthenticatedDevice,
     onReady,
-    onError,
-    transportContext:
-      transport === 'relay'
-        ? { transport: 'relay', relayHostId: 'AbCdEf0123_-xyZ9' }
-        : { transport: 'direct' },
-    requireV2: transport === 'relay'
+    onError
   })
   return { ws, channel, onReady, onError, resolveAuthenticatedDevice }
 }
 
-function startV2(ctx: ReturnType<typeof setup>, transport: 'relay' | 'direct' = 'relay') {
-  const clientHello = hello(transport)
+function startV2(ctx: ReturnType<typeof setup>) {
+  const clientHello = hello()
   ctx.channel.handleRawMessage(JSON.stringify(clientHello))
   const ready = JSON.parse(ctx.ws.sent[0]!.data.toString()) as MobileE2EEV2Ready
   const handshake = validateMobileE2EEV2Handshake(clientHello, ready)!
@@ -173,6 +168,12 @@ describe('E2EEChannel v2', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
+  it('refuses a Relay hello on the direct socket', () => {
+    const { channel, onError } = setup()
+    channel.handleRawMessage(JSON.stringify(hello('relay')))
+    expect(onError).toHaveBeenCalledWith(4001, 'Invalid e2ee_hello v2')
+  })
+
   it('rejects a captured authenticated mutating trace on a fresh socket', () => {
     const first = setup()
     const firstHandshake = startV2(first)
@@ -205,22 +206,22 @@ describe('E2EEChannel v2', () => {
   })
 
   it('closes direct v2 awaiting_auth decrypt failures with 4003 instead of 4001', () => {
-    const textCtx = setup('direct')
-    startV2(textCtx, 'direct')
+    const textCtx = setup()
+    startV2(textCtx)
     textCtx.channel.handleRawMessage('corrupt-post-ready-frame')
     expect(textCtx.onError).toHaveBeenCalledWith(4003, 'Decryption failed before authentication')
     expect(textCtx.resolveAuthenticatedDevice).not.toHaveBeenCalled()
 
-    const binaryCtx = setup('direct')
-    startV2(binaryCtx, 'direct')
+    const binaryCtx = setup()
+    startV2(binaryCtx)
     binaryCtx.channel.handleRawMessage(new Uint8Array([1, 2, 3, 4]))
     expect(binaryCtx.onError).toHaveBeenCalledWith(4003, 'Decryption failed before authentication')
     expect(binaryCtx.resolveAuthenticatedDevice).not.toHaveBeenCalled()
   })
 
   it('still closes with 4001 on v2 credential rejection and legacy awaiting_auth decrypt failure', () => {
-    const v2BadCred = setup('direct')
-    const { schedule } = startV2(v2BadCred, 'direct')
+    const v2BadCred = setup()
+    const { schedule } = startV2(v2BadCred)
     const transcriptHashB64 = Buffer.from(schedule.transcriptHash).toString('base64')
     v2BadCred.channel.handleRawMessage(
       clientText(
@@ -231,7 +232,7 @@ describe('E2EEChannel v2', () => {
     )
     expect(v2BadCred.onError).toHaveBeenCalledWith(4001, 'Unauthorized')
 
-    const legacy = setup('direct')
+    const legacy = setup()
     legacy.channel.handleRawMessage(
       JSON.stringify({
         type: 'e2ee_hello',
@@ -472,7 +473,7 @@ describe('E2EEChannel v2', () => {
   })
 
   it('preserves the 8 MiB legacy binary admission limit separately from the v2 envelope cap', () => {
-    const ctx = setup('direct')
+    const ctx = setup()
     const key = deriveSharedKey(client.secretKey, server.publicKey)
     const publicKeyB64 = Buffer.from(client.publicKey).toString('base64')
     ctx.channel.handleRawMessage(JSON.stringify({ type: 'e2ee_hello', publicKeyB64 }))

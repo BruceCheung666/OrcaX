@@ -36,8 +36,12 @@ import { declareWslHostClient } from '../../../wsl/host-lifecycle/wsl-host-clien
 import { onWslHostIdleStopCleared } from '../../../wsl/host-lifecycle/wsl-host-idle-stop'
 import { declarePairedDesktopAccount } from './paired-desktop-account-declaration'
 import { notifyDesktopBrowserBridgeSharedControlReady } from '../../browser/desktop-browser-bridge-reconcile'
-import * as relayLink from './runtime-environment-relay-link'
-import { noteOneLinkHostCapabilities } from './runtime-environment-one-link'
+import {
+  noteOneLinkHostCapabilities,
+  remoteRuntimeOneLinkAllowed,
+  releaseRemoteRuntimeOneLink,
+  requireDirectConnection
+} from './runtime-environment-one-link'
 import { noteRemoteRuntimeConnectionReady } from './runtime-environment-connection-ready'
 
 import { noteRuntimeEnvironmentTransportPublished } from './runtime-environment-transport-publication'
@@ -207,7 +211,7 @@ export function subscribeRemoteRuntimeSharedControlRequest<TResult>(
 }
 
 export function closeRemoteRuntimeSharedControlConnection(environmentId: string): void {
-  relayLink.releaseRemoteRuntimeOneLink(environmentId)
+  releaseRemoteRuntimeOneLink(environmentId)
   const cached = sharedControlConnections.get(environmentId)
   sharedControlConnections.delete(environmentId)
   clearSharedControlAnswerSource(environmentId)
@@ -263,6 +267,7 @@ function getSharedControlConnection(
   environmentId: string,
   pairedConnection: PairedRuntimeConnection
 ): RemoteRuntimeSharedControlConnection {
+  requireDirectConnection(pairedConnection)
   const pairingKey = getPairingKey(pairedConnection)
   let cached = sharedControlConnections.get(environmentId)
   if (!cached || cached.pairingKey !== pairingKey) {
@@ -277,9 +282,8 @@ function getSharedControlConnection(
         // Ws pongs can come from a relay hop or a runtime whose request path is stuck (#39785).
         appHeartbeat: {},
         // Ready for one link; a direct host uses it once its status lists binary channels.
-        ...relayLink.controlLinkOptions(environmentId, pairedConnection),
-        // R39: every ready socket, including after a reconnect, re-declares this installation, and
-        // the Orca account it is signed in to.
+        binaryChannels: remoteRuntimeOneLinkAllowed(environmentId, pairedConnection),
+        // Re-declare the local installation after each reconnect.
         onReady: async () => {
           const request = (method: string, params: unknown, timeoutMs: number) =>
             connection.request(method, params, timeoutMs)
@@ -315,7 +319,6 @@ function getSharedControlConnection(
     cached = { pairingKey, answeredAt: () => answeredAt, connection }
     sharedControlConnections.set(environmentId, cached)
     noteRuntimeEnvironmentTransportPublished(environmentId)
-    relayLink.claimRelayOneLink(environmentId, pairedConnection, connection)
     const entry = cached
     // Ready requires this socket's own server frame, which stamps its answer time.
     setSharedControlAnswerSource(environmentId, entry.connection, () =>

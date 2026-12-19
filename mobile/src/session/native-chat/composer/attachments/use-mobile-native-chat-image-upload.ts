@@ -34,7 +34,7 @@ import {
   MobileImageCountError
 } from '../../../../files/attachments/mobile-agent-image-fit'
 
-// Covers a Wi-Fi to cellular handoff or relay redial; a longer outage still ends the pick with the images already uploaded.
+// Covers a Wi-Fi to cellular handoff or redial; a longer outage still ends the pick with the images already uploaded.
 const NATIVE_CHAT_IMAGE_UPLOAD_RECONNECT_WAIT_MS = 20_000
 
 type CurrentRef<T> = { readonly current: T }

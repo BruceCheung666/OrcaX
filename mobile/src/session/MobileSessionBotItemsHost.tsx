@@ -173,7 +173,7 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
       live = false
     }
   }, [homeDraft, homeTabId, hostId, worktreeId])
-  const { connectTrips, signInTrip, signInTab } = useMobileConnectSignIn(controller, closePanel)
+  const { connectTrips, signInTab } = useMobileConnectSignIn(controller, closePanel)
   const treeActions = useMemo<BotChatTreeActions>(
     () => ({
       openChat: (chat) => {
@@ -373,7 +373,6 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
   return (
     <MobileConnectSignInSheet
       tab={signInTab}
-      source={signInTrip?.source ?? 'linear'}
       client={client}
       worktreeId={worktreeId}
       screencastSupported={controller.browserScreencastSupported}

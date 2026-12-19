@@ -4,7 +4,6 @@ import {
   type SameHostBotIndex
 } from '../../../src/shared/agent-session/view/messages/agent-message-sender-bot'
 import type { BotRowStatus } from '../../../src/shared/bots/bot-row-status'
-import type { ConnectorCloudStatus } from '../../../src/shared/bots/connector-cloud-status'
 import type { PhoneBot } from './host-bots-operations'
 import type { BotOthersWork } from '../../../src/shared/bots/bot-others-work'
 
@@ -16,9 +15,7 @@ type HostBotsEntry = {
   statusByBotId: ReadonlyMap<string, BotRowStatus>
   /** Each bot's Needs you items that aren't stale, by bot id; empty from an older host. */
   needsYou: Readonly<Record<string, number>>
-  /** This host's Orca Cloud link. A list that omits it clears a status kept from an older read. */
-  connectorStatus?: ConnectorCloudStatus
-  /** Its Orca Cloud answers an event in that event's thread; false from an older host. */
+  /** The host answers an event in that event's thread; false from an older host. */
   threadReplies: boolean
   /** Each bot's work that is someone else's, as the list read it, which its panel's count leaves out. */
   othersWork?: Readonly<Record<string, BotOthersWork>>
@@ -56,9 +53,9 @@ export function subscribeHostBots(listener: () => void): () => void {
 export function publishHostBots(
   key: string,
   read: Pick<HostBotsEntry, 'bots' | 'hideBotCreated'> &
-    Partial<Pick<HostBotsEntry, 'needsYou' | 'connectorStatus' | 'threadReplies'>>
+    Partial<Pick<HostBotsEntry, 'needsYou' | 'threadReplies'>>
 ): void {
-  const { bots, hideBotCreated, needsYou = {}, connectorStatus, threadReplies = false } = read
+  const { bots, hideBotCreated, needsYou = {}, threadReplies = false } = read
   for (const bot of bots) {
     botHostKeys.set(bot, key)
   }
@@ -66,7 +63,6 @@ export function publishHostBots(
     bots,
     hideBotCreated,
     needsYou,
-    connectorStatus,
     threadReplies,
     statusByBotId: entries.get(key)?.statusByBotId ?? new Map(),
     ...(entries.get(key)?.othersWork ? { othersWork: entries.get(key)?.othersWork } : {})

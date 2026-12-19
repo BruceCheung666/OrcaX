@@ -48,8 +48,6 @@ export type MobileBotRowFacts = {
   othersWork?: BotOthersWork
   /** What its line reads beside the home's agent rows: its Chat, its threads' links, its waits. */
   line: Omit<BotRowLineInput<never>, 'paused' | 'rows' | 'now' | 'startingSessionIds'>
-  /** The first person asking for access, whom the Needs you line names. */
-  askedForAccess?: string
   statusLine: string
   /** What it's for, cut to show the match and its matched words, when a search found it by that
    *  and not its name. */

@@ -97,7 +97,7 @@ export function useHostWorktreeCatalog(args: {
   useFocusEffect(
     useCallback(() => {
       setFocused(true)
-      // Focus must probe half-open sockets without suspending healthy relay sessions; state-dependent focus callbacks would defeat reconnect backoff.
+      // Focus must probe half-open sockets without closing healthy sessions; state-dependent focus callbacks would defeat reconnect backoff.
       clientRef.current?.notifyForeground('focus')
       return () => setFocused(false)
     }, [])

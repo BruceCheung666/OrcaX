@@ -174,7 +174,7 @@ it('keeps a teammate’s screen in a worker workspace where it was when the owne
   expect((await r.list('other-desk', worktree)).activeTabId).toBe(others)
 })
 
-it('keeps a teammate’s screen in their own Home where it was when the owner acts in their list', async () => {
+it('refuses desktop writes to a former teammate’s list without moving either screen', async () => {
   const r = await rig()
   startTerminalsOnTheHost(r)
   await mkdir(join(root, 'notes'), { recursive: true })
@@ -198,7 +198,7 @@ it('keeps a teammate’s screen in their own Home where it was when the owner ac
           clientCapabilities: DESKTOP_RENDERER_RUNTIME_CLIENT_CAPABILITIES
         }
       )
-    ).toMatchObject({ ok: true })
+    ).toMatchObject({ ok: false, error: { message: 'unknown_tab_list_person' } })
   const window = windowProbe(r)
   try {
     const person = { accountId: TEAMMATE.accountId }

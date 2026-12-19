@@ -1,9 +1,7 @@
 import { issueBrowserGuestNavigation } from '../host-guest/metadata/browser-guest-metadata-cache'
-import { withSharedVisualImages } from '@/components/native-chat/media/visuals/native-chat-visual-share'
 import { useLocalBrowserPageSiteDisplaySource } from './toolbar/browser-page-site-display-source'
 import { applyBrowserViewportPreset } from './viewport/browser-viewport-preset-apply'
 import type { Dispatch, RefObject, SetStateAction } from 'react'
-import { ArtifactPublishButton } from '@/components/artifacts/ArtifactPublishButton'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { BrowserReloadTrigger } from '../navigate/browser-reload-action'
@@ -23,10 +21,7 @@ import {
 import { useBrowserExtensionToolbar } from './extensions/use-browser-extension-toolbar'
 import { useBrowserExtensionsTour } from './extensions/use-browser-extensions-tour'
 import { SshEgressIndicator } from './feedback/browser-egress-indicator'
-import {
-  getShareableBrowserArtifactFile,
-  readBrowserHtmlArtifactRequest
-} from '../describe-page/browser-artifact-upload'
+import { getShareableBrowserArtifactFile } from '../describe-page/browser-artifact-upload'
 import {
   canOpenBrowserFileInWorkspaceEditor,
   openBrowserFileSource
@@ -82,7 +77,6 @@ export function BrowserPageToolbar({
   markupCancel,
   notes,
   onOpenFind,
-  shareableArtifactFile,
   currentBrowserUrl,
   onOpenExternal
 }: {
@@ -122,7 +116,6 @@ export function BrowserPageToolbar({
   markupCancel: () => void
   notes: BrowserChromeNoteActions
   onOpenFind: () => void
-  shareableArtifactFile: { filePath: string } | null
   currentBrowserUrl: string
   onOpenExternal: (() => void) | null
 }): React.JSX.Element {
@@ -203,22 +196,6 @@ export function BrowserPageToolbar({
                 isActive={isActive}
               />
               {openSourceFile ? <BrowserOpenSourceFileButton onOpen={openSourceFile} /> : null}
-              {shareableArtifactFile ? (
-                <ArtifactPublishButton
-                  sourceKey={shareableArtifactFile.filePath}
-                  size="icon-xs"
-                  variant="muted-field-icon"
-                  createRequest={async () =>
-                    withSharedVisualImages(
-                      await readBrowserHtmlArtifactRequest(currentBrowserUrl),
-                      {
-                        target: { kind: 'local' },
-                        path: shareableArtifactFile.filePath
-                      }
-                    )
-                  }
-                />
-              ) : null}
             </>
           }
           loading={loading}

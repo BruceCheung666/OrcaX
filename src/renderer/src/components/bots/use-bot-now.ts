@@ -3,7 +3,6 @@ import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/statu
 import type { AppStateView } from '@/store/retained-views/app-state-view'
 import { useMemo } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { readRequests, useAccessRequests } from '@/lib/bot-access-requests'
 import type { Bot } from '../../../../shared/bot-types'
 import type { HostAccessRequest } from '@/lib/bot-access-requests'
 import {
@@ -65,22 +64,22 @@ export function useBotNow(bot: Bot | null): BotNowView {
   const waitingChats = useMemo(() => botWaitingChats(chats), [chats])
   const entries = useBotConnectorEntries(bot)
   const connectors = useMemo(() => entries.filter((entry) => entry.needsOwner), [entries])
-  const requests = useAccessRequests(bot !== null)
-  const botId = bot?.id ?? null
-  const hostId = bot?.hostId ?? null
-  const accessRequests = useMemo(
-    () => requests.filter((request) => request.botId === botId && request.hostId === hostId),
-    [requests, botId, hostId]
-  )
   const pairedAsks = usePairedServerAsks(bot)
   return useMemo(
     () =>
-      botNowForReader(
-        { activity, chatState, connectors, accessRequests, waitingChats, pairedAsks },
+      botNowForReader<BotConnectorEntry, HostAccessRequest>(
+        {
+          activity,
+          chatState,
+          connectors,
+          accessRequests: [],
+          waitingChats,
+          pairedAsks
+        },
         others,
         agentHostId
       ),
-    [activity, chatState, connectors, accessRequests, waitingChats, pairedAsks, others, agentHostId]
+    [activity, chatState, connectors, waitingChats, pairedAsks, others, agentHostId]
   )
 }
 
@@ -114,9 +113,7 @@ export function readBotNow(bot: Bot, view: AppStateView): BotNowView {
       activity: readBotActivity(bot),
       chatState,
       connectors: readBotConnectorsNeedingOwner(bot),
-      accessRequests: readRequests().filter(
-        (request) => request.botId === bot.id && request.hostId === bot.hostId
-      ),
+      accessRequests: [],
       waitingChats: botWaitingChats(readBotChats(bot)),
       pairedAsks: readPairedServerAsks(botRefKey(bot))
     },

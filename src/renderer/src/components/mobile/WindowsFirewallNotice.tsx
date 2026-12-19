@@ -10,15 +10,12 @@ import { cn } from '../../lib/class-names'
 type WindowsFirewallNoticeProps = {
   pairingReady: boolean
   address?: string
-  /** Relay offers still carry a LAN endpoint, but a blocked one is not fatal. */
-  usingRelay?: boolean
   className?: string
 }
 
 export function WindowsFirewallNotice({
   pairingReady,
   address,
-  usingRelay = false,
   className
 }: WindowsFirewallNoticeProps): React.JSX.Element | null {
   const t = useTranslate()
@@ -175,14 +172,6 @@ export function WindowsFirewallNotice({
                       { port: firewallStatus.port }
                     )}
             </p>
-            {usingRelay ? (
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  'auto.components.mobile.WindowsFirewallNotice.relay-note',
-                  'Pairing still works over Orca Relay — allowing this only adds the faster local connection.'
-                )}
-              </p>
-            ) : null}
           </div>
           {networkIsPublic ? (
             <Button

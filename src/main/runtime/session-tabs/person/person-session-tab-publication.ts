@@ -57,7 +57,7 @@ type OwnList = { person: TeammateTabListKey; worktreeId: string }
 
 export abstract class OrcaRuntimeWithPersonSessionTabs extends OrcaRuntimeWithRuntimeId {
   /** Set by the RPC server once it starts (`OrcaRuntimeWithBots`). */
-  declare botShareDevices: BotShareDevices | null
+  declare botShareDevices: Pick<BotShareDevices, 'isOwnerDevice' | 'teammateOfDevice'> | null
 
   protected abstract createMobileSessionTabsDelivery(
     ...args: Parameters<Publication['createMobileSessionTabsDelivery']>

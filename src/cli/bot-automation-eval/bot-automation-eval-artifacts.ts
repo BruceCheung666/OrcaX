@@ -16,9 +16,9 @@ import {
   resolveHelpPath,
   validateCommandAndFlags
 } from '../arguments/args'
-import { ARTIFACT_COMMAND_SPECS } from '../specs/artifacts'
+import { ARTIFACT_COMMAND_SPECS } from './bot-automation-eval-artifact-specs'
 
-export const EVAL_SHARE_URL = 'https://share.onorca.dev/a/eval-report'
+export const EVAL_SHARE_URL = 'https://share.example.invalid/a/eval-report'
 export const EVAL_UPLOAD_PREFIX = 'data:application/x-orca-eval-upload,'
 
 export type EvalArtifactInvocation = { id: string; argv: string[] }

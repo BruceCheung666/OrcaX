@@ -3,20 +3,13 @@ import type { Store } from '../../persistence/loading-store/store'
 import type {
   CreateLocalOrcaProfileArgs,
   CreateLocalOrcaProfileResult,
-  CreateCloudLinkedOrcaProfileArgs,
-  CreateCloudLinkedOrcaProfileResult,
   FindOrcaProfileProjectsByPathArgs,
   FindOrcaProfileProjectsByPathResult,
   OrcaProfileAppExit,
-  RefreshCurrentOrcaProfileAuthResult,
   SwitchOrcaProfileArgs,
   SwitchOrcaProfileResult,
   TransferOrcaProfileProjectArgs,
-  TransferOrcaProfileProjectResult,
-  ConnectCurrentOrcaProfileResult,
-  SelectOrcaProfileOrgArgs,
-  SelectOrcaProfileOrgResult,
-  SignOutCurrentOrcaProfileResult
+  TransferOrcaProfileProjectResult
 } from '../../../shared/orca-profiles/orca-profiles'
 import {
   createLocalOrcaProfile,
@@ -33,13 +26,6 @@ import {
   flushActiveProfileBeforeRelaunch
 } from '../../orca-profiles/storage/profile-persistence-deadline'
 import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
-import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
-import {
-  isOrcaCloudConsoleSection,
-  type OrcaCloudConsoleOpenResult
-} from '../../../shared/orca-cloud-console'
-import { cancelOrcaCloudSignIn } from '../../orca-profiles/cloud-auth/profile-cloud-sign-in-progress'
-import { isSignInRequiredByManagedPolicy } from '../../orca-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './orca-profile-id-arg'
 import { scheduleProfileRelaunch } from './orca-profile-relaunch'
 import { transferProjectArgsFromUnknown } from './orca-profile-project-transfer-args'
@@ -81,30 +67,6 @@ function findProjectsByPathArgsFromUnknown(args: unknown): FindOrcaProfileProjec
   }
 }
 
-function orgIdFromUnknown(args: unknown): string {
-  if (!args || typeof args !== 'object') {
-    throw new Error('invalid_orca_profile_org_selection')
-  }
-  const orgId = (args as SelectOrcaProfileOrgArgs).orgId?.trim()
-  if (!orgId) {
-    throw new Error('invalid_orca_profile_org_selection')
-  }
-  return orgId
-}
-
-function createCloudLinkedProfileArgsFromUnknown(args: unknown): CreateCloudLinkedOrcaProfileArgs {
-  if (!args || typeof args !== 'object') {
-    return {}
-  }
-  const candidate = args as CreateCloudLinkedOrcaProfileArgs
-  const orgId = typeof candidate.orgId === 'string' ? candidate.orgId.trim() : undefined
-  const name = typeof candidate.name === 'string' ? candidate.name.trim() : undefined
-  return {
-    ...(orgId ? { orgId } : {}),
-    ...(name ? { name } : {})
-  }
-}
-
 async function runBeforeProfileRelaunch(
   options: RegisterOrcaProfileHandlersOptions
 ): Promise<void> {
@@ -122,7 +84,6 @@ async function runBeforeProfileRelaunch(
 
 export function registerOrcaProfileActionHandlers(
   store: Store,
-  orcaAccount: OrcaAccountService,
   options: RegisterOrcaProfileHandlersOptions = {},
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
@@ -134,9 +95,6 @@ export function registerOrcaProfileActionHandlers(
   ipc.handle(
     'orcaProfiles:createLocal',
     async (_event, args?: CreateLocalOrcaProfileArgs): Promise<CreateLocalOrcaProfileResult> => {
-      if (isSignInRequiredByManagedPolicy()) {
-        throw new Error('local_profile_disabled_by_managed_policy')
-      }
       return createLocalOrcaProfile(args, getProfileUserDataPath(), initializeProfile)
     }
   )
@@ -149,13 +107,6 @@ export function registerOrcaProfileActionHandlers(
       if (profileId === current.activeProfileId) {
         return { status: 'already-active' }
       }
-      if (isSignInRequiredByManagedPolicy()) {
-        const target = current.profiles.find((profile) => profile.id === profileId)
-        if (!target || target.kind === 'local' || !target.cloud) {
-          throw new Error('local_profile_disabled_by_managed_policy')
-        }
-      }
-
       // Flush the source profile before switching the startup index; keep its writer alive through relaunch cleanup.
       await flushActiveProfileBeforeRelaunch(store)
       setActiveOrcaProfile(profileId)
@@ -222,51 +173,5 @@ export function registerOrcaProfileActionHandlers(
         findProjectsByPathArgsFromUnknown(rawArgs),
         getProfileUserDataPath()
       )
-  )
-
-  ipc.handle('orcaProfiles:connectCurrent', (): Promise<ConnectCurrentOrcaProfileResult> =>
-    orcaAccount.connect()
-  )
-
-  ipc.handle('orcaProfiles:cancelSignIn', (): void => cancelOrcaCloudSignIn())
-
-  ipc.handle(
-    'orcaProfiles:createCloudLinked',
-    async (
-      _event,
-      rawArgs?: CreateCloudLinkedOrcaProfileArgs
-    ): Promise<CreateCloudLinkedOrcaProfileResult> =>
-      orcaAccount.createCloudLinked(
-        createCloudLinkedProfileArgsFromUnknown(rawArgs),
-        initializeProfile
-      )
-  )
-
-  ipc.handle('orcaProfiles:refreshAuth', (): Promise<RefreshCurrentOrcaProfileAuthResult> =>
-    orcaAccount.refreshAuth()
-  )
-
-  ipc.handle('orcaProfiles:signOutCurrent', (): Promise<SignOutCurrentOrcaProfileResult> =>
-    orcaAccount.signOut()
-  )
-
-  ipc.handle(
-    'orcaProfiles:selectOrg',
-    async (_event, rawArgs: SelectOrcaProfileOrgArgs): Promise<SelectOrcaProfileOrgResult> =>
-      orcaAccount.selectOrg(orgIdFromUnknown(rawArgs))
-  )
-
-  ipc.handle(
-    'orcaProfiles:openCloudConsole',
-    async (_event, rawArgs: unknown): Promise<OrcaCloudConsoleOpenResult> => {
-      const section =
-        typeof rawArgs === 'object' && rawArgs !== null && 'section' in rawArgs
-          ? rawArgs.section
-          : undefined
-      if (!isOrcaCloudConsoleSection(section)) {
-        return { status: 'failed', error: 'invalid_orca_cloud_console_section' }
-      }
-      return orcaAccount.openConsole(section)
-    }
   )
 }

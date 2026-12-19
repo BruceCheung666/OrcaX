@@ -63,7 +63,6 @@
       "remoteHosts": "リモートホスト",
       "mobile": "モバイル",
       "integrations": "連携",
-      "sharing": "共有",
       "workspacesInput": "ワークスペースと入力",
       "terminal": "ターミナル",
       "gitReview": "Git とレビュー",
@@ -1055,7 +1054,6 @@
       "keywordCooldown": "クールダウン",
       "keywordSecurity": "セキュリティ",
       "1b4d825e0e": "アップデートの遅延",
-      "teamManaged": "チームによって設定されています",
       "keywordDefer": "延期",
       "keywordSupplyChain": "サプライチェーン"
     },
@@ -1308,7 +1306,6 @@
       "keepMine": "自分の内容を残す",
       "connectors": "コネクター",
       "connectorsDescription": "ボットに連絡できる場所です。",
-      "noSlackWorkspaces": "Slack ワークスペースはまだありません",
       "comingSoon": "近日公開",
       "pageTitle": "ボット > {{name}}",
       "fileSaveFailed": "ファイルを保存できませんでした",
@@ -1318,27 +1315,8 @@
       "enable": "ボットを有効にする",
       "enableDescription": "ローカルとリモートのボットを表示し、ローカルのボットのメッセージ受信とオートメーション実行を許可します。オフにしてもファイル、メモリー、チャットは残ります。",
       "slackStatus": {
-        "unknown": "確認できません",
-        "notInstalled": "未インストール",
-        "waiting": "インストール待ち",
         "updateNeeded": "更新が必要"
       },
-      "avatarSlackNote": "Slack には画像のみが反映され、色や服装は反映されません。",
-      "avatarSlackNoteColor": "Slack には画像が反映され、色は反映されません。",
-      "linearStatus": {
-        "checking": "確認中",
-        "unknown": "確認できません",
-        "unlinked": "未リンク",
-        "notInstalled": "Orca 未インストール"
-      },
-      "noLinearBots": "Linear 上のボットはまだありません",
-      "githubStatus": {
-        "checking": "確認中",
-        "unknown": "確認できません",
-        "unlinked": "未リンク",
-        "notInstalled": "Orca 未インストール"
-      },
-      "noGitHubBots": "GitHub 上のボットはまだありません",
       "connectorPeopleCount": "アクセス権のあるユーザー {{count}} 人",
       "whoCanAsk": "{{bot}} に質問できる人",
       "addConnector": "コネクターを追加",
@@ -1400,11 +1378,6 @@
       },
       "notifyCouldNotFinishOnHostDescription": "オートメーションの実行またはワーカーが失敗したとき。{{host}} とペアリングされているスマートフォンにのみ通知されます。",
       "group": {
-        "noAccount": "Orca アカウント",
-        "notSignedIn": "未サインイン · {{computers}}",
-        "yourAccount": "あなたのアカウント · {{computers}}",
-        "signedOut": "Orca からサインアウトしました",
-        "signInChanged": "Orca のサインインが変わりました",
         "updateNeeded": "{{host}} の Orca を更新すると、ここでそのボットを管理できます",
         "offline": "{{host}} に接続できません",
         "relayedWslUpdateNeeded": "{{machine}} 上のこの WSL ホストの Orca を更新すると、ここでそのボットを管理できます",
@@ -1430,7 +1403,6 @@
       "soulStats": "{{lines}} 行 · {{words}} 語",
       "soulDoubleClickHint": "ダブルクリックで編集",
       "soulEmpty": "指示はまだありません。ダブルクリックするか [編集] を選択して書き始めてください。",
-      "teamDisabled": "Bots はチームによってオフにされています。",
       "lookAround": {
         "firstLook": "最初の見回り: {{time}}",
         "notArmed": "最初の見回りは、最初の会話の数時間後に行われます。",
@@ -1570,32 +1542,15 @@
       "permissionHostUnreadable": "デフォルト：現在 {{host}} を読み取れません · 参照元：{{link}}",
       "permissionHostUnreadableOnHost": "デフォルト：現在 {{host}} を読み取れません · 参照元：{{host}} の {{link}}",
       "connectorRequests_one": "{{count}} 件のリクエスト",
-      "askRemoveAccess": "アクセス権を削除する前に確認する",
-      "askRemoveAccessDescription": "ボットを共有した相手のアクセス権を削除する前に確認を求めます。",
       "discordStatus": {
-        "checking": "確認中",
-        "unknown": "確認できません",
-        "linkDiscord": "Discord を連携",
-        "notInstalled": "未インストール"
+        "checking": "確認中"
       },
-      "noDiscordBots": "Discord にボットはまだありません",
       "noTelegramBots": "Telegram にボットはまだありません",
       "noLarkBots": "Feishu / Lark にボットはまだありません",
       "queueFollowUps": "ボットの作業中は追加メッセージをキューに入れる",
       "queueFollowUpsDescription": "ボットの作業完了まで待ちます。オフの場合は次のステップで追加のメッセージを読みます。Slack には影響しません。",
       "askAgentSwitch": "ボットの Agent を切り替える前に確認する",
       "askAgentSwitchDescription": "ホームチャットで Agent を切り替えると、ボットのデフォルト Agent も変わります。"
-    },
-    "sharedLinks": {
-      "bots": "Bots",
-      "skills": "スキル",
-      "title": "共有リンク",
-      "description": "公開したリンクです。",
-      "keywordBots": "ボット",
-      "keywordSkills": "スキル",
-      "keywordShare": "共有",
-      "botsOff": "ボットをオンにすると、公開したボットのリンクを確認できます。",
-      "openBots": "ボットを開く"
     },
     "automaticUpdates": {
       "title": "アップデートの動作",
@@ -1606,22 +1561,9 @@
       "modeAuto": "インストール",
       "modeOffDescription": "バックグラウンドでの確認は行いません。いつでも手動で確認できます。",
       "modeNotifyDescription": "バックグラウンドで確認し、アップデートの準備ができたら通知します。",
-      "modeAutoDescription": "対象のアップデートをダウンロードし、自動的に再起動してインストールします。",
-      "teamDisabled": "チームにより無効",
-      "teamRequired": "チームにより必須"
-    },
-    "cloudConsole": {
-      "manageInBrowser": "ブラウザで管理",
-      "openFailed": "ブラウザを開けませんでした。もう一度お試しください。",
-      "teamAdmin": {
-        "title": "チームと管理",
-        "description": "ブラウザでチームを管理します。"
-      },
-      "signInFailed": "コンソールにサインインできませんでした",
-      "signInFailedDetail": "コンソールはブラウザで開きました。続行するには、そこでサインインしてください。"
+      "modeAutoDescription": "対象のアップデートをダウンロードし、自動的に再起動してインストールします。"
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay はチームによってオフにされています。LAN を使用してください。",
       "directPairing": "両方の端末を同じネットワークまたは Tailscale に接続してください。",
       "pushTitle": "セルフホストのプッシュ通知サービス",
       "pushDescription": "モバイル通知用のサーバー URL を入力します。空欄にするとプッシュ通知がオフになります。",
@@ -1631,19 +1573,12 @@
       "pushKeyword": "プッシュ通知",
       "pushUrlKeyword": "URL"
     },
-    "computerUse": {
-      "teamDisabled": "コンピュータ操作はチームによってオフにされています。"
-    },
     "browserUse": {
-      "teamDisabled": "Browser Use はチームによってオフにされています。",
       "importIntoRepo": "{{profile}} にログイン情報をインポートし、このリポジトリの新規タブで Agent が使えるようにします。",
       "importIntoWorkspace": "{{profile}} にログイン情報をインポートし、このワークスペースの新規タブで Agent が使えるようにします。",
       "importIntoNewTabs": "{{profile}} にログイン情報をインポートし、新規タブで Agent が使えるようにします。",
       "importIntoProfile": "{{profile}} にログイン情報をインポートし、Agent が使えるようにします。",
       "importProfileFailed": "{{profile}} を作成できませんでした。もう一度お試しください。"
-    },
-    "keepAwake": {
-      "teamDisabled": "「コンピュータをスリープさせない」はチームによってオフにされています。"
     },
     "keepScreenOn": {
       "title": "画面をオンのままにする",
@@ -1653,11 +1588,6 @@
       "menuRequired": "スリープを防ぐにはオンが必要です",
       "keywordScreen": "画面",
       "keywordLock": "ロック"
-    },
-    "artifacts": {
-      "teamDisabled": "アーティファクトの共有はチームによってオフにされています。",
-      "hostReadFailed": "{{host}} からアーティファクトの公開設定を読み込めませんでした。",
-      "hostUnsupported": "{{host}} ではアーティファクトを公開できません。"
     },
     "navigation": {
       "browse": "設定を一覧表示",
@@ -1987,91 +1917,6 @@
         "retryLoad": "再試行"
       }
     },
-    "shareSkills": {
-      "hostReadFailed": "{{host}} からスキル公開設定を読み込めませんでした。",
-      "hostUnsupported": "{{host}} ではスキル公開を利用できません。"
-    },
-    "linkedAccounts": {
-      "unlink": "連携を解除",
-      "linkAccount": "アカウントを連携",
-      "anotherAccount": "別のアカウント",
-      "link": "連携",
-      "waiting": "{{service}} を待機中…",
-      "cancel": "キャンセル",
-      "none": "未連携",
-      "title": "連携済みアカウント",
-      "signedOutOnHost": "{{host}} を Orca に再サインインしてください。",
-      "signedOut": "Orca に再サインインしてください。",
-      "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
-      "retry": "再試行",
-      "unlinkTitle": "{{service}} の {{name}} との連携を解除しますか？",
-      "unlinkNoteWorkspace": "共有されたボットが、そのワークスペース内で本人を識別できなくなります。",
-      "unlinkNote": "共有されたボットが、{{service}} 上で本人を識別できなくなります。",
-      "slackOff": "Slack の連携はまだ利用できません。",
-      "unlinkTitleIn": "{{workspace}} の {{name}} との連携を解除しますか？"
-    },
-    "deleteAccount": {
-      "groupTitle": "Orca アカウント",
-      "error": {
-        "rateLimitedTitle": "リクエストが多すぎます",
-        "expiredTitle": "セッションの有効期限が切れました",
-        "previewTitle": "アカウントを確認できませんでした",
-        "previewDetail": "もう一度お試しいただくか、<mail>help@stably.ai</mail> までメールでお問い合わせください。",
-        "rateLimitedDetail": "1 分ほど待ってから、もう一度お試しください。",
-        "expiredDetail": "アカウントを確認するには再サインインしてください。",
-        "startRateLimitedDetail": "変更は行われていません。1 分ほど待ってから、もう一度お試しください。",
-        "alreadyFrozenTitle": "アカウントはすでにロックされています",
-        "alreadyFrozenDetail": "サポートが必要な場合は <mail>help@stably.ai</mail> までメールでお問い合わせください。",
-        "afterFreezeTitle": "削除を開始しましたが、問題が発生しました",
-        "afterFreezeDetail": "運営チームに通知されました。サポートが必要な場合は <mail>help@stably.ai</mail> までご連絡ください。",
-        "afterFreezeToast": "運営チームに通知されました。サポートが必要な場合は help@stably.ai までご連絡ください。",
-        "unknownOutcomeDetail": "再試行する前に再度確認してください。ご不明な点は <mail>help@stably.ai</mail> までお問い合わせください。",
-        "startTitle": "削除を開始できませんでした",
-        "startDetail": "変更は行われていません。もう一度お試しいただくか、<mail>help@stably.ai</mail> までメールでお問い合わせください。",
-        "unknownOutcomeTitle": "削除を確認できませんでした"
-      },
-      "toast": {
-        "title": "Orca アカウントを削除しています",
-        "description": "サインアウトしました。",
-        "descriptionSignOutFailed": "このデバイスから情報を消去するには、手動でサインアウトしてください。"
-      },
-      "dialogTitle": "Orca アカウントを削除しますか？",
-      "dialogDescription": "Orca アカウント（<email>{{email}}</email>）とそのクラウドデータを完全に削除します。この操作は元に戻せません。",
-      "teamBlockedDescription": "セルフサービスでの削除は、チームに所属していないアカウントが対象です。",
-      "catchAllBlockedDescription": "このアカウントは自動では削除できません。",
-      "dialogDescriptionNoEmail": "Orca アカウントとそのクラウドデータを完全に削除します。この操作は元に戻せません。",
-      "localDataStays": "このコンピューター上のプロジェクトとファイルはそのまま残ります。",
-      "confirmEmailLabel": "確認のため <email>{{email}}</email> と入力してください",
-      "close": "閉じる",
-      "cancel": "キャンセル",
-      "checkAgain": "再確認",
-      "tryAgain": "再試行",
-      "confirmButton": "アカウントを削除",
-      "checking": "アカウントを確認中…",
-      "readyAnnouncement": "アカウントの確認が完了しました。確認のためメールアドレスを入力してください。",
-      "blocker": {
-        "manualSupportDetail": "メールでアカウントの削除をサポートします。",
-        "emailSupport": "help@stably.ai にメール",
-        "ownerTitle": "{{name}} のオーナーです",
-        "ownerTitleGeneric": "チームのオーナーです",
-        "memberTitle": "{{name}} に所属しています",
-        "memberTitleGeneric": "チームに所属しています",
-        "ownerDetail": "他のメンバーにオーナー権限を移譲して自分を外してもらうか、チームを削除してください。",
-        "memberDetail": "{{name}} の管理者にチームから外してもらってから、アカウントを削除してください。",
-        "memberDetailGeneric": "チームの管理者にチームから外してもらってから、アカウントを削除してください。",
-        "openTeam": "チームを開く"
-      },
-      "title": "Orca アカウントの削除",
-      "description": "Orca アカウントとそのクラウドデータを完全に削除します。",
-      "triggerButton": "アカウントを削除…",
-      "keywords": {
-        "deleteAccount": "アカウント削除",
-        "removeAccount": "アカウントを削除",
-        "erase": "消去",
-        "closeAccount": "アカウント解約",
-        "gdpr": "GDPR"
-      }
-    },
     "projects": {
       "showCheckouts": "{{name}} のチェックアウトを表示",
       "scripts": "スクリプト",
@@ -2309,17 +2154,6 @@
           "memory": "メモリ",
           "performance": "パフォーマンス",
           "startup": "起動"
-        }
-      },
-      "slackQuestionCards": {
-        "title": "Bots 用の Slack 質問カード",
-        "description": "アイテムへの回答が必要なときに、Bots が Slack のカードで質問します。",
-        "kw": {
-          "slack": "slack",
-          "question": "質問",
-          "cards": "カード",
-          "bots": "ボット",
-          "items": "アイテム"
         }
       }
     },
@@ -2779,21 +2613,9 @@
         "orca": {
           "profiles": {
             "612f7f6861": "プロファイルの作成に失敗しました",
-            "319d7cf39b": "クラウドプロファイルが作成されました",
-            "d6e764e7db": "このプロファイルを再接続してください",
-            "f0c9e11a6d": "クラウドプロファイルの作成に失敗しました",
-            "8b8fa73174": "Orca Cloud へのサインインが設定されていません",
-            "33290e88ed": "プロファイルの接続に失敗しました",
-            "9fcb07a796": "プロファイルが接続されました",
-            "2f6c78a039": "プロファイル認証の更新に失敗しました",
-            "a37b5e6d37": "Orca からサインアウトしました",
-            "83600521e7": "サインアウトに失敗しました",
-            "76deec8f58": "組織の切り替えに失敗しました",
             "7d4bc516ee": "プロファイルの切り替えに失敗しました",
             "f518e89aa5": "プロジェクトはそのプロファイルに既に存在します",
-            "f03ae7f27b": "プロジェクトの転送に失敗しました",
-            "signInTimedOut": "サインインがタイムアウトしました",
-            "authStatusFailed": "組織のサインイン状態を確認できませんでした。"
+            "f03ae7f27b": "プロジェクトの転送に失敗しました"
           }
         },
         "runtime": {
@@ -3785,12 +3607,8 @@
         "pluginsTitle": "プラグイン",
         "pluginsDescription": "Orca プラグインをインストール・管理します。",
         "tasksDescription": "プロバイダーを接続し、Linear スキルをインストールして、タスクに表示する項目を選択します。",
-        "artifactsTitle": "アーティファクト",
-        "artifactsDescription": "HTML および Markdown ファイルをチームと共有し、パブリックリンクを管理します。",
         "automationsTitle": "自動化",
-        "automationsDescription": "Agent の作業をスケジュールし、自動化をサイドバーに表示するかどうかを選択します。",
-        "shareSkillsTitle": "スキルを共有する",
-        "shareSkillsDescription": "非公開リンクを使用してスキルを共有してください。持っている人なら誰でもインストールできます。"
+        "automationsDescription": "Agent の作業をスケジュールし、自動化をサイドバーに表示するかどうかを選択します。"
       },
       "useAppMenuPaste": {
         "pasteTooLarge": "貼り付け内容が大きすぎます。"
@@ -7256,28 +7074,15 @@
           "08a321a984": "現在の検索条件とフィルターに一致するスキルはありません。",
           "cd7893fbc1": "スキルをスキャン中",
           "35b9a724a0": "利用可能",
-          "c13b82793c": "インストールを管理",
-          "aee7b99cc6": "リンクからインストール",
           "filterProvider": "Agent で絞り込み",
           "allSources": "すべて",
           "clearFilters": "フィルターをクリア",
           "closeSkills": "スキルを閉じる",
           "closeTooltip": "閉じる · Esc",
           "moreActions": "その他の操作",
-          "sharedLinks": "共有リンク",
-          "emptyCopy": "スキャンしたスキルフォルダーは空です。共有バンドルをインストールするか、スキルを追加後に更新してください。",
           "retry": "再試行",
-          "remoteShareNotice": "これらのスキルは {{host}} にあります。共有するには、そのマシンでスキルを開いてください。",
           "viewSwitch": "表示",
-          "searchLinks": "リンクを検索",
           "deleteSkills": "スキルを削除…"
-        },
-        "SkillShareSelectionControls": {
-          "01c5a15e02": "スキルを共有",
-          "01c5a15e06": "このスキルをそのマシン上で開いて共有します。",
-          "01c5a15e07": "このスキルを共有する前にインストールしてください。",
-          "01c5a15e08": "共有できるのは自宅とワークスペースのスキルのみです。",
-          "01c5a15e09": "この名前のスキルはすでに別のソースから選択されています。"
         },
         "SkillRow": {
           "updatedUnknown": "日付なし",
@@ -7287,7 +7092,6 @@
           "skillActions": "{{value0}} の操作",
           "viewDetails": "詳細を表示",
           "deleteSkill": "削除…",
-          "notShareable": "共有不可",
           "notDeletable": "削除できません"
         },
         "SkillsList": {
@@ -7314,24 +7118,14 @@
           "deleteLink_other": "{{count}} 件のリンク",
           "skill_other": "{{count}} 件のスキル",
           "source_other": "{{count}} 件のソース",
-          "file_other": "{{count}} 個のファイル",
-          "link_other": "{{count}} 件のリンク",
           "result_other": "{{count}} 件の結果",
-          "share_other": "{{count}} 件のスキルを共有",
-          "install_other": "{{count}} 件のスキルをインストール",
-          "retry_other": "{{count}} 件のスキルを再試行",
           "deleted_other": "{{count}} 件のスキルを削除しました",
           "delete_one": "{{count}} 個のスキルを削除",
           "deleteFolder_one": "{{count}} 個のフォルダー",
           "deleteLink_one": "{{count}} 個のリンク",
           "skill_one": "{{count}} 個のスキル",
           "source_one": "{{count}} 個のソース",
-          "file_one": "{{count}} 個のファイル",
-          "link_one": "{{count}} 個のリンク",
           "result_one": "{{count}} 件の結果",
-          "share_one": "{{count}} 個のスキルを共有",
-          "install_one": "{{count}} 個のスキルをインストール",
-          "retry_one": "{{count}} 個のスキルを再試行",
           "deleted_one": "{{count}} 個のスキルを削除しました"
         },
         "filter": {
@@ -7341,7 +7135,6 @@
         "SkillsSelectionHeader": {
           "exit": "選択を終了",
           "exitTooltip": "選択を終了 · Esc",
-          "title": "共有するスキルを選択",
           "selectAll": "対象の {{count}} 件をすべて選択",
           "clear": "クリア",
           "deleteTitle": "削除するスキルを選択"
@@ -7408,234 +7201,11 @@
           "local": "このマシン",
           "remote": "接続済みランタイム"
         },
-        "SkillShareDialog": {
-          "reconnect": "共有する前に Orca アカウントを再接続してください。",
-          "unconfigured": "共有する前に Orca Cloud アカウントに接続してください。",
-          "prepareFailed": "このスキルを共有用に準備できませんでした。",
-          "publishCancelled": "アップロードがキャンセルされました。準備されたコピーは引き続き再試行できます。",
-          "publishFailed": "このスキルを公開できませんでした。準備されたコピーは引き続き再試行できます。",
-          "nameTaken": "スキル名「{{name}}」はすでに使用されています。共有するにはスキルの名前を変更してください。",
-          "copied": "共有リンクがコピーされました",
-          "preparing": "プレビューを準備しています…",
-          "ready": "スキルリンク準備完了",
-          "title": "スキルをシェアする",
-          "0f07fa2a79": "スキルの公開",
-          "7aa4ba0dba": "新規バージョンを公開する",
-          "3a51d0f34f": "アップロードをキャンセルする",
-          "e9d652ae3d": "キャンセル中…",
-          "30985d4fc0": "キャンセル",
-          "3af85f6add": "完了",
-          "publishBundle": "バンドルの公開",
-          "cancelRequestFailed": "Orca はキャンセルリクエストを送信できませんでした。アップロードはまだ完了している可能性があります。"
-        },
         "SkillCard": {
-          "d25a1b8ae6": "スキルをシェアする",
           "01c5a16e01": "{{value0}} を選択してください"
         },
         "SkillInstallDialog": {
-          "39acb9e8f4": "スキルのインストール",
-          "59c3b76cdd": "インストールを再試行します",
-          "241e72f9d6": "インストール中…",
-          "05588076a9": "インストールをキャンセルする",
-          "d198ec91e5": "閉じる",
-          "fcbec627cc": "シェアスキルをインストールする",
-          "01c5a14e01": "共有スキルをインストールする",
-          "opening": "このリンクを開くと…"
-        },
-        "SkillInstallManagementDialog": {
-          "8095927ff3": "閉じる",
-          "64c71cf7b9": "Orca はまだこのマシンにスキルをインストールしていません。",
-          "6cb1fbe039": "このコンピュータ",
-          "3677ae58e7": "Orca がリンクからインストールしたスキルです。再インストール、以前のバージョンへの切り戻し、または削除ができます。",
-          "44d118a8f7": "Orca でインストール済み",
-          "dab29e4b54": "{{installed}} がインストールされました · {{updated}} が更新されました · {{keptLocal}} はローカルに保持されました"
-        },
-        "SkillInstallReviewContent": {
-          "89e2601162": "廃棄して交換する",
-          "a5675fb371": "内容を変更せずに放置しました。それを保持するか、明示的に破棄してこのバージョンに置き換えます。",
-          "37d990b94c": "変わった",
-          "2a31912f14": "Orca 発見",
-          "651b7d8a57": "ローカルコピーには決定が必要です",
-          "66270286ac": "・安全にリトライできる。",
-          "157de228b4": "スキルを検査する",
-          "69236de8d6": "確認中…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
-          "93eb0fe8c7": "Orca のスキルリンク",
-          "releaseNotes": "リリースノート:",
-          "targetHeader": "インストール対象",
-          "placementsChecked_one": "{{count}} 件の配置先を確認しました。",
-          "placementsChecked_other": "{{count}} 件の配置先を確認しました。"
-        },
-        "SkillInstallTargetFields": {
-          "8e6a972229": "このマシンにはワークスペースがありません。",
-          "7a366323e7": "フォルダー",
-          "d628c416a2": "Git ワークツリー",
-          "5845cfe543": "ワークツリーまたはフォルダーを選択してください",
-          "0e5b43a9e3": "ワークスペース",
-          "0c10a406fb": "WSL ・",
-          "e5b0d15e64": "ホストオペレーティングシステム",
-          "cb47652227": "実行環境",
-          "a4dfd33095": "1 つのワークスペース",
-          "c779621aa0": "グローバルスキル",
-          "63cc9e31fe": "行き先",
-          "0785d0a503": "— アップデートが必要です",
-          "8562dd1e6e": "このコンピュータ",
-          "b8a0b706ad": "機械"
-        },
-        "SkillInstallWorkspaceCombobox": {
-          "search": "ワークスペースを検索…",
-          "empty": "ワークスペースが見つかりません。"
-        },
-        "SkillShareReviewContent": {
-          "6d6233a3a4": "リンクをコピー",
-          "0142581727": "アップロード中…",
-          "bf02d6ed9e": "このバージョンでは何が変更されましたか?",
-          "f0c0411549": "リリースノート",
-          "c15d90c10b": "接続された Orca Cloud アカウントが必要です。",
-          "b3b1d4b911": "SHA-256",
-          "2dca0b720b": "新規スキルバージョンを公開する",
-          "bundleReady": "スキルバンドルリンクの準備ができました",
-          "publishBundleVersion": "新規スキルバンドルバージョンを公開する",
-          "shareBundle": "スキルバンドルを共有する",
-          "publishingLink": "リンクを公開中…",
-          "verifyingPackage": "パッケージを確認中…"
-        },
-        "SkillBundleInstallFlow": {
-          "01c5a13e01": "閉じる",
-          "01c5a13e02": "インストールをキャンセルする",
-          "01c5a13e03": "インストール中…"
-        },
-        "SkillBundleInstallOutcome": {
-          "01c5a12e01": "インストール済み",
-          "01c5a12e02": "更新済み",
-          "01c5a12e03": "変わらない",
-          "01c5a12e04": "ローカルに維持",
-          "01c5a12e07": "バンドルのインストールには注意が必要です。",
-          "01c5a12e08": "スキルがインストールされ、検証されました。",
-          "01c5a12e10": "再試行が必要です",
-          "selectedChecked_other": "選択した {{count}} 件のスキルを確認しました。",
-          "selectedChecked_one": "選択した {{count}} 個のスキルを確認しました。"
-        },
-        "SkillBundleInstallReview": {
-          "01c5a11e09": "リリースノート:",
-          "01c5a11e0d": "すべて選択",
-          "01c5a11e11": "ローカルコピーには決定が必要です",
-          "01c5a11e12": "Orca はデフォルトでこれらのローカルコピーを保持します。破棄して置き換えるコピーのみを選択します。",
-          "01c5a11e13": "{{value0}} ({{value1}}) を置き換えます"
-        },
-        "skill-install-progress-state": {
-          "currentSkill": "{{value0}} または {{value1}} をインストールしています: {{value2}}…"
-        },
-        "share": {
-          "fileExecutable": "実行可能",
-          "fileScript": "スクリプト",
-          "reviewFiles": "実行できるファイルを確認する",
-          "reviewSkills": "含まれるスキルを確認する",
-          "releaseNotesVersion": "リリースノート",
-          "releaseNotesOptional": "リリースノートを追加する (オプション)",
-          "releaseNotesFirst": "このリリースについて説明する",
-          "manageLinks": "リンクを管理",
-          "noExecutableContent": "スクリプトや実行可能ファイルはありません",
-          "newVersionDescriptionPlain": "新規バージョンを既存のリンクに追加します。",
-          "accessSummaryPlain": "リストにないリンク — これを持っている人は誰でもこれをインストールできます。",
-          "script_other": "{{count}} 個のスクリプト",
-          "executable_other": "{{count}} 個の実行可能ファイル",
-          "script_one": "{{count}} 個のスクリプト",
-          "executable_one": "{{count}} 個の実行ファイル"
-        },
-        "description": {
-          "showLess": "表示を少なくする",
-          "showMore": "もっと見る"
-        },
-        "install": {
-          "authorizing": "パッケージへのアクセスを許可しています…",
-          "installing": "ダウンロード、検証、インストール中…",
-          "selectSkill": "少なくとも 1 つのスキルを選択します。",
-          "chooseWorkspace": "ワークスペースを選択します。",
-          "reconnectBeforeInstalling": "インストールする前に Orca アカウントを再接続してください。",
-          "bundleVerificationFailed": "Orca が要求されたバンドルを検証する前にインストールが失敗しました。",
-          "destinationAlreadyFinished": "宛先はすでにこのインストールを完了していました。",
-          "enterShareLink": "Orca スキル共有リンクを入力します。",
-          "shareUnavailable": "この共有は使用できません。リンクが無効、期限切れ、または取り消されている可能性があります。",
-          "requestedVersionVerificationFailed": "Orca が要求されたバージョンを確認する前にインストールが失敗しました。",
-          "versionVerificationFailed": "Orca は要求されたバージョンを確認できませんでした。",
-          "inspectManagedFailed": "Orca は、このマシン上の管理対象インストールを検査できませんでした。",
-          "reconnectForVersionHistory": "Orca アカウントを再接続して、バージョン履歴を読み込みます。",
-          "versionHistoryUnavailable": "このスキルではバージョン履歴は利用できません。",
-          "bundleSkillsMissing": "このバージョンには、インストールされているバンドルスキルは含まれていません。",
-          "reconnectBeforeVersionChange": "バージョンを変更する前に、Orca アカウントを再接続してください。",
-          "removeFailed": "Orca はこのスキルを安全に削除できませんでした。",
-          "agentsLabel": "エージェント",
-          "agentNotInstalled": "未インストール",
-          "agentsNone": "Agent が選択されていません",
-          "agentsSelected": "インストール対象: {{value0}}",
-          "linkHint": "リンクを開いても何もインストールされません。最初にリンクを確認してください。",
-          "rowNeedsDecision": "決断が必要です",
-          "rowInstalled": "すでにインストールされています",
-          "rowUpdate": "更新",
-          "rowNew": "新規",
-          "chooseSkills": "このリンクからインストールするものを選択してください。",
-          "singleRunnableWarning": "このスキルにはスクリプトまたはバイナリファイルが含まれます。",
-          "reviewRunnableFiles": "スクリプトまたはバイナリファイルが含まれます",
-          "reviewSupportingFiles": "サポートファイルを確認してください",
-          "reviewInstructions": "このスキルについて",
-          "supportingFileWarning": "選択されたスキルには SKILL.md 以降の {{fileCount}} が含まれます。",
-          "agentAccessWarning": "スキルには、Agent が従うべき指示が含まれています。この共有リンクのソースを信頼できる場合にのみ続行してください。",
-          "fileBinary": "バイナリ",
-          "fileRunnable": "実行可能",
-          "agentsCountBadge": "{{count}} が選択されました",
-          "targetAgentsHeader": "対象 Agent",
-          "deselectAll": "すべての選択を解除",
-          "selectAll": "すべて選択",
-          "canonicalHeader": "標準 Agent (常に含まれます)",
-          "canonicalExplanation": "これらの Agent はネイティブで {{root}} を読み取り、Orca はデフォルトでこれをインストールします。",
-          "additionalAgentsHeader": "追加の Agent ディレクトリ",
-          "namesAndMore": "{{names}}、ほか {{count}} 件",
-          "agentCount_other": "{{count}} エージェント",
-          "runnableWarningOfSelected_other": "選択した {{count}} 件のスキルのうち {{affectedCount}} 件にスクリプトまたはバイナリファイルが含まれます: {{affected}}。",
-          "agentCount_one": "{{count}} 個のエージェント",
-          "runnableWarningOfSelected_one": "選択した {{count}} 個のスキルのうち {{affectedCount}} 個にスクリプトまたはバイナリファイルが含まれています：{{affected}}。"
-        },
-        "SkillSharedLinkRow": {
-          "contentsUnavailable": "このリンクに含まれるものを読み込めませんでした。",
-          "loading": "コンテンツを読み込み中…",
-          "deleteFailed": "Orca はこれをクラウドから削除できませんでした。",
-          "deleted": "クラウドから削除されました",
-          "moreActions": "{{name}} のその他の操作",
-          "deletePackage": "クラウドから削除"
-        },
-        "SkillSharedLinksView": {
-          "loading": "共有リンクを読み込み中…",
-          "noMatches": "この検索に一致するリンクはありません。"
-        },
-        "managedInstall": {
-          "versionLabel": "バージョン",
-          "editedWarning": "編集内容は、破棄しない限り保持されます。",
-          "finishInstall": "インストールを完了する",
-          "useVersion": "このバージョンを使用してください",
-          "reinstall": "再インストール",
-          "cancel": "キャンセル",
-          "confirmRemove": "削除の確認",
-          "remove": "削除",
-          "discardEditsRemove": "破棄して削除",
-          "discardEdits": "破棄して再インストール",
-          "titleMore": "{{name}} +{{count}}",
-          "scopeWorkspace": "このワークスペース",
-          "scopeGlobal": "どこでも",
-          "installedOn": "{{date}} がインストールされました",
-          "stateEdited": "インストール後に編集しました",
-          "stateMissing": "ファイルがありません",
-          "skillEdited": "編集済み",
-          "skillMissing": "不足",
-          "versionCurrent": "{{date}} (インストール済み)",
-          "installElsewhere": "別の場所にインストールします…"
-        },
-        "skillWarningPreview": {
-          "bundleDescription": "あらゆる警告レベルをカバーするプレビューバンドル。",
-          "instructionsOnlyDescription": "手順はすべて SKILL.md に含まれています。",
-          "supportingFilesDescription": "主要な説明以外に、読み取り可能な参照ファイルが含まれています。",
-          "runnableFilesDescription": "Agent がアクセス権を使用して実行できるスクリプトが含まれます。",
-          "binaryFilesDescription": "不透明なアセットと実行可能バイナリが含まれます。"
+          "39acb9e8f4": "スキルのインストール"
         },
         "SkillDelete": {
           "dismissResults": "閉じる",
@@ -7701,20 +7271,6 @@
           "replaceMovesFileOnHost": "置き換えると、このファイルが {{host}} 上の {{folder}} に移動されます。",
           "replaceMovesCopy": "置き換えると、このコピーが {{folder}} に移動されます。",
           "replaceMovesCopyOnHost": "置き換えると、このコピーが {{host}} 上の {{folder}} に移動されます。"
-        },
-        "installResult": {
-          "installed": "インストールと検証が完了しました。",
-          "updated": "更新と検証が完了しました。",
-          "unchanged": "まったく同じバージョンが既にインストールされています。",
-          "partial": "インストール済みですが、一部のエージェントへの配置に対応が必要です。",
-          "removed": "削除しました。",
-          "cancelled": "インストールをキャンセルしました。",
-          "incomplete": "インストールが完了しませんでした。"
-        },
-        "managedRemoval": {
-          "removed": "{{removed}} 件を削除しました。",
-          "removedPreserved_other": "{{removed}} 件を削除 · 変更済みのスキル {{count}} 件を保持しました。",
-          "removedPreserved_one": "{{removed}} 個を削除 · 変更済みの {{count}} 個のスキルを保持しました。"
         },
         "skillFreshnessAutoUpdate": {
           "strandedTitle": "{{value0}} に加えた編集内容をバックアップできませんでした",
@@ -8136,7 +7692,6 @@
           "0ccba862b8": "GitHub タスクを開く",
           "fee535205b": "タスク",
           "d599269755": "サイドバーから非表示",
-          "artifacts": "アーティファクト",
           "skills": "スキル"
         },
         "SidebarRepositoryFilterSection": {
@@ -10243,8 +9798,6 @@
           "pairingQrError": "このペアリングコードを QR コードとして表示できませんでした。代わりに Orca Mobile にコピーしてください。",
           "pairingCodeReady": "ペアリングコードの準備完了",
           "copyPairingCode": "ペアリングコードをコピーする",
-          "diagnosticsCopied": "診断がコピーされました",
-          "diagnosticsCopyFailed": "診断情報のコピーに失敗しました",
           "5e2c7a1f84": "スマートフォンのサイズを維持して再配置を防ぐか、デスクトップのサイズに戻します。後から変更するには、バナーの「復元」か「すべて復元」を使います。",
           "codeRefreshesAutomatically": "コードは自動的に更新されます。コピーしたコードは最大10分間有効です。",
           "legacyEncryption": "古い暗号化方式を使用しています。このデバイスの Orca アプリを更新してください。",
@@ -12497,7 +12050,6 @@
               "671eb4173c": "スマートフォンからターミナルと Agent を操作します。",
               "ffd52a96e4": "モバイル",
               "682293cadf": "左サイドバー上部に Orca Mobile ボタンを表示します。",
-              "e4f4daea0e": "リレー",
               "5d5af8e041": "iPhone",
               "74618577c7": "モバイル",
               "5e5b8878bf": "スマートフォン",
@@ -13573,13 +13125,6 @@
           "notificationPlayground": "通知プレイグラウンド",
           "notificationPlaygroundDescription": "トーストレイアウト、復元操作、長文コピーの折り返しを確認するための開発専用トリガー。",
           "devOnly": "開発専用",
-          "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "ファーストパーティクラウドサインインの開発者限定プレビュー。本番環境では非表示。開発環境では、ORCA_CLOUD_API_URLとORCA_CLOUD_CLIENT_IDを設定するとサイドバーのアカウント切替にも表示されます。",
-          "orcaCloudStatus": "状態",
-          "orcaCloudSignOut": "サインアウト",
-          "orcaCloudConnect": "プロファイルを接続",
-          "orcaCloudRefresh": "ステータスを更新",
-          "orcaCloudNotConfigured": "ORCA_CLOUD_API_URLとORCA_CLOUD_CLIENT_IDを設定して、この開発ビルドで Orca Cloudのサインインをプレビューします。",
           "deleteAnywayClicked": "とにかく削除をクリックしました"
         },
         "EphemeralVmRecipeRow": {
@@ -13719,35 +13264,14 @@
           "567633ff50": "右クリックで貼り付けます。Control+クリックでメニューを開きます。",
           "c64497148a": "右クリックで、クリップボードの内容を貼り付けます。Control キーを押しながらクリックすると、コンテキストメニューが開きます。"
         },
-        "MobilePairingConnectionOptions": {
-          "ready": "準備完了",
-          "connecting": "接続中",
-          "available": "利用可能",
-          "reconnecting": "再接続中",
-          "unavailable": "利用不可",
-          "signIn": "Relay にサインイン",
-          "localDescription": "スマートフォンがこの Wi‑Fi または Tailscale に接続されている必要があります。アカウントは不要です。",
-          "pathGroup": "スマートフォンがこのコンピュータに到達する方法",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "スマートフォンはモバイル回線または任意の Wi‑Fi から接続できます。サインインが必要なのは Relay のみです。",
-          "relayUnavailable": "このビルドでは Orca Relay を利用できません。LAN をご利用ください。",
-          "signInAgain": "再度サインインしてください",
-          "localTitle": "LAN",
-          "retrying": "再試行中",
-          "relayCell": "リレーセル",
-          "relaySignInDetail": "このデスクトップを Orca にサインインさせ、スマートフォンの通信を Orca のサーバー経由でルーティングします。LAN ではアカウントは不要です。"
-        },
         "MobilePairingSetupSection": {
           "title": "スマートフォンをペアリング",
           "regenerate": "再生成",
           "generate": "QRコードを生成",
           "refresh": "ネットワークインターフェースを更新",
           "overview": "QR コードを生成し、Orca Mobile の Pair Desktop でスキャンしてください。",
-          "step1Title": "接続方法",
           "step2Title": "このコンピュータのアドレス",
-          "step2LocalDescription": "スマートフォンが Tailscale または Wi‑Fi でこのアドレスに到達できる必要があります。",
-          "step2RelayDescription": "Wi-Fi や Tailscale で、近くの高速な接続を選びます。外出先では Relay を引き続き使えます。",
-          "step2RelayDisclosure": "より速いローカル経路も使う"
+          "step2LocalDescription": "スマートフォンが Tailscale または Wi‑Fi でこのアドレスに到達できる必要があります。"
         },
         "MachineNameField": {
           "label": "マシン名",
@@ -13769,9 +13293,6 @@
           "howToUseDescription": "クリックすると、Linear スキルをインストール済みの連携ワークツリー向けのプロンプトをコピーします。",
           "manageConnectionHint": "接続済みの Linear ワークスペースと API キーは次の場所で確認できます：",
           "manageConnectionLink": "連携"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "Orca Relay はベータ版です。"
         },
         "EditorFontFamilySetting": {
           "description": "エディター、差分、Markdown のコードに適用します。空欄にするとターミナルのフォントを使います。",
@@ -13904,7 +13425,6 @@
           "pathLabel": "開発用プラグインのフォルダーパス",
           "placeholder": "プラグインフォルダーのパス",
           "add": "パスを追加",
-          "teamDisabled": "開発フォルダーはチームによってオフにされています。",
           "reviewHelp": "確認は一度だけ。その後のコード変更は確認なしで実行されます。",
           "dialogTitle": "開発フォルダー"
         },
@@ -14283,76 +13803,6 @@
           "title": "macOS の権限付与がターミナルに届かない",
           "63b8513f1e": "セッションの管理を開く"
         },
-        "artifacts": {
-          "signIn": "Orca にサインインする",
-          "title": "アーティファクト",
-          "description": "HTML および Markdown ファイルをチームと共有し、パブリックリンクを管理します。",
-          "howToTitle": "アーティファクトの使用方法",
-          "howToDescription": "HTML または Markdown ファイルをパブリックリンクとして公開し、チームと共有します。",
-          "shareStepTitle": "共有するファイルを選択してください",
-          "shareStepDescription": "HTML または Markdown ファイルを開き、[成果物として共有] を選択するか、Agent に共有を依頼します。",
-          "linkStepTitle": "パブリックリンクをコピーする",
-          "linkStepDescription": "公開したら、リンクをコピーしてチームに送信します。",
-          "manageStepTitle": "Orca で管理する",
-          "manageStepDescription": "サイドバーからアーティファクトを開いて、リンクをプレビューまたは削除します。",
-          "showButtonDescription": "サイドバーにアーティファクトのショートカットを表示します。",
-          "openArtifactsDescriptionV2": "アカウントを通じて共有されたリンクをプレビュー、コピー、管理します。",
-          "signInTitle": "サインインして成果物を共有する",
-          "signInDescription": "Orca アカウントを使用して、アーティファクトをアップロードし、そのパブリックリンクを管理します。",
-          "signInAgain": "再度サインインしてください",
-          "enableStepTitle": "アーティファクトの共有を有効にする",
-          "enableStepWebDescription": "ホストデバイスの Orca デスクトップアプリで [設定] → [アーティファクト] を開き、公開を有効にします。",
-          "enableStepDescription": "上の「パブリックアーティファクトリンクの公開を許可」をオンにします。",
-          "allowPublishing": "パブリックアーティファクトリンクの公開を許可する",
-          "allowPublishingWebDescription": "デスクトップのみ。この設定を変更するには、ホストデバイスで「設定」→「アーティファクト」を開きます。",
-          "allowPublishingDescription": "リンクを知っている人は誰でも、公開した HTML や Markdown を閲覧できます。アーティファクトで削除するまで、リンクは公開されたままです。",
-          "howToDescriptionDisabled": "上記のアーティファクト共有を有効にして、HTML または Markdown ファイルをパブリックリンクとして公開します。",
-          "allowPublishingSearchDescription": "Orca が HTML および Markdown ファイルをパブリックリンクとして公開できるようにします。",
-          "keywordArtifacts": "アーティファクト",
-          "keywordShare": "共有",
-          "keywordPublish": "公開",
-          "keywordPublic": "公共",
-          "keywordPermission": "許可",
-          "keywordHtml": "HTML",
-          "keywordMarkdown": "Markdown",
-          "keywordUpload": "アップロード",
-          "09f41ce46c": "「成果物を表示」ボタン",
-          "7b2b114099": "オープンアーティファクト"
-        },
-        "orcaAccount": {
-          "connected": "接続済み",
-          "reconnectRequired": "セッションの有効期限が切れました。クラウド機能を使用するには、再度サインインします。",
-          "unavailable": "このビルドでは Orca サインインは利用できません。",
-          "signedOut": "ログインして、アーティファクト、Orca Relay などのクラウド機能を使います。",
-          "checking": "アカウントのステータスを確認しています…",
-          "account": "Orca アカウント",
-          "signOut": "サインアウト",
-          "signInAgain": "再度サインインしてください",
-          "signIn": "Orca にサインインする",
-          "title": "Orca アカウント",
-          "description": "作業を即座に共有し、どこにいても Orca Mobile からデスクトップにアクセスできます。",
-          "searchDescription": "Artifacts と Orca Relay で使用されるアカウントにサインインまたはサインアウトします。",
-          "managed": "一部の Orca 設定はチームによって管理されています。",
-          "deviceReportNamedViewers": "{{teams}} のオーナーと管理者は、このデバイスからのレポートを表示できます。",
-          "deviceReportViewers": "チームのオーナーと管理者は、このデバイスからのレポートを表示できます。",
-          "reportingDetails": "デバイスレポートの詳細",
-          "reportingDisclosure": "「デバイス」ビューには、Orca のバージョン、リリースチャンネル、デバイス名、プラットフォーム、アップデートの状態、Orca がインストールできなかった必須プラグイン、デバイスが最後にレポートした日時が表示されます。",
-          "benefitsTitle": "アカウントに含まれています",
-          "artifactsTitle": "成果物の共有",
-          "artifactsDescription": "HTML ファイルと Markdown ファイルを公開し、Orca からのすべての共有リンクを管理します。",
-          "relayTitle": "Orca リレー",
-          "relayDescription": "Orca Mobile を携帯電話または Wi-Fi 経由でこのデスクトップに接続します。",
-          "skillsTitle": "スキルの共有",
-          "skillsDescription": "一覧に載らないリンクでスキルを共有し、他のデバイスにインストールします。",
-          "keywordAccount": "アカウント",
-          "keywordLogin": "ログイン",
-          "keywordLogout": "ログアウト",
-          "keywordSignIn": "サインイン",
-          "keywordSignOut": "サインアウト",
-          "keywordRelay": "リレー",
-          "keywordCloud": "雲",
-          "mdmManaged": "このデバイスでは、組織のポリシーによりサインインが必須になっています。"
-        },
         "automations": {
           "showButtonDescription": "サイドバーにオートメーションのショートカットを表示します。",
           "howItWorksTitle": "自動化の仕組み",
@@ -14372,53 +13822,6 @@
           "keywordRuns": "実行",
           "d92f253d2d": "オートメーションボタンを表示",
           "9cb6e73d53": "オープンオートメーション"
-        },
-        "shareSkills": {
-          "description": "非公開リンクを使用してスキルを共有してください。持っている人なら誰でもインストールできます。",
-          "allowAgentPublishing": "Agent と Orca CLI がスキルリンクを公開できるようにする",
-          "allowAgentPublishingDescription": "コマンドから名前を指定したスキルを公開できるようにします。フォルダーにスクリプト、設定、シークレットが含まれる場合があるため、デフォルトではオフです。",
-          "allowAgentPublishingWebDescription": "デスクトップのみ。この設定を変更するには、ホストデバイスで [設定] → [スキルの共有] を開きます。",
-          "selectTitle": "1 つ以上のスキルを選択してください",
-          "selectDescription": "[スキル] を開き、[スキルの共有] を選択して、1 つのリンクにバンドルするスキルを選択します。",
-          "reviewTitle": "レビューして公開する",
-          "reviewDescription": "不変バンドルをアップロードする前に、含まれているファイル、スクリプト、および実行可能ファイルを確認してください。",
-          "copyTitle": "非公開リンクをコピーする",
-          "copyDescription": "リンクを知っている人は誰でも、サインインせずにすべてまたは選択したスキルを検査してインストールできます。",
-          "manageTitle": "リンクを管理または取り消す",
-          "manageDescription": "取り消すと、今後のアクセスがブロックされます。別のマシンにすでにインストールされているスキルはそこに残ります。",
-          "linkTitle": "非公開スキルリンク",
-          "linkDescription": "バンドルは一覧に載りません。リンクを知っている人は誰でもアクセスできるため、信頼できる相手にのみ共有してください。",
-          "signInTitle": "サインインしてスキルを共有する",
-          "signInWebDescription": "公開とリンク管理は Orca デスクトップアプリで利用できます。",
-          "signInDescription": "Orca アカウントを使用してバンドルを公開し、そのリンクを管理します。受信者にはアカウントは必要ありません。",
-          "signInAgain": "再度サインインしてください",
-          "signIn": "Orca にサインインする",
-          "howToTitle": "スキルを共有する方法",
-          "howToDescription": "1 つのスキル、または 30 個のスキルのコレクションなどのバンドルを 1 つのリンクで公開します。",
-          "openSkillsDescription": "バンドルを公開したり、リンクからインストールしたり、インストールおよび共有されたスキルを管理したりできます。",
-          "searchDescription": "非公開リンクを使用してスキルを共有してください。持っている人なら誰でもインストールできます。",
-          "linksReconnect": "共有リンクを管理するには、再度サインインしてください。",
-          "linksUnavailable": "現在、共有リンクは利用できません。",
-          "linkCopied": "共有リンクがコピーされました",
-          "linkRevoked": "リンクが取り消されました",
-          "revokeFailed": "Orca はこのリンクを取り消すことができませんでした。",
-          "activeLinks": "アクティブな共有リンク",
-          "activeLinksDescription": "リンクを知っている人だけが開くことができます。リンクの共有を解除すると、今後の検査とインストールがブロックされます。",
-          "noActiveLinks": "アクティブなリンクはありません。スキルバンドルを作成するには、[スキル] からスキルバンドルを公開します。",
-          "copyLink": "リンクをコピー",
-          "confirmUnshare": "共有解除の確認",
-          "unshare": "共有を解除する",
-          "showButton": "「スキルを表示」ボタン",
-          "showButtonDescription": "サイドバーにスキルのショートカットを表示します。",
-          "keywordSkills": "スキル",
-          "keywordShare": "共有",
-          "keywordBundle": "バンドル",
-          "keywordLink": "リンク",
-          "keywordUnlisted": "非上場",
-          "keywordRevoke": "取り消す",
-          "ca754fefa1": "スキルを共有する",
-          "57e360b791": "スキルで管理",
-          "c07ba8ab0b": "オープンスキル"
         },
         "bitbucket": {
           "credentials": {
@@ -17661,11 +17064,7 @@
           "d0b52871ce": "スマートフォンはペアリングされています。",
           "051978a785": "スマートフォンはペアリングされています。",
           "pairingQrError": "このペアリングコードを QR コードとして表示できませんでした。代わりに Orca Mobile にコピーしてください。",
-          "directAddressDisclosure": "ローカル接続",
-          "directAddressHint": "Wi-Fi や Tailscale で、近くの高速な接続を選びます。外出先では Relay を引き続き使えます。",
-          "noRelayCode": "利用可能なペアリングコードがありません",
           "noPairingCode": "利用可能なペアリングコードがありません",
-          "qrSignInRequired": "サインインしてリレーペアリングコードを作成する",
           "qrRenderFailed": "QR をレンダリングできませんでした - 以下のコードをコピーしてください",
           "qrGeneratePrompt": "続行するにはペアリングコードを生成してください",
           "pairingCodeReady": "ペアリングコードの準備完了",
@@ -17685,9 +17084,7 @@
           "3c1f7168bb": "ペアリングコードをコピーしました",
           "4c8bd11c1a": "ペアリングコードの生成に失敗しました",
           "4e1eb5d55c": "デバイスの取り消しに失敗しました",
-          "255372e6e8": "デバイスが取り消されました",
-          "diagnosticsCopied": "診断がコピーされました",
-          "diagnosticsCopyFailed": "診断情報のコピーに失敗しました"
+          "255372e6e8": "デバイスが取り消されました"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "閉じる・Esc",
@@ -17778,30 +17175,7 @@
           "repair-unverified": "Windows ファイアウォールのアクセスを確認できませんでした",
           "blocked-title": "Windowsが Orca モバイルをブロックしている可能性があります",
           "blocked-description": "既存のインバウンドブロックルールがペアリング例外を上書きする可能性があります。修復はこの Orca アプリの競合するTCPルールを削除し、プライベートネットワーク上のポート{{port}}を許可します。",
-          "repair": "ファイアウォールアクセスを修復",
-          "relay-note": "ペアリングは Orca Relay 経由で引き続き機能します。許可すると、より高速なローカル接続が追加されるだけです。"
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Orca リレーを再試行しています…",
-          "unavailableTitle": "Orca Relay はこのデスクトップでは使用できません。",
-          "title": "リレーペアリングコードを作成できませんでした。",
-          "retryingBody": "新規ペアリングコードを作成します。リモート接続ではこれに少し時間がかかる場合があります。",
-          "unavailableBody": "LAN を使用して、Tailscale または同じ Wi-Fi 経由でペアリングします。",
-          "body": "再試行するか、LAN を使用して Tailscale または同じ Wi-Fi 経由でペアリングします。",
-          "useLan": "LANを使用する",
-          "retrying": "再試行中…",
-          "retry": "リトライリレー",
-          "copyDiagnostics": "コピー診断",
-          "reconnectTitle": "Orca アカウントのセッションが期限切れになりました。",
-          "reconnectBody": "もう一度サインインして Orca Relay を使用するか、LAN を使用して Tailscale または同じ Wi-Fi 経由でペアリングします。",
-          "notEntitledTitle": "Orca Relay はこの Orca アカウントには含まれていません。",
-          "certificateBody": "Orca はサーバーの証明書を検証できませんでした。別のネットワークを試すか、LAN を選択して Tailscale または同じ Wi-Fi 経由でペアリングしてください。",
-          "rateLimitedBody": "Orca Relay が混雑しています。1 分待って再試行するか、LAN を使用して Tailscale または同じ Wi‑Fi 経由でペアリングしてください。",
-          "signInTitle": "Orca Relay には Orca アカウントが必要です。",
-          "signInBody": "Orca Relay を使用するには「設定 > Orca アカウント」でサインインしてください。または LAN を使用して Tailscale や同じ Wi‑Fi 経由でペアリングできます。"
-        },
-        "relayClockSkewMessage": {
-          "message": "コンピューターの時計が約 {{seconds}} 秒ずれています。時刻の自動設定をオンにしてから、もう一度お試しください。"
+          "repair": "ファイアウォールアクセスを修復"
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "閉じる",
@@ -17814,11 +17188,9 @@
           "pairedRuntimeTitle": "リモートクライアントをペアリングしました",
           "cliBadge": "CLI",
           "localBadge": "このコンピューター",
-          "relayBadge": "Relay",
           "cliBody": "このコンピューターのコマンドラインから作成されました。<code>orca pair</code> を実行した覚えがない場合は取り消してください。",
           "pairedLoopbackBody": "{{deviceName}} がこのコンピューターから接続しました。心当たりがない場合はアクセス権を取り消してください。",
           "pairedPublicBody": "{{deviceName}} が外部ネットワークから接続しました。心当たりがない場合はアクセス権を取り消してください。",
-          "pairedRelayBody": "{{deviceName}} が Orca Relay 経由で接続しました。",
           "pairedLocalNetworkBody": "{{deviceName}} がローカルネットワーク上で接続しました。",
           "revokeError": "アクセス権を取り消せませんでした。接続済みデバイスを確認するには設定を開いてください。",
           "manage": "管理",
@@ -17829,10 +17201,6 @@
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} が Tailnet 経由で接続しました。",
           "okay": "OK"
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "ローカル経路",
-          "relayOnly": "Relay のみ：ペアリングしても、このコンピューターを Wi‑Fi や Tailscale ネットワークに公開しません。"
         }
       },
       "gitlab": {
@@ -20858,18 +20226,6 @@
           "copy": "コピー"
         }
       },
-      "orca": {
-        "profiles": {
-          "signout": {
-            "confirm": {
-              "title": "Orca からログアウトしますか？",
-              "description": "このデバイスで Orca からログアウトします。ローカルのプロジェクトとワークツリーには影響しません。",
-              "cancel": "キャンセル",
-              "action": "サインアウト"
-            }
-          }
-        }
-      },
       "linear-issue-attribute-filter-dropdowns": {
         "removeFilter": "{{value0}} フィルターを解除",
         "teamRequired": "このワークスペースのステータス、担当者、ラベルを読み込むにはチームを選択してください。",
@@ -20943,7 +20299,6 @@
           "clearSearch": "検索をクリア",
           "notInstalled": "未インストール"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "公式"
         }
@@ -20961,146 +20316,6 @@
         "unresolvedChip": "{{value0}} 件未解決",
         "noChecks": "チェックが見つかりません",
         "passingSummary": "{{value0}}/{{value1}} 件のチェックが通過"
-      },
-      "artifacts": {
-        "ArtifactsPage": {
-          "deleteDescription": "「{{name}}」は公開リンクで利用できなくなります。",
-          "delete": "削除",
-          "signInAgain": "再度 Orca にサインインして、アーティファクトをロードします。",
-          "loadFailed": "アーティファクトをロードできませんでした。",
-          "deleteFailed": "アーティファクトを削除できませんでした。",
-          "title": "アーティファクト",
-          "refresh": "更新",
-          "shareSignInHeading": "サインインしてアーティファクトを共有",
-          "shareSignInCopy": "Orca アカウントを使用して、アーティファクトをアップロードし、公開リンクを管理します。",
-          "signIn": "Orca にサインインする",
-          "empty": "共有アーティファクトなし",
-          "emptyCopy": "HTML または Markdown ファイルを開き、[成果物として共有] を選択するか、Agent に共有するように依頼します。",
-          "deleteArtifact": "アーティファクトの削除",
-          "moreAvailable": "さらに多くのアーティファクトが利用可能です",
-          "moreAvailableCopy": "続行するには次のページをロードしてください。",
-          "loadMoreFailed": "これ以上のアーティファクトをロードできませんでした。",
-          "publishingOff": "公開はオフになっています",
-          "publishingOffCopy": "このデバイスにはまだパブリックアーティファクトリンクを作成できるものはありません。 [設定] → [アーティファクト] で公開を許可し、開いている HTML または Markdown ファイルから共有するか、Agent に問い合わせてください。",
-          "openArtifactsSettings": "アーティファクト設定",
-          "retry": "再試行",
-          "reconnectHeading": "Orca に再度サインインします",
-          "reconnectCopy": "アカウントを通じて共有されたアーティファクトを表示および管理するには、再度サインインします。",
-          "signInAgainAction": "再度サインインしてください",
-          "unconfiguredCopy": "このマシンでは Orca アカウントのサインインがまだ設定されていません。",
-          "openAccountSettings": "アカウント設定を開く",
-          "deleteManyDescription_other": "{{count}} 件のアーティファクトは、公開リンクで利用できなくなります。",
-          "deleteNamedFailed": "「{{name}}」を削除できませんでした。",
-          "deleteBatchStopped_other": "「{{name}}」を削除できませんでした。残りの {{count}} 件は削除されていません。",
-          "deleted_other": "{{count}} 件のアーティファクトを削除しました",
-          "deleteManyDescription_one": "{{count}} 件のアーティファクトが公開リンクから利用できなくなります。",
-          "deleteBatchStopped_one": "「{{name}}」を削除できませんでした。他 {{count}} 件は削除されませんでした。",
-          "deleted_one": "{{count}} 件のアーティファクトを削除しました"
-        },
-        "ArtifactPublishButton": {
-          "a4a49da6af": "成果物として共有",
-          "confirmTitle": "成果物として共有",
-          "confirmDescription": "これにより、現在のファイルが URL を知っている誰でも閲覧できるリンクに公開されます。",
-          "accountTitle": "Orca アカウント",
-          "accountDescription": "このリンクを作成・管理するにはサインインしてください。",
-          "signInAgain": "再度サインイン",
-          "signIn": "サインイン",
-          "publishingOffTitle": "成果物の共有はオフになっています",
-          "publishingOffDescription": "公開リンクについて確認し、設定で共有を有効にしてください。",
-          "openSettings": "成果物の設定を開く",
-          "sharing": "共有中…",
-          "sharePublicLink": "リンクを生成",
-          "shareAnyway": "このまま共有",
-          "publishedDescription": "このリンクを知っている人は誰でも共有ファイルを閲覧できます。",
-          "checkingLink": "既存のリンクを確認しています…",
-          "checkFailed": "既存のリンクを確認できませんでした。",
-          "tryAgain": "再試行"
-        },
-        "artifact-publish-flow": {
-          "9a078a0c65": "成果物の共有は利用できません",
-          "bba20daa6d": "Orca にサインインしてもう一度お試しください。",
-          "54b1805328": "成果物を共有できませんでした",
-          "430019efd0": "成果物を共有しました",
-          "2fc727c831": "成果物を更新しました",
-          "fbb5018602": "このファイルは空です。",
-          "6112db5a1c": "この成果物は大きすぎるため共有できません。",
-          "e2ed5acd8c": "Orca はこのファイルを読み取れませんでした。ワークスペースから開いて再試行してください。",
-          "visualUnreadable": "共有するためにこのビジュアルを読み取れませんでした。",
-          "6d475e9b25": "成果物として共有できるのはローカルの HTML ファイルと Markdown ファイルのみです。",
-          "29a406be09": "成果物にはテキストが含まれている必要があります。"
-        },
-        "ArtifactPublishedLinkPanel": {
-          "copyLink": "リンクをコピー",
-          "openLink": "リンクを開く",
-          "updating": "更新中…",
-          "update": "共有コンテンツを更新する"
-        },
-        "copySuccess": "アーティファクトリンクがコピーされました",
-        "copyFailed": "アーティファクトのリンクをコピーできませんでした",
-        "copyLink": "リンクをコピー",
-        "openInBrowser": "ブラウザで開く",
-        "preview": "アーティファクトのプレビュー",
-        "previewUnavailable": "プレビューは利用できません",
-        "previewUnavailableDescription": "このアーティファクトをブラウザで開いて表示します。",
-        "actions": "アーティファクトの操作",
-        "ArtifactActions": {
-          "more": "その他のアーティファクト操作"
-        },
-        "ArtifactCollection": {
-          "loadMore": "さらにロードする",
-          "noMatchingArtifacts": "一致するアーティファクトはありません"
-        },
-        "ArtifactDetailHeader": {
-          "publicLink": "このリンクを知っている人は誰でも閲覧できます",
-          "close": "閉じる"
-        },
-        "updatedAt": "{{when}} を更新しました",
-        "updatedRecently": "最近",
-        "expiryUnknown": "有効期限不明",
-        "expired": "リンクの有効期限が切れました",
-        "expires": "リンクの有効期限が切れます {{when}}",
-        "ArtifactDetailDrawer": {
-          "description": "この共有アーティファクトをプレビューして管理します。"
-        },
-        "ArtifactListSearchField": {
-          "label": "アーティファクトの検索",
-          "placeholder": "検索…",
-          "clear": "検索をクリア"
-        },
-        "ArtifactListTableHeader": {
-          "name": "名前",
-          "type": "タイプ",
-          "size": "サイズ",
-          "updated": "更新済み",
-          "expires": "有効期限が切れます",
-          "actions": "操作",
-          "selectAll": "すべて選択"
-        },
-        "ArtifactsPageSkeleton": {
-          "loading": "アーティファクトを読み込んでいます"
-        },
-        "expiredCompact": "期限切れ",
-        "typeMarkdown": "Markdown",
-        "typeHtml": "HTML",
-        "ArtifactListFilterMenu": {
-          "clearFilters": "フィルターをクリア",
-          "any": "全期間",
-          "today": "今日",
-          "pastWeek": "過去 7 日間",
-          "pastMonth": "過去 30 日間",
-          "anyExpiry": "指定なし",
-          "withinWeek": "7 日以内",
-          "expired": "期限切れ"
-        },
-        "ArtifactListRow": {
-          "select": "{{name}} を選択"
-        },
-        "ArtifactListSelectionBar": {
-          "delete": "削除",
-          "clear": "クリア",
-          "selected_other": "{{count}} 件選択中",
-          "selected_one": "{{count}} 件を選択中"
-        }
       },
       "ComposerParentWorktreePicker": {
         "searchPlaceholder": "ワークスペースを検索...",
@@ -21228,20 +20443,6 @@
         "label": "{{value0}} をワークスペースからリンク解除します",
         "description": "Orca は、このワークスペースの {{value0}} {{value1}} の詳細を非表示にします。 {{value0}} と {{value2}} のブランチは変更されません。"
       },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "サインアウトされました",
-        "3e8f5c2a91": "閉じる",
-        "7b4d9e1f2a": "アーティファクトの共有、Orca Relay、およびスキルの共有を復元するには、{{value0}} として再度サインインします。",
-        "5a1c8d3e6f": "再度サインインして、アーティファクトの共有、Orca Relay、およびスキルの共有を復元します。",
-        "1f6b2c9d4e": "何が戻ってくるか",
-        "8d2e4f7a1b": "成果物の共有",
-        "2c9a5b6e8d": "HTML ファイルと Markdown ファイルを公開し、Orca からのすべての共有リンクを管理します。",
-        "6e3f1a9c5b": "Orca リレー",
-        "4b7d2e8f1a": "Orca Mobile を携帯電話または Wi-Fi 経由でこのデスクトップに接続します。",
-        "9a4c6b2d7e": "スキルの共有",
-        "3d8e5f1b9c": "非公開リンクでスキルを共有し、使用するマシンにインストールします。",
-        "c5b3e8a17d": "Orca にサインインする"
-      },
       "web": {
         "preloadApi": {
           "cursorAccounts": {
@@ -21274,12 +20475,7 @@
         "19af906d12": "フィルターを保存"
       },
       "OrcaSignInProgress": {
-        "waiting": "ブラウザでのサインインを待っています",
-        "copyLink": "サインインリンクをコピー",
-        "copied": "サインインリンクをコピーしました",
-        "copyFailed": "リンクをコピーできませんでした。",
-        "signingIn": "サインイン中…",
-        "cancel": "キャンセル"
+        "signingIn": "サインイン中…"
       },
       "plainSshTerminal": {
         "open": "SSH端末のみ",
@@ -21528,30 +20724,6 @@
         "folderGoneShort": "フォルダーが見つかりません。",
         "startFailedShort": "Agent が起動しませんでした。",
         "commandNotRunnableShort": "設定のコマンドで Agent が起動しませんでした。"
-      },
-      "ManagedSignInGate": {
-        "invalidTitle": "組織ポリシーのエラー",
-        "invalidDescription": "このデバイスの Orca 管理構成に不備があります。ポリシーを修正するには IT 管理者に問い合わせてください。",
-        "orgMismatchTitle": "組織アカウントが必要です",
-        "orgMismatchDescription": "現在のアカウントは、このデバイスで承認されている組織のメンバーではありません。承認済みの職場アカウントでサインインしてください。",
-        "offlineExpiredTitle": "組織のセッションを更新してください",
-        "offlineExpiredDescription": "組織のセッションをオンラインで確認する必要があります。インターネットに接続して更新するか、再度サインインしてください。",
-        "signInTitle": "Orca を使用するにはサインインしてください",
-        "signInDescriptionWithDomain": "このデバイスは組織で管理されています。続行するには、{{domain}} アカウントでサインインしてください。",
-        "signInDescription": "このデバイスは組織で管理されています。続行するには、職場アカウントでサインインしてください。",
-        "managedBadge": "組織管理",
-        "signedInAs": "現在 {{email}} としてサインインしています。",
-        "refreshSession": "セッションを更新",
-        "signInAgain": "再度サインイン",
-        "signInAction": "所属組織でサインイン",
-        "signOut": "サインアウト",
-        "orgSwitchTitle": "承認済みの組織に切り替えてください",
-        "orgSwitchDescription": "アクティブな組織はこのデバイスで承認されていません。続行するには、承認済みの組織に切り替えてください。",
-        "switchToNamedOrg": "{{org}} に切り替え",
-        "switchOrg": "組織を切り替え",
-        "statusErrorTitle": "組織アクセスを確認できません",
-        "statusErrorDescription": "組織のサインイン状態を確認できませんでした。続行するには再試行してください。",
-        "retryStatusCheck": "再試行"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -23005,7 +22177,6 @@
       "visualImageNotAnImage": "画像ファイルではありません",
       "visualImageTooLarge": "画像が大きすぎます",
       "visualImageUnavailable": "画像を利用できません",
-      "visualShareImagesLeftOut": "一部の画像は共有コピーに含められず、プレースホルダーで表示されます: {{names}}",
       "visualLoading": "ビジュアライゼーションを読み込み中",
       "visualOpenInNewTab": "新しいタブで開く",
       "promptSuggestion": {
@@ -23603,17 +22774,6 @@
         "elsewhereSpoken_one": "他のチャットで {{count}} 個のワーカーが実行中",
         "unknownAgent": "Agent"
       },
-      "webhookSetup": {
-        "heading": "Webhook を設定",
-        "keyAndSecret": "キーと署名シークレット",
-        "copiedReceipt": "✓ URL をコピーしました",
-        "signingSecret": "署名シークレット",
-        "addSecret": "追加…",
-        "noSecret": "なし",
-        "sampleCall": "サンプル呼び出し",
-        "sampleNote": "実際の実行が始まります",
-        "send": "送信"
-      },
       "sideChat": {
         "description": "このチャットの横に分岐して、別の質問をする",
         "argumentHint": "<質問>",
@@ -23819,10 +22979,7 @@
         "delete": "Slack から削除",
         "postedFrom": "Orca から {{place}} に投稿しました",
         "retry": "再試行",
-        "rewindStays": "Slack にすでにあるメッセージはそのまま残ります。",
-        "switch": "このチャットを Slack に投稿",
-        "tooltipOff": "あなたのメッセージは Orca 内にとどまります",
-        "tooltipOn": "あなたのメッセージと {{bot}} の返信がこの Slack スレッドにも投稿されます"
+        "rewindStays": "Slack にすでにあるメッセージはそのまま残ります。"
       },
       "typedBy": {
         "anotherComputer": "別のコンピュータ",
@@ -23914,8 +23071,6 @@
       "automationSaved": {
         "resultsInRuns": "結果は各実行内",
         "paused": "一時停止中",
-        "webhookHint": "サービスの送信先をこの URL に設定してください",
-        "gettingUrl": "URL を取得中…",
         "editDraft": "「{{name}}」を次のように変更してください: ",
         "resultsInEachRun": "各実行内",
         "resultsChat": "チャット",
@@ -23942,13 +23097,7 @@
       "connectorOffer": {
         "heading": "サービスに接続",
         "connectService": "{{service}} に接続",
-        "connected": "接続済み",
-        "connectedIn": "接続済み: {{places}}",
-        "pausedStatus": "一時停止中",
-        "addOrg": "組織を追加",
-        "addWorkspace": "ワークスペースを追加",
-        "githubAsYou": "gh ログインを通じて、あなたとして GitHub で作業することもできます。",
-        "linearAsYou": "Orca での Linear サインインを通じて、あなたとして Linear で作業することもできます。"
+        "connected": "接続済み"
       },
       "toolAdded": {
         "removed": "削除しました",
@@ -24136,10 +23285,7 @@
         "turnedOff_other": "定期確認がオフになりました：直近 {{count}} 回の確認に失敗しました。設定から再度オンにしてください。"
       },
       "sharedHeld": {
-        "waiting": "{{owner}} さんのコンピューターを待機中",
-        "notSent": "未送信",
-        "sendAgain": "再送信",
-        "notHeld": "再送信できませんでした"
+        "sendAgain": "再送信"
       },
       "needsYou": {
         "tag": "要確認",
@@ -24930,15 +24076,6 @@
           "retry": "再試行"
         }
       },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} が Bot の Slack、GitHub、Linear、Webhook に使用する Orca アカウントです。",
-          "unread": "{{host}} の Orca アカウントを読み取れません。{{host}} を更新するか、再接続してください。",
-          "signInThere": "サインインするには、{{host}} で `orca auth login` を実行してください。",
-          "wslConnecting": "{{host}} に接続中…",
-          "wslNotConnected": "この Orca アカウントを表示またはサインインするには、「設定 → リモート Orca サーバー」で {{host}} に接続してください。"
-        }
-      },
       "hostScope": {
         "loadFailed": "このホストの設定を読み込めませんでした。",
         "updateHostToChange": "この設定を変更するには、{{host}} の Orca を更新してください。",
@@ -25211,39 +24348,10 @@
           "localDescription": "スマートフォンが {{host}} と同じネットワークまたは Tailscale 上にある必要があります。",
           "offline": "{{host}} はオフラインです。スマートフォンをペアリングするには {{host}} に再接続してください。",
           "overview": "スマートフォンは {{host}} に直接接続します。",
-          "pathGroup": "スマートフォンから {{host}} への接続方法",
-          "relayDescription": "スマートフォンはモバイル回線または任意の Wi‑Fi を利用できます。{{host}} の Orca アカウントを使用します。",
-          "relayNotEntitled": "{{host}} がサインインしている Orca アカウントには Orca Relay が含まれていません。",
-          "relayOnlyNote": "Relay のみ: {{host}} はローカル接続のみ待ち受けているため、スマートフォンは Orca Relay 経由で接続します。",
-          "relaySignedOutTitle": "Relay を使用するには、{{host}} で Orca にサインインする必要があります。",
-          "signInHost": "{{host}} を Orca にサインイン",
-          "signInWaiting": "ブラウザでサインインを承認してください。確認コード: {{code}}",
-          "terminalFallback": "それまでは、{{host}} のターミナルで次を実行してください:",
           "title": "スマートフォンを {{host}} にペアリング",
-          "updateRequired": "ここからスマートフォンをペアリングするには、{{host}} の Orca を更新してください。",
-          "useRelay": "Relay を使用"
+          "updateRequired": "ここからスマートフォンをペアリングするには、{{host}} の Orca を更新してください。"
         },
         "remoteHostDescription": "スマートフォンから {{host}} のターミナルと Agent を操作します。"
-      },
-      "wslHosts": {
-        "account": {
-          "signedOutHeading": "Orca からサインアウト済み",
-          "expiredHeading": "サインインの有効期限切れ",
-          "signedOutDetail": "スマートフォンからの直接アクセスに必要です。",
-          "updateFirst": "スマートフォンからの直接アクセス用にサインインするには Orca を更新してください。",
-          "cantSave": "サインイン情報を保存できません：{{reason}}",
-          "confirmCode": "ブラウザーで <userCode>{{code}}</userCode> を確認してください。",
-          "signIn": "サインイン",
-          "signInAgain": "再サインイン",
-          "mobileGroupHeader": "スマートフォンから直接アクセスするには WSL ホストにサインインしてください。",
-          "mobileSignedOutShort": "サインアウト済み",
-          "mobileExpiredShort": "サインイン期限切れ",
-          "mobileUpdateFirstShort": "先に Orca を更新",
-          "mobileSingleSignedOut": "サインインしていません — スマートフォンからの直接アクセスに必要です。",
-          "mobileSingleExpired": "サインインの有効期限が切れています — スマートフォンからの直接アクセスに必要です。",
-          "mobileSingleUpdateFirst": "スマートフォンからの直接アクセスには Orca の更新が必要です。",
-          "mobileSingleCantSave": "サインイン情報を保存できません：{{reason}}"
-        }
       },
       "TerminalPredictiveEcho": {
         "allRemoteHosts": "すべてのリモートホスト",
@@ -26985,8 +26093,8 @@
       "alwaysOnLead": "常に稼働しています。",
       "alwaysOn": "あなたが不在の間も作業を引き受けます。",
       "teamLead": "チームの一員です。",
-      "askIn": "誰でも次のサービスから依頼できます:",
-      "askInPlaces": "Slack、GitHub、Linear",
+      "askIn": "依頼を送れるサービス",
+      "askInPlaces": "Telegram または Feishu / Lark",
       "learnsLead": "作業を通じて学びます。",
       "learns": "教えたことを覚えています。",
       "agents": "お使いの Agent と連携します",
@@ -27012,7 +26120,6 @@
       "taskMobile": "モバイルの設定画面",
       "taskScreenshots": "スクリーンショットテスト",
       "taskTypes": "型エラー",
-      "slackThread": "スレッド",
       "slackChannel": "# mobile",
       "slackPerson": "Jordan Lee",
       "slackAsk": "モバイルで設定ページの表示が崩れます。対応してもらえますか？",
@@ -30185,14 +29292,8 @@
       "runsIn": "実行場所",
       "runsInNew": "毎回新規の会話",
       "resultsTo": "結果の送信先",
-      "resultsToChannel": "チャンネル",
-      "resultsToChannelNeedsSlack": "チャンネル（先に Slack を接続）",
       "resultsToThread": "イベントのスレッド",
-      "resultsToThreadNeedsEvents": "イベントのスレッド（イベント起動かつ毎回新規の会話のみ）",
-      "resultsToThreadUnsupported": "イベントのスレッド（Orca Cloud はまだ対応していません）",
       "resultsToNone": "送信しない",
-      "channelPlaceholder": "#チャンネルまたは Slack のリンク",
-      "channelLabel": "チャンネル",
       "prompt": "何をさせますか？",
       "when": "タイミング",
       "option": "ボット · {{name}}",
@@ -30205,10 +29306,6 @@
       "fieldPlaceholder": "ボットまたはプロジェクトを選択",
       "search": "ボットとプロジェクトを検索…",
       "searchEmpty": "検索に一致するボットやプロジェクトはありません。",
-      "resultsToLinear": "Linear Issue",
-      "resultsToLinearNeedsLinear": "Linear Issue（先に Linear を接続）",
-      "linearIssuePlaceholder": "Issue キー（例: ENG-123）または Linear のリンク",
-      "linearIssueLabel": "Linear Issue",
       "linearIssueInvalid": "結果を送信する Linear Issue を ENG-123 のように入力してください。",
       "never": "実行しない",
       "noSchedule": "イベント発生時のみ",
@@ -30270,8 +29367,8 @@
     },
     "wontFire": "実行されません: {{connectors}} コネクターが必要です",
     "eventsWontFire": "スケジュールでのみ実行されます: {{connectors}} コネクターが必要です",
-    "webhooksOff": "実行されません: Orca Cloud はまだ Webhook に対応していません",
-    "webhooksOffScheduled": "スケジュールでのみ実行されます: Orca Cloud はまだ Webhook に対応していません",
+    "webhooksOff": "ホスト型イベントは利用できません。",
+    "webhooksOffScheduled": "スケジュールに従ってのみ実行されます。ホスト型イベントは利用できません。",
     "openConnectors": "コネクターを開く",
     "hostUnreachable": "{{host}} に接続できませんでした。復旧したらもう一度お試しください。",
     "once": "1 回のみ",
@@ -30632,9 +29729,7 @@
     "blockedByTeam": "チームによってブロックされています。",
     "requiredFailures": {
       "toast": "必須プラグインをインストールできませんでした",
-      "open": "プラグインを開く",
-      "label": "チームが必須に指定",
-      "body": "Orca は {{plugin}} をインストールできませんでした。"
+      "open": "プラグインを開く"
     },
     "frameSaveAs": {
       "title": "ファイルを保存",
@@ -30831,23 +29926,11 @@
     },
     "connectors": {
       "addNamed": "{{name}} を追加",
-      "signInChanged": "このコンピュータの Orca のサインインが変更されました。再接続するにはもう一度サインインしてください。",
       "addAnotherWorkspace": "別のワークスペースを追加",
-      "addGitHubAccess": "リポジトリまたは組織を追加",
-      "addAnotherOrg": "別の組織を追加",
-      "setUpInChat": "チャットで設定",
       "manage": "管理",
       "manageNamed": "{{name}} を管理",
       "clearSearch": "検索をクリア",
-      "slack": "Slack のチャンネルやダイレクトメッセージからボットとチャットできます。",
-      "discord": "Discord のチャンネル、スレッド、ダイレクトメッセージからボットとチャットできます。",
-      "linear": "@メンションまたは割り当てでボットに Issue を任せ、Linear のイベントでオートメーションを開始します。",
-      "github": "@メンションでボットに作業を任せ、GitHub のイベントでオートメーションを開始します。",
-      "webhooks": "ウェブリクエストで、あらゆるツールやスクリプトからボットを起動できます。設定はチャットで行います。",
-      "addBack": "再追加",
-      "addBackNamed": "{{name}} を再追加",
       "google": "Gmail、カレンダー、Drive でボットに作業させ、新着メールでオートメーションを開始します。",
-      "addOrg": "組織を追加",
       "addWorkspace": "ワークスペースを追加",
       "finishInBrowser": "ブラウザで完了してください",
       "tab": "コネクター",
@@ -30855,7 +29938,6 @@
       "add": "追加",
       "needYou_other": "要対応 {{count}} 件",
       "needYou_one": "{{count}} 件が要確認",
-      "addAnotherServer": "別のサーバーを追加",
       "telegram": "Telegram のグループ、フォーラムトピック、ダイレクトメッセージからボットとチャットできます。",
       "lark": "Feishu または Lark のグループやダイレクトメッセージからボットとチャットできます。",
       "title": "コネクター"
@@ -30899,7 +29981,6 @@
       "description": "{{name}} のホームチャットは {{agent}} で新しく始まります。現在の会話は履歴に残ります。",
       "kept": "保持: ソウル、メモリー、オートメーション、コネクター",
       "notKept": "保持しない: 現在の会話",
-      "threads": "既存の Orca チャットがある Slack スレッドは、そのチャットの Agent のままです",
       "action": "{{agent}} に切り替える"
     },
     "avatar": {
@@ -30937,201 +30018,14 @@
     },
     "linear": {
       "connection": {
-        "unlinked": "セットアップを完了して、{{workspace}} の Linear アカウントをリンクしてください。",
-        "removeNote": "{{workspace}} のユーザーはこのボットに Issue を任せられなくなり、このワークスペースの Linear ユーザーは「質問できる人」の一覧から削除されます。Orca はこのワークスペースにインストールされたままです。",
-        "removeConfirm": "連携を解除",
-        "finishSetup": "セットアップを完了"
-      },
-      "setup": {
-        "copied": "リンクをコピーしました。",
-        "copyForAdmin": "管理者用リンクをコピー",
-        "close": "閉じる",
-        "checking": "Linear を確認中…",
-        "retry": "再試行",
-        "install": "{{workspace}} にはまだ Orca がインストールされていません。Linear の管理者が 1 回インストールすれば、全員が使えます。",
-        "installing": "インストールを待っています…",
-        "noInstallYet": "Orca はまだそこにインストールされていません。",
-        "finish": "完了",
-        "title": "{{name}} を Linear に追加",
-        "titleOn": "Linear 上の {{name}}",
-        "isOn": "{{name}} は Linear に接続済み",
-        "connectTitle": "Linear に接続",
-        "tryIt": "任意の Linear の Issue で試してください",
-        "orLabel": "またはラベルを追加",
-        "actsOnHost": "Orca は {{host}} からその Linear ユーザーとして動作します。",
-        "actsAsYou": "Orca はこのコンピュータから、あなたとして Linear で動作します。"
-      },
-      "whoCanAsk": {
-        "outsiders": "{{workspace}} のそれ以外のユーザーには、あなたにアクセスをリクエストするよう案内する公開返信が届きます。",
-        "needsSetup": "セットアップを完了して {{workspace}} の Linear アカウントをリンクしてから、ここでユーザーを選んでください。",
-        "noMatchDetail": "{{workspace}} の Linear のメンバーとゲストを追加できます。それ以外の人には、あなたにアクセスをリクエストするよう案内する公開返信が届きます。"
-      },
-      "account": {
-        "defaultBot": "自分のリクエストに使うデフォルトのボット",
-        "askEachTime": "どのボットにするか確認",
-        "otherComputer": "別のコンピュータ上のボット",
-        "title": "Linear",
-        "description": "各ワークスペースのあなたの Linear アカウントです。Linear があなたのリクエストを識別できます。",
-        "linkedAs": "{{name}} としてリンク済み",
-        "unlink": "リンクを解除",
-        "linkHelp": "Linear アカウントをリンクするか、別の Orca アカウントからここへ移すには、ボットのコネクターから Linear に接続してください。",
-        "descriptionOnHost": "{{host}} のボットを所有する Linear アカウントです。ボットはこのアカウントの名義で操作します。サインイン情報は {{host}} に保持されます。",
-        "reconnect": "再接続",
-        "linkFromApp": "{{host}} とペアリングしているコンピュータの Orca から Linear をリンクしてください。"
-      },
-      "errors": {
-        "off": "Linear は近日対応予定です。",
-        "notLinked": "アカウントをリンクするには、ボットのコネクターから Linear に接続してください。",
-        "alreadyLinked": "この Orca アカウントは、そのワークスペースの別の Linear ユーザーにリンクされています。先に設定 › Bots › Linear でリンクを解除してください。",
-        "notAMember": "Linear ワークスペースからユーザーを選べるのは、そのワークスペースの正式メンバーのみです。",
-        "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
-        "unavailable": "Linear から応答がありませんでした。もう一度お試しください。",
-        "signedOut": "Linear に接続するには、Orca Cloud にサインインしてください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
-        "wrongAccount": "このサインインは別の Orca アカウントから開始されました。このアカウントからもう一度 Linear に接続してください。",
-        "replaced": "Linear の接続が完了しませんでした。その後に開始された Linear または GitHub の接続に置き換えられた可能性があります。もう一度始めてください。"
-      },
-      "howToAsk": "Issue で <code>@Orca {{handle}}</code> をメンションするか、ラベル <code>bot:{{handle}}</code> を追加してください。",
-      "connect": {
-        "who": "{{workspace}} の {{name}}",
-        "button": "Linear に接続",
-        "waiting": "ブラウザで Linear へのサインインを完了してください…",
-        "turnOn": "{{name}} をオンにする",
-        "connected": "Linear に接続しました。",
-        "stuck": "Linear のページで「Could not find OAuth client」と表示されて進めませんか？Orca の Linear アプリはまだこのワークスペースに公開されていません。アプリを所有するワークスペースの管理者がアプリを公開する必要があります。",
-        "another": "別のワークスペースを使用",
-        "pick": "Linear ワークスペースを選択してください。",
-        "pickWorkspace": "サインインして、{{name}} が作業する Linear ワークスペースを選択してください。"
-      },
-      "signOut": {
-        "title": "{{workspace}} からサインアウトしますか？",
-        "one": "現在、{{bots}} がそこで応答しています。このワークスペースにもう一度サインインするまで停止します。",
-        "many": "現在、{{bots}} がそこで応答しています。このワークスペースにもう一度サインインするまで停止します。"
+        "removeConfirm": "連携を解除"
       }
     },
     "github": {
-      "whoCanAsk": {
-        "search": "GitHub のユーザー名で検索",
-        "outsiders": "GitHub 上のそれ以外のユーザーには、あなたにアクセスをリクエストするよう案内する公開返信が届きます。",
-        "needsSetup": "セットアップを完了して GitHub アカウントをリンクしてから、ここでユーザーを選んでください。",
-        "found": "GitHub のユーザー",
-        "noUser": "「{{query}}」という名前の GitHub ユーザーはいません",
-        "exactOnly": "GitHub ではユーザー名の完全一致でユーザーを検索します。",
-        "typeUsername": "GitHub のユーザー名を入力"
-      },
-      "connection": {
-        "description": "{{repos}} · @{{login}} としてサインイン中",
-        "unlinked": "GitHub でサインインして、GitHub アカウントをリンクしてください。",
-        "notInstalled": "@{{login}} としてサインインしました。ボットが作業するリポジトリに Orca アプリをインストールしてください。",
-        "removeNote": "この GitHub 連携を通じてボットに質問できなくなり、該当する GitHub ユーザーは「質問できる人」の一覧から削除されます。Orca アプリはインストールされたままです。",
-        "removeConfirm": "連携を解除",
-        "finishSetup": "セットアップを完了",
-        "orgDescription": "{{repos}} · @{{login}} としてサインイン中",
-        "addAccount": "別の GitHub アカウントを追加",
-        "refresh": "更新"
-      },
-      "setup": {
-        "close": "閉じる",
-        "checking": "GitHub を確認中…",
-        "retry": "再試行",
-        "installing": "インストール、または組織のオーナーによる承認を待っています…",
-        "finish": "完了",
-        "pushesAsYou": "{{name}} は、あなた自身の git ログインを使ってこのコンピュータからコードをプッシュします。",
-        "addMore": "リポジトリまたは組織を追加",
-        "checkingInstalls": "GitHub の変更を確認中…",
-        "noChanges": "GitHub からの新規リポジトリや組織はまだありません。",
-        "titleOn": "GitHub 上の {{name}}",
-        "repositories": "リポジトリ",
-        "isOn": "{{name}} は GitHub に接続済み",
-        "new": "新規",
-        "openAgain": "もう一度開く",
-        "added": "GitHub から追加しました: {{names}}。",
-        "pushesOnHost": "{{name}} は {{host}} 上の git ログインを使ってコードをプッシュします。",
-        "tryIt": "任意の Issue や PR で試してください",
-        "preview": {
-          "label": "Issue や PR で {{command}} をメンションして {{name}} に依頼します。たとえば「{{command}} {{ask}}」と書くと、{{name}} が「{{reply}}」と返信します。",
-          "commented": "たった今コメント",
-          "ask": "この PR をレビューして",
-          "bot": "bot",
-          "reply": "対応します。"
-        },
-        "connectTitle": "GitHub に接続",
-        "manage": "管理",
-        "cancel": "キャンセル",
-        "installApp": "アプリをインストール",
-        "add": "追加",
-        "addTitle": "{{name}} を追加",
-        "addShort": "追加",
-        "allRepos": "すべてのリポジトリ",
-        "repoCount_other": "{{count}} リポジトリ",
-        "finishInYourBrowser": "ブラウザで完了してください…",
-        "whoCanAsk": "質問できる人",
-        "repoCount_one": "{{count}} 個のリポジトリ"
-      },
-      "account": {
-        "defaultBot": "自分のリクエストに使うデフォルトのボット",
-        "askEachTime": "どのボットにするか確認",
-        "otherComputer": "別のコンピュータ上のボット",
-        "title": "GitHub",
-        "description": "あなたの GitHub アカウントです。ボットはどのコメントがあなたのものか識別できます。",
-        "linked": "この Orca アカウントにリンク済み",
-        "unlink": "リンクを解除",
-        "unlinked": "アカウントをリンクするには、ボットのコネクターから GitHub を追加してください。",
-        "descriptionOnHost": "{{host}} のボットを所有する GitHub アカウントです。ボットはこのアカウントの名義で操作します。",
-        "descriptionPlural": "自分の GitHub アカウントです。ボットはこれらのアカウントからのコメントを、あなたのコメントとして認識します。",
-        "descriptionOnHostPlural": "{{host}} のボットは、ここに表示される GitHub ユーザーに所有され、そのユーザーとして操作します。",
-        "linkedAs": "{{login}} としてリンク済み",
-        "reconnect": "再接続",
-        "linkFromApp": "{{host}} とペアリングしているコンピュータの Orca から GitHub をリンクしてください。",
-        "linkedOnHost": "{{host}} の Orca アカウントにリンク済み"
-      },
-      "errors": {
-        "off": "GitHub は近日対応予定です。",
-        "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
-        "unavailable": "GitHub から応答がありませんでした。もう一度お試しください。",
-        "signedOut": "GitHub に接続するには、Orca Cloud にサインインしてください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
-        "wrongAccount": "このサインインは別の Orca アカウントから開始されました。このアカウントからもう一度 GitHub でサインインしてください。",
-        "alreadyLinked": "この Orca アカウントは別の GitHub ユーザーにリンクされています。先に設定 › Bots › GitHub でリンクを解除してください。",
-        "replaced": "GitHub の接続が完了しませんでした。その後に開始された Linear または GitHub の接続に置き換えられた可能性があります。もう一度始めてください。"
-      },
-      "howToAsk": "Issue または PR で <code>{{mention}} {{handle}} …</code> をメンションしてください。",
-      "allRepositories": "{{account}} のすべてのリポジトリ",
-      "connect": {
-        "button": "GitHub に接続",
-        "waiting": "ブラウザで GitHub へのサインインを完了してください…",
-        "requested": "組織のオーナーに Orca アプリの承認を依頼しました。",
-        "notInstalled": "Orca アプリはまだどのリポジトリにもインストールされていません。",
-        "connected": "GitHub に接続しました。",
-        "pickRepositories": "サインインして、{{name}} が作業できるリポジトリを選択してください。",
-        "readsOnly": "Orca が読み取るのは GitHub のユーザー名と ID のみです。",
-        "ipAllowList": "組織の IP 許可リストにより Orca がブロックされています。GitHub 組織設定の「IP allow list」で「Enable IP allow list configuration for installed GitHub Apps」をオンにしてください。"
-      },
-      "allRepositoriesShort": "すべてのリポジトリ",
-      "signOut": {
-        "title": "GitHub アカウント @{{login}} からサインアウトしますか？",
-        "one": "現在、{{bots}} が GitHub で応答しています。@{{login}} としてもう一度サインインするまで停止します。",
-        "many": "現在、{{bots}} が GitHub で応答しています。@{{login}} としてもう一度サインインするまで停止します。"
-      },
       "pill": {
-        "saved": "GitHub が変更を保存しました",
-        "addedRepositories_other": "{{count}} 個のリポジトリを追加しました",
-        "added": "{{names}} を追加しました",
-        "adding": "<name/> を GitHub に追加中",
-        "stop": "{{name}} の GitHub への追加を中止",
         "expand": "展開",
-        "stopTip": "停止",
-        "addedRepositories_one": "{{count}} 個のリポジトリを追加しました"
-      },
-      "repositoriesIn": "{{accounts}} のリポジトリ",
-      "repositoryCount_other": "{{accounts}} の {{count}} 個のリポジトリ",
-      "ghSignedOut": {
-        "thisComputer": "このコンピュータ",
-        "status": "{{host}} で gh がサインアウトしています",
-        "line": "{{host}} の gh はサインアウトしています。そこで <code>gh auth login</code> を実行してください。",
-        "copy": "「{{text}}」をコピー"
-      },
-      "repositoryCount_one": "{{accounts}} の {{count}} 個のリポジトリ"
+        "stopTip": "停止"
+      }
     },
     "upcoming": {
       "empty": "チャットで {{name}} に、スケジュールやイベント発生時に何かを実行するよう頼んでください。",
@@ -31694,7 +30588,6 @@
       "hideSleepingWorkers": "スリープ中のワーカーを隠す",
       "hideSleepingWorkersAria": "ボットのワーカーワークスペースのうち、何も実行していないものを非表示にする",
       "activeFilters_one": "ボットのオプション（{{count}} 件のフィルターが有効）",
-      "hideShared": "共有 Agent を非表示",
       "hideSleepingBots": "スリープ中のボットを非表示",
       "hideSleepingBotsAria": "実行中・要確認・未読のないボットを非表示にする",
       "noneMatch": "これらのフィルターに一致するボットはありません。",
@@ -31712,7 +30605,6 @@
       "changePicture": "画像を変更",
       "hostNeedsServer": "Orca サーバーが必要",
       "hostNeedsServerHint": "ボットを実行するには、設定 → リモート Orca サーバーで {{host}} に Orca サーバーを設定してください。",
-      "hostAs": "{{account}} として",
       "hostReconnect": "再接続",
       "hostReconnecting": "再接続中…",
       "hostUpdateAction": "更新",
@@ -31742,7 +30634,6 @@
       "colorGraphite": "グラファイト",
       "colorInk": "インク",
       "computer": "コンピュータ",
-      "computerAccountHint": "ボットの実行場所です。Orca には {{account}} としてサインインしています。",
       "useChatDefaults": "チャットのデフォルトを使用",
       "chatDefault": "チャット既定",
       "usingChatDefault": "チャットのデフォルトを使用しています。バックグラウンド実行には Agent の設定が使われます。",
@@ -32088,14 +30979,7 @@
         "composio": "Composio",
         "more": "その他"
       },
-      "setUpNamed": "{{name}} をセットアップ",
-      "setUp": "セットアップ",
       "couldNotConnect": "{{app}} を接続できませんでした",
-      "webhooks": {
-        "title": "Webhook を追加",
-        "line": "あらゆるツールやスクリプトからのイベント",
-        "how": "{{bot}} がチャットで一緒に設定します。まず何をきっかけに起動するかを尋ね、そのあと呼び出し先のアドレスをお知らせします。"
-      },
       "custom": {
         "title": "URL でアプリを追加",
         "line": "{{bot}} に使わせる任意の MCP サーバー",
@@ -32490,7 +31374,7 @@
       "onHost": "{{host}} 上",
       "title": "チャット",
       "search": "チャットとワーカーを検索",
-      "empty": "サイドチャット、Slack と Linear のスレッド、オートメーションの実行がここに表示されます。それぞれが開始したワーカーも一緒に表示されます。",
+      "empty": "サイドチャット、オートメーションの実行がここに表示されます。それぞれが開始したワーカーも一緒に表示されます。",
       "searchRetry": "再試行",
       "showMoreWorkers_other": "さらに {{count}} 件のワーカーを表示",
       "runningCount": "実行中 {{count}} 件",
@@ -32508,21 +31392,11 @@
       "hideOlder": "古い項目を隠す",
       "personHome": "{{name}} の Home",
       "noMessages": "まだメッセージはありません",
-      "searchPerson": "{{name}} のチャットを検索",
-      "searchOwn": "自分のチャットを検索",
-      "noneFromPerson": "{{name}} のチャットはありません。",
-      "noneFromYou": "自分のチャットはありません。",
-      "filter": {
-        "label": "人で絞り込む",
-        "you": "自分",
-        "everyone": "全員"
-      },
       "kindConnector": "{{source}} チャット",
       "moreMatches_one": "他 {{count}} 件が一致しました。絞り込むには名前の続きを入力してください。",
       "showMoreWorkers_one": "さらに {{count}} 個のワーカーを表示"
     },
     "needs": {
-      "access": "{{person}} がアクセスをリクエストしました",
       "chat": "{{name}} とのチャット",
       "connector": "{{name}} への再サインインまたは修正が必要です。",
       "fixConnector": "{{name}} を開く",
@@ -32615,190 +31489,12 @@
       "avatarInvalid": "その画像は使用できませんでした。PNG または JPG の画像を選んでください。",
       "avatarTooBusy": "その画像は細部が多すぎるため送信できません。よりシンプルな画像をお試しください。"
     },
-    "slack": {
-      "setup": {
-        "checking": "Slack を確認中…",
-        "retry": "再試行",
-        "settingUp": "Slack アプリをセットアップ中…",
-        "create": "Slack アプリを作成",
-        "waiting": "Slack を待っています…",
-        "waitingDetail": "Slack で完了してください。ワークスペースで新規アプリの承認に管理者が必要な場合、管理者が承認すると {{name}} が参加します。拒否された場合は、「もう一度インストール」で同じアプリを再利用できます。",
-        "close": "閉じる",
-        "installAgain": "もう一度インストール",
-        "uncertain": "Orca が使用できない {{name}} という名前のアプリが Slack に作成された可能性があります。ある場合は Slack アプリの設定で削除してから、もう一度セットアップしてください。",
-        "uncertainChecked": "Slack を確認しました: そのアプリは存在しないか、削除済みです",
-        "again": "もう一度セットアップ",
-        "done": "完了",
-        "pick": "Slack ワークスペースを選択してください。",
-        "another": "別のワークスペースに接続",
-        "isIn": "{{name}} は Slack に参加しています",
-        "ready": "Slack アプリの準備ができました。Slack で承認して完了してください。",
-        "approve": "Slack で承認",
-        "approveAsYourself": "ご自身の Slack アカウントで承認してください。別のブラウザで承認しますか？",
-        "waitingAdmin": "ワークスペースで新規アプリの承認に管理者が必要な場合、管理者が承認すると {{name}} が参加します。拒否された場合は、「もう一度インストール」で同じアプリを再利用できます。",
-        "newLink": "新規リンクを取得",
-        "linkCopied": "リンクをコピーしました",
-        "copyLink": "リンクをコピー",
-        "linkUntil": "(1 回のみ有効、{{time}} まで)。",
-        "linkOnce": "(1 回のみ有効)。",
-        "tryIt": "任意のチャンネルや DM で試してください",
-        "preview": {
-          "label": "Slack で @{{name}} をメンションして依頼します。",
-          "now": "たった今",
-          "you": "自分",
-          "ask": "<mention/> このスレッドを要約して",
-          "reply": "対応します。"
-        },
-        "connectAnother": "別の Slack ワークスペースに接続",
-        "continue": "セットアップを続行",
-        "connect": "Slack に接続",
-        "openInSlack": "Slack でメッセージを送る",
-        "cancel": "キャンセル",
-        "prepare": "続行してこのボットの Slack アプリをセットアップし、Slack で承認してください。"
-      },
-      "connection": {
-        "appSettings": "Slack アプリの設定",
-        "removeNote": "削除すると、Slack からの新規作業は受け付けなくなります。Slack 上のアプリは削除されません。",
-        "none": "まだ Slack に追加されていません。",
-        "add": "Slack に追加",
-        "waiting": "Slack でのインストールを待っています。",
-        "unfinished": "Slack のセットアップが完了しませんでした。",
-        "finish": "セットアップを完了",
-        "removeConfirm": "削除",
-        "update": "Slack で更新",
-        "installedBy": "{{installer}} がインストール",
-        "removeFromTitle": "{{place}} から {{name}} を削除しますか？",
-        "signIn": "サインイン",
-        "updatePermissions": "Slack の権限を更新…"
-      },
-      "token": {
-        "open": "設定トークンを取得",
-        "step1": "Slack アプリの設定で「Your App Configuration Tokens」を探し、「Generate Token」を選択してください。",
-        "step2": "ボット用のワークスペースを選択してください。",
-        "step3": "Refresh Token をコピーして、下に貼り付けてください。",
-        "kept": "このトークンは Orca Cloud に暗号化して保持されるため、このワークスペースで次に作成するボットでも再利用できます。",
-        "label": "設定用リフレッシュトークン",
-        "accessPasted": "それは Access Token です。その隣にある Refresh Token をコピーしてください。",
-        "openSettings": "Slack アプリの設定を開く",
-        "generate": "このワークスペースのトークンを生成",
-        "copyRefresh": "Refresh Token をコピー",
-        "linkCopied": "Slack アプリ設定のリンクをコピーしました",
-        "copyFailed": "{{url}} をコピーできませんでした"
-      },
-      "workspaces": {
-        "otherTeam": "そのトークンは別のワークスペース用です。Orca はそのワークスペース用として保持します。",
-        "reconnected": "Slack ワークスペースを再接続しました。",
-        "reconnectTitle": "Slack ワークスペースを再接続",
-        "reconnectFor": "ワークスペース {{teamId}}",
-        "reconnect": "再接続",
-        "forgotten": "保存済みのトークンを削除しました。このワークスペースの既存のボットは Slack に残ります。このワークスペースにボットを作るには、あらためてトークンが必要です。",
-        "description": "Slack では、Orca Cloud が各ボットのアプリを作成するために、ワークスペースごとに 1 つの暗号化されたトークンを保持します。",
-        "forget": "保存済みトークンを削除",
-        "title": "Slack ワークスペース",
-        "descriptionFor": "Orca Cloud は {{account}} のために、ワークスペースごとに 1 つの暗号化されたトークンを保持します。接続した Slack ユーザーが、そのトークンでインストールされるボットを所有します。",
-        "installedBy": "{{bot}}、@{{user}} がインストール"
-      },
-      "errors": {
-        "notAToken": "それは設定用リフレッシュトークンではありません。設定用リフレッシュトークンは xoxe- で始まります。",
-        "grantExpired": "Slack はこのワークスペースのトークンを受け付けなくなりました。新規トークンを生成して貼り付けてください。",
-        "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
-        "slackUnavailable": "Slack から応答がありませんでした。もう一度お試しください。",
-        "slackRefused": "Slack がアプリのセットアップを拒否しました。",
-        "slackRefusedReason": "Slack がアプリのセットアップを拒否しました: {{reason}}",
-        "unknownBot": "Orca Cloud はまだこのボットを認識していません。1 分ほどしてから、もう一度お試しください。",
-        "wrongWorkspace": "このボットの Slack アプリは別のワークスペースにあります。先に Slack から削除してください。",
-        "notInstalled": "先にこのボットを Slack に追加してください。",
-        "signedOut": "Slack に接続するには Orca Cloud にサインインしてください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
-        "handOffExpired": "その引き継ぎは期限切れか、すでに使用されています。もう一度お試しください。",
-        "tripExpired": "Slack の連携が完了しませんでした。新しいサインインで上書きされた可能性があります。最初からやり直してください。",
-        "wrongAccount": "このサインインは別の Orca アカウントから開始されました。現在のアカウントから Slack で再度サインインしてください。"
-      },
-      "howToAsk": "チャンネルで <code>@{{name}}</code> にメンションするか、ダイレクトメッセージを送ってください。",
-      "handOff": {
-        "confirmMac": "この Mac の Orca が {{email}} のトークンで Slack アプリを作成します。{{host}} には、このボットのアプリだけが渡されます。",
-        "confirm": "このコンピュータの Orca が {{email}} のトークンで Slack アプリを作成します。{{host}} には、このボットのアプリだけが渡されます。",
-        "offerMac": "この Mac は {{email}} として Orca にサインインしており、{{workspace}} 用のトークンがすでにあります。",
-        "offer": "このコンピュータは {{email}} として Orca にサインインしており、{{workspace}} 用のトークンがすでにあります。",
-        "use": "使用する →",
-        "question": "代わりに {{device}} の Slack サインインを使用しますか？",
-        "firstQuestion": "{{device}} はすでに Slack にサインインしています。そのサインインを使用しますか？",
-        "useDevice": "{{device}} のサインインを使用",
-        "questionHere": "代わりにこのコンピュータの Slack サインインを使用しますか？",
-        "firstQuestionHere": "このコンピュータはすでに Slack にサインインしています。そのサインインを使用しますか？",
-        "useHere": "このコンピュータのサインインを使用",
-        "anotherWay": "別の方法でセットアップ"
-      },
-      "postAs": {
-        "orcaUser": "Orca ユーザー",
-        "thisComputer": "このコンピュータ",
-        "caption": "このボットの Slack スレッドで",
-        "approve": "Slack で承認",
-        "cancel": "キャンセル",
-        "viaOrca": "{{name}}（Orca 経由）",
-        "app": "アプリ",
-        "sample": "そのあとでリリースしましょう",
-        "line": "Orca から Slack のスレッドに返信すると、<picker>{{name}}</picker> として投稿されます",
-        "waitingOn": "{{name}} に切り替えるには、{{installer}} が Slack で承認する必要があります。",
-        "waiting": "{{name}} に切り替えるには、Slack での承認が必要です。"
-      },
-      "mentionLine": "チャンネルまたは DM で <code>@{{name}}</code> にメンションしてください。",
-      "reconnect": {
-        "expiredTitle": "Slack のトークンの有効期限が切れました",
-        "whyMine": "Slack のトークンはコンピュータごとに保持されます。{{email}} が使用しているトークンを Slack が受け付けなくなりました。",
-        "whyHost": "Slack のトークンはコンピュータごとに保持されます。{{host}} が使用しているトークンを Slack が受け付けなくなりました。",
-        "why": "このワークスペースに保存されたトークンを Slack が受け付けなくなりました。",
-        "submit": "再接続",
-        "about": "Slack のトークンについて",
-        "kept": "新しいトークンは Orca Cloud に暗号化して保持されるため、ここで次に作成するボットでも再利用できます。",
-        "mineMac": "この Mac のトークンの有効期限が切れました。新規トークンを貼り付けてください。",
-        "mine": "このコンピュータのトークンの有効期限が切れました。新規トークンを貼り付けてください。",
-        "paste": "再接続するには、新規トークンを貼り付けてください。",
-        "expiredOnTitle": "{{host}} の Slack サインインの有効期限が切れました",
-        "signInAgain": "もう一度サインイン",
-        "neededTitle": "このワークスペースには Slack のトークンが必要です",
-        "whyNeeded": "Orca にはこのワークスペースで使用できる Slack のトークンがありません。",
-        "pasteNeeded": "続行するには、トークンを貼り付けてください。",
-        "continue": "続行"
-      },
-      "problem": {
-        "reconnecting": "{{host}} の再接続を待っています…",
-        "reconnectingNext": "{{host}} が復帰すると、Slack を再確認します。",
-        "offline": "Orca は {{host}} に接続できません。",
-        "offlineNext": "{{host}} で Orca が実行されていることを確認してから再接続してください。{{host}} が復帰すると、Slack を再確認します。",
-        "otherUser": "別の Slack アカウントが接続を承認しました。",
-        "otherUserNext": "別の Slack アカウントでサインインした人がリンクを承認したため、{{bot}} はあなたの Slack アカウントで操作できません。別のリンクを取得し、ご自身の Slack アカウントでサインインして承認してください。",
-        "expired": "Slack のサインインが完了しませんでした。",
-        "expiredNext": "誰かが接続を承認する前に Slack のリンクの有効期限が切れました。",
-        "tokenRejected": "Slack がこのワークスペースのトークンを拒否しました。",
-        "tokenRejectedNext": "Slack アプリが削除されたか、トークンが取り消されると、この状態になります。{{bot}} を再度セットアップするには、トークンを置き換えてください。",
-        "reconnect": "再接続",
-        "replaceToken": "トークンを置き換える",
-        "details": "詳細",
-        "reconnectFailed": "Orca はまだ {{host}} に接続できません。"
-      },
-      "approve": {
-        "noteUntil": "{{time}} まで 1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。承認は Orca Cloud が {{host}} に伝えます。",
-        "note": "1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。承認は Orca Cloud が {{host}} に伝えます。",
-        "noteUntilHere": "{{time}} まで 1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。",
-        "noteHere": "1 回だけ使用できます。そこで自分のアカウントで Slack にサインインしてください。",
-        "linkLabel": "Slack の承認リンク",
-        "copied": "コピーしました",
-        "copyFailed": "リンクをコピーできませんでした。入力欄から直接コピーしてください。"
-      },
-      "connect": {
-        "linked": "Slack を連携しました。"
-      },
-      "setupTitle": "Slack を設定"
-    },
     "whoCanAsk": {
       "searching": "検索中…",
       "incomplete": "全員は表示されていません。名前で検索して探してください。",
       "add": "追加",
       "you": "あなた",
       "owner": "オーナー",
-      "needsSlack": "ワークスペースからユーザーを選ぶには、先に {{name}} を Slack に追加してください。",
-      "outsiders": "{{workspace}} のそれ以外の人には、あなたに依頼するための非公開のメモが届きます。",
       "removePerson": "{{name}} を削除",
       "showMore": "さらに {{count}} 人を表示",
       "selectedHeading": "選択中",
@@ -32806,10 +31502,6 @@
       "selected": "{{count}} 人を選択中",
       "addOne": "1 人を追加",
       "addMany": "{{count}} 人を追加",
-      "searchIn": "{{workspace}} のユーザーを検索",
-      "peopleIn": "{{workspace}} のユーザー",
-      "noOneNamed": "{{workspace}} に「{{query}}」という名前の人はいません",
-      "noMatchDetail": "{{workspace}} の Slack のメンバー、ゲスト、他の組織のユーザーを追加できます。それ以外の人には、あなたに依頼するための非公開のメモが届きます。",
       "cap": "ここでは最大 {{count}} 人までです。",
       "saving": "保存中…",
       "retry": "再試行",
@@ -32983,30 +31675,10 @@
       "reachTelegram": "{{name}} として Telegram に投稿",
       "reachLark": "{{name}} として Feishu / Lark に投稿"
     },
-    "accessRequest": {
-      "toast": "{{person}} が {{name}} へのアクセスをリクエストしました",
-      "toastMany": "{{count}} 人があなたのボットへのアクセスをリクエストしました",
-      "review": "確認",
-      "reviewButton": "確認…",
-      "heading": "アクセスのリクエスト",
-      "decline": "拒否",
-      "full": "{{person}} を追加する前に、一覧の誰かのアクセス権を解除してください。",
-      "notOwner": "このリクエストは別の Orca アカウント宛てです。ボットのオーナーとしてサインインして確認してください。",
-      "expired": "このリクエストはすでに開かれたか、有効期限が切れています。ボットの設定を開いて、保留中の内容を確認してください。",
-      "failed": "このリクエストを開けませんでした。接続を確認してから、もう一度お試しください。",
-      "notHere": "このリクエストは別のコンピュータ上のボット宛てです。ボットが動作しているコンピュータでリンクを開いてください。",
-      "decideFailed": "回答を保存できませんでした。もう一度お試しください。"
-    },
     "connect": {
       "cancel": "キャンセル",
       "signedInAs": "{{who}} としてサインイン済み",
-      "notYou": "ご本人ではありませんか？",
-      "signOut": {
-        "twoBots": "{{first}} と {{second}}",
-        "botsAndOneOther": "{{first}}、{{second}}、ほか 1 体のボット",
-        "botsAndOthers": "{{first}}、{{second}}、ほか {{others}} 体のボット",
-        "action": "サインアウト"
-      }
+      "notYou": "ご本人ではありませんか？"
     },
     "connector": {
       "howToAsk": "依頼方法",
@@ -33018,181 +31690,12 @@
       "failedToStart": "起動に失敗しました"
     },
     "webhooks": {
-      "hookCount": "フック {{count}} 件",
-      "hookCount_other": "フック {{count}} 件",
-      "lastCallLower": "最後の呼び出し {{ago}}",
-      "noCallsLower": "呼び出しなし",
-      "status": {
-        "paused": "一時停止中",
-        "receiving": "受信中",
-        "noCalls": "呼び出しなし",
-        "on": "オン",
-        "orphaned": "未接続",
-        "pending": "セットアップ中",
-        "lastCall": "最後の呼び出し {{ago}}",
-        "signatureValid": "{{sender}} の署名は有効です"
-      },
-      "setUpDraft": "次の条件で Webhook を設定してください ",
       "name": "Webhooks",
-      "howToCall": "呼び出し方",
-      "howToCallText": "どんなツールやスクリプトからでも、フックの URL に POST できます。各フックは 1 つのオートメーションを開始し、その結果はオートメーションの送信先に届きます。追加するときは {{bot}} に次のように依頼します。<code>次の条件で Webhook を設定してください…</code>",
-      "hooks": "フック",
-      "addInChat": "チャットで追加",
-      "editDraft": "「{{automation}}」の実行タイミングを変更してください: ",
-      "orphanedNote": "{{bot}} の Orca にこのオートメーションがなくなったため、呼び出しは実行されません。",
-      "checksLabel": "チェック",
-      "checks": {
-        "change": "変更…",
-        "add": "署名を追加…",
-        "key": "URL またはヘッダー内のキー",
-        "generated": "{{sender}} の署名（その署名シークレットを使用）",
-        "pasted": "{{sender}} の署名（あなたの {{sender}} シークレットを使用）"
-      },
-      "starts": "開始",
-      "onlyWhen": "次の場合のみ",
-      "editInChat": "チャットで編集",
-      "everyCall": "すべての呼び出し",
-      "quotes": "抜粋",
-      "sample": {
-        "send": "サンプル呼び出しを送信",
-        "sent": "サンプル呼び出しを送信しました",
-        "note": "サンプルを送信すると、オートメーションが実際に実行されます。"
-      },
-      "rotate": {
-        "open": "キーを更新…",
-        "done": "キーを更新しました。新規 URL をコピーしてください。",
-        "title": "「{{automation}}」のキーを更新しますか？",
-        "note": "URL に新規キーが付きます。すべての送信元をこのキーで更新してください。",
-        "overlap": "古いキーを 24 時間有効のままにする",
-        "overlapNote": "更新している間も送信元は動作し続けます。",
-        "stop": "古いキーを今すぐ無効にする",
-        "stopCancels": "キーが漏えいした場合に選択してください。古いキーで受け付けた待機中の呼び出し {{count}} 件がキャンセルされます。",
-        "stopCancels_other": "キーが漏えいした場合に選択してください。古いキーで受け付けた待機中の呼び出し {{count}} 件がキャンセルされます。",
-        "stopNote": "キーが漏えいした場合に選択してください。",
-        "confirm": "キーを更新",
-        "stopCancels_one": "キーが漏洩した場合に使用します。許可済みの待機中呼び出し {{count}} 件がキャンセルされます。"
-      },
-      "resume": "再開",
-      "pause": "一時停止",
-      "delete": {
-        "open": "フックを削除…",
-        "title": "「{{automation}}」の Webhook を削除しますか？",
-        "note": "URL は使えなくなり、待機中の呼び出しはキャンセルされます。新規 Webhook には新規 URL が発行されます。",
-        "confirm": "Webhook を削除",
-        "done": "Webhook を削除しました",
-        "withAutomation": {
-          "title": "「{{automation}}」とその Webhook を削除しますか？",
-          "note": "このオートメーションを開始するほかのトリガーがないため、実行履歴とともに削除されます。Webhook の URL は使えなくなり、待機中の呼び出しはキャンセルされます。",
-          "confirm": "両方を削除"
-        }
-      },
-      "recentCalls": "最近の呼び出し",
-      "showFewer": "表示数を減らす",
-      "showAll": "すべて表示",
-      "noCalls": "まだ呼び出しはありません。",
-      "cancel": "キャンセル",
-      "secret": {
-        "saved": "署名シークレットを保存しました",
-        "generatedTitle": "署名シークレットの準備ができました",
-        "generatedNote": "{{sender}} の Webhook 設定にコピーしてください。以降、呼び出しにはこのシークレットによる署名が必要です。",
-        "done": "完了",
-        "copied": "シークレットをコピーしました",
-        "copy": "シークレットをコピー",
-        "changeTitle": "署名シークレットを変更",
-        "addTitle": "署名シークレットを追加",
-        "note": "以降、Orca はこのシークレットで署名された呼び出しだけを受け付けます。URL が漏えいしても、それだけで「{{automation}}」を開始することはできません。",
-        "sender": "送信元",
-        "generateNote": "このシークレットは Orca が作成します。次に {{sender}} にコピーします。",
-        "mode": "シークレットの入手元",
-        "modeGenerate": "Orca が作成",
-        "modePaste": "送信元のものを貼り付け",
-        "pasteNote": "送信元から独自のシークレットを渡されている場合に使います。",
-        "paste": "{{sender}} のシークレット",
-        "generate": "シークレットを生成",
-        "save": "保存",
-        "change": "署名シークレット: {{sender}} · 変更…",
-        "add": "署名シークレットを追加…"
-      },
-      "paused": "Webhook は一時停止中",
-      "resumed": "Webhook を再開しました",
-      "copiedUrl": "URL をコピーしました",
-      "copiedKey": "キーをコピーしました",
-      "copyFailed": "コピーできませんでした。再試行してください。",
       "resultsToChat": "結果をチャットへ",
       "resultsToThread": "結果をイベントのスレッドへ",
       "resultsNowhere": "結果は送信されません",
       "resultsToPlace": "結果を {{place}} へ",
-      "hostOffline": "{{bot}} のコンピュータはオフラインです",
-      "hostNeedsUpdate": "{{bot}} がこれを行うには Orca の更新が必要です。",
-      "errors": {
-        "notFound": "この Webhook は削除されました。",
-        "unavailable": "Webhook は現在利用できません。",
-        "signedOut": "Orca からサインアウトしているため一時停止中です。"
-      },
-      "calls": {
-        "refused": "拒否 ×{{count}}",
-        "refusedDetail": "キーまたは署名が違います · 何も保持されません",
-        "overBudget": "上限超過 ×{{count}}",
-        "overBudgetDetail": "呼び出しが多すぎます · 何も保持されません",
-        "duplicate": "重複 ×{{count}}",
-        "duplicateDetail": "受信済み",
-        "sample": "サンプル",
-        "queued": "キュー待ち",
-        "queuedDetail": "{{bot}} のコンピュータを待っています",
-        "delivered": "配信済み",
-        "deliveredDetail": "{{bot}} のコンピュータ上",
-        "ignored": "無視済み",
-        "ignoredDetail": "「次の場合のみ」に一致しませんでした",
-        "paused": "一時停止中",
-        "pausedDetail": "何も開始されませんでした",
-        "cancelled": "キャンセル済み",
-        "cancelledDetail": "Webhook の一時停止・削除、またはキーの更新",
-        "waiting": "待機中",
-        "waitingDetail": "1 時間あたりの実行上限のため",
-        "started": "開始済み",
-        "folded": "まとめ済み",
-        "foldedDetail": "件数には含まれますが、実行には渡されません",
-        "refusedOne": "拒否",
-        "missed": "スキップ済み",
-        "missedDetail": "オートメーションの実行漏れの猶予時間を過ぎています",
-        "unavailable": "利用不可",
-        "completed": "完了",
-        "failed": "失敗",
-        "unverifiable": "検証できません",
-        "unverifiableDetail": "{{bot}} のコンピュータに接続できません",
-        "run": "実行 #{{number}}",
-        "chat": "チャット",
-        "runIn": "実行 #{{number}} · 結果は {{place}} へ"
-      },
-      "where": {
-        "is": "が {{values}} である",
-        "isNot": "が {{values}} ではない",
-        "contains": "が {{values}} を含む",
-        "exists": "がある",
-        "missing": "がない",
-        "text": "本文に「{{text}}」を含む",
-        "subject": "{{subject}} に関するもの",
-        "and": "、かつ "
-      },
-      "copy": "コピー",
-      "url": "URL",
-      "hide": "非表示",
-      "reveal": "表示",
-      "copyUrl": "URL をコピー",
-      "headerKey": "ヘッダーキー",
-      "copyKey": "キーをコピー",
-      "card": {
-        "title": "Webhook",
-        "starts": "Webhook · 「{{automation}}」を開始"
-      },
-      "theBot": "ボット",
-      "fallbackNamed": "Webhook「{{automation}}」は有効です。URL はコンピュータ上の Orca の「設定 › Bots › {{bot}} › Webhooks」からコピーしてください。一時停止や削除をしたい場合は、ここで {{bot}} に依頼してください。",
-      "fallback": "この Webhook は有効です。URL はコンピュータ上の Orca で、ボットの設定の Webhooks からコピーしてください。一時停止や削除をしたい場合は、ここでボットに依頼してください。",
-      "copiedNoClear": "使い終わったらクリップボードを消去してください。このブラウザでは自動で消去できる保証がありません。",
-      "pausedSignedOut": "{{hooks}} · サインアウト中のため一時停止",
-      "copied": "コピーしました",
-      "hookCount_one": "{{count}} 件のフック",
-      "startsAutomation": "「{{automation}}」· {{results}}"
+      "copyUrl": "URL をコピー"
     },
     "upNext": {
       "looked": "{{time}} に見回り済み",
@@ -33483,16 +31986,6 @@
       "toolConnected": "{{count}} 件接続済み · {{custody}}",
       "keyRejected": "キーが受け付けられませんでした",
       "keyRejectedRow": "キーが置き換えられるまで、{{bot}} の Composio アプリはすべて一時停止中です。接続は Composio に保持されます。",
-      "events": {
-        "title": "{{trigger}} のときに Composio から {{bot}} を呼び出す",
-        "replaceNote": "Composio プロジェクトはすでに別のアドレスにイベントを送信しています。この設定を行うと、イベントは代わりにここへ送信され、そのアドレスには届かなくなります。",
-        "replace": "置き換えて設定",
-        "setUp": "設定する",
-        "byHand": "手動で設定",
-        "done": "✓ 設定しました",
-        "chosenByHand": "Composio で設定",
-        "oneAddressNote": "Orca は接続済みのアカウントで {{trigger}} を有効にします。Composio プロジェクトのイベントは 1 つのアドレスで Orca に届き、それぞれ対象のボットに送られます。"
-      },
       "removeKey": {
         "title": "Composio のキーを削除しますか？",
         "description": "ボットは Composio のアプリを使えなくなります。アプリのサインイン情報は Composio に残ります。",
@@ -33519,13 +32012,6 @@
       "addTool": "追加",
       "checkLimit": "再確認",
       "planLimitDetail": "翌月になるかプランを変更するまで、Composio は呼び出しを停止します。",
-      "byHand": {
-        "copy": "{{bot}} のアドレスをコピーしてください。",
-        "paste": "Composio でプロジェクトの設定を開き、Webhooks を開いて貼り付けてください。",
-        "open": "Composio を開く",
-        "done": "完了",
-        "doneNote": "その後、Orca が {{trigger}} をオンにし、Composio の署名シークレットを保存します。"
-      },
       "disconnectTitle": "{{app}} を切断しますか？",
       "disconnectNote": "{{bot}} は {{app}} を使えなくなります。いつでも再接続できます。",
       "viaComposio": "Composio 経由",
@@ -33545,234 +32031,21 @@
       "tryAgain": "再試行"
     },
     "share": {
-      "none": "なし",
-      "noPurpose": "用途は未設定",
-      "updatedAt": "{{date}} に更新",
-      "upToDate": "最新",
-      "changedSince": "その後ボットに変更あり",
-      "copied": "コピーしました",
-      "linkStatusUnavailable": "共有リンクを確認できませんでした",
-      "linkNoLongerAvailable": "この共有リンクは利用できなくなりました。",
-      "publishedJustNow": "たった今公開",
-      "nextUpdate": "次回の更新",
-      "sameLink": "同じリンクに反映されます。作成済みのコピーはそのままです。",
-      "reload": "再読み込み",
-      "movedHere": "このリンクは別の場所で更新されました。",
-      "updating": "更新中…",
-      "publishing": "公開中…",
-      "previewChanged": "プレビューが変更されました。公開する前に確認してください。",
-      "secretFoundTitle": "シークレットが見つかりました",
-      "secretWhere": "{{flag}}: {{where}} の {{line}} 行目",
       "view": "表示",
-      "goToLine": "行へ移動",
-      "openFailed": "Orca でこのファイルを開けませんでした。",
-      "description": "リンクを知っている人は誰でもコピーを作成できます。",
-      "removeSecret": "公開するにはシークレットを削除してください",
-      "cancel": "キャンセル",
-      "updateLink": "リンクを更新",
-      "publishLink": "リンクを公開",
-      "signInToPublish": "サインインして公開",
-      "cancelSignIn": "サインインをキャンセル",
       "lines": "{{count}} 行",
-      "flagOnLine": "{{flag}}: {{line}} 行目",
-      "memory": "メモリー",
-      "all": "すべて",
-      "previewFile": "{{name}} をプレビュー",
-      "memoryLimit": "最大 {{count}} 個のファイル",
-      "linkCopied": "リンクをコピーしました",
-      "stopped": "{{name}} の共有を停止しました",
-      "webhookNotShared": "Webhook · 共有されません",
-      "commandNotShared": "コマンド · 共有されません",
-      "fileLinkNotShared": "シンボリックリンクまたはハードリンクを含む · 共有されません",
-      "outsideSkill": "{{project}} の外部から",
-      "outsideSkillWith": "{{project}} の外部から · {{description}}",
-      "tooLargeNotShared": "大きすぎます · 共有されません",
-      "unreadableNotShared": "読み取れません · 共有されません",
-      "overLimitNotShared": "スキルの上限を超えています · 共有されません",
-      "notShared": "共有されていません",
-      "setupNote": "設定メモ",
-      "skills": "スキル",
-      "automations": "オートメーション",
-      "tools": "ツール",
-      "includeMemory": "メモリーを含める",
-      "safetyCheck": "安全性チェック",
-      "countOf": "{{all}} 件中 {{picked}} 件",
       "oneLine": "1 行",
-      "soul": "ソウル",
-      "add": "追加",
-      "binaryFile": "テキストではないため表示されません。",
-      "updatedJustNow": "たった今更新",
-      "stopSharing": "共有を停止",
-      "done": "完了",
-      "stopTitle": "{{name}} の共有を停止しますか？",
-      "stopDescription": "リンクは使えなくなります。",
-      "copyLink": "リンクをコピー",
-      "moreActions": "{{name}} のその他の操作",
-      "openLink": "{{name}} のリンクを開く",
-      "loadingLinks": "共有リンクを読み込み中…",
-      "noLinks": "ボットのリンクはありません。ボットの設定から共有してください。",
-      "flag": {
-        "secret": "シークレット",
-        "pipeToShell": "ダウンロードしたスクリプトを実行",
-        "sudo": "管理者として実行",
-        "sendsFile": "ファイルを送信",
-        "hiddenUnicode": "隠し文字",
-        "runnable": "実行可能ファイル"
-      },
-      "secretFound": "シークレット 1 件を検出",
-      "secretsFound": "シークレット {{count}} 件を検出",
-      "oneWarning": "警告 1 件",
-      "warnings": "警告 {{count}} 件",
-      "nothingFound": "検出なし",
-      "whereLine": "{{where}} の {{line}} 行目",
-      "reconnect": "共有するには、もう一度 Orca にサインインしてください。",
-      "signIn": "共有するには Orca にサインインしてください。",
-      "receive": {
-        "fromLinkMenu": "リンクから…",
-        "fromLink": "リンクから",
-        "pasteDescription": "共有されたリンクを貼り付けてください。",
-        "link": "リンク",
-        "continue": "続行",
-        "have": "このボットはすでにあります",
-        "haveDetail": "{{name}} · {{date}} に作成",
-        "close": "閉じる",
-        "open": "開く",
-        "stopped": "このリンクは使えなくなりました",
-        "stoppedDetail": "共有した人に新規リンクを依頼してください。",
-        "origin": "{{who}} のリンクから",
-        "originAnonymous": "共有リンクから",
-        "back": "戻る",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
-      },
-      "review": {
-        "reviewAgain": "再確認",
-        "oneFlag": "{{summary}}: {{where}} の {{flag}}",
-        "updated": "{{who}} がこのボットを更新しました。もう一度確認してください。",
-        "theSharer": "共有者",
-        "notNow": "後で",
-        "createBot": "ボットを作成…",
-        "accounts": "接続するアカウント",
-        "leftOut": "除外されたもの",
-        "none": "なし",
-        "oneNote": "メモ 1 件",
-        "notes": "メモ {{count}} 件",
-        "off": "オフ",
-        "suggested": "提案 · {{when}}",
-        "contact": "{{host}} への接続を許可",
-        "files_one": "{{count}} ファイル",
-        "files_other": "{{count}} ファイル",
-        "flagLine": "{{flag}}: {{line}} 行目",
-        "byline": "{{who}} · {{date}} · 未確認",
-        "someone": "誰か",
-        "notIncluded": "含まれません",
-        "memoryIndex": "メモリーのインデックス（共有メモを含む）"
-      },
-      "notIncluded": "含まれないもの",
-      "copy": {
-        "viewOriginal": "オリジナルを表示",
-        "originalGone": "利用できなくなりました",
-        "copiedFrom": "{{who}} からコピー",
-        "sharedBy": "{{who}} が共有"
-      },
-      "error": {
-        "blocked": "共有される内容にシークレットが見つかりました。削除してから、もう一度お試しください。",
-        "noteSecret": "設定メモにシークレットが含まれているようです。削除してから、もう一度お試しください。",
-        "expired": "この共有プレビューは期限切れです。「ボットを共有…」をもう一度開いてください。",
-        "prepareAgain": "その間に別のウィンドウからこのボットが共有されました。「ボットを共有…」をもう一度開いてください。",
-        "stopped": "このリンクは停止されました。公開すると新規リンクが作成されます。",
-        "moved": "このリンクは別の場所で更新されました。確認するには「ボットを共有…」をもう一度開いてください。",
-        "unavailable": "Orca Cloud はまだボットの共有に対応していません。",
-        "avatarRefused": "Orca Cloud がボットの画像を受け付けませんでした。別の画像を選んでから、もう一度お試しください。",
-        "tooLarge": "このボットは大きすぎて共有できません。メモリーやスキルの一部を除外してから、もう一度お試しください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
-        "newerSchema": "この共有ボットを開くには、Orca をアップデートしてください。",
-        "packageInvalid": "この共有ボットを開けませんでした。共有した人に新しいリンクを依頼してください。"
-      },
-      "duplicateSkill": "同名のスキルが {{folder}} にあります · 共有されません",
-      "invite": {
-        "invitedYou": "{{owner}} さんから招待されました",
-        "view": "招待を表示",
-        "sharedWithYou": "{{owner}} さんがあなたと共有しました",
-        "uses": "使用サービス",
-        "ownWorkspace": "{{owner}} さんのコンピュータ上に自分専用のチャット、ターミナル、ブラウザタブを持ち、{{owner}} さんのアカウントを使います。",
-        "everyoneSeesChats": "アクセスできる全員が {{name}} のすべてのチャットを見られます。",
-        "pausesThere": "そのコンピュータがオフの間は一時停止します。"
-      },
-      "shareBot": "ボットを共有…",
-      "manageSharing": "共有を管理…",
-      "isShared": "{{name}} は共有されています",
-      "manageLinks": "リンクを管理",
-      "shareCopy": "コピーを送信…",
       "sharedBy": "{{name}} が共有",
-      "sharedWith": "{{names}} と共有中",
-      "ownersComputer": "{{name}} さんのコンピューター",
-      "requestFailed": "リクエストに応答できませんでした。もう一度お試しください。",
-      "accept": "承認",
-      "decline": "辞退"
+      "ownersComputer": "{{name}} さんのコンピューター"
     },
     "host": {
-      "errors": {
-        "signedOut": "{{service}} を接続するには、{{host}} で Orca Cloud にサインインしてください。",
-        "accountChanged": "{{host}} の Orca のサインインが変わりました。もう一度始めてください。",
-        "accountChangedHere": "このコンピュータの Orca のサインインが変わりました。もう一度始めてください。",
-        "notRouted": "{{host}} では、{{service}} のページを Orca のブラウザで開く必要があります。{{host}} に再接続してから、もう一度始めてください。"
-      },
       "thisComputer": "このコンピュータ",
       "pageUnrouted": "{{host}} に接続できないため、そのブラウザでこのページを開けません。{{host}} に再接続してから、もう一度お試しください。",
       "createBotToConnect": "接続するには {{host}} でボットを作成してください。",
       "botWorkspaceUnavailable": "この Agent のワークスペースは現在ここで利用できないため、そこでページを開けません。",
       "signIn": {
-        "copied": "リンクをコピーしました。",
-        "copyLink": "リンクをコピー",
-        "cancel": "キャンセル",
-        "again": "{{host}} の Orca に再サインイン",
-        "start": "{{host}} でサインイン",
-        "trust": "{{host}} とペアリングした人は誰でも、そのアカウントのコネクターを使えます。",
-        "updateFirst": "{{host}} の Orca を更新してから、ここからサインインさせてください。",
-        "unconfigured": "{{host}} の Orca は Orca Cloud へのサインイン機能なしでビルドされています。サインインするには、そこに Orca のリリースビルドをインストールしてください。",
-        "unread": "{{host}} の Orca のサインイン情報を読み取れませんでした。",
         "readAgain": "再試行",
-        "waitingFirstSystemBrowser": "ブラウザーで {{host}} が使用する Orca アカウントにログインしてください。ページに {{code}} が表示されていることを確認してください。",
-        "waitingSystemBrowser": "ブラウザーで承認してください。ページに {{code}} が表示されていることを確認してください。",
-        "otherSite": "サーバーが別のサイトのサインインリンクを送信したため、開きませんでした。",
         "openBrowserFailed": "ブラウザーを開けませんでした。もう一度お試しください。"
-      },
-      "notice": {
-        "notReachingHost": "Slack、Linear、GitHub からのメッセージやイベントが {{host}} のボットに届いていません。",
-        "notReaching": "Slack、Linear、GitHub からのメッセージやイベントが {{name}} に届いていません。",
-        "updateNeeded": "ここから {{name}} のコネクターを設定するには、{{host}} の Orca を更新してください。",
-        "unreachable": "{{host}} は Orca Cloud に接続できません。",
-        "cantSave": "{{host}} は Orca のサインインを保存できません：{{reason}}",
-        "cantSaveNext": "{{host}} でキーチェーンのロックを解除するか設定し、そこで Orca を再起動してから、ここでサインインさせてください。",
-        "lapsed": "{{host}} で、{{email}} による Orca へのサインイン状態が変わりました。",
-        "lapsedNoEmail": "{{host}} の Orca のサインインが変わりました。",
-        "signedOut": "{{host}} は Orca からサインアウトしています。",
-        "linksBelong": "{{name}} のコネクターは {{email}} のものです。",
-        "signedOutFirst": "{{host}} は Orca からサインアウトしているため、{{name}} はまだ Slack、Linear、GitHub を使えません。",
-        "linksBelongElsewhere": "{{name}} のコネクターは別の Orca アカウントのものです。"
       }
-    },
-    "cloudSignIn": {
-      "automationScheduledOnly": "スケジュールでのみ実行されます。Orca からサインアウトしている間、イベントは一時停止されます",
-      "automationPaused": "Orca からサインアウト中は一時停止",
-      "botOff": "Orca からサインアウト中 · Slack、イベント、共有はオフ",
-      "accessRequests": "アクセスリクエストには Orca へのサインインが必要です。",
-      "signIn": "サインイン",
-      "slack": "Slack は Orca Cloud 経由で接続されます。続行するには Orca にサインインしてください。",
-      "github": "GitHub は Orca Cloud 経由で接続されます。続行するには Orca にサインインしてください。",
-      "linear": "Linear は Orca Cloud 経由で接続されます。続行するには Orca にサインインしてください。",
-      "cancel": "キャンセル",
-      "paused": "サインアウト中は一時停止",
-      "needsSignIn": "サインインが必要",
-      "toldBot": "Orca Cloud にサインインしました。",
-      "signedIn": "Orca にサインイン済み",
-      "continue": "続行",
-      "webhooksChat": "Webhook には Orca Cloud へのサインインが必要です。サインインしたら作成します。",
-      "eventsChat": "{{source}} のイベントには Orca Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
-      "webhooksHostChat": "Webhook には {{host}} の Orca Cloud へのサインインが必要です。サインインしたら作成します。",
-      "eventsHostChat": "{{source}} のイベントには {{host}} の Orca Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
-      "webhooksNotReaching": "Orca Cloud から {{name}} に接続できないため、まだ Webhook を作成できません。",
-      "discord": "Discord には Orca Cloud 経由で接続します。続行するには Orca にサインインしてください。"
     },
     "tabs": {
       "homeDetail": "ホーム：ボットのメインチャット。メモリー、オートメーション、他の人からのリクエストはここに届きます。",
@@ -33793,7 +32066,6 @@
       "computerFoot": "コネクター、ツール、ファイルはこのコンピュータにあります。",
       "pairedServer": "ペアリング済みサーバー · このボットのチャット、ツール、オートメーションを実行します",
       "thisComputerDetail": "このコンピュータ",
-      "orcaAccount": "Orca アカウント",
       "folder": "フォルダー",
       "copyPath": "パスをコピー",
       "topicFiles": "トピックファイル",
@@ -33811,11 +32083,9 @@
       "backToItems": "ホームに戻る",
       "backToBots": "Bots に戻る",
       "crumb": "ボットの設定",
-      "sharing": "共有",
       "reading": "{{file}} を読み込み中…",
       "soulLeaveDescription": "移動する前に、編集内容を保持するか、ファイルを現在の状態のまま使用してください。",
       "openFileFailed": "{{name}} のフォルダーを開けませんでした。",
-      "accountChecking": "確認中…",
       "noHome": "{{name}} のソウルとメモリーはここでは開けません。{{path}} のフォルダーに保存されています。",
       "unreadOffline": "{{host}} がオンラインに戻ると {{file}} が開きます。",
       "items": "項目",
@@ -33835,8 +32105,6 @@
       },
       "youAndOthers_one": "あなたと他 {{count}} 人",
       "youAndOthers_other": "あなたと他 {{count}} 人",
-      "shareAction": "共有",
-      "sharingOn": "オン",
       "tidyUpShort": {
         "day": "毎日",
         "sevenDays": "7 日ごと"
@@ -34227,134 +32495,12 @@
       "lostLogin": "保存されたサインイン情報またはキーがありません"
     },
     "teamShare": {
-      "shareWithTeammates": "チームメイトと共有…",
-      "addLabel": "メンバーを追加",
-      "done": "完了",
-      "emailNotSent": "メールは未送信です",
-      "invite": "{{email}} を招待",
-      "inviteActions": "{{name}} の招待操作",
-      "invited": "招待済み",
-      "noMatch": "{{query}} に一致する結果はありません",
-      "owner": "オーナー",
-      "peopleWithAccess": "アクセス権のあるメンバー",
-      "remove": "削除",
-      "removePerson": "{{name}} を削除",
-      "resendInvite": "招待を再送信",
-      "suggestions": "候補",
-      "thisComputer": "このコンピューター",
-      "title": "{{name}} を共有",
-      "you": "{{name}}（自分）",
-      "declined": "辞退済み",
-      "personActions": "{{name}} の操作",
-      "shareAgain": "再度共有",
-      "cancel": "キャンセル",
-      "shareStaged": "共有",
-      "discardOne": "{{name}} にアクセス権は付与されません。",
-      "discardMany": "これらのメンバーにアクセス権は付与されません。",
-      "discard": "破棄",
-      "keepEditing": "編集を続ける",
-      "discardTitleOne": "招待を破棄しますか？",
-      "discardTitleMany": "{{count}} 件の招待を破棄しますか？",
-      "removeAccess": {
-        "title": "{{name}} のアクセス権を削除しますか？",
-        "body": "{{firstName}} は {{agent}} へのアクセス権を失い、デバイスは切断されます。このコンピューター上のワークスペースとターミナルは閉じられ、作成したオートメーションは一時停止されます。チャット履歴は残ります。",
-        "confirm": "アクセス権を削除"
-      },
-      "addPlaceholderOrca": "メールアドレスまたは Orca アカウント",
-      "namesAnd": "、",
-      "namesAndOneOther": "{{first}}、{{second}}、他 1 人",
-      "namesAndOthers": "{{first}}、{{second}}、他 {{count}} 人",
-      "accessWarning": "共有相手は {{name}} を通じて {{host}} とアカウントを同じ権限で使用できます。",
-      "back": "戻る",
-      "give": {
-        "files": "コマンドを実行し、すべてのファイルを変更する",
-        "accounts": "GitHub や Google などのアカウントを使用する",
-        "chats": "自分のものを含め、{{name}} のすべてのチャットを読む",
-        "titleOne": "このコンピューターの {{name}} へのアクセス権を {{person}} に付与しますか？",
-        "titleMany": "このコンピューターの {{name}} へのアクセス権を {{count}} 人に付与しますか？",
-        "confirm": "アクセス権を付与",
-        "warning": "このコンピューター上でオーナーと同じアクセス権が付与されます。"
-      },
-      "teammate": "チームメンバー"
-    },
-    "sharingPage": {
-      "teammates": "チームメイト",
-      "add": "追加",
-      "copyLink": "コピーを共有",
-      "createCopyLink": "コピー用リンクを作成",
-      "anyoneCanCopy": "リンクを知っている人は誰でもコピーを作成できます",
-      "linkActions": "リンクの操作",
-      "changeIncluded": "含める内容を変更…",
-      "stopSharing": "共有を停止…",
-      "allYourLinks": "すべてのリンク",
-      "alreadyUpToDate": "リンクはすでに最新です"
+      "owner": "オーナー"
     },
     "discord": {
-      "errors": {
-        "capacityReached": "現在、Orca をこれ以上 Discord サーバーに追加できません。しばらくしてからもう一度お試しください。",
-        "off": "Discord はまだ利用できません。",
-        "notAllowed": "この Orca アカウントではまだ Discord を利用できません。",
-        "notLinked": "先に Discord アカウントを連携してから、もう一度お試しください。",
-        "notInstalled": "その Discord サーバーに Orca がインストールされていません。",
-        "notConnected": "その Discord サーバーはすでに接続解除されています。",
-        "notAMember": "連携した Discord アカウントでそのサーバーに参加している必要があります。",
-        "replaced": "Discord へのサインインが完了しませんでした。新しいサインイン操作で上書きされた可能性があります。最初からやり直してください。",
-        "wrongAccount": "このサインインは別の Orca アカウントから開始されました。現在のアカウントで Discord を連携し直してください。",
-        "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
-        "unavailable": "Discord から応答がありませんでした。もう一度お試しください。",
-        "signedOut": "Discord を接続するには Orca Cloud にサインインしてください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。"
-      },
       "setup": {
-        "preview": {
-          "ask": "今日のデプロイを要約して",
-          "label": "Discord チャンネルで {{command}} をメンションして {{name}} に質問します。例:「{{example}}」",
-          "now": "たった今",
-          "you": "あなた"
-        },
-        "title": "{{name}} を Discord に追加",
-        "workspaceCap": "{{name}} は Linear、GitHub、Discord で共通のコネクターワークスペース枠を {{limit}} 件中 {{used}} 件使用しています（Discord のダイレクトメッセージにも 1 枠を使用します）。別のサーバーを追加する前に、ワークスペースを 1 件削除してください。",
-        "isOn": "{{name}} は Discord に追加済みです",
-        "connectTitle": "Discord を接続",
-        "checking": "Discord を確認中…",
         "close": "閉じる",
-        "retry": "再試行",
-        "tryIt": "Orca がアクセスできるチャンネルで試す",
-        "doneNote": "現在 {{name}} に依頼できるのは自分だけです。「コネクター」から、いつでもユーザーや Discord のロールを追加できます。",
-        "finish": "完了",
-        "copyInvite": "招待リンクをコピー",
-        "inviteNoteUntil": "{{time}} まで 1 回だけ使えます。Orca は認識できないサーバーから自動的に退出します。",
-        "stillWaiting": "Discord へのインストールを待機中…",
-        "waitingInstall": "Discord でサーバーへの Orca の追加を完了してください…",
-        "newLink": "新しいリンクを取得",
-        "step1Title": "Discord アカウントを連携",
-        "step1Desc": "普段お使いのブラウザーで Discord にサインインすると、Orca が {{name}} の所有者の Discord アカウントを確認できます。この手順は本人のみが行えます。",
-        "step2Title": "Discord に追加",
-        "step2Desc": "サーバーに Orca アプリをインストールするか、サーバー管理者に 1 回限りの招待リンクを共有してください。",
-        "existingServers": "インストール済みのサーバー",
-        "addToServer": "追加",
-        "step2InviteHint": "この招待リンクは Orca アプリのインストール専用です。Discord アカウントは連携されません。自分で承認するか、サーバー管理者に 1 回限りの招待リンクを送ってください。",
-        "preparingLink": "招待リンクを準備中…",
-        "addToDiscord": "Discord に追加",
-        "linkButton": "Discord を連携",
         "done": "完了"
-      },
-      "connect": {
-        "linked": "Discord を連携しました。",
-        "waiting": "ブラウザーで Discord の連携を完了してください…"
-      },
-      "howToAsk": "チャンネルで <code>@Orca</code> とメンションするとスレッドが始まります。直接選ぶには <code>@Orca {{handle}}</code> とメンションしてください。やり取りは同じスレッドで続けられます。",
-      "connection": {
-        "installedBy": "{{name}} がインストール",
-        "yourDefaultHere": "このサーバーでのデフォルトの応答先：{{name}}",
-        "removeSharedNote": "{{server}} のユーザーは {{name}} に依頼できなくなり、このサーバーで設定した Discord ユーザーとロールも解除されます。アカウントと {{server}} の接続は維持されます。他のコンピューターで使用していなければ、「設定 › Discord」で接続を解除できます。",
-        "removeLastNote": "{{server}} のユーザーは {{name}} に依頼できなくなり、このサーバーで設定した Discord ユーザーとロールも解除されます。{{server}} とアカウントの接続を解除します。別の Orca アカウントが使用している場合、Orca はサーバーに残ります。",
-        "removeConfirm": "削除",
-        "disconnectRetryHint": "{{error}} 「設定 › Discord」から {{server}} の接続解除を再試行できます。",
-        "finishSetup": "設定を完了",
-        "unlinked": "{{server}} で応答できるようにするには、Discord アカウントを連携してください。",
-        "notInstalled": "{{server}} に Orca がインストールされていません。",
-        "keptOnOtherComputer": "別のコンピューターで使用中のため、{{server}} との接続を維持しました。"
       },
       "whoCanAsk": {
         "deletedRole": "削除済みのロール",
@@ -34362,38 +32508,8 @@
         "roleNote": "{{server}} で {{roles}} が付与されているユーザーは、{{name}} に依頼してそのツールを使えます。承認は引き続き {{owner}} が行う必要があります。",
         "addOneRole": "ロールを 1 件追加",
         "addSelected": "{{count}} 件追加",
-        "searchIn": "{{server}} の Discord ロールやユーザーを検索",
-        "rolesHeading": "Discord ロール",
-        "peopleIn": "{{server}} で確認済みのユーザー",
-        "add": "ユーザーや Discord ロールを追加",
-        "noMatch": "「{{query}}」に一致するロールやユーザーが見つかりません",
-        "noMatchDetail": "{{server}} の Discord ロールと、Orca が確認済みのユーザーを追加できます。それ以外のユーザーには、オーナーに問い合わせるよう返信されます。",
-        "outsiders": "{{server}} のその他のユーザーには、オーナーに問い合わせるよう返信されます。",
-        "needsSetup": "設定を完了して Discord を連携し、{{server}} に Orca をインストールしてから、ここでロールやユーザーを選択してください。",
         "you": "自分"
-      },
-      "account": {
-        "title": "Discord",
-        "descriptionOnHost": "{{host}} で名前を指定せずに @Orca とメンションしたときに使うデフォルトの応答先です。",
-        "description": "名前を指定せずに @Orca とメンションしたときに使うデフォルトの応答先です。サーバーごととダイレクトメッセージ用に設定できます。",
-        "disconnectTitle": "{{server}} との接続を解除しますか？",
-        "disconnectNote": "Orca アカウントと {{server}} の接続を解除します。同じアカウントを使う他のコンピューターで使用していないことを確認してください。別の Orca アカウントが使用している場合、Orca はサーバーに残ります。",
-        "disconnect": "接続を解除",
-        "dmAndFallback": "ダイレクトメッセージと予備の応答先",
-        "linkedAs": "@{{username}} として連携済み",
-        "globalDefaultLabel": "ダイレクトメッセージと個別設定がない場合のデフォルト応答先",
-        "noBotsInServer": "このサーバーにボットはありません",
-        "yourDefaultHere": "このサーバーでのデフォルトの応答先",
-        "serverDefaultLabel": "{{server}} でのデフォルトの応答先",
-        "linkFromApp": "{{host}} とペアリングしたコンピューターの Orca から Discord を連携してください。",
-        "unlinked": "「コネクター」または「設定 › アカウント › 連携済みアカウント」から Discord を追加して、アカウントを連携してください。"
-      },
-      "signOut": {
-        "title": "@{{username}} として連携中の Discord からサインアウトしますか？",
-        "one": "現在 Discord では {{bots}} が応答します。サインアウトすると、@{{username}} として再度サインインするまで応答が停止します。",
-        "many": "現在 Discord では {{bots}} が応答します。サインアウトすると、@{{username}} として再度サインインするまで、すべて応答が停止します。"
-      },
-      "setupTitle": "Discord を設定"
+      }
     },
     "connectorBrowser": {
       "openIn": "次で開く…",
@@ -34407,15 +32523,6 @@
       "copyLinkDetail": "別のブラウザーや別のデバイスで開きます。"
     },
     "people": {
-      "tab": "メンバー",
-      "search": "メンバーを検索",
-      "youOwner": "自分 · オーナー",
-      "viewTabs": "タブを表示",
-      "removeAccess": "アクセス権を削除…",
-      "noMatch": "一致するメンバーはいません。",
-      "newSinceLooked": "前回確認以降の新着",
-      "emptyNote": "チームメンバーはこのコンピューター上で動作する {{name}} 専用のワークスペースを使用します。作業内容はオーナーからも確認できます。",
-      "shareButton": "共有",
       "viewing": "{{name}} さんのワークスペースを表示中",
       "back": "戻る",
       "backTip": "戻る（Esc）",
@@ -34448,7 +32555,6 @@
         "webhookError": "既存の Webhook を切断できませんでした。接続を確認して、もう一度お試しください。",
         "privacyHint": "グループで使用するには、<code>@BotFather</code> で Group Privacy をオフにする（<code>/setprivacy</code>）か、{{name}} をグループ管理者にしてください。",
         "done": "完了",
-        "signedOutError": "Telegram を接続するには Orca Cloud にサインインしてください。",
         "useToken": "代わりに BotFather トークンを使用",
         "tokenLead": "{{link}} でボットを作成し、トークンを貼り付けてください。",
         "tokenLabel": "ボットトークン",
@@ -34561,12 +32667,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "App Secret を貼り付け",
-        "storageNote": "{{host}} に保存され、Orca Cloud には送信されません。接続後、残りのコンソール手順が表示されます。",
+        "storageNote": "{{host}} に保存されます。接続後、残りのコンソール手順が表示されます。",
         "connect": "接続",
         "copyPairingCode": "ペアリングメッセージをコピー",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "アプリの所有者であることを確認するため、{{service}} で {{name}} にこのメッセージをダイレクトメッセージで送信してください。",
-        "updateStorageNote": "{{host}} に保存され、Orca Cloud には送信されません。",
+        "updateStorageNote": "{{host}} に保存されます。",
         "saveAndReconnect": "保存して再接続",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> を開き、新しい <strong>App Secret</strong> を下に貼り付けてください。別のアプリを使う場合は、このコネクターを削除してもう一度設定してください。"
       },
@@ -34659,10 +32765,6 @@
         "denied": "アクセスが許可されませんでした。このタブは閉じて構いません。",
         "expired": "このサインインは期限切れになりました。Orca からやり直してください。"
       }
-    },
-    "sharedAgents": {
-      "ownerOffline": "{{ownerName}} のコンピュータはオフラインです",
-      "unshared": "この Agent の共有は解除されました。"
     },
     "windowMenu": {
       "busy": "ボットはすでにウィンドウ間で移動中です。",
@@ -34770,7 +32872,7 @@
     "homeAgentSwitch": {
       "title": "{{name}} を {{agent}} に切り替えますか？",
       "action": "{{agent}} に切り替える",
-      "body": "このチャット、新しいチャット、オートメーションは {{agent}} を使用します。他のチャットと Slack スレッドは変わりません。"
+      "body": "このチャット、新しいチャット、オートメーションは {{agent}} を使用します。他のチャットは変わりません。"
     },
     "followUpsChangeNotice": {
       "title": "新機能：ボットがメッセージを早めに読みます",
@@ -35113,8 +33215,6 @@
     "more": "その他",
     "customize": "カスタマイズ",
     "pageRegion": "ページ",
-    "account": "アカウント",
-    "signIn": "サインイン",
     "activity": "アクティビティ",
     "activityNew": "新しいアクティビティ",
     "autoHide": "レールを自動で隠す",
@@ -35183,13 +33283,10 @@
     }
   },
   "activityInbox": {
-    "accessRequest": "{{name}} がアクセスをリクエストしました",
-    "accessContext": "アクセスリクエスト · {{source}}",
     "caughtUp": "すべて確認済みです",
     "caughtUpDetail": "返信待ちの Agent、対応が必要なボットのタスク、完了した作業がここに表示されます。実行中の Agent はワークスペースカードに表示されます。",
     "itemNeedsYou": "要対応",
     "itemNoLongerNeedsYou": "対応不要になりました",
-    "accessContextExpires": "アクセスリクエスト · {{source}} · 残り {{left}}",
     "toDo": "要対応",
     "rowCount_other": "{{count}} 件",
     "openInBotMacHint": "ボットで開く（⌘+クリック）",
@@ -35390,34 +33487,6 @@
       "detail": "完了するには Orca を開き直してください。",
       "switchedTitle": "プロファイルを切り替えました",
       "movedTitle": "プロジェクトを移動しました"
-    },
-    "auth": {
-      "errors": {
-        "differentAccount": "保存されているサインイン情報は別の Orca アカウントのものです。再度サインインしてください。"
-      }
-    },
-    "session": {
-      "errors": {
-        "unsupportedFormat": "サポートされていないセッション形式です。",
-        "savedByHeadlessServer": "この Orca アカウントのサインインは Orca ヘッドレスサーバーによって保存されました。ここで再度サインインしてください。",
-        "savedByDesktopApp": "この Orca アカウントのサインインは Orca アプリによって保存されました。このサーバーで再度サインインしてください。",
-        "osEncryptionUnavailable": "OS による暗号化が利用できません。",
-        "invalidSavedSession": "保存されたセッションが無効です。",
-        "unsafeFormat": "安全でないセッション形式です。",
-        "readFailed": "保存された Orca アカウントセッションを読み取れませんでした（読み取り失敗）。",
-        "decryptFailed": "保存された Orca アカウントセッションを復号できませんでした。"
-      }
-    },
-    "managedPolicy": {
-      "errors": {
-        "allowedOrgIdsWithoutSignIn": "requireSignIn が false の場合、allowedOrgIds は設定できません。",
-        "invalidAllowedOrgIds": "管理ポリシーの allowedOrgIds の値が無効です。",
-        "invalidDisableTelemetry": "管理ポリシーの disableTelemetry の値が無効です。",
-        "invalidOfflineGraceHours": "offlineGraceHours は 1 から {{max}} までの整数である必要があります。",
-        "invalidRequireSignIn": "管理ポリシーの requireSignIn の値が無効です。",
-        "invalidSsoDomainHint": "管理ポリシーの ssoDomainHint の値が無効です。",
-        "notObject": "管理ポリシーは JSON オブジェクトまたは辞書である必要があります。"
-      }
     }
   },
   "auth": {
@@ -35426,24 +33495,12 @@
       "returnAndTryAgain": "Orca に戻って再試行してください。",
       "closeTabReturnOrca": "このタブを閉じて Orca に戻ってください。",
       "nothingToFinish": "ここで完了する操作はありません。Orca に戻ってください。",
-      "notForThisOrca": "このサインインはこの Orca 用ではありません。Orca に戻って再試行してください。",
       "stoppedWaiting": "Orca はこのサインインの待機を終了しました。Orca に戻って再度サインインしてください。",
       "alreadyReturned": "このサインインはすでに処理済みです。Orca に戻ってください。",
       "htmlLang": "ja",
       "closeTabReturnApp": "このタブを閉じてアプリに戻ってください。",
-      "orcaCancelled": "Orca サインインがキャンセルされました",
-      "orcaFailed": "Orca のサインインを完了できませんでした",
-      "tryAgainWithError": "Orca に戻って再試行してください。（{{error}}）",
-      "invalidOrcaResponse": "Orca サインインの応答が無効です。",
-      "orcaCancelledMessage": "Orca サインインがキャンセルされました。",
-      "orcaFailedTryAgain": "Orca サインインに失敗しました。Orca に戻って再試行してください。",
       "checkInOrca": "サインインが完了したか確認するため、Orca に戻ってください。",
       "finishingInOrca": "Orca で完了処理中"
-    }
-  },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "{{source}} にサインインしました"
     }
   },
   "crashReporting": {
@@ -35576,9 +33633,6 @@
     "antigravityKeychainUnanswered": "キーチェーンから応答がありませんでした。ロックを解除してからもう一度お試しください。",
     "antigravityKeychainDenied": "キーチェーン内の agy のログイン情報への Orca のアクセスが拒否されました。アカウントを表示または切り替えるには、確認時にアクセスを許可してください。",
     "antigravityMultipleSignInRequests": "Antigravity が複数の Google サインインリクエストを開始しました。",
-    "orcaAccountCertificateFailed": "Orca はサインインサーバーの証明書を検証できませんでした（{{code}}）。ネットワークまたはプロキシの設定を確認してください。",
-    "orcaAccountOrgPolicyInvalid": "このデバイスの組織ポリシーが無効です（{{error}}）。IT 管理者に連絡してください。",
-    "orcaAccountOrgNotApproved": "このデバイスは組織によって管理されています。承認された組織に属するアカウントでサインインしてください。",
     "gitAmInProgress": "コミットする前に、進行中の git am を完了するか中止してください。",
     "noMergeInProgress": "進行中のマージはありません。",
     "rebaseStateChanged": "確認中にリベースの状態が変更されました。",

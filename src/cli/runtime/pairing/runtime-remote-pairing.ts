@@ -1,3 +1,4 @@
+import { isRuntimeRelayEndpoint } from '../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import {
   pairedRuntimeConnectionFromOffer,
   type PairedRuntimeConnection
@@ -13,6 +14,12 @@ export async function resolveRemoteConnection(
   environmentSelector: string | null
 ): Promise<PairedRuntimeConnection | null> {
   const connection = await resolvePairedConnection(userDataPath, pairingCode, environmentSelector)
+  if (connection && isRuntimeRelayEndpoint(connection.endpoint)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Pair this host using a direct address or SSH.'
+    )
+  }
   if (connection) {
     // Why: the CLI and the desktop app share which hosts have proven E2EE v2.
     configureRemoteRuntimeE2EEV2HostLatch(userDataPath)
@@ -40,10 +47,10 @@ async function resolvePairedConnection(
     return null
   }
   const pairing = parsePairingCode(pairingCode)
-  if (!pairing) {
+  if (!pairing || pairing.relay) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Invalid remote pairing code. Expected an orca://pair?... URL or bare pairing payload.'
+      'Invalid remote pairing code. Expected an orcax://pair?... URL or bare pairing payload.'
     )
   }
   return pairedRuntimeConnectionFromOffer(pairing)

@@ -11,8 +11,7 @@ describe('saved tab order', () => {
       'usage',
       'agents',
       'activity',
-      'automations',
-      'artifacts'
+      'automations'
     ])
   })
 
@@ -23,17 +22,16 @@ describe('saved tab order', () => {
       'usage',
       'activity',
       'automations',
-      'tasks',
-      'artifacts'
+      'tasks'
     ])
   })
 
   it('keeps an unlisted destination in its place when the listed ones move', () => {
     expect(
       withListedOrder(
-        ['bots', 'agents', 'usage', 'activity', 'artifacts', 'automations', 'tasks'],
-        ['tasks', 'bots', 'agents', 'usage', 'activity', 'automations']
+        ['bots', 'agents', 'usage', 'activity', 'automations', 'tasks'],
+        ['tasks', 'bots', 'agents', 'usage', 'activity']
       )
-    ).toEqual(['tasks', 'bots', 'agents', 'usage', 'artifacts', 'activity', 'automations'])
+    ).toEqual(['tasks', 'bots', 'agents', 'usage', 'automations', 'activity'])
   })
 })

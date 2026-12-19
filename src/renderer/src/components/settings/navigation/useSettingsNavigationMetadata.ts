@@ -31,8 +31,6 @@ import {
   getOptInOnlyExperimentVisibility,
   type OptInOnlyExperimentVisibility
 } from '../advanced/experimental-search'
-import { isOrcaAccountSelfDeleteAvailable } from '../../../../../shared/orca-profiles/account-deletion'
-import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { isUpdateDelaySettingVisible } from '../updates/updates-search'
 import { isZcodeCliSetupVisible } from '../agents/launch/zcode-cli-setup-search'
 import { isLocalNotificationsPaneVisible } from '../notifications/notifications-search'
@@ -86,11 +84,6 @@ export function useSettingsNavigationMetadata(
   const isWindows = isWindowsUserAgent()
   const isWebClient = isWebClientLocation()
   const isLinearConnected = useLinearProviderConnected()
-  const accountSelfDeleteAvailable = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      !isWebClient && isOrcaAccountSelfDeleteAvailable(orcaProfileAuthStatus)
-  )
   const defaultWorktreeHostAvailable = useAppStoreFields(
     ['runtimeEnvironments', 'sshTargetLabels', 'settings'],
     (state) =>
@@ -116,12 +109,7 @@ export function useSettingsNavigationMetadata(
     pickedHost,
     defaultHost: runtimeTarget
   })
-  const showUpdateDelay = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], (state) =>
-    isUpdateDelaySettingVisible(
-      state.settings,
-      getOrcaCloudTeamCapabilities(state.orcaProfileAuthStatus)?.teamPolicy
-    )
-  )
+  const showUpdateDelay = useAppStoreKey('settings', isUpdateDelaySettingVisible)
   const showRemoteServerUpdates = useAppStoreKey(
     'remoteServerUpdates',
     (remoteServerUpdates) => remoteServerUpdates.size > 0
@@ -164,7 +152,6 @@ export function useSettingsNavigationMetadata(
               showAgentDashboardExperiment: optInOnlyExperiments.agentDashboard,
               showBunAotRuntimeExperiment: optInOnlyExperiments.bunAotRuntime,
               isLinearConnected,
-              accountSelfDeleteAvailable,
               mcpServersAvailable,
               defaultWorktreeHostAvailable,
               promptCacheTimerEnabled,
@@ -205,7 +192,6 @@ export function useSettingsNavigationMetadata(
       optInOnlyExperiments.agentDashboard,
       optInOnlyExperiments.bunAotRuntime,
       isLinearConnected,
-      accountSelfDeleteAvailable,
       mcpServersAvailable,
       defaultWorktreeHostAvailable,
       promptCacheTimerEnabled,

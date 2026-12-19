@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { matchesHostCopy } from '../../shared/host-copy/host-copy'
 import { HostCopyError } from '../../shared/host-copy/host-copy-error'
-import { serveLoopbackCallback } from '../orca-profiles/cloud-auth/loopback-callback'
+import { serveLoopbackCallback } from '../auth/oauth/loopback-callback'
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('./google-sign-in-run', async (importOriginal) => ({

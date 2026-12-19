@@ -78,13 +78,10 @@ export function MobileHomeDesktopRow(props: {
   const t = useMobileTranslation()
   const credentialUnavailable = props.credentialStatus === 'temporarily-unavailable'
   const credentialMissing = props.credentialStatus === 'missing'
-  // No Relay is no evidence of an old desktop: current desktops make LAN-only pairings that never gain it.
-  // Its why lives in the long-press sheet; the row says it in three words.
   // A Tailscale address keeps its "check Tailscale" hint: it may reach from anywhere.
   const sameNetworkOnly =
     props.verdict.kind === 'unreachable' &&
     !props.verdict.hint &&
-    !props.host.relay &&
     !credentialMissing &&
     props.credentialStatus !== 'temporarily-unavailable'
   const connected = props.state === 'connected' && !credentialUnavailable && !credentialMissing
@@ -110,9 +107,6 @@ export function MobileHomeDesktopRow(props: {
     : credentialUnavailable
       ? t('components.hostCard.unlockHint', 'Unlock your phone, then tap to retry')
       : null
-  // The verdict's own second line (what to check on the desktop); credential copy wins.
-  const verdictDetail =
-    credentialHint === null && 'detail' in props.verdict ? (props.verdict.detail ?? null) : null
   // A relayed server whose rows can't be sent in one reply: its agents aren't listed, so say why.
   const tooLarge = (connected ? (props.worktreeInfo?.tooLargeHosts ?? []) : []).map((server) => ({
     key: server.hostId,
@@ -122,7 +116,7 @@ export function MobileHomeDesktopRow(props: {
   }))
   // Keyed by what each line is about, so two servers sharing a label never collide.
   const details = [
-    ...[credentialHint, verdictDetail].flatMap((text) => (text ? [{ key: text, text }] : [])),
+    ...[credentialHint].flatMap((text) => (text ? [{ key: text, text }] : [])),
     ...tooLarge
   ]
   const statusLine = connected && worktreeSummary.visual ? worktreeSummary.visual : statusLabel

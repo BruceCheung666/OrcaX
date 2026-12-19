@@ -12,9 +12,7 @@ import {
   writesHostTabList,
   writesNamedTabList
 } from './teammate-rules'
-import { botLinearWorkspaces, botSlackApps } from '../../../shared/bot-types'
 import { botOfSession } from '../bot-session-tabs'
-import { webhookAgentOf } from '../../runtime/rpc/methods/bots-composio-ingress'
 import {
   admitBotShareCall,
   type BotShareRefusal
@@ -51,9 +49,7 @@ const NamedAgent = lazyZodSchema(() =>
     botId: z.string().nullable().optional().catch(undefined),
     hookId: z.string().optional().catch(undefined),
     botToken: z.unknown().optional(),
-    callerSessionId: z.string().optional().catch(undefined),
-    workspaceId: z.string().optional().catch(undefined),
-    teamId: z.string().optional().catch(undefined)
+    callerSessionId: z.string().optional().catch(undefined)
   })
 )
 
@@ -78,24 +74,7 @@ function namesAnotherAgent(
   ) {
     return true
   }
-  if (methodName === 'bots.linear.members') {
-    const bot = context.runtime.bots.list().find((entry) => entry.id === scope.botId)
-    if (
-      !bot ||
-      !named.workspaceId ||
-      !botLinearWorkspaces(bot).some((ws) => ws.workspaceId === named.workspaceId)
-    ) {
-      return true
-    }
-  }
-  // No team names the agent's first Slack workspace, as the cloud reads it.
-  if (methodName === 'bots.slack.members' && named.teamId !== undefined) {
-    const bot = context.runtime.bots.list().find((entry) => entry.id === scope.botId)
-    if (!bot || !botSlackApps(bot).some((app) => app.teamId === named.teamId)) {
-      return true
-    }
-  }
-  return named.hookId !== undefined && webhookAgentOf(context.runtime, named.hookId) !== scope.botId
+  return named.hookId !== undefined
 }
 
 /** Rule 4: in their own Home a teammate's tab writes land in their own workspace; the host's list

@@ -22,7 +22,6 @@ import {
   type ActivityInboxBot
 } from './activity-inbox'
 import { botItemsInNeedsYou } from './activity-inbox-bot-item-reads'
-import { useLiveAccessRequests } from './use-live-access-requests'
 
 const MAX_TIMER_MS = 2 ** 31 - 1
 
@@ -51,8 +50,7 @@ export function useActivityInboxBotSources(): ActivityInboxBotSources {
     () => recomputeOn([botsKey, allBots], () => readActivityInboxBots(botsEnabled)),
     [botsEnabled, botsKey, allBots]
   )
-  const requests = useLiveAccessRequests()
-  return { bots, requests: botsEnabled ? requests : NO_REQUESTS }
+  return { bots, requests: NO_REQUESTS }
 }
 
 /**

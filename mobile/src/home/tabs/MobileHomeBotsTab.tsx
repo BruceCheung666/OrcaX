@@ -20,10 +20,6 @@ import { homeBotRowsByComputer, MobileHomeBotRows, spansComputers } from '../bot
 import { homeListStylesSheet } from '../home-list-styles'
 import { useHomeNewGroup } from '../bots/use-home-new-group'
 import { MobileHomeSectionHeading } from '../MobileHomeSectionHeading'
-import {
-  MobileSharedAgentRequestRows,
-  useSharedAgentRequests
-} from '../bots/MobileSharedAgentRequestRows'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import {
   DEFAULT_HOME_BOTS_FILTER,
@@ -137,10 +133,7 @@ export function MobileHomeBotsTab(props: {
       {newGroup.sheets}
     </>
   )
-  const hostIds = useMemo(() => data.hostCatalog.map((host) => host.id), [data.hostCatalog])
-  const requests = useSharedAgentRequests(hostIds)
-  const listed = requests.length > 0
-  const notice = useMemo(() => homeBotsNotice(data.bots, t, listed), [data.bots, t, listed])
+  const notice = useMemo(() => homeBotsNotice(data.bots, t), [data.bots, t])
   const { rows } = data.bots
   const listedRows = useWhileActive(rows, props.active)
   const shown = useMemo(
@@ -207,7 +200,6 @@ export function MobileHomeBotsTab(props: {
           keyboardDismissMode="on-drag"
         >
           <View style={styles.content}>
-            <MobileSharedAgentRequestRows requests={requests} />
             {shown.length === 0 && narrowed ? (
               <MobileNoMatchState
                 onClear={() => {
@@ -292,11 +284,9 @@ type HomeBotsNotice =
  *  is too old or switched off, else a quiet line per computer it can't list. */
 export function homeBotsNotice(
   bots: Pick<HomeBots, 'rows' | 'unavailable' | 'listable' | 'awaiting'>,
-  t: Translate,
-  /** Shares offered to this account list above the rows, so the list isn't empty. */
-  requests = false
+  t: Translate
 ): HomeBotsNotice {
-  const empty = bots.rows.length === 0 && !requests
+  const empty = bots.rows.length === 0
   if (empty && bots.awaiting) {
     return { kind: 'waiting' }
   }

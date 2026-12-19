@@ -22,13 +22,6 @@ import {
   wslMoveUndoSpawnFencedResponse
 } from '../../../persistence/moving-wsl-projects/cutover-recovery/wsl-move-undo-spawn-fence'
 import type { RemoteServerPolicySettingsReader } from '../../../updater/releases/remote-server-release-policy'
-import {
-  BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD,
-  BotSlackSetUpForAccount
-} from '../../../../shared/rpc-contract/bots-connector-setup-params'
-import { getCompiledSchema } from '../../../schema-validation/zod-schema-compilation'
-import { guardPairedSlackSetupDispatch } from '../../../connector-cloud/connector-transport'
-
 export type RecordRuntimeEnvironmentAnswer = (
   environment: Awaited<ReturnType<typeof resolveEnvironment>>,
   method: string,
@@ -53,18 +46,13 @@ export async function callFromWindow(
   getUserDataPath: () => string,
   recordAnswer: RecordRuntimeEnvironmentAnswer | undefined,
   args: WindowCallArgs,
-  settingsReader?: RemoteServerPolicySettingsReader,
-  readDesktopConnectorAccount: () => string | null = () => null
+  settingsReader?: RemoteServerPolicySettingsReader
 ): Promise<RuntimeRpcResponse<unknown>> {
-  const slackSetup =
-    args.method === BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD
-      ? getCompiledSchema(BotSlackSetUpForAccount).safeParse(args.params)
-      : null
-  if (slackSetup && !slackSetup.success) {
+  if (args.method.startsWith('bots.slack.')) {
     return {
       id: args.method,
       ok: false,
-      error: { code: 'invalid_argument', message: 'Invalid Slack setup request.' }
+      error: { code: 'invalid_argument', message: 'Hosted connectors are unavailable.' }
     }
   }
   const environment = await resolveEnvironment(getUserDataPath(), args.selector)
@@ -74,7 +62,7 @@ export async function callFromWindow(
   if (isHostSpawnFencedForWslMoveUndo(environment.id, args.method)) {
     return wslMoveUndoSpawnFencedResponse(environment, args.method)
   }
-  let callParams = slackSetup?.data ?? args.params
+  let callParams = args.params
   let expectedPairingRevision = args.expectedEnvironmentPairingRevision
   let expectedRuntimeId = args.expectedEnvironmentRuntimeId
   if (
@@ -142,12 +130,6 @@ export async function callFromWindow(
       expectedPairingRevision,
       rendererOrchestrationEnvelope(args.method, accounts.params, args.orchestrationRequestId),
       {
-        prepareGuard: slackSetup
-          ? guardPairedSlackSetupDispatch(
-              slackSetup.data.expectedAccountId,
-              readDesktopConnectorAccount
-            )
-          : undefined,
         expectedEnvironmentRuntimeId: expectedRuntimeId,
         responseTimeoutMs: args.responseTimeoutMs,
         background: args.background === true,

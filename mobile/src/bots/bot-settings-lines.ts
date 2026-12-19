@@ -1,5 +1,4 @@
 // The one-line state under a Settings row; Look around and Memory upkeep share the desktop's lines.
-import { botMemberSource, type BotMember } from '../../../src/shared/bot-types'
 import type { BotLookAround } from '../../../src/shared/bots/bot-look-around'
 import {
   botLookAroundLine,
@@ -7,10 +6,6 @@ import {
   type BotSettingsLineWords
 } from '../../../src/shared/bots/bot-settings-row-lines'
 import { formatTidyUpTime, type BotTidyUp } from '../../../src/shared/bots/bot-tidy-up'
-import {
-  CONNECTOR_SOURCE_NAMES,
-  CONNECTOR_SOURCES
-} from '../../../src/shared/connectors/external-conversation-link'
 import type { Translate } from '../i18n/mobile-i18n'
 
 function lineWords(t: Translate, intlLocale: string): BotSettingsLineWords {
@@ -46,32 +41,4 @@ export function tidyUpLine(
         : t('bots.settings.tidyEveryWeekLine', 'Every 7 days after {{time}}', { time })
     }
   })
-}
-
-/** "Slack 2 people with access · 1 request"; "Only you" with nobody added. */
-export function whoCanAskLine(
-  members: readonly BotMember[],
-  requests: number,
-  t: Translate
-): string {
-  const parts = CONNECTOR_SOURCES.flatMap((source) => {
-    const people = members.filter((member) => botMemberSource(member) === source).length
-    return people > 0
-      ? [
-          t('bots.settings.withAccess', '{{service}} {{people}} with access', {
-            service: CONNECTOR_SOURCE_NAMES[source],
-            people
-          })
-        ]
-      : []
-  })
-  if (requests > 0) {
-    parts.push(
-      t('bots.settings.requests', '{{count}} requests', {
-        count: requests,
-        defaultValue_one: '{{count}} request'
-      })
-    )
-  }
-  return parts.length > 0 ? parts.join(' · ') : t('bots.settings.onlyYou', 'Only you')
 }

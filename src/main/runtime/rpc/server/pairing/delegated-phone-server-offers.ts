@@ -10,7 +10,6 @@ import type {
   PairedDesktopMobileOfferResult,
   PairedDesktopRevokeMobileResult
 } from '../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import type { MobilePairingOffer, PairingOfferUnavailable } from '../runtime-rpc-pairing-types'
 import { isPairedMobileDevice, type DeviceEntry } from './device-entry'
 import {
   getDefaultPairingAddress,
@@ -23,13 +22,10 @@ import type { RuntimeRpcMobilePairing } from '../runtime-rpc-mobile-pairing'
 const DELEGATED_OFFER_TTL_MS = 10 * 60 * 1000
 
 const NO_LAN_ROUTE_GUIDANCE =
-  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Orca Relay on your computer, or open this server to your network.'
+  'This server only listens on itself, so your phone can’t reach it on your network. Open this server to your network to pair directly.'
 
 const DESKTOP_NO_LAN_ROUTE_GUIDANCE =
-  'This host only listens on itself, so your phone can’t reach it on your local network. Use Orca Relay instead.'
-
-const NO_ROUTE_GUIDANCE =
-  'Sign this server in to Orca so your phone can reach it through Orca Relay while your computer sleeps.'
+  'This host only listens on itself, so your phone can’t reach it on your local network.'
 
 type ChainedOfferServer = Pick<
   RuntimeRpcMobilePairing,
@@ -42,16 +38,14 @@ type ChainedOfferServer = Pick<
 export async function createDelegatedPhoneServerOffer(
   server: ChainedOfferServer,
   caller: DeviceEntry,
-  params: DelegatedPhoneServerOfferParams,
+  _params: DelegatedPhoneServerOfferParams,
   lookup?: DefaultRouteInterfaceLookup
 ): Promise<DelegatedPhoneServerOfferResult> {
   const offered = await createChainedMobileOffer(
     server,
     caller,
     {
-      connectionMode: params.connectionMode ?? 'local-only',
       name: caller.name,
-      fallbackToLocalOnRelayFailure: true,
       noLanGuidance: NO_LAN_ROUTE_GUIDANCE,
       revokedGuidance: 'This phone was unpaired.'
     },
@@ -79,10 +73,8 @@ export async function createPairedDesktopMobileOffer(
     server,
     caller,
     {
-      connectionMode: params.connectionMode,
       rotate: params.rotate,
       name: `Mobile ${new Date().toLocaleDateString()}`,
-      fallbackToLocalOnRelayFailure: false,
       noLanGuidance: DESKTOP_NO_LAN_ROUTE_GUIDANCE,
       revokedGuidance: 'This computer’s pairing was revoked.'
     },
@@ -101,10 +93,8 @@ async function createChainedMobileOffer(
   server: ChainedOfferServer,
   caller: DeviceEntry,
   options: {
-    connectionMode: 'automatic' | 'local-only'
     rotate?: boolean
     name: string
-    fallbackToLocalOnRelayFailure: boolean
     noLanGuidance: string
     revokedGuidance: string
   },
@@ -126,82 +116,25 @@ async function createChainedMobileOffer(
     reach: caller.pairingReach ?? 'network',
     exposure: 'as-bound'
   } as const
-  const offered = await mintOffer(server, offer, address, options)
+  if (!address || caller.pairingReach === 'relay') {
+    return { available: false, reason: 'no_route', guidance: options.noLanGuidance }
+  }
+  const offered = await server.createMobilePairingOffer({ ...offer, connectionMode: 'local-only' })
   // Revoked while the offer was minted: the cascade already ran and would never reach it.
   if (offered.available && !server.getDeviceRegistry()?.getDevice(caller.deviceId)) {
     server.discardPendingMobilePairingDevice(offered.deviceId)
     return { available: false, reason: 'revoked', guidance: options.revokedGuidance }
   }
-  return offered
-}
-
-async function mintOffer(
-  server: Pick<RuntimeRpcMobilePairing, 'createMobilePairingOffer'>,
-  offer: Omit<Parameters<RuntimeRpcMobilePairing['createMobilePairingOffer']>[0], 'connectionMode'>,
-  address: string | null,
-  options: {
-    connectionMode: 'automatic' | 'local-only'
-    fallbackToLocalOnRelayFailure: boolean
-    noLanGuidance: string
-  }
-): Promise<PairedDesktopMobileOfferResult> {
-  const direct = address !== null
-  if (options.connectionMode === 'automatic') {
-    // The server's own Relay sign-in and team policy decide whether it can mint here.
-    const relayed = await server.createMobilePairingOffer({ ...offer, connectionMode: 'automatic' })
-    // A newer request took the mint's turn: retrying beats a LAN-only pairing that refuses Relay.
-    if (
-      relayed.available ||
-      !options.fallbackToLocalOnRelayFailure ||
-      !address ||
-      relayed.relayFailure?.code === 'relay_request_superseded'
-    ) {
-      return answer(relayed, direct)
-    }
-  }
-  if (!address) {
-    return {
-      available: false,
-      reason: 'no_route',
-      guidance: options.connectionMode === 'automatic' ? NO_ROUTE_GUIDANCE : options.noLanGuidance
-    }
-  }
-  return answer(
-    await server.createMobilePairingOffer({ ...offer, connectionMode: 'local-only' }),
-    true
-  )
-}
-
-function answer(offer: MobilePairingOffer, direct: boolean): PairedDesktopMobileOfferResult {
-  if (!offer.available) {
-    return {
-      available: false,
-      reason: offer.reason,
-      guidance: phoneGuidance(offer),
-      ...(offer.relayFailure ? { relayFailure: offer.relayFailure } : {})
-    }
+  if (!offered.available) {
+    return { available: false, reason: offered.reason, guidance: offered.guidance }
   }
   return {
     available: true,
-    pairingUrl: offer.pairingUrl,
-    deviceId: offer.deviceId,
-    connectionMode: offer.connectionMode,
-    direct,
-    offerExpiresAt: offer.offerExpiresAt
-  }
-}
-
-// The caller can act on the server's Relay sign-in; anything else is worth one more try.
-function phoneGuidance(offer: PairingOfferUnavailable): string {
-  switch (offer.relayFailure?.code) {
-    case undefined:
-      return offer.reason === 'relay_mint_failed' ? NO_ROUTE_GUIDANCE : offer.guidance
-    case 'relay_signed_out':
-      return NO_ROUTE_GUIDANCE
-    case 'relay_not_entitled':
-      return 'Orca Relay isn’t included with the Orca account this server is signed in to.'
-    default:
-      return 'Orca Relay could not create a pairing invite for this server. Try again.'
+    pairingUrl: offered.pairingUrl,
+    deviceId: offered.deviceId,
+    connectionMode: offered.connectionMode,
+    direct: true,
+    offerExpiresAt: offered.offerExpiresAt
   }
 }
 

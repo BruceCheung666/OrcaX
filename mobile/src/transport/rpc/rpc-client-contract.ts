@@ -1,5 +1,4 @@
 import type { RpcStreamSubscribeOptions } from './rpc-client-stream-request'
-import type { RelayHostReachability } from '../relay/relay-host-reachability'
 import type { MobileConnectionPath } from '../connection/stable-logical-rpc-client'
 import type { ConnectionState, ForegroundNudgeReason } from '../connection/connection-state'
 import type { UnvalidatedRpcRequestPort } from './unvalidated-rpc-request-port'
@@ -29,7 +28,6 @@ export type RpcClient = UnvalidatedRpcRequestPort & {
   // Logical clients name the path they use and the one they are dialing; physical clients have one path.
   getActivePath?: () => MobileConnectionPath
   getPendingPath?: () => MobileConnectionPath | null
-  getRelayHostReachability?: () => RelayHostReachability
   onConnectionPathChange?: (listener: () => void) => () => void
   // A page's client: the status its shell's gate already proved, so the page need not ask again.
   getShellHostStatus?: () => unknown

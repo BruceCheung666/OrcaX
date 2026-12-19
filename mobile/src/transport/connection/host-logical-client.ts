@@ -6,15 +6,14 @@ import type { RpcClient } from '../rpc/rpc-client-contract'
 import { createStableLogicalRpcClient } from './stable-logical-rpc-client'
 import type { ConnectionLogSink } from '../../diagnostics/connection/connection-log-types'
 import type { HostProfile } from '../../host-catalog/host-profile'
-import { directPathForEndpoint } from '../relay/mobile-direct-endpoint-probe'
-import { startMobileEndpointLifecycle } from './mobile-endpoint-lifecycle'
+import { directPathForEndpoint } from './mobile-direct-endpoint-probe'
+import { createHostDirectEndpointFollower } from './host-direct-endpoint-follower'
 import { watchHostRevocation } from './host-revocation-watch'
 import {
   setHostPairingRefused,
   setHostReachesOffLan
 } from '../../host-descriptors/direct-pairing-installations'
 import { isTailscaleEndpoint } from '../../../../src/shared/remote-runtime/remote-runtime-tailscale-hint'
-import { createUndialableDirectClient, skipsDirectEndpoint } from './undialable-direct-endpoint'
 import { readvertiseOnPageChange } from './mobile-runtime-capability-negotiation'
 import { watchHostDeviceKeyMigration } from '../../pairing/mobile-host-device-key-migration'
 import { prepareMobileDeviceKeyAuthSession } from '../encryption/mobile-device-key-auth-session'
@@ -24,45 +23,47 @@ export function openHostLogicalClient(
   onLog: ConnectionLogSink,
   options?: { previouslyConnected?: boolean }
 ): RpcClient {
-  // Keep app-visible RPC/subscription identity stable while replacing physical sockets.
-  // Web runs no relay supervisor, so it must keep dialing whatever endpoint it has.
+  const openDirect = (endpoint: string) =>
+    connect(endpoint, host.deviceToken, host.publicKeyB64, {
+      onLog,
+      hostId: host.id,
+      previouslyConnected: options?.previouslyConnected,
+      prepareDeviceKeyAuth:
+        Platform.OS === 'web'
+          ? undefined
+          : (allowDeviceKey) =>
+              prepareMobileDeviceKeyAuthSession({
+                hostId: host.id,
+                allowDeviceKey,
+                deviceToken: host.deviceToken
+              })
+    })
   const logical = createStableLogicalRpcClient(
-    Platform.OS !== 'web' && skipsDirectEndpoint(host)
-      ? createUndialableDirectClient()
-      : connect(host.endpoint, host.deviceToken, host.publicKeyB64, {
-          onLog,
-          hostId: host.id,
-          previouslyConnected: options?.previouslyConnected,
-          prepareDeviceKeyAuth:
-            Platform.OS === 'web'
-              ? undefined
-              : (allowDeviceKey) =>
-                  prepareMobileDeviceKeyAuthSession({
-                    hostId: host.id,
-                    allowDeviceKey,
-                    deviceToken: host.deviceToken
-                  })
-        }),
+    openDirect(host.endpoint),
     directPathForEndpoint(host.endpoint)
   )
   if (Platform.OS === 'web') {
     return logical
   }
 
-  setHostReachesOffLan(host.id, host.relay !== undefined || isTailscaleEndpoint(host.endpoint))
-  const endpointLifecycle = startMobileEndpointLifecycle(logical, host, onLog)
-  let wasBackgrounded = AppState.currentState === 'background'
-  endpointLifecycle.setForeground(AppState.currentState === 'active', false)
+  setHostReachesOffLan(host.id, isTailscaleEndpoint(host.endpoint))
+  const endpoints = createHostDirectEndpointFollower({
+    client: logical,
+    hostId: host.id,
+    saved: host,
+    openDirect,
+    isForeground: () => AppState.currentState === 'active',
+    now: Date.now
+  })
+  const stopFollowing = logical.onStateChange((state) => {
+    if (state === 'connected') {
+      endpoints.onConnected()
+    }
+  })
   const appStateSubscription = AppState.addEventListener('change', (state) => {
-    if (state === 'background') {
-      wasBackgrounded = true
+    if (state !== 'active') {
+      endpoints.cancel()
     }
-    const active = state === 'active'
-    const fromBackground = active && wasBackgrounded
-    if (active) {
-      wasBackgrounded = false
-    }
-    endpointLifecycle.setForeground(active, fromBackground)
   })
   // A definite revocation (K6): cached screens go at once and stay gone until the desktop accepts this
   // phone again; drafts stay until the host is removed.
@@ -83,15 +84,17 @@ export function openHostLogicalClient(
     stopDeviceKeyMigration()
     stopPageCapabilities()
     appStateSubscription.remove()
-    endpointLifecycle.stop()
+    stopFollowing()
+    endpoints.stop()
     closeLogical()
   }
-  logical.setHeld = (held) => endpointLifecycle.setHeld?.(held)
-  logical.notifyDemand = () => endpointLifecycle.demand?.()
   const notifyLogicalForeground = logical.notifyForeground
   logical.notifyForeground = (reason = 'focus') => {
-    // Foreground nudges probe/replace; re-entering setForeground would suspend healthy relays.
-    endpointLifecycle.nudge(reason)
+    if (reason === 'network-change') {
+      endpoints.onNetworkMoved()
+    } else {
+      endpoints.refresh()
+    }
     notifyLogicalForeground(reason)
   }
   return logical

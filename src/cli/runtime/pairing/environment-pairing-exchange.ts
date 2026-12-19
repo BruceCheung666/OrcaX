@@ -1,3 +1,4 @@
+import { isRuntimeRelayEndpoint } from '../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { exchangeRemotePairingTicket } from '../../../shared/remote-runtime/pairing/remote-pairing-ticket-exchange'
@@ -13,7 +14,7 @@ const STATUS_PROBE_TIMEOUT_MS = 5_000
 function pairingCodeRefused(): RuntimeClientError {
   return new RuntimeClientError(
     'unauthorized',
-    'The host refused this pairing code. It may have expired or already been used by another device. Show a new pairing code on the host (`orca pair`, or Settings → Remote Orca Servers in Orca) and run `orca environment add` again.'
+    'The host refused this pairing code. It may have expired or already been used by another device. Show a new pairing code on the host (`orcax pair`, or Settings → Remote OrcaX Servers in OrcaX) and run `orcax environment add` again.'
   )
 }
 
@@ -27,11 +28,17 @@ export async function exchangeCliPairingCode(
     // The store reports the invalid code.
     return pairingCode
   }
+  if (offer.relay || isRuntimeRelayEndpoint(offer.endpoint)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Pair this host using a direct address or SSH.'
+    )
+  }
   // A phone's pairing is the phone app's alone; the host takes its calls as the person's.
   if (offer.scope === 'mobile') {
     throw new RuntimeClientError(
       'invalid_argument',
-      'This link grants mobile-only access. Generate a link for another Orca client.'
+      'This link grants mobile-only access. Generate a link for another OrcaX client.'
     )
   }
   let status: RuntimeRpcResponse<RuntimeStatus>

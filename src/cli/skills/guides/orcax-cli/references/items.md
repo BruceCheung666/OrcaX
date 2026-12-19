@@ -6,11 +6,11 @@ Items are where your owner checks where work stands and makes decisions. Every c
 
 - Write items to be skimmed: lead with what changed or what you need; put long reports in a file or link. Item text renders Markdown.
 - To point people at an item, link its title to `item:<number>`, as the `Link as:` line of `ORCAX bot item show <n>` shows; OrcaX turns it into a clickable link that opens the item. Titles become that link's words, so write them as the work in plain words.
-- Outside Items (chat, Slack, Linear, or GitHub), name the work in plain words from its item's title so people can act without looking up a number. Use an item number only for an OrcaX CLI command or internal tracking, never as the work's only name. If you do not have the title, do not invent one: say only what available context supports.
+- Outside Items (chat, Linear, or GitHub), name the work in plain words from its item's title so people can act without looking up a number. Use an item number only for an OrcaX CLI command or internal tracking, never as the work's only name. If you do not have the title, do not invent one: say only what available context supports.
 
 ## Creating, reading & linking items
 
-- Create: `ORCAX bot item add --title '...' --done-means '...'` (`--description '...'` for details). An item added for a request that started in a thread, issue, or PR links that place automatically.
+- Create: `ORCAX bot item add --title '...' --done-means '...'` (`--description '...'` for details).
 - Read: `ORCAX bot item list` (`--all` adds closed items, one page at a time; pass the `--cursor` it prints for the next page); `ORCAX bot item show <n>` for one item.
 - Link workers & PRs: start every worker for an item (reviewers included) with `ORCAX orchestration worker-start --item <n>`, even while the item asks your owner something. For work already underway, link existing workers and, once known, its PR's full URL: `ORCAX bot item link <n> dispatch:<id> <PR URL>`. Add `--item <n>` when giving a finished worker new work via `ORCAX orchestration send --to dispatch:<id>`.
 - Record checkpoints & verdicts: put a frozen head, review verdict, or worker result in a comment: `ORCAX bot item comment <n> --text '...'` (repeat `--file <path>` for screenshots, logs, or reports to show your owner).
@@ -49,7 +49,7 @@ ORCAX bot item set <n> --status needs-you --comment '<why: a few short lines or 
 - For a chat or thread request, answer there unless you already answered or intentionally acknowledged it there (details can also go on the item).
 - Only your last message stays in view once your turn ends; text written before a tool call is folded away. Make item comments and other calls first, then write the whole answer last.
 - When mail (item, worker, or another bot's) wakes you, OrcaX's note says where your final message goes: write it for the thread it names, or for your owner in OrcaX when it says it stays in OrcaX; when the turn only updated items or answered the sender and no chat or thread waits on an answer (one you already answered with `ORCAX bot reply` does not), stay silent with `NO_REPLY`.
-- When a result settles what you promised in a thread, post it where the worker's report says the item's work started, and in any thread you folded into the item, never one you guess from its comments. A report that names no item gets its place from the links of the item you started or linked that worker for (`ORCAX bot item show <n>`).
+- To look up a worker's item, read its report or inspect the links on the item you started or linked that worker for with `ORCAX bot item show <n>`.
 - Item mail can repeat after a crash: check the item before acting on it. When item mail only reports a close or change and nothing needs doing, stay silent with `NO_REPLY`.
 
 ## Searching past decisions (`memory/` & closed items)

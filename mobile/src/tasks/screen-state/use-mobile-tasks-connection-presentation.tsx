@@ -26,15 +26,13 @@ export function useMobileTasksConnectionPresentation(model: ProviderViewProjecti
     lastConnectedAt,
     provider,
     query,
-    reconnectAttempts,
-    relayRecovery
+    reconnectAttempts
   } = model
   const headerVerdict = classifyConnection(
     {
       state: connState,
       reconnectAttempts,
-      lastConnectedAt,
-      ...relayRecovery
+      lastConnectedAt
     },
     t
   )

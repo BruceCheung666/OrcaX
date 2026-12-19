@@ -171,12 +171,13 @@ const HostOwnedSettingsSchema = z.object({
   antigravityServerAutoUpdateEnabled: z.boolean(),
   artifactSharingEnabled: z.boolean(),
   agentSkillSharingEnabled: z.boolean(),
-  selfHostedPushUrl: z.string().refine((url) => !url || !!resolvePushGatewayOrigin(url)),
+  selfHostedPushUrl: z
+    .string()
+    .refine((value) => value === '' || !!resolvePushGatewayOrigin(value)),
   nestedWorkerMaxDepth: z.number().int().min(1),
   orchestrationWorkerAutoReleaseEnabled: z.boolean(),
   // The host that runs a worker answers its permission prompts, so the value must live there.
   orchestrationCoordinatorApprovalsEnabled: z.boolean(),
-  experimentalSlackQuestionCards: z.boolean(),
   giteaApiBaseUrl: z.string().nullable()
 } satisfies { [K in keyof GlobalSettings]?: z.ZodType<Exclude<GlobalSettings[K], undefined>> })
 
@@ -219,7 +220,6 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nestedWorkerMaxDepth: NESTED_WORKER_MAX_DEPTH_DEFAULT,
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false,
-  experimentalSlackQuestionCards: false,
   giteaApiBaseUrl: null
 }
 

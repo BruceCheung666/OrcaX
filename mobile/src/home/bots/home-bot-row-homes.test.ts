@@ -90,7 +90,6 @@ function dots(agents: HomeAgentEntry[], bots: PhoneBot[]): Record<string, unknow
   const read: HomeComputerBots = {
     answers: [answer(LOCAL_EXECUTION_HOST_ID, bots[0]!), answer(SERVER, bots[1]!)],
     groupsByKey: {},
-    accessRequests: {},
     epoch: 'epoch-1',
     readAt: 1000
   }
@@ -144,7 +143,6 @@ describe('Home bot dots by host-qualified home', () => {
         }
       ],
       groupsByKey: {},
-      accessRequests: {},
       epoch: 'epoch-1',
       readAt: 1000
     }

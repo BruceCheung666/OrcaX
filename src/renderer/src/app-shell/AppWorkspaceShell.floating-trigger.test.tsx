@@ -27,17 +27,8 @@ vi.mock('@/lib/workspace/creation/pending-worktree-creation', () => ({
 vi.mock('../components/error-boundaries/RecoverableRenderErrorBoundary', () => ({
   RecoverableRenderErrorBoundary: ({ children }: { children: React.ReactNode }) => children
 }))
-vi.mock('@/components/bots/sharing/bot-share-receive-open', () => ({
-  useBotShareReceiveRequest: () => null
-}))
 vi.mock('@/components/bots/hand-to-bot/hand-to-bot-open', () => ({
   useHandToBotRequest: () => null
-}))
-vi.mock('@/components/bots/slack/slack-setup-request', () => ({
-  useSlackSetupRequest: () => null
-}))
-vi.mock('@/components/bots/discord/discord-setup-request', () => ({
-  useDiscordSetupRequest: () => null
 }))
 vi.mock('@/components/bots/telegram/telegram-setup-request', () => ({
   useTelegramSetupRequest: () => null

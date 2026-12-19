@@ -13,7 +13,7 @@ import {
   servePagesHeadless
 } from './teammate-browser-pages.test-support'
 import { ownerWindowProbe } from './owner-window-probe.test-support'
-import { B, C, O, rig, settleTeammateRig, TEAMMATE } from './teammate-tabs.test-support'
+import { B, C, O, rig, settleTeammateRig } from './teammate-tabs.test-support'
 
 afterEach(async () => {
   vi.restoreAllMocks()
@@ -42,9 +42,9 @@ it('bumps a teammate’s list time on a close, keeps it across a restart, and ne
   await chatTabCommandsSettled()
   expect(r.mineSaved()).toEqual([C])
   expect(stampOf()).toBe(2_000)
-  // The owner's watched read of Mate's list carries it; the owner's own list does not.
-  const watched = await r.list('owner-desk', undefined, { accountId: TEAMMATE.accountId })
-  expect(watched.tabListChangedAt).toBe(2_000)
+  // The stamp stays in the legacy workspace.
+  const ownList = await r.list('mate-desk')
+  expect(ownList.tabListChangedAt).toBe(2_000)
   expect((await r.list('owner-desk')).tabListChangedAt).toBeUndefined()
 
   expect(await probe.ownerState()).toBe(owner)
@@ -57,9 +57,7 @@ it('bumps a teammate’s list time on a close, keeps it across a restart, and ne
   await chatTabCommandsSettled()
   expect(r.mineSaved()).toEqual([])
   expect(stampOf()).toBe(4_000)
-  expect(
-    (await r.list('owner-desk', undefined, { accountId: TEAMMATE.accountId })).tabListChangedAt
-  ).toBe(4_000)
+  expect((await r.list('mate-desk')).tabListChangedAt).toBe(4_000)
 
   vi.restoreAllMocks()
   const fresh = await rig({ opened: await physicalReload(r) })

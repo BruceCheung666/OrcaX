@@ -37,7 +37,6 @@ export type SettingsRootPage =
   | 'stale'
   | 'soul'
   | 'memory'
-  | 'who-can-ask'
   | 'tools'
   | 'skills'
   | 'original'
@@ -45,7 +44,7 @@ export type SettingsRootPage =
 /** A row a feature adds to the list: the group it sits in, in the desktop's order within it. */
 export type SettingsSlotRow = {
   key: string
-  group: 'identity' | 'schedule' | 'soul-and-memory' | 'access' | 'sharing'
+  group: 'identity' | 'schedule' | 'soul-and-memory' | 'access'
   node: ReactNode
 }
 
@@ -139,7 +138,6 @@ export function MobileBotSettingsRoot(props: {
       .filter((row) => row.group === group)
       .map((row) => <Fragment key={row.key}>{row.node}</Fragment>)
   const schedule = rowsIn('schedule')
-  const sharing = rowsIn('sharing')
   const notification = (key: keyof BotNotifications, label: string, detail: string) => (
     <SwitchRow
       label={label}
@@ -222,7 +220,6 @@ export function MobileBotSettingsRoot(props: {
         </Section>
         <Section title={t('bots.settings.access', 'Access')}>{rowsIn('access')}</Section>
         {/* Its own group after Access, as on the desktop. */}
-        {sharing.length > 0 ? <Section>{sharing}</Section> : null}
         <Section title={t('bots.settings.notifications', 'Notifications')}>
           {notification(
             'needsPermission',

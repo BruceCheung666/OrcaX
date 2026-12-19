@@ -12,7 +12,6 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import { AddConnectorButton } from '../AddConnectorButton'
-import { GitHubInstallMount } from '../github/GitHubInstallMount'
 
 const emptyBot: Bot = {
   id: 'field-notes-empty',
@@ -177,7 +176,6 @@ function CatalogFixture({ bot }: { bot: Bot }): React.JSX.Element {
           </Button>
         )}
       />
-      <GitHubInstallMount />
     </ConfirmationDialogProvider>
   )
 }

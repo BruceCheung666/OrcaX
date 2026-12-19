@@ -7,17 +7,16 @@ import {
   endMigrationDialForwarding,
   forwardMigrationDialState
 } from './migration-dial-state-forwarder'
-import { waitForAuthenticated } from '../relay/replacement-session-authentication'
+import { waitForAuthenticated } from './replacement-session-authentication'
 import { projectMobileRpcRequestParams } from '../rpc/mobile-rpc-request-projection'
 import { readMobileStagedReply } from '../rpc/rpc-staged-reply-read'
 import { LogicalClientConnectionPath } from './logical-client-connection-path'
-import type { RelayHostReachability } from '../relay/relay-host-reachability'
 import { isRpcDeliveryUnknown } from '../rpc/rpc-delivery-ambiguity'
 import { LogicalClientCutoverError } from './logical-client-cutover-error'
 import { LogicalClientSuspendedError } from './logical-client-suspended-error'
 import { attachLogicalSubscription } from '../rpc/rpc-client-terminal-subscription'
 
-export type MobileConnectionPath = 'lan' | 'tailscale' | 'relay'
+export type MobileConnectionPath = 'lan' | 'tailscale'
 
 type SubscriptionRecord = {
   method: string
@@ -39,17 +38,8 @@ export type StableLogicalRpcClient = RpcClient & {
   ): Promise<void>
   suspendActiveSession(): void
   getActivePath(): MobileConnectionPath
-  // The path the user is waiting on while migration or scheduled recovery is active.
+  // The path the user is waiting on while migration is active.
   getPendingPath(): MobileConnectionPath | null
-  setRecoveryPath(path: MobileConnectionPath | null, attempt?: number): void
-  setRecoveryAttempt(attempt: number): void
-  // Latched when the desktop has repeatedly refused this device's relay credential.
-  setPairingRejected(rejected: boolean): void
-  isPairingRejected(): boolean
-  // Latch authoritative relay close reasons or repeated identical failures naming the desktop’s state.
-  setRelayHostReachability(reachability: RelayHostReachability): void
-  getRelayHostReachability(): RelayHostReachability
-  // Recovery attempts share this signal so status-only changes rerender.
   onConnectionPathChange(listener: () => void): () => void
   getGeneration(): number
 }
@@ -154,7 +144,7 @@ export function createStableLogicalRpcClient(
     },
 
     getState: () => state,
-    getReconnectAttempt: () => connectionPath.reconnectAttempt(activeSession.getReconnectAttempt()),
+    getReconnectAttempt: () => activeSession.getReconnectAttempt(),
     getLastConnectedAt: () => activeSession.getLastConnectedAt(),
     getLastInboundAt: () => activeSession.getLastInboundAt?.() ?? null,
     getTranscriptHashB64: () => activeSession.getTranscriptHashB64?.() ?? null,
@@ -214,10 +204,8 @@ export function createStableLogicalRpcClient(
       const forwarder = forwardMigrationDialState({
         session: nextSession,
         snapshot: () => ({ state, suspended }),
-        // Ignore late dial phases after close so they cannot revive the disconnected state, and while
-        // a refused, offline or signed-out verdict stands: it outranks them, and each would re-project Home.
         publish: (next) => {
-          if (!closed && !connectionPath.holdsSteadyVerdict()) {
+          if (!closed) {
             publishState(next)
           }
         }
@@ -279,13 +267,6 @@ export function createStableLogicalRpcClient(
     getActivePath: () => activePath,
     // Clear pending path when the previous session recovers mid-dial.
     getPendingPath: () => connectionPath.pending(),
-    setRecoveryPath: (path, attempt) => connectionPath.setRecovery(path, attempt),
-    setRecoveryAttempt: (attempt) => connectionPath.setRecoveryAttempt(attempt),
-    setPairingRejected: (rejected) => connectionPath.setPairingRejected(rejected),
-    isPairingRejected: () => connectionPath.isPairingRejected(),
-    setRelayHostReachability: (reachability) =>
-      connectionPath.setRelayHostReachability(reachability),
-    getRelayHostReachability: () => connectionPath.getRelayHostReachability(),
     onConnectionPathChange: (listener) => connectionPath.subscribe(listener),
     getGeneration: () => generation
   }

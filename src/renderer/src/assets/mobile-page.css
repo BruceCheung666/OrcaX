@@ -714,7 +714,7 @@
   margin-top: 18px;
 }
 
-.mobile-page-root .mp-pairing-relay {
+.mobile-page-root .mp-pairing-network {
   grid-area: relay;
   min-width: 0;
 }

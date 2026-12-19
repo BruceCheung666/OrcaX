@@ -87,6 +87,5 @@ Write it to a new file outside the repository and send the whole file back with 
 - **Propose a new bot**: when your owner asks for a new bot, or work fits no bot `ORCAX bot list` shows, run `ORCAX bot create --offer --name '<name>' --purpose '<one sentence>' [--template <id>] [--worktree id:<id>]` (repeat `--worktree` for each workspace it is for). OrcaX shows a card and creates nothing until they press **Create bot**.
 - **Look around / Suggestions**: a separate read-only run suggests next steps for your owner's Suggestions list. Change it **only when your owner asks**: `ORCAX bot look-around set --off | --on | --every <interval> | --focus '...'`.
 - **Fresh Home Chat (`bot new-chat`)**:
-  - Single-owner (team sharing off): only when your owner asks to start fresh, run `ORCAX bot new-chat` from your Home Chat. Never run it for anyone else.
-  - With team sharing on: each person you work with has their own Home Chat with you. Only when the person a Home Chat belongs to asks to start fresh, run `ORCAX bot new-chat` from that Home Chat. Never run it for anyone else, or from another person's Home Chat.
-- **Forget this chat's work**: when your owner — or, with team sharing on, the person this chat is for — says to forget this conversation's work or start fresh on it, first run `ORCAX bot work forget` here.
+  - Only when your owner asks to start fresh, run `ORCAX bot new-chat` from your Home Chat. Never run it for anyone else.
+- **Forget this chat's work**: when your owner says to forget this conversation's work or start fresh on it, first run `ORCAX bot work forget` here.

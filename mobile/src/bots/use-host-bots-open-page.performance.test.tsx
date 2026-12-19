@@ -112,9 +112,6 @@ function wireAutoResponses(client: FakeRpcClient): void {
     if (method === 'worktree.lineageList') {
       return { lineage: {}, workspaceLineage: {} }
     }
-    if (method === 'bots.access.list') {
-      return { ok: true, value: [] }
-    }
     if (method === 'bots.upNext.unseen') {
       return { unseen: {} }
     }

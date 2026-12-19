@@ -63,7 +63,7 @@ pnpm reclaim-space --apply
 This pass retains the selected repository worktree, the invoking worktree, and any
 `--exclude-worktree` directory. It removes ignored, completely untracked `out`, `dist`, and `build`
 directories older than 7 days, and `node_modules` directories older than 30 days. Recognized package roots are the repository
-root, `mobile`, `native/*`, `src/packages/*`, `cloud/apps/*`, and `cloud/packages/*`, each with a
+root, `mobile`, `native/*`, `src/packages/*`, and `push`, each with a
 regular `package.json`. It does not search arbitrary folders or the user's home directory.
 Use `--build-min-age-days 3` or `--generated-min-age-days 14` to shorten retention, or `0` to include recent generated
 directories. Age is the directory modification time, not proof that an install is unused.

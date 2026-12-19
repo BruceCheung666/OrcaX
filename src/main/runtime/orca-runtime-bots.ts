@@ -3,7 +3,6 @@ import { UNSET_BOT_SESSION_HOOKS } from '../bots/bot-session-hooks-unset'
 import { join } from 'node:path'
 import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/contracts/agent-status-types'
 import type { BotAccessRequestWatch } from '../bots/bot-access-request-watch'
-import type { ConnectorGitHubInstallations } from '../connector-cloud/connector-github-installations'
 import type { InstalledTelegramHost, TelegramHostService } from '../telegram/telegram-host-install'
 import type { IMessageHost } from '../imessage/imessage-host'
 import type { InstalledLarkHost, LarkHostService } from '../lark/lark-host-install'
@@ -20,15 +19,10 @@ import { botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
 import { journaledItemsNotice } from '../bots/bot-memory-journal-runtime'
 import { botMemoryEditorSave } from '../bots/bot-memory-editor-save'
 import { hostSalvageStore } from '../bots/bot-memory-salvage-store'
-import type { BotSharePicksStore } from '../bots/sharing/bot-share-picks-store'
-import type { BotShareDownloadPolicy } from '../bots/sharing/bot-share-receive'
-import type { BotShareService } from '../bots/sharing/bot-share-service'
-import { LazyBotShareServices, type BotShareClientSource } from './orca-runtime-bot-shares'
 import { runtimeBotWork, type BotWorkRuntime } from '../bots/bot-work-runtime'
 import type { WorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { WorkspaceLineage } from '../../shared/worktree/lineage-types'
 import { BotsDbWorkerClient } from '../bots/db-worker/bots-db-worker-client'
-import { profileAccountUserId } from '../orca-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { OrcaRuntimeWithBotTeamShare } from './orca-runtime-bot-team-share'
 import { watchBotSettingsChangeSources } from '../bots/bot-settings-change-sources'
@@ -48,21 +42,9 @@ import {
 } from '../bots/bot-project-session-context'
 
 export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
-  /** Set at construction (orcad: as its account installs); a profile switch publishes another
-   *  active profile while this store lives on. */
-  protected servedOrcaProfileId: string | null = null
-
-  serveOrcaProfile(profileId: string): void {
-    if (this.servedOrcaProfileId && this.servedOrcaProfileId !== profileId) {
-      this.botItems.slackDrain?.resetForSwitch()
-    }
-    this.servedOrcaProfileId = profileId
-  }
   /** The host's access-request store, once the desktop connector starts it; null on a host without one. */
   botAccessWatch: Pick<BotAccessRequestWatch, 'list' | 'answered' | 'cachedPendingCount'> | null =
     null
-  /** The host's GitHub orgs as its connector says them; null on a host without a connector. */
-  connectorGitHubInstallations: Pick<ConnectorGitHubInstallations, 'track'> | null = null
   /** Local Telegram host lifecycle manager; lazily initialized once configured or setup starts. */
   telegramHost: TelegramHostService | null = null
   telegramHostLifecycle: Omit<InstalledTelegramHost, 'stop'> | null = null
@@ -124,13 +106,8 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
     botsRoot: () => botsRootFolder(),
     slackIconsRoot: () => join(getProfileUserDataPath(), 'bot-slack-icons'),
     filesystem: localBotHomeFilesystem,
-    accountUserId: () =>
-      this.servedOrcaProfileId
-        ? profileAccountUserId(this.servedOrcaProfileId, getProfileUserDataPath())
-        : null,
+    accountUserId: () => null,
     forgetBot: async (botId) => {
-      const pendingPicks = this.botSharePicks()
-      void pendingPicks.then((picks) => picks.forget(botId)).catch(() => undefined)
       this.lookAround.forget(botId)
       this.unsettledBotSessions.forget(botId)
       void this.botWork.forgetBot(botId)
@@ -138,7 +115,6 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
       this.bots.memory.removed(botId)
       const salvage = hostSalvageStore()
       void salvage.forget(botId).catch(() => undefined)
-      await this.forgetSharedBot(botId)
       void (
         this.telegramHost
           ? this.telegramHost.forgetBot(botId)
@@ -148,28 +124,6 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
       void this.bots.slackIcons.forget(botId).catch(() => undefined)
     }
   })
-
-  private readonly shareServices = new LazyBotShareServices({
-    listAutomations: () => this.store?.listAutomations?.() ?? [],
-    listRepos: () => this.listRepos()
-  })
-
-  /** Each bot's last published picks on this host; kept apart from the cloud client so a delete
-   *  clears them on a runtime that never shares. */
-  botSharePicks(): Promise<BotSharePicksStore> {
-    return this.shareServices.picks()
-  }
-
-  /** The desktop app hands in its Orca Cloud client and where shared bots download; the headless
-   *  runtime has none. */
-  setBotShareClient(client: BotShareClientSource, download: BotShareDownloadPolicy): void {
-    this.shareServices.setClient(client, download)
-  }
-
-  /** Sharing bots by link, loaded and made on first use (it needs the app's data folder). */
-  botShares(): Promise<BotShareService> {
-    return this.shareServices.service()
-  }
 
   /** The scheduler's per-automation lane once bot automations bind to it; until then nothing runs there. */
   inAutomationLane: <T>(automationId: string, operation: () => Promise<T>) => Promise<T> = (

@@ -11,7 +11,6 @@ import {
   botItemWaitEntryKey,
   type BotItemActivityEntry
 } from '../../../../src/shared/bots/bot-item-activity'
-import type { Bot } from '../../../../src/shared/bot-types'
 import type { BotItem, BotItemEvent } from '../../../../src/shared/bots/bot-items'
 import type { BotItemPendingComments } from '../../../../src/shared/bots/bot-item-pending-comments'
 import { botItemRepliedAsks } from '../../../../src/shared/bots/bot-item-replying'
@@ -39,7 +38,6 @@ import { useMobileMessageTime } from '../../session/native-chat/transcript/messa
 const ICON = 14
 
 export function MobileBotItemActivity({
-  viewer,
   item,
   events,
   botName,
@@ -54,8 +52,6 @@ export function MobileBotItemActivity({
   onLoadEarlier,
   onExpandEarlier
 }: {
-  /** The bot as this phone has it: a teammate's copy names who is looking. */
-  viewer: Pick<Bot, 'shareViewer'>
   item: BotItem
   events: readonly BotItemEvent[]
   botName: string
@@ -180,7 +176,7 @@ export function MobileBotItemActivity({
             {entry.kind === 'worker' ? (
               <MobileBotItemWorkerLine entry={entry} actor={botName} />
             ) : (
-              <MobileBotItemEventLine event={entry.event} item={item} viewer={viewer} />
+              <MobileBotItemEventLine event={entry.event} item={item} />
             )}
           </View>
           <Text style={styles.meta} accessibilityLabel={time.full(entry.at)}>
@@ -212,7 +208,6 @@ export function MobileBotItemActivity({
     }
     return (
       <MobileBotItemCommentCard
-        viewer={viewer}
         key={entry.key}
         item={item}
         // A reply already sent for this question answers it, before the host's read says so.
@@ -274,7 +269,6 @@ export function MobileBotItemActivity({
         return (
           <MobileBotItemCommentCard
             key={comment.event.id}
-            viewer={viewer}
             item={item}
             entry={row.entry}
             attachments={attachments}

@@ -23,11 +23,7 @@ export function hostCopyMessageText(message: string, t: Translate = translate): 
 
 /** A host's coded copy (an error code it sent beside its English) in the phone's language; null for
  *  a code this reader doesn't know, so the caller shows the host's English. */
-export function hostCopyCodeText(
-  code: string | null | undefined,
-  t: Translate,
-  params?: Record<string, string>
-): string | null {
+export function hostCopyCodeText(code: string | null | undefined, t: Translate): string | null {
   if (!code) {
     return null
   }
@@ -48,14 +44,6 @@ export function hostCopyCodeText(
         'hostCopy.antigravityMultipleSignInRequests',
         HOST_COPY.antigravityMultipleSignInRequests
       )
-    case 'orcaAccountOrgPolicyInvalid':
-      return typeof params?.error === 'string'
-        ? t('hostCopy.orcaAccountOrgPolicyInvalid', HOST_COPY.orcaAccountOrgPolicyInvalid, {
-            error: params.error
-          })
-        : null
-    case 'orcaAccountOrgNotApproved':
-      return t('hostCopy.orcaAccountOrgNotApproved', HOST_COPY.orcaAccountOrgNotApproved)
     default:
       return googleHostCopyText(code, t)
   }

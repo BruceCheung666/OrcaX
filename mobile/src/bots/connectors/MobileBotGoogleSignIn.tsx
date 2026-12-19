@@ -1,6 +1,3 @@
-// Google's sign-in as a page inside the bot's settings, the trip Linear and GitHub use: Google's page opens
-// in Orca's browser on the host, whose own loopback takes the return, and shows here in the sign-in sheet.
-// Where nothing can show it there, it opens in this phone's browser and its address is pasted back, as a tool's is.
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react-native'
 import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
@@ -12,13 +9,11 @@ import { useBackClaim } from '../../navigation/use-back-claim'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import { hostCopyCodeText } from '../../session/native-chat/host-copy-text'
 import { MobileGoogleMark } from '../MobileConnectorSourceIcon'
-import { connectorAccountErrorMessage } from './mobile-connector-account-copy'
-import { HOST_OFFLINE } from './bot-slack-operations'
 import type { ConnectorPage, GoogleSignInAsk } from './connector-pages'
 import { ConnectorHandoff } from './MobileConnectorAccountParts'
 import type { PhoneBot } from '../host-bots-operations'
 import type { PhoneGoogle } from './phone-google-accounts'
-import { GOOGLE_SIGN_IN_FAILED } from './connect-host-trip'
+import { GOOGLE_SIGN_IN_FAILED, HOST_OFFLINE } from './connect-host-trip'
 import { CONNECT_NOT_ROUTED, usePhoneConnectTrip, useSignInOnOpen } from './use-phone-connect-trip'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileBotToolSignInPage } from '../tools/MobileBotToolSignInPage'
@@ -30,8 +25,15 @@ function signInError(
   t: Translate,
   hostCode: string | undefined
 ): string {
-  if (code === HOST_OFFLINE || code === CONNECT_NOT_ROUTED) {
-    return connectorAccountErrorMessage('google', code, hostName, t)
+  if (code === HOST_OFFLINE) {
+    return t('bots.items.write.offline', '{{host}} is offline.', { host: hostName })
+  }
+  if (code === CONNECT_NOT_ROUTED) {
+    return t(
+      'bots.host.errors.notRouted',
+      '{{service}}’s page has to open in Orca’s browser for {{host}}. Reconnect {{host}}, then start again.',
+      { service: 'Google', host: hostName }
+    )
   }
   // Otherwise the host's own sentence, as the desktop shows it, in the phone's language by its code.
   return code === GOOGLE_SIGN_IN_FAILED || code === 'expired'
@@ -106,7 +108,7 @@ export function MobileBotGoogleSignIn(props: {
         leading={
           waiting
             ? { label: t('bots.connect.cancel', 'Cancel'), onPress: close }
-            : { label: t('bots.linear.setup.close', 'Close'), onPress: close }
+            : { label: t('common.close', 'Close'), onPress: close }
         }
       />
       {props.banner}
@@ -146,7 +148,7 @@ export function MobileBotGoogleSignIn(props: {
               accent
               title={
                 error
-                  ? t('bots.linear.setup.retry', 'Try again')
+                  ? t('bots.google.retry', 'Try again')
                   : t('bots.google.signIn', 'Sign in to Google')
               }
               accessibilityRole="link"

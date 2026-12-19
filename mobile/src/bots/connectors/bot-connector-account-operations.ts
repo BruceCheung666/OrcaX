@@ -1,24 +1,9 @@
-// Linking Linear and GitHub, their default bot, and Google for a bot and on its host (its sign-in too): all on the
-// phone's bot allowlist.
-// The trip's own answers are BotSlackResult, as the host's other connector calls are.
 import * as z from 'zod'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
 
-const refusal = z.looseObject({ ok: z.literal(false), error: z.string() })
-const result = <Value extends z.ZodType>(value: Value) =>
-  z.union([z.looseObject({ ok: z.literal(true), value }), refusal])
-
 function operation<
   Method extends
-    | 'bots.connect.start'
-    | 'bots.connect.wait'
-    | 'bots.connect.cancel'
-    | 'bots.connect.redeem'
-    | 'bots.linear.setDefaultBot'
-    | 'bots.linear.unlink'
-    | 'bots.github.setDefaultBot'
-    | 'bots.github.unlink'
     | 'google.bot.set'
     | 'bots.googleSetup.start'
     | 'google.client.import'
@@ -41,45 +26,6 @@ function operation<
     })
   )
 }
-
-/** What a finished trip linked; null when it ended at "Open Orca", whose link then redeems. */
-const ConnectLink = z
-  .looseObject({
-    workspace: z.looseObject({ id: z.string() }).optional(),
-    install: z.string().optional()
-  })
-  .nullable()
-export type PhoneConnectLink = z.infer<typeof ConnectLink>
-
-export const connectStart = operation(
-  'bots.connect.start',
-  result(z.looseObject({ tripId: z.string(), authorizeUrl: z.string() }))
-)
-
-export const connectWait = operation(
-  'bots.connect.wait',
-  z.union([
-    z.looseObject({ state: z.literal('waiting') }),
-    z.looseObject({ state: z.literal('done'), result: result(ConnectLink) })
-  ])
-)
-
-export const connectCancel = operation('bots.connect.cancel', z.unknown())
-
-/** Hands "Open Orca"'s result to the host whose trip it ended, which redeems it as its own account. */
-export const connectRedeem = operation('bots.connect.redeem', result(ConnectLink))
-
-// The host's success carries no value, which JSON drops.
-export const linearSetDefaultBot = operation(
-  'bots.linear.setDefaultBot',
-  result(z.unknown().optional())
-)
-export const gitHubSetDefaultBot = operation(
-  'bots.github.setDefaultBot',
-  result(z.unknown().optional())
-)
-export const gitHubUnlink = operation('bots.github.unlink', result(z.unknown().optional()))
-export const linearUnlink = operation('bots.linear.unlink', result(z.unknown().optional()))
 
 export const googleBotSet = operation('google.bot.set', z.unknown())
 

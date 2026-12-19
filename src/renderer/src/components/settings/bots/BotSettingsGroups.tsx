@@ -1,32 +1,21 @@
-// Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
-// computer's own group (its Enable switch, connectors, Google and Composio key).
 import React, { useSyncExternalStore } from 'react'
-import { ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
+import { ChevronRight, Laptop, Server } from 'lucide-react'
 import {
   ACCOUNT_CONNECTORS,
   type BotConnector,
   botsLinkSummary,
   useBotConnectorAvailable
 } from '@/components/bots/bot-connectors'
-import { BotHostSignInNotice } from '@/components/bots/BotConnectorsHostNotice'
 import { ComposioKeyControl } from '@/components/bots/composio/ComposioKeyControl'
 import { useComposioEventsHolder } from '@/components/bots/composio/composio-key-client'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
-import { DiscordAccountSettings } from '@/components/bots/discord/DiscordAccountSettings'
-import { GitHubAccountSettings } from '@/components/bots/github/GitHubAccountSettings'
 import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
 import { useGoogleHost } from '@/components/bots/google/google-connect-client'
-import { LinearAccountSettings } from '@/components/bots/linear/LinearAccountSettings'
-import {
-  slackWorkspaces,
-  SlackWorkspacesSettings
-} from '@/components/bots/slack/SlackWorkspacesSettings'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useHostBots } from '@/lib/bot-catalog'
-import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/components/bots/bot-host-copy'
 import { botHostTarget } from '@/lib/bot-hosts'
@@ -44,7 +33,7 @@ import {
 import { useSharedBotHosts } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { wakeRelayedWslHost } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-host-wake'
 import { SettingsSubsectionHeader, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
-import type { BotSettingsAccount, BotSettingsComputer } from './bot-settings-computers'
+import type { BotSettingsComputer } from './bot-settings-computers'
 import { useServerBotsEnabled } from './use-server-bots-enabled'
 import { useBotSettingsServerDetail } from './bot-settings-server-detail'
 import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
@@ -104,66 +93,19 @@ function BotHostGroup({
   )
 }
 
-/** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
-export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
-  const t = useTranslate()
-  const computers = account.computers.join(', ')
-  return (
-    <BotHostGroup
-      icon={UserRound}
-      title={account.email ?? t('settings.bots.group.noAccount', 'Orca account')}
-      detail={
-        !account.email
-          ? t('settings.bots.group.notSignedIn', 'Not signed in · {{computers}}', { computers })
-          : account.own
-            ? t('settings.bots.group.yourAccount', 'your account · {{computers}}', { computers })
-            : computers
-      }
-    >
-      <SlackWorkspacesSettings
-        hostId={account.hostId}
-        botHostIds={account.hostIds}
-        account={account.email}
-      />
-      <LinearAccountSettings hostId={account.hostId} hostName={account.hostName} />
-      <DiscordAccountSettings
-        hostId={account.hostId}
-        botHostIds={account.hostIds}
-        hostName={account.hostName}
-      />
-      <GitHubAccountSettings hostId={account.hostId} hostName={account.hostName} />
-    </BotHostGroup>
-  )
-}
-
 function connectorSummary(
   id: BotConnector['id'],
   bots: readonly Bot[],
   googleConnected: boolean
 ): string {
-  if (id === 'discord' || id === 'telegram' || id === 'lark') {
+  if (id === 'telegram' || id === 'lark') {
     return botsLinkSummary(bots, id)
   }
-  const connected =
-    id === 'linear'
-      ? bots.some((bot) => bot.linear)
-      : id === 'github'
-        ? bots.some((bot) => bot.github)
-        : id === 'google'
-          ? googleConnected
-          : slackWorkspaces(bots).length > 0
-  if (connected) {
-    return translate('settings.bots.slackConnected', 'Connected')
-  }
-  const empty: Partial<Record<BotConnector['id'], string>> = {
-    linear: translate('settings.bots.noLinearBots', 'No bots on Linear yet'),
-    github: translate('settings.bots.noGitHubBots', 'No bots on GitHub yet'),
-    google: translate('settings.bots.googleNotConnected', 'Not connected yet')
-  }
-  return empty[id] ?? translate('settings.bots.noSlackWorkspaces', 'No Slack workspaces yet')
+  return googleConnected
+    ? translate('settings.bots.slackConnected', 'Connected')
+    : translate('settings.bots.googleNotConnected', 'Not connected yet')
 }
 
-/** Where people can reach one computer's bots, and why not when its server isn't signed in. */
 function ComputerConnectors({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
   const t = useTranslate()
   const bots = useHostBots(computer.hostId)
@@ -182,9 +124,6 @@ function ComputerConnectors({ computer }: { computer: BotSettingsComputer }): Re
               })
         }
       />
-      {computer.local ? null : (
-        <BotHostSignInNotice hostId={computer.hostId} host={computer.name} />
-      )}
       <ul className={SETTINGS_GROUP_LIST_CLASS}>
         {ACCOUNT_CONNECTORS.filter(
           (c) => (c.id !== 'telegram' && c.id !== 'lark') || available(c)
@@ -252,35 +191,16 @@ function ServerEnableRow({
   return (
     <SettingsSwitchRow
       label={t('settings.bots.enableOnHost', 'Enable bots on {{host}}', { host })}
-      description={
-        blocked
-          ? t('settings.bots.teamDisabled', 'Bots are turned off by your team.')
-          : t(
-              'settings.bots.enableOnHostDescription',
-              'Allow bot messages and automations on {{host}} across paired devices. Turning this off hides bots everywhere but keeps files, memory and chats on {{host}}.',
-              { host }
-            )
-      }
+      description={t(
+        'settings.bots.enableOnHostDescription',
+        'Allow bot messages and automations on {{host}} across paired devices. Turning this off hides bots everywhere but keeps files, memory and chats on {{host}}.',
+        { host }
+      )}
       checked={enabled ?? false}
       disabled={enabled === null || blocked}
       onChange={() => void set(!enabled)}
     />
   )
-}
-
-/** The account a live server runs as, or why it has none. */
-function useServerAccountLine(computer: BotSettingsComputer): string | null {
-  const t = useTranslate()
-  const account = useBotHostOrcaAccount(computer.hostId)
-  if (!account || account.state === 'unconfigured') {
-    return null
-  }
-  if (account.state === 'signed-in') {
-    return account.email ?? null
-  }
-  return account.state === 'signed-out'
-    ? t('settings.bots.group.signedOut', 'Signed out of Orca')
-    : t('settings.bots.group.signInChanged', 'Orca sign-in changed')
 }
 
 function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
@@ -311,7 +231,7 @@ function LiveServerGroup({ computer }: { computer: BotSettingsComputer }): React
   const host = computer.name
   const needsBot = useBotHostNeedsBot(computer.hostId)
   return (
-    <BotHostGroup icon={Server} title={host} detail={useServerAccountLine(computer)}>
+    <BotHostGroup icon={Server} title={host} detail={null}>
       {needsBot ? (
         <p role="status" className="py-4 text-settings-detail text-muted-foreground">
           {botHostNeedsBotMessage(host)}
@@ -397,9 +317,8 @@ function LocalPairedServers(): React.JSX.Element | null {
 
 /** This computer's group: its connectors, Google and Composio key; its switch is at the top. */
 function LocalGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
-  const email = useAppStoreKey('orcaProfileAuthStatus', (s) => s?.cloud?.email ?? null)
   return (
-    <BotHostGroup icon={Laptop} title={computer.name} detail={email}>
+    <BotHostGroup icon={Laptop} title={computer.name} detail={null}>
       <ComputerBots computer={computer} />
       <LocalPairedServers />
       <ComputerConnectors computer={computer} />

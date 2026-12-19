@@ -1,6 +1,5 @@
 import { botPreviewFacts } from '../../../src/shared/bots/bot-collapsed-preview'
 import { hostBotActivity } from './host-bot-activity'
-import { accessRequestPerson } from '../../../src/shared/bots/bot-access-request'
 import { getBotSidebarEntries } from '../../../src/shared/bots/bot-sidebar-entries'
 import { foldBotStatus, type BotRowStatus } from '../../../src/shared/bots/bot-row-status'
 import {
@@ -138,9 +137,6 @@ export function drawHostBotEntries(
     const upNext = offline ? 0 : (listing.unseen?.[bot.id] ?? 0)
     const needsYou = listing.needsYou?.[bot.id] ?? 0
     // A down host's requests are its last read, so its line leaves them out.
-    const access = offline
-      ? []
-      : (listing.accessRequests ?? []).filter((request) => request.botId === bot.id)
     // A down host's bot is its row alone, as on the desktop: no client keeps its chats.
     const listsUnder = botListsUnderRow({
       folded: inputs.collapsedGroups.has(groupKey),
@@ -202,9 +198,8 @@ export function drawHostBotEntries(
         waits: listing.waits?.[bot.id] ?? [],
         workers: workerCounts,
         // As the desktop's line counts them: its items and the people asking, beside its rows' asks.
-        itemsNeedingYou: needsYou + access.length
+        itemsNeedingYou: needsYou
       },
-      ...(access[0] ? { askedForAccess: accessRequestPerson(access[0]) } : {}),
       statusLine: botStatusLine(dot, bot.paused, inputs.t),
       ...(purposeMatch ? { searchPurpose: purposeMatch } : {}),
       paused: bot.paused,

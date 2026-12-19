@@ -1,7 +1,6 @@
 import {
   desktopWorkspaceSleepPlatform,
-  installDesktopWorkspaceVmWaker,
-  configureDesktopCloudServices
+  installDesktopWorkspaceVmWaker
 } from '../../runtime/construction/desktop-workspace-services'
 import {
   setAfterRuntimeEnvironmentRemoval,
@@ -40,13 +39,11 @@ import { recordObservedAgentStatusPaneIdentity } from '../../runtime/terminal/id
 import { bindTerminalPaneStatusLifecycle } from '../../ipc/pty/pane/terminal-pane-status-lifecycle'
 import { startAgentStateRulesLiveUpdates } from '../../runtime/agent-state-rules/agent-state-rules-live-update'
 import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
-import { providePairedDesktopComputerName } from '../../ipc/runtime-environments/connections/paired-desktop-account-declaration'
 import type { RuntimeDesktopHostPorts } from '../../backend/runtime-desktop-host-ports'
 import { fullAppWindows, onAppWindowsChanged } from '../../window/app-window-registry'
 import {
   attachSharedRuntimeHostPorts,
   bindSharedRuntimeAgentHooks,
-  configureSharedBotShareClient,
   createSharedOrcaRuntime
 } from '../../backend/shared-runtime-construction'
 
@@ -55,7 +52,6 @@ export type DesktopRuntimeServiceDeps = {
   stats: StatsCollector
   userDataPath: string
   isPackaged: boolean
-  servedOrcaProfileId: string | undefined
   desktopHost: RuntimeDesktopHostPorts
   awaitLocalPtyProviderStartup?: () => Promise<void>
   registerCleanup: (cleanup: () => void) => void
@@ -76,7 +72,6 @@ export function initializeMainProcessRuntime(
     ),
     agentHookServer,
     attestAgentHookCompatibilityAuthority: true,
-    servedOrcaProfileId: deps.servedOrcaProfileId,
     skillTransactionRecovery: core.skillTransactionRecovery,
     // Paired/local settings writes must reconcile the scanner child through the same path.
     applySessionSearchSettings: applySessionSearchSettingsChange,
@@ -154,7 +149,6 @@ export function initializeMainProcessRuntime(
   // Wire the single ownership reader at runtime creation so desktop, serve, and no-profile paths never run unwired (N1).
   setWindowOwnershipReader(runtime.windowOwnership)
   deps.registerCleanup(() => setWindowOwnershipReader(null))
-  providePairedDesktopComputerName(() => runtime.readMachineName())
   installDesktopWorkspaceVmWaker(runtime, () => userDataPath)
   runtime.attachAgentStatusStore(agentHookServer)
   agentHookServer.subscribeEnrichedStatus((enriched) =>
@@ -215,11 +209,7 @@ export function initializeMainProcessRuntime(
 export function configureRuntimeServices(
   core: DesktopCore,
   runtime: OrcaRuntimeService,
-  {
-    store,
-    userDataPath,
-    isPackaged
-  }: Pick<DesktopRuntimeServiceDeps, 'store' | 'userDataPath' | 'isPackaged'>
+  { store }: Pick<DesktopRuntimeServiceDeps, 'store'>
 ): void {
   const claudeAccounts = core.claudeAccounts
   const codexAccounts = core.codexAccounts
@@ -227,8 +217,6 @@ export function configureRuntimeServices(
   if (!claudeAccounts || !codexAccounts || !rateLimits) {
     throw new Error('Account services must be initialized before runtime wiring')
   }
-  configureDesktopCloudServices(runtime, () => store.getSettings(), userDataPath)
-  configureSharedBotShareClient(runtime, { userDataPath, isPackaged })
   runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
   installWslOrcadAccountShim(store)
   runtime.setCommitMessageAgentEnvironmentResolvers({

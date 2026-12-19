@@ -109,8 +109,6 @@ describe('larkCardFace', () => {
       desktopBotConnectorEntries(
         { ...testBot, members: [], larkApps: [APP] },
         {
-          slack: { status: 'loading' },
-          linear: { status: 'loading' },
           lark: {
             status: 'ready',
             lark: {
@@ -125,7 +123,6 @@ describe('larkCardFace', () => {
               ]
             }
           },
-          github: { status: 'off' },
           google: { status: 'loading' },
           composio: { status: null, connections: null, error: null },
           tools: { status: 'loading' }

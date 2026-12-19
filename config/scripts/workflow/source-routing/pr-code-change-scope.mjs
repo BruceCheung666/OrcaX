@@ -293,7 +293,7 @@ const NATIVE_CACHE_PREFIXES = [
 
 const DESKTOP_IRRELEVANT_PREFIXES = [
   'mobile/',
-  'cloud/',
+  'push/',
   '.github/workflows/cloud-',
   '.github/workflows/mobile.yml',
   '.github/workflows/mobile-ios-release.yml',

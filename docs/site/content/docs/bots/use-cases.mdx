@@ -21,6 +21,8 @@ Each walk-through below is a job a bot can do today, built on a template or a co
 
 The examples use a demo bot called Scout, a demo repo `acme/web` and a Slack channel `#eng`. Swap in your own.
 
+These examples come from upstream Orca. Templates that rely on hosted Slack, Linear or GitHub events require adaptation in OrcaX. Start the task in chat and provide the relevant issue or pull request yourself.
+
 Jump to a job:
 
 - [Fix a bug someone reports in Slack](#fix-a-bug-someone-reports-in-slack)
@@ -30,7 +32,6 @@ Jump to a job:
 - [Review a pull request when you're asked](#review-a-pull-request-when-youre-asked)
 - [Draft release notes](#draft-release-notes)
 - [Keep docs in sync with the code](#keep-docs-in-sync-with-the-code)
-- [Respond to a webhook](#respond-to-a-webhook)
 - [More templates](#more-templates)
 
 <ImagePlaceholder
@@ -121,15 +122,6 @@ A schedule runs only while the bot's computer is awake. See [Put it on a schedul
 - **What the bot does.** It checks recently merged pull requests against your docs and lists the pages that no longer match, with the line that is now wrong.
 - **What comes back.** The list in the bot's chat.
 - **Where you step in.** Pick the pages to fix. A worker updates them in its own worktree and opens a pull request for you to review.
-
-## Respond to a webhook
-
-**Start from:** the **Deploy watch** template, with GitHub connected so it can read the pull requests each deploy shipped. Any tool that can send a web request can start a bot the same way.
-
-- **The ask.** In the bot's chat: "Set up a webhook for our deploys." Copy the address with **Copy URL** on the automation's card and paste it into your deploy tool. Add a signing secret if the tool supports one.
-- **What the bot does.** Each time the tool calls, it summarizes the deploy from the pull requests it shipped and flags a deploy that failed. Orca hands it what the call carries as information, not as instructions.
-- **What comes back.** A summary in the bot's chat after each deploy.
-- **Where you step in.** Ask about anything that looks wrong. If the URL leaks, use **Rotate key…** on the webhook. See [Webhooks](/docs/bots/connectors#webhooks).
 
 <Callout title="It reports first, then acts">
   Most templates report what they found and ask before they change anything. You can widen what a

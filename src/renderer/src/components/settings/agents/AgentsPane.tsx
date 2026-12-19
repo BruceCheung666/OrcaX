@@ -7,17 +7,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { appStoreActions } from '@/store/actions'
 import {
-  getOrcaCloudTeamCapabilities,
-  managesUpdates
-} from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import {
   effectiveAgentCliUpdateMode,
-  agentCliPolicy,
   type AgentCliUpdateMode
 } from '../../../../../shared/updater/agent-cli-update-mode'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { useAppStore } from '@/store/index'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getClaudeSubagentNavigationTitle,
   getClaudeSubagentNavigationDescription,
@@ -287,14 +281,8 @@ export function AgentCliUpdateCheckSetting({
   const paired = !fleet
   const host = fleet?.current
   const consent = host?.skip ? undefined : host?.consent
-  const webPolicy = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    agentCliPolicy(orcaProfileAuthStatus)
-  )
-  const webVeto = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    managesUpdates(getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy)
-  )
-  const policy = fleet ? (consent?.policy ?? 'member') : webPolicy
-  const veto = fleet ? consent?.canAuto === false : webVeto
+  const policy = consent?.policy ?? 'member'
+  const veto = consent?.canAuto === false
   const locked = policy !== 'member'
   const title = getAgentCliUpdateCheckTitle(t)
   const mode = fleet
@@ -344,7 +332,7 @@ export function AgentCliUpdateCheckSetting({
       }
       return
     }
-    if (locked || agentCliPolicy(useAppStore.getState().orcaProfileAuthStatus) !== 'member') {
+    if (locked) {
       return
     }
     setSaving(true)

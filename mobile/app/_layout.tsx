@@ -24,6 +24,7 @@ import { navigationThemeForScheme } from '../src/theme/navigation-theme'
 import { OrcaLogo } from '../src/components/icons/OrcaLogo'
 import { RpcClientProvider } from '../src/transport/connection/client-context'
 import { OrcaQueryProvider } from '../src/query/orca-query-provider'
+import { InAppNotificationBanner } from '../src/notifications/foreground-delivery/InAppNotificationBanner'
 import { getNotificationNavigationTarget } from '../src/notifications/navigation/notification-routing'
 import { useOpenNotificationRoute } from '../src/notifications/navigation/use-open-notification-route'
 import {
@@ -37,7 +38,7 @@ import { loadHostCatalog } from '../src/host-catalog/host-store'
 import { usePairingLinks } from '../src/navigation/use-pairing-links'
 import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-reader'
 import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
-import { recoverMobileRelayPairing } from '../src/pairing/mobile-relay-pairing-recovery'
+import { retireCloudCredentials } from '../src/host-credentials/retire-cloud-credentials'
 import { appUpdateChecker, isRetiredGithubAndroidApp } from '../src/app-update/app-update-runtime'
 import { AppMoveScreen } from '../src/app-move/AppMoveScreen'
 import { SideSafeArea } from '../src/layout/side-safe-area'
@@ -130,8 +131,7 @@ export default function RootLayout() {
   const splashHiddenRef = useRef(false)
 
   useEffect(() => {
-    // Reconcile the crash-persistent pairing journal before another scan can replace it.
-    void recoverMobileRelayPairing()
+    void retireCloudCredentials().catch(() => {})
   }, [])
 
   // Re-register rolled APNs/FCM tokens with every paired host or delivery silently stops.
@@ -306,6 +306,7 @@ export default function RootLayout() {
                       }}
                     />
                   </Stack>
+                  <InAppNotificationBanner />
                 </SideSafeArea>
                 {/* Last, so its waiting drawer sits above whatever screen the link landed on. */}
                 <BotLinkRouter />

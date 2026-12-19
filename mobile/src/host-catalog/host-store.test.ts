@@ -13,8 +13,6 @@ function deferred<T>(): Deferred<T> {
 const storage = vi.hoisted(() => new Map<string, string>())
 const tokenReads = vi.hoisted(() => new Map<string, Deferred<string | null>>())
 const keyReads = vi.hoisted(() => new Map<string, Deferred<unknown>>())
-const cleanupCalls = vi.hoisted((): string[] => [])
-const cleanupGate = vi.hoisted((): { current: Deferred<void> | null } => ({ current: null }))
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
@@ -43,46 +41,18 @@ vi.mock('../host-credentials/host-device-key-store', () => ({
   deleteHostDeviceKey: vi.fn(async () => {}),
   evictHostDeviceKeyCache: vi.fn(() => {})
 }))
-vi.mock('../transport/relay/mobile-relay-orphan-cleanup', () => ({
-  scheduleOrphanedMobileRelayCleanup: vi.fn(
-    async (args: { hostIds: string[]; removeOverlay: (hostId: string) => Promise<void> }) => {
-      cleanupCalls.push(...args.hostIds)
-      await cleanupGate.current?.promise
-      for (const hostId of args.hostIds) {
-        await args.removeOverlay(hostId)
-      }
-    }
-  )
-}))
-
 import { dropSharedHostListLoad } from './host-list-load-sharing'
 import { loadHostCatalog } from './host-store'
 import { writeStoredHostProfiles } from './host-metadata-store'
-import {
-  loadMobileRelayHostOverlays,
-  saveMobileRelayHostRouting
-} from './mobile-relay-host-overlay-store'
-
-const RELAY = {
-  v: 1 as const,
-  directorUrl: 'https://director.example.test',
-  relayHostId: 'RelayHostId12345',
-  cellUrl: 'https://relay.example.test',
-  assignmentEpoch: 1,
-  e2eeFraming: 2 as const
-}
-
 describe('host-store cold-start catalog loading', () => {
   beforeEach(() => {
     storage.clear()
     tokenReads.clear()
     keyReads.clear()
-    cleanupCalls.length = 0
-    cleanupGate.current = null
     dropSharedHostListLoad()
   })
 
-  it('awaits profile device keys before resolving and runs orphan cleanup in background without double-scheduling', async () => {
+  it('awaits profile device keys before resolving a direct pairing', async () => {
     await writeStoredHostProfiles([
       {
         id: 'host-1',
@@ -92,18 +62,14 @@ describe('host-store cold-start catalog loading', () => {
         lastConnected: 20
       }
     ])
-    await saveMobileRelayHostRouting('host-1', RELAY)
-    await saveMobileRelayHostRouting('host-orphan', { ...RELAY, relayHostId: 'OrphanHostId1234' })
     dropSharedHostListLoad()
 
     const tokenGate = deferred<string | null>()
     const keyGate = deferred<unknown>()
     tokenReads.set('host-1', tokenGate)
     keyReads.set('host-1', keyGate)
-    cleanupGate.current = deferred<void>()
 
     const catalogPromise = loadHostCatalog()
-    await vi.waitFor(() => expect(cleanupCalls).toEqual(['host-orphan']))
 
     // Resolving only the token must not settle the catalog before its device key loads.
     tokenGate.resolve('raw-bearer-token')
@@ -114,21 +80,9 @@ describe('host-store cold-start catalog loading', () => {
     await new Promise<void>((resolve) => setImmediate(resolve))
     expect(settled).toBe(false)
 
-    // Resolving the device key settles the catalog even while orphan cleanup is still pending.
     keyGate.resolve(null)
     const catalog = await catalogPromise
     expect(catalog.map((entry) => entry.id)).toEqual(['host-1'])
-    expect(catalog[0]?.relay).toEqual(RELAY)
-
-    // A second load while the first orphan cleanup is in flight must not double-schedule it.
-    dropSharedHostListLoad()
-    await loadHostCatalog()
-    expect(cleanupCalls).toEqual(['host-orphan'])
-
-    cleanupGate.current.resolve()
-    await vi.waitFor(async () => {
-      const remaining = await loadMobileRelayHostOverlays()
-      expect(remaining.map((entry) => entry.hostId)).toEqual(['host-1'])
-    })
+    expect(catalog[0]?.endpoint).toBe('ws://10.0.0.1:6768')
   })
 })

@@ -1,5 +1,5 @@
 // A Needs you row's answers, as chips under it (MobileBotNeedsYouChips). Each goes through the call its
-// own card makes: an item's quick reply, a chat's approval or question response, an access decline, a
+// own card makes: an item's quick reply, a chat's approval or question response, a
 // worker's approval answer (MobileBotWorkerApprovalAnswers).
 import { useRef } from 'react'
 import { Text, View } from 'react-native'
@@ -16,7 +16,6 @@ import {
   isPlanApprovalSubject,
   isUrlApprovalSubject
 } from '../../../../src/shared/agent-session/requests/prompts/agent-session-approval-subject'
-import type { ConnectorAccessRequest } from '../../../../src/shared/connector-bot-access-contract'
 import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
 import type { ToastContent } from '../../components/feedback/toast-content'
 import { LIST_LEADING_INSET, LIST_ROW_PADDING } from '../../components/list/ListGroup'
@@ -306,38 +305,6 @@ export function ChatAskAnswers({
   )
 }
 
-/** Give access opens its confirm, which says who gets what; Decline answers here. */
-export function AccessAnswers({
-  request,
-  title,
-  disabled,
-  onReview,
-  answer,
-  decline
-}: RowAnswers & {
-  request: ConnectorAccessRequest
-  onReview: () => void
-  /** Resolves whether the host took it, its own toast saying why not; absent where the list can't. */
-  decline: ((request: ConnectorAccessRequest) => Promise<boolean>) | undefined
-}) {
-  const t = useMobileTranslation()
-  const choices: Choice[] = [
-    { key: 'confirm', label: t('bots.access.confirm', 'Give access'), onPress: onReview }
-  ]
-  if (decline) {
-    choices.push({
-      key: 'decline',
-      label: t('bots.access.decline', 'Decline'),
-      quiet: true,
-      onPress: () =>
-        answer(t('chat.botCards.request.declined', 'Declined'), async () =>
-          (await decline(request)) ? null : ''
-        )
-    })
-  }
-  return <NeedsYouChips choices={choices} title={title} disabled={disabled} />
-}
-
 /** Holds a row's answer, `key` naming its ask, behind a toast with Undo. */
 export function useNeedsYouAnswer(
   showToast: (toast: string | ToastContent) => void
@@ -350,7 +317,7 @@ export function useNeedsYouAnswer(
         showToast(t('bots.needs.alreadySent', 'It was already sent.'))
       }
     }
-    showToast({ message: toast, action: { label: t('bots.access.undo', 'Undo'), onPress } })
+    showToast({ message: toast, action: { label: t('common.undo', 'Undo'), onPress } })
   }
 }
 

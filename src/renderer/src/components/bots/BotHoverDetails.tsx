@@ -29,7 +29,6 @@ import { BotHoverNeedsYou } from './BotHoverNeedsYou'
 import { BotHoverLatestLine, botHostDownText, useBotRowLine } from './BotRowActivityLine'
 import { useBotSoulDescription } from './bot-soul-description'
 import { useBotHostLabel } from './use-bot-host-label'
-import { BotHoverShareLine, useBotShareLine } from './sharing/BotShareMark'
 import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 
 /** Shared row facts. The collapsed preview reads them only while the card is open. */
@@ -69,7 +68,6 @@ export function BotHoverDetails({
 }): React.JSX.Element {
   const { workspaceId, status, hostLabel, down, description, line, now } = details
   const t = useTranslate()
-  const shareLine = useBotShareLine(bot)
   const others = useBotOthersWorkScope(windowKey ? null : bot)
   const current = useWorktreeAgentRows(workspaceId).find(
     (row) => row.state === 'working' && !others.hasPane(row.paneKey)
@@ -166,10 +164,9 @@ export function BotHoverDetails({
           <TooltipContent side="top">{homeLabel}</TooltipContent>
         </Tooltip>
       </div>
-      {shareLine ? <BotHoverShareLine line={shareLine} /> : null}
       {/* Needs you names its asks below, so the bare count line would repeat it. */}
       {line?.kind === 'needYouElsewhere' ? null : (
-        <BotHoverLatestLine line={line} now={now} belowShareLine={shareLine !== null} />
+        <BotHoverLatestLine line={line} now={now} belowShareLine={false} />
       )}
       {down || bot.paused || windowKey ? null : (
         <BotHoverNeedsYou bot={bot} onReview={onOpenHome} />

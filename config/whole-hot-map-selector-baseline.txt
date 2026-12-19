@@ -65,7 +65,6 @@
 1 src/renderer/src/components/bots/google/use-google-setup-start.tsx:wildcard
 2 src/renderer/src/components/bots/hand-to-bot/HandToBotFlow.tsx:wildcard
 1 src/renderer/src/components/bots/items/bot-item-link-context.ts:wildcard
-1 src/renderer/src/components/bots/slack/SlackSetupMount.tsx:wildcard
 1 src/renderer/src/components/bots/use-bot-access-place.ts:wildcard
 1 src/renderer/src/components/bots/use-bot-chat-composer-room.tsx:wildcard
 1 src/renderer/src/components/bots/use-bot-chat-identity.ts:wildcard
@@ -87,7 +86,6 @@
 2 src/renderer/src/components/browser-pane/assemble-chrome/profile-routing/use-browser-page-cookie-import.ts:wildcard
 4 src/renderer/src/components/browser-pane/assemble-chrome/profile-routing/use-ssh-workspace-browser-route.ts:wildcard
 1 src/renderer/src/components/browser-pane/extension-side-panel/BrowserExtensionSidePanelDock.tsx:wildcard
-1 src/renderer/src/components/browser-pane/import/BrowserDataImportDialog.tsx:wildcard
 3 src/renderer/src/components/browser-pane/navigate/device-move/browser-page-device-move-item.tsx:wildcard
 1 src/renderer/src/components/browser-pane/navigate/device-move/browser-page-device-move.ts:wildcard
 1 src/renderer/src/components/browser-pane/page-prompts/browser-page-prompts.tsx:wildcard
@@ -170,7 +168,6 @@
 1 src/renderer/src/components/managed-runtime/ManagedRuntimeRemoveDialog.tsx:wildcard
 1 src/renderer/src/components/native-chat/NativeChatBotCreateOfferCard.tsx:wildcard
 1 src/renderer/src/components/native-chat/NativeChatResolvedView.tsx:wildcard
-2 src/renderer/src/components/native-chat/NativeChatSignInOffer.tsx:wildcard
 1 src/renderer/src/components/native-chat/automation-run/NativeChatAutomationRunBody.tsx:wildcard
 1 src/renderer/src/components/native-chat/composer/controls/NativeChatComposerWorkspace.tsx:wildcard
 1 src/renderer/src/components/native-chat/composer/pickers/use-native-chat-skills.ts:wildcard
@@ -194,7 +191,6 @@
 1 src/renderer/src/components/native-chat/pane/routing/NativeChatSurfaceHost.tsx:wildcard
 1 src/renderer/src/components/native-chat/pane/routing/StructuredAgentSessionPaneOverlayLayer.tsx:wildcard
 1 src/renderer/src/components/native-chat/session/options/controls/NativeChatHarnessSwitcherPopover.tsx:wildcard
-1 src/renderer/src/components/native-chat/slack-mirror/native-chat-slack-mirror.ts:wildcard
 1 src/renderer/src/components/native-chat/tools/runs/NativeChatBrowserPageButton.tsx:wildcard
 2 src/renderer/src/components/new-workspace/branch-selection/ComposerParentWorktreePicker.tsx:wildcard
 1 src/renderer/src/components/new-workspace/source-search/use-linear-source-connection.ts:wildcard
@@ -384,8 +380,6 @@
 2 src/renderer/src/components/sidebar/worktree-list/rows/use-project-group-dialogs.ts:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/viewport/VirtualizedWorktreeViewport.tsx:wildcard
 1 src/renderer/src/components/sidebar/worktree-list/viewport/use-project-header-host-contexts.ts:wildcard
-2 src/renderer/src/components/skills/installation/SkillBundleInstallFlow.tsx:wildcard
-2 src/renderer/src/components/skills/installation/SkillInstallDialog.tsx:wildcard
 1 src/renderer/src/components/source-control/BaseRefPicker.tsx:wildcard
 1 src/renderer/src/components/status-bar/attention/use-status-bar-attention.ts:wildcard
 1 src/renderer/src/components/status-bar/composition/StatusBarAccountControls.tsx:wildcard
@@ -507,7 +501,7 @@
 1 src/renderer/src/hooks/app-commands/workspace-shortcut-ipc-bridge.ts:wildcard
 2 src/renderer/src/hooks/composer-state/workspace-target/composer-target-store.ts:wildcard
 1 src/renderer/src/hooks/ipc-events/agent-status/agent-status-ipc-bridge.ts:wildcard
-3 src/renderer/src/hooks/ipc-events/app-lifetime-ipc-bridge.ts:wildcard
+2 src/renderer/src/hooks/ipc-events/app-lifetime-ipc-bridge.ts:wildcard
 1 src/renderer/src/hooks/ipc-events/bot-deep-link-ipc-bridge.ts:wildcard
 1 src/renderer/src/hooks/ipc-events/browser/browser-request-ipc-bridge.ts:wildcard
 1 src/renderer/src/hooks/ipc-events/direct-ssh/ssh-managed-server-state-effects.ts:wildcard
@@ -536,10 +530,8 @@
 2 src/renderer/src/lib/app-commands/app-command-handlers.ts:wildcard
 2 src/renderer/src/lib/bot-catalog.ts:wildcard
 1 src/renderer/src/lib/bot-item-mark-host-sync.ts:wildcard
-1 src/renderer/src/lib/browser-return-watch.ts:wildcard
 1 src/renderer/src/lib/browser/documents/file-preview.ts:wildcard
 1 src/renderer/src/lib/browser/navigation/browser-link-open.ts:wildcard
-1 src/renderer/src/lib/connector-connect-store.ts:wildcard
 1 src/renderer/src/lib/connector-host-state.ts:wildcard
 1 src/renderer/src/lib/editor/appearance/use-editor-typography.ts:wildcard
 1 src/renderer/src/lib/editor/monaco/monaco-json-schemas.ts:wildcard

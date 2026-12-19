@@ -1,7 +1,3 @@
-import type {
-  RelayDeviceBinding,
-  RelayRevokeOutboxItem
-} from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import {
   isPairedMobileDevice,
   isSupersededMobileTokenRow,
@@ -12,8 +8,6 @@ import {
 import type { PairedDevicesChange } from './pairing/device-registry-store'
 import type { DeviceSelfRpcContext } from '../core'
 import { pairedDeviceTypistOf } from './pairing/paired-device-typist'
-import { botShareGivenName } from '../../../../shared/bots/bot-home-of'
-import { viewerDeviceOfView } from '../../../bots/team-share/teammate-view-caller'
 import type {
   DelegatedPhone,
   DelegatedMobileDeviceSyncResult
@@ -26,7 +20,6 @@ import { RuntimeRpcRequestAdmission } from './runtime-rpc-request-admission'
 import { droppedDelegatedPhones, mayMintDelegatedDevices } from './pairing/delegated-mobile-devices'
 import { hostsRuntimeChildren } from './pairing/wsl-orcad-runtime-children'
 import { settleRemovedPairedClient } from '../../orchestration/federation/client-asks/client-ask-queue'
-import { sharedHostPhoneGrants } from '../../../ipc/runtime-environments/requests/runtime-environment-shared-hosts'
 import { forgetPairedDeviceBrowserTabs } from '../../browser/client-pages/client-hosted-browser-tab-records'
 
 // Why: below dispatch so a caller-bound RPC context can revoke and mint mobile devices.
@@ -158,17 +151,10 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
         expandRevocations()
       }
     }
-    // Keep cleanup facts in the registry if the Relay outbox cannot accept the revoke.
     for (const device of plan) {
-      // Any device Relay admits (a phone, or a computer paired over Relay) loses its credential there.
-      if (device.relayBinding && !this.queueRelayDeviceRevoke(device.relayBinding)) {
-        return false
-      }
       if (device.scope === 'mobile') {
         const { deviceId } = device
-        this.queuePushUnregister(deviceId, device.pushRegistration?.registrationId)
-        // Its keys to agents shared with this computer's account end on their hosts too.
-        void sharedHostPhoneGrants().then((phones) => phones?.forgetPhone(deviceId))
+        this.queuePushUnregister(deviceId, device.pushRegistration)
       }
     }
     registry.removeDevices(revokedIds)
@@ -177,9 +163,6 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
     }
     for (const device of plan) {
       const { deviceId } = device
-      if (device.scope === 'mobile' || device.relayBinding) {
-        this.mobileRelayPairingProvider?.onDemandStateChanged?.()
-      }
       this.runtime.forgetClientNavigationState(deviceId)
       if (device.scope === 'runtime') {
         // Asks this Orca's agents sent that computer under this pairing will not be answered.
@@ -190,28 +173,15 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
     return true
   }
 
-  /** What a paired device is called: its row's name, or for a teammate's device (which has no row
-   *  here) the teammate's name. */
   pairedDeviceName(deviceId: string): string | null {
-    // A teammate's view of another's workspace is named as the device it runs beside.
-    const device = viewerDeviceOfView(deviceId) ?? deviceId
-    const share = this.botShareDevices?.get(device)
-    return share
-      ? (this.pairedDeviceTypist(device)?.name ?? null)
-      : (this.deviceRegistry?.getDevice(device)?.name ?? null)
+    return this.deviceRegistry?.getDevice(deviceId)?.name ?? null
   }
+
   /** Who typed a paired device's message; see `pairedDeviceTypistOf`. */
   pairedDeviceTypist(
     deviceId: string,
     connectionClaim?: DeviceOrcaAccount | null
   ): PairedDeviceTypist | null {
-    // A shared agent's teammate (their desktop or its phone) types as the account the share names,
-    // in another teammate's workspace too.
-    const teammate = this.botShareDevices?.get(viewerDeviceOfView(deviceId) ?? deviceId)
-    if (teammate) {
-      const bot = this.runtime.bots.list().find((entry) => entry.id === teammate.botId)
-      return { id: teammate.accountId, name: botShareGivenName(bot ?? {}, teammate.accountId) }
-    }
     const registry = this.deviceRegistry
     return registry
       ? pairedDeviceTypistOf(
@@ -229,17 +199,16 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
     connectionId: string
   ): Pick<DeviceSelfRpcContext, 'declareOrcaAccount' | 'orcaAccount' | 'clientInstanceId'> {
     return {
-      declareOrcaAccount: (account, clientInstanceId) => {
-        this.deviceRegistry?.setOrcaAccount(device.deviceId, account)
+      declareOrcaAccount: (_account, clientInstanceId) => {
         if (device.scope === 'runtime') {
           this.declaredDesktopClients.declareAccount(connectionId, {
             deviceId: device.deviceId,
-            account,
+            account: null,
             ...(clientInstanceId ? { clientInstanceId } : {})
           })
         }
       },
-      orcaAccount: () => this.declaredDesktopClients.accountOf(connectionId),
+      orcaAccount: () => null,
       clientInstanceId: () => this.declaredDesktopClients.instanceOf(connectionId)
     }
   }
@@ -293,12 +262,19 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
   }
 
   /** Best-effort: a failed enqueue must never block the revoke the user asked for. */
-  protected queuePushUnregister(deviceId: string, registrationId: string | undefined): void {
-    if (!registrationId) {
+  protected queuePushUnregister(
+    deviceId: string,
+    registration: DeviceEntry['pushRegistration']
+  ): void {
+    if (!registration) {
       return
     }
     try {
-      this.pushUnregisterOutbox.enqueue({ registrationId, deviceId })
+      this.pushUnregisterOutbox.enqueue({
+        registrationId: registration.registrationId,
+        deviceId,
+        gatewayOrigin: registration.gatewayOrigin
+      })
       this.onPushUnregisterQueued?.()
     } catch (error) {
       console.error('[runtime] Failed to persist a push token cleanup:', error)
@@ -307,21 +283,5 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
 
   setOnPushUnregisterQueued(callback: (() => void) | null): void {
     this.onPushUnregisterQueued = callback ?? undefined
-  }
-
-  protected queueRelayDeviceRevoke(binding: RelayDeviceBinding): boolean {
-    let item: RelayRevokeOutboxItem
-    try {
-      item = this.relayRevokeOutbox.enqueue(binding)
-    } catch (error) {
-      console.error('[runtime] Failed to persist Relay device cleanup:', error)
-      return false
-    }
-    try {
-      this.mobileRelayPairingProvider?.onDeviceRevokeQueued(item)
-    } catch (error) {
-      console.warn('[runtime] Failed to notify Relay cleanup worker:', error)
-    }
-    return true
   }
 }

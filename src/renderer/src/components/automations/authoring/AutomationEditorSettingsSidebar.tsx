@@ -24,9 +24,8 @@ import type { Bot } from '../../../../../shared/bot-types'
 import { AutomationBotTargetFields } from './AutomationBotTargetFields'
 import { AutomationBotAgentField } from './AutomationBotAgentField'
 import { AutomationBotEventsField } from './AutomationBotEventsField'
-import { openBotHomeTab, useBotThreadReplies } from '@/lib/bot-catalog'
+import { openBotHomeTab } from '@/lib/bot-catalog'
 import { isSameBot, type BotRef } from '@/lib/bot-hosts'
-import { botEventsHaveThreads } from '../../../../../shared/automations/bot-automation-target-edit'
 
 const SETTINGS_SIDEBAR_CLASS =
   'flex w-[320px] shrink-0 flex-col overflow-auto border-l border-border/50 bg-muted/20 px-5 py-5 scrollbar-sleek @max-[35rem]:w-full @max-[35rem]:overflow-visible @max-[35rem]:border-t @max-[35rem]:border-l-0'
@@ -98,7 +97,6 @@ export function AutomationEditorSettingsSidebar({
           (draft.botHostId === undefined || entry.hostId === draft.botHostId)
       ) ?? null)
     : null
-  const threadReplies = useBotThreadReplies(targetBot?.hostId ?? null)
   const selectBot = (ref: BotRef): void => {
     const bot = bots.find((entry) => isSameBot(entry, ref))
     if (!bot || (targetBot && isSameBot(bot, targetBot))) {
@@ -223,8 +221,6 @@ export function AutomationEditorSettingsSidebar({
               />
             ) : null
           }
-          threadReplies={threadReplies}
-          hasEventThread={botEventsHaveThreads(draft.eventsOnly === true, saved?.on ?? [])}
           onChange={(bot) => onDraftChange((current) => ({ ...current, bot }))}
         />
       </aside>

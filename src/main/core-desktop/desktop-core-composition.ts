@@ -233,7 +233,6 @@ export async function composeDesktopCore(
     stats: core.stats!,
     userDataPath: paths.userData,
     isPackaged: paths.isPackaged,
-    servedOrcaProfileId: native.servedOrcaProfileId(),
     desktopHost: native.desktopHost,
     awaitLocalPtyProviderStartup: deps.awaitLocalPtyProviderStartup,
     registerCleanup: deps.registerCleanup
@@ -266,9 +265,7 @@ export async function composeDesktopCore(
     isHostQuitting: () => native.isQuitting() || native.isNativeUpdateInstallUnderWay()
   })
   configureRuntimeServices(core, runtime, {
-    store,
-    userDataPath: paths.userData,
-    isPackaged: paths.isPackaged
+    store
   })
   installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime))
   installAgentTurnWorktreeActivity()

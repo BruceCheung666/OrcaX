@@ -12,17 +12,12 @@ import { UpdateDelaySetting } from './UpdateDelaySetting'
 import { AutomaticUpdatesSetting } from './AutomaticUpdatesSetting'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useNow } from '@/lib/window-activity/use-now'
-import {
-  getOrcaCloudTeamCapabilities,
-  teamDisablesUpdatesFor
-} from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { getGeneralUpdatesTitleSearchEntries } from '../general/general-search'
-import { getCheckForUpdatesSearchEntry } from './updates-search'
+import { getCheckForUpdatesSearchEntry, isUpdateDelaySettingVisible } from './updates-search'
 
 export function GeneralUpdateSettingsSection({
   headerAction
@@ -51,22 +46,7 @@ export function GeneralUpdateSettingsSection({
   const [appVersion, setAppVersion] = useState<string | null>(null)
   const installTarget = useAppStoreKey('retainedUpdateTarget')
   const appIcon = useAppStoreKey('settings', (settings) => settings?.appIcon)
-  const automaticUpdateMode = useAppStoreKey('settings', (settings) =>
-    resolveAutomaticUpdateMode(settings)
-  )
-  const teamPolicy = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
-  )
-  const teamDelayDays = teamPolicy?.updateDelayDays
-  const updatesDisabledByTeam = teamDisablesUpdatesFor(teamPolicy, appVersion)
-  // The delay only matters when something will check: hidden when the team turns updates off, or
-  // when the user turned checks off and the team neither sets a delay nor forces updates.
-  const showUpdateDelay =
-    !updatesDisabledByTeam &&
-    (automaticUpdateMode !== 'off' ||
-      teamDelayDays !== undefined ||
-      teamPolicy?.forceUpdates === true)
+  const showUpdateDelay = useAppStoreKey('settings', isUpdateDelaySettingVisible)
   const [failedRestartTarget, setFailedRestartTarget] = useState<typeof installTarget>(null)
   const showManualRestart =
     updateStatus.installOnQuit === true &&
@@ -125,8 +105,7 @@ export function GeneralUpdateSettingsSection({
   const model = getUpdateStatusRowModel(updateStatus, {
     showManualRestart,
     retainedVersion: nextRetainedVersion,
-    canSkipDelay: teamDelayDays === undefined,
-    updatesDisabledByTeam,
+    canSkipDelay: true,
     now
   })
 
@@ -167,9 +146,7 @@ export function GeneralUpdateSettingsSection({
           onRestart={handleRestartToUpdate}
         />
       </SearchableSetting>
-      {isWebClientLocation() ? null : (
-        <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
-      )}
+      {isWebClientLocation() ? null : <AutomaticUpdatesSetting forceVisible={showAllRows} />}
       {showUpdateDelay ? <UpdateDelaySetting forceVisible={showAllRows} /> : null}
       {channelSwitcherRevealed ? <ReleaseChannelSection /> : null}
       <GeneralRemoteServerUpdates forceVisible={showAllRows} />

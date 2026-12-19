@@ -35,7 +35,7 @@ import {
 } from './google-files-format'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { callGoogle, googleCallParams } from './google-call'
-import { attachedFile, refuseForwardedShell, saveDownload } from '../slack/slack-action-files'
+import { attachedFile, refuseForwardedShell, saveDownload } from '../arguments/connector-files'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 
 type Flags = HandlerContext['flags']

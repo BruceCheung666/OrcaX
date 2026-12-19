@@ -1,9 +1,4 @@
-import {
-  EVENT_ONLY_SCHEDULE,
-  isConnectorTrigger,
-  THREAD_REPLIES_UNSUPPORTED,
-  type AutomationEventTrigger
-} from '../../shared/automation-event-triggers'
+import type { AutomationEventTrigger } from '../../shared/automation-event-triggers'
 import type {
   Automation,
   AutomationBotResultsTo,
@@ -28,7 +23,6 @@ import { applyBotAgentSetupEdit, type BotAgentSetupEdit } from '../bots/bot-agen
 import { getEnabledFlag } from './automation-handler-flags'
 import { getPrecheckFlag } from './automation-precheck-flag'
 import { getTimezoneFlags } from './automation-timezone-flag'
-import { legacyPlaceOf } from '../../shared/connector-place-names'
 import { callerChat } from './automation-caller-chat'
 import { automationItemFlag, linkAutomationToItem } from './automation-item-link'
 import { BOT_CHAT_ID_PREFIX } from '../../shared/bots/bot-chat-row'
@@ -127,42 +121,10 @@ function parseRunsIn(raw: string | undefined, fallback: AutomationBotRunsIn): Ru
 }
 
 function parseResultsTo(raw: string | undefined): AutomationBotResultsTo | undefined {
-  if (
-    raw === undefined ||
-    raw === 'chat' ||
-    raw === 'none' ||
-    raw === 'thread' ||
-    raw === 'owner'
-  ) {
+  if (raw === undefined || raw === 'chat' || raw === 'none' || raw === 'owner') {
     return raw
   }
-  const [kind, ...rest] = raw.split(':')
-  const place = rest.join(':').trim()
-  // An id or key in its one spelling; the host looks a #name, link or ref up.
-  if (place && kind === 'channel') {
-    return { channel: legacyPlaceOf('slack', place) ?? place }
-  }
-  if (place && kind === 'linear') {
-    return { linearIssue: place }
-  }
-  throw new RuntimeClientError(
-    'invalid_argument',
-    '--results-to must be chat, thread, owner, none, channel:<channel> or linear:<issue>'
-  )
-}
-
-// A run started only by Slack, GitHub or Linear events answers in that event's thread unless told
-// otherwise, where the host's Orca Cloud can bind the thread.
-function defaultResultsTo(
-  runsIn: AutomationBotRunsIn,
-  on: readonly AutomationEventTrigger[] | undefined,
-  schedule: { dtstart: number },
-  threadReplies: boolean
-): AutomationBotResultsTo {
-  const eventsOnly = schedule.dtstart === EVENT_ONLY_SCHEDULE.dtstart && Boolean(on?.length)
-  return threadReplies && eventsOnly && runsIn === 'new' && (on ?? []).every(isConnectorTrigger)
-    ? 'thread'
-    : 'chat'
+  throw new RuntimeClientError('invalid_argument', '--results-to must be chat, owner or none')
 }
 
 /** The bot target named by --bot, or null when the automation targets a project. A wait answers
@@ -172,7 +134,7 @@ export async function getBotTargetFlags(
   flags: Map<string, string | boolean>,
   client: HandlerContext['client'],
   on: readonly AutomationEventTrigger[] | undefined,
-  schedule: { dtstart: number },
+  _schedule: { dtstart: number },
   once?: AutomationOnce
 ): Promise<{ bot: Bot; target: AutomationBotTarget } | null> {
   const selector = getPresentStringFlag(flags, 'bot')
@@ -212,15 +174,10 @@ export async function getBotTargetFlags(
     getOptionalStringFlagAllowingEmpty(flags, 'runs-in'),
     once ? 'chat' : 'new'
   )
-  const { runsIn } = runsInChoice
   const asked = parseResultsTo(getOptionalStringFlagAllowingEmpty(flags, 'results-to'))
   // Listing first also refuses a host without bots, which would drop the bot and target cwd.
   const bot = await findBot(client, selector)
-  if (asked === 'thread' && !bot.threadReplies) {
-    throw new RuntimeClientError('invalid_argument', THREAD_REPLIES_UNSUPPORTED)
-  }
-  const resultsTo =
-    asked ?? (once ? 'chat' : defaultResultsTo(runsIn, on, schedule, bot.threadReplies))
+  const resultsTo = asked ?? 'chat'
   return {
     bot,
     target: withAgentSetup({ botId: bot.id, ...runsInChoice, resultsTo }, agentEdit, bot)

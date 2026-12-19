@@ -44,7 +44,6 @@ describe('parseArgs', () => {
     [['terminal', 'send', '--text', 'hi', '--enter=true'], 'enter'],
     [['cookie', 'set', '--name', 's', '--value', 'v', '--secure=false', '--secure'], 'secure'],
     [['orchestration', 'reset', '--all=false'], 'all'],
-    [['bot', 'reply', '--leave-thread=false'], 'leave-thread'],
     [['orchestration', 'send', '--subject', 'hi', '--interrupt=yes'], 'interrupt'],
     [['worktree', 'set', '--worktree', 'active', '--unread=x'], 'unread'],
     [['worktree', 'create', '--name', 'x', '--no-parent=true'], 'no-parent'],
@@ -140,7 +139,6 @@ describe('parseArgs', () => {
     [['linear', 'create', '--title', 'x', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
     [['linear', 'save-issue', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
     [['linear', 'label', 'set', 'ENG-1', '--label', 'A', '--label', 'B'], 'label', ['A', 'B']],
-    [['skills', 'share', '--skill', 'A', '--skill', 'B'], 'skill', ['A', 'B']],
     [['skills', 'install', '--skill', 'A', '--skill', 'B'], 'skill', ['A', 'B']]
   ])('keeps every repeat only where the command takes a list, in %j', (argv, flag, values) => {
     const paths = COMMAND_SPECS.map((spec) => spec.path)

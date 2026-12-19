@@ -8,7 +8,6 @@ import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/r
 import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
 import { normalizeBotSidebarView } from '../../../src/shared/bots/bot-sidebar-view'
 import { CONNECTOR_SOURCES } from '../../../src/shared/connectors/external-conversation-link'
-import { CONNECTOR_CLOUD_STATUSES } from '../../../src/shared/bots/connector-cloud-status'
 
 // The phone's one bot shape, for the list, links and sheet. `agent` and `permissionMode` follow
 // public agent lists that grow with each release, so a host's new one never drops a bot.
@@ -54,9 +53,6 @@ export const phoneBotSchema = z.looseObject({
   // Its offer cards' answers and the bots made from them, so a card reads how it ended.
   offerAnswers: BotSchema.shape.offerAnswers,
   acceptedOffers: BotSchema.shape.acceptedOffers,
-  shareViewer: BotSchema.shape.shareViewer,
-  // The link a bot was made from, so opening that link again offers it.
-  sharedFrom: BotSchema.shape.sharedFrom,
   createdAt: salvagedOptional('createdAt', z.number()),
   // Most recent first where Connect Slack lists the host's other workspaces.
   updatedAt: salvagedOptional('updatedAt', z.number())
@@ -69,7 +65,7 @@ export type ListedBot = Pick<
   PhoneBot,
   'id' | 'name' | 'folderWorkspaceId' | 'avatar' | 'paused' | 'chatSessionId'
 > &
-  Partial<Pick<PhoneBot, 'avatarColor' | 'sharedFrom' | 'createdAt' | 'chatStartedAt'>>
+  Partial<Pick<PhoneBot, 'avatarColor' | 'createdAt' | 'chatStartedAt'>>
 
 /** The bot's saved state as a phone edit returns it. */
 export const phoneBotReply = z.looseObject({ bot: phoneBotSchema })
@@ -103,9 +99,7 @@ export const botsListRead = bindDeferredRpcOperation(
           needsYou: z.unknown().optional(),
           // When to refresh the counts, including when a snoozed item comes back.
           needsYouStaleInMs: z.number().optional().catch(undefined),
-          // The host's Orca Cloud link; absent from an older host, and a newer value reads as absent.
-          connectorStatus: z.enum(CONNECTOR_CLOUD_STATUSES).optional().catch(undefined),
-          // Whether its Orca Cloud answers an event in its own thread; older hosts don't say.
+          // Whether the host answers an event in its own thread; older hosts don't say.
           threadReplies: z.boolean().optional().catch(undefined)
         })
         // Off, the host's own sidebar lists its bot homes as ordinary folders, so the phone does too.
@@ -116,7 +110,6 @@ export const botsListRead = bindDeferredRpcOperation(
           view: normalizeBotSidebarView(listing.botSidebarView),
           waits: botWaitsSchema.catch({}).parse(listing.waits ?? {}),
           needsYou: botNeedsYouSchema.catch({}).parse(listing.needsYou ?? {}),
-          connectorStatus: listing.connectorStatus,
           threadReplies: listing.threadReplies === true,
           ...(listing.needsYouStaleInMs !== undefined
             ? { needsYouChangeInMs: listing.needsYouStaleInMs }

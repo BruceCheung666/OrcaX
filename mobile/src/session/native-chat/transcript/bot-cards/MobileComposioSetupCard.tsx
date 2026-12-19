@@ -26,7 +26,7 @@ import {
   type MobileComposioScope
 } from './MobileComposioCardParts'
 import { MobileComposioConnectCard } from './MobileComposioConnectCard'
-import { MobileComposioEventsCard } from './MobileComposioEventsCard'
+import { MobileBotWebhookCard } from './MobileBotWebhookCard'
 import {
   MobileGoogleSetupError,
   MobileGoogleSetupFrame,
@@ -260,7 +260,14 @@ export function MobileComposioSetupCard({
   const styles = useThemedStyles(stylesSheet)
   const host = useMobileBotCardHost()
   const bot = useHostBotById(card.botId)
-  const view = useMobileComposio(host?.client ?? null, host?.hostKey ?? null, card.botId)
+  const view = useMobileComposio(
+    card.card === 'events' ? null : (host?.client ?? null),
+    host?.hostKey ?? null,
+    card.botId
+  )
+  if (card.card === 'events') {
+    return <MobileBotWebhookCard triggerName={card.trigger?.name} fontScale={fontScale} />
+  }
   if (!host?.client || !bot) {
     return (
       <Text style={[styles.fallback, scaledType(typography.bodySize, fontScale)]}>{fallback}</Text>
@@ -281,8 +288,6 @@ export function MobileComposioSetupCard({
       return <MobileComposioConnectCard scope={scope} />
     case 'ready':
       return <ReadyCard scope={scope} />
-    case 'events':
-      return <MobileComposioEventsCard scope={scope} />
   }
 }
 

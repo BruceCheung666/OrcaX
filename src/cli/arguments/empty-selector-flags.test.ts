@@ -12,11 +12,9 @@ import { REPEATED_FLAG_SEPARATOR } from './args'
 // orchestration check --run/--types widened what it read and --ack skipped the acknowledgment,
 // orchestration worker-start --task started a new task, --deps dropped a dependency edge and --run
 // used the caller's Run,
-// slack find --workspace / --search and slack read --before / --download / --out were dropped,
 // drive/docs/sheets --tab used the first tab and --folder put the file in My Drive's root,
 // computer --window-id / --window-index acted on the app's last window, bot tools add --name used the
-// derived name, bot tools connect --finish started a new sign-in, and webhooks calls --call listed
-// every call instead of one.
+// derived name, and bot tools connect --finish started a new sign-in.
 function clientWithSpy() {
   const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
   const call = vi.spyOn(client, 'call').mockImplementation(async () => ({
@@ -176,8 +174,6 @@ describe('empty selector flags', () => {
       `github.com${REPEATED_FLAG_SEPARATOR}`
     ],
     ['set offline', 'state', ['set', 'offline'], []],
-    ['webhooks calls', 'call', ['webhooks', 'calls'], [['hook', 'hk_1']]],
-    ['webhooks calls', 'call', ['webhooks', 'calls'], [['hook', 'hk_1']], '   '],
     [
       'emulator tap',
       'device',
@@ -354,10 +350,6 @@ describe('empty selector flags', () => {
         ['timeout', '5000']
       ]
     ],
-    ['slack find', 'search', ['slack', 'find'], []],
-    ['slack find', 'search', ['slack', 'find'], [], '   '],
-    ['slack find', 'workspace', ['slack', 'find'], [['search', 'deploy']]],
-    ['slack find <query>', 'workspace', ['slack', 'find'], [['query', '#general']]],
     // A blank repeated file flag used to post the message without the file it named.
     ['bot reply', 'file', ['bot', 'reply'], [['text', 'Report is ready']]],
     [
@@ -414,15 +406,6 @@ describe('empty selector flags', () => {
       [['body', 'See the report']],
       MIXED_FILES
     ],
-    // A blank repeated --note used to post the reply without its line notes.
-    ['bot reply', 'note', ['bot', 'reply'], [['text', 'Notes attached']]],
-    [
-      'bot reply (blank among notes)',
-      'note',
-      ['bot', 'reply'],
-      [['text', 'Notes attached']],
-      `src/a.ts:1:looks good${REPEATED_FLAG_SEPARATOR}`
-    ],
     // A blank repeated --ref used to archive or label only the mails that survived the drop.
     [
       'gmail archive (blank among refs)',
@@ -445,26 +428,6 @@ describe('empty selector flags', () => {
       ['bot', 'item', 'add'],
       [['title', 't']],
       `dispatch:ctx_1${REPEATED_FLAG_SEPARATOR}`
-    ],
-    // A blank repeated --skill used to share only the skills that survived the drop.
-    ['skills share', 'skill', ['skills', 'share'], [['bundle-name', 'team-skills']]],
-    [
-      'skills share (blank among skills)',
-      'skill',
-      ['skills', 'share'],
-      [['bundle-name', 'team-skills']],
-      `orca-cli${REPEATED_FLAG_SEPARATOR}`
-    ],
-    // A blank repeated --item used to create the list with only the tasks that survived the drop.
-    [
-      'slack list (blank among items)',
-      'item',
-      ['slack', 'list'],
-      [
-        ['ref', 'slack:T1:C1'],
-        ['title', 'Tasks']
-      ],
-      `Alpha${REPEATED_FLAG_SEPARATOR}`
     ],
     // A blank repeated --label used to write only the labels that survived the drop.
     [
@@ -494,26 +457,10 @@ describe('empty selector flags', () => {
       ['linear', 'create'],
       [['title', 'Follow-up']],
       MIXED_LABELS
-    ],
-    ['slack read', 'before', ['slack', 'read'], [['ref', 'slack:T1:C1:1.0']]],
-    ['slack read', 'download', ['slack', 'read'], [['ref', 'slack:T1:C1:1.0']]],
-    [
-      'slack read',
-      'out',
-      ['slack', 'read'],
-      [
-        ['ref', 'slack:T1:C1:1.0'],
-        ['download', 'F1']
-      ]
     ]
   ] as const)('%s rejects a blank --%s', async (_name, flag, path, base, value: string = '') => {
-    // Slack verbs and bot reply refuse outside a bot session before they read any flag.
-    if (path[0] === 'slack' || (path[0] === 'bot' && path[1] === 'reply')) {
+    if (path[0] === 'bot' && path[1] === 'reply') {
       vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, 'session-1')
-    }
-    // `orca skills share` refuses a forwarded invocation before it reads any flag.
-    if (path[0] === 'skills') {
-      vi.stubEnv('ORCA_CLI_CWD', undefined)
     }
     const { client, call } = clientWithSpy()
     const flags = new Map<string, string | boolean>([...base, [flag, value]])

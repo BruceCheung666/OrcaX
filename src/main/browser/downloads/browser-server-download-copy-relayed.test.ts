@@ -41,11 +41,9 @@ vi.mock('../../../shared/remote-runtime/host-store/runtime-environment-store', a
 vi.mock('../../../shared/remote-runtime/host-catalog/runtime-environments', async (actual) => ({
   ...(await actual<object>()),
   getPreferredPairedRuntimeConnection: (environment: { id: string }) => ({
+    credential: { kind: 'token', deviceToken: 'test' },
     endpoint: `ws://${environment.id}`
   })
-}))
-vi.mock('../../ipc/runtime-environments/connections/runtime-environment-relay-host-link', () => ({
-  openRelayHostLink: () => {}
 }))
 // The paired machine's own socket: it streams a copy only for an offer its process holds.
 vi.mock('../../../shared/remote-runtime/requests/remote-runtime-subscription-transport', () => ({

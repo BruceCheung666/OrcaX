@@ -1,8 +1,4 @@
 import { z } from 'zod'
-import {
-  MobileRelayEndpointSchema,
-  type MobileRelayEndpoint
-} from '../../../src/shared/remote-runtime/relay/mobile-relay-credential-contract'
 import { NODE_PLATFORM_NAMES } from '../transport/connection/mobile-runtime-host-platform'
 import { salvagedOptional } from '../../../src/shared/validation/zod-salvage'
 import type { HostMachine } from '../../../src/shared/execution-host/host-machine-line'
@@ -28,8 +24,6 @@ export type HostProfile = {
   deviceToken: string
   publicKeyB64: string
   lastConnected: number
-  /** Relay routing, joined from the overlay; only `setRelayRouting` and pairing write it. */
-  relay?: MobileRelayEndpoint
 }
 
 export type HostDirectEndpointOrigin = 'host' | 'manual'
@@ -65,8 +59,7 @@ export const HostProfileSchema = z.object({
   directEndpointOrigin: directEndpointOriginField,
   deviceToken: z.string().min(1),
   publicKeyB64: z.string().min(1),
-  lastConnected: z.number().finite(),
-  relay: MobileRelayEndpointSchema.optional()
+  lastConnected: z.number().finite()
 })
 
 // Never persist deviceToken in AsyncStorage; join it from Keychain when loading the host.

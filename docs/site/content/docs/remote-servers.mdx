@@ -44,13 +44,6 @@ orca skills install --skill orca-cli --skill orchestration
 orca skills update --all
 ```
 
-Bots that run on the server reach Slack, GitHub, Linear and webhooks through the server's own sign-in to Orca Cloud, which a sign-in on your laptop does not carry over to. Sign the server in from its shell, where `orca auth login` prints a link and a code to approve in any browser, or from the bot's Connectors tab in the desktop app, where the button reads **Sign in on** and the server's name:
-
-```bash
-orca auth login
-orca auth status
-```
-
 ## Recommended: desktop app + Tailscale
 
 You need:
@@ -322,7 +315,7 @@ It works the same against the desktop app, a foreground `orca serve`, or `orca s
 
 A browser paired with the server can show the phone QR code itself: turn on **Orca Mobile** in the rail's **Customize** menu and open it. The server advertises the address it listens on, so use `orca pair --mobile --address` when the phone needs a different one.
 
-A server bound to loopback, such as one Orca manages over SSH or `--bind 127.0.0.1`, stays on loopback. Pair a phone with it through Orca Relay: sign the server in with `orca auth login`, then run `orca pair --mobile --relay`. Or pass `--address` for a tunnel that forwards to it.
+A server bound to loopback, such as one Orca manages over SSH or `--bind 127.0.0.1`, stays on loopback. Pass `--address` for a tunnel that forwards to it.
 
 ### A Mac reached only over SSH
 

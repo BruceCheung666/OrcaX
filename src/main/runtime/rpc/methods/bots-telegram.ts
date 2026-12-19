@@ -1,13 +1,11 @@
-// Host RPC methods for Telegram one-tap Managed Bots setup, pasted tokens, privacy check, people lookup & disconnect.
+// Host RPC methods for Telegram pasted tokens, privacy check, people lookup & disconnect.
 import { diagnosticsJson, resolveOrcaVersion } from '../../../connector-cloud/connector-diagnostics'
 import { BOT_TELEGRAM_OFF } from '../../../../shared/connector-bot-telegram-contract'
 import {
   BotTelegramConnectToken,
   BotTelegramDisconnect,
   BotTelegramId,
-  BotTelegramPairingId,
-  BotTelegramPeople,
-  BotTelegramStartPairing
+  BotTelegramPeople
 } from '../../../../shared/rpc-contract/bots-connector-setup-params'
 import { createLocalConnectorRpc } from '../../../connector-cloud/local-connector-host-rpc'
 import {
@@ -16,15 +14,10 @@ import {
 } from '../../../telegram/telegram-credential-store'
 import { buildTelegramDiagnosticsBundle } from '../../../telegram/telegram-diagnostics'
 import type { TelegramHostService } from '../../../telegram/telegram-host-service'
-import { createTelegramPairingClient } from '../../../telegram/telegram-pairing-client'
 import {
-  cancelTelegramPairing,
   checkTelegramPrivacy,
-  clearWebhookAndFinishPairing,
   disconnectTelegramBot,
-  listTelegramCandidatePeople,
-  pollTelegramPairing,
-  startTelegramPairing
+  listTelegramCandidatePeople
 } from '../../../telegram/telegram-setup-service'
 import { telegramConnectorOn } from '../../../telegram/telegram-switch'
 import {
@@ -41,8 +34,6 @@ const fail = <T>(error: string): TelegramRpcResult<T> => ({ ok: false, error })
 const updateBot =
   (ctx: RpcContext) => (id: string, u: Parameters<typeof ctx.runtime.bots.update>[1]) =>
     ctx.runtime.bots.update(id, u)
-const pairingClient = (ctx: RpcContext) =>
-  createTelegramPairingClient({ cloud: () => ctx.runtime.getConnectorCloud() })
 
 const telegramRpc = createLocalConnectorRpc<RpcContext, TelegramHostService, TelegramBotCredential>(
   {
@@ -63,70 +54,6 @@ export const BOT_TELEGRAM_METHODS = [
     params: null,
     handler: (_p, ctx) =>
       telegramRpc.readState(ctx, (host) => ({ bots: host.listBotStatuses() }), { bots: [] })
-  }),
-  defineMethod({
-    name: 'bots.telegram.startPairing',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: BotTelegramStartPairing,
-    handler: ({ botId, replaceTelegramBotId, profilePhotoJpeg }, ctx) =>
-      telegramRpc.withSetupHost(ctx, async () => {
-        const bot = ctx.runtime.bots.list().find((e) => e.id === botId)
-        const account = ctx.runtime.getConnectorCloud()?.knownAccount?.()
-        return bot
-          ? startTelegramPairing(pairingClient(ctx), bot, replaceTelegramBotId, undefined, {
-              account,
-              profilePhotoJpeg
-            })
-          : fail('bot_not_found')
-      })
-  }),
-  defineMethod({
-    name: 'bots.telegram.pollPairing',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: BotTelegramPairingId,
-    handler: ({ pairingId }, ctx) =>
-      telegramRpc.withSetupHost(ctx, async (host, recovery) =>
-        ok(
-          await pollTelegramPairing({
-            pairingClient: pairingClient(ctx),
-            host: host ?? recovery!.overwriteAndStart,
-            updateBot: updateBot(ctx),
-            pairingId,
-            apiBaseUrl: ctx.runtime.telegramHostLifecycle?.endpointOverride,
-            getCurrentAccount: () => ctx.runtime.getConnectorCloud()?.knownAccount?.()
-          })
-        )
-      )
-  }),
-  defineMethod({
-    name: 'bots.telegram.cancelPairing',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: BotTelegramPairingId,
-    handler: ({ pairingId }, ctx) =>
-      telegramRpc.withSetupHost(ctx, async () => {
-        cancelTelegramPairing(pairingId)
-        return ok(undefined)
-      })
-  }),
-  defineMethod({
-    name: 'bots.telegram.clearWebhookAndConnect',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: BotTelegramPairingId,
-    handler: ({ pairingId }, ctx) =>
-      telegramRpc.withSetupHost(ctx, async (host, recovery) =>
-        ok(
-          await clearWebhookAndFinishPairing({
-            host: host ?? recovery!.overwriteAndStart,
-            updateBot: updateBot(ctx),
-            pairingId,
-            apiBaseUrl: ctx.runtime.telegramHostLifecycle?.endpointOverride
-          })
-        )
-      )
   }),
   defineMethod({
     name: 'bots.telegram.connectToken',

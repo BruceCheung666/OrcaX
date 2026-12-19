@@ -5,7 +5,6 @@ import { publishHeadlessRuntimeGraph } from '../../runtime/session-graph/headles
 import { loadBrowserHub } from '../../browser/hub/browser-hub-loader'
 import { setAgentBrowserUseEnabledResolver } from '../../browser/browser-team-policy'
 import { setGiteaApiBaseUrlResolver } from '../../gitea/auth-config'
-import { startMainProcessRelayService } from '../cloud-startup/main-process-relay-startup'
 import type { ServeOptions } from '../serve-launch/serve-options'
 import { printServeReady } from '../serve-launch/main-process-serve'
 import { handleCodexHomePtySpawned, handlePtyExit } from '../pty-startup/main-process-pty-startup'
@@ -17,7 +16,6 @@ import { startSavedRuntimeEnvironments } from '../../ipc/runtime-environments/ru
 import { registerCliForHeadlessServe } from '../serve-launch/serve-cli-registration'
 import { scheduleAllPendingHistoryTreeRemovals } from '../../pty/history/terminal-history-deletion'
 import { startDesktopPushService } from '../cloud-startup/main-process-push-startup'
-import { connectMainProcessConnectorCloud } from '../cloud-startup/main-process-connector-startup'
 import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { setupHeadlessServeAutoUpdater } from '../../updater/lifecycle/main-window-updater'
@@ -38,13 +36,12 @@ export async function launchServeMode(
   runtimeRpc: OrcaRuntimeRpcServer,
   serveOptions: ServeOptions
 ): Promise<void> {
-  // Headless serve has no first paint to prioritize; apply persisted proxy before relay/CLI/RPC fetchers.
+  // Headless serve has no first paint to prioritize; apply persisted proxy before CLI/RPC fetchers.
   setAgentBrowserUseEnabledResolver(
     () => state.store?.getSettings().agentBrowserUseEnabled !== false
   )
   setGiteaApiBaseUrlResolver(() => state.store?.getSettings().giteaApiBaseUrl)
   await state.initialProxyApplicationReady
-  connectMainProcessConnectorCloud()
   // Give WSL registration brief migration time without letting slow repair hold all RPC readiness.
   logStartupMilestone('wsl-cli-barrier-start')
   await state.managedWslCliStartupBarrierReady
@@ -96,8 +93,6 @@ export async function launchServeMode(
     console.error('[runtime] Failed to start headless RPC transport:', error)
     throw error
   })
-  // After RPC has its pairing identity, so a signed-in server reaches phones through the relay too.
-  startMainProcessRelayService(runtimeRpc)
   scheduleAgentLaunchRecordWarmup(null)
   // Serve pushes like the desktop: its own attention (chat turns, bot runs) reaches paired phones through this service.
   startDesktopPushService(runtimeRpc)

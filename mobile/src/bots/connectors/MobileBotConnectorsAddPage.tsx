@@ -1,15 +1,12 @@
 // Connectors › Add a connector: what Connectors knows of the bot, as the Add page's options.
 import type { ReactNode } from 'react'
-import { botLinearWorkspaces, botSlackApps } from '../../../../src/shared/bot-types'
 import { isBotAppTool } from '../../../../src/shared/bots/bot-connector-entries'
 import { botMcpAppUrl } from '../../../../src/shared/bots/bot-mcp-apps'
 import { COMPOSIO_CURATED_APPS } from '../../../../src/shared/composio/composio-curated-apps'
-import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { useMobileComposio } from '../../session/native-chat/transcript/bot-cards/mobile-composio-store'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { PhoneBot } from '../host-bots-operations'
 import type { useBotToolsPage } from '../tools/use-bot-tools-page'
-import { openGitHubLink } from './connector-link'
 import type { ConnectorPage } from './connector-pages'
 import { MobileBotAddConnector } from './MobileBotAddConnector'
 
@@ -23,12 +20,7 @@ export function MobileBotConnectorsAddPage(props: {
   /** The bot's app tools, as Connectors read them. */
   tools: ReturnType<typeof useBotToolsPage>
   composio: ReturnType<typeof useMobileComposio>
-  /** GitHub's install page, where the owner picks another org. */
-  githubInstallUrl: string | null
-  hasWebhooks: boolean
-  onAskInChat?: ((draft: string) => void) | null
 }) {
-  const t = useMobileTranslation()
   const list = () => props.setPage({ kind: 'list' })
   const signIns = (props.composio.connections?.connections ?? []).filter(
     // A sign-in still under way finishes in the browser.
@@ -36,10 +28,6 @@ export function MobileBotConnectorsAddPage(props: {
   )
   // As the desktop's Add to <bot>: only a URL server counts as the app, never a command of its name.
   const appTools = (props.tools.tools?.own ?? []).filter(isBotAppTool)
-  const setUpSlack = (teamId: string | undefined) =>
-    props.setPage({ kind: 'slack-setup', teamId, from: props.page })
-  const askInChat = props.onAskInChat
-  const installUrl = props.githubInstallUrl
   return (
     <MobileBotAddConnector
       botName={props.bot.name}
@@ -48,42 +36,9 @@ export function MobileBotConnectorsAddPage(props: {
       onBack={list}
       options={[
         {
-          id: 'slack',
-          added: botSlackApps(props.bot).length > 0,
-          addAnother: () => setUpSlack(undefined),
-          add: () => setUpSlack(undefined),
-          manage: list
-        },
-        {
-          id: 'github',
-          added: props.bot.github !== null,
-          // Another org: GitHub's install page, where the owner picks it, as the desktop does.
-          ...(installUrl ? { addAnother: () => openGitHubLink(installUrl) } : {}),
-          add: () => props.setPage({ kind: 'github-setup', from: props.page }),
-          manage: list
-        },
-        {
-          id: 'linear',
-          added: botLinearWorkspaces(props.bot).length > 0,
-          addAnother: () =>
-            props.setPage({ kind: 'linear-setup', workspaceId: undefined, from: props.page }),
-          add: () =>
-            props.setPage({ kind: 'linear-setup', workspaceId: undefined, from: props.page }),
-          manage: list
-        },
-        {
           id: 'google',
           added: props.bot.google === true,
           add: () => props.setPage({ kind: 'google-connect', from: props.page }),
-          manage: list
-        },
-        {
-          id: 'webhooks',
-          added: props.hasWebhooks,
-          // As the desktop: the bot sets hooks up with you in chat.
-          ...(askInChat
-            ? { add: () => askInChat(t('bots.webhooks.setUpDraft', 'Set up a webhook that ')) }
-            : {}),
           manage: list
         }
       ]}

@@ -1,5 +1,4 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../src/shared/execution-host/execution-host'
 import { MobileNewBotSheet } from '../bots/MobileNewBotSheet'
 import { newBotComputers } from '../bots/new-bot-computers'
 import { useOpenBotHome } from '../bots/use-open-bot-home'
@@ -44,7 +43,6 @@ export function HostNewBotSheet({ controller }: { controller: HostScreenControll
       computers={computers}
       botsOn={botsOn}
       clientFor={clientFor}
-      pairedClientFor={() => clientFor(LOCAL_EXECUTION_HOST_ID)}
       onClose={() => {
         if (collapseEpochRef.current === epoch) {
           newBot.open(null)

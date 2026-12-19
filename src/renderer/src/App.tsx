@@ -52,8 +52,6 @@ import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSsh
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
-import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
-import { ManagedSignInGateHost } from './components/orca-profiles/ManagedSignInGateHost'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { LazyBackgroundService } from './app-shell/LazyBackgroundService'
@@ -91,12 +89,6 @@ function App(): React.JSX.Element {
   const tilingWindowMode = useAppStoreKey(
     'settings',
     (settings) => supportsLinuxTilingWindowMode && settings?.linuxTilingWindowMode === true
-  )
-  const managedAuthBlocked = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      isManagedAuthBlocked(orcaProfileAuthStatus) ||
-      (window.api.orcaProfiles?.initialManagedDevice === true && orcaProfileAuthStatus === null)
   )
   const nativeControls = useWindowControlsOverlay()
   // A native overlay was fixed at window creation; tiling's close-only chrome applies to frameless windows only.
@@ -176,61 +168,48 @@ function App(): React.JSX.Element {
         <AppShellDeferredServices />
       </LazyBackgroundService>
       <TooltipProvider>
-        {managedAuthBlocked ? (
-          <ManagedSignInGateHost />
-        ) : (
-          <>
-            <ConfirmationDialogProvider>
-              {desktop && <BrowserPagePrompts />}
-              <AddToChatPointMenuHost />
-              <LinkRoutingPreferenceDialogProvider>
-                <AppBackgroundServices />
-                {showsDockBadge && (
-                  <UnreadDockBadgeSync floatingTerminalOpen={floatingWorkspace.open} />
-                )}
-                {desktop && <SpaceWindowStatePublisher />}
-                <CollapsedSidebarHeaderWidthContext.Provider
-                  value={layout.collapsedSidebarHeaderWidth}
-                >
-                  <AppWorkspaceShell layout={layout} floatingWorkspace={floatingWorkspace} />
-                </CollapsedSidebarHeaderWidthContext.Provider>
-                {nativeControls.active && (
-                  <TitleBarOverlaySync layout={layout} nativeControls={nativeControls} />
-                )}
-                <AppRootSurfaces
-                  floatingWorkspace={floatingWorkspace}
-                  onboardingGate={onboardingGate}
-                />
-                {desktop && <BrowserWebAuthnAccountDialog />}
-                {desktop && <BrowserExtensionInstallDialog />}
-              </LinkRoutingPreferenceDialogProvider>
-            </ConfirmationDialogProvider>
-            <PlainSshTerminalPanels />
-            <PluginShotReplayMount />
-            <PluginUpdateReviewHost />
-          </>
-        )}
+        <ConfirmationDialogProvider>
+          {desktop && <BrowserPagePrompts />}
+          <AddToChatPointMenuHost />
+          <LinkRoutingPreferenceDialogProvider>
+            <AppBackgroundServices />
+            {showsDockBadge && (
+              <UnreadDockBadgeSync floatingTerminalOpen={floatingWorkspace.open} />
+            )}
+            {desktop && <SpaceWindowStatePublisher />}
+            <CollapsedSidebarHeaderWidthContext.Provider value={layout.collapsedSidebarHeaderWidth}>
+              <AppWorkspaceShell layout={layout} floatingWorkspace={floatingWorkspace} />
+            </CollapsedSidebarHeaderWidthContext.Provider>
+            {nativeControls.active && (
+              <TitleBarOverlaySync layout={layout} nativeControls={nativeControls} />
+            )}
+            <AppRootSurfaces
+              floatingWorkspace={floatingWorkspace}
+              onboardingGate={onboardingGate}
+            />
+            {desktop && <BrowserWebAuthnAccountDialog />}
+            {desktop && <BrowserExtensionInstallDialog />}
+          </LinkRoutingPreferenceDialogProvider>
+        </ConfirmationDialogProvider>
+        <PlainSshTerminalPanels />
+        <PluginShotReplayMount />
+        <PluginUpdateReviewHost />
         {createPortal(
           <Toaster closeButton toastOptions={{ className: 'font-sans text-sm' }} />,
           document.body
         )}
       </TooltipProvider>
-      {!managedAuthBlocked && (
-        <>
-          <LazyBackgroundService boundaryId="app.background.skill-freshness-nudge">
-            <SkillFreshnessNudge />
-          </LazyBackgroundService>
-          {/* One account-link confirm at a time, over whatever screen the owner is on. */}
-          <WorktreeBaseFallbackDialog />
-          <BotFollowUpsChangeDialog />
-          <AccountSwitchDialog agent="claude" />
-          <AccountSwitchDialog agent="antigravity" />
-          <PinnedTabCloseDialog />
-          <RunningTerminalCloseDialog />
-          {/* Mount last: key owners run in registration order, and the global handler must follow them. */}
-          <AppGlobalKeybindings layout={layout} floatingWorkspace={floatingWorkspace} />
-        </>
-      )}
+      <LazyBackgroundService boundaryId="app.background.skill-freshness-nudge">
+        <SkillFreshnessNudge />
+      </LazyBackgroundService>
+      <WorktreeBaseFallbackDialog />
+      <BotFollowUpsChangeDialog />
+      <AccountSwitchDialog agent="claude" />
+      <AccountSwitchDialog agent="antigravity" />
+      <PinnedTabCloseDialog />
+      <RunningTerminalCloseDialog />
+      {/* Mount last: key owners run in registration order, and the global handler must follow them. */}
+      <AppGlobalKeybindings layout={layout} floatingWorkspace={floatingWorkspace} />
       {/* Electron drag hit-testing follows DOM order, ignoring z-index; render Linux controls last to keep them clickable. */}
       {hasCustomWindowControls && !nativeControls.active && (
         <WindowControls closeOnly={tilingWindowMode} />

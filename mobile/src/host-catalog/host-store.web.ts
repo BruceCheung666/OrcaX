@@ -1,5 +1,4 @@
 import { readPageHostProfile } from '../mobile-web-shell/bridge/page-lifecycle/page-host-profile'
-import type { MobileRelayEndpoint } from '../../../src/shared/remote-runtime/relay/mobile-relay-credential-contract'
 import type { HostCatalogEntry, HostProfile } from './host-profile'
 
 // The page gets no device credential or public key; RPC uses the shell’s paired client.
@@ -19,10 +18,6 @@ export const loadHostCatalog = (): Promise<HostCatalogEntry[]> =>
 
 // Pairing belongs to the native shell.
 export const savePairedHost = (_host: HostProfile): Promise<void> => Promise.resolve()
-
-/** Relay routing belongs to the native endpoint lifecycle, which the page does not run. */
-export const setRelayRouting = (_hostId: string, _relay: MobileRelayEndpoint): Promise<void> =>
-  Promise.resolve()
 
 export const removeHost = (_hostId: string): Promise<void> => Promise.resolve()
 

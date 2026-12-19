@@ -45,23 +45,21 @@ export function TelegramQrStep(p: {
   const inactive = p.expired || (!deepLink && Boolean(p.error))
   const status = p.error ? (
     <p role="status" className="text-xs text-destructive">
-      {p.error === 'signed_out'
-        ? t('bots.telegram.setup.signedOutError', 'Sign in to Orca Cloud to connect Telegram.')
-        : p.error === BOT_TELEGRAM_LINK_LIMIT
+      {p.error === BOT_TELEGRAM_LINK_LIMIT
+        ? t(
+            'bots.telegram.setup.linkLimitError',
+            '{{name}} already has {{count}} Telegram bots. Remove one, then try again.',
+            { name: p.botName, count: BOT_MAX_CONNECTOR_WORKSPACES }
+          )
+        : p.pairing
           ? t(
-              'bots.telegram.setup.linkLimitError',
-              '{{name}} already has {{count}} Telegram bots. Remove one, then try again.',
-              { name: p.botName, count: BOT_MAX_CONNECTOR_WORKSPACES }
+              'bots.telegram.setup.connectError',
+              "Couldn't finish connecting to Telegram. Check your connection and try again."
             )
-          : p.pairing
-            ? t(
-                'bots.telegram.setup.connectError',
-                "Couldn't finish connecting to Telegram. Check your connection and try again."
-              )
-            : t(
-                'bots.telegram.setup.startError',
-                "Couldn't start Telegram setup. Check your connection and try again."
-              )}{' '}
+          : t(
+              'bots.telegram.setup.startError',
+              "Couldn't start Telegram setup. Check your connection and try again."
+            )}{' '}
       <Button type="button" variant="link" size="inlineText" onClick={p.onRetry}>
         {t('bots.telegram.setup.tryAgain', 'Try again')}
       </Button>

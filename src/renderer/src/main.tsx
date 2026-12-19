@@ -22,7 +22,6 @@ import { I18nProvider } from './i18n/I18nProvider'
 import { useTranslate } from './i18n/use-translate'
 import { getOrCreateRendererRoot } from './app-shell/startup/react-renderer-root'
 import { isBotWindow } from './lib/workspace/ownership/window-ownership-client'
-import { SkillWarningPreviewLauncher } from './components/skills/installation/preview/SkillWarningPreviewLauncher'
 import { installBrowserClientPageRenderer } from './components/browser-pane/host-guest/client-pages/browser-client-page-renderer-installation'
 import { registerBrowserClientPageGuestMessageHandler } from './components/browser-pane/host-guest/client-pages/browser-client-page-retained-elements'
 import { handleGuestWindowCloseMessage } from './components/browser-pane/host-guest/lifecycle/browser-page-window-close'
@@ -79,7 +78,6 @@ function RendererRoot(): React.JSX.Element {
       )}
     >
       <App />
-      <SkillWarningPreviewLauncher />
     </RecoverableRenderErrorBoundary>
   )
 }

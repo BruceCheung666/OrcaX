@@ -1,4 +1,3 @@
-import { MobileSlackMirrorItem } from '../slack-mirror/MobileSlackMirrorItem'
 import { getNativeChatAgentProfile } from '../../../../../src/shared/native-chat/input/commands/native-chat-agent-profiles'
 import { recordMobileNativeChatSkillPick } from './drafts/mobile-native-chat-draft-store'
 import { useMobileNativeChatComposerDictation } from './dictation/use-mobile-native-chat-composer-dictation'
@@ -396,7 +395,6 @@ export function MobileNativeChatComposer({
             </View>
           </View>
         </Animated.View>
-        {editSession ? null : <MobileSlackMirrorItem />}
       </View>
     </View>
   )

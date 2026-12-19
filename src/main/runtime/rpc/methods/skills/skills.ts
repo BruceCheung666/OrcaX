@@ -1,6 +1,5 @@
 import { defineMethod } from '../../core'
 import { resolveDiscoveryTarget } from './skills-discovery-target'
-import { SKILLS_SHARE_METHOD } from './skills-share-method'
 import type { z } from 'zod'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import { SkillDeleteRequestSchema } from '../../../../../shared/skills/deletion/skill-delete-contract'
@@ -160,7 +159,6 @@ export const SKILL_METHODS = [
     params: BundledSkillAutoUpdateRequestSchema,
     handler: (params, { runtime }) => runtime.autoUpdateLocalBundledSkills(params)
   }),
-  SKILLS_SHARE_METHOD,
   defineMethod({
     name: 'skills.install',
     permission: 'skills-admin',

@@ -6,7 +6,6 @@ import {
   isMigratedDeviceToken,
   migratedDeviceTokenFor
 } from '../host-credentials/mobile-device-key'
-import { scrubMobileRelayBundleDeviceToken } from '../host-credentials/mobile-relay-credential-bundle'
 import { markHostCredentialWrite } from '../host-credentials/host-credential-write-revision'
 import { enqueueHostListMutation } from './host-list-mutation-queue'
 import { readStoredHostProfilesForMutation } from './host-metadata-store'
@@ -30,11 +29,6 @@ export async function scrubMigratedHostDeviceToken(
         await writeHostDeviceToken(hostId, sentinel)
         replaceCachedHostDeviceToken(hostId, sentinel)
       }
-      await scrubMobileRelayBundleDeviceToken(
-        hostId,
-        sentinel,
-        (token) => !isMigratedDeviceToken(token)
-      )
     })
   } catch {
     // Best-effort post-auth cleanup; retried on the next device-key sign-in.

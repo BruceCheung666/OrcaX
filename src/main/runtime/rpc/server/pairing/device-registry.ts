@@ -10,7 +10,6 @@ import {
 } from './pairing-ticket-exchange'
 import { planIdleEphemeralPrune } from './ephemeral-device-rows'
 import { DeviceRegistrySightings } from './device-registry-sightings'
-import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { DelegatedPhone } from '../../../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
@@ -25,7 +24,6 @@ import {
   withoutExpiredUnboundOffers,
   withoutStaleUnreusableUnboundOffers
 } from './pairing-offer-expiry'
-import { sameOrcaAccount } from './paired-device-typist'
 import {
   mobilePairingConnectionModeOf,
   findPrincipalDevice,
@@ -33,7 +31,6 @@ import {
   type AuthenticatedPrincipalBinding,
   lookupDeviceKeyRow,
   type DeviceEntry,
-  type DeviceOrcaAccount,
   type DeviceKeyLookup,
   type PendingOfferOptions,
   type TokenDeviceEntry,
@@ -77,7 +74,6 @@ export class DeviceRegistry extends DeviceRegistrySightings {
   ): TokenDeviceEntry {
     // Never show a QR for an offer an admin removed on disk.
     this.adoptExternalEdits({ fresh: true })
-    // Relay-bound rows leave through the caller's discard, which queues the cloud revoke first.
     const live = withoutExpiredUnboundOffers(this.devices, this.seenDeviceIds)
     if (live !== this.devices) {
       this.saveOrLog({}, 'prune expired pairing offers', this.devices, live)
@@ -192,13 +188,6 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     )
   }
 
-  setRelayBinding(deviceId: string, binding: RelayDeviceBinding): boolean {
-    return (
-      binding.relayDeviceId === deviceId &&
-      this.replaceRow(deviceId, (device) => ({ ...device, relayBinding: binding }))
-    )
-  }
-
   setPushRegistration(
     deviceId: string,
     registration: NonNullable<DeviceEntry['pushRegistration']> | null
@@ -207,21 +196,6 @@ export class DeviceRegistry extends DeviceRegistrySightings {
       this.getDevice(deviceId)?.scope === 'mobile' &&
       this.replaceRow(deviceId, (device) => withPushRegistration(device, registration))
     )
-  }
-
-  /** A paired desktop's claimed Orca account; null forgets it (signed out). */
-  setOrcaAccount(deviceId: string, account: DeviceOrcaAccount | null): boolean {
-    const current = this.getDevice(deviceId)
-    if (current?.scope !== 'runtime') {
-      return false
-    }
-    if (sameOrcaAccount(current.orcaAccount, account)) {
-      return true
-    }
-    return this.replaceRow(deviceId, (device) => {
-      const { orcaAccount: _dropped, ...rest } = device
-      return account ? { ...rest, orcaAccount: account } : rest
-    })
   }
 
   setOriginClientInstance(deviceId: string, originClientInstanceId: string): boolean {

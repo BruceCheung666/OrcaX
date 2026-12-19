@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type {
   PluginMarketplaceHostInstallPreview,
   PluginMarketplaceHostListing,
@@ -9,11 +9,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { usePluginPreviewRequestStore } from '@/store/plugins/navigation/plugin-preview-request'
 import { PluginPreviewCache } from './plugin-preview-cache'
 import { requestPluginInstallCounts } from '@/store/plugins/installation/plugin-install-counts'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import {
-  getOrcaCloudTeamCapabilities,
-  ORCA_CLOUD_TEAM_POLICY_FLAGS as flags
-} from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 
 /** A plugin page's manifest read; a failure means nothing is known, not "nothing needed". */
 export type PluginPagePreview =
@@ -62,22 +57,6 @@ export function usePluginCatalog({
   const mountedRef = useRef(false)
   const requestRef = useRef(0)
   const [previewCache] = useState(createPluginPagePreviewCache)
-  const teamCapabilities = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)
-  )
-  const catalogPolicy = useMemo(() => {
-    const policy = teamCapabilities?.teamPolicy
-    return JSON.stringify([
-      policy?.internalCatalogs,
-      policy?.internalCatalogAttribution,
-      policy?.requiredPluginRules,
-      policy?.blockedPlugins,
-      teamCapabilities?.flags[flags.plugins],
-      teamCapabilities?.flags[flags.officialPlugins],
-      teamCapabilities?.flags[flags.communityPlugins],
-      teamCapabilities?.flags[flags.allowMemberSources]
-    ])
-  }, [teamCapabilities])
 
   const latestReadRef = useRef<Promise<PluginMarketplaceHostListing[] | null> | null>(null)
   // Why apart from latestReadRef: a settled latest read must not be joined while an older one runs.
@@ -155,7 +134,7 @@ export function usePluginCatalog({
       mountedRef.current = false
       requestRef.current += 1
     }
-  }, [loadMarketplaceData, catalogPolicy])
+  }, [loadMarketplaceData])
 
   const refresh = async (): Promise<void> => {
     setRefreshBusy(true)

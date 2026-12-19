@@ -96,10 +96,10 @@ export function updateSettings(
     sanitizedUpdates.linuxTilingWindowMode = updates.linuxTilingWindowMode === true
   }
   if ('artifactSharingEnabled' in updates) {
-    sanitizedUpdates.artifactSharingEnabled = updates.artifactSharingEnabled === true
+    sanitizedUpdates.artifactSharingEnabled = false
   }
   if ('agentSkillSharingEnabled' in updates) {
-    sanitizedUpdates.agentSkillSharingEnabled = updates.agentSkillSharingEnabled === true
+    sanitizedUpdates.agentSkillSharingEnabled = false
   }
   if ('selfHostedPushUrl' in updates) {
     sanitizedUpdates.selfHostedPushUrl =

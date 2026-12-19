@@ -22,11 +22,7 @@ import type { MobileBotAvatarSource } from './host-bot-row-facts'
 import { botAgentLabel } from './mobile-bot-sheet-copy'
 import { MobileBotAvatar } from './MobileBotAvatar'
 import { botComputerUpdateTarget, type NewBotComputer } from './new-bot-computers'
-import {
-  readNewBotAgentChoices,
-  readSignedInEmail,
-  type NewBotAgentChoices
-} from './new-bot-host-reads'
+import { readNewBotAgentChoices, type NewBotAgentChoices } from './new-bot-host-reads'
 
 /** New bot's picture, with Another picture's shuffle on its corner. */
 export function NewBotPicture(props: { avatar: MobileBotAvatarSource; onShuffle: () => void }) {
@@ -73,31 +69,6 @@ export function useNewBotAgentChoices(
     }
   }, [client, read])
   return answer && answer.client === client ? answer.choices : null
-}
-
-/** A server signed in to another Orca account than the paired computer's: that account's email. */
-export function useOtherOrcaAccount(
-  server: RpcClient | null,
-  paired: RpcClient | null
-): string | null {
-  const [answer, setAnswer] = useState<{ server: RpcClient; email: string | null } | null>(null)
-  useEffect(() => {
-    if (!server || !paired) {
-      return
-    }
-    let live = true
-    void Promise.all([readSignedInEmail(server), readSignedInEmail(paired)]).then(
-      ([theirs, ours]) => {
-        if (live) {
-          setAnswer({ server, email: theirs && ours && theirs !== ours ? theirs : null })
-        }
-      }
-    )
-    return () => {
-      live = false
-    }
-  }, [server, paired])
-  return answer && answer.server === server ? answer.email : null
 }
 
 /** Runs on: the chosen computer; locked for a suggestion that takes workspaces over where they are. */
@@ -147,7 +118,7 @@ export function NewBotAgentRow(props: {
 /** The one thing true of the chosen computer that stops or changes the bot, under its rows. */
 export function newBotComputerNote(
   t: ReturnType<typeof useMobileTranslation>,
-  facts: { host: string; reachable: boolean; otherAccount: string | null; noAgents: boolean }
+  facts: { host: string; reachable: boolean; noAgents: boolean }
 ): string | null {
   if (!facts.reachable) {
     return t('bots.new.cantReach', 'Can’t reach {{host}}. Pick another computer.', {
@@ -157,13 +128,7 @@ export function newBotComputerNote(
   if (facts.noAgents) {
     return t('bots.new.noChatAgents', 'No chat agents available on {{host}}.', { host: facts.host })
   }
-  return facts.otherAccount
-    ? t(
-        'bots.new.otherAccount',
-        '{{host}} uses its own Orca account ({{email}}). Its bots post and connect as that account.',
-        { host: facts.host, email: facts.otherAccount }
-      )
-    : null
+  return null
 }
 
 export function NewBotComputerSheet(props: {

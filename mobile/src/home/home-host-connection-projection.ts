@@ -1,5 +1,4 @@
 import type { Translate } from '../i18n/mobile-i18n'
-import type { RelayHostReachability } from '../transport/relay/relay-host-reachability'
 import type { MobileConnectionPath } from '../transport/connection/stable-logical-rpc-client'
 import {
   classifyConnection,
@@ -12,9 +11,6 @@ import { resolveHomeHostConnectionState } from '../transport/hosts/home-host-aut
 export type HomeHostConnectionProjectionEntry = {
   hostId: string
   path: MobileConnectionPath
-  pendingPath: MobileConnectionPath | null
-  pairingRejected: boolean
-  relayHostReachability: RelayHostReachability
 }
 
 export type HomeHostConnections = Record<string, HomeHostConnectionProjectionEntry>
@@ -44,27 +40,20 @@ export function classifyHomeHostConnection(
   host: { id: string; name: string; endpoint: string },
   inputs: HomeHostConnectionInputs,
   t: Translate,
-  nowMs?: number,
-  omitAdvice = false
+  nowMs?: number
 ): { state: ConnectionState; verdict: ConnectionVerdict } {
   const state = resolveHomeHostConnectionState(
     host.id,
     inputs.hostStates[host.id],
     inputs.autoConnectHostIds
   )
-  const connection = inputs.hostConnections[host.id]
   const verdict = classifyConnection(
     {
       state,
       reconnectAttempts: inputs.hostAttempts[host.id] ?? 0,
       lastConnectedAt: inputs.hostLastConnected[host.id] ?? null,
       endpoint: host.endpoint,
-      pendingPath: connection?.pendingPath ?? null,
-      pairingRejected: connection?.pairingRejected ?? false,
-      relayHostReachability: connection?.relayHostReachability ?? 'connecting',
-      hostName: host.name,
-      nowMs,
-      omitAdvice
+      nowMs
     },
     t
   )
@@ -80,7 +69,7 @@ export function homeUnreachableHostIds(
   t: Translate
 ): string[] {
   return hosts.flatMap((host) => {
-    const { state, verdict } = classifyHomeHostConnection(host, inputs, t, nowMs, true)
+    const { state, verdict } = classifyHomeHostConnection(host, inputs, t, nowMs)
     return state !== 'connected' && !isConnectionDialing(verdict) ? [host.id] : []
   })
 }

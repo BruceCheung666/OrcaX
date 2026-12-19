@@ -1,4 +1,3 @@
-import type { ConnectorTurnEvents } from './connector-turn-events'
 import type {
   ConnectorBot,
   ConnectorDelivery,
@@ -11,7 +10,6 @@ import type { RecordHandled, ThreadMuteOutcome } from './connector-thread-mute'
 import type { ExternalConversationHost } from '../external-conversations/external-conversation-host'
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import type { ConnectorAccountTransport } from './connector-transport'
-import type { ConnectorWakeSocketFactory } from './connector-wake-socket'
 import type { RequestDelivery } from './connector-deliveries'
 
 export type ConnectorRuntimeKind = 'desktop' | 'serve'
@@ -71,8 +69,6 @@ export type ConnectorMachine = {
   itemAnswer?: (
     delivery: Extract<ConnectorDelivery, { kind: 'item_answer' }>
   ) => Promise<ConnectorDeliveryResult>
-  /** Whether this host opted into Slack item-question cards (`experimentalSlackQuestionCards`). */
-  itemAskCardsEnabled?: () => boolean
   /** The cloud took a hello: what it takes now, and the hooks deleted while this machine was away. */
   helloAnswered?: (answer: { webhookTombstones?: string[] }) => void
   /** Signed out or switched account: drop what the linked conversations' cloud was last shown. */
@@ -86,18 +82,3 @@ export type ConnectorMachine = {
 /** How the client reaches the cloud as this machine; the credential behind it can change. */
 export type ConnectorTransport = Pick<ConnectorAccountTransport, 'call'> &
   Partial<Pick<ConnectorAccountTransport, 'wakeToken'>>
-
-export type ConnectorPollClientOptions = {
-  transport: ConnectorTransport
-  /** Owned by the caller across clients; this client only sends through it while running. */
-  events: ConnectorTurnEvents
-  seam: ExternalConversationSeam
-  machine: ConnectorMachine
-  random?: () => number
-  /** Opens wake sockets; tests pass a fake. */
-  wakeSocketFactory?: ConnectorWakeSocketFactory
-  /** The wake socket said the account's shares changed. */
-  onSharesChanged?: () => void
-  /** The cloud stopped this client, for good. */
-  onHalt?: (reason: string) => void
-}

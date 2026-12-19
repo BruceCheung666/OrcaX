@@ -2131,7 +2131,6 @@
       "keepMine": "Keep mine",
       "connectors": "Connectors",
       "connectorsDescription": "Where people can reach your bots.",
-      "noSlackWorkspaces": "No Slack workspaces yet",
       "comingSoon": "Coming soon",
       "pageTitle": "Bots > {{name}}",
       "fileSaveFailed": "Couldn't save the file",
@@ -2153,27 +2152,8 @@
       "enable": "Enable bots",
       "enableDescription": "Show local and remote bots and let local bots receive messages and run automations. Turning this off hides bots but keeps files, memory and chats.",
       "slackStatus": {
-        "unknown": "Can’t check",
-        "notInstalled": "Not installed",
-        "waiting": "Waiting for install",
         "updateNeeded": "Update needed"
       },
-      "avatarSlackNote": "Slack gets the picture, not the color or outfit.",
-      "avatarSlackNoteColor": "Slack gets the picture, not the color.",
-      "linearStatus": {
-        "checking": "Checking",
-        "unknown": "Can’t check",
-        "unlinked": "Not linked",
-        "notInstalled": "Orca not installed"
-      },
-      "noLinearBots": "No bots on Linear yet",
-      "githubStatus": {
-        "checking": "Checking",
-        "unknown": "Can’t check",
-        "unlinked": "Not linked",
-        "notInstalled": "Orca not installed"
-      },
-      "noGitHubBots": "No bots on GitHub yet",
       "connectorPeopleCount": "{{count}} with access",
       "whoCanAsk": "Who can ask {{bot}}",
       "addConnector": "Add a connector",
@@ -2360,11 +2340,6 @@
       },
       "notifyCouldNotFinishOnHostDescription": "An automation run or worker fails. Only phones paired to {{host}} hear of it.",
       "group": {
-        "noAccount": "Orca account",
-        "notSignedIn": "Not signed in · {{computers}}",
-        "yourAccount": "your account · {{computers}}",
-        "signedOut": "Signed out of Orca",
-        "signInChanged": "Orca sign-in changed",
         "updateNeeded": "Update Orca on {{host}} to manage its bots here",
         "offline": "Can’t reach {{host}}",
         "relayedWslUpdateNeeded": "Update Orca in this WSL host on {{machine}} to manage its bots here",
@@ -2392,16 +2367,9 @@
       "soulStats": "{{lines}} lines · {{words}} words",
       "soulDoubleClickHint": "Double-click to edit",
       "soulEmpty": "No instructions yet. Double-click or select Edit to write.",
-      "teamDisabled": "Bots are turned off by your team.",
-      "askRemoveAccess": "Ask before removing access",
-      "askRemoveAccessDescription": "Confirm before someone you shared a bot with loses access.",
       "discordStatus": {
-        "checking": "Checking",
-        "unknown": "Can’t check",
-        "linkDiscord": "Link Discord",
-        "notInstalled": "Not installed"
+        "checking": "Checking"
       },
-      "noDiscordBots": "No bots on Discord yet",
       "noTelegramBots": "No bots on Telegram yet",
       "noLarkBots": "No bots on Feishu / Lark yet",
       "askAgentSwitch": "Ask before switching a bot’s agent",
@@ -2433,7 +2401,6 @@
       "keywordCooldown": "cooldown",
       "keywordSecurity": "security",
       "1b4d825e0e": "Update delay",
-      "teamManaged": "Set by your team",
       "keywordDefer": "defer",
       "keywordSupplyChain": "supply chain"
     },
@@ -2474,17 +2441,6 @@
       "save": "Save formatter",
       "placeholder": "npx --no-install prettier --stdin-filepath \"${file}\"",
       "710343e374": "Formatter command"
-    },
-    "sharedLinks": {
-      "bots": "Bots",
-      "skills": "Skills",
-      "title": "Shared links",
-      "description": "Links you've published.",
-      "keywordBots": "bots",
-      "keywordSkills": "skills",
-      "keywordShare": "share",
-      "botsOff": "Turn on bots to see the bot links you’ve published.",
-      "openBots": "Open Bots"
     },
     "breadcrumb": {
       "back": "Back to {{label}}",
@@ -2647,22 +2603,9 @@
       "modeAuto": "Install",
       "modeOffDescription": "No background checks. Check manually anytime.",
       "modeNotifyDescription": "Checks in the background and notifies you when an update is ready.",
-      "modeAutoDescription": "Downloads eligible updates and restarts to install them automatically.",
-      "teamDisabled": "Disabled by your team",
-      "teamRequired": "Required by your team"
-    },
-    "cloudConsole": {
-      "manageInBrowser": "Manage in browser",
-      "openFailed": "Couldn’t open the browser. Try again.",
-      "teamAdmin": {
-        "title": "Team & admin",
-        "description": "Manage your team in your browser."
-      },
-      "signInFailed": "Couldn’t sign you in to the console",
-      "signInFailedDetail": "Your browser opened it anyway. Sign in there to continue."
+      "modeAutoDescription": "Downloads eligible updates and restarts to install them automatically."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay is turned off by your team. Use LAN.",
       "directPairing": "Connect both devices to the same network or Tailscale.",
       "pushTitle": "Self-hosted push service",
       "pushDescription": "Enter your server URL for mobile notifications. Leave blank to turn off push.",
@@ -2672,19 +2615,12 @@
       "pushKeyword": "push",
       "pushUrlKeyword": "URL"
     },
-    "computerUse": {
-      "teamDisabled": "Computer Use is turned off by your team."
-    },
     "browserUse": {
-      "teamDisabled": "Browser Use is turned off by your team.",
       "importIntoRepo": "Import logins into {{profile}} so agents can use them in this repository’s new tabs.",
       "importIntoWorkspace": "Import logins into {{profile}} so agents can use them in this workspace’s new tabs.",
       "importIntoNewTabs": "Import logins into {{profile}} so agents can use them in new tabs.",
       "importIntoProfile": "Import logins into {{profile}} so agents can use them.",
       "importProfileFailed": "Couldn't create {{profile}}. Try again."
-    },
-    "keepAwake": {
-      "teamDisabled": "Keep computer awake is turned off by your team."
     },
     "keepScreenOn": {
       "title": "Keep the screen on",
@@ -2694,15 +2630,6 @@
       "menuRequired": "This computer needs it on to stay awake",
       "keywordScreen": "screen",
       "keywordLock": "lock"
-    },
-    "artifacts": {
-      "teamDisabled": "Artifact sharing is turned off by your team.",
-      "hostReadFailed": "Couldn’t load artifact publishing settings from {{host}}.",
-      "hostUnsupported": "Artifact publishing is unavailable on {{host}}."
-    },
-    "shareSkills": {
-      "hostReadFailed": "Couldn’t load skill publishing settings from {{host}}.",
-      "hostUnsupported": "Skill publishing is unavailable on {{host}}."
     },
     "navigation": {
       "browse": "Browse settings",
@@ -3017,25 +2944,6 @@
         "browserBlockGuidanceMany": "End the browser processes (PIDs {{pids}}), then retry. Their servers keep running."
       }
     },
-    "linkedAccounts": {
-      "unlink": "Unlink",
-      "linkAccount": "Link account",
-      "anotherAccount": "Another account",
-      "link": "Link",
-      "waiting": "Waiting for {{service}}…",
-      "cancel": "Cancel",
-      "none": "Not linked",
-      "title": "Linked accounts",
-      "signedOutOnHost": "Sign {{host}} in to Orca again.",
-      "signedOut": "Sign in to Orca again.",
-      "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-      "retry": "Try again",
-      "unlinkTitle": "Unlink {{name}} on {{service}}?",
-      "unlinkNoteWorkspace": "Bots shared with you won’t know it’s you in that workspace.",
-      "unlinkNote": "Bots shared with you won’t know it’s you on {{service}}.",
-      "slackOff": "Linking Slack isn’t available yet.",
-      "unlinkTitleIn": "Unlink {{name}} in {{workspace}}?"
-    },
     "integrations": {
       "gitea": {
         "invalidServerUrl": "Enter a valid http:// or https:// Gitea server URL.",
@@ -3049,68 +2957,6 @@
         "remoteHostUnsupported": "Update Orca on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.",
         "loadFailed": "Could not load the saved Gitea server URL for this host.",
         "retryLoad": "Retry"
-      }
-    },
-    "deleteAccount": {
-      "groupTitle": "Orca account",
-      "error": {
-        "rateLimitedTitle": "Too many requests",
-        "expiredTitle": "Session expired",
-        "previewTitle": "Couldn’t check your account",
-        "previewDetail": "Try again, or email <mail>help@stably.ai</mail>.",
-        "rateLimitedDetail": "Wait a minute and try again.",
-        "expiredDetail": "Sign in again to check your account.",
-        "startRateLimitedDetail": "Nothing was changed. Wait a minute and try again.",
-        "alreadyFrozenTitle": "Account already locked",
-        "alreadyFrozenDetail": "Email <mail>help@stably.ai</mail> for help.",
-        "afterFreezeTitle": "Deletion started, but hit a problem",
-        "afterFreezeDetail": "We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help.",
-        "afterFreezeToast": "We’ve been notified. Contact help@stably.ai if you need help.",
-        "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>.",
-        "startTitle": "Couldn’t start deletion",
-        "startDetail": "Nothing was changed. Try again, or email <mail>help@stably.ai</mail>.",
-        "unknownOutcomeTitle": "Couldn’t confirm deletion"
-      },
-      "toast": {
-        "title": "Deleting your Orca account",
-        "description": "You’re signed out.",
-        "descriptionSignOutFailed": "Sign out manually to clear this device."
-      },
-      "dialogTitle": "Delete your Orca account?",
-      "dialogDescription": "This permanently deletes your Orca account (<email>{{email}}</email>) and its cloud data. You can’t undo it.",
-      "teamBlockedDescription": "Self-serve deletion is for accounts that aren’t in a team.",
-      "catchAllBlockedDescription": "We can’t delete this account automatically.",
-      "dialogDescriptionNoEmail": "This permanently deletes your Orca account and its cloud data. You can’t undo it.",
-      "localDataStays": "Projects and files on this computer stay.",
-      "confirmEmailLabel": "Type <email>{{email}}</email> to confirm",
-      "close": "Close",
-      "cancel": "Cancel",
-      "checkAgain": "Check again",
-      "tryAgain": "Try again",
-      "confirmButton": "Delete account",
-      "checking": "Checking your account…",
-      "readyAnnouncement": "Account check finished. Type your email to confirm.",
-      "blocker": {
-        "manualSupportDetail": "We’ll help you delete it by email.",
-        "emailSupport": "Email help@stably.ai",
-        "ownerTitle": "You own {{name}}",
-        "ownerTitleGeneric": "You own a team",
-        "memberTitle": "You’re in {{name}}",
-        "memberTitleGeneric": "You’re in a team",
-        "ownerDetail": "Make someone else the owner and ask them to remove you, or delete the team.",
-        "memberDetail": "Ask an admin at {{name}} to remove you from the team, then delete your account.",
-        "memberDetailGeneric": "Ask a team admin to remove you from the team, then delete your account.",
-        "openTeam": "Open team"
-      },
-      "title": "Delete Orca account",
-      "description": "Permanently deletes your Orca account and its cloud data.",
-      "triggerButton": "Delete account…",
-      "keywords": {
-        "deleteAccount": "delete account",
-        "removeAccount": "remove account",
-        "erase": "erase",
-        "closeAccount": "close account",
-        "gdpr": "GDPR"
       }
     },
     "projects": {
@@ -3351,17 +3197,6 @@
           "performance": "performance",
           "startup": "startup"
         }
-      },
-      "slackQuestionCards": {
-        "title": "Slack question cards for Bots",
-        "description": "Bots ask in Slack with a card when an item needs your answer.",
-        "kw": {
-          "slack": "slack",
-          "question": "question",
-          "cards": "cards",
-          "bots": "bots",
-          "items": "items"
-        }
       }
     },
     "recoverServer": {
@@ -3423,7 +3258,6 @@
       "remoteHosts": "Remote hosts",
       "mobile": "Mobile",
       "integrations": "Integrations",
-      "sharing": "Sharing",
       "workspacesInput": "Workspaces & input",
       "terminal": "Terminal",
       "gitReview": "Git & review",
@@ -3849,21 +3683,9 @@
         "orca": {
           "profiles": {
             "612f7f6861": "Failed to create profile",
-            "319d7cf39b": "Cloud profile created",
-            "d6e764e7db": "Reconnect this profile",
-            "f0c9e11a6d": "Failed to create cloud profile",
-            "8b8fa73174": "Orca Cloud sign-in is not configured",
-            "33290e88ed": "Failed to connect profile",
-            "9fcb07a796": "Profile connected",
-            "2f6c78a039": "Failed to refresh profile auth",
-            "a37b5e6d37": "Signed out of Orca",
-            "83600521e7": "Failed to sign out",
-            "76deec8f58": "Failed to switch organization",
             "7d4bc516ee": "Failed to switch profile",
             "f518e89aa5": "Project already exists in that profile",
-            "f03ae7f27b": "Failed to transfer project",
-            "signInTimedOut": "Sign-in timed out",
-            "authStatusFailed": "Could not verify your organization sign-in status."
+            "f03ae7f27b": "Failed to transfer project"
           }
         },
         "runtime": {
@@ -4855,12 +4677,8 @@
         "pluginsTitle": "Plugins",
         "pluginsDescription": "Install and manage Orca plugins.",
         "tasksDescription": "Connect providers, install the Linear skill, and choose what appears in Tasks.",
-        "artifactsTitle": "Artifacts",
-        "artifactsDescription": "Share HTML and Markdown files with your team and manage their public links.",
         "automationsTitle": "Automations",
-        "automationsDescription": "Schedule agent work and choose whether Automations appears in the sidebar.",
-        "shareSkillsTitle": "Share Skills",
-        "shareSkillsDescription": "Share your skills with an unlisted link. Anyone who has it can install them."
+        "automationsDescription": "Schedule agent work and choose whether Automations appears in the sidebar."
       },
       "useAppMenuPaste": {
         "pasteTooLarge": "Paste is too large."
@@ -8341,20 +8159,14 @@
           "6a62a0168c": "No matches",
           "cd7893fbc1": "Scanning skills",
           "35b9a724a0": "Available",
-          "c13b82793c": "Manage installs",
-          "aee7b99cc6": "Install from link",
           "filterProvider": "Filter by agent",
           "allSources": "All",
           "clearFilters": "Clear filters",
           "closeSkills": "Close skills",
           "closeTooltip": "Close · Esc",
           "moreActions": "More actions",
-          "sharedLinks": "Shared links",
-          "emptyCopy": "The scanned skill folders are empty. Install a shared bundle, or refresh after adding a skill.",
           "retry": "Retry",
-          "remoteShareNotice": "These skills live on {{host}}. Open Skills on that machine to share them.",
           "viewSwitch": "Show",
-          "searchLinks": "Search links",
           "deleteSkills": "Delete skills…"
         },
         "SkillFreshnessNudge": {
@@ -8410,136 +8222,16 @@
           "updateServer": "Update Orca on the server",
           "connectHost": "Connect the SSH host"
         },
-        "SkillShareDialog": {
-          "reconnect": "Reconnect your Orca account before sharing.",
-          "unconfigured": "Connect an Orca Cloud account before sharing.",
-          "prepareFailed": "Could not prepare this skill for sharing.",
-          "publishCancelled": "Upload cancelled. The prepared copy is still available to retry.",
-          "publishFailed": "Could not publish this skill. The prepared copy is still available to retry.",
-          "nameTaken": "The skill name “{{name}}” is already in use. Rename your skill to share it.",
-          "copied": "Share link copied",
-          "preparing": "Preparing preview…",
-          "ready": "Skill link ready",
-          "title": "Share skill",
-          "0f07fa2a79": "Publish skill",
-          "7aa4ba0dba": "Publish new version",
-          "3a51d0f34f": "Cancel upload",
-          "e9d652ae3d": "Cancelling…",
-          "30985d4fc0": "Cancel",
-          "3af85f6add": "Done",
-          "publishBundle": "Publish bundle",
-          "cancelRequestFailed": "Orca could not send the cancellation request. The upload may still finish."
-        },
         "SkillCard": {
-          "d25a1b8ae6": "Share skill",
           "01c5a16e01": "Select {{value0}}"
         },
         "SkillInstallDialog": {
-          "39acb9e8f4": "Install skill",
-          "59c3b76cdd": "Retry install",
-          "241e72f9d6": "Installing…",
-          "05588076a9": "Cancel installation",
-          "d198ec91e5": "Close",
-          "fcbec627cc": "Install shared skill",
-          "01c5a14e01": "Install shared skills",
-          "opening": "Opening this link…"
-        },
-        "SkillInstallManagementDialog": {
-          "8095927ff3": "Close",
-          "64c71cf7b9": "Orca has not installed any skills on this machine yet.",
-          "6cb1fbe039": "This computer",
-          "3677ae58e7": "Skills Orca installed from a link. Reinstall, go back to an earlier version, or remove them.",
-          "44d118a8f7": "Installed by Orca",
-          "dab29e4b54": "{{installed}} installed · {{updated}} updated · {{keptLocal}} kept local"
-        },
-        "SkillInstallReviewContent": {
-          "89e2601162": "Discard and replace",
-          "a5675fb371": "content and left it untouched. Keep it, or explicitly discard and replace it with this version.",
-          "37d990b94c": "changed",
-          "2a31912f14": "Orca found",
-          "651b7d8a57": "Local copy needs a decision",
-          "66270286ac": "· You can retry safely.",
-          "157de228b4": "Inspect skill",
-          "69236de8d6": "Checking…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
-          "93eb0fe8c7": "Orca skill link",
-          "releaseNotes": "Release notes:",
-          "targetHeader": "Installation Target",
-          "placementsChecked_one": "{{count}} placement checked.",
-          "placementsChecked_other": "{{count}} placements checked."
-        },
-        "SkillInstallTargetFields": {
-          "8e6a972229": "No workspaces are known on this machine.",
-          "7a366323e7": "Folder",
-          "d628c416a2": "Git worktree",
-          "5845cfe543": "Choose a worktree or folder",
-          "0e5b43a9e3": "Workspace",
-          "0c10a406fb": "WSL ·",
-          "e5b0d15e64": "Host operating system",
-          "cb47652227": "Execution environment",
-          "a4dfd33095": "One workspace",
-          "c779621aa0": "Global skills",
-          "63cc9e31fe": "Destination",
-          "0785d0a503": "— update required",
-          "8562dd1e6e": "This computer",
-          "b8a0b706ad": "Machine"
-        },
-        "SkillInstallWorkspaceCombobox": {
-          "search": "Search workspaces...",
-          "empty": "No workspaces found."
-        },
-        "SkillShareReviewContent": {
-          "6d6233a3a4": "Copy link",
-          "0142581727": "Uploading…",
-          "bf02d6ed9e": "What changed in this version?",
-          "f0c0411549": "Release notes",
-          "c15d90c10b": "A connected Orca Cloud account is required.",
-          "b3b1d4b911": "SHA-256",
-          "2dca0b720b": "Publish new skill version",
-          "bundleReady": "Skill bundle link ready",
-          "publishBundleVersion": "Publish new skill bundle version",
-          "shareBundle": "Share skill bundle",
-          "publishingLink": "Publishing link…",
-          "verifyingPackage": "Verifying package…"
-        },
-        "SkillBundleInstallFlow": {
-          "01c5a13e01": "Close",
-          "01c5a13e02": "Cancel installation",
-          "01c5a13e03": "Installing…"
-        },
-        "SkillBundleInstallOutcome": {
-          "01c5a12e01": "Installed",
-          "01c5a12e02": "Updated",
-          "01c5a12e03": "Unchanged",
-          "01c5a12e04": "Kept local",
-          "01c5a12e07": "Bundle installation needs attention.",
-          "01c5a12e08": "Skills installed and verified.",
-          "01c5a12e10": "Needs retry",
-          "selectedChecked_one": "{{count}} selected skill checked.",
-          "selectedChecked_other": "{{count}} selected skills checked."
-        },
-        "SkillBundleInstallReview": {
-          "01c5a11e09": "Release notes:",
-          "01c5a11e0d": "Select all",
-          "01c5a11e11": "Local copies need a decision",
-          "01c5a11e12": "Orca will keep these local copies by default. Select only the copies you want to discard and replace.",
-          "01c5a11e13": "Replace {{value0}} ({{value1}})"
-        },
-        "SkillShareSelectionControls": {
-          "01c5a15e02": "Share skills",
-          "01c5a15e06": "Open this skill on its owning machine to share it.",
-          "01c5a15e07": "Install this skill before sharing it.",
-          "01c5a15e08": "Only home and workspace skills can be shared.",
-          "01c5a15e09": "A skill with this name is already selected from another source."
-        },
-        "skill-install-progress-state": {
-          "currentSkill": "Installing {{value0}} of {{value1}}: {{value2}}…"
+          "39acb9e8f4": "Install skill"
         },
         "SkillRow": {
           "updatedUnknown": "No date",
           "pathCopied": "Path copied",
           "copyPath": "Copy path",
-          "notShareable": "Not shareable",
           "detailPath": "Path",
           "skillActions": "Actions for {{value0}}",
           "viewDetails": "View details",
@@ -8575,94 +8267,14 @@
           "skill_other": "{{count}} skills",
           "source_one": "{{count}} source",
           "source_other": "{{count}} sources",
-          "file_one": "{{count}} file",
-          "file_other": "{{count}} files",
-          "link_one": "{{count}} link",
-          "link_other": "{{count}} links",
           "result_one": "{{count}} result",
           "result_other": "{{count}} results",
-          "share_one": "Share {{count}} skill",
-          "share_other": "Share {{count}} skills",
-          "install_one": "Install {{count}} skill",
-          "install_other": "Install {{count}} skills",
-          "retry_one": "Retry {{count}} skill",
-          "retry_other": "Retry {{count}} skills",
           "deleted_one": "Deleted {{count}} skill",
           "deleted_other": "Deleted {{count}} skills"
         },
         "host": {
           "local": "This machine",
           "remote": "Connected runtime"
-        },
-        "share": {
-          "fileExecutable": "executable",
-          "fileScript": "script",
-          "reviewFiles": "Review files that can run",
-          "reviewSkills": "Review included skills",
-          "releaseNotesVersion": "Release notes",
-          "releaseNotesOptional": "Add release notes (optional)",
-          "releaseNotesFirst": "Describe this release",
-          "manageLinks": "Manage link",
-          "noExecutableContent": "No scripts or executables",
-          "newVersionDescriptionPlain": "Adds a new version to the existing link.",
-          "accessSummaryPlain": "Unlisted link — anyone with it can install this.",
-          "script_one": "{{count}} script",
-          "script_other": "{{count}} scripts",
-          "executable_one": "{{count}} executable",
-          "executable_other": "{{count}} executables"
-        },
-        "description": {
-          "showLess": "Show less",
-          "showMore": "Show more"
-        },
-        "install": {
-          "authorizing": "Authorizing package access…",
-          "installing": "Downloading, verifying, and installing…",
-          "selectSkill": "Select at least one skill.",
-          "chooseWorkspace": "Choose a workspace.",
-          "reconnectBeforeInstalling": "Reconnect your Orca account before installing.",
-          "bundleVerificationFailed": "Installation failed before Orca could verify the requested bundle.",
-          "destinationAlreadyFinished": "The destination had already finished this installation.",
-          "enterShareLink": "Enter an Orca skill share link.",
-          "shareUnavailable": "This share is unavailable. The link may be invalid, expired, or revoked.",
-          "requestedVersionVerificationFailed": "Installation failed before Orca could verify the requested version.",
-          "versionVerificationFailed": "Orca could not verify the requested version.",
-          "inspectManagedFailed": "Orca could not inspect managed installs on this machine.",
-          "reconnectForVersionHistory": "Reconnect your Orca account to load version history.",
-          "versionHistoryUnavailable": "Version history is unavailable for this skill.",
-          "bundleSkillsMissing": "This version does not contain any of the installed bundle skills.",
-          "reconnectBeforeVersionChange": "Reconnect your Orca account before changing versions.",
-          "removeFailed": "Orca could not safely remove this skill.",
-          "agentsLabel": "Agents",
-          "agentNotInstalled": "Not installed",
-          "agentsNone": "No agents selected",
-          "agentsSelected": "Installing for: {{value0}}",
-          "linkHint": "Opening a link never installs anything — you review it first.",
-          "rowNeedsDecision": "Needs a decision",
-          "rowInstalled": "Already installed",
-          "rowUpdate": "Update",
-          "rowNew": "New",
-          "chooseSkills": "Choose what to install from this link.",
-          "singleRunnableWarning": "This skill includes scripts or binary files.",
-          "reviewRunnableFiles": "Includes scripts or binary files",
-          "reviewSupportingFiles": "Review the supporting files",
-          "reviewInstructions": "About this skill",
-          "supportingFileWarning": "The selected skills include {{fileCount}} beyond SKILL.md.",
-          "agentAccessWarning": "Skills contain instructions your agent may follow. Continue only if you trust the source of this share link.",
-          "fileBinary": "binary",
-          "fileRunnable": "runnable",
-          "agentsCountBadge": "{{count}} selected",
-          "targetAgentsHeader": "Target Agents",
-          "deselectAll": "Deselect all",
-          "selectAll": "Select all",
-          "canonicalHeader": "Standard Agents (Always Included)",
-          "canonicalExplanation": "These agents natively read {{root}}, which Orca installs to by default:",
-          "additionalAgentsHeader": "Additional Agent Directories",
-          "agentCount_one": "{{count}} agent",
-          "agentCount_other": "{{count}} agents",
-          "namesAndMore": "{{names}} +{{count}} more",
-          "runnableWarningOfSelected_other": "{{affectedCount}} of {{count}} selected skills include scripts or binary files: {{affected}}.",
-          "runnableWarningOfSelected_one": "{{affectedCount}} of {{count}} selected skill include scripts or binary files: {{affected}}."
         },
         "filter": {
           "allAgents": "All agents",
@@ -8671,7 +8283,6 @@
         "SkillsSelectionHeader": {
           "exit": "Exit selection",
           "exitTooltip": "Exit selection · Esc",
-          "title": "Select skills to share",
           "selectAll": "Select all {{count}} eligible",
           "clear": "Clear",
           "deleteTitle": "Select skills to delete"
@@ -8680,47 +8291,6 @@
           "agents": "Agents",
           "updated": "Updated",
           "copy": "Copy"
-        },
-        "SkillSharedLinkRow": {
-          "contentsUnavailable": "Could not load what this link contains.",
-          "loading": "Loading contents…",
-          "deleteFailed": "Orca could not delete this from the Cloud.",
-          "deleted": "Deleted from the Cloud",
-          "moreActions": "More actions for {{name}}",
-          "deletePackage": "Delete from the Cloud"
-        },
-        "SkillSharedLinksView": {
-          "loading": "Loading shared links…",
-          "noMatches": "No links match this search."
-        },
-        "managedInstall": {
-          "versionLabel": "Version",
-          "editedWarning": "Your edits are kept unless you choose to discard them.",
-          "finishInstall": "Finish installing",
-          "useVersion": "Use this version",
-          "reinstall": "Reinstall",
-          "cancel": "Cancel",
-          "confirmRemove": "Confirm remove",
-          "remove": "Remove",
-          "discardEditsRemove": "Discard & remove",
-          "discardEdits": "Discard & reinstall",
-          "titleMore": "{{name}} +{{count}}",
-          "scopeWorkspace": "This workspace",
-          "scopeGlobal": "Everywhere",
-          "installedOn": "Installed {{date}}",
-          "stateEdited": "Edited after installing",
-          "stateMissing": "Files are missing",
-          "skillEdited": "Edited",
-          "skillMissing": "Missing",
-          "versionCurrent": "{{date}} (installed)",
-          "installElsewhere": "Install elsewhere…"
-        },
-        "skillWarningPreview": {
-          "bundleDescription": "A preview bundle covering every warning level.",
-          "instructionsOnlyDescription": "Instructions contained entirely in SKILL.md.",
-          "supportingFilesDescription": "Includes readable reference files beyond the main instructions.",
-          "runnableFilesDescription": "Includes scripts that an agent may run with your access.",
-          "binaryFilesDescription": "Includes opaque assets and an executable binary."
         },
         "SkillDelete": {
           "dismissResults": "Dismiss",
@@ -8786,20 +8356,6 @@
           "replaceMovesFileOnHost": "Replacing moves this file to {{folder}} on {{host}}.",
           "replaceMovesCopy": "Replacing moves this copy to {{folder}}.",
           "replaceMovesCopyOnHost": "Replacing moves this copy to {{folder}} on {{host}}."
-        },
-        "installResult": {
-          "installed": "Installed and verified.",
-          "updated": "Updated and verified.",
-          "unchanged": "This exact version is already installed.",
-          "partial": "Installed, but one or more agent placements need attention.",
-          "removed": "Removed.",
-          "cancelled": "Installation cancelled.",
-          "incomplete": "Installation did not complete."
-        },
-        "managedRemoval": {
-          "removed": "{{removed}} removed.",
-          "removedPreserved_one": "{{removed}} removed · {{count}} modified skill preserved.",
-          "removedPreserved_other": "{{removed}} removed · {{count}} modified skills preserved."
         },
         "skillFreshnessAutoUpdate": {
           "strandedTitle": "Orca couldn't back up your edits to {{value0}}",
@@ -9256,7 +8812,6 @@
           "0ccba862b8": "Open GitHub tasks",
           "fee535205b": "Tasks",
           "d599269755": "Hide from sidebar",
-          "artifacts": "Artifacts",
           "skills": "Skills"
         },
         "SidebarRepositoryFilterSection": {
@@ -11343,8 +10898,6 @@
           "pairingQrError": "This pairing code couldn’t be rendered as a QR code. Copy it into Orca Mobile instead.",
           "pairingCodeReady": "Pairing code ready",
           "copyPairingCode": "Copy pairing code",
-          "diagnosticsCopied": "Diagnostics copied",
-          "diagnosticsCopyFailed": "Failed to copy diagnostics",
           "5e2c7a1f84": "Keep the phone size to avoid reflow or restore the desktop size. Use Restore or Restore all on the banner to resize later.",
           "codeRefreshesAutomatically": "Code refreshes automatically. A copied code works for up to 10 minutes.",
           "legacyEncryption": "Uses older encryption. Update the Orca app on this device.",
@@ -13607,7 +13160,6 @@
               "671eb4173c": "Control terminals and agents from your phone.",
               "ffd52a96e4": "Mobile",
               "682293cadf": "Show the Orca Mobile button at the top of the left sidebar.",
-              "e4f4daea0e": "relay",
               "5d5af8e041": "iphone",
               "74618577c7": "mobile",
               "5e5b8878bf": "phone",
@@ -14641,13 +14193,6 @@
           "notificationPlayground": "Notification playground",
           "notificationPlaygroundDescription": "Dev-only triggers for checking toast layout, recovery actions, and long-copy wrapping.",
           "devOnly": "Dev only",
-          "orcaCloud": "Orca Cloud",
-          "orcaCloudDescription": "Dev-only preview of first-party cloud sign-in. Hidden in production; in dev it also appears in the sidebar account switcher once ORCA_CLOUD_API_URL and ORCA_CLOUD_CLIENT_ID are set.",
-          "orcaCloudStatus": "Status",
-          "orcaCloudSignOut": "Sign out",
-          "orcaCloudConnect": "Connect profile",
-          "orcaCloudRefresh": "Refresh status",
-          "orcaCloudNotConfigured": "Set ORCA_CLOUD_API_URL and ORCA_CLOUD_CLIENT_ID to preview Orca Cloud sign-in in this dev build.",
           "deleteAnywayClicked": "Delete Anyway clicked"
         },
         "EphemeralVmRecipeRow": {
@@ -14787,35 +14332,14 @@
           "567633ff50": "Right-click pastes. Control-click opens the menu.",
           "c64497148a": "Right-click pastes the clipboard. Control-click opens the context menu."
         },
-        "MobilePairingConnectionOptions": {
-          "ready": "Ready",
-          "connecting": "Connecting",
-          "available": "Available",
-          "reconnecting": "Reconnecting",
-          "unavailable": "Unavailable",
-          "pathGroup": "How the phone reaches this computer",
-          "anywhereTitle": "Orca Relay",
-          "anywhereDescription": "Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.",
-          "relayUnavailable": "Orca Relay isn’t available in this build. Use LAN.",
-          "signIn": "Sign in for Relay",
-          "signInAgain": "Sign in again",
-          "localTitle": "LAN",
-          "localDescription": "Phone must be on this Wi‑Fi or connected through Tailscale. No account needed.",
-          "retrying": "Retrying",
-          "relayCell": "Relay cell",
-          "relaySignInDetail": "Signs this desktop in to Orca and routes the phone through Orca’s servers. LAN does not need an account."
-        },
         "MobilePairingSetupSection": {
           "title": "Pair a phone",
           "overview": "Generate a QR code, then scan it in Orca Mobile under Pair Desktop.",
-          "step1Title": "Connection",
           "step2Title": "This computer’s address",
           "step2LocalDescription": "The phone must be able to reach this address on Tailscale or Wi‑Fi.",
           "regenerate": "Regenerate QR code",
           "generate": "Generate QR code",
-          "refresh": "Refresh network interfaces",
-          "step2RelayDescription": "Choose a faster nearby connection over Wi-Fi or Tailscale. Relay still works when you’re away.",
-          "step2RelayDisclosure": "Also use a faster local path"
+          "refresh": "Refresh network interfaces"
         },
         "MachineNameField": {
           "label": "Machine name",
@@ -14837,9 +14361,6 @@
           "howToUseDescription": "Click to copy a prompt for a linked worktree with the Linear skill installed.",
           "manageConnectionHint": "Review connected Linear workspaces and API keys in",
           "manageConnectionLink": "Integrations"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "Orca Relay is in beta."
         },
         "EditorFontFamilySetting": {
           "description": "Applies to editors, diffs and Markdown code. Leave blank to use the terminal font.",
@@ -14986,7 +14507,6 @@
           "placeholder": "Path to a plugin folder",
           "add": "Add path",
           "dialogTitle": "Development folders",
-          "teamDisabled": "Development folders are turned off by your team.",
           "reviewHelp": "Reviewed once. Later code edits run without asking."
         },
         "PluginInstallDialog": {
@@ -15283,76 +14803,6 @@
           "title": "macOS permission grants aren’t reaching terminals",
           "63b8513f1e": "Open manage sessions"
         },
-        "artifacts": {
-          "signIn": "Sign in to Orca",
-          "title": "Artifacts",
-          "description": "Share HTML and Markdown files with your team and manage their public links.",
-          "howToTitle": "How to use Artifacts",
-          "howToDescription": "Publish HTML or Markdown files as public links, then share them with your team.",
-          "shareStepTitle": "Choose a file to share",
-          "shareStepDescription": "Open an HTML or Markdown file and select Share as artifact, or ask an agent to share it.",
-          "linkStepTitle": "Copy the public link",
-          "linkStepDescription": "After publishing, copy the link and send it to your team.",
-          "manageStepTitle": "Manage it in Orca",
-          "manageStepDescription": "Open Artifacts from the sidebar to preview or remove links.",
-          "showButtonDescription": "Show the Artifacts shortcut in the sidebar.",
-          "openArtifactsDescriptionV2": "Preview, copy, and manage links shared through your account.",
-          "signInTitle": "Sign in to share artifacts",
-          "signInDescription": "Use your Orca account to upload artifacts and manage their public links.",
-          "signInAgain": "Sign in again",
-          "enableStepTitle": "Enable artifact sharing",
-          "enableStepWebDescription": "Open Settings → Artifacts in the Orca desktop app on the host device and enable publishing.",
-          "enableStepDescription": "Turn on “Allow publishing public artifact links” above.",
-          "allowPublishing": "Allow publishing public artifact links",
-          "allowPublishingWebDescription": "Desktop only. Open Settings → Artifacts on the host device to change this setting.",
-          "allowPublishingDescription": "Anyone with the link can view published HTML or Markdown. Links stay public until deleted in Artifacts.",
-          "howToDescriptionDisabled": "Enable artifact sharing above to publish HTML or Markdown files as public links.",
-          "allowPublishingSearchDescription": "Allow Orca to publish HTML and Markdown files as public links.",
-          "keywordArtifacts": "artifacts",
-          "keywordShare": "share",
-          "keywordPublish": "publish",
-          "keywordPublic": "public",
-          "keywordPermission": "permission",
-          "keywordHtml": "HTML",
-          "keywordMarkdown": "Markdown",
-          "keywordUpload": "upload",
-          "09f41ce46c": "Show artifacts button",
-          "7b2b114099": "Open artifacts"
-        },
-        "orcaAccount": {
-          "connected": "Connected",
-          "reconnectRequired": "Your session expired. Sign in again to use cloud features.",
-          "unavailable": "Orca sign-in is unavailable in this build.",
-          "signedOut": "Sign in to use Artifacts, Orca Relay and other cloud features.",
-          "checking": "Checking account status…",
-          "account": "Orca account",
-          "signOut": "Sign out",
-          "signInAgain": "Sign in again",
-          "signIn": "Sign in to Orca",
-          "title": "Orca Account",
-          "description": "Share work instantly and reach your desktop from Orca Mobile wherever you are.",
-          "searchDescription": "Sign in or out of the account used by Artifacts and Orca Relay.",
-          "managed": "Your team manages some Orca settings.",
-          "deviceReportNamedViewers": "Owners and admins at {{teams}} can view reports from this device.",
-          "deviceReportViewers": "Team owners and admins can view reports from this device.",
-          "reportingDetails": "Device reporting details",
-          "reportingDisclosure": "The Devices view shows your Orca version, release channel, device name, platform, update status, required plugins Orca couldn’t install, and when the device last reported.",
-          "benefitsTitle": "Included with your account",
-          "artifactsTitle": "Artifact sharing",
-          "artifactsDescription": "Publish HTML and Markdown files, then manage every shared link from Orca.",
-          "relayTitle": "Orca Relay",
-          "relayDescription": "Connect Orca Mobile to this desktop across cellular or any Wi-Fi.",
-          "skillsTitle": "Skill sharing",
-          "skillsDescription": "Share skills through an unlisted link and install them on other devices.",
-          "keywordAccount": "account",
-          "keywordLogin": "login",
-          "keywordLogout": "logout",
-          "keywordSignIn": "sign in",
-          "keywordSignOut": "sign out",
-          "keywordRelay": "relay",
-          "keywordCloud": "cloud",
-          "mdmManaged": "Sign-in is required on this device by your organization."
-        },
         "automations": {
           "showButtonDescription": "Show the Automations shortcut in the sidebar.",
           "howItWorksTitle": "How Automations work",
@@ -15395,53 +14845,6 @@
           "notEnforced": "Saved, but not enforced by this runtime (mixed-version host).",
           "refreshAccounts": "Refresh GitHub accounts",
           "b3249d1abc": "GitHub account"
-        },
-        "shareSkills": {
-          "description": "Share your skills with an unlisted link. Anyone who has it can install them.",
-          "allowAgentPublishing": "Allow agents and the Orca CLI to publish skill links",
-          "allowAgentPublishingDescription": "Let commands publish named skills. Off by default because folders may contain scripts, settings or secrets.",
-          "allowAgentPublishingWebDescription": "Desktop only. Open Settings → Share Skills on the host device to change this setting.",
-          "selectTitle": "Select one or more skills",
-          "selectDescription": "Open Skills, choose Share skills, and select the skills to bundle behind one link.",
-          "reviewTitle": "Review and publish",
-          "reviewDescription": "Review included files, scripts, and executables before uploading the immutable bundle.",
-          "copyTitle": "Copy the unlisted link",
-          "copyDescription": "Anyone with the link can inspect and install all or selected skills without signing in.",
-          "manageTitle": "Manage or revoke links",
-          "manageDescription": "Revoking blocks future access. Skills already installed on another machine remain there.",
-          "linkTitle": "Unlisted skill links",
-          "linkDescription": "Bundles are unlisted. Anyone with the link has access, so share it only with people you trust.",
-          "signInTitle": "Sign in to share skills",
-          "signInWebDescription": "Publishing and link management are available in the Orca desktop app.",
-          "signInDescription": "Use your Orca account to publish bundles and manage their links. Recipients do not need an account.",
-          "signInAgain": "Sign in again",
-          "signIn": "Sign in to Orca",
-          "howToTitle": "How to share skills",
-          "howToDescription": "Publish one skill or a bundle such as a collection of 30 skills behind one link.",
-          "openSkillsDescription": "Publish a bundle, install from a link, or manage installed and shared skills.",
-          "searchDescription": "Share your skills with an unlisted link. Anyone who has it can install them.",
-          "linksReconnect": "Sign in again to manage shared links.",
-          "linksUnavailable": "Shared links are unavailable right now.",
-          "linkCopied": "Share link copied",
-          "linkRevoked": "Link revoked",
-          "revokeFailed": "Orca could not revoke this link.",
-          "activeLinks": "Active shared links",
-          "activeLinksDescription": "Only people with a link can open it. Unshare a link to block future inspection and installs.",
-          "noActiveLinks": "No active links. Publish a skill bundle from Skills to create one.",
-          "copyLink": "Copy link",
-          "confirmUnshare": "Confirm unshare",
-          "unshare": "Unshare",
-          "showButton": "Show Skills button",
-          "showButtonDescription": "Show the Skills shortcut in the sidebar.",
-          "keywordSkills": "skills",
-          "keywordShare": "share",
-          "keywordBundle": "bundle",
-          "keywordLink": "link",
-          "keywordUnlisted": "unlisted",
-          "keywordRevoke": "revoke",
-          "ca754fefa1": "Share skills",
-          "57e360b791": "Manage in skills",
-          "c07ba8ab0b": "Open skills"
         },
         "bitbucket": {
           "credentials": {
@@ -18748,17 +18151,13 @@
           "d0b52871ce": "Your phones are paired.",
           "051978a785": "Your phone is paired.",
           "pairingQrError": "This pairing code couldn’t be rendered as a QR code. Copy it into Orca Mobile instead.",
-          "noRelayCode": "No pairing code available",
           "noPairingCode": "No pairing code available",
-          "qrSignInRequired": "Sign in to create a Relay pairing code",
           "qrRenderFailed": "QR couldn’t be rendered — copy the code below",
           "qrGeneratePrompt": "Generate a pairing code to continue",
           "pairingCodeReady": "Pairing code ready",
           "pairThisMac": "Pair this Mac.",
           "pairThisPc": "Pair this PC.",
           "pairThisComputer": "Pair this computer.",
-          "directAddressDisclosure": "Local connection",
-          "directAddressHint": "Choose a faster nearby connection over Wi-Fi or Tailscale. Relay still works when you’re away.",
           "androidHelp": {
             "guide": "Install guide"
           },
@@ -18772,9 +18171,7 @@
           "3c1f7168bb": "Pairing code copied",
           "4c8bd11c1a": "Failed to generate pairing code",
           "4e1eb5d55c": "Failed to revoke device",
-          "255372e6e8": "Device revoked",
-          "diagnosticsCopied": "Diagnostics copied",
-          "diagnosticsCopyFailed": "Failed to copy diagnostics"
+          "255372e6e8": "Device revoked"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Close · Esc",
@@ -18865,34 +18262,7 @@
           "repair-unverified": "Windows Firewall access could not be verified",
           "blocked-title": "Windows may be blocking Orca Mobile",
           "blocked-description": "An existing inbound Block rule can override the pairing exception. Repair removes conflicting TCP rules for this Orca app, then allows port {{port}} on Private networks.",
-          "repair": "Repair firewall access",
-          "relay-note": "Pairing still works over Orca Relay — allowing this only adds the faster local connection."
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Retrying Orca Relay…",
-          "unavailableTitle": "Orca Relay isn’t available on this desktop.",
-          "title": "Couldn’t create a Relay pairing code.",
-          "retryingBody": "Creating a new pairing code. This can take a moment over a remote connection.",
-          "unavailableBody": "Use LAN to pair over Tailscale or the same Wi‑Fi.",
-          "body": "Retry, or use LAN to pair over Tailscale or the same Wi‑Fi.",
-          "useLan": "Use LAN",
-          "retrying": "Retrying…",
-          "retry": "Retry Relay",
-          "copyDiagnostics": "Copy diagnostics",
-          "reconnectTitle": "Your Orca account session expired.",
-          "reconnectBody": "Sign in again to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
-          "notEntitledTitle": "Orca Relay isn’t included with this Orca account.",
-          "signInTitle": "Orca Relay needs an Orca account.",
-          "signInBody": "Sign in under Settings > Orca Account to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
-          "certificateBody": "Orca couldn’t verify the server’s certificate. Try another network or use LAN to pair over Tailscale or the same Wi‑Fi.",
-          "rateLimitedBody": "Orca Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi."
-        },
-        "relayClockSkewMessage": {
-          "message": "Your computer's clock is off by about {{seconds}} seconds. Turn on automatic time, then retry."
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "Local path",
-          "relayOnly": "Relay only: pairing won’t open this computer to your Wi‑Fi or Tailscale network."
+          "repair": "Repair firewall access"
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "Dismiss",
@@ -18905,11 +18275,9 @@
           "pairedRuntimeTitle": "Remote client paired",
           "cliBadge": "CLI",
           "localBadge": "This computer",
-          "relayBadge": "Relay",
           "cliBody": "Created from the command line on this computer. Revoke it if you did not run <code>orca pair</code>.",
           "pairedLoopbackBody": "{{deviceName}} connected from this computer. Revoke access if you did not expect this.",
           "pairedPublicBody": "{{deviceName}} connected from an external network. Revoke access if you did not expect this.",
-          "pairedRelayBody": "{{deviceName}} connected via Orca Relay.",
           "pairedLocalNetworkBody": "{{deviceName}} connected on your local network.",
           "revokeError": "Could not revoke access. Open Settings to review connected devices.",
           "manage": "Manage",
@@ -21948,18 +21316,6 @@
           "copy": "Copy"
         }
       },
-      "orca": {
-        "profiles": {
-          "signout": {
-            "confirm": {
-              "title": "Sign out of Orca?",
-              "description": "Artifacts and Orca Relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected.",
-              "cancel": "Cancel",
-              "action": "Sign out"
-            }
-          }
-        }
-      },
       "linear-issue-attribute-filter-dropdowns": {
         "removeFilter": "Remove {{value0}} filter",
         "teamRequired": "Select a team to load status, assignees, and labels for this workspace.",
@@ -22039,7 +21395,6 @@
           "clearSearch": "Clear search",
           "notInstalled": "Not installed"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "Official"
         }
@@ -22083,146 +21438,6 @@
         "streamBrowserUnavailable": "The remote browser is unavailable. Check its setup on the server.",
         "streamRestartFailed": "Failed to restart remote browser stream.",
         "streamCapabilityUnsupported": "The selected runtime does not support remote browser streaming."
-      },
-      "artifacts": {
-        "ArtifactsPage": {
-          "signInAgain": "Sign in to Orca again to load artifacts.",
-          "loadFailed": "Could not load artifacts.",
-          "deleteDescription": "“{{name}}” will no longer be available at its public link.",
-          "delete": "Delete",
-          "deleteFailed": "Could not delete the artifact.",
-          "title": "Artifacts",
-          "refresh": "Refresh",
-          "shareSignInHeading": "Sign in to share artifacts",
-          "shareSignInCopy": "Use your Orca account to upload artifacts and manage their public links.",
-          "signIn": "Sign in to Orca",
-          "empty": "No shared artifacts",
-          "emptyCopy": "Open an HTML or Markdown file and select Share as artifact, or ask your agent to share it.",
-          "deleteArtifact": "Delete artifact",
-          "moreAvailable": "More artifacts are available",
-          "moreAvailableCopy": "Load the next page to continue.",
-          "loadMoreFailed": "Could not load more artifacts.",
-          "publishingOff": "Publishing is turned off",
-          "publishingOffCopy": "Nothing on this device can create a public artifact link yet. Allow publishing in Settings → Artifacts, then share from an open HTML or Markdown file or ask your agent.",
-          "openArtifactsSettings": "Artifact settings",
-          "retry": "Retry",
-          "reconnectHeading": "Sign in to Orca again",
-          "reconnectCopy": "Sign in again to view and manage the artifacts shared through your account.",
-          "signInAgainAction": "Sign in again",
-          "unconfiguredCopy": "Orca account sign-in is not configured on this machine yet.",
-          "openAccountSettings": "Open account settings",
-          "deleteManyDescription_one": "{{count}} artifact will no longer be available at its public link.",
-          "deleteManyDescription_other": "{{count}} artifacts will no longer be available at their public links.",
-          "deleteNamedFailed": "Could not delete “{{name}}”.",
-          "deleteBatchStopped_one": "Could not delete “{{name}}”. {{count}} more was not deleted.",
-          "deleteBatchStopped_other": "Could not delete “{{name}}”. {{count}} more were not deleted.",
-          "deleted_one": "{{count}} artifact deleted",
-          "deleted_other": "{{count}} artifacts deleted"
-        },
-        "copySuccess": "Artifact link copied",
-        "copyFailed": "Could not copy artifact link",
-        "copyLink": "Copy link",
-        "openInBrowser": "Open in browser",
-        "preview": "Artifact preview",
-        "previewUnavailable": "Preview unavailable",
-        "previewUnavailableDescription": "Open this artifact in your browser to view it.",
-        "actions": "Artifact actions",
-        "ArtifactActions": {
-          "more": "More artifact actions"
-        },
-        "ArtifactCollection": {
-          "loadMore": "Load more",
-          "noMatchingArtifacts": "No matching artifacts"
-        },
-        "ArtifactDetailHeader": {
-          "publicLink": "Anyone with this link can view it",
-          "close": "Close"
-        },
-        "updatedAt": "Updated {{when}}",
-        "updatedRecently": "recently",
-        "expiryUnknown": "Expiry unknown",
-        "expired": "Link expired",
-        "expires": "Link expires {{when}}",
-        "ArtifactPublishButton": {
-          "a4a49da6af": "Share as artifact",
-          "confirmTitle": "Share as artifact",
-          "confirmDescription": "This publishes the current file at a link anyone with the URL can view.",
-          "accountTitle": "Orca account",
-          "accountDescription": "Sign in to create and manage this link.",
-          "signInAgain": "Sign in again",
-          "signIn": "Sign in",
-          "publishingOffTitle": "Artifact sharing is off",
-          "publishingOffDescription": "Learn about public links and enable sharing in Settings.",
-          "openSettings": "Open Artifacts settings",
-          "sharing": "Sharing…",
-          "sharePublicLink": "Generate link",
-          "shareAnyway": "Share anyway",
-          "publishedDescription": "Anyone with this link can view the shared file.",
-          "checkingLink": "Checking for an existing link…",
-          "checkFailed": "Could not check for an existing link.",
-          "tryAgain": "Try again"
-        },
-        "artifact-publish-flow": {
-          "9a078a0c65": "Artifact sharing is unavailable",
-          "bba20daa6d": "Sign in to Orca and try again.",
-          "54b1805328": "Could not share artifact",
-          "430019efd0": "Artifact shared",
-          "2fc727c831": "Artifact updated",
-          "fbb5018602": "This file is empty.",
-          "6112db5a1c": "This artifact is too large to share.",
-          "e2ed5acd8c": "Orca couldn't read this file. Open it from a workspace and try again.",
-          "visualUnreadable": "Couldn't read this visual to share it.",
-          "6d475e9b25": "Only local HTML and Markdown files can be shared as artifacts.",
-          "29a406be09": "Artifacts must contain text."
-        },
-        "ArtifactPublishedLinkPanel": {
-          "copyLink": "Copy link",
-          "openLink": "Open link",
-          "updating": "Updating…",
-          "update": "Update shared content"
-        },
-        "ArtifactDetailDrawer": {
-          "description": "Preview and manage this shared artifact."
-        },
-        "ArtifactListSearchField": {
-          "label": "Search artifacts",
-          "placeholder": "Search...",
-          "clear": "Clear search"
-        },
-        "ArtifactListTableHeader": {
-          "name": "Name",
-          "type": "Type",
-          "size": "Size",
-          "updated": "Updated",
-          "expires": "Expires",
-          "actions": "Actions",
-          "selectAll": "Select all"
-        },
-        "ArtifactsPageSkeleton": {
-          "loading": "Loading artifacts"
-        },
-        "expiredCompact": "Expired",
-        "typeMarkdown": "Markdown",
-        "typeHtml": "HTML",
-        "ArtifactListFilterMenu": {
-          "clearFilters": "Clear filters",
-          "any": "Any time",
-          "today": "Today",
-          "pastWeek": "Past 7 days",
-          "pastMonth": "Past 30 days",
-          "anyExpiry": "Any",
-          "withinWeek": "Within 7 days",
-          "expired": "Expired"
-        },
-        "ArtifactListRow": {
-          "select": "Select {{name}}"
-        },
-        "ArtifactListSelectionBar": {
-          "delete": "Delete",
-          "clear": "Clear",
-          "selected_one": "{{count}} selected",
-          "selected_other": "{{count}} selected"
-        }
       },
       "native": {
         "chat": {
@@ -22311,20 +21526,6 @@
         "label": "Unlink {{value0}} from workspace",
         "description": "Orca will hide {{value0}} {{value1}} details for this workspace. The {{value0}} and branch on {{value2}} won’t be changed."
       },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "You've been signed out",
-        "3e8f5c2a91": "Dismiss",
-        "7b4d9e1f2a": "Sign in again as {{value0}} to restore Artifact sharing, Orca Relay, and skill sharing.",
-        "5a1c8d3e6f": "Sign in again to restore Artifact sharing, Orca Relay, and skill sharing.",
-        "1f6b2c9d4e": "What you get back",
-        "8d2e4f7a1b": "Artifact sharing",
-        "2c9a5b6e8d": "Publish HTML and Markdown files and manage every shared link from Orca.",
-        "6e3f1a9c5b": "Orca Relay",
-        "4b7d2e8f1a": "Connect Orca Mobile to this desktop across cellular or any Wi-Fi.",
-        "9a4c6b2d7e": "Skill sharing",
-        "3d8e5f1b9c": "Share skills behind an unlisted link and install them on any machine you use.",
-        "c5b3e8a17d": "Sign in to Orca"
-      },
       "NativeChatResumeFailureGuidance": {
         "fallbackShort": "Couldn’t resume.",
         "unconfirmedShort": "Couldn’t confirm it continued.",
@@ -22375,12 +21576,7 @@
         "19af906d12": "Save filter"
       },
       "OrcaSignInProgress": {
-        "waiting": "Waiting for sign-in in your browser",
-        "copyLink": "Copy sign-in link",
-        "copied": "Sign-in link copied",
-        "copyFailed": "Could not copy the link.",
-        "signingIn": "Signing in…",
-        "cancel": "Cancel"
+        "signingIn": "Signing in…"
       },
       "plainSshTerminal": {
         "open": "Plain SSH terminal",
@@ -22611,30 +21807,6 @@
         "noWslDistros": "No WSL distros found",
         "wslDistro": "WSL distro",
         "wslDistroHint": "A Linux distro on this PC"
-      },
-      "ManagedSignInGate": {
-        "invalidTitle": "Organization policy error",
-        "invalidDescription": "This device has an invalid Orca managed configuration. Contact your IT administrator to fix the policy.",
-        "orgMismatchTitle": "Organization account required",
-        "orgMismatchDescription": "Your current account is not a member of an organization approved for this device. Sign in with an approved work account.",
-        "offlineExpiredTitle": "Refresh your organization session",
-        "offlineExpiredDescription": "Orca needs to confirm your organization session online. Connect to the internet and refresh or sign in again.",
-        "signInTitle": "Sign in to use Orca",
-        "signInDescriptionWithDomain": "This device is managed by your organization. Sign in with your {{domain}} account to continue.",
-        "signInDescription": "This device is managed by your organization. Sign in with your work account to continue.",
-        "managedBadge": "Organization managed",
-        "signedInAs": "Currently signed in as {{email}}.",
-        "refreshSession": "Refresh session",
-        "signInAgain": "Sign in again",
-        "signInAction": "Sign in with your organization",
-        "signOut": "Sign out",
-        "orgSwitchTitle": "Switch to an approved organization",
-        "orgSwitchDescription": "Your active organization is not approved for this device. Switch to an approved organization to continue.",
-        "switchToNamedOrg": "Switch to {{org}}",
-        "switchOrg": "Switch organization",
-        "statusErrorTitle": "Unable to verify organization access",
-        "statusErrorDescription": "Orca could not check your organization sign-in status. Try again to continue.",
-        "retryStatusCheck": "Retry"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -24032,7 +23204,6 @@
       "visualImageNotAnImage": "Not an image file",
       "visualImageTooLarge": "Image too large",
       "visualImageUnavailable": "Image unavailable",
-      "visualShareImagesLeftOut": "Some images can’t go in the shared copy and will show as placeholders: {{names}}",
       "visualLoading": "Loading visualization",
       "visualOpenInNewTab": "Open in new tab",
       "promptSuggestion": {
@@ -24386,8 +23557,6 @@
       "automationSaved": {
         "resultsInRuns": "results in each run",
         "paused": "paused",
-        "webhookHint": "Point your service at this URL",
-        "gettingUrl": "Getting the URL…",
         "editDraft": "Change “{{name}}” so that ",
         "resultsInEachRun": "In each run",
         "resultsChat": "Chat",
@@ -24414,13 +23583,7 @@
       "connectorOffer": {
         "heading": "Connect a service",
         "connectService": "Connect {{service}}",
-        "connected": "Connected",
-        "connectedIn": "Connected in {{places}}",
-        "pausedStatus": "Paused",
-        "addOrg": "Add org",
-        "addWorkspace": "Add workspace",
-        "githubAsYou": "It can also work in GitHub as you, through your gh login.",
-        "linearAsYou": "It can also work in Linear as you, through your own Linear sign-in in Orca."
+        "connected": "Connected"
       },
       "toolAdded": {
         "removed": "Removed",
@@ -24935,10 +24098,7 @@
         "delete": "Delete from Slack",
         "postedFrom": "Posted to {{place}} from Orca",
         "retry": "Retry",
-        "rewindStays": "Messages already in Slack stay there.",
-        "switch": "Post this chat to Slack",
-        "tooltipOff": "Your messages stay in Orca",
-        "tooltipOn": "Your messages and {{bot}}'s replies also post to this Slack thread"
+        "rewindStays": "Messages already in Slack stay there."
       },
       "typedBy": {
         "anotherComputer": "another computer",
@@ -25124,17 +24284,6 @@
         "untitledChat": "Untitled chat",
         "unknownAgent": "Agent"
       },
-      "webhookSetup": {
-        "heading": "Set up a webhook",
-        "keyAndSecret": "Key and signing secret",
-        "copiedReceipt": "✓ URL copied",
-        "signingSecret": "Signing secret",
-        "addSecret": "Add…",
-        "noSecret": "None",
-        "sampleCall": "Sample call",
-        "sampleNote": "Starts a real run",
-        "send": "Send"
-      },
       "reply": {
         "showOriginal": "Show the original message",
         "originalUnavailable": "Message unavailable",
@@ -25159,10 +24308,7 @@
         "hostUnreachable": "Can't reach {{host}}, so agents can't be switched right now"
       },
       "sharedHeld": {
-        "waiting": "Waiting for {{owner}}’s computer",
-        "notSent": "Not sent",
-        "sendAgain": "Send again",
-        "notHeld": "Couldn’t send it again"
+        "sendAgain": "Send again"
       },
       "attachment": {
         "preview": "Preview attachment"
@@ -25946,16 +25092,7 @@
           "overview": "Your phone connects directly to {{host}}.",
           "offline": "{{host}} is offline. Reconnect to {{host}} to pair a phone.",
           "updateRequired": "Update Orca on {{host}} to pair a phone from here.",
-          "terminalFallback": "Until then, run this in a terminal on {{host}}:",
-          "pathGroup": "How the phone reaches {{host}}",
-          "relayDescription": "Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Orca account.",
-          "localDescription": "Phone must be on the same network or Tailscale as {{host}}.",
-          "relaySignedOutTitle": "{{host}} needs to sign in to Orca for Relay.",
-          "signInWaiting": "Approve the sign-in in your browser. Confirmation code: {{code}}",
-          "signInHost": "Sign {{host}} in to Orca",
-          "relayNotEntitled": "Orca Relay isn’t included with the Orca account {{host}} is signed in to.",
-          "useRelay": "Use Relay",
-          "relayOnlyNote": "Relay only: {{host}} only listens on itself, so your phone connects through Orca Relay."
+          "localDescription": "Phone must be on the same network or Tailscale as {{host}}."
         }
       },
       "repositoryHooks": {
@@ -26296,15 +25433,6 @@
           "retry": "Try again"
         }
       },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "The Orca account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.",
-          "unread": "Can’t read {{host}}’s Orca account. Update or reconnect {{host}}.",
-          "signInThere": "Run `orca auth login` on {{host}} to sign it in.",
-          "wslConnecting": "Connecting to {{host}}…",
-          "wslNotConnected": "Connect {{host}} in Settings → Remote Orca servers to view or sign in its Orca account."
-        }
-      },
       "hostScope": {
         "loadFailed": "Could not load settings for this host.",
         "updateHostToChange": "Update Orca on {{host}} to change this setting there.",
@@ -26319,26 +25447,6 @@
         "serverDescription": "Terminal themes used by {{host}} for phones and headless terminals.",
         "serverLoadFailed": "Couldn't load terminal themes from {{host}}.",
         "retry": "Try again"
-      },
-      "wslHosts": {
-        "account": {
-          "signedOutHeading": "Signed out of Orca",
-          "expiredHeading": "Sign-in expired",
-          "signedOutDetail": "Needed for direct phone access.",
-          "updateFirst": "Update Orca to sign in for direct phone access.",
-          "cantSave": "Can’t save sign-in: {{reason}}",
-          "confirmCode": "Confirm <userCode>{{code}}</userCode> in your browser.",
-          "signIn": "Sign in",
-          "signInAgain": "Sign in again",
-          "mobileGroupHeader": "Sign in WSL hosts for direct phone access.",
-          "mobileSignedOutShort": "Signed out",
-          "mobileExpiredShort": "Sign-in expired",
-          "mobileUpdateFirstShort": "Update Orca first",
-          "mobileSingleSignedOut": "isn’t signed in — needed for direct phone access.",
-          "mobileSingleExpired": "sign-in expired — needed for direct phone access.",
-          "mobileSingleUpdateFirst": "needs an Orca update for direct phone access.",
-          "mobileSingleCantSave": "can’t save sign-in: {{reason}}"
-        }
       },
       "TerminalPredictiveEcho": {
         "allRemoteHosts": "All remote hosts",
@@ -27036,8 +26144,8 @@
       "alwaysOnLead": "Always on.",
       "alwaysOn": "Picks up work while you’re away.",
       "teamLead": "Part of the team.",
-      "askIn": "Anyone can ask it in",
-      "askInPlaces": "Slack, GitHub or Linear",
+      "askIn": "Send requests through",
+      "askInPlaces": "Telegram or Feishu / Lark",
       "learnsLead": "Learns as it goes.",
       "learns": "Remembers what you teach it.",
       "agents": "Works with the agents you use",
@@ -27063,7 +26171,6 @@
       "taskMobile": "Mobile settings screen",
       "taskScreenshots": "Screenshot tests",
       "taskTypes": "Type errors",
-      "slackThread": "Thread",
       "slackChannel": "# mobile",
       "slackPerson": "Jordan Lee",
       "slackAsk": "the settings page breaks on mobile. Can you take it?",
@@ -30251,14 +29358,8 @@
       "runsIn": "Runs in",
       "runsInNew": "A new conversation each time",
       "resultsTo": "Send results to",
-      "resultsToChannel": "A channel",
-      "resultsToChannelNeedsSlack": "A channel (connect Slack first)",
       "resultsToThread": "The event's thread",
-      "resultsToThreadNeedsEvents": "The event's thread (only events, new conversation)",
-      "resultsToThreadUnsupported": "The event's thread (Orca Cloud doesn't support this yet)",
       "resultsToNone": "Nowhere",
-      "channelPlaceholder": "#channel or a Slack link",
-      "channelLabel": "Channel",
       "prompt": "What should it do?",
       "when": "When",
       "option": "Bot · {{name}}",
@@ -30271,10 +29372,6 @@
       "fieldPlaceholder": "Select bot or project",
       "search": "Search bots and projects...",
       "searchEmpty": "No bots or projects match your search.",
-      "resultsToLinear": "A Linear issue",
-      "resultsToLinearNeedsLinear": "A Linear issue (connect Linear first)",
-      "linearIssuePlaceholder": "Issue key (e.g. ENG-123) or a Linear link",
-      "linearIssueLabel": "Linear issue",
       "linearIssueInvalid": "Enter the Linear issue to send results to, like ENG-123.",
       "never": "Never",
       "noSchedule": "Only on events",
@@ -30336,8 +29433,8 @@
     },
     "wontFire": "Won’t run: needs the {{connectors}} connector",
     "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
-    "webhooksOff": "Won’t run: Orca Cloud doesn’t support webhooks yet",
-    "webhooksOffScheduled": "Runs on its schedule only: Orca Cloud doesn’t support webhooks yet",
+    "webhooksOff": "Hosted events are unavailable.",
+    "webhooksOffScheduled": "Runs only on its schedule. Hosted events are unavailable.",
     "openConnectors": "Open connectors",
     "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back."
   },
@@ -30700,10 +29797,6 @@
     }
   },
   "bots": {
-    "sharedAgents": {
-      "ownerOffline": "{{ownerName}}’s computer is offline",
-      "unshared": "This agent is no longer shared."
-    },
     "connectorBrowser": {
       "openIn": "Open in…",
       "regularBrowser": "Regular browser on this computer",
@@ -30752,7 +29845,6 @@
       "defaultHostNotConnected": "Your default host {{host}} isn’t connected. Connect it to make the bot there.",
       "hostNeedsServer": "Needs Orca server",
       "hostNeedsServerHint": "Set up an Orca server on {{host}} in Settings → Remote Orca Servers to run bots.",
-      "hostAs": "as {{account}}",
       "hostReconnect": "Reconnect",
       "hostReconnecting": "Reconnecting…",
       "hostUpdateAction": "Update",
@@ -30796,7 +29888,6 @@
       "colorGraphite": "Graphite",
       "colorInk": "Ink",
       "computer": "Host",
-      "computerAccountHint": "Where the bot runs, signed in to Orca as {{account}}.",
       "useChatDefaults": "Use chat defaults",
       "chatDefault": "Chat default",
       "usingChatDefault": "Using your chat default. Background runs use your Agents setting.",
@@ -30904,190 +29995,12 @@
       "avatarTooBusy": "That image has too much detail to send. Try a simpler one.",
       "unsavedDrafts": "Its folder has unsaved editor changes. Save or close them, then delete again."
     },
-    "slack": {
-      "setup": {
-        "checking": "Checking Slack…",
-        "retry": "Try again",
-        "settingUp": "Setting up your Slack app…",
-        "create": "Create Slack app",
-        "waiting": "Waiting for Slack…",
-        "waitingDetail": "Finish in Slack. If your workspace needs an admin to approve new apps, {{name}} joins once they do. If they decline, Install again reuses the same app.",
-        "close": "Close",
-        "installAgain": "Install again",
-        "uncertain": "Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.",
-        "uncertainChecked": "I checked Slack: there is no such app, or I deleted it",
-        "again": "Set up again",
-        "done": "Done",
-        "pick": "Choose a Slack workspace.",
-        "another": "Connect another workspace",
-        "isIn": "{{name}} is in Slack",
-        "ready": "Your Slack app is ready. Approve it in Slack to finish.",
-        "approve": "Approve in Slack",
-        "approveAsYourself": "Approve in Slack as yourself. Approving in another browser?",
-        "waitingAdmin": "If your workspace needs an admin to approve new apps, {{name}} joins once they do. If they decline, Install again reuses the same app.",
-        "newLink": "Get a new link",
-        "linkCopied": "Link copied",
-        "copyLink": "Copy link",
-        "linkUntil": "(works once, until {{time}}).",
-        "linkOnce": "(works once).",
-        "tryIt": "Try it in any channel or DM",
-        "preview": {
-          "label": "Mention @{{name}} in Slack to ask it.",
-          "now": "now",
-          "you": "You",
-          "ask": "<mention/> summarize this thread",
-          "reply": "On it."
-        },
-        "connectAnother": "Connect another Slack workspace",
-        "connect": "Connect Slack",
-        "openInSlack": "Message it in Slack",
-        "cancel": "Cancel",
-        "prepare": "Continue to set up this bot’s Slack app, then approve it in Slack.",
-        "continue": "Continue setup"
-      },
-      "connection": {
-        "appSettings": "Slack app settings",
-        "removeNote": "Removing stops new work from Slack. It does not delete the app in Slack.",
-        "none": "Not in Slack yet.",
-        "add": "Add to Slack",
-        "waiting": "Waiting for the install in Slack.",
-        "unfinished": "Slack setup did not finish.",
-        "finish": "Finish setup",
-        "removeConfirm": "Remove",
-        "update": "Update in Slack",
-        "installedBy": "installed by {{installer}}",
-        "removeFromTitle": "Remove {{name}} from {{place}}?",
-        "signIn": "Sign in",
-        "updatePermissions": "Update Slack permissions…"
-      },
-      "token": {
-        "open": "Get config token",
-        "step1": "In Slack app settings, find “Your App Configuration Tokens” and choose Generate Token.",
-        "step2": "Select the workspace for your bot.",
-        "step3": "Copy the Refresh Token and paste it below.",
-        "kept": "Orca Cloud keeps this token encrypted so your next bots in this workspace can reuse it.",
-        "label": "Configuration refresh token",
-        "accessPasted": "That is the Access Token. Copy the Refresh Token, the one next to it.",
-        "openSettings": "Open Slack app settings",
-        "generate": "Generate a token for this workspace",
-        "copyRefresh": "Copy the Refresh Token",
-        "linkCopied": "Slack app settings link copied",
-        "copyFailed": "Couldn’t copy {{url}}"
-      },
-      "workspaces": {
-        "otherTeam": "That token is for another workspace. Orca keeps it for that workspace.",
-        "reconnected": "Slack workspace reconnected.",
-        "reconnectTitle": "Reconnect Slack workspace",
-        "reconnectFor": "Workspace {{teamId}}",
-        "reconnect": "Reconnect",
-        "forgotten": "Forgotten. Bots already there stay in Slack; new bots there need a new token.",
-        "description": "For Slack, Orca Cloud keeps one encrypted token per workspace to create each bot’s app.",
-        "forget": "Forget",
-        "title": "Slack workspaces",
-        "descriptionFor": "Orca Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.",
-        "installedBy": "{{bot}}, installed by @{{user}}"
-      },
-      "errors": {
-        "notAToken": "That is not a configuration refresh token. It starts with xoxe-.",
-        "grantExpired": "Slack no longer accepts this workspace’s token. Generate a new one and paste it.",
-        "rateLimited": "Too many tries. Wait a minute, then try again.",
-        "slackUnavailable": "Slack did not answer. Try again.",
-        "slackRefused": "Slack refused to set up the app.",
-        "slackRefusedReason": "Slack refused to set up the app: {{reason}}",
-        "unknownBot": "Orca Cloud has not seen this bot yet. Try again in a minute.",
-        "wrongWorkspace": "This bot’s Slack app is in another workspace. Remove it from Slack first.",
-        "notInstalled": "Add this bot to Slack first.",
-        "signedOut": "Sign in to Orca Cloud to connect Slack.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-        "handOffExpired": "That hand-off expired or was already used. Try again.",
-        "tripExpired": "Slack didn’t finish. A newer sign-in may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with Slack again from this one."
-      },
-      "howToAsk": "Mention <code>@{{name}}</code> in a channel, or send it a direct message.",
-      "handOff": {
-        "confirmMac": "Orca on this Mac creates the Slack app with {{email}}’s token. {{host}} gets only this bot’s app.",
-        "confirm": "Orca on this computer creates the Slack app with {{email}}’s token. {{host}} gets only this bot’s app.",
-        "offerMac": "This Mac is signed in to Orca as {{email}}, which already has a token for {{workspace}}.",
-        "offer": "This computer is signed in to Orca as {{email}}, which already has a token for {{workspace}}.",
-        "use": "Use it →",
-        "question": "Use your {{device}}’s Slack sign-in instead?",
-        "firstQuestion": "Your {{device}} is already signed in to Slack. Use that sign-in?",
-        "useDevice": "Use {{device}}’s sign-in",
-        "questionHere": "Use this computer’s Slack sign-in instead?",
-        "firstQuestionHere": "This computer is already signed in to Slack. Use that sign-in?",
-        "useHere": "Use this computer’s sign-in",
-        "anotherWay": "Set up another way"
-      },
-      "postAs": {
-        "orcaUser": "Orca user",
-        "thisComputer": "This computer",
-        "caption": "In this bot’s Slack threads",
-        "approve": "Approve in Slack",
-        "cancel": "Cancel",
-        "viaOrca": "{{name}} (via Orca)",
-        "app": "APP",
-        "sample": "Ship it after that",
-        "line": "When you reply to a Slack thread from Orca, it posts as <picker>{{name}}</picker>",
-        "waitingOn": "Switching to {{name}} needs {{installer}} to approve in Slack.",
-        "waiting": "Switching to {{name}} needs approval in Slack."
-      },
-      "mentionLine": "Mention <code>@{{name}}</code> in a channel or DM.",
-      "reconnect": {
-        "expiredTitle": "Slack token expired",
-        "whyMine": "Each computer keeps its own Slack token. Slack stopped accepting the one {{email}} uses.",
-        "whyHost": "Each computer keeps its own Slack token. Slack stopped accepting the one {{host}} uses.",
-        "why": "Slack stopped accepting this workspace’s saved token.",
-        "submit": "Reconnect",
-        "about": "About Slack tokens",
-        "kept": "Orca Cloud keeps the new token encrypted so your next bots here can reuse it.",
-        "mineMac": "This Mac’s token expired. Paste a new one.",
-        "mine": "This computer’s token expired. Paste a new one.",
-        "paste": "Paste a new token to reconnect.",
-        "expiredOnTitle": "Slack sign-in expired on {{host}}",
-        "signInAgain": "Sign in again",
-        "neededTitle": "Slack needs a token for this workspace",
-        "whyNeeded": "Orca has no working Slack token for this workspace.",
-        "pasteNeeded": "Paste a token to continue.",
-        "continue": "Continue"
-      },
-      "problem": {
-        "reconnecting": "Waiting for {{host}} to reconnect…",
-        "reconnectingNext": "Orca will check Slack again once {{host}} is back.",
-        "offline": "Orca can’t reach {{host}}.",
-        "offlineNext": "Check that Orca is running on {{host}}, then reconnect. Orca will check Slack again once {{host}} is back.",
-        "otherUser": "A different Slack account approved the connection.",
-        "otherUserNext": "Someone signed in to another Slack account approved the Slack link, so {{bot}} can’t act as you. Get a new link and approve it while signed in to your own Slack account.",
-        "expired": "Slack sign-in didn’t finish.",
-        "expiredNext": "The Slack link expired before anyone approved the connection.",
-        "tokenRejected": "Slack rejected this workspace’s token.",
-        "tokenRejectedNext": "This happens after the Slack app was removed or the token was revoked. Replace the token to set up {{bot}} again.",
-        "reconnect": "Reconnect",
-        "replaceToken": "Replace token",
-        "details": "Details",
-        "reconnectFailed": "Orca still can’t reach {{host}}."
-      },
-      "approve": {
-        "noteUntil": "Works once, until {{time}}. Sign in to Slack as yourself there; Orca Cloud passes the approval back to {{host}}.",
-        "note": "Works once. Sign in to Slack as yourself there; Orca Cloud passes the approval back to {{host}}.",
-        "noteUntilHere": "Works once, until {{time}}. Sign in to Slack as yourself there.",
-        "noteHere": "Works once. Sign in to Slack as yourself there.",
-        "linkLabel": "Slack approval link",
-        "copied": "Copied",
-        "copyFailed": "Couldn’t copy the link. Copy it from the field instead."
-      },
-      "connect": {
-        "linked": "Slack linked."
-      },
-      "setupTitle": "Set up Slack"
-    },
     "whoCanAsk": {
       "searching": "Searching…",
       "incomplete": "Not everyone is listed. Search by name to find someone.",
       "add": "Add",
       "you": "You",
       "owner": "Owner",
-      "needsSlack": "Add {{name}} to Slack first to pick people from your workspace.",
-      "outsiders": "Everyone else in {{workspace}} gets a private note to ask you.",
       "removePerson": "Remove {{name}}",
       "onlyMe": "Only me",
       "removeAll": "Remove all",
@@ -31100,10 +30013,6 @@
       "selected": "{{count}} selected",
       "addOne": "Add 1 person",
       "addMany": "Add {{count}} people",
-      "searchIn": "Search people in {{workspace}}",
-      "peopleIn": "People in {{workspace}}",
-      "noOneNamed": "No one named “{{query}}” in {{workspace}}",
-      "noMatchDetail": "Members, guests and people from other organizations in {{workspace}}’s Slack can be added. Anyone else gets a private note to ask you.",
       "cap": "{{count}} people is the most here.",
       "saving": "Saving…",
       "retry": "Try again",
@@ -31172,23 +30081,11 @@
     },
     "connectors": {
       "addNamed": "Add {{name}}",
-      "signInChanged": "This computer’s Orca sign-in changed. Sign in again to reconnect.",
       "addAnotherWorkspace": "Add another workspace",
-      "addGitHubAccess": "Add repositories or organizations",
-      "addAnotherOrg": "Add another org",
-      "setUpInChat": "Set up in chat",
       "manage": "Manage",
       "manageNamed": "Manage {{name}}",
       "clearSearch": "Clear search",
-      "slack": "Chat with the bot from Slack channels and direct messages.",
-      "discord": "Chat with the bot from Discord channels, threads, and direct messages.",
-      "linear": "Hand the bot issues by @mentioning or assigning it, and start automations on Linear events.",
-      "github": "Hand the bot work by @mentioning it, and start automations on GitHub events.",
-      "webhooks": "Let any tool or script start the bot with a web request. Set up in chat.",
-      "addBack": "Add back",
-      "addBackNamed": "Add {{name}} back",
       "google": "Let the bot work in your Gmail, Calendar and Drive, and start automations on new mail.",
-      "addOrg": "Add org",
       "addWorkspace": "Add workspace",
       "finishInBrowser": "Finish in your browser",
       "tab": "Connectors",
@@ -31196,7 +30093,6 @@
       "add": "Add",
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you",
-      "addAnotherServer": "Add another server",
       "telegram": "Chat with the bot from Telegram groups, forum topics, and direct messages.",
       "lark": "Chat with the bot from Feishu or Lark groups and direct messages.",
       "title": "Connectors"
@@ -31240,7 +30136,6 @@
       "description": "{{name}}'s Home Chat starts fresh on {{agent}}. The current conversation stays in history.",
       "kept": "Kept: soul, memory, automations, connectors",
       "notKept": "Not kept: the current conversation",
-      "threads": "Slack threads with an existing Orca chat keep that chat's agent",
       "action": "Switch to {{agent}}"
     },
     "avatar": {
@@ -31278,200 +30173,13 @@
     },
     "linear": {
       "connection": {
-        "unlinked": "Finish setup to link your Linear account in {{workspace}}.",
-        "removeNote": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.",
-        "removeConfirm": "Remove",
-        "finishSetup": "Finish setup"
-      },
-      "setup": {
-        "copied": "Link copied.",
-        "copyForAdmin": "Copy admin link",
-        "close": "Close",
-        "checking": "Checking Linear…",
-        "retry": "Try again",
-        "install": "Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
-        "installing": "Waiting for the install…",
-        "noInstallYet": "Orca isn’t installed there yet.",
-        "finish": "Done",
-        "title": "Add {{name}} to Linear",
-        "titleOn": "{{name}} in Linear",
-        "isOn": "{{name}} is on Linear",
-        "connectTitle": "Connect Linear",
-        "tryIt": "Try it on any Linear issue",
-        "orLabel": "or add the label",
-        "actsOnHost": "Orca acts as that Linear user from {{host}}.",
-        "actsAsYou": "Orca acts as you in Linear from this computer."
-      },
-      "whoCanAsk": {
-        "outsiders": "Everyone else in {{workspace}} gets a public reply to ask you.",
-        "needsSetup": "Finish setup to link your Linear account in {{workspace}}, then pick people here.",
-        "noMatchDetail": "Members and guests of {{workspace}}’s Linear can be added. Anyone else gets a public reply to ask you."
-      },
-      "account": {
-        "defaultBot": "Default bot for my requests",
-        "askEachTime": "Ask which bot",
-        "otherComputer": "A bot on another computer",
-        "title": "Linear",
-        "description": "Your Linear account in each workspace, so Linear knows your requests are yours.",
-        "linkedAs": "Linked as {{name}}",
-        "unlink": "Unlink",
-        "linkHelp": "To link your Linear account, or move it here from another Orca account, connect Linear from a bot’s Connectors.",
-        "descriptionOnHost": "The Linear user {{host}}’s bots act as and are owned by. {{host}} keeps its sign-in.",
-        "reconnect": "Reconnect",
-        "linkFromApp": "Link Linear from Orca on a computer paired to {{host}}."
-      },
-      "errors": {
-        "off": "Linear is coming soon.",
-        "notLinked": "Connect Linear from a bot’s Connectors to link your account.",
-        "alreadyLinked": "This Orca account is linked to another Linear user in that workspace. Unlink it in Settings › Bots › Linear first.",
-        "notAMember": "Only full members of the Linear workspace can pick people from it.",
-        "rateLimited": "Too many tries. Wait a minute, then try again.",
-        "unavailable": "Linear did not answer. Try again.",
-        "signedOut": "Sign in to Orca Cloud to connect Linear.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Connect Linear again from this one.",
-        "replaced": "Linear didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again."
-      },
-      "howToAsk": "Mention <code>@Orca {{handle}}</code> on an issue, or add the label <code>bot:{{handle}}</code>.",
-      "connect": {
-        "who": "{{name}} in {{workspace}}",
-        "button": "Connect Linear",
-        "waiting": "Finish signing in to Linear in your browser…",
-        "turnOn": "Turn on {{name}}",
-        "connected": "Linear connected.",
-        "stuck": "Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
-        "another": "Use another workspace",
-        "pick": "Choose a Linear workspace.",
-        "pickWorkspace": "Sign in and pick the Linear workspace {{name}} works in."
-      },
-      "signOut": {
-        "title": "Sign out of {{workspace}}?",
-        "one": "{{bots}} answers there now. It stops until you sign in to this workspace again.",
-        "many": "{{bots}} answer there now. They stop until you sign in to this workspace again."
+        "removeConfirm": "Remove"
       }
     },
     "github": {
-      "whoCanAsk": {
-        "search": "Search by GitHub username",
-        "outsiders": "Everyone else on GitHub gets a public reply to ask you.",
-        "needsSetup": "Finish setup to link your GitHub account, then pick people here.",
-        "found": "People on GitHub",
-        "noUser": "No GitHub user named “{{query}}”",
-        "exactOnly": "GitHub finds people by their exact username.",
-        "typeUsername": "Type a GitHub username"
-      },
-      "connection": {
-        "description": "{{repos}} · signed in as @{{login}}",
-        "unlinked": "Sign in with GitHub to link your GitHub account.",
-        "notInstalled": "Signed in as @{{login}}. Install the Orca app on the repositories it may work in.",
-        "removeNote": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.",
-        "removeConfirm": "Remove",
-        "finishSetup": "Finish setup",
-        "orgDescription": "{{repos}} · signed in as @{{login}}",
-        "addAccount": "Add another GitHub account",
-        "refresh": "Refresh"
-      },
-      "setup": {
-        "close": "Close",
-        "checking": "Checking GitHub…",
-        "retry": "Try again",
-        "installing": "Waiting for the install, or for an owner of the organization to approve…",
-        "finish": "Done",
-        "pushesAsYou": "{{name}} pushes code from this computer with your own git login.",
-        "addMore": "Add repositories or an organization",
-        "checkingInstalls": "Checking GitHub for changes…",
-        "noChanges": "No new repositories or organizations from GitHub yet.",
-        "titleOn": "{{name}} in GitHub",
-        "repositories": "Repositories",
-        "isOn": "{{name}} is on GitHub",
-        "new": "New",
-        "openAgain": "Open again",
-        "added": "Added from GitHub: {{names}}.",
-        "pushesOnHost": "{{name}} pushes code from {{host}} with its git login.",
-        "tryIt": "Try it on any issue or PR",
-        "preview": {
-          "label": "Mention {{command}} on an issue or pull request to ask {{name}}. For example, “{{command}} {{ask}}”, and {{name}} replies “{{reply}}”.",
-          "commented": "commented now",
-          "ask": "review this PR",
-          "bot": "bot",
-          "reply": "On it."
-        },
-        "connectTitle": "Connect GitHub",
-        "manage": "Manage",
-        "cancel": "Cancel",
-        "installApp": "Install app",
-        "add": "Add",
-        "addTitle": "Add {{name}}",
-        "addShort": "Add",
-        "allRepos": "All repos",
-        "repoCount_one": "{{count}} repo",
-        "repoCount_other": "{{count}} repos",
-        "finishInYourBrowser": "Finish in your browser…",
-        "whoCanAsk": "Who can ask"
-      },
-      "account": {
-        "defaultBot": "Default bot for my requests",
-        "askEachTime": "Ask which bot",
-        "otherComputer": "A bot on another computer",
-        "title": "GitHub",
-        "description": "Your GitHub account, so your bots know which comments are yours.",
-        "linked": "Linked to this Orca account",
-        "unlink": "Unlink",
-        "unlinked": "Add GitHub from a bot’s Connectors to link your account.",
-        "descriptionOnHost": "The GitHub user {{host}}’s bots work as and are owned by.",
-        "descriptionPlural": "Your GitHub accounts, so your bots know which comments are yours.",
-        "descriptionOnHostPlural": "The GitHub users {{host}}’s bots work as and are owned by.",
-        "linkedAs": "Linked as {{login}}",
-        "reconnect": "Reconnect",
-        "linkFromApp": "Link GitHub from Orca on a computer paired to {{host}}.",
-        "linkedOnHost": "Linked to {{host}}’s Orca account"
-      },
-      "errors": {
-        "off": "GitHub is coming soon.",
-        "rateLimited": "Too many tries. Wait a minute, then try again.",
-        "unavailable": "GitHub did not answer. Try again.",
-        "signedOut": "Sign in to Orca Cloud to connect GitHub.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with GitHub again from this one.",
-        "alreadyLinked": "This Orca account is linked to another GitHub user. Unlink it in Settings › Bots › GitHub first.",
-        "replaced": "GitHub didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again."
-      },
-      "howToAsk": "Mention <code>{{mention}} {{handle}} …</code> on an issue or pull request.",
-      "allRepositories": "All repositories of {{account}}",
-      "connect": {
-        "button": "Connect GitHub",
-        "waiting": "Finish signing in to GitHub in your browser…",
-        "requested": "An owner of the organization has been asked to approve the Orca app.",
-        "notInstalled": "The Orca app is not on any of your repositories yet.",
-        "connected": "GitHub connected.",
-        "pickRepositories": "Sign in and choose which repositories {{name}} can work in.",
-        "readsOnly": "Orca only reads your GitHub username and id.",
-        "ipAllowList": "Your organization's IP allow list blocks Orca. In your GitHub organization settings, under IP allow list, turn on \"Enable IP allow list configuration for installed GitHub Apps\"."
-      },
-      "allRepositoriesShort": "all repositories",
-      "signOut": {
-        "title": "Sign out of GitHub as @{{login}}?",
-        "one": "{{bots}} answers on GitHub now. It stops until you sign in as @{{login}} again.",
-        "many": "{{bots}} answer on GitHub now. They stop until you sign in as @{{login}} again."
-      },
       "pill": {
-        "saved": "GitHub saved your changes",
-        "addedRepositories_one": "Added {{count}} repository",
-        "addedRepositories_other": "Added {{count}} repositories",
-        "added": "Added {{names}}",
-        "adding": "Adding <name/> to GitHub",
-        "stop": "Stop adding {{name}} to GitHub",
         "expand": "Expand",
         "stopTip": "Stop"
-      },
-      "repositoriesIn": "Repositories in {{accounts}}",
-      "repositoryCount_one": "{{count}} repository in {{accounts}}",
-      "repositoryCount_other": "{{count}} repositories in {{accounts}}",
-      "ghSignedOut": {
-        "thisComputer": "this computer",
-        "status": "gh signed out on {{host}}",
-        "line": "gh is signed out on {{host}}. Run <code>gh auth login</code> there.",
-        "copy": "Copy {{text}}"
       }
     },
     "automations": {
@@ -31627,30 +30335,10 @@
       "executionComputer": "the computer this agent runs on",
       "yourComputer": "your computer"
     },
-    "accessRequest": {
-      "toast": "{{person}} asked for access to {{name}}",
-      "toastMany": "{{count}} people asked for access to your bots",
-      "review": "Review",
-      "reviewButton": "Review…",
-      "heading": "Asking for access",
-      "decline": "Decline",
-      "full": "Remove someone before adding {{person}}.",
-      "notOwner": "This request is for another Orca account. Sign in as the bot’s owner to review it.",
-      "expired": "This request was already opened or has expired. Open the bot’s settings to see what is waiting.",
-      "failed": "Couldn’t open this request. Check your connection, then try again.",
-      "notHere": "This request is for a bot on another computer. Open the link on the computer that runs it.",
-      "decideFailed": "Couldn’t save your answer. Try again."
-    },
     "connect": {
       "cancel": "Cancel",
       "signedInAs": "Signed in as {{who}}",
-      "notYou": "Not you?",
-      "signOut": {
-        "twoBots": "{{first}} and {{second}}",
-        "botsAndOneOther": "{{first}}, {{second}} and 1 other",
-        "botsAndOthers": "{{first}}, {{second}} and {{others}} others",
-        "action": "Sign out"
-      }
+      "notYou": "Not you?"
     },
     "connector": {
       "howToAsk": "How to ask",
@@ -31662,181 +30350,12 @@
       "failedToStart": "Failed to start"
     },
     "webhooks": {
-      "hookCount": "{{count}} hooks",
-      "hookCount_one": "{{count}} hook",
-      "hookCount_other": "{{count}} hooks",
-      "lastCallLower": "last call {{ago}}",
-      "noCallsLower": "no calls yet",
-      "status": {
-        "paused": "Paused",
-        "receiving": "Receiving",
-        "noCalls": "No calls yet",
-        "on": "On",
-        "orphaned": "Not connected",
-        "pending": "Setting up",
-        "lastCall": "Last call {{ago}}",
-        "signatureValid": "{{sender}} signature valid"
-      },
-      "setUpDraft": "Set up a webhook that ",
       "name": "Webhooks",
-      "howToCall": "How to call",
-      "howToCallText": "Any tool or script can POST to a hook’s URL. Each hook starts one automation, and its results go wherever that automation sends them. To add one, tell {{bot}} <code>Set up a webhook that…</code>",
-      "hooks": "Hooks",
-      "addInChat": "Add in chat",
-      "editDraft": "Change when “{{automation}}” runs: ",
-      "orphanedNote": "{{bot}}’s Orca no longer lists this automation, so calls aren’t run.",
-      "checksLabel": "Checks",
-      "checks": {
-        "change": "Change…",
-        "add": "Add a signature…",
-        "key": "The key in the URL or header",
-        "generated": "{{sender}} signature, with its signing secret",
-        "pasted": "{{sender}} signature, with your {{sender}} secret"
-      },
-      "starts": "Starts",
-      "onlyWhen": "Only when",
-      "editInChat": "Edit in chat",
-      "everyCall": "Every call",
-      "quotes": "Quotes",
-      "sample": {
-        "send": "Send a sample call",
-        "sent": "Sample call sent",
-        "note": "A sample starts a real run."
-      },
-      "rotate": {
-        "open": "Rotate key…",
-        "done": "Key rotated. Copy the new URL.",
-        "title": "Rotate the key for “{{automation}}”?",
-        "note": "The URL gets a new key. Update every sender with it.",
-        "overlap": "Keep the old key working for 24 hours",
-        "overlapNote": "Senders keep working while you update them.",
-        "stop": "Stop the old key now",
-        "stopCancels": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
-        "stopCancels_one": "For a leaked key. {{count}} waiting call it let in is cancelled.",
-        "stopCancels_other": "For a leaked key. {{count}} waiting calls it let in are cancelled.",
-        "stopNote": "For a leaked key.",
-        "confirm": "Rotate key"
-      },
-      "resume": "Resume",
-      "pause": "Pause",
-      "delete": {
-        "open": "Delete hook…",
-        "title": "Delete the webhook for “{{automation}}”?",
-        "note": "Its URL stops working, and calls still waiting are cancelled. A new webhook gets a new URL.",
-        "confirm": "Delete webhook",
-        "done": "Webhook deleted",
-        "withAutomation": {
-          "title": "Delete “{{automation}}” and its webhook?",
-          "note": "Nothing else starts this automation, so it's deleted with its run history. The webhook's URL stops working, and calls still waiting are cancelled.",
-          "confirm": "Delete both"
-        }
-      },
-      "recentCalls": "Recent calls",
-      "showFewer": "Show fewer",
-      "showAll": "Show all",
-      "noCalls": "No calls yet.",
-      "cancel": "Cancel",
-      "secret": {
-        "saved": "Signing secret saved",
-        "generatedTitle": "Signing secret ready",
-        "generatedNote": "Copy it into {{sender}}’s webhook settings. From now on, calls must carry its signature.",
-        "done": "Done",
-        "copied": "Secret copied",
-        "copy": "Copy secret",
-        "changeTitle": "Change signing secret",
-        "addTitle": "Add signing secret",
-        "note": "Orca then accepts only calls signed with this secret, so a leaked URL alone can’t start “{{automation}}”.",
-        "sender": "Sender",
-        "generateNote": "Orca makes this secret. You copy it into {{sender}} next.",
-        "mode": "Where the secret comes from",
-        "modeGenerate": "Orca makes one",
-        "modePaste": "Paste the sender’s",
-        "pasteNote": "Use this when the sender gives you its own secret.",
-        "paste": "{{sender}} secret",
-        "generate": "Generate secret",
-        "save": "Save",
-        "change": "Signing secret: {{sender}} · Change…",
-        "add": "Add signing secret…"
-      },
-      "paused": "Webhook paused",
-      "resumed": "Webhook resumed",
-      "copiedUrl": "URL copied",
-      "copiedKey": "Key copied",
-      "copyFailed": "Couldn’t copy. Try again.",
       "resultsToChat": "results to Chat",
       "resultsToThread": "results to the event's thread",
       "resultsNowhere": "results not sent",
       "resultsToPlace": "results to {{place}}",
-      "startsAutomation": "“{{automation}}” · {{results}}",
-      "hostOffline": "{{bot}}’s computer is offline",
-      "hostNeedsUpdate": "Your Orca needs an update before {{bot}} can do this.",
-      "errors": {
-        "notFound": "This webhook was deleted.",
-        "unavailable": "Webhooks aren’t available right now.",
-        "signedOut": "Paused while signed out of Orca."
-      },
-      "calls": {
-        "refused": "Refused ×{{count}}",
-        "refusedDetail": "wrong key or signature · nothing kept",
-        "overBudget": "Over budget ×{{count}}",
-        "overBudgetDetail": "too many calls · nothing kept",
-        "duplicate": "Duplicate ×{{count}}",
-        "duplicateDetail": "already received",
-        "sample": "sample",
-        "queued": "Queued",
-        "queuedDetail": "waiting for {{bot}}’s computer",
-        "delivered": "Delivered",
-        "deliveredDetail": "on {{bot}}’s computer",
-        "ignored": "Ignored",
-        "ignoredDetail": "didn’t match Only when",
-        "paused": "Paused",
-        "pausedDetail": "nothing started",
-        "cancelled": "Cancelled",
-        "cancelledDetail": "paused, rotated or deleted first",
-        "waiting": "Waiting",
-        "waitingDetail": "for the hourly run limit",
-        "started": "Started",
-        "folded": "Folded",
-        "foldedDetail": "counted, not shown to the run",
-        "refusedOne": "Refused",
-        "missed": "Skipped",
-        "missedDetail": "past the automation’s missed-run grace",
-        "unavailable": "Unavailable",
-        "completed": "Done",
-        "failed": "Failed",
-        "unverifiable": "Unverifiable",
-        "unverifiableDetail": "{{bot}}’s computer can’t be reached",
-        "run": "run #{{number}}",
-        "chat": "Chat",
-        "runIn": "run #{{number}} in {{place}}"
-      },
-      "where": {
-        "is": "is {{values}}",
-        "isNot": "isn’t {{values}}",
-        "contains": "contains {{values}}",
-        "exists": "is present",
-        "missing": "is missing",
-        "text": "the body contains “{{text}}”",
-        "subject": "it’s about {{subject}}",
-        "and": ", and "
-      },
-      "copy": "Copy",
-      "url": "URL",
-      "hide": "Hide",
-      "reveal": "Reveal",
-      "copyUrl": "Copy URL",
-      "headerKey": "Header key",
-      "copyKey": "Copy key",
-      "card": {
-        "title": "Webhook",
-        "starts": "Webhook · starts “{{automation}}”"
-      },
-      "theBot": "the bot",
-      "fallbackNamed": "Webhook “{{automation}}” is live. Copy its URL from Orca on a computer: Settings › Bots › {{bot}} › Webhooks. To pause or delete it, ask {{bot}} here.",
-      "fallback": "This webhook is live. Copy its URL from Orca on a computer, in the bot’s settings under Webhooks. To pause or delete it, ask the bot here.",
-      "copiedNoClear": "Clear your clipboard when you’re done; this browser can’t promise to clear it for you.",
-      "pausedSignedOut": "{{hooks}} · paused while signed out",
-      "copied": "Copied"
+      "copyUrl": "Copy URL"
     },
     "upNext": {
       "looked": "Looked {{time}}",
@@ -32443,16 +30962,6 @@
       "toolConnected": "{{count}} connected · {{custody}}",
       "keyRejected": "Key not accepted",
       "keyRejectedRow": "All of {{bot}}’s Composio apps are paused until the key is replaced. Your connections are kept at Composio.",
-      "events": {
-        "title": "Have Composio call {{bot}} on {{trigger}}",
-        "replaceNote": "Your Composio project already sends its events to another address. Setting this up sends them here instead, and that address stops getting them.",
-        "replace": "Replace and set up",
-        "setUp": "Set it up",
-        "byHand": "Manual setup",
-        "done": "✓ Set up",
-        "chosenByHand": "Doing it in Composio",
-        "oneAddressNote": "Orca turns on {{trigger}} for your sign-in. Your Composio project’s events come to Orca at one address, and each goes to the bot it’s for."
-      },
       "removeKey": {
         "title": "Remove your Composio key?",
         "description": "Your bots lose their Composio apps. Your app sign-ins stay at Composio.",
@@ -32479,13 +30988,6 @@
       "addTool": "Add",
       "checkLimit": "Check again",
       "planLimitDetail": "Composio stops calls until a new month or plan.",
-      "byHand": {
-        "copy": "Copy {{bot}}’s address.",
-        "paste": "In Composio, open your project’s settings, then Webhooks, and paste it.",
-        "open": "Open Composio",
-        "done": "Done",
-        "doneNote": "Orca then turns on {{trigger}} and saves Composio’s signing secret."
-      },
       "disconnectTitle": "Disconnect {{app}}?",
       "disconnectNote": "{{bot}} can no longer use {{app}}. You can connect it again any time.",
       "viaComposio": "via Composio",
@@ -32949,7 +31451,6 @@
       "sortSmartDescription": "Bots that need you, then most recent activity.",
       "hidePaused": "Hide paused bots",
       "hidePoppedOut": "Hide popped-out bots",
-      "hideShared": "Hide shared agents",
       "hideSleepingBots": "Hide sleeping bots",
       "hideSleepingBotsAria": "Hide bots with nothing running, waiting on you, or unread",
       "hideSleepingWorkers": "Hide sleeping workers",
@@ -32957,170 +31458,11 @@
       "noneMatch": "No bots match these filters."
     },
     "share": {
-      "shareBot": "Share bot…",
-      "shareCopy": "Send a copy…",
-      "none": "None",
-      "noPurpose": "No purpose yet",
-      "updatedAt": "Updated {{date}}",
-      "upToDate": "Up to date",
-      "changedSince": "Bot changed since",
-      "copied": "Copied",
-      "linkStatusUnavailable": "Couldn’t check the share link",
-      "linkNoLongerAvailable": "This share link is no longer available.",
-      "publishedJustNow": "Published just now",
-      "nextUpdate": "Next update",
-      "sameLink": "Goes to the same link. Copies already made stay as they are.",
-      "reload": "Reload",
-      "movedHere": "This link was updated somewhere else.",
-      "updating": "Updating…",
-      "publishing": "Publishing…",
-      "previewChanged": "The preview changed. Review it before publishing.",
-      "manageSharing": "Manage sharing…",
-      "secretFoundTitle": "Secret found",
-      "secretWhere": "{{flag}} in {{where}}, line {{line}}",
       "view": "View",
-      "goToLine": "Go to line",
-      "openFailed": "Orca could not open this file.",
-      "description": "Anyone with the link can make a copy.",
-      "removeSecret": "Remove the secret to publish",
-      "cancel": "Cancel",
-      "updateLink": "Update link",
-      "publishLink": "Publish link",
-      "signInToPublish": "Sign in to publish",
-      "cancelSignIn": "Cancel sign-in",
       "lines": "{{count}} lines",
-      "flagOnLine": "{{flag}} on line {{line}}",
-      "memory": "Memory",
-      "all": "All",
-      "previewFile": "Preview {{name}}",
-      "memoryLimit": "Up to {{count}} files",
-      "linkCopied": "Link copied",
-      "stopped": "Stopped sharing {{name}}",
-      "webhookNotShared": "Webhook · not shared",
-      "commandNotShared": "Command · not shared",
-      "fileLinkNotShared": "Has a symlink or hard link · not shared",
-      "outsideSkill": "From outside {{project}}",
-      "outsideSkillWith": "From outside {{project}} · {{description}}",
-      "tooLargeNotShared": "Too large · not shared",
-      "unreadableNotShared": "Can't be read · not shared",
-      "overLimitNotShared": "Over the skill limit · not shared",
-      "notShared": "Not shared",
-      "setupNote": "Setup note",
-      "skills": "Skills",
-      "automations": "Automations",
-      "tools": "Tools",
-      "includeMemory": "Include memory",
-      "safetyCheck": "Safety check",
-      "countOf": "{{picked}} of {{all}}",
       "oneLine": "1 line",
-      "soul": "Soul",
-      "add": "Add",
-      "binaryFile": "Not text, so it isn’t shown.",
-      "isShared": "{{name}} is shared",
-      "updatedJustNow": "Updated just now",
-      "stopSharing": "Stop sharing",
-      "manageLinks": "Manage links",
-      "done": "Done",
-      "stopTitle": "Stop sharing {{name}}?",
-      "stopDescription": "The link stops working.",
-      "copyLink": "Copy link",
-      "moreActions": "More actions for {{name}}",
-      "openLink": "Open {{name}}’s link",
-      "loadingLinks": "Loading shared links…",
-      "noLinks": "No bot links. Share a bot from its settings.",
-      "flag": {
-        "secret": "Secret",
-        "pipeToShell": "Runs a downloaded script",
-        "sudo": "Runs as administrator",
-        "sendsFile": "Sends a file",
-        "hiddenUnicode": "Hidden characters",
-        "runnable": "Runnable file"
-      },
-      "secretFound": "1 secret found",
-      "secretsFound": "{{count}} secrets found",
-      "oneWarning": "1 warning",
-      "warnings": "{{count}} warnings",
-      "nothingFound": "Nothing found",
-      "whereLine": "{{where}}, line {{line}}",
-      "reconnect": "Sign in to Orca again to share.",
-      "signIn": "Sign in to Orca to share.",
-      "receive": {
-        "fromLinkMenu": "From a link…",
-        "fromLink": "From a link",
-        "pasteDescription": "Paste a link someone shared.",
-        "link": "Link",
-        "continue": "Continue",
-        "have": "You already have this bot",
-        "haveDetail": "{{name}} · made {{date}}",
-        "close": "Close",
-        "open": "Open",
-        "stopped": "This link no longer works",
-        "stoppedDetail": "Ask whoever shared it for a new one.",
-        "origin": "From {{who}}'s link",
-        "originAnonymous": "From a shared link",
-        "back": "Back",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
-      },
-      "review": {
-        "reviewAgain": "Review again",
-        "oneFlag": "{{summary}}: {{flag}} in {{where}}",
-        "updated": "{{who}} updated this bot. Review it again.",
-        "theSharer": "The sharer",
-        "notNow": "Not now",
-        "createBot": "Create bot…",
-        "accounts": "Accounts to connect",
-        "leftOut": "Left out",
-        "none": "None",
-        "oneNote": "1 note",
-        "notes": "{{count}} notes",
-        "off": "Off",
-        "suggested": "Suggested · {{when}}",
-        "contact": "Let it contact {{host}}",
-        "files_one": "{{count}} file",
-        "files_other": "{{count}} files",
-        "flagLine": "{{flag}}, line {{line}}",
-        "byline": "{{who}} · {{date}} · Not reviewed",
-        "someone": "Someone",
-        "notIncluded": "Not included",
-        "memoryIndex": "Its memory index, with the shared notes"
-      },
-      "notIncluded": "Not included",
-      "copy": {
-        "sharedBy": "Shared by {{who}}",
-        "viewOriginal": "View original",
-        "originalGone": "No longer available",
-        "copiedFrom": "Copied from {{who}}"
-      },
-      "error": {
-        "blocked": "A secret was found in what would be shared. Remove it, then try again.",
-        "noteSecret": "The setup note looks like it holds a secret. Remove it, then try again.",
-        "expired": "This share preview expired. Open Share bot again.",
-        "prepareAgain": "This bot was shared from another window meanwhile. Open Share bot again.",
-        "stopped": "This link was stopped. Publish to make a new link.",
-        "moved": "This link was updated somewhere else. Open Share bot again to see it.",
-        "unavailable": "Orca Cloud doesn't accept bot shares yet.",
-        "avatarRefused": "Orca Cloud refused the bot's picture. Pick another picture, then try again.",
-        "tooLarge": "This bot is too large to share. Leave out some memory or skills, then try again.",
-        "unreachable": "Couldn't reach Orca Cloud. Check your connection and try again.",
-        "newerSchema": "Update Orca to open this shared bot.",
-        "packageInvalid": "This shared bot couldn't be opened. Ask the person who shared it for a new link."
-      },
-      "duplicateSkill": "Same name, in {{folder}} · not shared",
       "sharedBy": "Shared by {{name}}",
-      "sharedWith": "Shared with {{names}}",
-      "ownersComputer": "{{name}}’s computer",
-      "requestFailed": "Couldn’t answer the request. Try again.",
-      "accept": "Accept",
-      "decline": "Decline",
-      "invite": {
-        "invitedYou": "{{owner}} invited you",
-        "view": "View invite",
-        "sharedWithYou": "{{owner}} shared it with you",
-        "uses": "Uses",
-        "ownWorkspace": "You get your own chats, terminals and browser tabs on {{owner}}’s computer, using {{owner}}’s accounts.",
-        "everyoneSeesChats": "Everyone with access sees all of {{name}}’s chats.",
-        "pausesThere": "It pauses while that computer is off."
-      }
+      "ownersComputer": "{{name}}’s computer"
     },
     "apps": {
       "close": "Close",
@@ -33146,11 +31488,6 @@
       },
       "closeKeepsSigningIn": "Sign-in continues in your browser",
       "openPageAgain": "Open page again",
-      "webhooks": {
-        "title": "Add Webhooks",
-        "line": "Events from any tool or script",
-        "how": "{{bot}} sets this up with you in chat: it asks what should start it, then gives you the address to call."
-      },
       "custom": {
         "title": "Add an app by URL",
         "line": "Any MCP server {{bot}} should use",
@@ -33285,8 +31622,6 @@
         "composio": "Composio",
         "more": "More"
       },
-      "setUpNamed": "Set up {{name}}",
-      "setUp": "Set up",
       "couldNotConnect": "Couldn’t connect {{app}}",
       "startupFailedTag": "Failed"
     },
@@ -33328,7 +31663,6 @@
       "projectSection": "Project"
     },
     "needs": {
-      "access": "{{person}} asked for access",
       "chat": "Your chat with {{name}}",
       "connector": "{{name}} needs you to sign in again or fix it.",
       "fixConnector": "Open {{name}}",
@@ -33463,45 +31797,13 @@
       "serverReconnect": "Reconnect"
     },
     "host": {
-      "errors": {
-        "signedOut": "Sign {{host}} in to Orca Cloud to connect {{service}}.",
-        "accountChanged": "{{host}}’s Orca sign-in changed. Start again.",
-        "accountChangedHere": "This computer’s Orca sign-in changed. Start again.",
-        "notRouted": "{{service}}’s page has to open in Orca’s browser for {{host}}. Reconnect {{host}}, then start again."
-      },
       "thisComputer": "this computer",
       "pageUnrouted": "Can’t reach {{host}} to open this page in its browser. Reconnect {{host}}, then try again.",
       "createBotToConnect": "Create a bot on {{host}} to connect this.",
       "botWorkspaceUnavailable": "This agent’s workspace isn’t available here now, so the page can’t open in it.",
       "signIn": {
-        "copied": "Link copied.",
-        "copyLink": "Copy link",
-        "cancel": "Cancel",
-        "again": "Sign {{host}} in again",
-        "start": "Sign in on {{host}}",
-        "trust": "Anyone paired to {{host}} can use its account’s connectors.",
-        "updateFirst": "Update Orca on {{host}}, then sign it in from here.",
-        "unconfigured": "Orca on {{host}} was built without Orca Cloud sign-in. Install Orca’s release build there to sign it in.",
-        "unread": "Couldn’t read {{host}}’s Orca sign-in.",
         "readAgain": "Try again",
-        "waitingFirstSystemBrowser": "Log in with the Orca account {{host}} should use in your browser. Check the page shows {{code}}.",
-        "waitingSystemBrowser": "Approve in your browser. Check the page shows {{code}}.",
-        "otherSite": "The server sent a sign-in link for another site, so it wasn’t opened.",
         "openBrowserFailed": "Couldn’t open your browser. Try again."
-      },
-      "notice": {
-        "notReachingHost": "Slack, Linear and GitHub aren’t reaching bots on {{host}}.",
-        "notReaching": "Slack, Linear and GitHub aren’t reaching {{name}}.",
-        "updateNeeded": "Update Orca on {{host}} to set up {{name}}’s connectors from here.",
-        "unreachable": "{{host}} can’t reach Orca Cloud.",
-        "cantSave": "{{host}} can’t save an Orca sign-in: {{reason}}",
-        "cantSaveNext": "Unlock or set up a keychain on {{host}} and restart Orca there, then sign it in here.",
-        "lapsed": "{{host}}’s Orca sign-in for {{email}} changed.",
-        "lapsedNoEmail": "{{host}}’s Orca sign-in changed.",
-        "signedOut": "{{host}} is signed out of Orca.",
-        "linksBelong": "{{name}}’s connectors belong to {{email}}.",
-        "signedOutFirst": "{{host}} is signed out of Orca, so {{name}} can’t use Slack, Linear or GitHub yet.",
-        "linksBelongElsewhere": "{{name}}’s connectors belong to another Orca account."
       }
     },
     "chats": {
@@ -33532,7 +31834,7 @@
       "onHost": "on {{host}}",
       "title": "Chats",
       "search": "Search chats and workers",
-      "empty": "Side chats, Slack and Linear threads and automation runs show up here, each with the workers it starts.",
+      "empty": "Side chats and automation runs show up here, each with the workers it starts.",
       "home": "Home Chat",
       "handedOverInline": "handed over",
       "fromClosedChatInline": "from closed chat",
@@ -33557,38 +31859,7 @@
       "personHome": "{{name}}’s Home",
       "hideOlder": "Hide older",
       "noMessages": "No messages yet",
-      "searchPerson": "Search {{name}}'s chats",
-      "searchOwn": "Search your chats",
-      "noneFromPerson": "No chats from {{name}}.",
-      "noneFromYou": "No chats from you.",
-      "filter": {
-        "label": "Filter by person",
-        "you": "You",
-        "everyone": "Everyone"
-      },
       "kindConnector": "{{source}} chat"
-    },
-    "cloudSignIn": {
-      "automationScheduledOnly": "Runs on its schedule only: its events are paused while signed out of Orca",
-      "automationPaused": "Paused while signed out of Orca",
-      "botOff": "Signed out of Orca · Slack, events, sharing off",
-      "accessRequests": "Access requests need Orca sign-in.",
-      "signIn": "Sign in",
-      "slack": "Slack connects through Orca Cloud. Sign in to Orca to continue.",
-      "github": "GitHub connects through Orca Cloud. Sign in to Orca to continue.",
-      "linear": "Linear connects through Orca Cloud. Sign in to Orca to continue.",
-      "cancel": "Cancel",
-      "paused": "Paused while signed out",
-      "needsSignIn": "Needs sign-in",
-      "toldBot": "I’m signed in to Orca Cloud now.",
-      "signedIn": "Signed in to Orca",
-      "continue": "Continue",
-      "webhooksChat": "Webhooks need Orca Cloud sign-in. I’ll make it once you’re in.",
-      "eventsChat": "{{source}} events need Orca Cloud sign-in. I’ll save this rule once you’re in.",
-      "webhooksHostChat": "Webhooks need {{host}} signed in to Orca Cloud. I’ll make it once it is.",
-      "eventsHostChat": "{{source}} events need {{host}} signed in to Orca Cloud. I’ll save this rule once it is.",
-      "webhooksNotReaching": "Orca Cloud isn’t reaching {{name}}, so it can’t make webhooks yet.",
-      "discord": "Discord connects through Orca Cloud. Sign in to Orca to continue."
     },
     "tabs": {
       "homeDetail": "Home: the bot's main chat. Its memory, automations and requests from others land here.",
@@ -33604,7 +31875,6 @@
       "computerFoot": "Its connectors, tools and files live on this computer.",
       "pairedServer": "Paired server · runs this bot’s chats, tools and automations",
       "thisComputerDetail": "This computer",
-      "orcaAccount": "Orca account",
       "folder": "Folder",
       "copyPath": "Copy path",
       "topicFiles": "Topic files",
@@ -33622,11 +31892,9 @@
       "backToItems": "Back to Home",
       "backToBots": "Back to Bots",
       "crumb": "Bot settings",
-      "sharing": "Sharing",
       "reading": "Reading {{file}}…",
       "soulLeaveDescription": "Keep your edit or use the file as it is now before you leave.",
       "openFileFailed": "Couldn’t open {{name}}’s folder.",
-      "accountChecking": "Checking…",
       "noHome": "Can’t open {{name}}’s soul and memory here. They stay in its folder at {{path}}.",
       "unreadOffline": "{{file}} opens once {{host}} is back.",
       "items": "Items",
@@ -33650,8 +31918,6 @@
       },
       "youAndOthers_one": "You and {{count}} other",
       "youAndOthers_other": "You and {{count}} others",
-      "shareAction": "Share",
-      "sharingOn": "On",
       "project": "Project",
       "boundProject": "Bound project",
       "boundProjectDetail": "Optional. Leave unset to keep this bot as a standalone folder bot.",
@@ -34164,78 +32430,9 @@
       "lostLogin": "Saved sign-in or key is missing"
     },
     "teamShare": {
-      "addLabel": "Add people",
-      "done": "Done",
-      "emailNotSent": "Email not sent yet",
-      "invite": "Invite {{email}}",
-      "inviteActions": "Invite actions for {{name}}",
-      "invited": "Invited",
-      "noMatch": "No match for {{query}}",
-      "owner": "Owner",
-      "peopleWithAccess": "People with access",
-      "remove": "Remove",
-      "removePerson": "Remove {{name}}",
-      "resendInvite": "Resend invite",
-      "suggestions": "Suggestions",
-      "thisComputer": "this computer",
-      "title": "Share {{name}}",
-      "you": "{{name}} (you)",
-      "declined": "Declined",
-      "personActions": "Actions for {{name}}",
-      "shareAgain": "Share again",
-      "cancel": "Cancel",
-      "shareStaged": "Share",
-      "discardOne": "{{name}} won’t get access.",
-      "discardMany": "These people won’t get access.",
-      "discard": "Discard",
-      "keepEditing": "Keep editing",
-      "discardTitleOne": "Discard invite?",
-      "discardTitleMany": "Discard {{count}} invites?",
-      "shareWithTeammates": "Share with teammates…",
-      "removeAccess": {
-        "title": "Remove {{name}}’s access?",
-        "body": "{{firstName}} loses access to {{agent}} and their devices are disconnected from it. Their workspace on your computer closes, including its terminals, and automations made for them are paused. Their chats stay.",
-        "confirm": "Remove access"
-      },
-      "addPlaceholderOrca": "Email or Orca account",
-      "namesAnd": " and ",
-      "namesAndOneOther": "{{first}}, {{second}} and 1 other",
-      "namesAndOthers": "{{first}}, {{second}} and {{count}} others",
-      "accessWarning": "People you share with use {{host}} and your accounts through {{name}}, with the same access you have.",
-      "back": "Back",
-      "give": {
-        "files": "Run commands and change any of your files",
-        "accounts": "Use your accounts, like GitHub and Google",
-        "chats": "Read all of {{name}}’s chats, yours too",
-        "titleOne": "Give {{person}} access to {{name}} on your computer?",
-        "titleMany": "Give {{count}} people access to {{name}} on your computer?",
-        "confirm": "Give access",
-        "warning": "They’ll have the same access you have on this computer."
-      },
-      "teammate": "Teammate"
-    },
-    "sharingPage": {
-      "teammates": "Teammates",
-      "add": "Add",
-      "copyLink": "Share a copy",
-      "createCopyLink": "Create copy link",
-      "anyoneCanCopy": "Anyone with the link can make a copy",
-      "linkActions": "Link actions",
-      "changeIncluded": "Change what’s included…",
-      "stopSharing": "Stop sharing…",
-      "allYourLinks": "All your links",
-      "alreadyUpToDate": "The link is already up to date"
+      "owner": "Owner"
     },
     "people": {
-      "tab": "People",
-      "search": "Search people",
-      "youOwner": "You · owner",
-      "viewTabs": "View tabs",
-      "removeAccess": "Remove access…",
-      "noMatch": "No one matches.",
-      "newSinceLooked": "New since you looked",
-      "emptyNote": "Teammates get their own workspace with {{name}}, running on your computer. Their work stays visible to you.",
-      "shareButton": "Share",
       "viewing": "Viewing {{name}}’s workspace",
       "back": "Back",
       "backTip": "Back (Esc)",
@@ -34270,71 +32467,9 @@
       "andMore": "{{names}} and {{count}} more"
     },
     "discord": {
-      "connect": {
-        "linked": "Discord linked.",
-        "waiting": "Finish linking Discord in your browser…"
-      },
-      "errors": {
-        "off": "Discord isn’t available yet.",
-        "notAllowed": "Discord isn’t enabled for this Orca account yet.",
-        "capacityReached": "Orca can't be added to more Discord servers right now. Try again later.",
-        "notLinked": "Link your Discord account first, then try again.",
-        "notInstalled": "Orca isn’t installed in that Discord server.",
-        "notConnected": "That Discord server is already disconnected.",
-        "notAMember": "Your linked Discord account must be a member of that server.",
-        "replaced": "Discord sign-in didn’t finish. A newer sign-in may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Link Discord again from this one.",
-        "rateLimited": "Too many tries. Wait a minute, then try again.",
-        "unavailable": "Discord did not answer. Try again.",
-        "signedOut": "Sign in to Orca Cloud to connect Discord.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again."
-      },
-      "howToAsk": "Mention <code>@Orca</code> in a channel to start a thread, or <code>@Orca {{handle}}</code> to pick this one directly. Follow up inside the thread to continue.",
       "setup": {
-        "title": "Add {{name}} to Discord",
-        "workspaceCap": "{{name}} is using {{used}} of {{limit}} connector workspace slots across Linear, GitHub, and Discord (Discord also uses 1 slot for direct messages). Remove a workspace before adding another server.",
-        "isOn": "{{name}} is in Discord",
-        "connectTitle": "Connect Discord",
-        "checking": "Checking Discord…",
         "close": "Close",
-        "retry": "Try again",
-        "tryIt": "Try it in any channel Orca can see",
-        "preview": {
-          "label": "Mention {{command}} in a Discord channel to ask {{name}}. For example, “{{example}}”.",
-          "now": "now",
-          "you": "You",
-          "ask": "summarize today’s deploy"
-        },
-        "doneNote": "Only you can ask {{name}} right now. Add people or Discord roles anytime in Connectors.",
-        "finish": "Done",
-        "copyInvite": "Copy invite link",
-        "inviteNoteUntil": "Works once, until {{time}}. Orca leaves any unrecognized server automatically.",
-        "stillWaiting": "Still waiting for Discord install…",
-        "waitingInstall": "Finish adding Orca to your server in Discord…",
-        "newLink": "Get a new link",
-        "step1Title": "Link your Discord account",
-        "step1Desc": "Sign in with Discord in your own browser so Orca knows which Discord account owns {{name}}. This step is personal and cannot be shared.",
-        "step2Title": "Add to Discord",
-        "step2Desc": "Install the Orca app into a server, or share a one-time invite with a server admin.",
-        "existingServers": "Already installed in",
-        "addToServer": "Add",
-        "step2InviteHint": "Installs the Orca app only — never links anyone’s Discord account. Approve it yourself or send this one-time invite to a server admin.",
-        "preparingLink": "Preparing invite link…",
-        "addToDiscord": "Add to Discord",
-        "linkButton": "Link Discord",
         "done": "Done"
-      },
-      "connection": {
-        "installedBy": "installed by {{name}}",
-        "yourDefaultHere": "Your default here: {{name}}",
-        "removeSharedNote": "People in {{server}} can no longer ask {{name}}, and its Discord people and roles here are cleared. Your account stays connected in {{server}}; disconnect it in Settings › Discord if no other computer uses it.",
-        "removeLastNote": "People in {{server}} can no longer ask {{name}}, and its Discord people and roles here are cleared. Orca disconnects {{server}} from your account and stays in Discord if another Orca account still uses it.",
-        "removeConfirm": "Remove",
-        "disconnectRetryHint": "{{error}} You can retry disconnecting {{server}} in Settings › Discord.",
-        "finishSetup": "Finish setup",
-        "unlinked": "Link your Discord account to answer in {{server}}.",
-        "notInstalled": "Orca is not installed in {{server}}.",
-        "keptOnOtherComputer": "Kept {{server}} connected — still used on another computer."
       },
       "whoCanAsk": {
         "deletedRole": "Deleted role",
@@ -34342,38 +32477,8 @@
         "roleNote": "Anyone with {{roles}} in {{server}} can ask {{name}} and use its tools. Approvals still need {{owner}}.",
         "addOneRole": "Add 1 role",
         "addSelected": "Add {{count}}",
-        "searchIn": "Search Discord roles or people in {{server}}",
-        "rolesHeading": "Discord roles",
-        "peopleIn": "Seen in {{server}}",
-        "add": "Add people or Discord roles",
-        "noMatch": "No role or person matching “{{query}}”",
-        "noMatchDetail": "Discord roles and people Orca has seen in {{server}} can be added. Anyone else gets a reply to ask you.",
-        "outsiders": "Everyone else in {{server}} gets a reply to ask you.",
-        "needsSetup": "Finish setup to link Discord and install Orca in {{server}}, then pick roles or people here.",
         "you": "you"
-      },
-      "account": {
-        "title": "Discord",
-        "descriptionOnHost": "Your personal default when you mention @Orca without naming one on {{host}}.",
-        "description": "Your personal default when you mention @Orca without naming one, per server and for direct messages.",
-        "disconnectTitle": "Disconnect {{server}}?",
-        "disconnectNote": "Disconnects {{server}} from your Orca account. Make sure no other computer on your account still uses it. Orca stays in Discord if another Orca account still uses it.",
-        "disconnect": "Disconnect",
-        "dmAndFallback": "Direct messages and fallback",
-        "linkedAs": "Linked as @{{username}}",
-        "globalDefaultLabel": "Your default for direct messages and fallback",
-        "noBotsInServer": "No bots in this server",
-        "yourDefaultHere": "Your default in this server",
-        "serverDefaultLabel": "Your default in {{server}}",
-        "linkFromApp": "Link Discord from Orca on a computer paired to {{host}}.",
-        "unlinked": "Add Discord from Connectors or Settings › Accounts › Linked accounts to link your account."
-      },
-      "signOut": {
-        "title": "Sign out of Discord as @{{username}}?",
-        "one": "{{bots}} answers on Discord now. It stops until you sign in as @{{username}} again.",
-        "many": "{{bots}} answer on Discord now. They stop until you sign in as @{{username}} again."
-      },
-      "setupTitle": "Set up Discord"
+      }
     },
     "telegram": {
       "setup": {
@@ -34401,7 +32506,6 @@
         "webhookError": "Couldn't disconnect the existing webhook. Check your connection and try again.",
         "privacyHint": "For groups, turn off Group Privacy in <code>@BotFather</code> (<code>/setprivacy</code>) or make {{name}} a group admin.",
         "done": "Done",
-        "signedOutError": "Sign in to Orca Cloud to connect Telegram.",
         "useToken": "Use a BotFather token instead",
         "tokenLead": "Create a bot in {{link}} and paste its token.",
         "tokenLabel": "Bot token",
@@ -34514,12 +32618,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "Paste App Secret",
-        "storageNote": "Stored on {{host}}. Never sent to Orca Cloud. After connecting, Orca shows the remaining console steps.",
+        "storageNote": "Stored on {{host}}. After connecting, Orca shows the remaining console steps.",
         "connect": "Connect",
         "copyPairingCode": "Copy pairing message",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.",
-        "updateStorageNote": "Stored on {{host}}. Never sent to Orca Cloud.",
+        "updateStorageNote": "Stored on {{host}}.",
         "saveAndReconnect": "Save & reconnect",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong>, then paste the new <strong>App Secret</strong> below. To use a different app, remove this connector and set it up again."
       },
@@ -34692,7 +32796,7 @@
     "homeAgentSwitch": {
       "title": "Switch {{name}} to {{agent}}?",
       "action": "Switch to {{agent}}",
-      "body": "This chat, new chats, and automations will use {{agent}}. Other chats and Slack threads won't change."
+      "body": "This chat, new chats, and automations will use {{agent}}. Other chats won't change."
     },
     "chatAgentSwitch": {
       "thisChatOnly": "This chat only",
@@ -34720,9 +32824,7 @@
     "blockedByTeam": "Blocked by your team.",
     "requiredFailures": {
       "toast": "A required plugin could not be installed",
-      "open": "Open Plugins",
-      "label": "Required by your team",
-      "body": "Orca couldn’t install {{plugin}}."
+      "open": "Open Plugins"
     },
     "frameSaveAs": {
       "title": "Save File",
@@ -35192,8 +33294,6 @@
     "more": "More",
     "customize": "Customize",
     "pageRegion": "Page",
-    "account": "Account",
-    "signIn": "Sign in",
     "activity": "Activity",
     "activityNew": "New activity",
     "autoHide": "Auto-hide rail",
@@ -35262,13 +33362,10 @@
     }
   },
   "activityInbox": {
-    "accessRequest": "{{name}} asked for access",
-    "accessContext": "Access request · {{source}}",
     "caughtUp": "You’re all caught up",
     "caughtUpDetail": "Agents waiting on you, bots with tasks for you and finished work show up here. Running agents stay on their workspace cards.",
     "itemNeedsYou": "Needs you",
     "itemNoLongerNeedsYou": "No longer needs you",
-    "accessContextExpires": "Access request · {{source}} · Expires in {{left}}",
     "toDo": "To do",
     "openInBotMacHint": "Open in bot (⌘-click)",
     "openInBotOtherHint": "Open in bot (Ctrl-click)",
@@ -35502,34 +33599,6 @@
       "detail": "Reopen Orca to finish.",
       "switchedTitle": "Profile switched",
       "movedTitle": "Project moved"
-    },
-    "auth": {
-      "errors": {
-        "differentAccount": "The saved sign-in belongs to a different Orca account. Sign in again."
-      }
-    },
-    "session": {
-      "errors": {
-        "unsupportedFormat": "Unsupported session format.",
-        "savedByHeadlessServer": "This Orca account sign-in was saved by Orca's headless server. Sign in again here.",
-        "savedByDesktopApp": "This Orca account sign-in was saved by the Orca app. Sign in again on this server.",
-        "osEncryptionUnavailable": "OS-backed encryption is unavailable.",
-        "invalidSavedSession": "Invalid saved session.",
-        "unsafeFormat": "Unsafe session format.",
-        "readFailed": "Cannot read the saved Orca account session: the read failed.",
-        "decryptFailed": "Could not decrypt saved Orca account session."
-      }
-    },
-    "managedPolicy": {
-      "errors": {
-        "notObject": "Managed policy must be a JSON object or dictionary.",
-        "invalidRequireSignIn": "Invalid requireSignIn value in managed policy.",
-        "invalidAllowedOrgIds": "Invalid allowedOrgIds value in managed policy.",
-        "invalidSsoDomainHint": "Invalid ssoDomainHint value in managed policy.",
-        "invalidOfflineGraceHours": "offlineGraceHours must be an integer between 1 and {{max}}.",
-        "invalidDisableTelemetry": "Invalid disableTelemetry value in managed policy.",
-        "allowedOrgIdsWithoutSignIn": "allowedOrgIds cannot be set when requireSignIn is false."
-      }
     }
   },
   "auth": {
@@ -35538,24 +33607,12 @@
       "returnAndTryAgain": "Return to Orca and try again.",
       "closeTabReturnOrca": "You can close this tab and return to Orca.",
       "nothingToFinish": "Nothing to finish here. Return to Orca.",
-      "notForThisOrca": "This sign-in is not for this Orca. Return to Orca and try again.",
       "stoppedWaiting": "Orca stopped waiting for this sign-in. Return to Orca to sign in again.",
       "alreadyReturned": "This sign-in already came back. Return to Orca.",
       "htmlLang": "en",
       "closeTabReturnApp": "You can close this tab and return to the app.",
-      "orcaCancelled": "Orca sign-in was cancelled",
-      "orcaFailed": "Orca could not finish signing in",
-      "tryAgainWithError": "Return to Orca and try again. ({{error}})",
-      "invalidOrcaResponse": "Invalid Orca sign-in response.",
-      "orcaCancelledMessage": "Orca sign-in was cancelled.",
-      "orcaFailedTryAgain": "Orca sign-in failed. Return to Orca and try again.",
       "checkInOrca": "Return to Orca to check whether sign-in completed.",
       "finishingInOrca": "Finishing in Orca"
-    }
-  },
-  "connectors": {
-    "callback": {
-      "signedInToSource": "Signed in to {{source}}"
     }
   },
   "crashReporting": {
@@ -35610,9 +33667,6 @@
     "antigravityKeychainUnanswered": "The keychain didn't answer. Unlock it and try again.",
     "antigravityKeychainDenied": "Orca was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
     "antigravityMultipleSignInRequests": "Antigravity started more than one Google sign-in request.",
-    "orcaAccountCertificateFailed": "Orca couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.",
-    "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
-    "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
     "gitAmInProgress": "Finish or abort the git am in progress before committing.",
     "noMergeInProgress": "There is no merge in progress.",
     "rebaseStateChanged": "Rebase state changed while checking.",

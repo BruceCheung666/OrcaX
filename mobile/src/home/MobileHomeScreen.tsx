@@ -187,20 +187,15 @@ export function MobileHomeScreen() {
   const openSettings = useCallback(() => router.push('/settings'), [router])
   const openBot = useCallback(
     (row: HomeBotRow, paneKey?: string) =>
-      // A shared agent opens while its owner's computer is away: its page says so.
-      row.kind === 'shared'
-        ? router.push(
-            `/h/${encodeURIComponent(row.pairedHostId)}/shared/${encodeURIComponent(row.environmentId)}`
+      row.offline
+        ? Alert.alert(
+            t('bots.list.cantReach', 'Can’t reach {{host}}. Its bots show when it’s back.', {
+              host: row.hostLabel
+            })
           )
-        : row.offline
-          ? Alert.alert(
-              t('bots.list.cantReach', 'Can’t reach {{host}}. Its bots show when it’s back.', {
-                host: row.hostLabel
-              })
-            )
-          : row.kind === 'bot'
-            ? openBotHome(row, row.bot, paneKey ? { paneKey } : undefined)
-            : router.push(botGroupRouteHref(row.pairedHostId, row.group.id, row.executionHost)),
+        : row.kind === 'bot'
+          ? openBotHome(row, row.bot, paneKey ? { paneKey } : undefined)
+          : router.push(botGroupRouteHref(row.pairedHostId, row.group.id, row.executionHost)),
     [openBotHome, router, t]
   )
   const { bots, allClients } = data
@@ -321,7 +316,6 @@ export function MobileHomeScreen() {
         <View onLayout={(event) => setTabBarHeight(event.nativeEvent.layout.height)}>
           <HomeTabBarUnderKeyboard focused={focused}>
             <MobileHomeNavigation
-              focused={focused}
               active={tab}
               bottomInset={insets.bottom}
               agentsBadge={data.agentsNeedingYou.length}
@@ -353,13 +347,10 @@ export function MobileHomeScreen() {
                   ]
                     .filter(Boolean)
                     .join(' · '),
-                  // The why behind a row's "same Wi-Fi only".
-                  actionTarget.relay
-                    ? null
-                    : t(
-                        'home.screen.sameNetworkOnly',
-                        'Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Orca on your computer and pair again.'
-                      )
+                  t(
+                    'home.screen.directNetwork',
+                    'Connect over the same local network or use Tailscale.'
+                  )
                 ]
                   .filter(Boolean)
                   .join('\n')

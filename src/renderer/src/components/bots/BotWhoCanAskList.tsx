@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { refreshAccessRequests, type HostAccessRequest } from '@/lib/bot-access-requests'
+import type { HostAccessRequest } from '@/lib/bot-access-requests'
 import type { Bot, BotMember } from '../../../../shared/bot-types'
 import type { BotSlackResult } from '../../../../shared/connector-bot-slack-contract'
 import { BOT_ACCESS_COPY } from '../../../../shared/bots/bot-access-copy'
@@ -16,11 +16,8 @@ import type {
   BotAccessApprovers,
   BotAccessConnector
 } from '../../../../shared/bots/bot-access-reach'
-import { AttentionDot } from './AttentionDot'
 import { BotWhoCanAskPicker } from './BotWhoCanAskPicker'
-import { OrcaCloudSignInLine } from './orca-cloud-sign-in'
-import { accessRequestPerson } from '../../../../shared/bots/bot-access-request'
-import { requestLine, useBotWhoCanAsk } from './use-bot-who-can-ask'
+import { useBotWhoCanAsk } from './use-bot-who-can-ask'
 
 /** complete is false when the service's people are too many to read whole. */
 export type BotWhoCanAskFound = {
@@ -82,43 +79,6 @@ export type BotWhoCanAskService = {
   } | null
 }
 
-/** People who pressed Request access, as their connector vouched for them; the owner decides each. */
-function AccessRequestRows({
-  requests,
-  onReview,
-  onDecline
-}: {
-  requests: readonly HostAccessRequest[]
-  onReview: (request: HostAccessRequest) => void
-  onDecline: (request: HostAccessRequest) => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <BotConnectorSection
-      title={t('bots.accessRequest.heading', BOT_ACCESS_COPY.heading)}
-      count={requests.length}
-    >
-      <ul className="mb-4">
-        {requests.map((request) => (
-          <li key={request.requestId} className="flex h-9 items-center gap-2 text-sm">
-            <AttentionDot />
-            <span className="min-w-0 flex-1 truncate">
-              {accessRequestPerson(request)}
-              <span className="ml-1.5 text-xs text-muted-foreground">{requestLine(request)}</span>
-            </span>
-            <Button size="xs" variant="ghost" onClick={() => onDecline(request)}>
-              {t('bots.accessRequest.decline', BOT_ACCESS_COPY.decline)}
-            </Button>
-            <Button size="xs" onClick={() => onReview(request)}>
-              {t('bots.accessRequest.reviewButton', BOT_ACCESS_COPY.review)}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </BotConnectorSection>
-  )
-}
-
 /** A save that failed, with Try again; every view of a Who can ask list says it this way. */
 export function BotWhoCanAskSaveFailed({
   message,
@@ -167,8 +127,6 @@ export function BotWhoCanAskList({
     owner,
     listed,
     scopeNote,
-    requests,
-    requestsWaitOnSignIn,
     pickerOpen,
     setPickerOpen,
     save,
@@ -177,10 +135,8 @@ export function BotWhoCanAskList({
     capped,
     keptOnlyMe,
     add,
-    review,
     remove,
-    keepOnlyMe,
-    decline
+    keepOnlyMe
   } = useBotWhoCanAsk(bot, service)
   const others = listed.map((member) => member.name || member.id)
   const hasScoped = listed.some((member) => member.kind === 'group' || member.kind === 'role')
@@ -231,17 +187,6 @@ export function BotWhoCanAskList({
   )
   return (
     <>
-      {requests.length > 0 ? (
-        <AccessRequestRows requests={requests} onReview={review} onDecline={decline} />
-      ) : null}
-      {/* Requests come through Orca Cloud: signed out, nobody's shows, so say why. */}
-      {requestsWaitOnSignIn ? (
-        <OrcaCloudSignInLine
-          className="mb-3"
-          text={t('bots.cloudSignIn.accessRequests', 'Access requests need Orca sign-in.')}
-          onSignedIn={refreshAccessRequests}
-        />
-      ) : null}
       {compact ? (
         <div className="flex h-5.5 items-center gap-1">
           <h3 className="text-xs font-medium text-muted-foreground">{compactCaption}</h3>

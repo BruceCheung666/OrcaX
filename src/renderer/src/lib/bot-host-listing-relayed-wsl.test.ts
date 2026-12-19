@@ -1,3 +1,4 @@
+import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/catalog.test-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createStore } from 'zustand/vanilla'
 import { BOTS_MOBILE_RUNTIME_CAPABILITY } from '../../../shared/bot-runtime-capabilities'
@@ -9,10 +10,7 @@ import { runtimeEnvironmentStatusFromSnapshot } from '../../../shared/remote-run
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { AppState } from '@/store/types'
-import {
-  installSharedBotHostCatalog,
-  sharedBotHostsHydrated
-} from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
+import { sharedBotHostsHydrated } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import {
   computeBotHostListing,
   installBotHostListing,

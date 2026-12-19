@@ -8,8 +8,7 @@ export const HOME_DESTINATIONS = [
   'usage',
   'activity',
   'automations',
-  'tasks',
-  'artifacts'
+  'tasks'
 ] as const
 export type HomeDestinationId = (typeof HOME_DESTINATIONS)[number]
 
@@ -34,7 +33,7 @@ export function decodeHomeTabOrder(raw: string | null): readonly HomeDestination
     : HOME_DESTINATIONS
 }
 
-/** Applies a reorder of the listed ids; ones not listed (Artifacts, when no computer has it) keep their place. */
+/** Applies a reorder of the listed ids; unlisted ids keep their place. */
 export function withListedOrder(
   order: readonly HomeDestinationId[],
   listed: readonly HomeDestinationId[]

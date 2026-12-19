@@ -1,6 +1,5 @@
 import { useAppStore } from '../../store'
 import type { BotDeepLinkOutcome } from '../../../../shared/bot-deep-link'
-import { watchAccessRequests } from '@/lib/bot-access-requests'
 import { createLazyEventBridge } from './lazy-event-bridge'
 
 /** Pulls until none is left, since one doorbell can stand for two links. */
@@ -46,7 +45,6 @@ export function registerBotDeepLinkIpcBridge(unsubs: (() => void)[]): void {
     disposed = true
     handlers.dispose()
   })
-  unsubs.push(watchAccessRequests())
   unsubs.push(window.api.ui.onBotLinkPending(() => pullBotLink(deliverConsumed, isDisposed)))
   pullBotLink(deliverConsumed, isDisposed)
 }

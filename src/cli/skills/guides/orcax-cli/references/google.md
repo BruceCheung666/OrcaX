@@ -7,10 +7,11 @@ Google commands (Gmail, Calendar, Drive, Docs, Sheets, Contacts) act **as your o
 <!-- oxfmt-ignore -->
 | Job | Command |
 | --- | --- |
-| Check Google status and enabled services | `ORCAX google status`; off until your owner turns it on (`ORCAX bot connectors --offer google` asks), then works as your owner |
-| Connect Google when your owner asks | `ORCAX bot connectors --offer google`: shows a Connect card using the Google already set up on this computer |
+| Check Google status and enabled services | `ORCAX google status` |
+| Connect Google on this computer when your owner asks | `ORCAX google connect` |
+| Enable Google on a bot when your owner asks | `ORCAX google bot <name> --on` |
 | Show or change default Google account | `ORCAX google default` / `ORCAX google default <email>` (one of the connected accounts) |
-| Set up Google from scratch (setup card asked, or `--offer google` says Google isn't set up here) | `ORCAX skills get orcax-cli --reference google-setup` first, then `ORCAX bot google-setup show` |
+| Set up Google from scratch | `ORCAX skills get orcax-cli --reference google-setup` first, then `ORCAX bot google-setup show` |
 | Search or read Gmail | `ORCAX gmail search "<Gmail search>"`, then `ORCAX gmail read <gmail:thread:…>` (`--offset` pages long threads; `--download <gmail:att:…>` saves attachments) |
 | Draft, reply to, or forward Gmail | `ORCAX gmail draft --to <email> --subject '<text>' --body-file -` (`--reply-to <gmail:msg:…> [--reply-all]`, `--forward <msg>`, `--draft <ref>` to revise after feedback) |
 | Send Gmail | `ORCAX gmail send <gmail:draft:…>` only when the person asked you to send it; otherwise leave the draft for your owner. Automations draft unless told to send. |
