@@ -1804,7 +1804,8 @@
       },
       "about": {
         "title": "Updates",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Plugin-Kompatibilität: {{upstream}} {{version}}"
       },
       "confirmations": {
         "artifactHelp": "Alle mit dem öffentlichen Link verlieren den Zugriff.",
@@ -15235,7 +15236,7 @@
         "pluginError": {
           "installManifestMissing": "Wähle den Stammordner des Plugins mit einem lesbaren Manifest.",
           "installManifestInvalid": "Das Plugin-Manifest ist ungültig. Bitte den Autor um eine Korrektur.",
-          "incompatible": "Dieses Plugin erfordert eine andere Orca-Version.",
+          "incompatible": "Die aktuelle Plugin-Engine unterstützt diese Plugin-Version nicht.",
           "installUnsafePath": "Das Plugin enthält einen unsicheren Dateipfad oder symbolischen Link und wurde nicht installiert.",
           "installLimit": "Das Plugin überschreitet die von Orca vorgegebenen Grenzen für Installationsgröße oder Dateianzahl.",
           "installGit": "Orca konnte die fixierte Git-Revision nicht abrufen. URL, #ref, Zugriffsrechte und die Git-Konfiguration des Systems prüfen.",
@@ -16282,7 +16283,7 @@
           "close": "Schließen",
           "retry": "Erneut versuchen",
           "updated": "Aktualisiert",
-          "needsOrca": "Benötigt Orca {{value0}} oder neuer",
+          "needsOrca": "Benötigt Plugin-Engine {{value0}} oder neuer",
           "current": "Bereits installiert",
           "newShortcuts": "Tastenkürzel",
           "newCommands": "Befehle",
@@ -16362,7 +16363,7 @@
           "version": "Version",
           "latest": "Neueste",
           "requires": "Benötigt",
-          "requiresValue": "Orca {{value0}} oder neuer",
+          "requiresValue": "Plugin-Engine {{value0}} oder neuer",
           "categories": "Kategorien",
           "pluginId": "Plugin-ID",
           "repository": "Repository",
@@ -16372,8 +16373,8 @@
           "stoppedTitle": "Nach einem Fehler gestoppt",
           "stoppedBody": "Es ist wiederholt abgestürzt. Starte es neu, um es erneut zu versuchen.",
           "invalidTitle": "Orca kann dieses Plugin nicht laden",
-          "needsOrcaTitle": "Benötigt Orca {{value0}} oder neuer",
-          "needsOrcaBody": "Du hast Orca {{value0}}.",
+          "needsOrcaTitle": "Benötigt Plugin-Engine {{value0}} oder neuer",
+          "needsOrcaBody": "Die aktuelle Plugin-Engine hat die Version {{value0}}.",
           "newerTitle": "Neuere Version verfügbar",
           "newerBody": "Der Katalog hat sich geändert, während du hier warst.",
           "showNewer": "Neuere anzeigen",
@@ -16503,7 +16504,7 @@
           "crashedOnce": "Einmal abgestürzt",
           "updateLabel": "{{value0}} auf {{value1}} aktualisieren",
           "update": "Auf {{value0}} aktualisieren",
-          "needsOrca": "Benötigt Orca {{value0}}",
+          "needsOrca": "Benötigt Plugin-Engine {{value0}}",
           "rollbackTo": "Auf {{value0}} zurücksetzen…",
           "copyContentHash": "Inhalts-Hash kopieren",
           "reviewUpdate": "Update prüfen",

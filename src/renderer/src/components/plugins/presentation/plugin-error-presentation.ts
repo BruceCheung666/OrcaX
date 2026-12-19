@@ -1,6 +1,11 @@
 // @protected-copy: install refusals and trust-event errors.
 import { translate } from '@/i18n/i18n'
+import { ORCA_PLUGIN_SDK } from '../../../../../shared/plugins/compatibility/orca-plugin-sdk'
 import type { Translate } from '@/i18n/use-translate'
+
+function isPluginVersionError(detail: string): boolean {
+  return /requires (plugin engine|manifest format|orca|OrcaX) |targets host api \d+/.test(detail)
+}
 
 function errorText(cause: unknown): string {
   return (cause instanceof Error ? cause.message : String(cause)).toLowerCase()
@@ -8,7 +13,13 @@ function errorText(cause: unknown): string {
 
 export function pluginInstallErrorMessage(cause: unknown): string {
   const detail = errorText(cause)
-  if (detail.includes('orca-plugin.json') && /(missing|unreadable|no )/.test(detail)) {
+  if (isPluginVersionError(detail)) {
+    return translate(
+      'auto.components.settings.pluginError.incompatible',
+      'The current plugin engine cannot run this plugin version.'
+    )
+  }
+  if (detail.includes(ORCA_PLUGIN_SDK.manifest) && /(missing|unreadable|no )/.test(detail)) {
     return translate(
       'auto.components.settings.pluginError.installManifestMissing',
       'Choose the plugin’s root folder. Its manifest must be readable.'
@@ -18,12 +29,6 @@ export function pluginInstallErrorMessage(cause: unknown): string {
     return translate(
       'auto.components.settings.pluginError.installManifestInvalid',
       'The plugin manifest is invalid. Ask the author to correct it.'
-    )
-  }
-  if (detail.includes('requires orca')) {
-    return translate(
-      'auto.components.settings.pluginError.incompatible',
-      'This plugin requires a different Orca version.'
     )
   }
   if (/(symlink|outside|absolute|path traversal|drive prefix)/.test(detail)) {
@@ -72,14 +77,20 @@ export function invalidPluginErrorMessage(
   t: Translate = translate
 ): string {
   const detail = detailValue.toLowerCase()
+  if (isPluginVersionError(detail)) {
+    return t(
+      'auto.components.settings.pluginError.incompatible',
+      'The current plugin engine cannot run this plugin version.'
+    )
+  }
   // Why everything but a version gap: the user of an installed copy can't fix its files.
-  if (installed && !detail.includes('requires orca')) {
+  if (installed) {
     return t(
       'auto.components.settings.pluginError.installedManifestUnloadable',
       "This version can't load in this Orca. Update or reinstall it."
     )
   }
-  if (detail.includes('missing orca-plugin.json')) {
+  if (detail.includes(`missing ${ORCA_PLUGIN_SDK.manifest}`)) {
     return t(
       'auto.components.settings.pluginError.invalidManifestMissing',
       'Add the missing manifest to the plugin root and refresh plugins.'
@@ -95,12 +106,6 @@ export function invalidPluginErrorMessage(
     return t(
       'auto.components.settings.pluginError.invalidArtifact',
       'A worker or panel file is missing or unsafe. Fix it, then refresh.'
-    )
-  }
-  if (detail.includes('requires orca')) {
-    return t(
-      'auto.components.settings.pluginError.incompatible',
-      'This plugin requires a different Orca version.'
     )
   }
   return t(

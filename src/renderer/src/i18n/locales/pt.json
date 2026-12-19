@@ -3074,7 +3074,8 @@
       },
       "about": {
         "title": "Atualizações",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Compatibilidade de plugins: {{upstream}} {{version}}"
       },
       "confirmations": {
         "artifactHelp": "Todos com o link público dele perdem o acesso.",
@@ -11464,7 +11465,7 @@
         "pluginError": {
           "installManifestMissing": "Selecione a pasta raiz do plugin com um manifesto legível.",
           "installManifestInvalid": "O manifesto é inválido. Peça ao autor que o corrija.",
-          "incompatible": "Este plugin requer uma versão diferente do Orca.",
+          "incompatible": "O motor de plugins atual não é compatível com esta versão do plugin.",
           "installUnsafePath": "O plugin contém um caminho de arquivo ou link simbólico inseguro e não foi instalado.",
           "installLimit": "O plugin excede os limites de tamanho de instalação ou contagem de arquivos do Orca.",
           "installGit": "O Orca não conseguiu obter a revisão Git fixada. Verifique a URL, o #ref, o acesso e a configuração do Git do sistema.",
@@ -12722,13 +12723,13 @@
         },
         "PluginDetailPage": {
           "stoppedBody": "Continuou falhando. Reinicie para tentar de novo.",
-          "needsOrcaBody": "Você tem o Orca {{value0}}.",
+          "needsOrcaBody": "A versão atual do motor de plugins é {{value0}}.",
           "back": "Plugins",
           "info": "Informações",
           "version": "Versão",
           "latest": "Mais recente",
           "requires": "Requer",
-          "requiresValue": "Orca {{value0}} ou posterior",
+          "requiresValue": "Motor de plugins {{value0}} ou posterior",
           "categories": "Categorias",
           "pluginId": "ID do plugin",
           "repository": "Repositório",
@@ -12740,7 +12741,7 @@
           "gitUrl": "URL do Git",
           "stoppedTitle": "Parado após um erro",
           "invalidTitle": "O Orca não consegue carregar este plugin",
-          "needsOrcaTitle": "Requer o Orca {{value0}} ou posterior",
+          "needsOrcaTitle": "Requer o motor de plugins {{value0}} ou posterior",
           "newerTitle": "Versão mais recente disponível",
           "alsoListedBy": "Também listado por {{value0}}. As atualizações vêm apenas do catálogo de onde foi instalado; para trocar, remova-o e instale-o novamente.",
           "backToPlugin": "Voltar"
@@ -12813,7 +12814,7 @@
           "crashedOnce": "Falhou uma vez",
           "updateLabel": "Atualizar {{value0}} para {{value1}}",
           "update": "Atualizar para {{value0}}",
-          "needsOrca": "Requer Orca {{value0}}",
+          "needsOrca": "Requer o motor de plugins {{value0}}",
           "rollbackTo": "Reverter para {{value0}}…",
           "copyContentHash": "Copiar hash do conteúdo",
           "reviewUpdate": "Revisar atualização",
@@ -12840,7 +12841,7 @@
         "PluginUpdateAllDialog": {
           "allAccess": "Ver todo o acesso",
           "current": "Já instalado",
-          "needsOrca": "Requer Orca {{value0}} ou posterior",
+          "needsOrca": "Requer o motor de plugins {{value0}} ou posterior",
           "newCommands": "Comandos",
           "newContributions": "Recursos que agem por você",
           "newEvents": "Reage a mais eventos do Orca",

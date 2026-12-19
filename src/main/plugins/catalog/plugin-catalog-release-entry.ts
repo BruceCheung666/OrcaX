@@ -1,3 +1,4 @@
+import { readOrcaPluginManifest } from '../../../shared/plugins/compatibility/orca-plugin-adapter'
 import { createHash } from 'node:crypto'
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -14,10 +15,7 @@ import {
 import { catalogImagesFromManifest } from '../../../shared/plugins/images/plugin-manifest-catalog-images'
 import { parsePluginFileText } from '../../../shared/plugins/installation/plugin-file-validation'
 import { isPluginRepositoryPath } from '../../../shared/plugins/installation/plugin-path-safety'
-import {
-  PLUGIN_MANIFEST_FILENAME,
-  parsePluginManifest
-} from '../../../shared/plugins/manifest/plugin-manifest'
+import { PLUGIN_MANIFEST_FILENAME } from '../../../shared/plugins/manifest/plugin-manifest'
 import { validatePluginInstallTree } from '../artifacts/plugin-artifact-validation'
 import {
   materializePluginGitTree,
@@ -128,7 +126,7 @@ async function committedReleaseEntry(
         note: `no catalog release entry: HEAD has no valid ${PLUGIN_MANIFEST_FILENAME} (${detail})`
       }
     }
-    const parsed = parsePluginManifest(rawManifest)
+    const parsed = readOrcaPluginManifest(rawManifest, 'authoring')
     const notInstallable = (reason: string) => ({
       note: `no catalog release entry: committed plugin is not installable (${reason})`
     })

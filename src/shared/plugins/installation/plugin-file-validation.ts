@@ -1,3 +1,4 @@
+import { readOrcaPluginManifest } from '../compatibility/orca-plugin-adapter'
 import {
   PLUGIN_CATALOG_FILENAME,
   PLUGIN_CATALOG_RELEASE_LIMIT,
@@ -5,7 +6,10 @@ import {
   pluginCatalogSchema,
   pluginCatalogVersionError
 } from '../catalog/plugin-catalog'
-import { PLUGIN_MANIFEST_FILENAME, parsePluginManifest } from '../manifest/plugin-manifest'
+import {
+  PLUGIN_MANIFEST_FILENAME,
+  type PluginManifestParseResult
+} from '../manifest/plugin-manifest'
 import { pluginCatalogReleaseSchema } from '../catalog/plugin-catalog-release'
 import {
   OFFICIAL_PLUGIN_PUBLISHER,
@@ -35,21 +39,24 @@ import { withoutByteOrderMark } from '../../text/byte-order-mark'
 /** Reads a file relative to the catalog repository root, with its SHA-256; null when missing. */
 export type PluginCatalogFileReader = (path: string) => { bytes: Uint8Array; sha256: string } | null
 
+export function validatePluginAuthorManifest(raw: unknown): PluginManifestParseResult {
+  const parsed = readOrcaPluginManifest(raw, 'authoring')
+  if (!parsed.ok) {
+    return parsed
+  }
+  const { publisher } = parsed.manifest
+  const reserved = publisher === undefined ? null : reservedPublisherError(publisher)
+  return reserved ? { ok: false, error: `publisher: ${reserved}` } : parsed
+}
+
 export function validatePluginFile(
   fileName: string,
   raw: unknown,
   readCatalogFile?: PluginCatalogFileReader
 ): string[] {
   if (fileName === PLUGIN_MANIFEST_FILENAME) {
-    const parsed = parsePluginManifest(raw)
-    if (!parsed.ok) {
-      return [parsed.error]
-    }
-    const reserved =
-      parsed.manifest.publisher === undefined
-        ? null
-        : reservedPublisherError(parsed.manifest.publisher)
-    return reserved ? [`publisher: ${reserved}`] : []
+    const parsed = validatePluginAuthorManifest(raw)
+    return parsed.ok ? [] : [parsed.error]
   }
   if (fileName === PLUGIN_CATALOG_FILENAME) {
     return validatePluginCatalog(raw, readCatalogFile)
@@ -72,7 +79,7 @@ export function parsePluginFileText(text: string): { raw: unknown; errors: strin
 /** Advice that never blocks a listing: deprecated fields that still work, and panel icons
  *  shown as `puzzle`. */
 export function pluginManifestWarnings(raw: unknown): string[] {
-  const parsed = parsePluginManifest(raw)
+  const parsed = readOrcaPluginManifest(raw, 'authoring')
   if (!parsed.ok) {
     return []
   }

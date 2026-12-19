@@ -12,7 +12,7 @@ const EXIT_CODES_NOTE =
 export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'create'],
-    summary: 'Scaffold a new Orca plugin from a template',
+    summary: 'Create a plugin from a template',
     usage: `orca plugin create <dir> --template <${TEMPLATES}> [--publisher <name>] [--id <id>] [--name <display name>] [--json]`,
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dir', 'template', 'publisher', 'id', 'name'],
     positionalArgs: ['dir'],
@@ -20,10 +20,10 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
       'Writes into a new or empty folder (a .git folder is allowed) and never overwrites; it runs no Git, package install or plugin code.',
       'theme, terminal-theme, icon-theme, syntax and language-pack are content only: loading them never needs approval.',
       'editor and panel run code in a sandboxed frame: loading them prints the access they ask for and needs --approve.',
-      'components is a panel written in TSX with Orca components and no build step; it also writes the editor typings (see `orca plugin types`).',
+      'components is a panel written in TSX with the bundled components and no build step; it also writes the editor typings (see `orca plugin types`).',
       'worker-panel is a components panel plus its own TypeScript worker (`main`): requests, posts and storage typed by one src/protocol.ts, with panel and worker tests for `orca plugin test`. It needs --approve to load.',
       'hook is a worker-only guard on `terminal.send` that refuses dangerous commands and fails closed (`onError: "deny"`), with a test for `orca plugin test`. It needs --approve to load.',
-      'The id defaults to the folder name. Leave out --publisher: Orca names the publisher after the repository owner (or `local` for a folder). Pass it only to support Orca older than 1.4.246, and then it must be that owner.',
+      'The id defaults to the folder name. Leave out --publisher: Orca names the publisher after the repository owner (or `local` for a folder). Pass it only to support plugin engines older than 1.4.246, and then it must be that owner.',
       'Runs on the machine that runs this command; it does not reach the Orca app.',
       EXIT_CODES_NOTE
     ],
@@ -37,7 +37,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['plugin', 'types'],
-    summary: 'Write the TypeScript typings for Orca plugins into a plugin folder',
+    summary: 'Write the bundled SDK typings into a plugin folder',
     usage: 'orca plugin types <dir> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dir'],
     positionalArgs: ['dir'],
@@ -58,7 +58,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       "Not sandboxed: this runs the plugin's code and tests on this machine with your user's full access, outside Orca's plugin sandbox. Run it only on code you trust.",
       'Runs every *.test.ts(x) (also .mts, .js, .jsx, .mjs) under the folder, skipping node_modules, dist and dot-folders. The folder defaults to the current one.',
-      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `orca` and `orca/testing` resolve to the files this Orca ships, and sources are transpiled and imported exactly as Orca loads them.",
+      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. The bundled plugin SDK and test kit load automatically. Sources use the same compiler as the app.",
       'Runs on the `node` on PATH when it is 20.6 or newer, else on the Node built into Orca, so no Node install is needed. It does not reach the Orca app.',
       "Exit code: the runner's (0 when every test passes). With --json the runner output goes to stderr and one result object to stdout."
     ],

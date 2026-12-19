@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_SDK } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { PLUGIN_HOOKS_SINCE } from '../../../shared/plugins/manifest/plugin-schema-field-docs'
 import {
   COMMON_FILES,
@@ -54,7 +55,7 @@ export function hook(input: PluginTemplateInput): PluginTemplate {
     description:
       'Worker-only hook that refuses dangerous terminal commands, with a test (needs --approve to load)',
     files: {
-      'orca-plugin.json': manifest(input, 'Refuses dangerous commands sent to terminals.', {
+      [ORCA_PLUGIN_SDK.manifest]: manifest(input, 'Refuses dangerous commands sent to terminals.', {
         engines: { orca: `>=${PLUGIN_HOOKS_SINCE}` },
         execution: 'trusted-worker',
         pluginApi: 1,

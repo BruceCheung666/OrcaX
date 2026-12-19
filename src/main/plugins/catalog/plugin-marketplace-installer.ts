@@ -29,11 +29,7 @@ import type {
   PluginMarketplacePreviewIdentity
 } from './plugin-marketplace-installer-types'
 
-export type {
-  PluginMarketplaceInstallPreview,
-  PluginMarketplaceInstallResult,
-  PluginMarketplacePreviewIdentity
-} from './plugin-marketplace-installer-types'
+export type * from './plugin-marketplace-installer-types'
 
 export class PluginMarketplaceInstaller {
   private readonly marketplace: PluginMarketplaceService
@@ -294,7 +290,10 @@ export class PluginMarketplaceInstaller {
       return null
     }
     const { readPluginRollbackVersion } = await import('../installation/plugin-rollback-candidate')
-    return readPluginRollbackVersion(join(getUserPluginsDir(this.userDataPath), pluginKey))
+    return readPluginRollbackVersion(
+      join(getUserPluginsDir(this.userDataPath), pluginKey),
+      this.hostVersion
+    )
   }
 
   async rollback(pluginKey: string): Promise<PluginInstallResult> {

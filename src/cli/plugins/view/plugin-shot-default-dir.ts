@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_SDK } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
@@ -10,7 +11,7 @@ export function enclosingPluginFolder(
   exists: (path: string) => boolean = existsSync
 ): string | null {
   for (let dir = cwd; ; dir = dirname(dir)) {
-    if (exists(join(dir, 'orca-plugin.json'))) {
+    if (exists(join(dir, ORCA_PLUGIN_SDK.manifest))) {
       return dir
     }
     if (exists(join(dir, '.git')) || dirname(dir) === dir) {
@@ -24,5 +25,5 @@ export function defaultPluginShotsDir(
   cwd: string,
   exists: (path: string) => boolean = existsSync
 ): string {
-  return join(enclosingPluginFolder(cwd, exists) ?? cwd, '.orca', 'shots')
+  return join(enclosingPluginFolder(cwd, exists) ?? cwd, ORCA_PLUGIN_SDK.workspace, 'shots')
 }

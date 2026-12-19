@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_SDK } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { posix } from 'node:path'
 import { transform } from 'sucrase'
 
@@ -33,7 +34,7 @@ export function transformPluginSourceWithMappings(
   const result = transform(source, {
     transforms: TRANSFORMS_BY_EXTENSION[posix.extname(relativePath).toLowerCase()] ?? [],
     jsxRuntime: 'automatic',
-    jsxImportSource: 'orca',
+    jsxImportSource: ORCA_PLUGIN_SDK.module,
     production: true,
     // Why: Chromium and the worker's Node run modern syntax as written; only types and JSX go.
     disableESTransforms: true,

@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 import { approveBundledPluginsFromStore } from '../../plugins/bootstrap/plugin-bundled-approval'
@@ -48,7 +48,7 @@ export function createLazyBundledPluginBootstrapRequester(
     (coordinator ??= new PluginBundledBootstrapCoordinator({
       root: bundledPluginRoot,
       userDataPath: app.getPath('userData'),
-      hostVersion: pluginHostVersion(app.getVersion()),
+      hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION,
       isEnabled: () => isPluginSystemEffectivelyEnabled(store.getSettings()),
       blockedPluginReason: (pluginKey) => core.pluginKillListService?.reason(pluginKey) ?? null,
       // Load both retirement helpers and persist pending-clear marker before removal starts.

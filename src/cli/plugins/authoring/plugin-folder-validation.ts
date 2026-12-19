@@ -1,3 +1,4 @@
+import { readPluginManifestFileText } from '../../../main/plugins/artifacts/plugin-manifest-file'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve, sep } from 'node:path'
@@ -19,6 +20,7 @@ import {
 } from '../../../shared/plugins/authoring/plugin-strict-artifact-checks'
 import {
   parsePluginFileText,
+  validatePluginAuthorManifest,
   validatePluginFile
 } from '../../../shared/plugins/installation/plugin-file-validation'
 import {
@@ -27,7 +29,6 @@ import {
 } from '../../../shared/plugins/installation/plugin-publisher-derivation'
 import {
   PLUGIN_MANIFEST_FILENAME,
-  parsePluginManifest,
   qualifiedPluginKey,
   type PluginManifest
 } from '../../../shared/plugins/manifest/plugin-manifest'
@@ -107,17 +108,24 @@ export async function validatePluginTarget(target: string): Promise<PluginValida
   let raw: unknown
   let encodingErrors: string[]
   try {
-    ;({ raw, errors: encodingErrors } = parsePluginFileText(readFileSync(file, 'utf8')))
+    const text =
+      name === PLUGIN_MANIFEST_FILENAME
+        ? await readPluginManifestFileText(root)
+        : readFileSync(file, 'utf8')
+    ;({ raw, errors: encodingErrors } = parsePluginFileText(text))
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     return { path: root, file, kind, valid: false, errors: [`invalid JSON: ${detail}`] }
   }
-  const errors = validatePluginFile(name, raw, catalogFileReader(root))
-  const parsed = kind === 'plugin' && errors.length === 0 ? parsePluginManifest(raw) : null
-  errors.unshift(...encodingErrors)
-  if (!parsed?.ok) {
+  if (name !== PLUGIN_MANIFEST_FILENAME) {
+    const errors = [...encodingErrors, ...validatePluginFile(name, raw, catalogFileReader(root))]
     return { path: root, file, kind, valid: errors.length === 0, errors }
   }
+  const parsed = validatePluginAuthorManifest(raw)
+  if (!parsed.ok) {
+    return { path: root, file, kind, valid: false, errors: [...encodingErrors, parsed.error] }
+  }
+  const errors = encodingErrors
   const { manifest } = parsed
   const hostCalls = await validatePluginHostCalls(root, manifest)
   errors.push(...(await contentErrors(root, manifest)), ...hostCalls.errors)

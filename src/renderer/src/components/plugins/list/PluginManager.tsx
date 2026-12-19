@@ -42,7 +42,8 @@ import {
   type PluginListFilter
 } from './plugin-list-filter'
 import { PluginDetailPage } from '../page/PluginDetailPage'
-import { useOrcaVersion, type PluginPageNavigation } from '../state/use-plugin-page-navigation'
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../../../shared/plugins/compatibility/orca-plugin-sdk'
+import type { PluginPageNavigation } from '../state/use-plugin-page-navigation'
 import type { PluginLogsState } from '../state/use-plugin-logs'
 
 function resultCountLabel(count: number, t: Translate = translate): string {
@@ -125,7 +126,7 @@ export function PluginManager({
     isFromInstallLink
   })
   const prefetch = usePluginHoverPrefetch(catalog.fetchPreview)
-  const orcaVersion = useOrcaVersion()
+  const orcaVersion = ORCA_PLUGIN_COMPATIBILITY_VERSION
   const entries = usePluginManagerEntries(
     plugins,
     catalog.listings,

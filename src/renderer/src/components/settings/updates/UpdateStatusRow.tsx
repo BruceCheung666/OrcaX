@@ -11,6 +11,7 @@ import {
 } from '@/app-shell/updates/update-check-click-options'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { formatUpdateDelayDate } from './update-delay-copy'
@@ -275,6 +276,16 @@ export function UpdateStatusRow({
             <UpdateStatusAction model={model} onDownload={onDownload} onRestart={onRestart} />
           </div>
         ) : null}
+        <p className="col-start-2 col-end-4 row-start-3 text-balance text-settings-detail text-muted-foreground">
+          {t(
+            'settings.general.about.pluginCompatibility',
+            'Plugin compatibility: {{upstream}} {{version}}',
+            {
+              upstream: 'Orca',
+              version: ORCA_PLUGIN_COMPATIBILITY_VERSION
+            }
+          )}
+        </p>
       </div>
       {showDetails ? (
         <UpdateStatusDetails

@@ -4,6 +4,7 @@
  * resources/plugins/declarative/orca-testing.mjs, which imports the runtime from its own folder so
  * the panel and the kit share one `orca` module.
  */
+import { ORCA_PLUGIN_SDK } from '../../compatibility/orca-plugin-sdk'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { parseJsonWithoutByteOrderMark } from '../../../text/byte-order-mark'
@@ -38,7 +39,7 @@ function nearestManifest(): Record<string, unknown> | null {
   for (let dir = process.cwd(); ; dir = dirname(dir)) {
     try {
       const manifest = parseJsonWithoutByteOrderMark(
-        readFileSync(join(dir, 'orca-plugin.json'), 'utf8')
+        readFileSync(join(dir, ORCA_PLUGIN_SDK.manifest), 'utf8')
       )
       return isRecord(manifest) ? manifest : null
     } catch {

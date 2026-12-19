@@ -3,7 +3,7 @@ import {
   normalizePluginConsents,
   normalizePluginIdList
 } from '../../../shared/plugins/approval/plugin-consent-state'
-import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { getActiveTeamCapabilities } from '../../orca-profiles/cloud-auth/active-team-capabilities'
 import { PluginKillListStore } from '../catalog/plugin-kill-list-store'
@@ -70,7 +70,6 @@ export async function readInstalledPluginManifest(
 /** Read-only installed-plugin inventory while the plugin system is disabled and unloaded. */
 export async function listInstalledPluginsWhileDisabled(input: {
   userDataPath: string
-  appVersion: string
   settings: GlobalSettings
 }): Promise<PluginHostListEntry[]> {
   const pluginsDir = getUserPluginsDir(input.userDataPath)
@@ -80,7 +79,7 @@ export async function listInstalledPluginsWhileDisabled(input: {
     discoverPlugins({
       pluginsDir,
       devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
-      hostVersion: pluginHostVersion(input.appVersion),
+      hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION,
       persistLockfileRecovery: false
     }),
     killListStore.read().catch(() => null)
@@ -116,14 +115,13 @@ export async function listInstalledPluginsWhileDisabled(input: {
 /** Read-only manifest lookup while the plugin system is disabled and unloaded. */
 export async function readInstalledPluginManifestWhileDisabled(input: {
   userDataPath: string
-  appVersion: string
   settings: GlobalSettings
   pluginKey: string
 }): Promise<PluginManifest | null> {
   const discovered = await discoverPlugins({
     pluginsDir: getUserPluginsDir(input.userDataPath),
     devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
-    hostVersion: pluginHostVersion(input.appVersion),
+    hostVersion: ORCA_PLUGIN_COMPATIBILITY_VERSION,
     persistLockfileRecovery: false
   })
   const plugin = discovered.find((candidate) => candidate.pluginKey === input.pluginKey)

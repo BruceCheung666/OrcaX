@@ -1,11 +1,12 @@
 # Plugin commands
 
-Use these to make, check, load, install and manage OrcaX plugins (themes, terminal themes, icon
-themes, syntaxes, language packs, custom editors, panels, TSX component panels). All commands take
-`--json`; branch on `error.code`, not on wording.
+Use `orcax plugin` to create, check, install and manage plugins in OrcaX. Its built-in
+compatibility layer supports the Orca plugin format. Keep `orca-plugin.json`, `engines.orca`,
+`window.orca` and the `orca` module names unchanged. These commands accept `--json`.
+Use `error.code` to handle errors.
 
 ```text
-ORCAX plugin create <dir> --template <theme|terminal-theme|icon-theme|syntax|language-pack|editor|panel|components|worker-panel> [--id <id>] [--name <name>] --json
+ORCAX plugin create <dir> --template <theme|terminal-theme|icon-theme|syntax|language-pack|editor|panel|components|worker-panel|hook> [--id <id>] [--name <name>] --json
 ORCAX plugin types <dir> --json
 ORCAX plugin validate <dir|orca-plugin.json|orca-catalog.json> --json
 ORCAX plugin inspect <dir> --json
@@ -41,14 +42,14 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
 
 1. `plugin create` into a new folder. Leave out `--publisher`: OrcaX names the publisher after the
    repository owner (`local` for a folder); an `orca-` id prefix is reserved. `components` is a TSX
-   panel with no build step; `.ts`/`.tsx` files load as written, importing only `orcax` and
+   panel with no build step; `.ts`/`.tsx` files load as written, importing only `orca` and
    relative files. `plugin types <dir>` (also run by `plugin dev load`) writes the typings to
    `.orca/types/`, which the plugin's `tsconfig.json` extends.
 2. Edit the files. Field rules: `docs/reference/plugin-manifest.md`, `plugin-themes.md`,
    `plugin-theme-tokens.md`, `plugin-syntax.md` and `plugin-authoring.md` in the OrcaX repository.
 3. `plugin validate` until it passes. It is offline and never runs plugin code. For components
    panels, `plugin check` also renders each panel once in Node and reports runtime errors with
-   file:line, and `plugin test` runs the plugin's `*.test.ts(x)` files with `orcax/testing`
+   file:line, and `plugin test` runs the plugin's `*.test.ts(x)` files with `orca/testing`
    (see `docs/reference/plugin-declarative-ui.md`, "Testing"). Both run the plugin's code
    unsandboxed on this machine: use them only on code you trust.
 4. `plugin dev load <dir>` adds the folder to Settings → Plugins → Development folders on the

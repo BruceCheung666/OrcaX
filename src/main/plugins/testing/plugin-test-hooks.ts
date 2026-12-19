@@ -17,9 +17,11 @@ import { transpilePluginSource } from '../panels/source-transpilation/plugin-sou
 import { pluginModuleCandidatePaths } from '../source-loading/plugin-module-candidate-paths'
 import { transformPluginSource } from '../source-loading/plugin-source-sucrase-transform'
 import {
-  isOrcaSpecifier,
-  pluginWorkerOrcaImportMessage
-} from '../workers/child-runtime/plugin-worker-orca-import'
+  ORCA_PLUGIN_SDK,
+  isOrcaSdkImport,
+  orcaSdkImports
+} from '../../../shared/plugins/compatibility/orca-plugin-sdk'
+import { pluginWorkerOrcaImportMessage } from '../workers/child-runtime/plugin-worker-orca-import'
 
 type ResolveResult = { url: string; shortCircuit?: boolean; format?: string }
 type NextResolve = (specifier: string, context: ResolveContext) => Promise<ResolveResult>
@@ -31,12 +33,7 @@ type LoadResult = {
 }
 type NextLoad = (url: string, context: unknown) => Promise<LoadResult>
 
-const ORCA_FILES: Record<string, string> = {
-  orca: './orca-runtime.mjs',
-  'orca/jsx-runtime': './orca-runtime.mjs',
-  'orca/jsx-dev-runtime': './orca-runtime.mjs',
-  'orca/testing': './orca-testing.mjs'
-}
+const SDK_FILES = orcaSdkImports('./orca-runtime.mjs', './orca-testing.mjs')
 const SOURCE_EXTENSION = /\.(?:tsx?|mts|jsx)$/i
 const TEST_FILE = /\.test\.[cm]?[jt]sx?$/i
 const SCRIPT_FILE = /\.[cm]?[jt]sx?$/i
@@ -62,7 +59,7 @@ const isFile = (path: string): boolean => existsSync(path) && statSync(path).isF
 function workerEntryUrl(): string | null {
   try {
     const manifest = parseJsonWithoutByteOrderMark(
-      readFileSync(`${pluginRoot}${sep}orca-plugin.json`, 'utf8')
+      readFileSync(`${pluginRoot}${sep}${ORCA_PLUGIN_SDK.manifest}`, 'utf8')
     )
     const main =
       typeof manifest === 'object' && manifest !== null && 'main' in manifest ? manifest.main : null
@@ -87,7 +84,7 @@ async function resolveWorkerImport(
   context: ResolveContext,
   nextResolve: NextResolve
 ): Promise<ResolveResult> {
-  if (isOrcaSpecifier(specifier)) {
+  if (isOrcaSdkImport(specifier)) {
     throw new Error(pluginWorkerOrcaImportMessage(specifier))
   }
   let result: ResolveResult
@@ -117,12 +114,11 @@ export async function resolve(
   context: ResolveContext,
   nextResolve: NextResolve
 ): Promise<ResolveResult> {
-  const orcaFile = ORCA_FILES[specifier]
-  if (orcaFile) {
-    return { url: new URL(orcaFile, import.meta.url).href, shortCircuit: true }
-  }
   if (context.parentURL && workerModules.has(context.parentURL)) {
     return resolveWorkerImport(specifier, context, nextResolve)
+  }
+  if (Object.hasOwn(SDK_FILES, specifier)) {
+    return { url: new URL(SDK_FILES[specifier], import.meta.url).href, shortCircuit: true }
   }
   const parent = context.parentURL ? pluginRelativePath(context.parentURL) : null
   // Only a plugin's own module imports by Orca's rules; the entry point's parent is a folder.

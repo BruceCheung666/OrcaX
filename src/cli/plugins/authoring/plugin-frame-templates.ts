@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_SDK } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import {
   COMMON_FILES,
   manifest,
@@ -20,7 +21,7 @@ export function panel(input: PluginTemplateInput): PluginTemplate {
   return {
     description: 'Right-sidebar panel in a sandboxed frame (needs --approve to load)',
     files: {
-      'orca-plugin.json': manifest(input, 'A sidebar panel.', {
+      [ORCA_PLUGIN_SDK.manifest]: manifest(input, 'A sidebar panel.', {
         execution: 'sandboxed-ui',
         pluginApi: 1,
         contributes: {

@@ -1,3 +1,7 @@
+import {
+  ORCA_PLUGIN_SDK,
+  orcaSdkImports
+} from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
@@ -9,7 +13,14 @@ import { selectPluginTestNode, type PluginTestNode } from './plugin-test-node'
 /** Plugin test files `orca plugin test` runs. */
 export const PLUGIN_TEST_FILE = /\.test\.(?:tsx?|mts|jsx?|mjs)$/i
 // Not plugin sources: dependencies, Orca's own generated files, VCS and build output.
-const SKIPPED_DIRS = new Set(['node_modules', '.orca', '.git', 'dist', 'out', 'coverage'])
+const SKIPPED_DIRS = new Set([
+  'node_modules',
+  ORCA_PLUGIN_SDK.workspace,
+  '.git',
+  'dist',
+  'out',
+  'coverage'
+])
 
 /** The app this CLI belongs to: `<Resources>/app.asar.unpacked` when packaged, else the checkout. */
 export const pluginAppRoot = (): string =>
@@ -55,8 +66,13 @@ export function pluginTestRunner(dir: string): { runner: PluginTestRunner; entry
 /** A Vite config that resolves `orca` like the guest's import map and transpiles like Orca. */
 export function pluginVitestConfig(files: ReturnType<typeof pluginTestingFiles>): string {
   const url = (path: string): string => JSON.stringify(pathToFileURL(path).href)
-  const path = (value: string): string => JSON.stringify(value)
-  return `// Written by \`orca plugin test\`. Do not edit.
+  const aliases = Object.entries(orcaSdkImports(files.runtime, files.testing))
+    .map(
+      ([name, file]) =>
+        `{ find: new RegExp(${JSON.stringify(`^${name}$`)}), replacement: ${JSON.stringify(file)} }`
+    )
+    .join(',\n      ')
+  return `// Written by \`orcax plugin test\`. Do not edit.
 import { transformPluginSourceForTest } from ${url(files.hooks)}
 
 const SOURCE = /\\.(?:tsx?|mts|jsx)$/
@@ -75,14 +91,12 @@ export default {
   ],
   resolve: {
     alias: [
-      { find: /^orca$/, replacement: ${path(files.runtime)} },
-      { find: /^orca\\/jsx-(?:dev-)?runtime$/, replacement: ${path(files.runtime)} },
-      { find: /^orca\\/testing$/, replacement: ${path(files.testing)} }
+      ${aliases}
     ]
   },
   test: {
     include: ['**/*.test.{ts,tsx,mts,js,jsx,mjs}'],
-    exclude: ['**/node_modules/**', '**/.orca/**'],
+    exclude: ['**/node_modules/**', '**/${ORCA_PLUGIN_SDK.workspace}/**'],
     // One runtime instance for the panel and the kit: never let vite-node externalize them.
     server: { deps: { inline: [/resources[\\\\/]plugins[\\\\/]declarative/] } }
   }
@@ -107,11 +121,11 @@ export async function runPluginTests(options: {
   const env = { ...process.env, ...node.env, ORCA_PLUGIN_TEST_ROOT: options.dir }
   let args: string[]
   if (selected.runner === 'vitest' && selected.entry) {
-    const configDir = join(options.dir, '.orca', 'test')
+    const configDir = join(options.dir, ORCA_PLUGIN_SDK.workspace, 'test')
     await mkdir(configDir, { recursive: true })
     // `.orca/` is Orca's generated folder; it keeps itself out of Git.
-    if (!existsSync(join(options.dir, '.orca', '.gitignore'))) {
-      await writeFile(join(options.dir, '.orca', '.gitignore'), '*\n')
+    if (!existsSync(join(options.dir, ORCA_PLUGIN_SDK.workspace, '.gitignore'))) {
+      await writeFile(join(options.dir, ORCA_PLUGIN_SDK.workspace, '.gitignore'), '*\n')
     }
     const config = join(configDir, 'vitest.config.mjs')
     await writeFile(config, pluginVitestConfig(testing))

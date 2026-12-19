@@ -28,6 +28,7 @@ import {
 import { mainProcessState as state, gpuFallbackEnvironment } from '../main-process-state'
 import { mainWindow } from '../../window/app-window-registry'
 import { noteGpuInfoUpdate } from '../../diagnostics/gpu-process-activity'
+import { mainI18n } from '../../i18n/main-i18n'
 import { createGpuAccelerationAboutPanelOptions } from '../../menu/gpu-acceleration-about-panel'
 import { isWindowShownAndVisible } from '../../window/visibility/main-window-visibility'
 import { isWindowReadyForRecoveredPrompt } from './gpu-fallback-recovered-launch-gate'
@@ -303,12 +304,16 @@ export async function handleGpuChildCrash(
 }
 
 export function registerGpuLifecycleHandlers(): void {
+  const refreshAboutPanel = (): void => {
+    if (app.isReady()) {
+      updateGpuAccelerationAboutPanel()
+    }
+  }
+  mainI18n.on('languageChanged', refreshAboutPanel)
   app.on('gpu-info-update', () => {
     noteGpuInfoUpdate()
     state.gpuFeatureStatus = app.getGPUFeatureStatus()
     state.gpuCrashDiagnostics?.warm()
-    if (app.isReady()) {
-      updateGpuAccelerationAboutPanel()
-    }
+    refreshAboutPanel()
   })
 }

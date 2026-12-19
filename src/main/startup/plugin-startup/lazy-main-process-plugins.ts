@@ -247,7 +247,6 @@ export async function setupMainProcessPlugins(core: DesktopCore, store: Store): 
     const appEnv = getAppEnvironment()
     const entries = await listIdlePluginsWhileDisabled({
       userDataPath: appEnv.getPath('userData'),
-      appVersion: appEnv.getVersion(),
       settings: store.getSettings()
     })
     return isPluginRuntimeIdle() ? entries : null

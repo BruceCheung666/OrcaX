@@ -1,4 +1,10 @@
-# Writing an Orca plugin
+# Writing an Orca plugin for OrcaX
+
+OrcaX loads Orca plugins through its built-in compatibility layer. Keep the plugin ID, the
+`orca-plugin.json` manifest, `engines.orca`, `window.orca`, and the original SDK imports.
+Use `orcax plugin` for local commands. The plugin engine version is independent of the
+application version. Run `orcax skills get orcax-plugin-authoring --reference manifest`
+to check the engine version supported by the installed build.
 
 From an empty folder to a plugin anyone can install from a catalog. The field-by-field rules
 live in the generated references: [manifest](plugin-manifest.md), [catalog](plugin-catalog.md),
@@ -9,7 +15,7 @@ live in the generated references: [manifest](plugin-manifest.md), [catalog](plug
 ## 1. Write
 
 A plugin is a folder (in practice its own Git repository) with `orca-plugin.json` at the root.
-Start from one of these, or scaffold one with `orca plugin create` (see [Validate](#3-validate)).
+Start from one of these, or scaffold one with `orcax plugin create` (see [Validate](#3-validate)).
 Add the `$schema` line from `orca-gleam-syntax` to your manifest for editor completion.
 
 | Example                               | Execution        | Shows                                                                                                                     |
@@ -175,7 +181,7 @@ Workers get the same calls on the `orca` object passed to `activate(orca)`:
 `orca.commands.register(id, (args, { signal }) => …)` and `orca.events.on(event, handler)`, which
 both return `{ dispose() }`, and the panel and data APIs in
 [Panels, workers and data](#panels-workers-and-data). A command's `signal` aborts when Orca stops waiting for it.
-`orca.log(message)` writes to `orca plugin logs`. `orca.grantedCapabilities` is the frozen list of
+`orca.log(message)` writes to `orcax plugin logs`. `orca.grantedCapabilities` is the frozen list of
 capability kinds the user approved (such as `['storage:own']`), fixed when the worker starts; the
 host still checks each call. In `agent.status.changed`, `state` and `mainAgent.state` are one of `working`, `blocked`, `waiting`
 and `done`. Every event's payload is in the [host API reference](plugin-host-api.md#events).
@@ -193,7 +199,7 @@ says so.
 To test a handler without reproducing the real trigger, fire the event at a development plugin:
 
 ```sh
-orca plugin dev emit . workspace.created --data '{"workspaceId":"wt-1","kind":"worktree","path":"/repo","branch":"main"}'
+orcax plugin dev emit . workspace.created --data '{"workspaceId":"wt-1","kind":"worktree","path":"/repo","branch":"main"}'
 ```
 
 It follows the normal rules: the plugin must be approved and granted the event's capability, and
@@ -201,10 +207,10 @@ It follows the normal rules: the plugin must be approved and granted the event's
 event in `contributes.events` (it starts if it is not running), and each of the plugin's open
 panels hears it once it has subscribed with `orca.on(event, …)`; with neither, it is refused.
 Installed plugins are refused. `--json` prints `{ pluginKey, event, delivered: { worker, panels } }`.
-A handler's errors land in `orca plugin logs` and `orca plugin dev watch`.
+A handler's errors land in `orcax plugin logs` and `orcax plugin dev watch`.
 
 To call a worker's `orca.panels.handle(name, …)` handler without opening its panel, use
-`orca plugin dev request . <name> --data '<json>'`. It goes through the same path as a panel's
+`orcax plugin dev request . <name> --data '<json>'`. It goes through the same path as a panel's
 `plugin.request` (approved development plugin with `main`; the worker starts if needed) and
 prints `{ pluginKey, name, result }`. A handler failure exits `1` with `plugin_request_failed` and
 the worker's code (`unknown_method`, `timeout`, ...) in `error.data.requestCode`.
@@ -434,7 +440,7 @@ Theme changes do not reload the frame: the shell updates the `--orca-*` variable
 `light`/`dark` class on `<html>` in place and emits `theme`. Restyle from the variables, or
 listen with `orca.on('theme', …)`, to follow it.
 
-`orca plugin check` (and `dev watch --check`) checks each custom editor without running it or
+`orcax plugin check` (and `dev watch --check`) checks each custom editor without running it or
 Orca: from the `entry` it follows local `<script src>` files, inline module scripts and relative
 imports, and fails at `file:line:column` on a syntax error (`editor_syntax`), a missing file
 (`editor_missing_file`), an import Orca refuses (`editor_import`) and a file over its limit
@@ -489,7 +495,7 @@ ones the user added themselves. Each one has a `name` and either a `url` (a remo
 From the plugin folder, run:
 
 ```sh
-orca plugin dev watch .
+orcax plugin dev watch .
 ```
 
 It writes the TypeScript typings (`.orca/types`), loads the folder into Orca as a development
@@ -497,25 +503,25 @@ plugin, and stays running: it prints every line your panels, editors and worker 
 errors arrive as `[frame] <file>:<line> <message>`, at the line in your source file), a
 `↻ reloaded` line each time a save reloads the plugin, and status changes such as `errored` or
 `invalid` with the error. If an edit asks for new access, it prints the
-`orca plugin dev reload <dir> --approve <fingerprint>` command to run from another terminal.
+`orcax plugin dev reload <dir> --approve <fingerprint>` command to run from another terminal.
 Ctrl-C unloads the folder (unless it was loaded before you started) and exits; press it again
 to exit at once. With `--json` it prints one JSON object per line, with a `type` of `loaded`,
 `log`, `reloaded`, `status`, `approval`, `check`, `shot`, `shot_skipped`, `warning`, `disconnected` or
-`unloaded`, for coding agents. `--check` also runs `orca plugin check` after the load and after each reload and
+`unloaded`, for coding agents. `--check` also runs `orcax plugin check` after the load and after each reload and
 prints what each components panel drew or threw, with `file:line:col`; it reports a failure while
 Orca does not run the plugin (pending approval, errored, invalid), even when the panels render
-(`ok` false, `checkOk` true, and `pluginStatus`). Like `orca plugin check`,
+(`ok` false, `checkOk` true, and `pluginStatus`). Like `orcax plugin check`,
 it runs your code on this machine outside Orca's sandbox, and it needs a local folder. When the first load needs approval and you run it in a terminal, it prints what the plugin
 would be granted (execution, each capability, what it adds) and asks `Approve and load? [y/N]`;
 `y` loads it with that approval and keeps watching. Any other answer, Ctrl-C, `--json`, or
-output that is not a terminal (a coding agent, a pipe) fails like `orca plugin dev load`: it
+output that is not a terminal (a coding agent, a pipe) fails like `orcax plugin dev load`: it
 exits with code 3 and prints the command to re-run with `--approve` (with `--json`, as one line).
 It never approves on its own. The re-run owns the folder the refused attempt added, so its
 Ctrl-C unloads it.
 
 ### See the panel
 
-`orca plugin shot <plugin-key>` saves a PNG of a panel exactly as Orca draws it, cropped to the
+`orcax plugin shot <plugin-key>` saves a PNG of a panel exactly as Orca draws it, cropped to the
 panel, to `.orca/shots/<plugin-key>-<panel>.png` (or `--out <file>`): in the plugin folder when
 you run it inside one (the nearest `orca-plugin.json`, up to the repository root), else in the
 current folder. It opens the panel in the
@@ -551,12 +557,12 @@ plugin's panel and only while Orca's window is hidden or minimized, so it never 
 html panels refuse it. An act is not a person's press: a Link's href stays unopened and calls
 that need a gesture (`shell.openExternal`, `files.saveAs`) are refused.
 
-`orca plugin shot <dir> --scenario <name>` shoots the panel in one scenario of its
+`orcax plugin shot <dir> --scenario <name>` shoots the panel in one scenario of its
 `<entry>.check.ts` (see check fixtures) instead of the live panel. The CLI renders that scenario
-the way `orca plugin check` does, with the panel and its worker against a stand-in host, so the
+the way `orcax plugin check` does, with the panel and its worker against a stand-in host, so the
 scenario's data never reaches the plugin's real panel, storage, settings or worker. Orca then
 draws the resulting tree in a preview of its own, apart from the plugin, and captures it; the
-right sidebar is not opened or switched. Like `orca plugin check`, it runs the plugin's code on
+right sidebar is not opened or switched. Like `orcax plugin check`, it runs the plugin's code on
 your machine without Orca's sandbox, so use it only on code you trust. Pass the plugin folder,
 or a development plugin's key when you run it inside that folder; installed plugins are refused.
 The result adds `replay: true` and `scenario`, `errors` lists what the render reported, and an
@@ -568,8 +574,8 @@ minimized because the preview is drawn inside it. It writes
 
 ### See a custom editor
 
-`orca plugin shot <dir|plugin-key> --editor <file>` saves a PNG of the plugin's custom editor
-showing that file. It opens the file as `orca plugin open --editor` does: in the workspace that
+`orcax plugin shot <dir|plugin-key> --editor <file>` saves a PNG of the plugin's custom editor
+showing that file. It opens the file as `orcax plugin open --editor` does: in the workspace that
 holds it (its real path counts, so `/tmp/a.sketch` matches a workspace at `/private/tmp`), or else
 it opens the file's folder as a folder workspace. It loads the editor afresh, waits until the
 editor has its document and has asked for it (`orca.document.get` or `orca.document.onDidChange`)
@@ -594,7 +600,7 @@ the workspace it showed before.
 
 ### See what your plugin adds to Orca's chrome
 
-`orca plugin shot <dir|plugin-key> --status-bar` saves a PNG of Orca's status bar, where your
+`orcax plugin shot <dir|plugin-key> --status-bar` saves a PNG of Orca's status bar, where your
 status bar items draw; `--window` saves the whole window. Both capture the hidden window like a
 panel shot, without showing or focusing it, and take `--theme` (put back afterwards) and `--out`.
 They write `.orca/shots/<plugin-key>-status-bar.png` or `-window.png`. On Linux an html panel's
@@ -603,13 +609,13 @@ guest can come out blank in a `--window` shot; shoot the panel itself for it.
 When no workspace is showing, a panel shot selects one of this machine's workspaces in the hidden
 window first; it fails only when Orca has none.
 
-`orca plugin dev watch . --shot ./.orca/shots` opens one panel (the first, or
+`orcax plugin dev watch . --shot ./.orca/shots` opens one panel (the first, or
 `--shot-panel <id>`) in the right sidebar once, then after the load and after each reload that
 leaves the plugin running saves a fresh `<plugin-key>-<panel>.png` of it; with `--check`, the
 check runs first. It never switches the sidebar again: while you show another tab or close the
 sidebar it skips the shot and says so once (`shot_skipped`), and resumes when the panel is back.
 
-`orca plugin open <plugin-key> [--panel <id>]` shows a panel to you in the right sidebar, and
+`orcax plugin open <plugin-key> [--panel <id>]` shows a panel to you in the right sidebar, and
 `--editor <file>` opens a file in the plugin's custom editor. It never brings the window forward.
 
 Both need the Orca desktop app with a workspace showing; `orca serve` has no window and refuses
@@ -625,19 +631,19 @@ To keep a folder loaded without a terminal, use Settings instead:
    the same key.
 3. Review and enable it. Nothing runs before that.
 
-From a terminal (or a coding agent), `orca plugin dev load <dir>` does the same. A content-only
+From a terminal (or a coding agent), `orcax plugin dev load <dir>` does the same. A content-only
 plugin loads at once; anything that runs code fails with `approval_required`, which lists what it
-would be granted and the command to re-run with `--approve <fingerprint>`. `orca plugin logs
-<publisher.id>` prints its logs and `orca plugin dev unload <dir>` removes it.
-`orca plugin install <owner/repo[@ref]>` installs a published plugin the same way, with the Orca
-host's own Git credentials for private repositories, and `orca plugin update` keeps it current.
+would be granted and the command to re-run with `--approve <fingerprint>`. `orcax plugin logs
+<publisher.id>` prints its logs and `orcax plugin dev unload <dir>` removes it.
+`orcax plugin install <owner/repo[@ref]>` installs a published plugin the same way, with the Orca
+host's own Git credentials for private repositories, and `orcax plugin update` keeps it current.
 
 Orca watches development folders and reloads the plugin when its manifest or files change.
 Theme, syntax and translation edits show up as you save. Panels and workers are not bound to
 their files in development, so saving does not ask for approval again; adding a capability or
 moving to a higher execution profile does. Shortcuts and recipes are tied to their files, so
 each change to them is reviewed again. **Restart** on the plugin row restarts a worker by hand,
-and the plugin's logs show what it printed. `orca plugin dev reload [<dir>]` reloads
+and the plugin's logs show what it printed. `orcax plugin dev reload [<dir>]` reloads
 now, for a change the watcher missed (network or WSL folders) or after changing commands or
 shortcuts, which need a new approval (`--approve <fingerprint>`).
 
@@ -646,7 +652,7 @@ its last good version with the error inline ([hot reload](plugin-declarative-ui.
 A running worker restarts on the new code; what it keeps in `storage` is on disk, so it survives
 the restart, while its in-memory state does not.
 
-For TypeScript, run `orca plugin types <dir>` once (or let `orca plugin dev load` do it): it
+For TypeScript, run `orcax plugin types <dir>` once (or let `orcax plugin dev load` do it): it
 writes Orca's typings and a tsconfig to extend into `.orca/types/`, which ignores itself in Git.
 They cover every surface: the components `orca` module, the global `orca` (`window.orca`) of
 panels and custom editors, and `import type { OrcaWorkerApi } from 'orca/worker'` for a worker's
@@ -664,12 +670,12 @@ bundle or split anything larger.
 
 In the desktop app, a panel's or custom editor's `console.error` and `console.warn`, uncaught
 exceptions and unhandled rejections (and a components panel's render or mount errors) also land
-in `orca plugin logs`, as `[frame] <file>:<line> <message>` with the path relative to the plugin
+in `orcax plugin logs`, as `[frame] <file>:<line> <message>` with the path relative to the plugin
 folder and stack traces shortened the same way. At most 20 such lines per plugin every 10 s are
 kept; past that one notice is logged and the rest are dropped. Requests Orca blocks (anything off the plugin's
 own files, refused by the frame's network fence or content policy) do not count toward that:
 they are logged once per kind and origin with a count, every 5 s and when the frame closes, such
-as `[frame] blocked font-src https://unpkg.com (x48): plugin frames have no network`. `orca plugin dev inspect
+as `[frame] blocked font-src https://unpkg.com (x48): plugin frames have no network`. `orcax plugin dev inspect
 <publisher.id>` opens DevTools for each of the plugin's open frames.
 
 ## 3. Validate
@@ -677,11 +683,11 @@ as `[frame] blocked font-src https://unpkg.com (x48): plugin frames have no netw
 ```sh
 pnpm validate:plugin path/to/plugin
 # or, without an Orca checkout:
-orca plugin validate path/to/plugin
+orcax plugin validate path/to/plugin
 ```
 
-`orca plugin create <dir> --template <theme|terminal-theme|icon-theme|syntax|language-pack|editor|panel|components|worker-panel>`
-scaffolds a plugin that passes these checks, and `orca plugin inspect <dir>` shows what it would be
+`orcax plugin create <dir> --template <theme|terminal-theme|icon-theme|syntax|language-pack|editor|panel|components|worker-panel>`
+scaffolds a plugin that passes these checks, and `orcax plugin inspect <dir>` shows what it would be
 allowed to do and its content hash.
 
 This runs the manifest checks Orca runs, strictly: unknown keys, limits, contributions beyond the
@@ -713,7 +719,7 @@ invalid (`plugin_invalid`), and `3` approval is needed.
 
 ## 4. List it in the Orca plugin directory
 
-1. `orca plugin validate .` passes, and the plugin is committed and pushed to the GitHub
+1. `orcax plugin validate .` passes, and the plugin is committed and pushed to the GitHub
    repository whose owner matches `publisher`.
 2. Commit the new `version` in `orca-plugin.json`, then tag that commit and push the tag:
    `git tag -a v1.2.0 -m v1.2.0 && git push origin v1.2.0`.
@@ -727,7 +733,7 @@ each release to an exact commit and file hash, so Orca refuses bytes the catalog
 for. Plugins in Orca's official and community catalogs must follow the
 [plugin listing policy](plugin-listing-policy.md), starting with being free to install and use.
 
-1. Commit the plugin and run `orca plugin release-entry .` in its directory (or
+1. Commit the plugin and run `orcax plugin release-entry .` in its directory (or
    `pnpm validate:plugin path/to/plugin` from an Orca checkout). It prints the
    release entry for `HEAD`: version, full commit SHA, `contentHash`, execution profile, minimum
    Orca, contribution summary, capabilities and file types, plus the `source.path` when the plugin

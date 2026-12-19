@@ -7,19 +7,16 @@ import {
 } from '../../../shared/plugins/installation/plugin-install-lockfile'
 import {
   PLUGIN_MANIFEST_FILENAME,
-  parseHostPluginManifest,
-  parsePluginManifest,
   qualifiedPluginKey,
   type PluginManifest
 } from '../../../shared/plugins/manifest/plugin-manifest'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
-import { satisfiesOrcaEngineRange } from '../../../shared/plugins/manifest/plugin-manifest-engine-range'
 import {
   localPluginPublisher,
   withPluginPublisher
 } from '../../../shared/plugins/installation/plugin-publisher-derivation'
 import { splitQualifiedPluginKey } from '../../../shared/plugins/catalog/plugin-marketplace'
-import { pluginManifestCompatibilityError } from '../../../shared/plugins/manifest/plugin-manifest-compatibility'
+import { readOrcaPluginManifest } from '../../../shared/plugins/compatibility/orca-plugin-adapter'
 import {
   fingerprintPluginConsent,
   hasDeclarativePluginContributions,
@@ -118,26 +115,19 @@ async function readManifestDir(
       isDev
     }
   }
-  // Why strict for dev trees: they are the author's working copy, so authoring errors belong there.
-  const parsed = isDev ? parsePluginManifest(raw) : parseHostPluginManifest(raw)
-  if (!parsed.ok) {
-    const incompatible = pluginManifestCompatibilityError(raw, hostVersion)
-    return { rootDir, error: incompatible ?? `invalid manifest: ${parsed.error}`, isDev }
+  const parsed = readOrcaPluginManifest(raw, isDev ? 'authoring' : 'installed', hostVersion)
+  if (!('manifest' in parsed)) {
+    return { rootDir, error: parsed.error, isDev }
   }
   const manifest = withPluginPublisher(
     parsed.manifest,
     installedPublisher ?? localPluginPublisher(parsed.manifest.publisher)
   )
   const pluginKey = qualifiedPluginKey(manifest)
-  logPluginManifestWarnings(rootDir, pluginKey, parsed.warnings ?? [])
-  if (!satisfiesOrcaEngineRange(hostVersion, manifest.engines.orca)) {
-    return {
-      pluginKey,
-      rootDir,
-      error: `requires Orca ${manifest.engines.orca} (this is ${hostVersion})`,
-      isDev
-    }
+  if (!parsed.ok) {
+    return { rootDir, pluginKey, error: parsed.error, isDev }
   }
+  logPluginManifestWarnings(rootDir, pluginKey, parsed.warnings ?? [])
   const artifacts = await validateDeclaredPluginArtifacts(rootDir, manifest, {
     allowCaseMismatch: !isDev
   })

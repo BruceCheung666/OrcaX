@@ -13,7 +13,7 @@ import {
   requirePluginPathArg,
   resolveLocalPluginPath
 } from '../plugin-cli-output'
-import { writePluginTypeFiles } from './plugin-type-files'
+import { PLUGIN_TYPES_DIR, writePluginTypeFiles } from './plugin-type-files'
 import { findPluginTestFiles, runPluginTests } from './plugin-test-runner'
 import { checkPluginPanels, formatPluginPanelCheck } from './plugin-panel-check'
 import { checkPluginEditors, formatPluginEditorCheck } from './plugin-editor-check'
@@ -111,9 +111,9 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
       { ...created, validation: report },
       [
         `Created ${created.pluginKey} from the ${template} template in ${created.path}`,
-        ...created.files.map((file) => `  ${file}`),
+        `  ${created.files.length} project files`,
         ...(created.typeFiles.length > 0
-          ? [`  ${created.typeFiles.join(', ')} (generated typings, ignored by Git)`]
+          ? [`  ${created.typeFiles.length} generated files for type checking (ignored by Git)`]
           : []),
         ...formatGrants(report),
         `Next: ${resolveInvokedCliCommand()} plugin dev load <dir>`
@@ -135,9 +135,8 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
       ctx,
       { path: dir, files },
       [
-        `Wrote OrcaX plugin typings into ${dir}:`,
-        ...files.map((file) => `  ${file}`),
-        'Extend them from tsconfig.json: { "extends": "./.orca/types/tsconfig.json" }'
+        `Wrote ${files.length} files for plugin type checking in ${dir}`,
+        `Extend them from tsconfig.json: { "extends": "./${PLUGIN_TYPES_DIR}/tsconfig.json" }`
       ].join('\n')
     )
   },
@@ -191,7 +190,7 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
     ])
     const failed = [...panels, ...editors].some((check) => check.issues.length > 0)
     const text = [
-      `${report.file}: ok`,
+      `${report.path} (${report.kind}): ok`,
       ...panels.flatMap(formatPluginPanelCheck),
       ...editors.flatMap(formatPluginEditorCheck),
       ...(panels.length === 0 && editors.length === 0
@@ -213,7 +212,7 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
       ctx,
       report,
       [
-        `${report.file}: ok`,
+        `${report.path} (${report.kind}): ok`,
         ...(report.warnings ?? []).map((warning) => `warning: ${warning}`),
         ...formatGrants(report)
       ].join('\n')

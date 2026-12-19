@@ -1,4 +1,3 @@
-import { pluginHostVersion } from '../../../../../shared/plugins/installation/plugin-host-version'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 function isBackShortcut(event: KeyboardEvent): boolean {
@@ -163,39 +162,4 @@ export function usePluginPageNavigation(
     [onNavigate]
   )
   return { openKey, previousKey: history.at(-2) ?? null, open, back, toCatalog, leave }
-}
-
-// Share the running app's version across a held-update toast and its Details dialog.
-let versionRequest: Promise<string> | undefined
-
-export function readOrcaVersion(): Promise<string> {
-  versionRequest ??= window.api.updater
-    .getVersion()
-    .then(pluginHostVersion)
-    .catch((error: unknown) => {
-      versionRequest = undefined
-      throw error
-    })
-  return versionRequest
-}
-
-/** The version plugins are gated against, for "Needs Orca X" checks; null until known. Why not
- *  the raw app version: main gates on pluginHostVersion, and a development build's package version
- *  lags the fields it already reads, so the two must agree. */
-export function useOrcaVersion(): string | null {
-  const [version, setVersion] = useState<string | null>(null)
-  useEffect(() => {
-    let stale = false
-    void readOrcaVersion()
-      .then((value) => {
-        if (!stale) {
-          setVersion(value)
-        }
-      })
-      .catch(() => undefined)
-    return () => {
-      stale = true
-    }
-  }, [])
-  return version
 }

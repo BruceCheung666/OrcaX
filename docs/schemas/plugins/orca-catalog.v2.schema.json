@@ -24,7 +24,7 @@
       "description": "Catalog display name.",
       "x-orca-since": "1.4.245",
       "examples": [
-        "Orca Plugins"
+        "OrcaX Plugins"
       ]
     },
     "owner": {
@@ -61,7 +61,7 @@
         "id": {
           "type": "string",
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\.[a-z0-9]+(?:-[a-z0-9]+)*$",
-          "description": "`<publisher>.<id>`: the publisher is the repository owner, lowercased (Orca installs under this key, whatever the manifest's deprecated `publisher` says), and the id is the manifest's `id`. Each half is at most 64 characters, and the reserved names `constructor` and `prototype` are refused.",
+          "description": "`<publisher>.<id>`: the publisher is the repository owner, lowercased (OrcaX installs under this key, whatever the manifest's deprecated `publisher` says), and the id is the manifest's `id`. Each half is at most 64 characters, and the reserved names `constructor` and `prototype` are refused.",
           "x-orca-since": "1.4.245",
           "examples": [
             "acme.gleam-syntax"
@@ -207,7 +207,7 @@
         "minimumOrca": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
-          "description": "The manifest's `engines.orca` without `>=`. Older Orca lists the plugin but will not install it.",
+          "description": "Minimum plugin engine version from `engines.orca`, without `>=`. Older engines can list the plugin but cannot install this release.",
           "x-orca-since": "1.4.245",
           "examples": [
             "1.4.245"
@@ -587,7 +587,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 160,
-          "description": "What the item is called in Orca.",
+          "description": "What the item is called in OrcaX.",
           "x-orca-since": "1.4.245",
           "examples": [
             "Dusk"
@@ -605,7 +605,7 @@
         "kind",
         "name"
       ],
-      "description": "One thing the release adds to Orca."
+      "description": "One thing the release adds to OrcaX."
     }
   }
 }

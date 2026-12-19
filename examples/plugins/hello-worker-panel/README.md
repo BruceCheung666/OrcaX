@@ -7,7 +7,7 @@ own UI, so it runs as a full-access (`trusted-worker`) plugin. Orca transpiles `
 `./todos` resolved to their files).
 
 ```sh
-orca plugin dev load .   # also writes .orca/types, the typings tsconfig.json extends
+orcax plugin dev load .   # also writes .orca/types, the typings tsconfig.json extends
 npx tsc -p .             # optional type check
 ```
 

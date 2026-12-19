@@ -8,6 +8,8 @@ import {
   readPluginLockfile,
   removeInstalledPlugin
 } from './plugin-install'
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
+import { discoverPlugins } from '../discovery/plugin-discovery'
 import { PluginService } from '../plugin-service'
 import { listPluginsForClients } from '../discovery/plugin-client-list'
 import { readPluginCurrentPointer } from './plugin-current-pointer'
@@ -39,7 +41,7 @@ async function tempRoot(prefix: string): Promise<string> {
 
 async function writePluginSource(
   root: string,
-  options: { id?: string; panelEntry?: string; includePanel?: boolean } = {}
+  options: { id?: string; panelEntry?: string; includePanel?: boolean; engine?: string } = {}
 ): Promise<void> {
   const panelEntry = options.panelEntry ?? 'panel.html'
   await writeFile(
@@ -50,7 +52,7 @@ async function writePluginSource(
       publisher: 'samples',
       name: 'Demo',
       version: '1.0.0',
-      engines: { orca: '>=1.0.0' },
+      engines: { orca: options.engine ?? '>=1.0.0' },
       pluginApi: 1,
       contributes: {
         panels: [{ id: 'panel', title: 'Panel', entry: panelEntry }],
@@ -73,6 +75,26 @@ afterEach(async () => {
 })
 
 describe('installPluginFromLocalPath', () => {
+  it('preserves the active plugin and its approval identity when an update needs a newer engine', async () => {
+    const pluginsDir = await tempRoot('plugins-')
+    const sourcePath = await tempRoot('source-')
+    const hostVersion = ORCA_PLUGIN_COMPATIBILITY_VERSION
+    const install = () => installPluginFromLocalPath({ pluginsDir, sourcePath, hostVersion })
+    const discover = () => discoverPlugins({ pluginsDir, hostVersion, devPluginPaths: [] })
+    await writePluginSource(sourcePath, { engine: '>=1.4.311' })
+    expect(await install()).toMatchObject({ ok: true, pluginKey: 'samples.demo' })
+    const before = await discover()
+    expect(before).toMatchObject([
+      { pluginKey: 'samples.demo', consentFingerprint: expect.any(String) }
+    ])
+    const lock = await readPluginLockfile(pluginsDir)
+
+    await writePluginSource(sourcePath, { engine: '>=9.0.0' })
+    expect(await install()).toMatchObject({ ok: false, error: expect.stringContaining('>=9.0.0') })
+    expect(await readPluginLockfile(pluginsDir)).toEqual(lock)
+    expect(await discover()).toEqual(before)
+  })
+
   it('lists installed plugins in installation order even when IDs sort differently', async () => {
     const userDataPath = await tempRoot('orca-plugin-order-')
     const firstSource = await tempRoot('orca-plugin-first-')

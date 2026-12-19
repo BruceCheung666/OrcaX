@@ -72,7 +72,7 @@ export const pluginCatalogReleaseSchema = z
       .regex(/^\d+\.\d+\.\d+$/, 'must be an x.y.z version')
       .meta(
         pluginFieldDoc(
-          "The manifest's `engines.orca` without `>=`. Older Orca lists the plugin but will not install it.",
+          'Minimum plugin engine version from `engines.orca`, without `>=`. Older engines can list the plugin but cannot install this release.',
           NEXT,
           [NEXT]
         )

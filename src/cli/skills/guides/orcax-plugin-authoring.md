@@ -14,6 +14,11 @@ description: >-
 `ORCAX` is a placeholder for the executable you resolved in the stub; substitute it before running.
 Pass `--json` to every `ORCAX plugin` command and branch on `error.code`, not on wording.
 
+OrcaX loads Orca plugins directly through its built-in compatibility layer. Keep the original
+`orca-plugin.json`, `engines.orca` range, SDK imports and `window.orca` bridge. Only the CLI
+executable is called `orcax`. The app release number is independent of the plugin engine.
+Use the template’s minimum engine version and raise it only for features the plugin uses.
+
 ## Where things live
 
 - **Your files:** a new folder, ideally its own Git repository, with `orca-plugin.json` at its
@@ -103,7 +108,7 @@ fingerprint OrcaX did not give you. New capabilities or changed commands print a
   build-less entries and leaving out `publisher` need `>=1.4.246`. Ids starting `orca-` are reserved.
 - `plugin validate` also checks each literal `orca.host.call('name')`: an unknown or proposed
   method fails (warns when the plugin feature-detects with `orca.host.has`); one newer than `engines.orca` or
-  wrong for the surface warns. The plugin directory runs it on the latest OrcaX release.
+  wrong for the surface warns. Check the supported engine version in `references/manifest.md`.
 - `update(atom, fn)` takes an updater only; `set(atom, value)` stores a value. Both throw while
   rendering. Components panels have no hooks and no DOM: state lives in atoms.
 - Keyed atoms (`atom('draft', '')`) survive a hot reload; unkeyed ones and module variables reset.

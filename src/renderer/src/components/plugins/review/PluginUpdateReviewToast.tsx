@@ -18,7 +18,7 @@ import {
   requiredNewerOrca,
   type LoadedUpdate
 } from '../state/plugin-update-approval'
-import { useOrcaVersion } from '../state/use-plugin-page-navigation'
+import { ORCA_PLUGIN_COMPATIBILITY_VERSION } from '../../../../../shared/plugins/compatibility/orca-plugin-sdk'
 import { PluginUpdatePublisher, PluginUpdateVersions } from './PluginUpdateIdentity'
 import { PluginUpdateAdditionList } from './PluginUpdateReview'
 import { pluginUpdateAdditions } from './plugin-update-additions'
@@ -159,7 +159,7 @@ export function PluginUpdateReviewToast({
   onResize: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const orcaVersion = useOrcaVersion()
+  const orcaVersion = ORCA_PLUGIN_COMPATIBILITY_VERSION
   const loaded = useLoadedNotices(notices)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)

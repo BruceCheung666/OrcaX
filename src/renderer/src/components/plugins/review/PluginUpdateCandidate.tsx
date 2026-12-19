@@ -307,7 +307,7 @@ export function CandidateRow({
       <p className="text-xs text-status-warning-text">
         {t(
           'auto.components.settings.PluginUpdateAllDialog.needsOrca',
-          'Needs Orca {{value0}} or later',
+          'Needs plugin engine {{value0}} or later',
           { value0: needsOrca }
         )}
       </p>

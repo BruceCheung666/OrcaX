@@ -3,16 +3,14 @@ import { mkdir, realpath, rm } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 import {
   PLUGIN_MANIFEST_FILENAME,
-  parseHostPluginManifest,
   qualifiedPluginKey,
-  satisfiesOrcaEngineRange,
   type PluginManifest,
   type PluginManifestWithPublisher
 } from '../../../shared/plugins/manifest/plugin-manifest'
 import { withPluginPublisher } from '../../../shared/plugins/installation/plugin-publisher-derivation'
 import { splitQualifiedPluginKey } from '../../../shared/plugins/catalog/plugin-marketplace'
 import { releaseAuthorRepository } from '../../../shared/plugins/catalog/plugin-repository-link'
-import { pluginManifestCompatibilityError } from '../../../shared/plugins/manifest/plugin-manifest-compatibility'
+import { readOrcaPluginManifest } from '../../../shared/plugins/compatibility/orca-plugin-adapter'
 import { fingerprintPluginConsent } from '../../../shared/plugins/approval/plugin-consent-fingerprint'
 import {
   pluginCatalogReleaseError,
@@ -66,16 +64,9 @@ async function readInstallManifest(
       error: `unreadable ${PLUGIN_MANIFEST_FILENAME}: ${error instanceof Error ? error.message : String(error)}`
     }
   }
-  const parsed = parseHostPluginManifest(raw)
+  const parsed = readOrcaPluginManifest(raw, 'installed', hostVersion)
   if (!parsed.ok) {
-    const incompatible = pluginManifestCompatibilityError(raw, hostVersion)
-    return { ok: false, error: incompatible ?? `invalid manifest: ${parsed.error}` }
-  }
-  if (!satisfiesOrcaEngineRange(hostVersion, parsed.manifest.engines.orca)) {
-    return {
-      ok: false,
-      error: `plugin requires Orca ${parsed.manifest.engines.orca} (this is ${hostVersion})`
-    }
+    return { ok: false, error: parsed.error }
   }
   return { ok: true, manifest: parsed.manifest }
 }

@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_SDK } from '../../../shared/plugins/compatibility/orca-plugin-sdk'
 import {
   COMMON_FILES,
   json,
@@ -59,7 +60,7 @@ export function components(input: PluginTemplateInput): PluginTemplate {
     description:
       'Right-sidebar panel written in TSX with OrcaX components, no build step (needs --approve to load)',
     files: {
-      'orca-plugin.json': manifest(input, 'A sidebar panel built from OrcaX components.', {
+      [ORCA_PLUGIN_SDK.manifest]: manifest(input, 'A sidebar panel built from OrcaX components.', {
         execution: 'sandboxed-ui',
         pluginApi: 1,
         contributes: {

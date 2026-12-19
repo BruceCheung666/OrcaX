@@ -1531,7 +1531,8 @@
     "general": {
       "about": {
         "title": "Actualizaciones",
-        "version": "Orca {{version}}"
+        "version": "Orca {{version}}",
+        "pluginCompatibility": "Compatibilidad de plugins: {{upstream}} {{version}}"
       },
       "openInMenu": {
         "keyword": {
@@ -14456,7 +14457,7 @@
         "pluginError": {
           "installManifestMissing": "Selecciona la carpeta raíz del complemento con un manifiesto legible.",
           "installManifestInvalid": "El manifiesto no es válido. Pide al autor que lo corrija.",
-          "incompatible": "Este plugin requiere otra versión de Orca.",
+          "incompatible": "El motor de plugins actual no admite esta versión del plugin.",
           "installUnsafePath": "El plugin contiene una ruta de archivo o un enlace simbólico no seguros y no se instaló.",
           "installLimit": "El plugin supera los límites de tamaño o cantidad de archivos de Orca.",
           "installGit": "No se pudo obtener esta revisión de Git. Revisa la URL, el #ref y el acceso.",
@@ -15519,14 +15520,14 @@
           "stoppedTitle": "Detenido tras un error",
           "stoppedBody": "Siguió fallando. Reinicia para volver a intentarlo.",
           "invalidTitle": "Orca no puede cargar este plugin",
-          "needsOrcaTitle": "Requiere Orca {{value0}} o posterior",
-          "needsOrcaBody": "Tienes Orca {{value0}}.",
+          "needsOrcaTitle": "Requiere el motor de plugins {{value0}} o posterior",
+          "needsOrcaBody": "La versión actual del motor de plugins es {{value0}}.",
           "back": "Plugins",
           "info": "Información",
           "version": "Versión",
           "latest": "Más reciente",
           "requires": "Requiere",
-          "requiresValue": "Orca {{value0}} o posterior",
+          "requiresValue": "Motor de plugins {{value0}} o posterior",
           "categories": "Categorías",
           "pluginId": "ID del plugin",
           "repository": "Repositorio",
@@ -15583,7 +15584,7 @@
           "updateAvailable": "actualización {{value0}} disponible",
           "updateLabel": "Actualizar {{value0}} a {{value1}}",
           "update": "Actualizar a {{value0}}",
-          "needsOrca": "Requiere Orca {{value0}}",
+          "needsOrca": "Requiere el motor de plugins {{value0}}",
           "rollbackTo": "Volver a {{value0}}…",
           "copyContentHash": "Copiar hash del contenido",
           "reviewUpdate": "Revisar actualización",
@@ -15621,7 +15622,7 @@
           "close": "Cerrar",
           "retry": "Reintentar",
           "updated": "Actualizado",
-          "needsOrca": "Requiere Orca {{value0}} o posterior",
+          "needsOrca": "Requiere el motor de plugins {{value0}} o posterior",
           "current": "Ya instalado",
           "allAccess": "Ver todo el acceso",
           "newCommands": "Comandos",
