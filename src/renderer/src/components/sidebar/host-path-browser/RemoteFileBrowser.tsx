@@ -8,7 +8,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LoaderCircle, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
-import { filterEntries, type DirEntry } from './remote-file-browser-entry-actions'
+import { filterEntries, isPathMode, type DirEntry } from './remote-file-browser-entry-actions'
 import { RemoteFileBrowserBreadcrumbs } from './RemoteFileBrowserBreadcrumbs'
 import { RemoteFileBrowserEntryList } from './RemoteFileBrowserEntryList'
 import { initialRemoteFileBrowserHighlight } from './remote-file-browser-highlight'
@@ -27,6 +27,7 @@ type RemoteFileBrowserProps = (
   | { runtimeEnvironmentId: string; targetId?: never }
 ) & {
   initialPath?: string
+  purpose?: 'project' | 'member'
   onSelect: (path: string) => void
   onCancel: () => void
 }
@@ -38,6 +39,7 @@ export function RemoteFileBrowser({
   targetId,
   runtimeEnvironmentId,
   initialPath = '~',
+  purpose = 'project',
   onSelect,
   onCancel
 }: RemoteFileBrowserProps): React.JSX.Element {
@@ -49,6 +51,7 @@ export function RemoteFileBrowser({
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
   const [fileHint, setFileHint] = useState(false)
+  const [clickPending, setClickPending] = useState(false)
   // Tied to the list, preview and text it was moved on, so any new listing, preview or keystroke starts
   // from its own default (a cached listing reappears as the same array; a typed path waits on a debounce).
   const [highlight, setHighlight] = useState<{
@@ -153,6 +156,11 @@ export function RemoteFileBrowser({
   // Invalidate preview generations on navigation so stale reads cannot overwrite committed state.
   const navigate = useCallback(
     (dirPath: string) => {
+      if (clickTimerRef.current) {
+        clearTimeout(clickTimerRef.current)
+        clickTimerRef.current = null
+        setClickPending(false)
+      }
       setFilter('')
       resetPreviewForNavigation()
       clearFileHint()
@@ -226,8 +234,10 @@ export function RemoteFileBrowser({
       if (clickTimerRef.current) {
         clearTimeout(clickTimerRef.current)
       }
+      setClickPending(true)
       clickTimerRef.current = setTimeout(() => {
         clickTimerRef.current = null
+        setClickPending(false)
         if (entry.isDirectory) {
           navigate(joinHostBrowsePath(listParentPath, entry.name, pathFlavor))
         } else {
@@ -246,6 +256,7 @@ export function RemoteFileBrowser({
       if (clickTimerRef.current) {
         clearTimeout(clickTimerRef.current)
         clickTimerRef.current = null
+        setClickPending(false)
       }
       onSelect(joinHostBrowsePath(listParentPath, entry.name, pathFlavor))
     },
@@ -277,8 +288,23 @@ export function RemoteFileBrowser({
   const isPreviewActive = preview !== null
   const showPreviewLoading = isPreviewActive && preview!.loading
 
-  // Disable Select while previewing another path so visible and selected directories cannot disagree.
-  const selectDisabled = loading || (isPreviewActive && filter !== '')
+  // A click waits for a possible double click before committing the new directory.
+  const selectDisabled =
+    loading ||
+    clickPending ||
+    !!error ||
+    !resolvedPath ||
+    (pathFlavor === 'win32' && resolvedPath === '/') ||
+    (purpose === 'member' && (fileHint || filter !== '')) ||
+    (filter !== '' && (isPreviewActive || isPathMode(filter, pathFlavor)))
+  const folderLabel =
+    purpose === 'member'
+      ? resolvedPath
+      : t(
+          'auto.components.sidebar.RemoteFileBrowser.971d85cc84',
+          'Opens as a project on this host · {{value0}}',
+          { value0: resolvedPath }
+        )
 
   return (
     <div ref={setBrowserRootRef} className="flex flex-col gap-2 min-w-0 w-full">
@@ -349,27 +375,27 @@ export function RemoteFileBrowser({
       />
 
       <p
-        className="block text-[10px] text-muted-foreground truncate w-full"
+        className={cn(
+          'block w-full truncate text-2xs text-muted-foreground',
+          purpose === 'member' && !fileHint && 'font-mono'
+        )}
         title={fileHint ? undefined : resolvedPath}
       >
-        {fileHint
-          ? t(
-              'auto.components.sidebar.RemoteFileBrowser.fileHint',
-              "Files can't be opened as a project"
-            )
-          : t(
-              'auto.components.sidebar.RemoteFileBrowser.971d85cc84',
-              'Opens as a project on this host · {{value0}}',
-              { value0: resolvedPath }
-            )}
+        {!fileHint
+          ? folderLabel
+          : purpose === 'member'
+            ? t('settings.project.members.fileHint', 'Choose a repository or folder to add.')
+            : t(
+                'auto.components.sidebar.RemoteFileBrowser.fileHint',
+                "Files can't be opened as a project"
+              )}
       </p>
       <div className="flex items-center justify-end gap-2">
-        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onCancel}>
+        <Button variant="ghost" size="toolbar" onClick={onCancel}>
           {t('auto.components.sidebar.RemoteFileBrowser.f8b1deb1a4', 'Cancel')}
         </Button>
         <Button
-          size="sm"
-          className="h-7 text-xs"
+          size="toolbar"
           onClick={handleSelect}
           disabled={selectDisabled}
           title={resolvedPath}

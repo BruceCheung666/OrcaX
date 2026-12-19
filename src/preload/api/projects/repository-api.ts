@@ -26,6 +26,7 @@ import type {
   ProjectHostSetupResult,
   ProjectHostSetupUpdateArgs,
   ProjectHostSetupUpdateResult,
+  ProjectMemberPathProbe,
   ProjectSecretDeclaration,
   ProjectUpdateArgs
 } from '../../../shared/project/project-types'
@@ -161,12 +162,7 @@ export type ProjectsApi = {
   listSecretBindings: (args: { projectId: string }) => Promise<ProjectSecretBindingSummary[]>
   setSecretBinding: (args: SetProjectSecretBindingArgs) => Promise<ProjectSecretBindingSummary>
   deleteSecretBinding: (args: { projectId: string; name: string }) => Promise<boolean>
-  probeMemberPath: (args: { path: string }) => Promise<{
-    path: string
-    displayName: string
-    kind: 'git' | 'folder'
-    gitRemoteIdentity?: { canonicalKey: string; remoteName: string; remoteUrl: string }
-  }>
+  probeMemberPath: (args: { path: string }) => Promise<ProjectMemberPathProbe>
   checkSecretsReadiness: (args: {
     projectId: string
     declarations: ProjectSecretDeclaration[]

@@ -1136,6 +1136,7 @@
     "project.deleteSecretBinding",
     "project.list",
     "project.listSecretBindings",
+    "project.probeMemberPath",
     "project.readInlineIcons",
     "project.resources",
     "project.setDirectory",

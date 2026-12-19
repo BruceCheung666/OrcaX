@@ -18,6 +18,7 @@ import {
   ProjectHostSetupDelete,
   ProjectHostSetupExistingFolder,
   ProjectHostSetupUpdate,
+  ProjectProbeMemberPath,
   ProjectSecretBindingDelete,
   ProjectSecretBindingSet,
   ProjectSecretBindingsList,
@@ -108,6 +109,17 @@ export const PROJECT_RUNTIME_METHODS = [
     params: ProjectReadInlineIcons,
     handler: ({ ids }, { runtime }) =>
       readCatalogIcons([...runtime.listVisibleRepos(), ...runtime.listProjects()], ids)
+  }),
+  defineMethod({
+    name: 'project.probeMemberPath',
+    ...notShared('workspace'),
+    params: ProjectProbeMemberPath,
+    handler: async ({ path }, context) => {
+      ownerOnly(context, 'Only the host owner can inspect project member paths.')
+      const { probeProjectMemberPath } =
+        await import('../../../workspaces/creation/probe-project-member-path')
+      return probeProjectMemberPath(path)
+    }
   }),
   defineMethod({
     name: 'project.update',

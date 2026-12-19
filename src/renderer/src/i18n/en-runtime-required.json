@@ -3341,9 +3341,6 @@
     "memberBaseBranches": {
       "selected_one": "{{count}} of {{total}}",
       "selected_other": "{{count}} of {{total}}"
-    },
-    "naming": {
-      "projectHint": "Enter a folder name under the default projects directory or an absolute path on this host."
     }
   },
   "perfNotices": {
