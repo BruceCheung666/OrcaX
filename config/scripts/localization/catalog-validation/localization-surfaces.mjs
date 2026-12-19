@@ -27,6 +27,7 @@ const ANTIGRAVITY_SLASH_COMMAND_DESCRIPTIONS_COPY = path.join(
 )
 const NATIVE_CHAT_SHARED_FORMATTERS = [
   path.join('src', 'shared', 'bots', 'bot-memory-updated-note.ts'),
+  path.join('src', 'shared', 'native-chat', 'transcript', 'turns', 'native-chat-activity-copy.ts'),
   path.join('src', 'shared', 'native-chat', 'transcript', 'turns', 'native-chat-duration.ts'),
   path.join(
     'src',

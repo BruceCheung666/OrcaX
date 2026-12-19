@@ -47,7 +47,7 @@ function retryStatusLabel(
   remainingSeconds: number,
   t: Translate = translate
 ): string {
-  const described = describeNativeChatRetryStatus(retry, remainingSeconds)
+  const described = describeNativeChatRetryStatus(retry, remainingSeconds, t)
   const params = {
     ...(described.duration !== undefined ? { duration: described.duration } : {}),
     ...(described.attempt !== undefined ? { attempt: described.attempt } : {}),
@@ -107,7 +107,7 @@ export function NativeChatTurnActivityLine({
   context?: Pick<NativeChatTranscriptRowContext, 'heldTextSession' | 'savesAsRepliesGrow'>
 }): React.JSX.Element {
   const t = useTranslate()
-  const resolved = describeNativeChatActiveTurnLabel(line)
+  const resolved = describeNativeChatActiveTurnLabel(line, t)
   const retryAt = resolved.source === 'retry' ? resolved.retry.retryAt : undefined
   const remainingSeconds = useRetryCountdownSeconds(retryAt)
   const retryTooltip = resolved.source === 'retry' ? resolved.retry.rawMessage : undefined
@@ -147,7 +147,7 @@ export function NativeChatTurnActivityLine({
   }
   const labelClassName =
     resolved.source === 'retry'
-      ? 'min-w-0 truncate tabular-nums text-chat-foreground'
+      ? 'line-clamp-2 min-w-0 whitespace-normal tabular-nums text-chat-foreground'
       : 'min-w-0 truncate text-chat-foreground'
   return (
     <Collapsible open={open} onOpenChange={disclosure.setOpen}>

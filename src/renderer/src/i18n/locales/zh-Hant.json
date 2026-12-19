@@ -24426,6 +24426,23 @@
         "messageTitle": "要傳送這則來自 {{server}} 應用程式的訊息嗎？",
         "messageTrust": "在此聊天中不再對此應用程式詢問"
       },
+      "activity": {
+        "draftingResponse": "正在撰寫回覆",
+        "updatingPlan": "正在更新計畫",
+        "thinkingThroughRequest": "正在分析請求",
+        "runningCommand": "正在執行命令",
+        "editingFiles": "正在編輯檔案",
+        "usingExternalTool": "正在使用外部工具",
+        "reviewingToolResults": "正在查看工具結果",
+        "coordinating": "正在與其他代理程式協作",
+        "searchingWeb": "正在搜尋網頁",
+        "inspectingImage": "正在查看圖片",
+        "generatingImage": "正在產生圖片",
+        "reviewingChanges": "正在審查變更",
+        "processingGuidance": "正在處理工作區指引",
+        "waiting": "正在等待",
+        "waitingDuration": "正在等待 {{duration}}"
+      },
       "duration": {
         "seconds": "{{seconds}} 秒",
         "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒",

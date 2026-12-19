@@ -2461,6 +2461,23 @@
         "notAnsweredStop": "Без ответа до остановки",
         "unread": "Ожидает прочтения"
       },
+      "activity": {
+        "draftingResponse": "Подготовка ответа",
+        "updatingPlan": "Обновление плана",
+        "thinkingThroughRequest": "Обдумывание запроса",
+        "runningCommand": "Выполнение команды",
+        "editingFiles": "Редактирование файлов",
+        "usingExternalTool": "Использование внешнего инструмента",
+        "reviewingToolResults": "Проверка результатов работы инструмента",
+        "coordinating": "Координация с другим агентом",
+        "searchingWeb": "Поиск в интернете",
+        "inspectingImage": "Анализ изображения",
+        "generatingImage": "Генерация изображения",
+        "reviewingChanges": "Проверка изменений",
+        "processingGuidance": "Обработка инструкций рабочего пространства",
+        "waiting": "Ожидание",
+        "waitingDuration": "Ожидание {{duration}}"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}} ч {{minutes}} мин {{seconds}} с",
         "minutesSeconds": "{{minutes}} мин {{seconds}} с",

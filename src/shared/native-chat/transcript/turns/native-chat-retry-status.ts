@@ -1,3 +1,4 @@
+import type { CopyTranslate } from '../../../i18n/english-translate'
 import type { AgentSessionTurnRetryActivity } from '../../../agent-session/agent-session-wire'
 import { formatNativeChatDuration } from './native-chat-duration'
 
@@ -25,7 +26,8 @@ export function remainingNativeChatRetrySeconds(retryAt: number | undefined, now
 
 export function describeNativeChatRetryStatus(
   retry: AgentSessionTurnRetryActivity,
-  remainingSeconds: number
+  remainingSeconds: number,
+  t?: CopyTranslate
 ): {
   key: NativeChatRetryCopyKey
   duration?: string
@@ -56,7 +58,7 @@ export function describeNativeChatRetryStatus(
         : 'serverBusyRetrying'
   return {
     key,
-    ...(hasCountdown ? { duration: formatNativeChatDuration(remainingSeconds) } : {}),
+    ...(hasCountdown ? { duration: formatNativeChatDuration(remainingSeconds, t) } : {}),
     ...(hasAttempts ? { attempt: retry.attempt, maxAttempts: retry.maxAttempts } : {})
   }
 }

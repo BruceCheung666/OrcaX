@@ -24444,6 +24444,23 @@
         "notAnsweredStop": "Not answered before Stop",
         "unread": "Waiting to be read"
       },
+      "activity": {
+        "draftingResponse": "Drafting a response",
+        "updatingPlan": "Updating the plan",
+        "thinkingThroughRequest": "Thinking through the request",
+        "runningCommand": "Running a command",
+        "editingFiles": "Editing files",
+        "usingExternalTool": "Using an external tool",
+        "reviewingToolResults": "Reviewing tool results",
+        "coordinating": "Coordinating with another agent",
+        "searchingWeb": "Searching the web",
+        "inspectingImage": "Inspecting an image",
+        "generatingImage": "Generating an image",
+        "reviewingChanges": "Reviewing changes",
+        "processingGuidance": "Processing workspace guidance",
+        "waiting": "Waiting",
+        "waitingDuration": "Waiting for {{duration}}"
+      },
       "duration": {
         "seconds": "{{seconds}}s",
         "minutesSeconds": "{{minutes}}m {{seconds}}s",

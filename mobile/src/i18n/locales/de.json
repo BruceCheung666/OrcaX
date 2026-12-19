@@ -2363,6 +2363,23 @@
         "notAnsweredStop": "Vor dem Stoppen nicht beantwortet",
         "unread": "Noch ungelesen"
       },
+      "activity": {
+        "draftingResponse": "Antwort wird verfasst",
+        "updatingPlan": "Plan wird aktualisiert",
+        "thinkingThroughRequest": "Anfrage wird durchdacht",
+        "runningCommand": "Befehl wird ausgeführt",
+        "editingFiles": "Dateien werden bearbeitet",
+        "usingExternalTool": "Externes Tool wird verwendet",
+        "reviewingToolResults": "Tool-Ergebnisse werden geprüft",
+        "coordinating": "Abstimmung mit einem anderen Agenten",
+        "searchingWeb": "Web wird durchsucht",
+        "inspectingImage": "Bild wird untersucht",
+        "generatingImage": "Bild wird generiert",
+        "reviewingChanges": "Änderungen werden geprüft",
+        "processingGuidance": "Arbeitsbereichsanweisungen werden verarbeitet",
+        "waiting": "Warten",
+        "waitingDuration": "Wartet {{duration}} lang"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}} Std. {{minutes}} Min. {{seconds}} Sek.",
         "minutesSeconds": "{{minutes}} Min. {{seconds}} Sek.",

@@ -2354,6 +2354,23 @@
         "notAnsweredStop": "중지 전 응답 없음",
         "unread": "읽기 대기 중"
       },
+      "activity": {
+        "draftingResponse": "답변 작성 중",
+        "updatingPlan": "계획 업데이트 중",
+        "thinkingThroughRequest": "요청 검토 중",
+        "runningCommand": "명령 실행 중",
+        "editingFiles": "파일 편집 중",
+        "usingExternalTool": "외부 도구 사용 중",
+        "reviewingToolResults": "도구 결과 검토 중",
+        "coordinating": "다른 에이전트와 협업 중",
+        "searchingWeb": "웹 검색 중",
+        "inspectingImage": "이미지 확인 중",
+        "generatingImage": "이미지 생성 중",
+        "reviewingChanges": "변경 사항 검토 중",
+        "processingGuidance": "작업 공간 지침 처리 중",
+        "waiting": "대기 중",
+        "waitingDuration": "{{duration}} 동안 대기 중"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}}시간 {{minutes}}분 {{seconds}}초",
         "minutesSeconds": "{{minutes}}분 {{seconds}}초",

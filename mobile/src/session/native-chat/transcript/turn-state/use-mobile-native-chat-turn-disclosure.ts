@@ -28,12 +28,11 @@ import { mobileNativeChatLiveLinePlacement } from './mobile-native-chat-live-lin
 import { mobileNativeChatSettledReplyActions } from './mobile-native-chat-reply-actions'
 import { structuredAgentTurnOpeningSendPending } from '../../../../../../src/shared/agent-session/view/structured-agent-session-turn-timing'
 import type {
-  MobileNativeChatLiveLine,
   MobileNativeChatTurnDisclosureInput,
   MobileNativeChatTurnDisclosureResult
 } from './mobile-native-chat-turn-disclosure-types'
 
-export type { MobileNativeChatLiveLine }
+export type { MobileNativeChatLiveLine } from './mobile-native-chat-turn-disclosure-types'
 
 const NO_TURN_KEYS: readonly undefined[] = []
 
@@ -46,6 +45,7 @@ export function useMobileNativeChatTurnDisclosure({
   turnJournal = null,
   thinking = false,
   activityText = null,
+  activityVerbatim,
   retry = null,
   stopping = false,
   lineYields = false,
@@ -79,7 +79,7 @@ export function useMobileNativeChatTurnDisclosure({
       unresolvedRowIds: membership.unresolvedRowIds
     }
   }, [enabled, messages, turnJournal])
-  const turnStatuses = useMobileNativeChatTurnStatus({
+  const { active, activeTurnKey, completedByTurn } = useMobileNativeChatTurnStatus({
     turnKeys,
     liveTurnKey,
     enabled,
@@ -91,7 +91,6 @@ export function useMobileNativeChatTurnDisclosure({
     thinking,
     scopeKey
   })
-  const { active, activeTurnKey, completedByTurn } = turnStatuses
   const rows = useMobileNativeChatGeneratedImageAnswers(
     enabled,
     sourceRows,
@@ -136,6 +135,7 @@ export function useMobileNativeChatTurnDisclosure({
         thinking: active?.thinking === true,
         stopping,
         activityText: activeActivityText,
+        activityVerbatim,
         retry: activeRetry,
         messages: rows,
         inLiveWorkingTurn
@@ -143,6 +143,7 @@ export function useMobileNativeChatTurnDisclosure({
     [
       active,
       activeActivityText,
+      activityVerbatim,
       activeRetry,
       gate.working,
       inLiveWorkingTurn,

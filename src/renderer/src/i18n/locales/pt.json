@@ -25735,6 +25735,23 @@
         "messageTitle": "Enviar esta mensagem pelo app {{server}}?",
         "messageTrust": "Não perguntar novamente para este app neste chat"
       },
+      "activity": {
+        "draftingResponse": "Redigindo uma resposta",
+        "updatingPlan": "Atualizando o plano",
+        "thinkingThroughRequest": "Analisando a solicitação",
+        "runningCommand": "Executando um comando",
+        "editingFiles": "Editando arquivos",
+        "usingExternalTool": "Usando uma ferramenta externa",
+        "reviewingToolResults": "Analisando os resultados da ferramenta",
+        "coordinating": "Coordenando com outro agente",
+        "searchingWeb": "Pesquisando na web",
+        "inspectingImage": "Examinando uma imagem",
+        "generatingImage": "Gerando uma imagem",
+        "reviewingChanges": "Revisando alterações",
+        "processingGuidance": "Processando as orientações do espaço de trabalho",
+        "waiting": "Aguardando",
+        "waitingDuration": "Aguardando {{duration}}"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s",
         "minutesSeconds": "{{minutes}}m {{seconds}}s",

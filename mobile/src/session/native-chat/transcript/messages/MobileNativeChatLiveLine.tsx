@@ -119,7 +119,10 @@ export function MobileNativeChatLiveLine({
               <View style={styles.glyph}>
                 <Glyph size={glyphSize} color={colors.textMuted} strokeWidth={2} />
               </View>
-              <Text style={[styles.label, labelType]} numberOfLines={1}>
+              <Text
+                style={[styles.label, labelType]}
+                numberOfLines={resolved.source === 'retry' ? 2 : 1}
+              >
                 {label}
               </Text>
             </MobileNativeChatBreathing>

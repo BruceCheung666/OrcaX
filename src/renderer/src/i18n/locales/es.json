@@ -23629,6 +23629,23 @@
         "messageTitle": "¿Enviar este mensaje desde la aplicación {{server}}?",
         "messageTrust": "No volver a preguntar por esta aplicación en este chat"
       },
+      "activity": {
+        "draftingResponse": "Redactando una respuesta",
+        "updatingPlan": "Actualizando el plan",
+        "thinkingThroughRequest": "Analizando la solicitud",
+        "runningCommand": "Ejecutando un comando",
+        "editingFiles": "Editando archivos",
+        "usingExternalTool": "Usando una herramienta externa",
+        "reviewingToolResults": "Revisando los resultados de la herramienta",
+        "coordinating": "Coordinando con otro agente",
+        "searchingWeb": "Buscando en la web",
+        "inspectingImage": "Examinando una imagen",
+        "generatingImage": "Generando una imagen",
+        "reviewingChanges": "Revisando los cambios",
+        "processingGuidance": "Procesando las instrucciones del espacio de trabajo",
+        "waiting": "Esperando",
+        "waitingDuration": "Esperando {{duration}}"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}} h {{minutes}} min {{seconds}} s",
         "minutesSeconds": "{{minutes}} min {{seconds}} s",

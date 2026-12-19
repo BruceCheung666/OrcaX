@@ -2359,6 +2359,23 @@
         "notAnsweredStop": "停止前に未回答",
         "unread": "未読"
       },
+      "activity": {
+        "draftingResponse": "返信を作成中",
+        "updatingPlan": "計画を更新中",
+        "thinkingThroughRequest": "リクエストについて検討中",
+        "runningCommand": "コマンドを実行中",
+        "editingFiles": "ファイルを編集中",
+        "usingExternalTool": "外部ツールを使用中",
+        "reviewingToolResults": "ツールの結果を確認中",
+        "coordinating": "別の Agent と連携中",
+        "searchingWeb": "ウェブを検索中",
+        "inspectingImage": "画像を確認中",
+        "generatingImage": "画像を生成中",
+        "reviewingChanges": "変更をレビュー中",
+        "processingGuidance": "ワークスペースの指示を処理中",
+        "waiting": "待機中",
+        "waitingDuration": "{{duration}} 待機中"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}}時間 {{minutes}}分 {{seconds}}秒",
         "minutesSeconds": "{{minutes}}分 {{seconds}}秒",

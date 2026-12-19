@@ -1,5 +1,7 @@
 // Shared turn status/copy for desktop translations and direct mobile rendering; platforms own their clocks.
 
+import type { CopyTranslate } from '../../../i18n/english-translate'
+import { formatNativeChatActivity } from './native-chat-activity-copy'
 import type { AgentSessionTurnRetryActivity } from '../../../agent-session/agent-session-wire'
 import type { AgentTurnOutcome } from '../../../agent-status/lifecycle/agent-turn-outcome'
 import { formatNativeChatDuration } from './native-chat-duration'
@@ -35,22 +37,25 @@ export const NATIVE_CHAT_COMPOSER_PLACEHOLDER = 'Ask anything, @ to mention file
 
 /** The turn bar's copy key and duration: the running clock, then the settled one.
  *  Desktop maps this onto `translate`; mobile formats it directly. */
-export function describeNativeChatTurnStatus({
-  workedSeconds,
-  elapsedSeconds,
-  verdict
-}: {
-  workedSeconds?: number | null
-  elapsedSeconds: number
-  /** User Stop/replacement means interrupted; failures mean failed. Crash/quit/eviction cuts use finished wording because a separate notice explains the stop. */
-  verdict?: AgentTurnOutcome
-}): {
+export function describeNativeChatTurnStatus(
+  {
+    workedSeconds,
+    elapsedSeconds,
+    verdict
+  }: {
+    workedSeconds?: number | null
+    elapsedSeconds: number
+    /** User Stop/replacement means interrupted; failures mean failed. Crash/quit/eviction cuts use finished wording because a separate notice explains the stop. */
+    verdict?: AgentTurnOutcome
+  },
+  t?: CopyTranslate
+): {
   key: 'workingFor' | 'workedFor' | 'interruptedAfter' | 'failedAfter'
   duration: string
 } {
   return workedSeconds != null
-    ? { key: settledTurnStatusKey(verdict), duration: formatNativeChatDuration(workedSeconds) }
-    : { key: 'workingFor', duration: formatNativeChatDuration(elapsedSeconds) }
+    ? { key: settledTurnStatusKey(verdict), duration: formatNativeChatDuration(workedSeconds, t) }
+    : { key: 'workingFor', duration: formatNativeChatDuration(elapsedSeconds, t) }
 }
 
 function settledTurnStatusKey(
@@ -75,6 +80,7 @@ function settledTurnStatusKey(
 export type NativeChatLiveTurnIndicator = {
   thinking: boolean
   activityText: string | null
+  activityVerbatim?: boolean
   retry?: AgentSessionTurnRetryActivity | null
   /** A person's Stop is ending the turn. */
   stopping?: boolean
@@ -95,22 +101,27 @@ export type NativeChatActiveTurnLabel =
   | { source: 'compacting' }
 
 /** Label priority: Stop, provider retry, live provider activity, reasoning, the agent awaited. The turn bar owns the clock; share labels across desktop/mobile. */
-export function describeNativeChatActiveTurnLabel({
-  activityText,
-  retry = null,
-  thinking,
-  stopping = false,
-  waitingFor = null,
-  delivering = false
-}: {
-  activityText?: string | null
-  retry?: AgentSessionTurnRetryActivity | null
-  thinking: boolean
-  stopping?: boolean
-  waitingFor?: string | null
-  /** The awaited agent has not taken the message yet. */
-  delivering?: boolean
-}): NativeChatActiveTurnLabel {
+export function describeNativeChatActiveTurnLabel(
+  {
+    activityText,
+    activityVerbatim,
+    retry = null,
+    thinking,
+    stopping = false,
+    waitingFor = null,
+    delivering = false
+  }: {
+    activityText?: string | null
+    activityVerbatim?: boolean
+    retry?: AgentSessionTurnRetryActivity | null
+    thinking: boolean
+    stopping?: boolean
+    waitingFor?: string | null
+    /** The awaited agent has not taken the message yet. */
+    delivering?: boolean
+  },
+  t?: CopyTranslate
+): NativeChatActiveTurnLabel {
   if (stopping) {
     return { source: 'status', key: 'stopping' }
   }
@@ -118,11 +129,14 @@ export function describeNativeChatActiveTurnLabel({
     return { source: 'retry', retry }
   }
   const text = activityText?.trim()
-  if (text === NATIVE_CHAT_COMPACTING_ACTIVITY) {
+  if (!activityVerbatim && text === NATIVE_CHAT_COMPACTING_ACTIVITY) {
     return { source: 'compacting' }
   }
   if (text) {
-    return { source: 'activity', text }
+    return {
+      source: 'activity',
+      text: t && !activityVerbatim ? formatNativeChatActivity(text, t) : text
+    }
   }
   if (thinking) {
     return { source: 'status', key: 'thinking' }
@@ -132,7 +146,7 @@ export function describeNativeChatActiveTurnLabel({
     : { source: 'status', key: 'working' }
 }
 
-/** The live tail line's label in English. For platforms without i18n (mobile). */
+/** The live tail line's label in English. */
 export function formatNativeChatActiveTurnLabel(
   input: Parameters<typeof describeNativeChatActiveTurnLabel>[0]
 ): string {
@@ -151,7 +165,7 @@ export function formatNativeChatActiveTurnLabel(
           : NATIVE_CHAT_TURN_STATUS_COPY[label.key]
 }
 
-/** Resolve the turn bar's label in English. For platforms without i18n (mobile). */
+/** Resolve the turn bar's label in English. */
 export function formatNativeChatTurnStatusLabel(input: {
   workedSeconds?: number | null
   elapsedSeconds: number

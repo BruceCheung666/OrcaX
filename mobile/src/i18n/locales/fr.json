@@ -2426,6 +2426,23 @@
         "notAnsweredStop": "Sans réponse avant l’arrêt",
         "unread": "En attente de lecture"
       },
+      "activity": {
+        "draftingResponse": "Rédaction d’une réponse",
+        "updatingPlan": "Mise à jour du plan",
+        "thinkingThroughRequest": "Analyse de la demande",
+        "runningCommand": "Exécution d’une commande",
+        "editingFiles": "Modification de fichiers",
+        "usingExternalTool": "Utilisation d’un outil externe",
+        "reviewingToolResults": "Examen des résultats de l’outil",
+        "coordinating": "Coordination avec un autre agent",
+        "searchingWeb": "Recherche sur le Web",
+        "inspectingImage": "Examen d’une image",
+        "generatingImage": "Génération d’une image",
+        "reviewingChanges": "Examen des modifications",
+        "processingGuidance": "Traitement des consignes de l’espace de travail",
+        "waiting": "En attente",
+        "waitingDuration": "Attente de {{duration}}"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}} h {{minutes}} min {{seconds}} s",
         "minutesSeconds": "{{minutes}} min {{seconds}} s",

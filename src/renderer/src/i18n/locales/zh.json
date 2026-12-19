@@ -23227,6 +23227,23 @@
         "notAnsweredStop": "停止前未回复",
         "unread": "等待读取"
       },
+      "activity": {
+        "draftingResponse": "正在撰写回复",
+        "updatingPlan": "正在更新计划",
+        "thinkingThroughRequest": "正在分析请求",
+        "runningCommand": "正在运行命令",
+        "editingFiles": "正在编辑文件",
+        "usingExternalTool": "正在使用外部工具",
+        "reviewingToolResults": "正在查看工具结果",
+        "coordinating": "正在与其他智能体协作",
+        "searchingWeb": "正在搜索网页",
+        "inspectingImage": "正在查看图片",
+        "generatingImage": "正在生成图片",
+        "reviewingChanges": "正在审查更改",
+        "processingGuidance": "正在处理工作区指引",
+        "waiting": "正在等待",
+        "waitingDuration": "正在等待 {{duration}}"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}} 小时 {{minutes}} 分 {{seconds}} 秒",
         "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒",

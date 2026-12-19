@@ -24409,6 +24409,23 @@
         "messageTitle": "{{server}} uygulamasından bu mesaj gönderilsin mi?",
         "messageTrust": "Bu sohbette bu uygulama için tekrar sorma"
       },
+      "activity": {
+        "draftingResponse": "Yanıt hazırlanıyor",
+        "updatingPlan": "Plan güncelleniyor",
+        "thinkingThroughRequest": "İstek değerlendiriliyor",
+        "runningCommand": "Komut çalıştırılıyor",
+        "editingFiles": "Dosyalar düzenleniyor",
+        "usingExternalTool": "Harici araç kullanılıyor",
+        "reviewingToolResults": "Araç sonuçları inceleniyor",
+        "coordinating": "Başka bir ajanla iş birliği yapılıyor",
+        "searchingWeb": "Web’de arama yapılıyor",
+        "inspectingImage": "Görsel inceleniyor",
+        "generatingImage": "Görsel oluşturuluyor",
+        "reviewingChanges": "Değişiklikler inceleniyor",
+        "processingGuidance": "Çalışma alanı yönergeleri işleniyor",
+        "waiting": "Bekleniyor",
+        "waitingDuration": "{{duration}} bekleniyor"
+      },
       "duration": {
         "hoursMinutesSeconds": "{{hours}} sa {{minutes}} dk {{seconds}} sn",
         "minutesSeconds": "{{minutes}} dk {{seconds}} sn",
