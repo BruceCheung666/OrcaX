@@ -94,7 +94,11 @@ export function useTabAgentMenuLaunch({
         agent,
         ...(row.codexProfile
           ? {
-              sessionOptions: { codexProfileId: row.codexProfile.id, model: row.codexProfile.model }
+              sessionOptions: {
+                ...draft?.choices.options,
+                codexProfileId: row.codexProfile.id,
+                model: draft?.choices.model ?? row.codexProfile.model
+              }
             }
           : draft
             ? agentPickerFreshLaunchInputs(

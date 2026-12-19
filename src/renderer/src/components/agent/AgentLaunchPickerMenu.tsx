@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ComponentProps, type Ref } from 'react'
-import { CodexProfileMenuRows, codexProfileMenuRows } from './launch-menu/CodexProfileMenuRows'
+import { codexProfileEntry, codexProfileMenuRows } from './launch-menu/CodexProfileMenuRows'
 import { useAppStore } from '@/store/index'
 import { agentPickerDraftTargetAlive } from './agent-picker-draft-liveness'
 import { Input } from '@/components/ui/input'
@@ -113,16 +113,8 @@ export function AgentLaunchPickerMenu({
   const setups = setupDisabled ? [] : searchAgentPickerSetups(entries, query)
   const zeroReady = !query.trim() && isAgentMenuZeroReady(model)
   const visible = zeroReady ? [] : listAgentPickerEntries(entries, query, [value?.agent, agent])
-  const profileRows = mode !== 'select' ? codexProfileMenuRows(model, query) : []
-  const profiles =
-    model && profileRows.length ? (
-      <CodexProfileMenuRows
-        model={model}
-        rows={profileRows}
-        disabled={disabled}
-        runLaunch={runLaunch}
-      />
-    ) : null
+  const codex = mode !== 'select' && entries.find((entry) => entry.agent === 'codex')
+  const profileRows = codex ? codexProfileMenuRows(model, query) : []
   // Filtering changes presentation; an active owner survives its result row disappearing.
   if (activeSetup) {
     const entry = entries.find((entry) => entry.agent === activeSetup.agent)
@@ -160,8 +152,29 @@ export function AgentLaunchPickerMenu({
   // Why: a query naming an agent ("codex") should surface that agent before other agents' model setups.
   const firstEntry = showBlankTerminal ? undefined : visible.find(enabled)
   const firstSetup =
-    showBlankTerminal || firstEntry ? undefined : setups.find((setup) => enabled(setup.entry))
+    showBlankTerminal || firstEntry || profileRows.length
+      ? undefined
+      : setups.find((setup) => enabled(setup.entry))
   const showSearchDefault = searchFocused && query.trim().length > 0
+  const profiles =
+    codex &&
+    profileRows.map((row) => (
+      <AgentPickerMenuRow
+        key={row.codexProfile.id}
+        entry={codexProfileEntry(codex, row)}
+        searchDefault={
+          showSearchDefault && !firstEntry && !showBlankTerminal && row === profileRows[0]
+        }
+        draftScope={draftScope}
+        openSetup={openSetup}
+        onSetupOpenChange={setActiveSetup}
+        disabled={disabled}
+        setupDisabled={setupDisabled}
+        terminalBlocked={terminalBlocked}
+        runLaunch={runLaunch}
+        onSelectAgent={onSelectAgent}
+      />
+    ))
   const shownChoices = (choices ?? []).filter(
     (choice) => !query.trim() || choiceMatches(choice, query)
   )

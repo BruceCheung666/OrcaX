@@ -23,10 +23,8 @@ import {
   launchAgentPickerDraft
 } from '../../../../shared/agent-launch/picker/agent-launch-picker-authority'
 import { retireAgentPickerSetups } from './agent-launch-picker-retirement'
-import {
-  launchDraftSource,
-  nativeChatLaunchPromptDraftScopeKey
-} from '../native-chat/drafts/native-chat-launch-draft-source'
+import { agentLaunchPromptScopeKey } from './agent-launch-prompt-scope'
+import { launchDraftSource } from '../native-chat/drafts/native-chat-launch-draft-source'
 import { subscribeToNativeChatComposerDraft } from '../native-chat/drafts/native-chat-composer-draft-store'
 import { writeLaunchSetupOptions } from '../native-chat/drafts/native-chat-composer-draft-memory'
 
@@ -91,11 +89,7 @@ export function useAgentPickerSetup({
   const currentSurface = surface ?? initial?.surface
   const [version, publish] = useReducer((value: number) => value + 1, 0)
   const key = JSON.stringify([entry.draftTarget?.key, entry.agent, draftId])
-  const launchKey = nativeChatLaunchPromptDraftScopeKey(
-    entry.worktreeId ?? '',
-    entry.agent,
-    entry.rows[0]?.executionHostId ?? 'local'
-  )
+  const launchKey = agentLaunchPromptScopeKey(entry)
   const originalPreset = useMemo(
     () =>
       preset ??

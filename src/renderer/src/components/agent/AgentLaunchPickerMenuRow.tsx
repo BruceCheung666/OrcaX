@@ -28,6 +28,7 @@ function pickerLaunchRow(entry: AgentPickerEntry, surface: AgentPickerSurface): 
   return {
     agent: entry.agent,
     kind: surface === 'chat' ? 'chat' : 'cli',
+    codexProfile: entry.rows[0]?.codexProfile,
     executionHostId: entry.rows[0]?.executionHostId
   }
 }

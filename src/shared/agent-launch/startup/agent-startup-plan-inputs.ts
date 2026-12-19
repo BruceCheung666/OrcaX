@@ -99,6 +99,9 @@ export function resolveAgentStartupPlanInputs(args: {
     sessionOptions: profile
       ? {
           model: selectedCodexModel(profile, sessionOptions?.model),
+          ...(typeof sessionOptions?.serviceTier === 'string'
+            ? { serviceTier: sessionOptions.serviceTier }
+            : {}),
           ...(typeof sessionOptions?.effort === 'string' ? { effort: sessionOptions.effort } : {})
         }
       : sessionOptions,

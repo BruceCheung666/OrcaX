@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import { useState } from 'react'
 import { Terminal } from 'lucide-react'
 import {
@@ -15,98 +16,17 @@ import type {
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-
-const level = (value: string, label: string) => ({ value, label })
-const CLAUDE_EFFORTS = [
-  level('low', 'Low'),
-  level('medium', 'Medium'),
-  level('high', 'High'),
-  level('xhigh', 'Extra high'),
-  level('max', 'Max')
-]
-const CODEX_EFFORTS = CLAUDE_EFFORTS.slice(0, 4)
-
-function model(
-  id: string,
-  label: string,
-  efforts: AgentSessionModelOption['efforts'],
-  extra: Partial<AgentSessionModelOption> = {}
-): AgentSessionModelOption {
-  return { id, label, isDefault: false, efforts, defaultEffort: 'medium', ...extra }
-}
-
-function entry(
-  agent: TuiAgent,
-  label: string,
-  surfaces: AgentPickerEntry['surfaces'],
-  models: AgentSessionModelOption[] = []
-): AgentPickerEntry {
-  return {
-    agent,
-    label,
-    rows: [
-      surfaces.includes('terminal')
-        ? { kind: 'cli', agent, ...(surfaces.includes('chat') ? { chat: true as const } : {}) }
-        : { kind: 'chat-unavailable', agent, reason: 'not-installed' }
-    ],
-    surfaces,
-    defaultSurface: 'terminal',
-    terminal: {},
-    structured: {},
-    catalog: models.length
-      ? { origin: 'probe', fetchedAt: 1, listingNamesConfiguredModel: true, models }
-      : { origin: 'unknown' },
-    catalogRead: 'settled'
-  }
-}
-
-const claudeModels = [
-  model('claude-opus-5-5', 'Opus 5.5', CLAUDE_EFFORTS, {
-    isDefault: true,
-    supportsFastMode: true
-  }),
-  model('claude-sonnet-5-5', 'Sonnet 5.5', CLAUDE_EFFORTS, { supportsFastMode: true }),
-  model('claude-fable-5', 'Fable 5', CLAUDE_EFFORTS),
-  model('claude-haiku-5-5', 'Haiku 5.5', CLAUDE_EFFORTS.slice(0, 3))
-]
-const fastTier = [{ value: 'fast', label: 'Fast' }]
-const codexModels = [
-  ['gpt-6.1-sol', 'GPT-6.1-Sol'],
-  ['gpt-6.1-terra', 'GPT-6.1-Terra'],
-  ['gpt-6-astra', 'GPT-6-Astra'],
-  ['gpt-6-luna', 'GPT-6-Luna'],
-  ['gpt-6-sol', 'GPT-6-Sol'],
-  ['gpt-5.6-sol', 'GPT-5.6-Sol'],
-  ['gpt-5.6-terra', 'GPT-5.6-Terra'],
-  ['gpt-5.6-luna', 'GPT-5.6-Luna'],
-  ['gpt-5.5', 'GPT-5.5']
-].map(([id, label], index) =>
-  model(id, label, CODEX_EFFORTS, { isDefault: index === 0, serviceTiers: fastTier })
-)
-
-const ENTRIES: AgentPickerEntry[] = [
-  entry('claude', 'Claude', ['chat', 'terminal'], claudeModels),
-  entry('claude-agent-teams', 'Claude agent teams', ['terminal'], claudeModels),
-  entry('codex', 'Codex', ['chat', 'terminal'], codexModels),
-  entry('grok', 'Grok', ['terminal']),
-  entry('opencode', 'OpenCode', []),
-  entry('gemini', 'Gemini', ['terminal'])
-]
-
-function menuModel(entries: AgentPickerEntry[]): NewTabAgentMenuModel {
-  return {
-    state: 'settled',
-    rows: entries.flatMap((row) => row.rows),
-    detection: {
-      detectedIds: entries.map((row) => row.agent),
-      isLoading: false,
-      isRefreshing: false,
-      detectionFailed: false,
-      needsServerUpdate: false,
-      refresh: async () => entries.map((row) => row.agent)
-    }
-  }
-}
+import {
+  level,
+  CLAUDE_EFFORTS,
+  model,
+  entry,
+  claudeModels,
+  fastTier,
+  codexModels,
+  ENTRIES,
+  menuModel
+} from './agent-launch-picker-fixture-models'
 
 const MODEL = menuModel(ENTRIES)
 
@@ -315,14 +235,20 @@ export const dropdownBlankTerminalCurrent = defineFixture({
 })
 
 /** The + menu: hovering an agent row opens the same card, without tabs, over the prompt and Launch. */
-function NewTabMenu({ entries = ENTRIES }: { entries?: AgentPickerEntry[] }): React.JSX.Element {
+function NewTabMenu({
+  entries = ENTRIES,
+  model
+}: {
+  entries?: AgentPickerEntry[]
+  model?: NewTabAgentMenuModel
+}): React.JSX.Element {
   return (
     <div className="min-h-[520px] bg-background p-4">
       <DropdownMenu open modal={false}>
         <DropdownMenuTrigger className="sr-only">+</DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64">
           <AgentLaunchPickerMenu
-            model={entries === ENTRIES ? MODEL : menuModel(entries)}
+            model={model ?? (entries === ENTRIES ? MODEL : menuModel(entries))}
             entries={entries}
             hideSearch
             runLaunch={() => true}
@@ -346,13 +272,44 @@ export const newTabSubmenu = defineFixture({
   }
 })
 
+async function openCodexSetup(agent: string) {
+  const label = translate('agentPicker.configure', 'Configure {{agent}}', { agent })
+  const trigger = document.querySelector<HTMLButtonElement>(
+    `button[aria-label="${CSS.escape(label)}"]`
+  )
+  if (!trigger) {
+    throw new Error(`Missing setup button for ${agent}`)
+  }
+  trigger.click()
+  await composerLoaded()
+}
+
+export const newTabProfile = defineFixture({
+  width: 760,
+  render: () => (
+    <NewTabMenu
+      model={{
+        ...MODEL,
+        codexProfiles: [
+          {
+            id: '10000000-0000-4000-a000-000000000001',
+            name: 'Example API',
+            baseUrl: 'https://example.invalid/v1',
+            apiKeyEnv: 'EXAMPLE_API_KEY',
+            model: 'gpt-6.1-sol',
+            models: ['gpt-6.1-terra', 'custom-model']
+          }
+        ]
+      }}
+    />
+  ),
+  interact: () => openCodexSetup('Codex · Example API')
+})
+
 export const newTabSubmenuCodex = defineFixture({
   width: 760,
   render: () => <NewTabMenu />,
-  interact: async () => {
-    click('[aria-label="Configure Codex"]')
-    await settle()
-  }
+  interact: () => openCodexSetup('Codex')
 })
 
 /** Antigravity's card at full height: models, effort, prompt and both Launch buttons. */

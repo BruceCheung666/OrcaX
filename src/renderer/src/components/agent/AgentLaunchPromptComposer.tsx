@@ -8,7 +8,7 @@ import type { NativeChatComposerHandle } from '../native-chat/composer/native-ch
 import type { NativeChatStructuredComposerTransport } from '../native-chat/composer/submit/native-chat-structured-composer-transport'
 import type { NativeChatComposerNotice } from '../native-chat/composer/controls/native-chat-composer-notice'
 import { useNativeChatComposerError } from '../native-chat/composer/controls/use-native-chat-composer-notice'
-import { nativeChatLaunchPromptDraftScopeKey } from '../native-chat/drafts/native-chat-launch-draft-source'
+import { agentLaunchPromptScopeKey } from './agent-launch-prompt-scope'
 import {
   readNativeChatComposerDraft,
   clearNativeChatComposerDraftIfUnchanged
@@ -30,15 +30,6 @@ const NO_COMMAND_CAUSES = {
   sending: false,
   retry: false
 } as const
-
-/** One prompt per agent and workspace owner, kept while the panel closes and reopens. */
-export function agentLaunchPromptScopeKey(entry: AgentPickerEntry): string {
-  return nativeChatLaunchPromptDraftScopeKey(
-    entry.worktreeId ?? '',
-    entry.agent,
-    entry.rows[0]?.executionHostId ?? 'local'
-  )
-}
 
 /** The chat composer as a launch's first prompt: sending it is the launch, so nothing reaches a session. */
 export function AgentLaunchPromptComposer({

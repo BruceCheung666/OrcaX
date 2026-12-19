@@ -1,3 +1,5 @@
+import type { AgentPickerEntry } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
+import { agentPickerModels } from '../../../../../shared/agent-launch/picker/agent-launch-picker-catalog'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { codexProfileModels } from '../../../../../shared/agent-accounts/codex/codex-profiles'
 import {
@@ -14,10 +16,11 @@ import { otherSurfaceRow, rowId, rowLabel, rowTitle } from './agent-menu-row-pre
 import { terminalPendingReason, type NewTabAgentMenuModel } from './new-tab-agent-menu-model'
 import { TabAgentSurfaceChoiceRow } from './TabAgentSurfaceChoiceRow'
 
-export function codexProfileMenuRows(
-  model?: NewTabAgentMenuModel,
-  query = ''
-): NewTabAgentMenuRow[] {
+type ProfileRow = NewTabAgentMenuRow & {
+  codexProfile: NonNullable<NewTabAgentMenuRow['codexProfile']>
+}
+
+export function codexProfileMenuRows(model?: NewTabAgentMenuModel, query = ''): ProfileRow[] {
   if (model?.state !== 'settled' || !model.codexProfiles?.length) {
     return []
   }
@@ -147,4 +150,31 @@ export function CodexProfileMenuRows({
       })}
     </>
   )
+}
+
+export function codexProfileEntry(entry: AgentPickerEntry, row: ProfileRow): AgentPickerEntry {
+  const profile = row.codexProfile
+  const known = new Map(agentPickerModels(entry, 'chat').map((model) => [model.id, model]))
+  return {
+    ...entry,
+    label: rowLabel(row),
+    rows: entry.rows.map((item) => ({ ...item, codexProfile: profile })),
+    terminal: { model: profile.model },
+    structured: { model: profile.model },
+    arguments: null,
+    defaultsPending: false,
+    structuredDefaultsPending: false,
+    structuredDefaultsUnread: false,
+    catalogRead: 'settled',
+    coherentCatalog: true,
+    catalog: {
+      origin: 'probe',
+      fetchedAt: entry.catalog.origin === 'unknown' ? 0 : entry.catalog.fetchedAt,
+      listingNamesConfiguredModel: true,
+      models: codexProfileModels(profile).map((id) => ({
+        ...(known.get(id) ?? { id, label: id, efforts: [] }),
+        isDefault: id === profile.model
+      }))
+    }
+  }
 }
