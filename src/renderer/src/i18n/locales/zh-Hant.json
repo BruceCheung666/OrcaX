@@ -28896,6 +28896,8 @@
     }
   },
   "updates": {
+    "installManually": "手動安裝",
+    "manualInstallHint": "請前往 GitHub 發布頁下載適用於你裝置的安裝程式。",
     "installOnQuit": {
       "title": "更新已可安裝",
       "summary": "結束 Orca。安裝完成後再重新開啟。",

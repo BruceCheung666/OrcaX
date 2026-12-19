@@ -29544,6 +29544,8 @@
     }
   },
   "updates": {
+    "installManually": "Instalar manualmente",
+    "manualInstallHint": "Descarga el instalador para tu dispositivo desde GitHub Releases.",
     "releaseNotReady": {
       "title": "Aún sin actualización"
     },

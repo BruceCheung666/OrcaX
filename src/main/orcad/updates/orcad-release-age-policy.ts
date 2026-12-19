@@ -1,10 +1,11 @@
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
-import { MAIN_RELEASE_REPO, normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import {
-  compareVersions,
-  isPrereleaseVersion,
-  isValidVersion
-} from '../../updater/releases/updater-fallback'
+  getVersionChannel,
+  isDevReleaseChannel,
+  normalizeTagToVersion
+} from '../../../shared/updater/release-channel'
+import { RELEASES_API_URL } from '../../../shared/updater/release-repository'
+import { compareVersions, isPrereleaseVersion } from '../../updater/releases/updater-fallback'
 import { resolveOrcadReleaseBaseUrl } from './orcad-release-source'
 
 const RELEASE_AGE_FETCH_TIMEOUT_MS = 8_000
@@ -35,10 +36,14 @@ async function fetchGithubJson(
   signal?: AbortSignal
 ): Promise<unknown> {
   try {
-    const base = resolveOrcadReleaseBaseUrl().fixtureOrigin ?? 'https://api.github.com'
+    const { fixtureOrigin } = resolveOrcadReleaseBaseUrl()
+    const base = fixtureOrigin
+      ? `${fixtureOrigin}${new URL(RELEASES_API_URL).pathname}`
+      : RELEASES_API_URL
     const timeout = AbortSignal.timeout(RELEASE_AGE_FETCH_TIMEOUT_MS)
     const response = await fetchFn(`${base}${path}`, {
       headers: GITHUB_API_HEADERS,
+      redirect: 'error',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout
     })
     if (!response.ok) {
@@ -57,11 +62,7 @@ export async function fetchOrcadReleasePublishedAtMs(
   signal?: AbortSignal
 ): Promise<number | null> {
   return parsePublishedAtMs(
-    await fetchGithubJson(
-      `/repos/${MAIN_RELEASE_REPO}/releases/tags/${encodeURIComponent(tag)}`,
-      fetchFn,
-      signal
-    )
+    await fetchGithubJson(`/tags/${encodeURIComponent(tag)}`, fetchFn, signal)
   )
 }
 
@@ -70,11 +71,7 @@ export async function fetchQualifyingOrcadReleases(
   fetchFn: OrcadUpdatePolicyFetch,
   signal?: AbortSignal
 ): Promise<DatedOrcadRelease[] | null> {
-  const body = await fetchGithubJson(
-    `/repos/${MAIN_RELEASE_REPO}/releases?per_page=${RELEASE_LIST_PAGE_SIZE}`,
-    fetchFn,
-    signal
-  )
+  const body = await fetchGithubJson(`?per_page=${RELEASE_LIST_PAGE_SIZE}`, fetchFn, signal)
   if (!Array.isArray(body)) {
     return null
   }
@@ -85,8 +82,10 @@ export async function fetchQualifyingOrcadReleases(
       continue
     }
     const version = normalizeTagToVersion(item.tag_name.trim())
+    const channel = getVersionChannel(version)
     if (
-      !isValidVersion(version) ||
+      !channel ||
+      isDevReleaseChannel(channel) ||
       isPerfPrereleaseAppVersion(version) ||
       (!includePrerelease && isPrereleaseVersion(version))
     ) {

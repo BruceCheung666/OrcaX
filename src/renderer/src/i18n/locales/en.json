@@ -28937,6 +28937,8 @@
     }
   },
   "updates": {
+    "installManually": "Install manually",
+    "manualInstallHint": "Download the installer for your device from GitHub Releases.",
     "releaseNotReady": {
       "title": "No update yet"
     },

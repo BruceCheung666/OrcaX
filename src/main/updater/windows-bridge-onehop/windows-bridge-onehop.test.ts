@@ -160,7 +160,7 @@ function makeRunnerHarness(overrides: Partial<OneHopRunnerDeps<FakeToken>> = {})
     prepareProxy: async () => {},
     resolveFeed: async () => ({
       kind: 'ready',
-      url: 'https://github.com/stablyai/orca/releases/download/v1.4.308',
+      url: 'https://github.com/BruceCheung666/OrcaX/releases/download/v1.4.308',
       tags: ['v1.4.308'],
       includePrerelease: false,
       delayedUpdate: null,
@@ -302,6 +302,13 @@ describe('one-hop persisted loop guard state', () => {
 })
 
 describe('validateOneHopUpdateInfo', () => {
+  it('never downloads a manual release through the Windows bridge', () => {
+    const info = { ...makeUpdateInfo('1.4.308'), vendor: { manualInstall: true } }
+    expect(validateOneHopUpdateInfo(info, '1.4.307', undefined, ['v1.4.308'])).toBe(
+      'manual-install-required'
+    )
+  })
+
   it('enforces newer version and team approval tags', () => {
     expect(
       validateOneHopUpdateInfo(makeUpdateInfo('1.4.308'), '1.4.307', undefined, ['v1.4.308'])

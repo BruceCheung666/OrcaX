@@ -19,3 +19,13 @@ export const available = defineFixture({
     </div>
   )
 })
+
+export const manualInstall = defineFixture({
+  width: 360,
+  store: {
+    ...available.store,
+    updateStatus: { state: 'available', version: '1.4.312', changelog: null, manualInstall: true },
+    updateReassuranceSeen: false
+  },
+  render: () => <UpdateCard />
+})

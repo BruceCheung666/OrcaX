@@ -1,12 +1,8 @@
 import { access, chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
-import {
-  getReleaseRepoForChannel,
-  getVersionChannel,
-  MAIN_RELEASE_REPO,
-  normalizeTagToVersion
-} from '../../shared/updater/release-channel'
+import { normalizeTagToVersion } from '../../shared/updater/release-channel'
+import { getReleaseDownloadUrl } from '../../shared/updater/release-repository'
 import { mainSessionFetch } from '../network/main-session-fetch'
 import {
   BunAotDownloadError,
@@ -115,11 +111,9 @@ export function bunAotRuntimeDownloadUrl(
   if (override) {
     return override
   }
-  const channel = getVersionChannel(appVersion)
-  const repo = channel ? getReleaseRepoForChannel(channel) : MAIN_RELEASE_REPO
-  const normalizedVersion = normalizeTagToVersion(appVersion)
+  const base = getReleaseDownloadUrl(`v${normalizeTagToVersion(appVersion)}`)
   const exeSuffix = platform === 'win32' ? '.exe' : ''
-  return `https://github.com/${repo}/releases/download/v${normalizedVersion}/orca-runtime-${platform}-${arch}${exeSuffix}`
+  return `${base}/orca-runtime-${platform}-${arch}${exeSuffix}`
 }
 
 export async function downloadAndVerifyBunAotBinary(options: {

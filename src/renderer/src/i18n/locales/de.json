@@ -28893,6 +28893,8 @@
     }
   },
   "updates": {
+    "installManually": "Manuell installieren",
+    "manualInstallHint": "Lade das Installationsprogramm für dein Gerät von GitHub Releases herunter.",
     "releaseNotReady": {
       "title": "Noch kein Update"
     },

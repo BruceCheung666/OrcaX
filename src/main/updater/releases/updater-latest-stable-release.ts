@@ -1,5 +1,6 @@
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
+import { RELEASES_URL, releaseTagFromUrl } from '../../../shared/updater/release-repository'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import {
   getPlatformManifestStatus,
@@ -9,34 +10,39 @@ import {
 import { raceWithAbort } from './updater-release-delay'
 import { isHeldForDaemonProtocol } from './updater-daemon-protocol-hold'
 
-const LATEST_RELEASE_URL = 'https://github.com/stablyai/orca/releases/latest'
-let inFlightLatestReleaseTag: Promise<string | null> | null = null
+const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`
+let inFlightLatestReleaseTag: Promise<LatestStableReleaseTagResult> | null = null
 
-async function resolveLatestStableTagName(signal?: AbortSignal): Promise<string | null> {
+async function resolveLatestStableTagName(
+  signal?: AbortSignal
+): Promise<LatestStableReleaseTagResult> {
   if (signal?.aborted) {
-    return null
+    return { tag: null }
   }
   const existing = inFlightLatestReleaseTag
   if (existing) {
-    return raceWithAbort(existing, signal)
+    return (await raceWithAbort(existing, signal)) ?? { tag: null }
   }
-  const load = (async (): Promise<string | null> => {
+  const load = (async (): Promise<LatestStableReleaseTagResult> => {
     try {
       // Resolve only the release-page redirect; installer redirects continue on to signed storage URLs.
       const response = await requestReleaseHead(LATEST_RELEASE_URL, 'manual')
       if (!response?.redirectUrl || response.statusCode < 300 || response.statusCode >= 400) {
-        return null
+        return { tag: null }
       }
       const target = new URL(response.redirectUrl, LATEST_RELEASE_URL)
-      const match = target.pathname.match(/^\/stablyai\/orca\/releases\/tag\/([^/]+)$/)
-      if (target.origin !== 'https://github.com' || !match) {
-        return null
+      // GitHub redirects /latest to the releases index until a stable release is published.
+      if (target.href.toLowerCase() === RELEASES_URL.toLowerCase()) {
+        return { tag: null, noStableRelease: true }
       }
-      const tag = decodeURIComponent(match[1])
+      const tag = releaseTagFromUrl(target.href)
+      if (!tag) {
+        return { tag: null }
+      }
       const version = normalizeTagToVersion(tag)
-      return !isValidVersion(version) || isPrereleaseVersion(version) ? null : tag
+      return { tag: !isValidVersion(version) || isPrereleaseVersion(version) ? null : tag }
     } catch {
-      return null
+      return { tag: null }
     }
   })()
   inFlightLatestReleaseTag = load
@@ -45,11 +51,12 @@ async function resolveLatestStableTagName(signal?: AbortSignal): Promise<string 
       inFlightLatestReleaseTag = null
     }
   })
-  return raceWithAbort(load, signal)
+  return (await raceWithAbort(load, signal)) ?? { tag: null }
 }
 
 export type LatestStableReleaseTagResult = {
   tag: string | null
+  noStableRelease?: boolean
   /** The latest stable tag, held because it would downgrade the daemon protocol. */
   daemonProtocolHeldTag?: string
   /** The latest stable tag when it is newer than currentVersion but its asset is not ready. */
@@ -69,9 +76,10 @@ export async function fetchLatestStableReleaseTag(
     return { tag: null }
   }
   try {
-    const tag = await resolveLatestStableTagName(options.signal)
+    const latest = await resolveLatestStableTagName(options.signal)
+    const { tag } = latest
     if (!tag) {
-      return { tag: null }
+      return latest
     }
     const version = normalizeTagToVersion(tag)
     const manifest = await (options.probeTagReadiness ?? getPlatformManifestStatus)(

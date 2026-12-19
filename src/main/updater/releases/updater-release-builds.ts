@@ -1,20 +1,25 @@
 import {
   findInstallerAssetName,
-  getReleaseRepoForChannel,
   getVersionChannel,
   hasInstallableArtifactForPlatform,
+  isDevReleaseChannel,
   normalizeTagToVersion,
   sortReleaseBuildsNewestFirst,
   type ReleaseBuild,
   type ReleaseChannel
 } from '../../../shared/updater/release-channel'
+import {
+  getReleaseDownloadUrl,
+  getReleaseTagUrl,
+  MAIN_RELEASE_REPO,
+  RELEASES_API_URL
+} from '../../../shared/updater/release-repository'
 import { parseRetryAfterHeaderMs } from '../../../shared/network/retry-after-header'
 import { getMainHttpClient } from '../../network/http-client'
 import {
   getGhRateLimitBlockedUntilMs,
   recordGhPrimaryRateLimit
 } from '../../git/command-runner/hosted-cli/gh-rate-limit-breaker'
-import { isValidVersion } from './updater-fallback'
 import { rejectReleaseApiToken, resolveReleaseApiToken } from './updater-release-api-token'
 import { UpdaterCodedError } from '../lifecycle/updater-coded-error'
 
@@ -28,12 +33,11 @@ const RETRY_AFTER_MAX_MS = 60 * 60_000
 
 type ReleasePage = { perPage: number; page: number }
 
-function getReleasesApiUrl(repo: string, { perPage, page }: ReleasePage): string {
-  return `https://api.github.com/repos/${repo}/releases?per_page=${perPage}&page=${page}`
+function getReleasesApiUrl({ perPage, page }: ReleasePage): string {
+  return `${RELEASES_API_URL}?per_page=${perPage}&page=${page}`
 }
 
 function fetchReleases(
-  repo: string,
   token: string | null,
   page: ReleasePage,
   budget?: AbortSignal
@@ -42,8 +46,9 @@ function fetchReleases(
   if (token) {
     headers.Authorization = `Bearer ${token}`
   }
-  return getMainHttpClient().fetch(getReleasesApiUrl(repo, page), {
+  return getMainHttpClient().fetch(getReleasesApiUrl(page), {
     headers,
+    redirect: 'error',
     signal: budget
       ? AbortSignal.any([AbortSignal.timeout(FETCH_TIMEOUT_MS), budget])
       : AbortSignal.timeout(FETCH_TIMEOUT_MS)
@@ -91,14 +96,9 @@ function rateLimitError(resetAtMs: number | null, nowMs: number, signedIn: boole
   )
 }
 
-function releaseListError(
-  res: Response,
-  repo: string,
-  channel: ReleaseChannel,
-  signedIn: boolean
-): Error {
+function releaseListError(res: Response, channel: ReleaseChannel, signedIn: boolean): Error {
   if (res.status === 404) {
-    return new UpdaterCodedError('releaseRepoNotFound', { repo })
+    return new UpdaterCodedError('releaseRepoNotFound', { repo: MAIN_RELEASE_REPO })
   }
   if (isRateLimited(res)) {
     const nowMs = Date.now()
@@ -107,16 +107,11 @@ function releaseListError(
   return new UpdaterCodedError('releaseListFailed', { channel, status: res.status })
 }
 
-export function getReleaseDownloadUrlForRepo(repo: string, tag: string): string {
-  return `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}`
-}
-
 type GitHubReleaseEntry = {
   tag_name?: unknown
   name?: unknown
   draft?: unknown
   published_at?: unknown
-  html_url?: unknown
   assets?: unknown
 }
 
@@ -131,7 +126,6 @@ function readAssetNames(assets: unknown): string[] {
 
 function parseReleaseEntry(
   entry: GitHubReleaseEntry,
-  repo: string,
   platform: NodeJS.Platform,
   arch: string | undefined,
   requiredAsset?: string
@@ -142,7 +136,7 @@ function parseReleaseEntry(
   const tag = entry.tag_name
   const version = normalizeTagToVersion(tag)
   const channel = getVersionChannel(version)
-  if (!isValidVersion(version) || !channel) {
+  if (!channel) {
     return null
   }
   // Platform release legs publish independently; offer only artifacts that actually exist.
@@ -162,12 +156,9 @@ function parseReleaseEntry(
     channel,
     name: name && name !== tag ? name : null,
     publishedAt: typeof entry.published_at === 'string' ? entry.published_at : null,
-    releaseUrl:
-      typeof entry.html_url === 'string'
-        ? entry.html_url
-        : `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`,
+    releaseUrl: getReleaseTagUrl(tag),
     installerUrl: installerAsset
-      ? `${getReleaseDownloadUrlForRepo(repo, tag)}/${encodeURIComponent(installerAsset)}`
+      ? `${getReleaseDownloadUrl(tag)}/${encodeURIComponent(installerAsset)}`
       : null
   }
 }
@@ -181,7 +172,6 @@ async function fetchReleaseBuildsPage(
   arch: string | undefined = platform === process.platform ? process.arch : undefined,
   requiredAsset?: string
 ): Promise<{ builds: ReleaseBuild[]; isLastPage: boolean }> {
-  const repo = getReleaseRepoForChannel(channel)
   // Skip a known-exhausted token bucket and try the separate per-IP quota.
   const credential = await resolveReleaseApiToken()
   const tokenBucketBlocked =
@@ -189,22 +179,22 @@ async function fetchReleaseBuildsPage(
     getGhRateLimitBlockedUntilMs('core', Date.now(), credential.rateLimitScope) !== null
   const token = tokenBucketBlocked ? null : (credential?.token ?? null)
   let signedIn = credential !== null
-  let res = await fetchReleases(repo, token, page, budget)
+  let res = await fetchReleases(token, page, budget)
   if (token && res.status === 401) {
     // A rejected token must not prevent listing a public repo unauthenticated.
     rejectReleaseApiToken()
     signedIn = false
-    res = await fetchReleases(repo, null, page, budget)
+    res = await fetchReleases(null, page, budget)
   } else if (token && isRateLimited(res) && isPrimaryRateLimited(res)) {
     // The per-IP quota may still be available; mark the token bucket spent before retrying.
     const resetAtMs = rateLimitResetAtMs(res.headers, Date.now())
     if (resetAtMs !== null && credential) {
       recordGhPrimaryRateLimit('core', resetAtMs, credential.rateLimitScope)
     }
-    res = await fetchReleases(repo, null, page, budget)
+    res = await fetchReleases(null, page, budget)
   }
   if (!res.ok) {
-    throw releaseListError(res, repo, channel, signedIn)
+    throw releaseListError(res, channel, signedIn)
   }
   const payload: unknown = await res.json()
   if (!Array.isArray(payload)) {
@@ -213,7 +203,7 @@ async function fetchReleaseBuildsPage(
   const builds = payload
     .map((entry) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: parseReleaseEntry reads every field defensively and drops malformed entries.
-      parseReleaseEntry(entry as GitHubReleaseEntry, repo, platform, arch, requiredAsset)
+      parseReleaseEntry(entry as GitHubReleaseEntry, platform, arch, requiredAsset)
     )
     .filter((build): build is ReleaseBuild => build !== null)
   return { builds, isLastPage: payload.length < page.perPage }
@@ -260,7 +250,7 @@ export async function listMainRepoReleaseBuildsUntil(
       arch,
       options?.requiredAsset
     )
-    builds.push(...result.builds)
+    builds.push(...result.builds.filter(({ channel }) => !isDevReleaseChannel(channel)))
     if (result.isLastPage || hasEnough(builds)) {
       break
     }
@@ -276,9 +266,8 @@ export type ResolvedTargetBuild = {
 
 export function resolveTargetBuild(channel: ReleaseChannel, tag: string): ResolvedTargetBuild {
   const version = normalizeTagToVersion(tag)
-  if (!isValidVersion(version)) {
+  if (getVersionChannel(version) !== channel) {
     throw new UpdaterCodedError('invalidReleaseTag', { tag })
   }
-  const repo = getReleaseRepoForChannel(channel)
-  return { tag, version, feedUrl: getReleaseDownloadUrlForRepo(repo, tag) }
+  return { tag, version, feedUrl: getReleaseDownloadUrl(tag) }
 }

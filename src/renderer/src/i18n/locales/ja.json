@@ -28978,6 +28978,8 @@
     }
   },
   "updates": {
+    "installManually": "手動でインストール",
+    "manualInstallHint": "GitHub Releases からお使いの端末に合ったインストーラーをダウンロードしてください。",
     "releaseNotReady": {
       "title": "更新はまだありません"
     },

@@ -2,6 +2,7 @@ import type React from 'react'
 import { useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '../../ui/button'
+import { ManualUpdateButton } from '../../maintenance/update-card/ManualUpdateButton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
@@ -378,6 +379,10 @@ function UpdateStatusAction({
         </Button>
       )
     }
+    case 'manual-install':
+      return model.line.kind === 'available' ? (
+        <ManualUpdateButton version={model.line.version} />
+      ) : null
     case 'download':
       return (
         <Button type="button" size="sm" className="h-7" onClick={onDownload}>

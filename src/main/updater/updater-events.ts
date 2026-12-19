@@ -1,5 +1,10 @@
 import { app } from 'electron'
 import {
+  hasOnlyReleaseAssets,
+  isManualInstallManifest
+} from '../../shared/updater/release-repository'
+import { updaterCodedMessage } from '../../shared/updater/updater-failure-copy'
+import {
   isMacInstallerReady,
   registerMacUpdaterEvents,
   resetMacInstallState
@@ -106,22 +111,18 @@ export function registerAutoUpdaterHandlers({
     const wasUserInitiated = missingManifestFallback?.userInitiated ?? getUserInitiatedCheck()
     setUserInitiatedCheck(false)
 
-    // Local builds check live daemon protocols before their feed starts.
+    // Recheck the final manifest even when a pinned build skipped the readiness probe.
+    const invalidAsset = !isLocalBuildCheck() && !hasOnlyReleaseAssets(info)
     const daemonProtocolError = isLocalBuildCheck() ? null : updateInfoDaemonProtocolError(info)
-    if (daemonProtocolError && isPinnedBuildCheck()) {
+    if (invalidAsset || (daemonProtocolError && isPinnedBuildCheck())) {
       clearAvailableUpdateContext()
-      sendErrorStatus(daemonProtocolError, true)
+      const error = daemonProtocolError ?? updaterCodedMessage('releaseNotReady')
+      sendErrorStatus(error, wasUserInitiated || isPinnedBuildCheck())
       restoreReleaseUpdateSource()
       return
     }
 
-    // Explicit local or pinned builds may downgrade; release checks remain newer-only and never lower the daemon protocol.
-    if (
-      !isLocalBuildCheck() &&
-      !isPinnedBuildCheck() &&
-      (compareVersions(info.version, app.getVersion()) <= 0 || daemonProtocolError)
-    ) {
-      clearAvailableUpdateContext()
+    const finishReleaseCheck = (): void => {
       if (missingManifestFallback || publishingWindowLastGoodCheck) {
         // A missing primary manifest is transient; retain the short retry cadence.
         scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
@@ -131,6 +132,16 @@ export function registerAutoUpdaterHandlers({
           scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
         }
       }
+    }
+
+    // Explicit local or pinned builds may downgrade; release checks remain newer-only and never lower the daemon protocol.
+    const isRelease = !isLocalBuildCheck() && !isPinnedBuildCheck()
+    if (
+      isRelease &&
+      (compareVersions(info.version, app.getVersion()) <= 0 || daemonProtocolError)
+    ) {
+      clearAvailableUpdateContext()
+      finishReleaseCheck()
       sendStatus(
         getRetainedLinuxPackageManualInstallStatus() ?? {
           state: 'not-available',
@@ -143,13 +154,14 @@ export function registerAutoUpdaterHandlers({
     // A transiently older offer must not discard the retained recovery package.
     linuxPackageRecovery.clearTrackedLinuxPackageArtifactForOtherVersion(info.version)
 
+    const manualInstall = !isLocalBuildCheck() && isManualInstallManifest(info)
     markUpdateAvailableEventPending(attemptId)
     void (async () => {
       try {
         const changelog =
-          isLocalBuildCheck() || isPinnedBuildCheck()
-            ? null
-            : await fetchChangelog(info.version, app.getVersion()).catch(() => null)
+          isRelease && !manualInstall
+            ? await fetchChangelog(info.version, app.getVersion()).catch(() => null)
+            : null
 
         if (!isActiveUpdateCheckAttempt(attemptId)) {
           return
@@ -163,16 +175,8 @@ export function registerAutoUpdaterHandlers({
         setAvailableReleaseUrl(null)
         void prestageBunAotRuntimeForUpdate(info.version)
         // Dev jumps must not suppress real background checks by persisting lastUpdateCheckAt.
-        if (!isLocalBuildCheck() && !isPinnedBuildCheck()) {
-          if (missingManifestFallback || publishingWindowLastGoodCheck) {
-            // Keep probing until the newest release finishes publishing.
-            scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
-          } else {
-            recordCompletedUpdateCheck()
-            if (!wasUserInitiated) {
-              scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
-            }
-          }
+        if (isRelease) {
+          finishReleaseCheck()
         }
 
         publishUpdateOffer(
@@ -180,15 +184,12 @@ export function registerAutoUpdaterHandlers({
             state: 'available',
             version: info.version,
             changelog,
+            ...(manualInstall ? { manualInstall } : {}),
             // Tell clients this host cannot self-update before offering a download.
             ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
           },
           {
-            eligible:
-              !isLocalBuildCheck() &&
-              !isPinnedBuildCheck() &&
-              !missingManifestFallback &&
-              !publishingWindowLastGoodCheck,
+            eligible: isRelease && !missingManifestFallback && !publishingWindowLastGoodCheck,
             backgroundCheck: !wasUserInitiated && !getUserInitiatedCheck()
           }
         )

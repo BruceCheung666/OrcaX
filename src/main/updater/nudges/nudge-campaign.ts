@@ -1,4 +1,5 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
+import { RELEASES_URL } from '../../../shared/updater/release-repository'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
 import { recordRolloutPayload } from '../rollout/rollout-flags'
 
@@ -10,7 +11,7 @@ export type NudgeConfig = {
 
 export async function fetchNudge(): Promise<NudgeConfig | null> {
   try {
-    const res = await mainSessionFetch('https://orca.dev/whats-new/nudge.json', {
+    const res = await mainSessionFetch(`${RELEASES_URL}/latest/download/nudge.json`, {
       signal: AbortSignal.timeout(5000)
     })
     if (!res.ok) {

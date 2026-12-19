@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import {
   getVersionChannel,
-  hasDedicatedReleaseRepo,
+  isDevReleaseChannel,
   isChannelSupportedOnPlatform,
   RELEASE_CHANNEL_LABELS,
   requiresManualDevChannelInstall,
@@ -147,7 +147,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
         return
       }
       this.closeLocalBuildFeed()
-      this.activeUpdateSource = hasDedicatedReleaseRepo(channel) ? channel : 'release'
+      this.activeUpdateSource = isDevReleaseChannel(channel) ? channel : 'release'
       this.isPinnedBuildActive = true
       this.clearPrereleaseFallbackContext()
       this.clearPublishingWindowLastGoodCheck()
@@ -161,7 +161,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
       // cannot clear isPinnedBuildActive / allowDowngrade while we await HEAD.
       const attemptId = this.beginUpdateCheckAttempt()
       let useLegacyWindowsChannel = false
-      if (process.platform === 'win32' && !hasDedicatedReleaseRepo(channel)) {
+      if (process.platform === 'win32' && !isDevReleaseChannel(channel)) {
         // Pre-bridge historical tags only published latest*.yml; only fall back on a confirmed 404
         // so bridge/post-switch releases always read stable*.yml.
         const bridgeHead = await requestReleaseHead(

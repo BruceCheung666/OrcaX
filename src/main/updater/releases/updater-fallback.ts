@@ -53,6 +53,7 @@ export function statusesEqual(left: UpdateStatus, right: UpdateStatus): boolean 
       return (
         right.state === 'available' &&
         left.version === right.version &&
+        left.manualInstall === right.manualInstall &&
         left.activeNudgeId === right.activeNudgeId &&
         left.releaseUrl === right.releaseUrl &&
         // Changelog objects are recreated per check; dedupe by presence rather than reference.

@@ -81,13 +81,17 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
     if (status.state === 'available' && this.holdUpdateForTeamPolicy(status.version)) {
       return
     }
+    const manualInstall = status.state === 'available' && status.manualInstall
     const required = status.state === 'available' && this.isRequiredTeamUpdate(status.version)
     if (status.state === 'available' && this.autoUpdater && this.implicitInstallOnQuit) {
       this.macTeamDownloadDeferred = this.shouldDeferTeamMacStaging()
-      this.autoUpdater.autoInstallOnAppQuit = !required && !this.macTeamDownloadDeferred
+      this.autoUpdater.autoInstallOnAppQuit =
+        !manualInstall && !required && !this.macTeamDownloadDeferred
     }
     this.automaticDownloadOfferVersion =
-      eligible && backgroundCheck && status.state === 'available' ? status.version : null
+      eligible && backgroundCheck && status.state === 'available' && !manualInstall
+        ? status.version
+        : null
     const autoDownload =
       backgroundCheck &&
       this.pendingUserInitiatedCheckAfterInFlight === null &&
@@ -100,7 +104,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
           ? { ...status, automaticDownload: true }
           : status
     )
-    if (required && status.state === 'available' && !status.externallyManaged) {
+    if (required && status.state === 'available' && !status.externallyManaged && !manualInstall) {
       this.downloadUpdate()
     } else if (autoDownload) {
       this.downloadAvailableUpdateAutomatically()
@@ -189,6 +193,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
 
   protected downloadUpdate(automatic = false): void {
     if (
+      (this.currentStatus.state === 'available' && this.currentStatus.manualInstall) ||
       this.localBuildSelectionInProgress ||
       this.pinnedBuildSelectionInProgress ||
       this.pendingQuitAndInstallTimer ||

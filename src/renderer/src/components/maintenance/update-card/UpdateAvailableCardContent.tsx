@@ -1,6 +1,7 @@
 import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
 import { Button } from '../../ui/button'
 import { NoticeCloseButton } from '../../ui/notice-close-button'
+import { ManualUpdateButton } from './ManualUpdateButton'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -115,12 +116,14 @@ export function UpdateAvailableRichContent({
 export function UpdateAvailableSimpleContent({
   version,
   releaseUrl,
+  manualInstall = false,
   onUpdate,
   onClose,
   externallyManaged = false
 }: {
   version: string
   releaseUrl?: string
+  manualInstall?: boolean
   onUpdate: () => void
   onClose: () => void
   externallyManaged?: boolean
@@ -144,6 +147,13 @@ export function UpdateAvailableSimpleContent({
       </p>
       {externallyManaged ? (
         <ExternallyManagedNote />
+      ) : manualInstall ? (
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {t(
+            'updates.manualInstallHint',
+            'Download the installer for your device from GitHub Releases.'
+          )}
+        </p>
       ) : (
         reassuranceSeen && (
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -154,7 +164,7 @@ export function UpdateAvailableSimpleContent({
           </p>
         )
       )}
-      {releaseUrl && (
+      {releaseUrl && !manualInstall && (
         <button
           type="button"
           className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground self-start"
@@ -163,7 +173,8 @@ export function UpdateAvailableSimpleContent({
           {t('auto.components.UpdateCard.44324ef542', 'Release notes')}
         </button>
       )}
-      {!externallyManaged && (
+      {manualInstall && !externallyManaged && <ManualUpdateButton version={version} />}
+      {!externallyManaged && !manualInstall && (
         <Button
           variant="default"
           size="sm"
