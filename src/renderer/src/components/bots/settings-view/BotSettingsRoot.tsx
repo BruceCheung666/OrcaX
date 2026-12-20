@@ -34,7 +34,7 @@ import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-settin
 import { BotNameInlineEdit } from '../BotNameInlineEdit'
 import { BotPictureButton } from '../BotPictureButton'
 import { ACCOUNT_CONNECTORS, useBotConnectorState } from '../bot-connectors'
-import { botAgentLabel } from '../bot-presentation'
+import { botDestinationLabel } from '../bot-presentation'
 import {
   countValue,
   lookAroundValue,
@@ -302,7 +302,7 @@ export function BotSettingsRoot({
         <SettingsInsetRow
           icon={<BotIcon />}
           title={t('settings.bots.agent', 'Agent')}
-          value={botAgentLabel(bot.agent)}
+          value={botDestinationLabel(bot)}
           page="agent"
           onOpen={() => open('agent')}
         />

@@ -1,4 +1,6 @@
-import { basename } from 'node:path'
+import { basename, dirname } from 'node:path'
+import { agentDestinationKey } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { codexHomeFromSessionFilePath } from '../codex/session-scanner-codex-title-index'
 import type { AiVaultAgent } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { isCursorAcpSessionStorePath } from '../../../../shared/ai-vault/session-display/cursor-acp-session-path'
 import type { SessionFileDiscovery } from '../../session-scanner-types'
@@ -18,13 +20,13 @@ export function nativeSearchableCoverage(
   limitPerAgent: number,
   streamedPaths: ReadonlyMap<AiVaultAgent, readonly string[]> = new Map()
 ): {
-  indexByAgent: Map<AiVaultAgent, NativePathIndex>
-  exhaustiveByAgent: Map<AiVaultAgent, boolean>
+  indexByAgent: Map<string, NativePathIndex>
+  exhaustiveByAgent: Map<string, boolean>
 } {
-  const indexByAgent = new Map<AiVaultAgent, NativePathIndex>()
-  const exhaustiveByAgent = new Map<AiVaultAgent, boolean>()
+  const indexByAgent = new Map<string, NativePathIndex>()
+  const exhaustiveByAgent = new Map<string, boolean>()
   const unlimited = !Number.isFinite(limitPerAgent)
-  const indexFor = (agent: AiVaultAgent): NativePathIndex => {
+  const indexFor = (agent: string): NativePathIndex => {
     let index = indexByAgent.get(agent)
     if (!index) {
       index = {
@@ -39,7 +41,11 @@ export function nativeSearchableCoverage(
     return index
   }
   for (const discovery of nativeDiscoveries) {
-    const index = indexFor(discovery.agent)
+    const destination = agentDestinationKey(
+      discovery.agent,
+      discovery.agent === 'codex-third-party' ? basename(dirname(discovery.rootDir)) : undefined
+    )
+    const index = indexFor(destination)
     for (const file of [...discovery.files, ...(discovery.scopeFiles ?? [])]) {
       // Cursor ACP store.db rows have no searchable text; Orca's journal supplies it.
       if (discovery.agent === 'cursor' && isCursorAcpSessionStorePath(file.path)) {
@@ -49,15 +55,15 @@ export function nativeSearchableCoverage(
     }
     const exhausted =
       unlimited || (discovery.files.length < limitPerAgent && !discovery.scopeFiles?.length)
-    exhaustiveByAgent.set(
-      discovery.agent,
-      (exhaustiveByAgent.get(discovery.agent) ?? true) && exhausted
-    )
+    exhaustiveByAgent.set(destination, (exhaustiveByAgent.get(destination) ?? true) && exhausted)
   }
   for (const [agent, paths] of streamedPaths) {
-    const index = indexFor(agent)
+    const index = agent === 'codex-third-party' ? null : indexFor(agent)
     for (const path of paths) {
-      recordNativePath(agent, index, path, true)
+      const destination =
+        index ??
+        indexFor(agentDestinationKey(agent, basename(codexHomeFromSessionFilePath(path) ?? '')))
+      recordNativePath(agent, destination, path, true)
     }
   }
   return { indexByAgent, exhaustiveByAgent }

@@ -122,7 +122,10 @@ export async function continueMobileTerminalInChat(
         recheck.close !== 'close' ||
         live?.type !== 'terminal' ||
         live.terminal !== source.terminal ||
-        live.agentStatus?.providerSession?.id !== source.providerSessionId
+        live.agentStatus?.providerSession?.id !== source.providerSessionId ||
+        (live.codexProviderId ?? live.agentStatus?.codexProviderId) !== source.codexProviderId ||
+        (live.agentStatus?.codexProviderId !== undefined &&
+          live.agentStatus.codexProviderId !== source.codexProviderId)
       ) {
         report(copy.terminalChanged())
         return
@@ -161,7 +164,8 @@ export async function continueMobileTerminalInChat(
           ? { cliSource: { workspaceId: scope.worktreeId, paneKey: source.paneKey } }
           : {})
       },
-      tabPlacement
+      tabPlacement,
+      source.codexProviderId
     )
     // A conversation the terminal never saved has nothing to take over; as on desktop, the chat
     // starts fresh rather than leaving the user with neither.
@@ -177,7 +181,8 @@ export async function continueMobileTerminalInChat(
         scope.worktreeId,
         agent,
         undefined,
-        tabPlacement
+        tabPlacement,
+        source.codexProviderId
       )
     }
     if (result.kind === 'created') {
@@ -217,11 +222,17 @@ async function admittedChatAgent(
   report: (message: string) => void
 ): Promise<TuiAgent | null> {
   for (const agent of CLI_CONVERSATION_ADOPTING_AGENTS[source.agent]) {
-    const refusal = await preflightMobileStructuredAgentResume(client, worktreeId, agent, {
-      providerSessionId: source.providerSessionId,
-      // Only the pane this closes: another split running the conversation must still refuse.
-      ...(closes ? { closingPaneKeys: [source.paneKey] } : {})
-    })
+    const refusal = await preflightMobileStructuredAgentResume(
+      client,
+      worktreeId,
+      agent,
+      {
+        providerSessionId: source.providerSessionId,
+        // Only the pane this closes: another split running the conversation must still refuse.
+        ...(closes ? { closingPaneKeys: [source.paneKey] } : {})
+      },
+      source.codexProviderId
+    )
     if (!refusal) {
       return agent
     }

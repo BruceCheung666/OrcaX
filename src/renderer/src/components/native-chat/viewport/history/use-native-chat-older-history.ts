@@ -24,6 +24,7 @@ const USER_PAGING = { wakeWslDistro: true } as const
 
 export function useNativeChatOlderHistory({
   agent,
+  codexProviderId,
   sessionId,
   transcriptPath,
   transport,
@@ -42,6 +43,7 @@ export function useNativeChatOlderHistory({
   setHasMore
 }: {
   agent: AgentType
+  codexProviderId?: string
   sessionId: string | null
   transcriptPath?: string | null
   transport: NativeChatSessionTransport
@@ -91,6 +93,7 @@ export function useNativeChatOlderHistory({
     const requestEpoch = transcriptEpochRef.current
     const lifecycleRevision = transcriptLifecycleControl.revision()
     const loadedCount = read.messages.length
+    const readOptions = codexProviderId ? { ...USER_PAGING, codexProviderId } : USER_PAGING
     const isCurrent = (): boolean =>
       latestEnabled.current &&
       latestSessionId.current === sessionId &&
@@ -100,7 +103,7 @@ export function useNativeChatOlderHistory({
     // Grows the whole window from EOF; repairs live-tail gaps and serves routes without row cursors.
     const reread = (): Promise<NativeChatOlderPageResult> =>
       transport
-        .readSession(agent, sessionId, nextLimit, transcriptPath ?? undefined, USER_PAGING)
+        .readSession(agent, sessionId, nextLimit, transcriptPath ?? undefined, readOptions)
         .then((result): NativeChatOlderPageResult => {
           if (!isCurrent()) {
             return 'superseded'
@@ -122,7 +125,7 @@ export function useNativeChatOlderHistory({
     const readPageBefore = (before: number): Promise<NativeChatOlderPageResult> =>
       transport
         .readSession(agent, sessionId, NATIVE_CHAT_PAGE, transcriptPath ?? undefined, {
-          ...USER_PAGING,
+          ...readOptions,
           beforeOffset: before
         })
         .then((result): Promise<NativeChatOlderPageResult> | NativeChatOlderPageResult => {
@@ -179,6 +182,7 @@ export function useNativeChatOlderHistory({
     return promise
   }, [
     agent,
+    codexProviderId,
     sessionId,
     transcriptPath,
     transport,

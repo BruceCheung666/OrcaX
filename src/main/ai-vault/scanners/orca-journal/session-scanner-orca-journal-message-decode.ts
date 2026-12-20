@@ -71,3 +71,32 @@ export function decodeStoredJournalMessage(
     ? { role: body.role, blocks, timestamp: timestampIso(record.observedAt) }
     : null
 }
+
+export function buildTailSeqColumn(hasTailTable: boolean): string {
+  return hasTailTable
+    ? `, CASE WHEN message_role = 'assistant' THEN (
+         SELECT MAX(t.seq) FROM journal_text_tail t
+         WHERE t.session_id = journal_items.session_id
+           AND t.epoch = journal_items.epoch
+           AND t.item_id = journal_items.item_id
+       ) END AS tail_seq`
+    : ''
+}
+
+export function buildRowDecoder(
+  db: SyncDatabase,
+  hasTailTable: boolean,
+  orcaSessionId: string,
+  epoch: string
+): (row: Record<string, unknown> | null) => DecodedSessionMessage | null {
+  return (row) => {
+    if (!row) {
+      return null
+    }
+    const normalized =
+      hasTailTable && row.tail_seq === null && typeof row.item_id === 'string'
+        ? { ...row, no_tail_id: row.item_id }
+        : row
+    return decodeStoredJournalMessage(db, hasTailTable, orcaSessionId, epoch, normalized)
+  }
+}

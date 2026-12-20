@@ -1,6 +1,6 @@
 import type { SourceControlAiModelEdits } from '../../../../../../shared/source-control/ai/settings/source-control-ai-action-model-edits'
 import type { ActionArgumentChoices } from '../../../../../../shared/source-control/ai/recipes/source-control-action-argument-document'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type {
   RepoSourceControlAiOverrides,
   SourceControlAiModelChoice,
@@ -14,14 +14,13 @@ import type {
 } from '../../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
 
 export type RepositorySourceControlAiActionRowsProps = {
-  repoId: string
+  repo: Pick<Repo, 'id' | 'kind' | 'executionHostId' | 'connectionId'>
   repoAi: RepoSourceControlAiOverrides
   /** Unsaved menu edits per action, so a reopened picker folds its next Use into them. */
   actionTextDrafts?: Partial<
     Record<SourceControlActionId, { modelEdits?: SourceControlAiModelEdits }>
   >
   source: SourceControlAiSettings
-  defaultTuiAgent: TuiAgent | 'blank' | null | undefined
   /** Lets the text pickers save model lists the repository's host reports. */
   writeSourceControlAiSettings?: (patch: SourceControlAiSettingsPatch) => Promise<void>
   onActionTextModelChoice?: (
@@ -34,7 +33,7 @@ export type RepositorySourceControlAiActionRowsProps = {
   onActionAgentChange: (
     actionId: SourceControlActionId,
     value: string,
-    choice?: Pick<SourceControlActionRecipe, 'surface'>
+    choice?: Pick<SourceControlActionRecipe, 'surface' | 'codexProviderId'>
   ) => void
   onActionLaunchPreferencesChange: (
     actionId: SourceControlActionId,

@@ -1,3 +1,4 @@
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import type {
   AutomationCreateInput,
   AutomationUpdateInput
@@ -196,6 +197,20 @@ export async function prepareAutomationLaunchSetup<
   authority: AutomationAuthorityRef,
   input: T
 ): Promise<Omit<T, 'launchSetupPatch'> & Pick<AutomationCreateInput, 'launchSetupPatch'>> {
+  if (
+    input.agentId === 'codex-third-party' ||
+    input.codexProviderId !== undefined ||
+    input.bot?.agentSetup?.agent === 'codex-third-party'
+  ) {
+    await assertAuthorityCapability(
+      authority,
+      AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
+      translate(
+        'automations.codexProvider.hostUpdate',
+        'Update OrcaX on the execution host to use Third-party Codex.'
+      )
+    )
+  }
   const { launchSetupPatch, ...legacy } = input
   if (launchSetupPatch === undefined) {
     await assertExtraAgentArgsSupported(authority, input.extraAgentArgs)

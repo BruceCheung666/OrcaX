@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { taskProviderHostKey } from './use-mobile-tasks-workspace-agent-policy'
+import { useMobileCodexProviderSelection } from '../../agents/use-mobile-codex-provider-selection'
 import { translate } from '../../i18n/mobile-i18n'
 import type { WorkspaceSparseActionsModel } from './use-mobile-tasks-workspace-sparse-actions'
 import { taskRepoClient } from '../repositories/task-repo-host-routing'
@@ -24,7 +27,7 @@ import {
 export function useMobileTasksWorkspaceSshState(model: WorkspaceSparseActionsModel) {
   const {
     client,
-    runtimeTaskSettings,
+    workspaceAgentPolicy,
     setWorkspaceAgent,
     setWorkspaceAgentOverridden,
     setWorkspaceDetectedAgentIds,
@@ -164,6 +167,7 @@ export function useMobileTasksWorkspaceSshState(model: WorkspaceSparseActionsMod
     workspaceCreateTargetRepo
   ])
 
+  const runtimeTaskSettings = workspaceAgentPolicy?.settings ?? model.runtimeTaskSettings
   const workspaceAgentSelection = resolveWorkspaceAgentSelection({
     selectionActive: tasksSupported && workspaceCreateDraft !== null,
     settings: runtimeTaskSettings,
@@ -187,11 +191,18 @@ export function useMobileTasksWorkspaceSshState(model: WorkspaceSparseActionsMod
     () => workspaceAgent ?? pickWorkspaceAgent(runtimeTaskSettings, workspaceDetectedAgentIds),
     [runtimeTaskSettings, workspaceAgent, workspaceDetectedAgentIds]
   )
+  const providerHostKey = workspaceCreateTargetRepo
+    ? taskProviderHostKey(model.hostId, workspaceCreateTargetRepo)
+    : null
+  const workspaceProvider = useMobileCodexProviderSelection(
+    resolvedWorkspaceAgent === THIRD_PARTY_CODEX ? providerHostKey : null,
+    runtimeTaskSettings
+  )
   const workspaceAgentDetectionPending =
     workspaceCreateDraft != null &&
     workspaceCreateTargetRepo != null &&
     !workspaceCreateRequiresSshConnection &&
-    workspaceDetectedAgentIds === null
+    (workspaceDetectedAgentIds === null || workspaceAgentPolicy?.pending === true)
 
   const resolveCreateSetupDecision = useCallback(
     async (
@@ -227,6 +238,8 @@ export function useMobileTasksWorkspaceSshState(model: WorkspaceSparseActionsMod
     connectWorkspaceSshRepo,
     ensureWorkspaceSshReady,
     workspaceAgentSelection,
+    workspaceProvider,
+    providerHostKey,
     resolvedWorkspaceAgent,
     workspaceAgentDetectionPending,
     resolveCreateSetupDecision

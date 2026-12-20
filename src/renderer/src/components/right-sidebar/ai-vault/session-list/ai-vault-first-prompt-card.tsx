@@ -43,7 +43,7 @@ export function FirstPromptCard({
   // Bumped on unmount/cleanup so a late response cannot write into a dead card.
   const generationRef = useRef(0)
 
-  const { agent, codexHome, executionHostId, filePath, sessionId } = session
+  const { agent, codexHome, codexProviderId, executionHostId, filePath, sessionId } = session
 
   const loadFullPrompt = useCallback((): Promise<string | null> => {
     if (fullTextRef.current != null) {
@@ -72,6 +72,7 @@ export function FirstPromptCard({
     const promise = Promise.race([
       getFirstUserPrompt({
         agent,
+        codexProviderId,
         filePath,
         sessionId,
         executionHostId,
@@ -110,7 +111,7 @@ export function FirstPromptCard({
 
     loadPromiseRef.current = promise
     return promise
-  }, [agent, codexHome, executionHostId, filePath, sessionId])
+  }, [agent, codexHome, codexProviderId, executionHostId, filePath, sessionId])
 
   // List payloads omit full prompts; load on mount, with session.id keys resetting state on switches.
   useEffect(() => {

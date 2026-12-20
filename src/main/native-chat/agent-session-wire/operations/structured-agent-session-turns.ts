@@ -1,3 +1,4 @@
+import type { StructuredAgentSessionTargetSelection } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { JournalForkInstall } from '../../agent-session-journal/journal-fork-stages'
 // Admission already passed; journal before adapter effects so a crash leaves recoverable unknown work.
 // Calling the adapter first could lose a turn it accepted.
@@ -134,6 +135,7 @@ export async function performSend(
     source?: AgentSessionMessageSource
     options?: Readonly<Record<string, string>>
     selection?: Readonly<Record<string, string>>
+    targetSelection?: StructuredAgentSessionTargetSelection
   }
 ): Promise<TurnOutcome<AgentSessionSendResult>> {
   const existing = await ctx.journal.reads.submission(input.clientMessageId)

@@ -22,6 +22,7 @@ import type {
   RuntimePtyWorktreeRecord
 } from '../../terminal/records/runtime-terminal-state-records'
 import type { RuntimeAgentRowSnapshot } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
+import { mobileHookRows, mobileSessionIdentity } from './mobile-terminal-destination'
 import { restatedShownDone } from './restated-shown-done'
 import { restatedSegmentAgentType } from './restated-segment-agent-type'
 import {
@@ -45,29 +46,20 @@ export function buildRuntimeMobileAgentStatus(
   pty: RuntimePtyWorktreeRecord | null,
   tab: RuntimeMobileSessionTerminalTab,
   terminalHandle: string | null,
-  retained: RuntimeAgentRowSnapshot | null,
+  retainedRow: RuntimeAgentRowSnapshot | null,
   getHookRowsForPane: (paneKey: string) => AgentStatusIpcPayload[],
   host: RuntimeMobileAgentStatusHost
 ): { agentStatus: AgentStatusEntry } | Record<string, never> {
   const paneKey = host.getPaneKey(tab)
   // Only full hook payload carries provider session identity; headless has no renderer tab.agentStatus, so native chat needs this path.
-  const hookRows = getHookRowsForPane(paneKey)
+  const retained = retainedRow?.payload.codexProviderId === tab.codexProviderId ? retainedRow : null
+  const hookRows = mobileHookRows(getHookRowsForPane(paneKey), tab)
   const hookRow = selectRuntimeHookAgentRowForPane(hookRows)
   // Check hook evidence even without PTY status: headless hook-only agents may never publish recognized titles.
   if (!pty?.lastAgentStatus && !retained && !hookRow.agentType && !hookRow.providerSession) {
     return {}
   }
-  const providerSession = hookRow.providerSession
-    ? {
-        providerSession: hookRow.providerSession,
-        ...(hookRow.orcaSessionId !== undefined ? { orcaSessionId: hookRow.orcaSessionId } : {})
-      }
-    : retained?.providerSession
-      ? {
-          providerSession: retained.providerSession,
-          ...(retained.orcaSessionId !== undefined ? { orcaSessionId: retained.orcaSessionId } : {})
-        }
-      : {}
+  const providerSession = mobileSessionIdentity(hookRow, retained)
   const leaf = host.getLeaf(tab)
   const trackerOnlyTitle = host.getTrackedTitle(pty?.ptyId ?? leaf?.ptyId ?? null)
   // Pane titles win: a phone or CLI rename stamps pty.title with a name that says nothing of the agent.

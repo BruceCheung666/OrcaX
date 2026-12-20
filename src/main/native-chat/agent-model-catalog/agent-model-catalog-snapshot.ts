@@ -84,6 +84,7 @@ export function agentModelCatalogRequestKey(
         !params.legacy))
   return JSON.stringify({
     agent: params.agent,
+    codexProviderId: params.codexProviderId,
     account: record && [
       record.provider,
       record.accountHome,

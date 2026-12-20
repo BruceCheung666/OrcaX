@@ -1,3 +1,6 @@
+import { isCodexAgent } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { forkProviderAvailable } from './terminal-agent-session-fork-provider'
+import { collectAgentPaneConversations } from '@/lib/agent-session/identity/pane-agent-conversations'
 import { toast } from 'sonner'
 import { buildAgentSessionForkPrompt } from '../../../../../shared/agent-session/conversation-context/agent-session-fork-context'
 import { readTerminalContextText } from '@/lib/agent-session/context/terminal-context-text'
@@ -38,6 +41,8 @@ type ForkAgentSessionFromPaneArgs = {
 export type PreparedAgentSessionFork = {
   prompt: string
   agent: TuiAgent | null
+  codexProviderId?: string
+  executionHostId?: ExecutionHostId
   worktreeId: string
   focusSource: () => void
 }
@@ -79,11 +84,20 @@ export function prepareAgentSessionForkFromPane({
 }: ForkAgentSessionFromPaneArgs): PreparedAgentSessionFork | null {
   const paneKey = makePaneKey(tabId, pane.leafId)
   const state = useAppStore.getState()
-  const sourceAgent = resolveTuiAgent(state.agentStatusByPaneKey.get(paneKey)?.agentType)
-  const tabAgent = resolveTuiAgent(
-    state.tabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)?.launchAgent
-  )
-  const agent = sourceAgent ?? tabAgent
+  const current = state.agentStatusByPaneKey.get(paneKey)
+  const sourceAgent = resolveTuiAgent(current?.agentType)
+  const tab = state.tabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+  const retained = sourceAgent
+    ? null
+    : collectAgentPaneConversations(state, isCodexAgent, {
+        pane: { worktreeId, paneKey }
+      })[0]
+  const agent = sourceAgent ?? retained?.agent ?? resolveTuiAgent(tab?.launchAgent)
+  const codexProviderId = sourceAgent
+    ? current?.codexProviderId
+    : retained
+      ? retained.codexProviderId
+      : tab?.codexProviderId
   // This forks context, not the process; xterm capture works for both local and SSH panes.
   const prompt = buildAgentSessionForkPrompt({
     capturedText: readTerminalContextText(pane.terminal),
@@ -105,6 +119,9 @@ export function prepareAgentSessionForkFromPane({
   return {
     prompt,
     agent,
+    ...(agent === 'codex-third-party'
+      ? { codexProviderId, executionHostId: forkCreationHostId(state, worktreeId) }
+      : {}),
     worktreeId,
     focusSource: () => pane.terminal.focus()
   }
@@ -155,6 +172,15 @@ export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Pro
   }
   const forkName = buildForkWorkspaceName(sourceWorktree.displayName || sourceBranch)
   const creationHostId = forkCreationHostId(store, fork.worktreeId)
+  if (fork.agent === 'codex-third-party' && !(await forkProviderAvailable(fork, creationHostId))) {
+    toast.error(
+      translate(
+        'aiVault.codexProviderUnavailable',
+        'The original Codex provider is unavailable on this host.'
+      )
+    )
+    return false
+  }
   const confirmedSetup = await confirmWorkspaceSetupDecision(
     useAppStore.getState,
     sourceWorktree.repoId,
@@ -241,6 +267,7 @@ export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Pro
         kind: 'session-fork',
         repoId: sourceWorktree.repoId,
         agent: fork.agent,
+        ...(fork.codexProviderId ? { codexProviderId: fork.codexProviderId } : {}),
         prompt: fork.prompt,
         ...(launchPlatform ? { launchPlatform } : {})
       }
@@ -261,6 +288,9 @@ export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Pro
     requestId: createNonSecureContextUuid(),
     worktreeId: forkWorktreeId,
     agent: fork.agent,
+    ...(fork.codexProviderId
+      ? { codexProviderId: fork.codexProviderId, executionHostId: creationHostId }
+      : {}),
     prompt: fork.prompt,
     launchPlatform,
     activate: true,

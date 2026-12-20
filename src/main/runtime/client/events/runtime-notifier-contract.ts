@@ -104,6 +104,7 @@ export type RuntimeNotifier = {
       launchConfig?: SleepingAgentLaunchConfig
       launchToken?: string
       launchAgent?: TuiAgent
+      codexProviderId?: string
       viewMode?: 'terminal' | 'chat'
       targetGroupId?: string
       afterTabId?: string
@@ -224,7 +225,7 @@ export type RuntimeNotifier = {
   terminalDriverChanged(ptyId: string, driver: RuntimeTerminalDriverState): void
   nativeChatLaunchDraftResolved?(
     tabId: string,
-    resolution: { text: string; createdAt: number },
+    resolution: { text: string; createdAt: number; codexProviderId?: string },
     worktreeId: string
   ): void
   browserDriverChanged?(browserPageId: string, driver: RuntimeTerminalDriverState): void

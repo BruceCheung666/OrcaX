@@ -7,11 +7,12 @@ import {
 } from '../../../../shared/agent-status/title/agent-title-owner'
 import { resolvePaneAgentOwnerRecord } from '../../../../shared/agent-status/identity/pane-agent-owner'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type {
-  RuntimeMobileSessionClientTab,
-  RuntimeMobileSessionTerminalTab
-} from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
-import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
+import type { RuntimeMobileSessionClientTab } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
+import {
+  appliedSessionOptionsOf,
+  mobileTerminalDestination,
+  mobileHookRows
+} from './mobile-terminal-destination'
 import type {
   RuntimeMobileSessionTabsResult,
   RuntimeMobileSessionTabsSnapshot
@@ -41,14 +42,6 @@ import {
 } from '../../workspaces/process-listing/runtime-worktree-status-projection'
 import { projectRuntimeMobileSessionTitle } from './runtime-mobile-session-title-projection'
 import { createRuntimeMobileTerminalSurfaceTitles } from './runtime-mobile-terminal-surface-title'
-
-function appliedSessionOptionsOf(
-  pty: RuntimePtyWorktreeRecord | null,
-  host: RuntimeMobileSessionProjectionHost
-): Pick<RuntimeMobileSessionTerminalTab, 'appliedSessionOptions'> {
-  const values = pty ? host.getUntypedLaunchSessionOptions(pty) : undefined
-  return values ? { appliedSessionOptions: { ...values } } : {}
-}
 
 export function projectRuntimeMobileSessionTabs(
   snapshot: RuntimeMobileSessionTabsSnapshot,
@@ -85,7 +78,7 @@ export function projectRuntimeMobileSessionTabs(
       continue
     }
     if (tab.type === 'agent-session') {
-      tabs.push(withStructuredChatStatus(tab, snapshot.worktree, getHookRowsForPane))
+      tabs.push(withStructuredChatStatus(tab, snapshot.worktree, getHookRowsForPane, host))
       continue
     }
     if (!hasValidMobileTerminalTabIdentity(tab)) {
@@ -107,19 +100,24 @@ export function projectRuntimeMobileSessionTabs(
       claimedLivePtyIds.add(resolvedLivePtyId)
     }
     const paneKey = mobileTerminalTabPaneKey(tab)
+    tab = mobileTerminalDestination(tab, liveLeafPty ?? livePty)
     const replicaStatus = host.getRendererStatus?.(paneKey)
-    if (replicaStatus) {
+    if (replicaStatus && replicaStatus.row?.codexProviderId === tab.codexProviderId) {
       tab = { ...tab, agentStatus: replicaStatus.row }
     }
     const mobileStatusPty = livePty ?? pty
     // Use one main hook lookup for both headless title ownership and status to prevent divergence.
-    const retainedAgentStatus = host.getRetainedStatus(
+    const candidate = host.getRetainedStatus(
       paneKey,
       liveLeafPty ?? mobileStatusPty,
       tab,
       getStatusRows
     )
-    const hookAgentStatus = selectRuntimeHookAgentRowForPane(getHookRowsForPane(paneKey))
+    const retainedAgentStatus =
+      candidate?.payload.codexProviderId === tab.codexProviderId ? candidate : null
+    const hookAgentStatus = selectRuntimeHookAgentRowForPane(
+      mobileHookRows(getHookRowsForPane(paneKey), tab)
+    )
     // Do not revive rejected persisted tab.ptyId; after restart it may name another pane and publish its title here.
     const trackerOnlyTitle = host.getTrackedTitle(liveLeafPtyId ?? pty?.ptyId ?? null)
     const displayLeaf = leaf
@@ -294,6 +292,7 @@ export function projectRuntimeMobileSessionTabs(
       ...(terminalPty?.incarnationId ? { incarnationId: terminalPty.incarnationId } : {}),
       ...(terminalTheme ? { terminalTheme } : {}),
       ...(launchAgent ? { launchAgent } : {}),
+      ...(tab.codexProviderId ? { codexProviderId: tab.codexProviderId } : {}),
       ...clientAgentStatus,
       ...(turnCompletedAt !== undefined ? { turnCompletedAt } : {}),
       ...(tab.parentLayout ? { parentLayout: tab.parentLayout } : {}),

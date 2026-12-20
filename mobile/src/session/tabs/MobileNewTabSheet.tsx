@@ -1,4 +1,7 @@
-import { useRef } from 'react'
+import { mobileTuiAgentLabel } from '../../agents/mobile-tui-agents'
+import { useRef, useState } from 'react'
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { MobileCodexProviderPicker } from '../../agents/MobileCodexProviderPicker'
 import { ActivityIndicator } from 'react-native'
 import { FileText, Globe, SquareTerminal, UserRound } from 'lucide-react-native'
 import {
@@ -30,7 +33,7 @@ import {
 export type MobileNewTabBotActions = {
   homeChat: ActionSheetAction
   sideChatsTitle: string
-  sideChats: ActionSheetAction[]
+  sideChats: (ActionSheetAction & { codexProviderId?: string })[]
 }
 
 type Props = {
@@ -93,6 +96,11 @@ export function MobileNewTabSheet({
   onChooseBrowserProfile,
   onCreateMarkdownNote
 }: Props) {
+  const [choosingProvider, setChoosingProvider] = useState(false)
+  const providerOption =
+    choosingProvider && !agentStatusRow && !bot
+      ? agentOptions.find((option) => option.agent === THIRD_PARTY_CODEX)
+      : undefined
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
@@ -108,11 +116,40 @@ export function MobileNewTabSheet({
   }
   const showAgentRows = bot === null && agentStatusRow === null && agentOptions.length > 0
   const iconColor = colors.textSecondary
+  const providerChats = bot?.sideChats.filter((row) => row.codexProviderId) ?? []
+  const botChats =
+    choosingProvider && providerChats.length
+      ? [
+          {
+            label: t('agents.codexProvider.back', 'Back to agents'),
+            onPress: () => setChoosingProvider(false)
+          },
+          ...providerChats.map((action) => ({
+            ...action,
+            onPress: () => closeAndRun(action.onPress)
+          }))
+        ]
+      : (bot?.sideChats.flatMap((action): ActionSheetAction[] => {
+          if (!action.codexProviderId) {
+            return [{ ...action, onPress: () => closeAndRun(action.onPress) }]
+          }
+          return action === providerChats[0]
+            ? [
+                {
+                  id: THIRD_PARTY_CODEX,
+                  label: mobileTuiAgentLabel(THIRD_PARTY_CODEX),
+                  renderIcon: action.renderIcon,
+                  onPress: () => setChoosingProvider(true)
+                }
+              ]
+            : []
+        }) ?? [])
   return (
     <BottomDrawer
       visible={visible}
       onClose={onClose}
       onAfterClose={() => {
+        setChoosingProvider(false)
         const run = afterCloseRef.current
         afterCloseRef.current = null
         run?.()
@@ -129,13 +166,14 @@ export function MobileNewTabSheet({
           <ActionSheetContent
             actions={[{ ...bot.homeChat, onPress: () => closeThen(bot.homeChat.onPress) }]}
           />
-          <SectionHeader title={bot.sideChatsTitle} />
-          <ActionSheetContent
-            actions={bot.sideChats.map((action) => ({
-              ...action,
-              onPress: () => closeAndRun(action.onPress)
-            }))}
+          <SectionHeader
+            title={
+              choosingProvider && providerChats.length
+                ? t('agents.codexProvider.title', 'Codex provider')
+                : bot.sideChatsTitle
+            }
           />
+          <ActionSheetContent actions={botChats} />
         </>
       ) : null}
       {showAgentRows && surfaceChoice ? (
@@ -153,95 +191,110 @@ export function MobileNewTabSheet({
         />
       ) : null}
       {bot ? <SectionHeader title={t('session.sheets.more', 'More')} /> : null}
-      {/* One group: the agents, then the other kinds of tab. Rows that act carry no chevron. */}
-      <ListGroup
-        separatorInset={LIST_LEADING_INSET}
-        style={
-          bot ? undefined : showAgentRows && surfaceChoice ? styles.underChoice : styles.actions
-        }
-      >
-        {bot === null && agentStatusRow ? (
-          <ListRow
-            key="agentStatus"
-            title={agentStatusRow.label}
-            subtitle={agentStatusRow.hint}
-            value={agentStatusRow.status}
-            leading={
-              agentStatusRow.icon ? <agentStatusRow.icon size={16} color={iconColor} /> : undefined
-            }
-            accessory={
-              agentStatusRow.loading ? (
-                <ActivityIndicator size="small" color={colors.textSecondary} />
-              ) : undefined
-            }
-            disabled={agentStatusRow.disabled}
-            busy={agentStatusRow.loading}
-            onPress={agentStatusRow.onPress}
-          />
-        ) : null}
-        {showAgentRows
-          ? agentOptions.map((option) => (
+      {providerOption ? (
+        <MobileCodexProviderPicker
+          settings={providerOption}
+          onBack={() => setChoosingProvider(false)}
+          onSelect={(codexProviderId) =>
+            closeAndRun(() => onCreateAgent({ ...providerOption, codexProviderId }))
+          }
+        />
+      ) : (
+        <ListGroup
+          separatorInset={LIST_LEADING_INSET}
+          style={
+            bot ? undefined : showAgentRows && surfaceChoice ? styles.underChoice : styles.actions
+          }
+        >
+          {bot === null && agentStatusRow ? (
+            <ListRow
+              key="agentStatus"
+              title={agentStatusRow.label}
+              subtitle={agentStatusRow.hint}
+              value={agentStatusRow.status}
+              leading={
+                agentStatusRow.icon ? (
+                  <agentStatusRow.icon size={16} color={iconColor} />
+                ) : undefined
+              }
+              accessory={
+                agentStatusRow.loading ? (
+                  <ActivityIndicator size="small" color={colors.textSecondary} />
+                ) : undefined
+              }
+              disabled={agentStatusRow.disabled}
+              busy={agentStatusRow.loading}
+              onPress={agentStatusRow.onPress}
+            />
+          ) : null}
+          {showAgentRows
+            ? agentOptions.map((option) => (
+                <ListRow
+                  key={option.agent}
+                  title={option.label}
+                  leading={<MobileAgentIcon agentId={option.agent} size={AGENT_MARK_SIZE} />}
+                  value={
+                    surfaceChoice?.selected !== 'chat' && option.chatOnly
+                      ? t('session.sheets.chatOnly', 'Chat only')
+                      : surfaceChoice?.selected === 'chat' && option.cliOnly
+                        ? t('session.sheets.cliOnly', 'CLI only')
+                        : undefined
+                  }
+                  onPress={() =>
+                    option.agent === THIRD_PARTY_CODEX
+                      ? setChoosingProvider(true)
+                      : closeAndRun(() => onCreateAgent(option))
+                  }
+                />
+              ))
+            : null}
+          {terminalShells.length > 0 ? (
+            terminalShells.map((shell) => (
               <ListRow
-                key={option.agent}
-                title={option.label}
-                leading={<MobileAgentIcon agentId={option.agent} size={AGENT_MARK_SIZE} />}
-                value={
-                  surfaceChoice?.selected !== 'chat' && option.chatOnly
-                    ? t('session.sheets.chatOnly', 'Chat only')
-                    : surfaceChoice?.selected === 'chat' && option.cliOnly
-                      ? t('session.sheets.cliOnly', 'CLI only')
-                      : undefined
-                }
-                onPress={() => closeAndRun(() => onCreateAgent(option))}
+                key={shell}
+                title={t('session.sheets.terminalWithShell', 'Terminal: {{shell}}', {
+                  shell: windowsShellLabel(shell, t)
+                })}
+                leading={<SquareTerminal size={16} color={iconColor} />}
+                onPress={() => closeAndRun(() => onCreateTerminal(shell))}
               />
             ))
-          : null}
-        {terminalShells.length > 0 ? (
-          terminalShells.map((shell) => (
+          ) : (
             <ListRow
-              key={shell}
-              title={t('session.sheets.terminalWithShell', 'Terminal: {{shell}}', {
-                shell: windowsShellLabel(shell, t)
-              })}
+              key="terminal"
+              title={t('session.sheets.terminal', 'Terminal')}
               leading={<SquareTerminal size={16} color={iconColor} />}
-              onPress={() => closeAndRun(() => onCreateTerminal(shell))}
+              onPress={() => closeAndRun(() => onCreateTerminal())}
             />
-          ))
-        ) : (
-          <ListRow
-            key="terminal"
-            title={t('session.sheets.terminal', 'Terminal')}
-            leading={<SquareTerminal size={16} color={iconColor} />}
-            onPress={() => closeAndRun(() => onCreateTerminal())}
-          />
-        )}
-        {canCreateBrowser ? (
-          <ListRow
-            key="browser"
-            title={t('session.sheets.browser', 'Browser')}
-            leading={<Globe size={16} color={iconColor} />}
-            onPress={() => closeThen(onCreateBrowser)}
-          />
-        ) : null}
-        {canCreateBrowser && browserProfileLabel !== null ? (
-          <ListRow
-            key="browserProfile"
-            title={t('session.browserProfile.title', 'Profile')}
-            leading={<UserRound size={16} color={iconColor} />}
-            value={browserProfileLabel}
-            picker
-            onPress={() => closeThen(onChooseBrowserProfile)}
-          />
-        ) : null}
-        {canCreateMarkdownNote ? (
-          <ListRow
-            key="markdownNote"
-            title={t('session.sheets.markdownNote', 'Markdown note')}
-            leading={<FileText size={16} color={iconColor} />}
-            onPress={() => closeAndRun(onCreateMarkdownNote)}
-          />
-        ) : null}
-      </ListGroup>
+          )}
+          {canCreateBrowser ? (
+            <ListRow
+              key="browser"
+              title={t('session.sheets.browser', 'Browser')}
+              leading={<Globe size={16} color={iconColor} />}
+              onPress={() => closeThen(onCreateBrowser)}
+            />
+          ) : null}
+          {canCreateBrowser && browserProfileLabel !== null ? (
+            <ListRow
+              key="browserProfile"
+              title={t('session.browserProfile.title', 'Profile')}
+              leading={<UserRound size={16} color={iconColor} />}
+              value={browserProfileLabel}
+              picker
+              onPress={() => closeThen(onChooseBrowserProfile)}
+            />
+          ) : null}
+          {canCreateMarkdownNote ? (
+            <ListRow
+              key="markdownNote"
+              title={t('session.sheets.markdownNote', 'Markdown note')}
+              leading={<FileText size={16} color={iconColor} />}
+              onPress={() => closeAndRun(onCreateMarkdownNote)}
+            />
+          ) : null}
+        </ListGroup>
+      )}
     </BottomDrawer>
   )
 }

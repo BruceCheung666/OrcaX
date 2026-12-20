@@ -215,7 +215,7 @@ export function createTerminalTabCreationActions(
             pendingStartupByTabId: applyRecordOperations(current.pendingStartupByTabId, [
               ...orphanDeletes,
               ...(options?.pendingStartup
-                ? [[tab.id, normalizeTabStartupCommand(options.pendingStartup)] as const]
+                ? [[tab.id, normalizeTabStartupCommand(options.pendingStartup, tab)] as const]
                 : [])
             ]),
             pendingInitialCwdByTabId: applyRecordOperations(current.pendingInitialCwdByTabId, [

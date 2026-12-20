@@ -1,4 +1,5 @@
 import { APP_CLI_NAME } from '../../../shared/app-lifecycle/identity/app-identity'
+import { isCodexProviderId } from '../../../shared/agent-accounts/codex/codex-providers'
 
 export function resolveOrchestrationCliExecutable(
   env: NodeJS.ProcessEnv = process.env,
@@ -40,8 +41,31 @@ export function buildOrchestrationRecoveryCommand(
     : typeof executableOrParams === 'string'
       ? executableOrParams
       : resolveOrchestrationCliExecutable()
+  const providerId =
+    method === 'orchestration.workerStart' &&
+    params &&
+    typeof params === 'object' &&
+    'codexProviderId' in params
+      ? params.codexProviderId
+      : undefined
+  if (providerId !== undefined && !isCodexProviderId(providerId)) {
+    return undefined
+  }
   if (originalArgs && originalArgs.length > 0) {
     const recoverableArgs = recoverableOrchestrationArgs(originalArgs)
+    if (recoverableArgs && providerId) {
+      // Replay the ID that was sent even if the host default or the provider name changed.
+      const index = recoverableArgs.findIndex(
+        (arg) => arg === '--codex-provider' || arg.startsWith('--codex-provider=')
+      )
+      if (index === -1) {
+        recoverableArgs.push('--codex-provider', providerId)
+      } else if (recoverableArgs[index] === '--codex-provider') {
+        recoverableArgs[index + 1] = providerId
+      } else {
+        recoverableArgs[index] = `--codex-provider=${providerId}`
+      }
+    }
     return recoverableArgs ? [executable, ...recoverableArgs] : undefined
   }
   const command =
@@ -69,7 +93,10 @@ export function buildOrchestrationRecoveryCommand(
     if (value === undefined || value === null || value === false) {
       continue
     }
-    const flag = `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`
+    const flag =
+      key === 'codexProviderId'
+        ? '--codex-provider'
+        : `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`
     if (value === true) {
       args.push(flag)
     } else if (typeof value === 'string' || typeof value === 'number') {

@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../src/shared/agent-launch/catalog/agent-destination'
 // The card a bot shows with `orca bot create --offer`: a new bot it proposes. Nothing is made until
 // the owner presses Create bot (or creates from Edit); the card then reads Created, from the bots there are.
 import { useEffect, useMemo, useState } from 'react'
@@ -168,6 +169,8 @@ function MobileSameHostBotOfferCard({
   const taken = useTakenOver(client, created?.folderWorkspaceId, offer.proposal.worktrees)
   // Only an open card that asks for an agent asks the computer whether it can run it.
   const asked = offer.proposal.agent
+  const inheritedProvider = !asked && proposer?.agent === THIRD_PARTY_CODEX
+  const usesProvider = asked === THIRD_PARTY_CODEX || inheritedProvider
   // Tapping a card that can't run its agent asks again (an agent installed, a computer back since).
   const [askedAgain, setAskedAgain] = useState(0)
   const read = useMemo(
@@ -175,7 +178,9 @@ function MobileSameHostBotOfferCard({
     [askedAgain]
   )
   const choices = useNewBotAgentChoices(
-    asked && (state?.kind === 'open' || state?.kind === 'nameTaken') ? client : null,
+    (asked || usesProvider) && (state?.kind === 'open' || state?.kind === 'nameTaken')
+      ? client
+      : null,
     read
   )
   if (!proposer || !state || !host) {
@@ -183,7 +188,16 @@ function MobileSameHostBotOfferCard({
       <Text style={[styles.fallback, scaledType(typography.bodySize, fontScale)]}>{fallback}</Text>
     )
   }
-  const { proposal } = offer
+  const codexProviderId = usesProvider
+    ? inheritedProvider
+      ? proposer.codexProviderId
+      : (offer.proposal.codexProviderId ?? choices?.codexProviderChoices?.defaultCodexProviderId)
+    : undefined
+  const chosenProvider = choices?.codexProviderChoices?.providers.find(
+    (row) => row.id === codexProviderId
+  )
+  const destination = codexProviderId ? { codexProviderId } : {}
+  const proposal = { ...offer.proposal, ...destination }
   const view = botCreateOfferView(offer, state, created, taken, say, (text) =>
     botTemplateText(text, t)
   )
@@ -193,10 +207,29 @@ function MobileSameHostBotOfferCard({
   const runs =
     view.open || (view.createdBotId && asked)
       ? botCreateOfferAgent(
-          proposal,
+          usesProvider && view.open
+            ? { ...proposal, agent: THIRD_PARTY_CODEX, codexProviderId: undefined }
+            : proposal,
           proposer,
-          view.open ? offerAgentCheck(asked, choices, t, host.hostLabel) : { kind: 'ready' },
-          botAgentLabel,
+          usesProvider && view.open && !chosenProvider
+            ? choices
+              ? {
+                  kind: 'unavailable',
+                  reason: t(
+                    'agents.codexProvider.unavailable',
+                    'Choose an enabled Codex provider on this host.'
+                  )
+                }
+              : { kind: 'checking' }
+            : view.open
+              ? offerAgentCheck(asked, choices, t, host.hostLabel)
+              : { kind: 'ready' },
+          (agent) =>
+            agent === THIRD_PARTY_CODEX && view.open
+              ? [botAgentLabel(agent), chosenProvider?.name ?? codexProviderId]
+                  .filter(Boolean)
+                  .join(' · ')
+              : botAgentLabel(agent),
           say,
           created,
           mobileNativeChatSessionOptionSay(t)
@@ -225,10 +258,10 @@ function MobileSameHostBotOfferCard({
     setError(null)
     // The host makes one bot per card, however many devices press.
     void botCreate
-      .request(
-        client,
-        proposalCreateParams(proposal, agent, { templatePackages: takesTemplates, fromOffer })
-      )
+      .request(client, {
+        ...proposalCreateParams(proposal, agent, { templatePackages: takesTemplates, fromOffer }),
+        ...destination
+      })
       .then((response) => publishHostBot(host.hostKey, botCreate.interpret(response).bot))
       .catch(fail)
       .finally(() => setBusy(false))

@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { MobileCodexProviderPicker } from '../../agents/MobileCodexProviderPicker'
 import { Pressable, Text, View } from 'react-native'
 import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -20,6 +23,19 @@ export function MobileAgentTileGrid({
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const [choosingProvider, setChoosingProvider] = useState(false)
+  const providerOption = choosingProvider
+    ? options.find((option) => option.agent === THIRD_PARTY_CODEX)
+    : undefined
+  if (providerOption) {
+    return (
+      <MobileCodexProviderPicker
+        settings={providerOption}
+        onBack={() => setChoosingProvider(false)}
+        onSelect={(codexProviderId) => onPick({ ...providerOption, codexProviderId })}
+      />
+    )
+  }
   // Short last rows keep empty slots so every tile stays a third of the row wide.
   const rows: { options: MobileNewTabAgentOption[]; emptySlots: string[] }[] = []
   for (let start = 0; start < options.length; start += AGENT_GRID_COLUMNS) {
@@ -37,7 +53,9 @@ export function MobileAgentTileGrid({
           {row.options.map((option) => (
             <Pressable
               key={option.agent}
-              onPress={() => onPick(option)}
+              onPress={() =>
+                option.agent === THIRD_PARTY_CODEX ? setChoosingProvider(true) : onPick(option)
+              }
               accessibilityRole="button"
               accessibilityLabel={option.label}
               style={styles.tile}

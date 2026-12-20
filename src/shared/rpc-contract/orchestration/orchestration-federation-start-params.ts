@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import { OptionalWorkerLaunchPreference } from './orchestration-worker-start-params'
@@ -28,6 +29,7 @@ export const FederationAttachStartParams = lazyZodSchema(() =>
     setupSource: z.enum(['explicit_request', 'orchestration_default']).optional(),
     terminal: OptionalString,
     agent: OptionalString,
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     model: OptionalWorkerLaunchPreference,
     effort: OptionalWorkerLaunchPreference,
     timeoutMs: OptionalFiniteNumber,

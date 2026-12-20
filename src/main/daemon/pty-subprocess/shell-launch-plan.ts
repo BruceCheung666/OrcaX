@@ -1,4 +1,5 @@
-import { win32 as pathWin32 } from 'node:path'
+import { CodexProviderTerminalError } from '../../../shared/agent-launch/startup/codex-provider-terminal-errors'
+import { isAbsolute, win32 as pathWin32 } from 'node:path'
 import {
   isWindowsGitBashShellPath,
   resolveWindowsGitBashShellPath
@@ -41,6 +42,7 @@ import {
   getShellLaunchConfig,
   resolvePtyShellPath
 } from '../shell-readiness/shell-ready'
+import { isCodexProviderId } from '../../../shared/agent-accounts/codex/codex-providers'
 import { resolveWslSessionContext } from './wsl-session-context'
 import { finalizeDaemonPtyEnvironment, rescrubDaemonPtyEnvironment } from './spawn-environment'
 import type { PtySubprocessOptions } from './pty-subprocess'
@@ -59,6 +61,35 @@ export function createPtyShellLaunchPlan(
   opts: PtySubprocessOptions,
   env: Record<string, string>
 ): PtyShellLaunchPlan {
+  const direct = opts.codexProviderProgram
+  if (direct || opts.launchAgent === 'codex-third-party' || opts.codexProviderId !== undefined) {
+    if (
+      !direct ||
+      opts.launchAgent !== 'codex-third-party' ||
+      !isCodexProviderId(opts.codexProviderId) ||
+      !isAbsolute(direct.program) ||
+      !env.CODEX_HOME ||
+      !env.ORCAX_CODEX_PROVIDER_API_KEY ||
+      !Array.isArray(direct.args) ||
+      !direct.args.every((value) => typeof value === 'string')
+    ) {
+      throw new CodexProviderTerminalError('invalidLaunch')
+    }
+    const cwd = opts.cwd || resolveSafePtyDefaultCwd()
+    assertSafeAgentStartupCwd(cwd, 'codex', {
+      allowExplicitWindowsDriveRoot: Boolean(opts.cwd?.trim())
+    })
+    finalizeDaemonPtyEnvironment(env, opts.env, opts.envToDelete)
+    return {
+      shellPath: direct.program,
+      shellArgs: direct.args,
+      spawnCwd: cwd,
+      validationCwd: cwd,
+      startupCommandDeliveredInShellArgs: true,
+      windowsFallbackAttempts: [],
+      startupAgentRecognition: { agent: 'codex-third-party', processName: 'codex' }
+    }
+  }
   const resolvedWslContext = resolveWslSessionContext(opts)
   let shellPath = resolvedWslContext ? 'wsl.exe' : opts.shellOverride || resolvePtyShellPath(env)
   let shellArgs: string[]

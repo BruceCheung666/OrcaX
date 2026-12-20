@@ -1,3 +1,5 @@
+import type { CodexProvidersSettings } from '../../../src/shared/agent-accounts/codex/codex-providers'
+import { mobileDestinationLabel } from './mobile-codex-providers'
 import type { TuiAgent } from '../../../src/shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../src/shared/agent-launch/catalog/tui-agent-config'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../src/shared/agent-launch/catalog/tui-agent-display-names'
@@ -21,8 +23,17 @@ export const MOBILE_TUI_AGENT_FAVICON_DOMAINS: Partial<Record<TuiAgent, string>>
 }
 
 /** A newer host's agent reads by its id until this build knows its name. */
-export function mobileTuiAgentLabel(agent: string): string {
-  return isTuiAgent(agent) ? MOBILE_TUI_AGENT_LABELS[agent] : agent
+export function mobileTuiAgentLabel(
+  agent: string,
+  codexProviderId?: string,
+  settings?: CodexProvidersSettings
+): string {
+  return mobileDestinationLabel(
+    agent,
+    isTuiAgent(agent) ? MOBILE_TUI_AGENT_LABELS[agent] : agent,
+    codexProviderId,
+    settings
+  )
 }
 
 function asDisabledList(disabled: unknown): Iterable<unknown> | null {

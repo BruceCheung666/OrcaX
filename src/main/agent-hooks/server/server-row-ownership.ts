@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import { sameAgentStatusTerminalOwner } from '../../../shared/agent-status/identity/agent-status-terminal-owner'
 import { structuralValuesEqualIgnoringUndefined } from '../../../shared/collections/structural-value-equality'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
@@ -181,7 +182,7 @@ export abstract class AgentHookServerRowOwnership extends AgentHookServerListene
       row.isReplay === true ||
       row.restoredUnconfirmed === true ||
       row.providerSessionOnly === true ||
-      row.payload.agentType !== 'codex' ||
+      !isCodexAgent(row.payload.agentType) ||
       row.payload.state !== 'waiting'
     ) {
       return

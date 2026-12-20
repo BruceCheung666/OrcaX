@@ -111,7 +111,11 @@ export function windowWorkspaceView(
   const launchDrafts: NonNullable<WindowWorkspaceView['launchDrafts']> = {}
   for (const [paneKey, draft] of inputs.launchDraftByPaneKey) {
     if (draft.text.trim()) {
-      launchDrafts[paneKey] = { text: draft.text, createdAt: draft.createdAt }
+      launchDrafts[paneKey] = {
+        text: draft.text,
+        createdAt: draft.createdAt,
+        ...(draft.codexProviderId ? { codexProviderId: draft.codexProviderId } : {})
+      }
     }
   }
   return {

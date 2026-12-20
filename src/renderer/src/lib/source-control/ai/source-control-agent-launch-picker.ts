@@ -1,3 +1,6 @@
+import { useMemo, useCallback } from 'react'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { getRepoCommitMessageModelDiscoveryHostKey } from '../../../../../shared/source-control/ai/generation/commit-message-host-key'
 import { shallow } from '@/store/shallow'
 import { acceptAgentPickerArguments } from '../../../../../shared/agent-launch/picker/agent-launch-picker-edits'
 import type {
@@ -5,6 +8,8 @@ import type {
   AgentPickerEntry
 } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import {
+  canonicalSourceControlActionSelection,
+  type SelectedSourceControlActionRecipe,
   selectSourceControlActionRecipe,
   pickSourceControlActionAgent,
   type CurrentActionSelection
@@ -14,13 +19,86 @@ import {
   selectedSourceControlActionPreferences
 } from '../../../../../shared/source-control/ai/recipes/source-control-action-launch-preferences'
 
+export function useSourceControlPickerDraft(
+  launchSelection: CurrentActionSelection | undefined,
+  recipe: SelectedSourceControlActionRecipe,
+  selectedAgent: AgentPickerEntry['agent'] | null,
+  surface: AgentPickerEntry['defaultSurface'] | undefined | null
+) {
+  const selectedSetup = launchSelection ?? canonicalSourceControlActionSelection(recipe)
+  const {
+    agentId,
+    codexProviderId,
+    codexProviderHostKey,
+    agentArgs: sourceArgs,
+    argumentChoices,
+    surface: sourceSurface
+  } = selectedSetup.current
+  const source = selectedSetup.source
+  const setupSelection = useMemo(
+    () => ({
+      current: {
+        agentId,
+        codexProviderId,
+        codexProviderHostKey,
+        agentArgs: sourceArgs,
+        argumentChoices,
+        surface: sourceSurface
+      },
+      source
+    }),
+    [
+      agentId,
+      codexProviderId,
+      codexProviderHostKey,
+      sourceArgs,
+      argumentChoices,
+      sourceSurface,
+      source
+    ]
+  )
+  return useCallback(
+    (entry: AgentPickerEntry) =>
+      sourceControlPickerDraft(
+        setupSelection,
+        entry,
+        (selectedAgent === entry.agent ? surface : undefined) ?? entry.defaultSurface,
+        selectedAgent
+      ),
+    [setupSelection, surface, selectedAgent]
+  )
+}
+
+export function sourceControlPickerHostKey(entry: AgentPickerEntry | undefined) {
+  return getRepoCommitMessageModelDiscoveryHostKey({
+    executionHostId: entry?.rows[0]?.executionHostId
+  })
+}
+
 export function sourceControlPickerDraft(
   selection: CurrentActionSelection,
   entry: AgentPickerEntry,
   surface = entry.defaultSurface,
   observedAgent: AgentPickerEntry['agent'] | null = entry.agent
 ): AgentPickerDraft {
-  const bound = pickSourceControlActionAgent(selection, entry.agent, observedAgent, surface)
+  const current = selection.current
+  const host = sourceControlPickerHostKey(entry)
+  const codexProviderId =
+    entry.agent !== THIRD_PARTY_CODEX
+      ? undefined
+      : current.agentId === THIRD_PARTY_CODEX
+        ? current.codexProviderHostKey && current.codexProviderHostKey !== host
+          ? ''
+          : (current.codexProviderId ?? '')
+        : entry.codexProviderId
+  const bound = pickSourceControlActionAgent(
+    selection,
+    entry.agent,
+    observedAgent,
+    surface,
+    codexProviderId,
+    host
+  )
   const recipe = selectSourceControlActionRecipe(bound)
   const preferences = selectedSourceControlActionPreferences(recipe, entry.agent)
   const modelSelection = recipe.resolvedChoiceSources.model
@@ -35,6 +113,7 @@ export function sourceControlPickerDraft(
   const argumentsText = sourceControlActionExecutionArgs(recipe, entry.agent)
   return {
     agent: entry.agent,
+    ...(codexProviderId !== undefined ? { codexProviderId } : {}),
     surface,
     delegated,
     choices: {
@@ -56,7 +135,11 @@ export function applySourceControlPickerDraft(
 ): CurrentActionSelection {
   draft = acceptAgentPickerArguments(entry, draft)
   const receipt = draft.recipeEdits
-  if (!receipt?.changed || draft.agent !== entry.agent) {
+  if (
+    !receipt?.changed ||
+    draft.agent !== entry.agent ||
+    draft.codexProviderId !== selection.current.codexProviderId
+  ) {
     return selection
   }
   return {
@@ -86,6 +169,8 @@ export function sameSourceControlSetupSelection(
   const y = b.current.argumentChoices
   return (
     a.current.agentId === b.current.agentId &&
+    a.current.codexProviderId === b.current.codexProviderId &&
+    a.current.codexProviderHostKey === b.current.codexProviderHostKey &&
     a.current.surface === b.current.surface &&
     a.current.agentArgs === b.current.agentArgs &&
     (x === y ||

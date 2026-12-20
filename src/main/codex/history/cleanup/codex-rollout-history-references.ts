@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { codexPhysicalRolloutId } from '../../../native-chat/transcript-history/codex/codex-rollout-history-source'
+import { codexPhysicalRolloutId } from '../rollouts/codex-rollout-thread-id'
 import { codexRolloutThreadId } from './codex-rollout-names'
 import { readRolloutHeader } from './codex-rollout-history-base-header'
 import { createCodexRolloutForkLinks, type FreedForkParents } from './codex-rollout-fork-links'

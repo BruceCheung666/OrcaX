@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '../../../store/index'
-import type { NativeChatLaunchDraft } from '@/components/native-chat/drafts/native-chat-launch-prompt'
+import {
+  ownsNativeChatLaunch,
+  type NativeChatLaunchDraft
+} from '@/components/native-chat/drafts/native-chat-launch-prompt'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { NativeChatLaunchSeed } from './native-chat-launch-seed'
@@ -25,13 +28,18 @@ const COLLAPSED_INPUT_LABEL = new RegExp(
 export function planNativeChatTerminalDraftPickup(args: {
   tabId: string
   agent: TuiAgent
+  codexProviderId?: string
   /** The tab's launch draft, unless one Orca typed still owns the input line. */
   current: NativeChatLaunchDraft | null
   /** The user's text on the agent's input line: '' when it is empty, null when unreadable. */
   terminalText: string | null
   now: number
 }): NativeChatTerminalDraftPickup {
-  const terminalSeed = args.current?.fromTerminal ? args.current : null
+  const terminalSeed =
+    args.current?.fromTerminal &&
+    ownsNativeChatLaunch(args.current, args.agent, args.codexProviderId)
+      ? args.current
+      : null
   if (args.terminalText) {
     // Same budget as launch drafts: a send must be able to clear what the composer shows.
     // A collapsed paste or image label stands for content the composer can't hold, which a send would erase.
@@ -50,6 +58,7 @@ export function planNativeChatTerminalDraftPickup(args: {
       draft: {
         tabId: args.tabId,
         agent: args.agent,
+        ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
         text: args.terminalText,
         createdAt: args.now,
         fromTerminal: true,
@@ -123,6 +132,7 @@ export function useNativeChatTerminalDraftPickup(args: {
     const plan = planNativeChatTerminalDraftPickup({
       tabId: terminalTabId,
       agent,
+      codexProviderId: launchSeed?.codexProviderId,
       current: state.nativeChatLaunchDraftByTabId[terminalTabId] ?? null,
       terminalText: readTerminalDraft(),
       now: Date.now()
@@ -136,6 +146,7 @@ export function useNativeChatTerminalDraftPickup(args: {
     agent,
     launchDraft,
     launchDraftResolved,
+    launchSeed?.codexProviderId,
     ownsTabWideLaunchDraft,
     readTerminalDraft,
     terminalTabId,

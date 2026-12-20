@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../agent-launch/catalog/agent-destination'
 import type { WithAgentStatusObservation } from '../../agent-status/contracts/agent-status-observation'
 import type { AgentHookEventPayload } from '../listener-event'
 import type { AgentMainAgentStatus } from '../../agent-status/lifecycle/main-agent-status'
@@ -16,7 +17,7 @@ export function isToolProgressWorkingAfterInterrupt(next: AgentHookEventPayload)
   if (next.payload.state !== 'working') {
     return false
   }
-  if (next.payload.agentType !== 'claude' && next.payload.agentType !== 'codex') {
+  if (next.payload.agentType !== 'claude' && !isCodexAgent(next.payload.agentType)) {
     return false
   }
   // Same-prompt retries submit anew; late Ctrl+C progress arrives as tool lifecycle events.
@@ -113,6 +114,7 @@ export function resolveCancelVerdictLatch(
     // A resumed row's verdict outlives its process; nothing late can follow it, as on main.
     previous.observation?.origin === 'launch' ||
     previous.payload.agentType !== incoming.payload.agentType ||
+    previous.payload.codexProviderId !== incoming.payload.codexProviderId ||
     restatesAnotherPrompt(previous, incoming) ||
     incoming.payload.mainAgent?.state === 'done' ||
     opensNewTurn(incoming)
@@ -123,7 +125,7 @@ export function resolveCancelVerdictLatch(
   // Why: Codex's combine is not this fold; its child events already come reconciled against main's marked record.
   if (
     latched &&
-    incoming.payload.agentType !== 'codex' &&
+    !isCodexAgent(incoming.payload.agentType) &&
     incoming.payload.state !== 'done' &&
     (isChildAttributed(incoming) || incoming.isReplay === true) &&
     carriesChildWork(incoming)

@@ -1,5 +1,7 @@
 import { publicCliCommand } from '../../../../../shared/cli/orca-cli-command-name'
 import type { WorkerSelection } from '../../../../../shared/orchestration/workers/worker-settings'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../../shared/agent-accounts/codex/codex-providers'
 import type { OrchestrationCliCommand } from './orchestration-cli-command'
 import {
   AGENT_MAIL_ANSWER_RULE,
@@ -173,10 +175,15 @@ ${postDoneInstructions}`
   const drift =
     params.baseDrift && params.baseDrift.behind > 0 ? buildDriftSection(params.baseDrift) : ''
 
+  const agentFlags =
+    params.configured?.agent === THIRD_PARTY_CODEX &&
+    isCodexProviderId(params.configured.codexProviderId)
+      ? `--agent ${THIRD_PARTY_CODEX} --codex-provider ${params.configured.codexProviderId}`
+      : '--agent <agent>'
   const subDispatch = params.canDispatchSubWorkers
     ? params.subWorkersInOwnRun
-      ? buildOwnRunSubDispatchSection(cli)
-      : buildSubDispatchSection(cli, params.workerHandle)
+      ? buildOwnRunSubDispatchSection(cli, agentFlags)
+      : buildSubDispatchSection(cli, params.workerHandle, agentFlags)
     : ''
 
   return `${header}${drift}${subDispatch}
@@ -242,7 +249,7 @@ ${chat ? CHAT_REDISPATCH_PARAGRAPH : TERMINAL_REDISPATCH_PARAGRAPH}`
 }
 
 // Omit disabled delegation entirely; fence placeholders and separate closing rules so Chat rendering preserves the instructions.
-function buildSubDispatchSection(cli: string, workerHandle: string): string {
+function buildSubDispatchSection(cli: string, workerHandle: string, agentFlags: string): string {
   return `
 
 === SUB-DISPATCH ===
@@ -251,7 +258,7 @@ questions, escalations, and worker_done arrive in your own \`check\`, next to
 your coordinator's mail.
 
 \`\`\`sh
-  ${cli} orchestration worker-start --from ${workerHandle} --spec "<sub-task>" --worktree current --agent <agent> --json
+  ${cli} orchestration worker-start --from ${workerHandle} --spec "<sub-task>" --worktree current ${agentFlags} --json
   # Answer a helper's question by its message ID:
   ${cli} orchestration reply --from ${workerHandle} --id <message_id> --body '<answer>'
 \`\`\`
@@ -263,7 +270,7 @@ capped; your helpers may not be able to start helpers of their own.
 ---`
 }
 
-function buildOwnRunSubDispatchSection(cli: string): string {
+function buildOwnRunSubDispatchSection(cli: string, agentFlags: string): string {
   return `
 
 === SUB-DISPATCH ===
@@ -272,7 +279,7 @@ If the task asks for sub-workers, create your own Run first, then:
 \`\`\`sh
   ${cli} orchestration run-create --objective "<what the sub-workers are for>" --json
   ${cli} orchestration task-create --spec "<sub-task>" --json
-  ${cli} orchestration worker-start --task <task_id> --worktree current --agent <agent> --json
+  ${cli} orchestration worker-start --task <task_id> --worktree current ${agentFlags} --json
 \`\`\`
 
 Wait until every sub-worker has settled (worker_done, a failed start, stop, or

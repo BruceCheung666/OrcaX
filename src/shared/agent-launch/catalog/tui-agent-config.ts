@@ -15,6 +15,18 @@ function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
   }
 }
 
+const CODEX_CONFIG: TuiAgentConfigSource = {
+  detectCmd: 'codex',
+  promptInjectionMode: 'argv',
+  // Why: without it clap reads `- [ ] …`/`-zz` as flags, `exec`/`help` as subcommands, and a trailing `--image` takes the prompt.
+  argvPromptSeparator: '--',
+  windowsInputRecordPasteNewline: 'alt-enter',
+  preflightTrust: 'codex',
+  draftPasteReadySignal: 'codex-composer-prompt',
+  draftPasteReadyTimeoutMs: 20_000,
+  submitRetryDelayMs: 1200
+}
+
 const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   claude: {
     detectCmd: 'claude',
@@ -61,17 +73,8 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   codebuddy: { detectCmd: 'codebuddy', detectCmdAliases: ['cbc'], promptInjectionMode: 'argv', argvPromptSeparator: '--' },
   // prettier-ignore
   openclaude: { detectCmd: 'openclaude', promptInjectionMode: 'argv', argvPromptSeparator: '--', draftPromptFlag: '--prefill' },
-  codex: {
-    detectCmd: 'codex',
-    promptInjectionMode: 'argv',
-    // Why: without it clap reads `- [ ] …`/`-zz` as flags, `exec`/`help` as subcommands, and a trailing `--image` takes the prompt.
-    argvPromptSeparator: '--',
-    windowsInputRecordPasteNewline: 'alt-enter',
-    preflightTrust: 'codex',
-    draftPasteReadySignal: 'codex-composer-prompt',
-    draftPasteReadyTimeoutMs: 20_000,
-    submitRetryDelayMs: 1200
-  },
+  codex: CODEX_CONFIG,
+  'codex-third-party': CODEX_CONFIG,
   autohand: { detectCmd: 'autohand', promptInjectionMode: 'stdin-after-start' },
   ante: {
     detectCmd: 'ante',

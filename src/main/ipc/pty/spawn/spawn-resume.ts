@@ -18,7 +18,11 @@ export async function prepareSavedPtyResume(
     args.resumeOrigin === 'saved' && args.launchAgent && args.resumeProviderSession
       ? {
           verdict: 'admitted',
-          refused: { agent: args.launchAgent, providerSession: args.resumeProviderSession }
+          refused: {
+            agent: args.launchAgent,
+            ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
+            providerSession: args.resumeProviderSession
+          }
         }
       : null
   await captureSavedResumeCleanup(

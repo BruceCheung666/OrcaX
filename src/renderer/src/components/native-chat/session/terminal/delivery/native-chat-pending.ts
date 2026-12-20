@@ -15,13 +15,14 @@ import {
 export type NativeChatPendingSendScope = {
   paneKey: string
   agent: string
+  codexProviderId?: string
 }
 
 const pendingSendCache = new Map<string, NativeChatPendingSend[]>()
 let pendingSendCounter = 0
 
 function pendingSendScopeKey(scope: NativeChatPendingSendScope): string {
-  return `${scope.paneKey}\0${scope.agent}`
+  return JSON.stringify([scope.paneKey, scope.agent, scope.codexProviderId])
 }
 
 export function readPendingSendCache(scope: NativeChatPendingSendScope): NativeChatPendingSend[] {

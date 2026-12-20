@@ -2,7 +2,11 @@ import { isRuntimeCompatBlockError } from '@/runtime/rpc/compatibility/runtime-p
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { translate } from '@/i18n/i18n'
+import {
+  AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
+  AGENT_LAUNCH_RUNTIME_CAPABILITY
+} from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   workspacePlanCapabilities,
   WORKTREE_CREATE_AGENT_OPTIONS_RUNTIME_CAPABILITY,
@@ -55,6 +59,21 @@ export async function createWorktreeOnRuntimeHost(
     ...(hostOwnsCreateSettings ? { hostOwnsCreateSettings: true as const } : {})
   })
   const creationLaunch = request.options?.creationAgentLaunch
+  const provider =
+    creationLaunch?.codexProviderId ??
+    request.options?.hostAgentLaunch?.codexProviderId ??
+    request.startup?.codexProviderId
+  if (
+    provider &&
+    !(await hostSupportsCapability(environmentId, AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY))
+  ) {
+    throw new Error(
+      translate(
+        'agentPicker.codexProviderHostUpdate',
+        'Update OrcaX on the workspace host to use Third-party Codex.'
+      )
+    )
+  }
   if (
     creationLaunch &&
     (await hostSupportsCapability(environmentId, WORKTREE_CREATE_AGENT_OPTIONS_RUNTIME_CAPABILITY))
@@ -62,7 +81,7 @@ export async function createWorktreeOnRuntimeHost(
     try {
       return await call(undefined, creationLaunch)
     } catch (error) {
-      if (!isUnknownAgentRefusal(error)) {
+      if (provider || !isUnknownAgentRefusal(error)) {
         throw error
       }
     }
@@ -85,7 +104,7 @@ export async function createWorktreeOnRuntimeHost(
   try {
     return { ...(await call(launch)), hostPlannedStartup: true }
   } catch (error) {
-    if (!isUnknownAgentRefusal(error)) {
+    if (provider || !isUnknownAgentRefusal(error)) {
       throw error
     }
     // Why: a host older than the agent refuses its name while validating, before creating anything.

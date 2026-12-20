@@ -8,6 +8,8 @@ import type { OrchestrationDb } from '../../../../../orchestration/db/orchestrat
 import { readWorkerResumeSession } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
 import { userTabHoldingSession } from './worker-follow-up-choice'
 import { reopenWorkerTerminal } from './worker-follow-up-placement'
+import { recordedWorkerProviderMatches } from '../../../../../orchestration/workers/launch/recorded-worker-launch'
+import { assertWorkerProviderAvailable } from '../../../../../orchestration/workers/launch/worker-codex-provider'
 
 // A resume that failed may still have spawned; its retry keeps the request id so it reconciles that pane.
 // Taken before any await, so opens that overlap (desktop and phone) share one request and get one terminal.
@@ -25,12 +27,17 @@ export async function openClosedWorkerTerminal(
     !resource?.worktree_id ||
     !session ||
     !isResumableTuiAgent(session.agent) ||
+    !recordedWorkerProviderMatches(
+      db.getWorkerDispatch(resource.owner_dispatch_id)?.start_options,
+      session
+    ) ||
     (resource.ownership_state !== 'released' && resource.release_state !== 'released') ||
     // An issued handle outlives its pane; only a connected PTY means the terminal is still there.
     runtime.getLiveTerminalPaneKey(handle) !== null
   ) {
     return null
   }
+  assertWorkerProviderAvailable(runtime, session.agent, session.codexProviderId)
   const mutationId = uncertain.get(resource.id) ?? randomUUID()
   uncertain.set(resource.id, mutationId)
   const held = await userTabHoldingSession(runtime, session)

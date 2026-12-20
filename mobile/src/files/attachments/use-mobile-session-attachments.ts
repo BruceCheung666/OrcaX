@@ -179,7 +179,7 @@ export function useMobileSessionAttachments(scope: MobileSessionAccessorySelecti
     hostId,
     hostCapabilities,
     worktreeId,
-    open: showCreateTabDrawer || pendingDiffNotesDelivery !== null,
+    open: showCreateTabDrawer || scope.showQuickCommands || pendingDiffNotesDelivery !== null,
     // After the session's own first reads, so the list is ready by the first "+" tap.
     prefetch: terminalsLoaded
   })

@@ -1,5 +1,10 @@
+import { useState } from 'react'
+import { FooterAction } from './MobileNativeChatHarnessSwitchFooter'
+import { THIRD_PARTY_CODEX } from '../../../../../../src/shared/agent-launch/catalog/agent-destination'
+import type { CodexProvidersSettings } from '../../../../../../src/shared/agent-accounts/codex/codex-providers'
+import { codexProviderLabel } from '../../../../agents/mobile-codex-providers'
+import { MobileCodexProviderPicker } from '../../../../agents/MobileCodexProviderPicker'
 import type { ReactElement } from 'react'
-import { Pressable, Text, View } from 'react-native'
 import {
   isReadOnlySessionOptionValue,
   sessionOptionDispatchUnconfirmed,
@@ -15,17 +20,10 @@ import {
 import { sortNativeChatSessionOptions } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-session-option-snapshot'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../src/shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
 import { MobileAgentIcon } from '../../../../components/icons/MobileAgentIcon'
-import {
-  ListGroup,
-  LIST_LEADING_INSET,
-  LIST_ROW_PADDING,
-  ListRow
-} from '../../../../components/list/ListGroup'
+import { ListGroup, LIST_LEADING_INSET, ListRow } from '../../../../components/list/ListGroup'
 import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { pressedStyle, spacing, typography } from '../../../../theme/mobile-theme'
-import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import type { MobileStructuredHarnessSwitch } from '../../agent-session/mobile-structured-agent-session-contract'
 import { mobileNativeChatSessionOptionSay } from './native-chat-session-option-copy'
 import { mobileSessionOptionSummaryValue } from './mobile-native-chat-session-option-labels'
@@ -64,7 +62,9 @@ export function resolvePickerLists(
   const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
   const selectedAgent = harnessSwitch?.selectedAgent ?? activeAgent
   const hasAgentSwitch = activeAgent !== null
-  const switchingTarget = pendingSwitch !== null && pendingSwitch.agent !== activeAgent
+  const selectedProviderId = harnessSwitch?.selectedCodexProviderId
+  const providerSettings = pickerData?.providerSettings ?? {}
+  const switchingTarget = pendingSwitch !== null
   const hasControls = snapshot.some((d) => d.settable) || hasAgentSwitch
   const liveModel = snapshot.find((d) => d.category === 'model')
   const permission = snapshot.find((d) => d.id === AGENT_CHAT_PERMISSION_MODE_OPTION_ID)
@@ -91,6 +91,8 @@ export function resolvePickerLists(
     activeAgent,
     pendingSwitch,
     selectedAgent,
+    selectedProviderId,
+    providerSettings,
     hasAgentSwitch,
     switchingTarget,
     hasControls,
@@ -126,7 +128,11 @@ export function resolvePickerPillCopy(
     liveOptions
   } = v
   if (switchingTarget && pendingSwitch) {
-    const agent = mobileTuiAgentLabel(pendingSwitch.agent)
+    const agent = mobileTuiAgentLabel(
+      pendingSwitch.agent,
+      pendingSwitch.codexProviderId,
+      v.providerSettings
+    )
     const primary =
       targetModel?.kind.type === 'select' && targetModel.kind.currentValue
         ? nativeChatModelPillLabel(targetModel, say)
@@ -145,17 +151,23 @@ export function resolvePickerPillCopy(
             agent
           })
     return {
-      primary,
+      primary:
+        pendingSwitch.codexProviderId && hasModel
+          ? `${codexProviderLabel(v.providerSettings, pendingSwitch.codexProviderId)} · ${primary}`
+          : primary,
       accessibleName: permissionColor
         ? `${baseLabel}, ${permissionDeferred ?? permissionReported ?? t('components.native-chat.composer.permissionFullAccess', 'Full access')}`
         : baseLabel
     }
   }
-  const primary = liveModel
+  const livePrimary = liveModel
     ? nativeChatModelPillLabel(liveModel, say)
     : permission || liveOptions.length > 0
       ? mobileSessionOptionSummaryValue((permission ?? liveOptions[0])!, t)
       : mobileTuiAgentLabel(activeAgent!)
+  const primary = v.selectedProviderId
+    ? `${codexProviderLabel(v.providerSettings, v.selectedProviderId)} · ${livePrimary}`
+    : livePrimary
   const modelPermission = permissionDeferred ?? (permissionColor ? permissionReported : undefined)
   const modelValue = [
     primary,
@@ -222,35 +234,10 @@ export function sessionOptionHomeRow(
   ]
 }
 
-function FooterAction(props: {
-  message: string
-  actionLabel: string
-  disabled?: boolean
-  onAction: () => void
-}): React.JSX.Element {
-  const styles = useThemedStyles(stylesSheet)
-  return (
-    <View style={styles.footerRow}>
-      <Text style={styles.footerText}>{props.message}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={props.actionLabel}
-        accessibilityState={{ disabled: props.disabled }}
-        disabled={props.disabled}
-        hitSlop={8}
-        onPress={props.onAction}
-        style={({ pressed }) => [pressed && !props.disabled && styles.pressed]}
-      >
-        <Text style={[styles.footerBtn, props.disabled && styles.disabled]}>
-          {props.actionLabel}
-        </Text>
-      </Pressable>
-    </View>
-  )
-}
-
 export function MobileNativeChatAgentSummaryRow(props: {
   agent: string
+  providerSettings?: CodexProvidersSettings
+  codexProviderId?: string
   disabled: boolean
   onPress: () => void
 }): React.JSX.Element {
@@ -259,7 +246,7 @@ export function MobileNativeChatAgentSummaryRow(props: {
     <SessionOptionSummaryRow
       key={SESSION_OPTIONS_AGENT}
       label={t('chat.sessionOptionPickers.agent', 'Agent')}
-      value={mobileTuiAgentLabel(props.agent)}
+      value={mobileTuiAgentLabel(props.agent, props.codexProviderId, props.providerSettings)}
       valueIcon={<MobileAgentIcon agentId={props.agent} size={16} />}
       disabled={props.disabled}
       onPress={props.onPress}
@@ -267,40 +254,9 @@ export function MobileNativeChatAgentSummaryRow(props: {
   )
 }
 
-export function MobileNativeChatHarnessSwitchFooter({
-  harnessSwitch
-}: {
-  harnessSwitch: MobileStructuredHarnessSwitch | null
-}): React.JSX.Element | null {
-  const t = useMobileTranslation()
-  if (harnessSwitch?.pendingSwitch) {
-    return (
-      <FooterAction
-        message={t(
-          'chat.harnessSwitch.pendingNextTurn',
-          'Switches to {{agent}} for your next message',
-          { agent: mobileTuiAgentLabel(harnessSwitch.pendingSwitch.agent) }
-        )}
-        actionLabel={t('common.cancel', 'Cancel')}
-        disabled={harnessSwitch.switching || harnessSwitch.unavailableReason === 'host-unreachable'}
-        onAction={() => void harnessSwitch.cancelSwitch()}
-      />
-    )
-  }
-  if (harnessSwitch?.queuedSwitchAgent) {
-    return (
-      <SessionOptionCaption>
-        {t('chat.harnessSwitch.queuedMessageSwitchesTo', 'Queued message switches to {{agent}}', {
-          agent: mobileTuiAgentLabel(harnessSwitch.queuedSwitchAgent)
-        })}
-      </SessionOptionCaption>
-    )
-  }
-  return null
-}
-
 export function MobileNativeChatAgentSubPage(props: {
   agents: readonly MobileHarnessSwitchAgentOption[]
+  providerSettings?: CodexProvidersSettings
   harnessSwitch: MobileStructuredHarnessSwitch
   busy: boolean
   hostName: string | null | undefined
@@ -311,7 +267,30 @@ export function MobileNativeChatAgentSubPage(props: {
   const t = useMobileTranslation()
   const { activeAgent, selectedAgent, pendingSwitch, switching, unavailableReason } =
     props.harnessSwitch
-  const switchingTarget = pendingSwitch !== null && pendingSwitch.agent !== activeAgent
+  const switchingTarget = pendingSwitch !== null
+  const [choosingProvider, setChoosingProvider] = useState(false)
+  if (choosingProvider) {
+    return (
+      <MobileCodexProviderPicker
+        settings={props.providerSettings ?? {}}
+        selected={props.harnessSwitch.selectedCodexProviderId}
+        disabled={props.busy || switching || unavailableReason !== null}
+        onBack={() => setChoosingProvider(false)}
+        onSelect={(id) => {
+          if (id !== props.harnessSwitch.selectedCodexProviderId) {
+            void props.harnessSwitch.switchTo(
+              THIRD_PARTY_CODEX,
+              undefined,
+              undefined,
+              undefined,
+              id
+            )
+          }
+          props.onPicked()
+        }}
+      />
+    )
+  }
   const host = props.hostName || t('chat.pairedServerAsk.thisServer', 'this server')
   const lockText =
     unavailableReason === 'host-outdated'
@@ -336,6 +315,14 @@ export function MobileNativeChatAgentSubPage(props: {
             <ListRow
               key={entry.agent}
               title={entry.label}
+              subtitle={
+                entry.agent === THIRD_PARTY_CODEX && isCurrent
+                  ? codexProviderLabel(
+                      props.providerSettings ?? {},
+                      props.harnessSwitch.activeCodexProviderId
+                    ) || t('agents.codexProvider.choose', 'Choose a provider')
+                  : undefined
+              }
               leading={<MobileAgentIcon agentId={entry.agent} size={18} />}
               value={
                 isCurrent && switchingTarget
@@ -350,6 +337,10 @@ export function MobileNativeChatAgentSubPage(props: {
                 (unavailableReason != null && !isCurrent)
               }
               onPress={() => {
+                if (entry.agent === THIRD_PARTY_CODEX) {
+                  setChoosingProvider(true)
+                  return
+                }
                 if (entry.agent !== selectedAgent) {
                   void (isCurrent
                     ? props.harnessSwitch.cancelSwitch()
@@ -373,18 +364,3 @@ export function MobileNativeChatAgentSubPage(props: {
     </>
   )
 }
-
-const stylesSheet = themedStyleSheet((colors) => ({
-  pressed: pressedStyle,
-  disabled: { color: colors.textMuted },
-  footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingHorizontal: LIST_ROW_PADDING,
-    paddingTop: spacing.sm
-  },
-  footerText: { flex: 1, color: colors.textMuted, fontSize: typography.metaSize },
-  footerBtn: { color: colors.textSecondary, fontSize: typography.metaSize, fontWeight: '500' }
-}))

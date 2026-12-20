@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../shared/agent-launch/catalog/agent-destination'
 import {
   renderConversationNamePrompt,
   sanitizeGeneratedConversationName,
@@ -39,11 +40,13 @@ export async function generateConversationName(input: {
         success: false,
         ...chatNamingFailure('chatNameEmptyAfterSanitization'),
         failureOutput:
-          captureAgentGenerationFailureOutput(
-            result.agentLabel ?? params.agentId,
-            0,
-            result.rawOutput,
-            ''
-          ) ?? undefined
+          params.agentId === THIRD_PARTY_CODEX
+            ? undefined
+            : (captureAgentGenerationFailureOutput(
+                result.agentLabel ?? params.agentId,
+                0,
+                result.rawOutput,
+                ''
+              ) ?? undefined)
       }
 }

@@ -29,6 +29,8 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   repoUnavailable: 'Repository for the selected automation host is no longer available.',
   repoDetached: 'Repository is no longer attached to the selected automation host.',
   projectPathChanged: 'Project path for the selected automation host has changed.',
+  codexProviderUnavailable:
+    'The saved Codex provider is missing, disabled or no longer matches this automation on the execution host.',
   automationChanged: 'The automation changed before this run could launch.',
   destinationChanged: 'The automation destination changed before this run could launch.',
   hooksReviewBlocked:

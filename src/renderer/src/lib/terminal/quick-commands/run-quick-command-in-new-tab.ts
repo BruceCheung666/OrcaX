@@ -1,5 +1,10 @@
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
+import { terminalQuickCommandMatchesHost } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-project-scope'
 import { useAppStore } from '@/store/index'
 import { persistAgentLaunchTabOrder } from '@/lib/agent-session/launch/pane/launch-agent-tab-order'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../../shared/agent-accounts/codex/codex-providers'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
@@ -12,6 +17,7 @@ import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-
 
 export type RunQuickCommandInNewTabArgs = {
   command: TerminalQuickCommand
+  commandHostId?: ExecutionHostId
   worktreeId: string
   historyId?: string
   /** Tab group the user clicked from. Keeps the spawned terminal in the
@@ -45,18 +51,30 @@ function resolveQuickCommandLaunchGroupId(
 /** Queue terminal commands until shell readiness and always append Enter (run differs from right-click Insert). Agent prompts use their launch path; OpenCode2 submits after TUI readiness because --prompt can remain unsent. */
 export function runQuickCommandInNewTab({
   command,
+  commandHostId = 'local',
   worktreeId,
   groupId,
   historyId = command.id
 }: RunQuickCommandInNewTabArgs): { tabId: string } | null {
   const targetGroupId = groupId ?? undefined
   if (isTerminalAgentQuickCommand(command)) {
-    if (!command.prompt.trim() || !supportsTerminalAgentQuickCommand(command.agent)) {
+    if (
+      !command.prompt.trim() ||
+      !supportsTerminalAgentQuickCommand(command.agent) ||
+      (command.agent === THIRD_PARTY_CODEX &&
+        (!isCodexProviderId(command.codexProviderId) ||
+          !terminalQuickCommandMatchesHost(
+            command,
+            commandHostId,
+            getExecutionHostIdForWorktree(useAppStore.getState(), worktreeId)
+          )))
+    ) {
       return null
     }
     const result = launchAgentInNewTabWithOutcome({
       requestId: createNonSecureContextUuid(),
       agent: command.agent,
+      ...(command.codexProviderId ? { codexProviderId: command.codexProviderId } : {}),
       prompt: command.prompt,
       worktreeId,
       groupId: targetGroupId,

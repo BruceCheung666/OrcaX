@@ -4,6 +4,8 @@ import { SendBodyStructure } from '../../../../../shared/rpc-contract/structured
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { isAgentSessionSurfaceTabId } from '../../../../../shared/agent-session/view/agent-session-surface-tab-id'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { isCodexProviderId } from '../../../../../shared/agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type {
   StructuredAgentSessionFirstMessage,
@@ -51,6 +53,7 @@ export type StructuredAgentLaunchPersistedRecord = {
   // Older records lack host because chats could only launch locally then; restore them as local.
   executionHostId: ExecutionHostId
   agent: TuiAgent
+  codexProviderId?: string
   lifecycle: StructuredAgentLaunchPersistedLifecycle
   clientOperationId: string
   payloadFingerprint: string
@@ -83,6 +86,7 @@ export function structuredAgentLaunchRecordFor(
     sessionId: intent.sessionId,
     executionHostId: intent.executionHostId,
     agent: intent.agent,
+    ...(intent.codexProviderId ? { codexProviderId: intent.codexProviderId } : {}),
     lifecycle,
     clientOperationId: envelope.clientOperationId,
     payloadFingerprint: envelope.payloadFingerprint,
@@ -130,6 +134,7 @@ export function validRecord(value: unknown): value is Omit<
     payloadFingerprint,
     expectedRuntimeFence
   } = value
+  const codexProviderId = 'codexProviderId' in value ? value.codexProviderId : undefined
   const resumeFrom = 'resumeFrom' in value ? value.resumeFrom : undefined
   const forkFrom = 'forkFrom' in value ? value.forkFrom : undefined
   const executionHostId = 'executionHostId' in value ? value.executionHostId : undefined
@@ -146,6 +151,9 @@ export function validRecord(value: unknown): value is Omit<
     typeof sessionId === 'string' &&
     sessionId.length > 0 &&
     isTuiAgent(agent) &&
+    (agent === THIRD_PARTY_CODEX
+      ? executionHostId !== undefined && isCodexProviderId(codexProviderId)
+      : codexProviderId === undefined) &&
     (lifecycle === 'pending' || lifecycle === 'visibility-unknown' || lifecycle === 'failed') &&
     typeof clientOperationId === 'string' &&
     typeof payloadFingerprint === 'string' &&

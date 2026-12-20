@@ -1,5 +1,8 @@
 import { translate } from '../../../../i18n/mobile-i18n'
-import { mobileNativeChatScopeKey } from '../../conversation/mobile-native-chat-scope-key'
+import {
+  mobileNativeChatScopeKey,
+  scopedChatTabId
+} from '../../conversation/mobile-native-chat-scope-key'
 import {
   returnMobileNativeChatMessageToComposer,
   type MobileReturnedMessageBlocks
@@ -28,13 +31,14 @@ export async function seedMobileCreatedChatDraft(
   hostId: string | undefined,
   worktreeId: string,
   tabId: string | undefined,
-  text: string | undefined
+  text: string | undefined,
+  executionHost?: string
 ): Promise<void> {
   const draft = text?.trim()
   if (!hostId || !tabId || !draft) {
     return
   }
-  const scope = mobileNativeChatScopeKey(hostId, worktreeId, tabId)
+  const scope = mobileNativeChatScopeKey(hostId, worktreeId, tabId, executionHost)
   if (!scope) {
     return
   }
@@ -71,15 +75,19 @@ export function attachMobileCreatedChatDraft(
   worktreeId: string,
   tabId: string | undefined,
   targetId: string,
-  draft: MobileCreatedSessionMessageDraft
+  draft: MobileCreatedSessionMessageDraft,
+  executionHost?: string
 ): 'seeded' | 'blocked' | 'skipped' | 'queued' {
   if (tabId) {
-    return seedDraft(hostId ? mobileNativeChatScopeKey(hostId, worktreeId, tabId) : null, draft)
+    return seedDraft(
+      hostId ? mobileNativeChatScopeKey(hostId, worktreeId, tabId, executionHost) : null,
+      draft
+    )
   }
   if (!hostId || !targetId) {
     return 'skipped'
   }
-  const key = `${hostId}\0${worktreeId}\0${targetId}`
+  const key = `${hostId}\0${worktreeId}\0${scopedChatTabId(targetId, executionHost)}`
   queuedSessionDrafts.delete(key)
   queuedSessionDrafts.set(key, draft)
   if (queuedSessionDrafts.size > 16) {
@@ -92,13 +100,17 @@ export function applyQueuedMobileCreatedSessionDraft(
   hostId: string | undefined,
   worktreeId: string,
   targetId: string | null | undefined,
-  tabId: string | null | undefined
+  tabId: string | null | undefined,
+  executionHost?: string
 ): 'seeded' | 'blocked' | 'skipped' {
-  const key = hostId && targetId && tabId ? `${hostId}\0${worktreeId}\0${targetId}` : null
+  const key =
+    hostId && targetId && tabId
+      ? `${hostId}\0${worktreeId}\0${scopedChatTabId(targetId, executionHost)}`
+      : null
   const draft = key ? queuedSessionDrafts.get(key) : undefined
   const result =
     key && draft && hostId && tabId
-      ? seedDraft(mobileNativeChatScopeKey(hostId, worktreeId, tabId), draft)
+      ? seedDraft(mobileNativeChatScopeKey(hostId, worktreeId, tabId, executionHost), draft)
       : 'skipped'
   if (key && result !== 'skipped') {
     queuedSessionDrafts.delete(key)

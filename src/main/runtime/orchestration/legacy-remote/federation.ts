@@ -2,6 +2,7 @@ import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/
 import { waitForWorkerAgentReady } from '../../terminal/wait/launched-agent-composer-readiness'
 import { agentStartupBlockedMessage } from '../../terminal/wait/agent-startup-blocked-message'
 import { buildDispatchPreamble } from '../workers/launch/worker-dispatch-preamble'
+import { workerSelection } from '../../../../shared/orchestration/workers/worker-settings'
 import { resolveDeliveryDispatchCliTarget } from '../workers/launch/orchestration-cli-command'
 import { sendAgentTurn } from '../turn-delivery/send-agent-turn'
 import { createWorkerBriefWriteGuard } from '../../terminal/wait/launched-agent-write-guard'
@@ -14,8 +15,8 @@ import {
 } from '../../rpc/methods/orchestration/worker/start/worker-start-selector-refusal'
 import type { FederationEffect } from './federation-effects'
 import { launchFederatedWorkerAgent } from './federated-worker-agent-launch'
-import type { WorkerSetupReceipt } from '../../rpc/methods/orchestration/worker/start/placement/worker-placement-topology'
 import {
+  initialFederatedWorkerSetup,
   monitorFederatedSetup,
   persistFederatedReadinessStage,
   persistFederatedSetupSpawnFailure,
@@ -86,7 +87,7 @@ export const ORCHESTRATION_FEDERATION_ATTACH_METHODS = [
           })
         )
       }
-      // The same installed-agent check as every start, before anything is created here.
+      // Check installation before creating any resources.
       await refuseUninstalledWorkerAgent(runtime, {
         agent,
         terminal: params.terminal,
@@ -107,6 +108,7 @@ export const ORCHESTRATION_FEDERATION_ATTACH_METHODS = [
           runId: params.runId,
           dispatchId: params.dispatchId,
           taskId: params.taskId,
+          codexProviderId: launch.receipt.effective?.codexProviderId,
           homePeerFingerprint: orchestrationMutation.callerFingerprint,
           protocolVersion: params.protocolVersion,
           runtimeEpoch: runtime.getRuntimeId(),
@@ -123,17 +125,8 @@ export const ORCHESTRATION_FEDERATION_ATTACH_METHODS = [
       let terminalHandle = params.terminal
       let terminalCreation: RuntimeTerminalCreate | undefined
       let warning: string | undefined
-      const setupSource = createsWorktree
-        ? (params.setupSource ?? (params.setup ? 'explicit_request' : 'orchestration_default'))
-        : 'existing_worktree'
-      let setup: WorkerSetupReceipt = {
-        requested: createsWorktree ? (params.setup ?? 'run') : 'not_applicable',
-        effective: createsWorktree ? (params.setup ?? 'run') : 'not_applicable',
-        source: setupSource,
-        hookFound: false,
-        startupPolicy: 'start-immediately',
-        state: createsWorktree ? 'not_configured' : 'not_applicable'
-      }
+      let setup = initialFederatedWorkerSetup(params, createsWorktree)
+      const setupSource = setup.source
       try {
         const launchAgent = (existing?: { id: string }) =>
           launchFederatedWorkerAgent({
@@ -201,6 +194,7 @@ export const ORCHESTRATION_FEDERATION_ATTACH_METHODS = [
           dispatchId: params.dispatchId,
           worktreeId: worktree.id,
           terminalHandle,
+          codexProviderId: launch.receipt.effective?.codexProviderId,
           setup,
           effects
         }
@@ -249,13 +243,13 @@ export const ORCHESTRATION_FEDERATION_ATTACH_METHODS = [
             purpose: 'dispatch-preamble',
             operationId: orchestrationMutation.requestId,
             body: buildDispatchPreamble({
+              configured: workerSelection(launch.receipt.effective),
               taskId: params.taskId,
               dispatchId: params.dispatchId,
               taskSpec: params.taskSpec,
               coordinatorHandle: 'Run home (relayed by Orca)',
               workerHandle: terminalHandle,
               devMode: params.devMode,
-              // Enforce the execution host's nesting cap using its own setting.
               canDispatchSubWorkers: (params.depth ?? 1) < runtime.getNestedWorkerMaxDepth(),
               subWorkersInOwnRun: true,
               ...(await resolveDeliveryDispatchCliTarget(runtime, terminalHandle, {

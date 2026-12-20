@@ -1,3 +1,4 @@
+import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 
 const NAVIGATION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End'])
@@ -83,6 +84,78 @@ export function useSetupModelHighlight(
     },
     endKey: () => {
       navigating.current = false
+    }
+  }
+}
+
+export function useSetupModelKeyHandlers({
+  select,
+  disabled,
+  installed,
+  searching,
+  choiceList,
+  hasChoices,
+  highlight,
+  onUse
+}: {
+  select: boolean
+  disabled?: boolean
+  installed: boolean
+  searching: boolean
+  choiceList: RefObject<HTMLElement | null>
+  hasChoices: boolean
+  highlight: ReturnType<typeof useSetupModelHighlight>
+  onUse: () => void
+}) {
+  const enterPick = useRef(false)
+  const takeEnterPick = () => {
+    const close = enterPick.current
+    enterPick.current = false
+    return close
+  }
+  return {
+    takeEnterPick,
+    modelKeyHandlers: {
+      onPointerDownCapture: () => {
+        enterPick.current = false
+      },
+      onKeyDownCapture: (event: KeyboardEvent<HTMLElement>) => {
+        const enter =
+          event.key === 'Enter' &&
+          !(event.target instanceof Element && event.target.closest('button, [role="option"]'))
+        enterPick.current = select && enter && !isImeOwnedKeyboardEvent(event)
+        if (
+          !disabled &&
+          installed &&
+          !searching &&
+          !isImeOwnedKeyboardEvent(event) &&
+          enter &&
+          event.currentTarget.querySelector(
+            '[cmdk-item][data-selected="true"][data-current="true"]'
+          )
+        ) {
+          event.preventDefault()
+          event.stopPropagation()
+          onUse()
+        }
+      },
+      onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+        if (event.key === 'ArrowDown' && !searching && hasChoices) {
+          const items = event.currentTarget.querySelectorAll(
+            '[cmdk-item]:not([data-disabled="true"])'
+          )
+          const selected = event.currentTarget.querySelector('[cmdk-item][data-selected="true"]')
+          if (!items.length || selected === [...items].at(-1)) {
+            event.preventDefault()
+            choiceList.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+            return
+          }
+        }
+        highlight.onKeyDown(event)
+        if (event.key === 'Enter') {
+          event.stopPropagation()
+        }
+      }
     }
   }
 }

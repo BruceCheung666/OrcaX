@@ -17,7 +17,8 @@ import type {
 } from '../../terminal-authority/release/worker-terminal-ownership'
 import {
   requireRunningStructuredWorker,
-  structuredWorkerAgent
+  structuredWorkerAgent,
+  structuredWorkerSession
 } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 import type { StructuredWorkerIdentity } from '../../terminal-authority/structured-sessions/structured-worker-identity'
 import { readWorkerResumeSession } from '../../db/dispatch-context/worker-follow-up-lineage'
@@ -29,6 +30,7 @@ import { needsWslHostResolution } from '../../../../native-chat/transcript-disco
 export type WorkerOutputReference = {
   version: 3
   agent?: AgentType
+  codexProviderId?: string
   processIncarnation?: string
   /** The provider transcript a terminal worker's reader opens. */
   sessionId?: string
@@ -88,13 +90,14 @@ export function captureWorkerOutputReference(args: {
 }): WorkerOutputArchiveCapture {
   if (args.structuredWorker) {
     // An unverifiable session refuses here, so its release ends release_unknown instead of closing it.
-    requireRunningStructuredWorker(args.structuredWorker)
+    const { record } = requireRunningStructuredWorker(args.structuredWorker)
     return {
       kind: 'structured_journal',
       status: 'captured',
       content: {
         version: 3,
-        agent: structuredWorkerAgent(args.structuredWorker),
+        agent: record.provider,
+        ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {}),
         processIncarnation: args.structuredWorker.processIncarnation
       }
     }
@@ -115,6 +118,7 @@ export function captureWorkerOutputReference(args: {
     content: {
       version: 3,
       agent: session.agent,
+      ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
       processIncarnation: session.processIncarnation,
       sessionId: session.providerSession.id,
       ...(transcriptPath ? { transcriptPath } : {}),
@@ -133,6 +137,9 @@ export function deriveWorkerOutputReferenceFromSavedState(args: {
 }): WorkerOutputArchiveCapture {
   const { structuredWorker, chatForgotten } = args
   if (structuredWorker) {
+    const running = chatForgotten ? undefined : structuredWorkerSession(structuredWorker)
+    const codexProviderId =
+      running?.kind === 'here' ? running.record.codexProviderId : structuredWorker.codexProviderId
     return {
       kind: 'structured_journal',
       status: chatForgotten ? 'unavailable' : 'captured',
@@ -142,6 +149,7 @@ export function deriveWorkerOutputReferenceFromSavedState(args: {
         agent: chatForgotten
           ? (structuredWorker.agent ?? undefined)
           : structuredWorkerAgent(structuredWorker),
+        ...(codexProviderId ? { codexProviderId } : {}),
         processIncarnation: structuredWorker.processIncarnation
       }
     }
@@ -180,6 +188,7 @@ export function deriveWorkerOutputReferenceFromSavedState(args: {
     content: {
       version: 3,
       agent: session.agent,
+      ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
       sessionId,
       ...(transcriptPath ? { transcriptPath } : {}),
       ...(scope?.kind === 'wsl' ? { wslDistro: scope.distro } : {})
@@ -225,6 +234,7 @@ export function readWorkerOutputReference(
   const reference: WorkerOutputReference = { version: 3 }
   for (const name of [
     'agent',
+    'codexProviderId',
     'processIncarnation',
     'sessionId',
     'transcriptPath',

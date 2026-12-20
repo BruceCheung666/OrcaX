@@ -54,6 +54,7 @@ export type UseNativeChatLiveSessionArgs = {
   /** Composite `${tabId}:${leafId}` hook-entry key. */
   paneKey: string
   agent: AgentType
+  codexProviderId?: string
   /** Null until reported; use live hook state before there is a session to read. */
   sessionId: string | null
   /** Prefer the hook’s authoritative path over reconstruction from sessionId. */

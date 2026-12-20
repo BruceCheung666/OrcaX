@@ -1,3 +1,4 @@
+import { CodexProviderTerminalError } from '../../../../shared/agent-launch/startup/codex-provider-terminal-errors'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import {
   normalizeAgentProviderSession,
@@ -11,23 +12,17 @@ import type {
   RefusedPaneResume
 } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
-import {
-  agentSessionLeasePossiblyWriting,
-  listStructuredProviderSessionOwnership
-} from '../../../native-chat/agent-session-wire/host/structured-provider-session-ownership'
+import { judgeResumes } from './saved-resume-ownership'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 // oxfmt-ignore
 import { LOCAL_EXECUTION_HOST_ID, type ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import {
-  keysMayMatch,
-  terminalConversationKey
-} from '../../../native-chat/conversation-adoption/structured-conversation-key'
 
 export type ResumeSpawnArgs = {
   connectionId?: string | null
   command?: string
   launchAgent?: TuiAgent
+  codexProviderId?: string
   launchConfig?: SleepingAgentLaunchConfig
   launchToken?: unknown
   resumeProviderSession?: AgentProviderSessionMetadata
@@ -41,7 +36,7 @@ type AdmissionStore = Pick<
   'listConversations' | 'getVisibleSessionTabIndex'
 >
 
-type AdmissionRuntime = {
+export type AdmissionRuntime = {
   getAgentProviderSessionRows?(): AgentStatusIpcPayload[]
   readSavedResumeSource?(
     worktreeId: string,
@@ -80,10 +75,15 @@ export async function admitResumeSpawn(
   ) {
     return null
   }
-  if (!runtime) {
-    return { verdict: 'unverifiable', refused: { agent, providerSession } }
+  const resume = {
+    agent,
+    providerSession,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {})
   }
-  return judgeResumes(runtime, [{ agent, providerSession }])
+  if (!runtime) {
+    return { verdict: 'unverifiable', refused: resume }
+  }
+  return judgeResumes(runtime, [resume])
 }
 
 /** A reattach that found its session gone returns a fresh shell its window then resumes from the
@@ -101,63 +101,34 @@ export async function admitColdRestoreReattach(
     return null
   }
   const resumes = [
-    ...runtime
-      .getAgentProviderSessionRows()
-      .flatMap((row) =>
-        row.paneKey === paneKey &&
-        row.state !== 'done' &&
-        !row.structuredHost &&
-        !row.connectionId &&
-        row.agentType &&
-        row.providerSession
-          ? [{ agent: row.agentType, providerSession: row.providerSession }]
-          : []
-      ),
+    ...runtime.getAgentProviderSessionRows().flatMap((row) =>
+      row.paneKey === paneKey &&
+      row.state !== 'done' &&
+      !row.structuredHost &&
+      !row.connectionId &&
+      row.agentType &&
+      row.providerSession
+        ? [
+            {
+              agent: row.agentType,
+              providerSession: row.providerSession,
+              codexProviderId: row.codexProviderId ?? row.launchConfig?.codexProviderId
+            }
+          ]
+        : []
+    ),
     ...(saved && !saved.connectionId
-      ? [{ agent: saved.agent, providerSession: saved.providerSession }]
+      ? [
+          {
+            agent: saved.agent,
+            providerSession: saved.providerSession,
+            codexProviderId: saved.codexProviderId ?? saved.launchConfig?.codexProviderId
+          }
+        ]
       : [])
   ]
   const [first] = resumes
   return first ? judgeResumes(runtime, [first]) : null
-}
-
-async function judgeResumes(
-  runtime: AdmissionRuntime,
-  resumes: readonly [RefusedPaneResume, ...RefusedPaneResume[]]
-): Promise<ResumeSpawnAdmission> {
-  const keysOf = ({ agent, providerSession }: RefusedPaneResume) =>
-    [providerSession.id, providerSession.transcriptPath].flatMap((id) =>
-      id?.trim() ? [terminalConversationKey(agent, id)] : []
-    )
-  let store: AdmissionStore
-  try {
-    store = await runtime.openAgentSessionRecordStore()
-  } catch (error) {
-    console.warn(
-      "[pty] native chat records unreadable; cannot tell whether a resume is a chat's",
-      error
-    )
-    return { verdict: 'unverifiable', refused: resumes[0] }
-  }
-  const heads = listStructuredProviderSessionOwnership(store.listConversations()).filter(
-    (holding) => holding.role === 'head'
-  )
-  const tabs = store.getVisibleSessionTabIndex()
-  for (const refused of resumes) {
-    const holders = heads.filter((holding) =>
-      keysOf(refused).some((key) => keysMayMatch(holding.key, key))
-    )
-    if (holders.some(agentSessionLeasePossiblyWriting)) {
-      return { verdict: 'chat-writing', refused }
-    }
-    if (holders.length > 0 && (!tabs || !tabs.present)) {
-      return { verdict: 'unverifiable', refused }
-    }
-    if (tabs && holders.some((holding) => tabs.sessionIds.includes(holding.sessionId))) {
-      return { verdict: 'chat-home', refused }
-    }
-  }
-  return { verdict: 'admitted', refused: resumes[0] }
 }
 
 /** A refused resume becomes the pane's plain shell: nothing of the agent launch is left to run,
@@ -177,6 +148,7 @@ export function dropAgentLaunch(args: ResumeSpawnArgs): void {
   }
   delete args.command
   delete args.launchAgent
+  delete args.codexProviderId
   delete args.launchConfig
   delete args.launchToken
   delete args.resumeProviderSession
@@ -244,6 +216,9 @@ export function suppressSavedResumeLaunch(
   args: ResumeSpawnArgs,
   options: ResumeSpawnArgs & { startupCommandDelivery?: unknown; startupIngress?: unknown }
 ): void {
+  if (args.launchAgent === 'codex-third-party' || args.codexProviderId !== undefined) {
+    throw new CodexProviderTerminalError('resumeDenied')
+  }
   options.launchConfig = args.launchConfig
   dropAgentLaunch(options)
   delete options.startupCommandDelivery
@@ -255,9 +230,14 @@ export function savedResumeResult(admission: ResumeSpawnAdmission | null) {
   if (!admission) {
     return {}
   }
-  const { agent, providerSession } = admission.refused
+  const { agent, providerSession, codexProviderId } = admission.refused
   return {
-    savedResumeDecision: { agent, providerSession, verdict: admission.verdict },
+    savedResumeDecision: {
+      agent,
+      providerSession,
+      ...(codexProviderId ? { codexProviderId } : {}),
+      verdict: admission.verdict
+    },
     ...(admission.verdict !== 'admitted'
       ? {
           agentResumeRefused: admission.verdict,
@@ -290,6 +270,8 @@ export async function captureSavedResumeCleanup(
   const saved =
     candidate &&
     candidate.agent === admission.refused.agent &&
+    (candidate.codexProviderId ?? candidate.launchConfig?.codexProviderId) ===
+      admission.refused.codexProviderId &&
     agentProviderSessionsEqual(
       candidate.agent,
       candidate.providerSession,
@@ -303,6 +285,8 @@ export async function captureSavedResumeCleanup(
       (entry) =>
         entry.paneKey === paneKey &&
         entry.agentType === admission.refused.agent &&
+        (entry.codexProviderId ?? entry.launchConfig?.codexProviderId) ===
+          admission.refused.codexProviderId &&
         agentProviderSessionsEqual(
           entry.agentType,
           entry.providerSession,

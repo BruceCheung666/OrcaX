@@ -18,6 +18,8 @@ export const automationSchema = z.looseObject({
   // Open so a newer host's agent or surface keeps its row: the phone never writes the surface,
   // and the host validates the agent on every write.
   agentId: z.string().min(1),
+  codexProviderId: z.string().optional(),
+  codexProviderName: z.string().optional(),
   surface: z.string().optional(),
   projectId: z.string(),
   workspaceMode: z.enum(['existing', 'new_per_run']),

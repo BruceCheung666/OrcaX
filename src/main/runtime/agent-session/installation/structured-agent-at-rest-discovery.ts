@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import type { CodexProviderInvocationDeps } from '../../../codex/structured/session-lifecycle/codex-provider-session-rename'
+import { createCodexAtRestSkillCatalog } from '../../../codex/structured/catalog/codex-at-rest-skills-probe'
 // What a resting chat's `/` probe loads: the same discovery inputs its launch would get, so the
 // provider lists what the chat would load, without starting it.
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
@@ -100,6 +103,37 @@ export function acpAtRestCommandCatalog(
           ? resolveNativeChatVisualsSkillLocation()
           : Promise.resolve(null),
       logger: deps.logger
+    })
+  }
+}
+
+export function codexInvocationAndSkillCatalog(
+  context: StructuredAgentAdapterContext,
+  agent: 'codex' | typeof THIRD_PARTY_CODEX
+) {
+  const { deps } = context
+  const thirdParty = agent === THIRD_PARTY_CODEX
+  const providerSettings = thirdParty
+    ? { codexProviderSettings: deps.codexProviderSettings ?? (() => ({})) }
+    : {}
+  const resolveCommand = deps.resolveCodexCommand
+  const providerInvocation: CodexProviderInvocationDeps = {
+    ...providerSettings,
+    resolveLaunchArgs: () => deps.resolveLaunchArgs(agent),
+    resolveWorkspacePath: deps.resolveWorkspacePath,
+    resolveEnvironment: () => context.environment.resolveAgentEnvironment(agent),
+    refreshEnvironmentAfterMiss: context.environment.refreshAfterMissingProgram,
+    ...(resolveCommand ? { resolveCommand: (options) => resolveCommand(options, agent) } : {})
+  }
+  return {
+    providerInvocation,
+    ...providerSettings,
+    atRestCommands: createCodexAtRestSkillCatalog({
+      ...providerInvocation,
+      ...(!thirdParty && deps.prepareCodexCatalogProbeHome
+        ? { prepareHome: deps.prepareCodexCatalogProbeHome }
+        : {}),
+      skillRoots: codexAtRestSkillRoots(deps)
     })
   }
 }

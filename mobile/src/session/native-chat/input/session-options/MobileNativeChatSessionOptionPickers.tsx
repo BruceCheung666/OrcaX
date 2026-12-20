@@ -1,3 +1,12 @@
+import type {
+  MobileNativeChatSessionOptionPickersProps,
+  PresentationProps
+} from './mobile-native-chat-session-option-picker-props'
+export type {
+  MobileNativeChatPickerPresentation,
+  MobileNativeChatSessionOptionPickersProps
+} from './mobile-native-chat-session-option-picker-props'
+import { MobileNativeChatHarnessSwitchFooter } from './MobileNativeChatHarnessSwitchFooter'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, Keyboard, Platform, View } from 'react-native'
 import { Clock } from 'lucide-react-native'
@@ -39,59 +48,29 @@ import {
   MobileHarnessSwitchQueryBridge,
   MobileNativeChatAgentSubPage,
   MobileNativeChatAgentSummaryRow,
-  MobileNativeChatHarnessSwitchFooter,
   resolvePickerLists,
   resolvePickerPillCopy,
   SESSION_OPTIONS_AGENT,
   sessionOptionHomeRow
 } from './MobileNativeChatHarnessSwitchSection'
 import { MobileNativeChatNoticeContext } from '../../transcript/notices/mobile-native-chat-notice-context'
-import type { MobileStructuredHarnessSwitch } from '../../agent-session/mobile-structured-agent-session-contract'
-import type {
-  MobileHarnessSwitchPickerContext,
-  MobileHarnessSwitchPickerData
-} from './use-mobile-harness-switch-picker'
+import type { MobileHarnessSwitchPickerData } from './use-mobile-harness-switch-picker'
 import {
   permissionChoiceColor,
   permissionChoiceLeading,
   permissionModeIcon
 } from './mobile-native-chat-permission-mode-icons'
-import type { MobileNativeChatSessionOptionsController } from './use-mobile-native-chat-session-options'
 import { sessionOptionPickerStylesSheet as stylesSheet } from './mobile-native-chat-session-option-picker-styles'
 import {
   MobileNativeChatContextRingButton,
-  MobileNativeChatContextSection,
-  type MobileNativeChatContext
+  MobileNativeChatContextSection
 } from '../../composer/commands/MobileNativeChatContextUsage'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 
-export type MobileNativeChatPickerPresentation = { page: string | null; refocus: boolean }
-
 /** The sheet's first page: every option at a glance. Other pages are a descriptor's id. */
 const SESSION_OPTIONS_HOME = '\u0000options'
 const SESSION_OPTIONS_CONTEXT = '\u0000context'
-
-export type MobileNativeChatSessionOptionPickersProps = {
-  controller: MobileNativeChatSessionOptionsController
-  // Mid-turn terminal model commands would interleave with agent output.
-  isWorking: boolean
-  // Block applies during composer send: the host’s body/Enter delay could submit the setting as prompt text.
-  sendInFlight?: boolean
-  harnessSwitch?: MobileStructuredHarnessSwitch | null
-  harnessSwitchContext?: MobileHarnessSwitchPickerContext | null
-  harnessSwitchPicker?: MobileHarnessSwitchPickerData | null
-}
-
-type PresentationProps = {
-  /** The sheet's title: the agent's name. */
-  title?: string
-  context?: MobileNativeChatContext
-  presentation: MobileNativeChatPickerPresentation | null
-  onNavigate: (page: string | null) => void
-  onDrawerOpen: (page: string) => void
-  onDrawerAfterClose?: () => void
-}
 
 export function MobileNativeChatSessionOptionPickers(
   props: MobileNativeChatSessionOptionPickersProps & PresentationProps
@@ -319,6 +298,7 @@ function PickersBody(
             {v.agentView && harnessSwitch ? (
               <MobileNativeChatAgentSubPage
                 agents={v.agentList}
+                providerSettings={v.providerSettings}
                 harnessSwitch={harnessSwitch}
                 busy={busy}
                 hostName={hostName}
@@ -379,6 +359,8 @@ function PickersBody(
                     {v.hasAgentSwitch ? (
                       <MobileNativeChatAgentSummaryRow
                         agent={v.selectedAgent ?? v.activeAgent!}
+                        providerSettings={v.providerSettings}
+                        codexProviderId={v.selectedProviderId}
                         disabled={busy}
                         onPress={() => onNavigate(SESSION_OPTIONS_AGENT)}
                       />
@@ -402,7 +384,10 @@ function PickersBody(
                     ) : null}
                   </ListGroup>
                 ) : null}
-                <MobileNativeChatHarnessSwitchFooter harnessSwitch={harnessSwitch} />
+                <MobileNativeChatHarnessSwitchFooter
+                  harnessSwitch={harnessSwitch}
+                  providerSettings={v.providerSettings}
+                />
                 {showWorkingNotice ? <SessionOptionLockCaption /> : null}
               </>
             )}

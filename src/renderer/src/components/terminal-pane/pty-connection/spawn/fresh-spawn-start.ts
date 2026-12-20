@@ -122,6 +122,7 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
       ...(coldRestoreOverride
         ? {
             launchConfig: coldRestoreOverride.launchConfig,
+            codexProviderId: coldRestoreOverride.codexProviderId,
             resumeProviderSession: coldRestoreOverride.resumeProviderSession,
             resumeOrigin: coldRestoreOverride.resumeOrigin,
             launchToken: coldRestoreOverride.launchToken,
@@ -302,7 +303,8 @@ export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
         if (session.transport.getPtyId() || pendingSpawnByPaneKey.has(session.pendingSpawnKey)) {
           return
         }
-        settleSpawnThatLeftPaneUnbound(session, { ownerRefused, paneClosed }, () => {
+        const refusal = { ownerRefused, paneClosed, startupOverride }
+        settleSpawnThatLeftPaneUnbound(session, refusal, () => {
           const retry = () =>
             session.startFreshSpawn(startupOverride, options).then((ptyId) => ptyId !== null)
           armPaneOwnerRetry(session, outputCallbacks.generation, retry, startupOverride)

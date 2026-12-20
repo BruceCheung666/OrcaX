@@ -22,6 +22,7 @@ import { HOST_COPY } from '../../shared/host-copy/host-copy'
 
 export type NativeChatReadSessionArgs = {
   agent: AgentType
+  codexProviderId?: string
   sessionId: string
   /** Recent-turn window; increase it to page backward. */
   limit?: number
@@ -40,10 +41,16 @@ async function readSession(args: NativeChatReadSessionArgs) {
   const { agent, sessionId } = args
   const limit = args.limit && args.limit > 0 ? Math.floor(args.limit) : DESKTOP_READ_WINDOW
   const wake = args.wakeWslDistro === true
-  const { transcriptPath, waking } = openNativeChatTranscript(sessionId, args.transcriptPath, wake)
+  const { transcriptPath, waking } = openNativeChatTranscript(
+    sessionId,
+    args.transcriptPath,
+    wake,
+    args.codexProviderId
+  )
   await waking
   return readNativeChatTranscriptTail({
     agent,
+    codexProviderId: args.codexProviderId,
     sessionId,
     transcriptPath,
     limit,
@@ -56,6 +63,7 @@ export type NativeChatSubscribeArgs = {
   /** Renderer ID unique within WebContents, echoed on updates to route each viewer. */
   subscriptionId: string
   agent: AgentType
+  codexProviderId?: string
   sessionId: string
   /** Authoritative transcript path from the agent hook (providerSession). */
   transcriptPath?: string
@@ -204,9 +212,15 @@ async function handleSubscribe(event: IpcMainEvent, args: NativeChatSubscribeArg
   }
 
   // Only the user's open may start the distro; the watch that follows stays background.
-  const opened = openNativeChatTranscript(sessionId, transcriptPath, args.wakeWslDistro === true)
+  const opened = openNativeChatTranscript(
+    sessionId,
+    transcriptPath,
+    args.wakeWslDistro === true,
+    args.codexProviderId
+  )
   const subscribeArgs: SubscribeNativeChatTranscriptArgs = {
     agent,
+    codexProviderId: args.codexProviderId,
     sessionId,
     transcriptPath: opened.transcriptPath,
     initialLimit: limit,

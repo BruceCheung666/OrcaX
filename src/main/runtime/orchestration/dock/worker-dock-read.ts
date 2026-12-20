@@ -9,6 +9,8 @@ import {
   workerStartOptionsAgentValue
 } from '../workers/launch/worker-launch-observation'
 import { z } from 'zod'
+import { isCodexProviderId } from '../../../../shared/agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import {
@@ -226,6 +228,9 @@ function readWorkerDockOnce(
         name: row.display_name ?? launch.name ?? agent ?? 'Worker',
         title: row.title,
         ...(agent ? { agent } : {}),
+        ...(agent === THIRD_PARTY_CODEX && isCodexProviderId(launch.codexProviderId)
+          ? { codexProviderId: launch.codexProviderId }
+          : {}),
         model: workerLaunchModel(launch.launch),
         changedAt: identity.changedAt,
         startedAt: epoch(row.created_at),

@@ -18,3 +18,16 @@ it('names only conversations a live agent reported, not rows its lost process le
   expect(paneLiveSessions(live, 'pane')).toEqual(['thread-2'])
   expect(paneConversation(live, 'pane', 'thread-1')).toBe('other')
 })
+
+it('separates a resumed Codex conversation from the same session ID in any other home', () => {
+  const live = pane([
+    {
+      agentType: 'codex-third-party',
+      codexProviderId: 'alpha',
+      providerSession: { key: 'session_id', id: 'thread-1' }
+    }
+  ])
+  expect(paneConversation(live, 'pane', 'thread-1', 'alpha')).toBe('own')
+  expect(paneConversation(live, 'pane', 'thread-1', 'beta')).toBe('different-provider')
+  expect(paneConversation(live, 'pane', 'thread-1')).toBe('different-provider')
+})

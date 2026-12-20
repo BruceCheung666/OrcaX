@@ -1,8 +1,18 @@
+import { useWorkspaceExecutionHost } from '../../../../navigation/workspace-execution-host'
+import { THIRD_PARTY_CODEX } from '../../../../../../src/shared/agent-launch/catalog/agent-destination'
+import {
+  codexProviderModelOptions,
+  resolveCodexProvider,
+  type CodexProvidersSettings
+} from '../../../../../../src/shared/agent-accounts/codex/codex-providers'
+import type {
+  AgentSessionOptionCatalog,
+  CatalogModel
+} from '../../../../../../src/shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import { useMobileNativeChatModelDiscovery } from './use-mobile-native-chat-model-discovery'
 import { getAgentSessionOptionCatalog } from '../../../../../../src/shared/agent-session/options/agent-session-option-catalog'
 import { optionCatalogAgent } from '../../../../../../src/shared/agent-session/options/option-catalog-agent'
-import type { AgentSessionOptionCatalog } from '../../../../../../src/shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import type { AgentSessionConversationCommand } from '../../../../../../src/shared/agent-session/conversation-context/agent-session-conversation-command'
 import { useCallback, useMemo } from 'react'
 import type { AgentStatusEntry } from '../../../../../../src/shared/agent-status/contracts/agent-status-types'
@@ -39,6 +49,8 @@ export function useMobileNativeChatSessionOptionController(args: {
   activeChatStructured: boolean
   activeSessionTabId: string | null
   agent: string | null
+  codexProviderId?: string
+  providerSettings?: CodexProvidersSettings
   /** Options the host launched this tab's agent with, while nobody has typed into it. */
   appliedSessionOptions?: Record<string, SessionOptionValue>
   dispatchCommand: (text: string) => Promise<MobileNativeChatSendOutcome>
@@ -96,26 +108,70 @@ export function useMobileNativeChatSessionOptionController(args: {
 
   const client = args.client ?? null
   const catalog = agent ? getAgentSessionOptionCatalog(agent) : null
-  const { models: discoveredModels, demand: demandModelCatalog } =
-    useMobileNativeChatModelDiscovery({
-      client,
-      agent,
-      hostId,
-      worktreeId,
-      // Subscribe to cached host models and allow picker demand; only authoritative catalogs (e.g. OMP) fetch on mount.
-      enabled:
-        !activeChatStructured &&
-        activeSessionTabId !== null &&
-        agent !== null &&
-        supportsMobileModelDiscovery(agent, catalog),
-      eager: isAuthoritativeListing(catalog)
-    })
+  const { models: hostModels, demand: demandModelCatalog } = useMobileNativeChatModelDiscovery({
+    client,
+    agent,
+    hostId,
+    worktreeId,
+    // Subscribe to cached host models and allow picker demand; only authoritative catalogs (e.g. OMP) fetch on mount.
+    enabled:
+      !activeChatStructured &&
+      activeSessionTabId !== null &&
+      agent !== null &&
+      agent !== THIRD_PARTY_CODEX &&
+      supportsMobileModelDiscovery(agent, catalog),
+    eager: isAuthoritativeListing(catalog)
+  })
+  const { codexProviderId, providerSettings } = args
+  const discoveredModels = useMemo<CatalogModel[] | null>(() => {
+    if (agent !== THIRD_PARTY_CODEX || activeChatStructured) {
+      return hostModels
+    }
+    const provider =
+      codexProviderId && resolveCodexProvider(providerSettings ?? {}, codexProviderId)
+    if (!provider) {
+      return []
+    }
+    return codexProviderModelOptions(provider).map((model) => ({
+      id: model.id,
+      label: model.label,
+      isDefault: model.isDefault,
+      options: (catalog?.unknownModelOptions ?? []).flatMap((option) => {
+        const choices =
+          option.id === 'effort'
+            ? model.efforts
+            : option.id === 'serviceTier'
+              ? model.serviceTiers
+              : null
+        if (!choices?.length || option.kind.type !== 'select') {
+          return []
+        }
+        const defaultValue = option.id === 'effort' ? model.defaultEffort : option.kind.defaultValue
+        return [
+          {
+            ...option,
+            kind: {
+              ...option.kind,
+              choices: [...choices],
+              defaultValue: defaultValue ?? choices[0]!.value
+            }
+          }
+        ]
+      })
+    }))
+  }, [agent, activeChatStructured, catalog, codexProviderId, providerSettings, hostModels])
+  const baseScope = mobileNativeChatScopeKey(
+    hostId,
+    worktreeId,
+    activeSessionTabId,
+    useWorkspaceExecutionHost()
+  )
   const sessionOptions = useMobileNativeChatSessionOptions({
     discoveredModels,
     modelSwitchCommand: reportedStatus?.modelSwitchCommand,
     agent: activeChatStructured ? null : agent,
     appliedSessionOptions: args.appliedSessionOptions,
-    scopeKey: mobileNativeChatScopeKey(hostId, worktreeId, activeSessionTabId),
+    scopeKey: baseScope && codexProviderId ? `${baseScope}\0${codexProviderId}` : baseScope,
     reportedModel: reportedStatus?.model ?? null,
     reportedEffort: reportedStatus?.providerSession?.effort,
     reportingSessionId: reportedStatus?.providerSession?.id,

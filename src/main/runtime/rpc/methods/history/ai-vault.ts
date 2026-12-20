@@ -1,3 +1,4 @@
+import { assertCodexHistoryResume } from '../../../../ai-vault/discovery/codex-provider-history'
 import { prepareStructuredChatCliFork } from '../../../../ai-vault/structured-sessions/structured-chat-cli-fork'
 import { writeAiVaultSessionHandoffSnapshot } from '../../../../ai-vault/session-handoff-snapshot'
 import { prepareAiVaultSessionHandoffPrompts } from '../../../../ai-vault/session-handoff-prompt'
@@ -175,15 +176,17 @@ export const AI_VAULT_METHODS = [
         ...(params.fork ? { fork: true } : {}),
         filePath: params.filePath,
         codexHome: params.codexHome,
+        ...(params.codexProviderId ? { codexProviderId: params.codexProviderId } : {}),
         // This host owns the transcripts; never echo a client-supplied runtime/SSH owner stamp.
         executionHostId: LOCAL_EXECUTION_HOST_ID
       }
+      await assertCodexHistoryResume(args)
       if (!isWslUncPath(args.filePath)) {
         const ensureHost = () =>
           ensurePersistedStructuredAgentSessionHostUnlessRefused(() =>
             runtime.ensureStructuredAgentSessionHost()
           )
-        await (args.codexHome === null && !args.fork
+        await (args.agent !== 'codex-third-party' && args.codexHome === null && !args.fork
           ? tryEnsureStructuredAgentSessionHostForResume(ensureHost)
           : ensureHost())
         assertLegacyAiVaultResumeAllowed(args)

@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import {
   generationOptionTokens,
   type GenerationArgument
@@ -177,7 +178,7 @@ export function prepareSourceControlReadOnlyPlan(input: {
     if (input.agentId === 'dsh') {
       return dshPolicy(plan)
     }
-    if (input.agentId !== 'codex') {
+    if (!isCodexAgent(input.agentId)) {
       return plan
     }
     const raw = await probe([

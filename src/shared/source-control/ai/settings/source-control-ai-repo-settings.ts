@@ -163,12 +163,12 @@ export function normalizeRepoSourceControlAiOverrides(
       if (!isRecord(item)) {
         return undefined
       }
-      const recipe: RepoActionOverride = {
-        ...normalizeSourceControlActionRecipe(
+      const { codexProviderHostKey: _host, ...normalizedRecipe } =
+        normalizeSourceControlActionRecipe(
           item,
           SOURCE_CONTROL_LAUNCH_ACTION_IDS.some((id) => id === key)
-        )
-      }
+        ) ?? {}
+      const recipe: RepoActionOverride = normalizedRecipe
       if (item.commandInputTemplate === null) {
         recipe.commandInputTemplate = null
       }

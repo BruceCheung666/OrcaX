@@ -4,7 +4,7 @@ import { ellipsizeCodeUnits } from '../../../../../../../shared/text/surrogate-s
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { DispatchContextRow } from '../../../../../orchestration/db/orchestration-records'
-import { parseRecordedWorkerLaunchOptions } from '../start/launch/worker-launch-preferences'
+import { parseRecordedWorkerLaunchOptions } from '../../../../../orchestration/workers/launch/recorded-worker-launch'
 
 const EARLIER_WORK_CLIP = 2_000
 
@@ -27,12 +27,14 @@ function parseJson(raw: string | null): unknown {
 /** The agent and launch choices the worker first started with, for a fresh start of the same kind. */
 export function parseStartOptions(raw: string): {
   agent?: string
+  codexProviderId?: string
   model?: string
   effort?: string
 } {
   const parsed = parseRecordedWorkerLaunchOptions(raw)
   return {
     agent: isTuiAgent(parsed.agent) ? parsed.agent : undefined,
+    codexProviderId: parsed.codexProviderId,
     model: parsed.model,
     effort: parsed.effort
   }

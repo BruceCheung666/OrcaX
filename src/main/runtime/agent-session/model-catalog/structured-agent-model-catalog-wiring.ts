@@ -1,7 +1,10 @@
 import type { AgentModelCatalogRunningAccountDeps } from '../../../native-chat/agent-model-catalog/agent-model-catalog-running-account'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { agentModelCatalogStore } from '../../../native-chat/agent-model-catalog/agent-model-catalog-store'
-import type { AgentModelCatalogProbe } from '../../../native-chat/agent-model-catalog/agent-model-catalog-discovery'
+import type {
+  AgentModelCatalogProbe,
+  ConfiguredModelCatalog
+} from '../../../native-chat/agent-model-catalog/agent-model-catalog-discovery'
 import type {
   AgentModelCatalogService,
   AgentModelCatalogServiceDeps
@@ -47,18 +50,22 @@ export function registeredModelCatalogDiscovery(
   context: StructuredAgentModelCatalogContext
 ): {
   probes: Record<string, AgentModelCatalogProbe>
+  configuredCatalogs: ReadonlyMap<string, ConfiguredModelCatalog>
   listingNamesConfiguredModel: Set<string>
   listsInChatFolder: Set<string>
   listsOnDemand: Set<string>
 } {
   const probes: Record<string, AgentModelCatalogProbe> = {}
+  const configuredCatalogs = new Map<string, ConfiguredModelCatalog>()
   const listingNamesConfiguredModel = new Set<string>()
   const listsInChatFolder = new Set<string>()
   const listsOnDemand = new Set<string>()
   for (const registration of registrations) {
     const { agent } = registration.definition
     const discovery = registration.modelCatalog(context)
-    if (discovery.kind === 'probe') {
+    if (discovery.kind === 'configured') {
+      configuredCatalogs.set(agent, discovery.read)
+    } else if (discovery.kind === 'probe') {
       probes[agent] = discovery.probe
       if (discovery.listingNamesConfiguredModel) {
         listingNamesConfiguredModel.add(agent)
@@ -71,7 +78,13 @@ export function registeredModelCatalogDiscovery(
       }
     }
   }
-  return { probes, listingNamesConfiguredModel, listsInChatFolder, listsOnDemand }
+  return {
+    probes,
+    configuredCatalogs,
+    listingNamesConfiguredModel,
+    listsInChatFolder,
+    listsOnDemand
+  }
 }
 
 /** Build the existing catalog from late-bound session access; no journal is needed for discovery. */

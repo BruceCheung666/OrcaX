@@ -1,3 +1,4 @@
+import type { CodexProvidersSettings } from '../../../../shared/agent-accounts/codex/codex-providers'
 import type { CodexProviderInvocationDeps } from './codex-provider-session-rename'
 import type { CodexAppliedSettings } from '../catalog/codex-structured-applied-settings'
 import type { StructuredAgentSessionChildWorkProducer } from '../../../native-chat/agent-session-wire/observations/structured-agent-session-subagent-rows'
@@ -39,6 +40,8 @@ import type { CodexSandboxPolicy } from '../launch/codex-structured-sandbox-poli
 import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 
 export type CodexStructuredLaunch = CodexBotLaunchOptions & {
+  codexProviderId?: string
+  modelProvider?: string
   prefixArgs?: readonly string[]
   command: string
   args: string[]
@@ -104,6 +107,7 @@ export type CodexStructuredSessionEvent =
   | { type: 'ended'; sessionId: string; reason: string; observedAt?: number }
 
 export type CodexStructuredSessionAdapterDeps = {
+  codexProviderSettings?: () => CodexProvidersSettings
   providerInvocation?: CodexProviderInvocationDeps
   resolveAccountKind?: (home: string) => AgentSessionAccountKind | undefined
   atRestCommands?: StructuredAgentSessionAtRestCommands
@@ -158,6 +162,7 @@ export type CodexStructuredSessionAdapterDeps = {
 export type CodexSession = Pick<CodexBotLaunchOptions, 'readOnly' | 'ephemeral'> & {
   events?: StructuredAgentSessionEventSink
   account?: AgentSessionAccountKind
+  codexProviderId?: string
   /** CODEX_HOME this app-server launched under. */
   codexHome?: string | null
   /** CLI binary/version identity captured at launch for upgrade detection. */

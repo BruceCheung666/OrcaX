@@ -13,6 +13,7 @@ import {
   botRunAdmission,
   type BotRunFields
 } from './bot-run-message-body'
+import { assertBotRunDestination, botRunDestination } from './bot-agent-destination'
 import type { BotChatHost } from './bot-chat-session'
 
 export { botMessageBody, type BotRunFields } from './bot-run-message-body'
@@ -51,7 +52,19 @@ export const deliver = async (
           : {}
   const body = { ...botMessageBody(text, run), ...sender }
   const operationId = run?.messageId ?? mintAgentSessionOperationId(Date.now())
-  assertBotRunWanted(run)
+  const record = host.deps.store.requireWritableRecord(sessionId)
+  const destination = botRunDestination(run)
+  const assertWanted = (): void => {
+    assertBotRunWanted(run)
+    if (destination) {
+      assertBotRunDestination(
+        host.deps.store.requireWritableRecord(sessionId),
+        destination,
+        destination.codexProviderId ? (host.deps.codexProviderSettings?.() ?? {}) : undefined
+      )
+    }
+  }
+  assertWanted()
   const outcome = await sendAgentTurn({
     kind: 'structured-session',
     host: turnHost,
@@ -61,11 +74,13 @@ export const deliver = async (
       body,
       ...(from || body.origin || body.memorySource ? {} : { personsMessage: true }),
       operationId,
-      expectedRuntimeFence: host.deps.store.requireWritableRecord(sessionId).lease.runtimeFence,
+      expectedRuntimeFence: record.lease.runtimeFence,
       delivery: 'queue',
       // Asked again once a mutation queued ahead of it lets the send run.
-      ...(run?.beforeDelivery ? { beforeRun: () => assertBotRunWanted(run) } : {}),
-      ...botRunAdmission(run, () => assertBotRunWanted(run), sessionId, operationId, body)
+      ...(run?.beforeDelivery || destination
+        ? { beforeRun: assertWanted, admitting: assertWanted }
+        : {}),
+      ...botRunAdmission(run, assertWanted, sessionId, operationId, body)
     }
   })
   return { sessionId, outcome, fingerprint: agentSessionSendBodyFingerprint(sessionId, body) }

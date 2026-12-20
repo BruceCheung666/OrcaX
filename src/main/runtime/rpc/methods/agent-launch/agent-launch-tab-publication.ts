@@ -3,6 +3,8 @@
  * After restart the pane behaves as an ordinary pane. */
 
 import { randomUUID } from 'node:crypto'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../../shared/agent-accounts/codex/codex-providers'
 import type {
   AgentLaunchPlacementReceipt,
   AgentLaunchResult
@@ -61,6 +63,7 @@ function readsEarlyLaunchTab(context: Pick<RpcContext, 'caller' | 'clientCapabil
 }
 
 export type EarlyAgentLaunchTab = {
+  codexProviderId?: string
   /** The pane the launch must create: the caller's, or one minted here. */
   paneKey: string
   /** Admission let this request run. */
@@ -156,6 +159,13 @@ export async function publishAgentLaunchTabEarly(
   if (preflight.mode !== 'terminal') {
     return null
   }
+  const codexProviderId =
+    params.agent === THIRD_PARTY_CODEX
+      ? resolveCodexProvider(runtime.requireStore().getSettings(), params.codexProviderId)?.id
+      : undefined
+  if (params.agent === THIRD_PARTY_CODEX && !codexProviderId) {
+    return null
+  }
   const paneKey = params.paneKey ?? makePaneKey(randomUUID(), randomUUID())
   const pane = parsePaneKey(paneKey)
   if (!pane) {
@@ -171,6 +181,7 @@ export async function publishAgentLaunchTabEarly(
       tabId: pane.tabId,
       leafId: pane.leafId,
       launchAgent: params.agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       viewMode: 'terminal' as const,
       ...(params.placement ? { placement: params.placement } : {}),
       viewer: agentLaunchTabViewerRule(context, params.presentation),
@@ -190,6 +201,7 @@ export async function publishAgentLaunchTabEarly(
   }
   return trackEarlyAgentLaunchTab({
     paneKey,
+    codexProviderId,
     publishing,
     finishRunning: (verdict) => running.finish(verdict),
     agentBound: () => {
@@ -214,6 +226,7 @@ export async function publishAgentLaunchTabEarly(
 
 function trackEarlyAgentLaunchTab(args: {
   paneKey: string
+  codexProviderId?: string
   publishing: Promise<AgentLaunchTabPublished>
   finishRunning: (verdict: AgentLaunchPaneVerdict) => void
   agentBound: () => void
@@ -239,6 +252,7 @@ function trackEarlyAgentLaunchTab(args: {
   )
   return {
     paneKey: args.paneKey,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     executing: () => {
       executing = true
     },

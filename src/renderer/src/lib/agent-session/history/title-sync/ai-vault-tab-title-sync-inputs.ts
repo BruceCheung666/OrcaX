@@ -83,6 +83,7 @@ function agentRecordsEqual(
     relevantSleeping,
     (left, right) =>
       left.agent === right.agent &&
+      left.codexProviderId === right.codexProviderId &&
       left.paneKey === right.paneKey &&
       left.tabId === right.tabId &&
       left.worktreeId === right.worktreeId &&
@@ -96,6 +97,7 @@ function agentRecordsEqual(
       titleRelevant,
       (left, right) =>
         left.agent === right.agent &&
+        left.codexProviderId === right.codexProviderId &&
         left.paneKey === right.paneKey &&
         left.worktreeId === right.worktreeId &&
         left.executionHostId === right.executionHostId &&

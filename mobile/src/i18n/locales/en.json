@@ -5675,7 +5675,13 @@
       "agentCannotGenerateDictationCleanup": "Agent \"{{agent}}\" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command.",
       "agentAccountPrepareFailed": "Failed to prepare the selected agent account for commit message generation.",
       "branchNameEmptyAfterSanitization": "Generated branch name was empty after sanitization.",
-      "dictationReturnedNoText": "{{agent}} returned no text."
+      "dictationReturnedNoText": "{{agent}} returned no text.",
+      "codexProviderUnavailable": "Choose an enabled Third-party Codex provider on the execution host.",
+      "codexProviderWrongHost": "This Codex provider belongs to another host. Choose a provider for this repository.",
+      "codexProviderArguments": "For Third-party Codex, use only the model, reasoning effort and service tier options.",
+      "codexProviderDirectLaunch": "Third-party Codex requires a direct launch on a host with provider support.",
+      "codexProviderLaunchFailed": "Third-party Codex could not start. Check the provider and its API key on the execution host.",
+      "codexProviderOptions": "The selected model or options are unavailable for this Codex provider."
     },
     "conflictActions": {
       "resolveFile": "{{action}}: {{path}}",
@@ -8696,7 +8702,8 @@
       "agentCommandMissing": "Automation agent did not start; this host could not run its command ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} did not report a result within 6 hours. Open the chat before running again.",
       "agentUnconfirmedAfterRestart": "{{agent}} could not confirm this run after Orca restarted. Open its workspace before running again.",
-      "agentStoppedReporting": "{{agent}} stopped reporting this run's result. Open the chat before running again."
+      "agentStoppedReporting": "{{agent}} stopped reporting this run's result. Open the chat before running again.",
+      "codexProviderUnavailable": "The saved Codex provider is missing, disabled or no longer matches this automation on the execution host."
     },
     "botTarget": {
       "fieldLabel": "Bot or project",
@@ -9103,6 +9110,20 @@
       "allComputers": "All computers",
       "show": "Show",
       "workers": "Workers"
+    },
+    "codexProvider": {
+      "agent": "Third-party Codex",
+      "back": "Back to agents",
+      "choose": "Choose a provider",
+      "default": "Host default",
+      "disabled": "Disabled",
+      "manage": "Manage Codex providers in Settings → Agents on this host’s desktop.",
+      "missing": "Unavailable on this host",
+      "none": "No enabled providers",
+      "settings": "Set up Third-party Codex and choose its default provider in Settings → Agents on each host’s desktop.",
+      "title": "Codex provider",
+      "unavailable": "Choose an enabled Codex provider on this host.",
+      "update": "Update OrcaX on this host to use Third-party Codex."
     }
   },
   "sidebar": {

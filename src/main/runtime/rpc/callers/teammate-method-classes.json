@@ -1175,6 +1175,7 @@
     "runtime.clientEvents.claimLegacyJournalRetirement",
     "runtimeEnvironment.wakeRecipeVm",
     "session.tabs.reopenClosed",
+    "settings.codexProviders",
     "settings.get",
     "settings.getAgentLaunch",
     "settings.getTerminalQuickCommands",

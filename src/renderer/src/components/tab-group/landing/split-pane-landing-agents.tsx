@@ -1,5 +1,6 @@
-import { Suspense } from 'react'
-import { Bot, ChevronDown } from 'lucide-react'
+import { Fragment, Suspense, useState } from 'react'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { Bot, Check, ChevronDown } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { useAppStore } from '../../../store/index'
@@ -7,7 +8,7 @@ import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
 import { getDetectionTargetIdentityForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { useAgentDetectionTargetForWorktree } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
@@ -96,7 +97,7 @@ export function LandingDefaultAgentItem({
 
   return (
     <CommandItem value="default-agent" selection="palette" onSelect={launchDefault}>
-      {defaultAgent ? <AgentIcon agent={defaultAgent} size={16} /> : <Bot />}
+      {defaultAgent ? <AgentVariantIcon agent={defaultAgent} size={16} /> : <Bot />}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <DropdownMenu open={pickerOpen} onOpenChange={onPickerOpenChange}>
         <DropdownMenuTrigger asChild>
@@ -170,25 +171,68 @@ export function LandingAgentResults({
           )
         })
       : []
-  useLandingResultsChange(matches.map(rowId), onResultsChange)
+  const [expanded, setExpanded] = useState<string>()
+  const providers =
+    model.state === 'settled'
+      ? (model.pickerContext?.settings?.codexProviders?.filter((provider) => provider.enabled) ??
+        [])
+      : []
+  const providerRows = (row: (typeof matches)[number]) =>
+    row.agent === THIRD_PARTY_CODEX && expanded === rowId(row) ? providers : []
+  useLandingResultsChange(
+    matches.flatMap((row) => [rowId(row), ...providerRows(row).map((provider) => provider.id)]),
+    onResultsChange
+  )
   if (matches.length === 0) {
     return null
   }
   return (
     <CommandGroup heading={t('components.tabGroup.splitPaneLanding.agents', 'Agents')}>
       {matches.map((row) => (
-        <CommandItem
-          key={rowId(row)}
-          value={`agent:${rowId(row)}`}
-          selection="palette"
-          onSelect={() => runLaunch(row)}
-        >
-          <AgentIcon agent={row.agent} size={16} />
-          <span className="min-w-0 flex-1 truncate">{rowLabel(row, t)}</span>
-          {rowStatusLabel(row, t) ? (
-            <span className="text-xs text-muted-foreground">{rowStatusLabel(row, t)}</span>
+        <Fragment key={rowId(row)}>
+          <CommandItem
+            aria-expanded={row.agent === THIRD_PARTY_CODEX ? expanded === rowId(row) : undefined}
+            value={`agent:${rowId(row)}`}
+            selection="palette"
+            onSelect={() => {
+              if (row.agent === THIRD_PARTY_CODEX) {
+                setExpanded((current) => (current === rowId(row) ? undefined : rowId(row)))
+              } else {
+                runLaunch(row)
+              }
+            }}
+          >
+            <AgentVariantIcon agent={row.agent} size={16} />
+            <span className="min-w-0 flex-1 truncate">{rowLabel(row, t)}</span>
+            {row.agent === THIRD_PARTY_CODEX ? (
+              <ChevronDown className="size-3.5 text-muted-foreground" />
+            ) : null}
+            {rowStatusLabel(row, t) ? (
+              <span className="text-xs text-muted-foreground">{rowStatusLabel(row, t)}</span>
+            ) : null}
+          </CommandItem>
+          {providerRows(row).map((provider) => (
+            <CommandItem
+              key={provider.id}
+              value={`agent:${rowId(row)}:${provider.id}`}
+              selection="palette"
+              className="ml-8"
+              onSelect={() => runLaunch({ ...row, codexProviderId: provider.id })}
+            >
+              <span className="min-w-0 flex-1 truncate">{provider.name}</span>
+              <span className="truncate text-xs text-muted-foreground">{provider.model}</span>
+              {row.codexProviderId === provider.id ? <Check className="size-3.5" /> : null}
+            </CommandItem>
+          ))}
+          {row.agent === THIRD_PARTY_CODEX && expanded === rowId(row) && !providers.length ? (
+            <CommandItem disabled value={`agent:${rowId(row)}:unavailable`} className="ml-8">
+              {t(
+                'agentPicker.noCodexProviders',
+                'Set up a provider in Agents settings on this host.'
+              )}
+            </CommandItem>
           ) : null}
-        </CommandItem>
+        </Fragment>
       ))}
     </CommandGroup>
   )

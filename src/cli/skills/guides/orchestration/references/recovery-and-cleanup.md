@@ -10,7 +10,13 @@ one. Placement is not inherited:
 ORCAX orchestration worker-start --task <task_id> --retry-of <dispatch_id> --worktree <placement> --agent <agent>
 ```
 
-An attempt that ran on a paired server may be retried on that server, or here
+Third-party Codex retries require the original execution host and provider.
+Use the same `--on <server>` or `--environment local` and omit the agent and
+provider flags to keep the recorded selection. If that provider is missing or
+disabled, restore it on its host before retrying. A new default does not change
+the binding.
+
+For other agents, an attempt on a paired server may be retried there, or here
 once it is settled, and nowhere else. Choose between the two with "Which
 machine" in `references/placement-and-remote.md`, which also covers a machine
 the user named earlier. A retry or a fresh start here carries

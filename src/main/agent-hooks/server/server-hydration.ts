@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import {
   admitLegacyAgentStatus,
   clearLegacyAgentStatuses
@@ -144,7 +145,7 @@ export abstract class AgentHookServerHydration extends AgentHookServerMarkedExit
           )
         }
         // Seed child hierarchy now; provider reconciliation removes stale entries.
-        if (entry.payload.agentType === 'codex') {
+        if (isCodexAgent(entry.payload.agentType)) {
           seedCodexStateFromSnapshot(this.state, resolvedPaneKey, entry.payload)
         } else if (entry.payload.agentType === 'claude') {
           seedClaudeLeadTurnFromPersistedStatus(this.state, resolvedPaneKey, entry)

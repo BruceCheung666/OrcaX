@@ -36,6 +36,7 @@ export function registerTerminalPresentationIpcBridge(unsubs: (() => void)[]): v
         resumeProviderSession,
         launchToken,
         launchAgent,
+        codexProviderId,
         viewMode,
         targetGroupId,
         afterTabId,
@@ -112,6 +113,7 @@ export function registerTerminalPresentationIpcBridge(unsubs: (() => void)[]): v
                 ...(launchConfig ? { launchConfig } : {}),
                 ...(resumeProviderSession ? { resumeProviderSession } : {}),
                 ...(launchToken ? { launchToken } : {}),
+                ...(codexProviderId !== undefined ? { codexProviderId } : {}),
                 ...(launchAgent ? { launchAgent } : {})
               }
             : undefined
@@ -132,6 +134,7 @@ export function registerTerminalPresentationIpcBridge(unsubs: (() => void)[]): v
                   ...(launchAgent
                     ? {
                         launchAgent,
+                        ...(codexProviderId ? { codexProviderId } : {}),
                         // Why: a paired client resolved explicit mode before PTY materialization; only omitted mode uses host defaults.
                         ...(viewMode ? { viewMode } : {})
                       }
@@ -188,6 +191,7 @@ export function registerTerminalPresentationIpcBridge(unsubs: (() => void)[]): v
                 leafId,
                 launchConfig,
                 ...(launchToken ? { launchToken } : {}),
+                ...(codexProviderId !== undefined ? { codexProviderId } : {}),
                 ...(launchAgent ? { launchAgent } : {})
               })
             } else if (!splitFromLeafId && launchPaneKey) {

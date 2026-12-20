@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
 import { parseAgentJournalItemKey } from '../../journal/agent-session-journal-item-key'
 import { isRootAgentJournalItem } from '../../journal/agent-session-journal-producer'
 import type { AgentJournalRenderItem } from '../../journal/agent-session-journal-types'
@@ -15,7 +16,7 @@ function isCodexJournalItemId(itemId: string): boolean {
   const identity = parseAgentJournalItemKey(itemId)
   return (
     identity?.provider === 'codex' ||
-    (identity?.provider === 'legacy' && identity.agent === 'codex') ||
+    (identity?.provider === 'legacy' && isCodexAgent(identity.agent)) ||
     (identity?.provider === 'orca' &&
       (identity.clientMessageId.startsWith('codex-item:') ||
         identity.clientMessageId.startsWith('codex-history-item:')))

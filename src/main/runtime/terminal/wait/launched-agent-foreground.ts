@@ -62,10 +62,15 @@ function isLaunchShell(processName: string): boolean {
   return isShellProcess(processName.replace(/^-/, ''))
 }
 
+function namesAgent(processName: string | null | undefined, agent: TuiAgent | null): boolean {
+  const recognized = recognizeAgentProcess(processName)?.agent
+  return recognized === agent || (agent === 'codex-third-party' && recognized === 'codex')
+}
+
 function isLaunchedAgent(processName: string, agent: TuiAgent | null): boolean {
   return (
     agent !== null &&
-    (recognizeAgentProcess(processName)?.agent === agent ||
+    (namesAgent(processName, agent) ||
       isExpectedAgentProcess(processName, TUI_AGENT_CONFIG[agent].expectedProcess))
   )
 }
@@ -113,8 +118,7 @@ export async function readLaunchedAgentForeground(
           return 'unknown'
         }
         if (exact) {
-          exact.named =
-            agent !== null && recognizeAgentProcess(observation.processName)?.agent === agent
+          exact.named = namesAgent(observation.processName, agent)
         }
         // Local policy has always admitted any non-shell, including user wrappers.
         if (!host.remote) {
@@ -246,5 +250,5 @@ async function confirmAgentNameAtOwner(
   agent: TuiAgent
 ): Promise<LaunchedAgentForeground> {
   const name = (await controller?.confirmForegroundProcess?.(ptyId)) ?? null
-  return recognizeAgentProcess(name)?.agent === agent ? 'agent' : 'unknown'
+  return namesAgent(name, agent) ? 'agent' : 'unknown'
 }

@@ -6,6 +6,7 @@ import type { RefusedPaneResume } from '../../../../../shared/agent-status/contr
 
 type ResumeClaim = {
   agent?: string
+  codexProviderId?: string
   providerSession?: AgentProviderSessionMetadata
   connectionId?: string | null
 }
@@ -14,6 +15,7 @@ type ResumeClaim = {
 export function namesConversation(refused: RefusedPaneResume, claim: ResumeClaim): boolean {
   return (
     claim.agent === refused.agent &&
+    claim.codexProviderId === refused.codexProviderId &&
     agentProviderSessionsEqual(refused.agent, claim.providerSession, refused.providerSession)
   )
 }

@@ -269,6 +269,8 @@ export function MobileNativeChatOverlayContent({
                       readFailedFinally={session.readFailedFinally === true}
                       clearing={session.clearing === true}
                       agent={controller.nativeChatAgent}
+                      codexProviderId={controller.nativeChatCodexProviderId}
+                      providerSettings={controller.nativeChatProviderSettings}
                       sessionLive={controller.nativeChatSessionLive}
                       agentWorking={controller.nativeChatTurnActive}
                       awaitingInput={controller.nativeChatAwaitingInput}

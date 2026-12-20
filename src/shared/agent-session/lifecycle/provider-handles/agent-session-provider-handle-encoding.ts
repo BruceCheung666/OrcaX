@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../agent-accounts/codex/codex-providers'
 /** Keep Claude/Codex typed stored/wire forms for older builds; other transports use a neutral form older readers refuse. Each identity has exactly one encoding and immutable persisted key/root strings. Handle fields are closed and rewrites drop extras: put future per-link data on the preserved chain link. */
 
 import type {
@@ -60,7 +62,21 @@ export function claudeProviderHandleLeafUuid(handle: AgentSessionProviderHandle)
   return handle.resumeCursor ?? null
 }
 
-export function codexProviderHandle(threadId: string): AgentSessionProviderHandle {
+export function codexProviderHandle(
+  threadId: string,
+  codexProviderId?: string
+): AgentSessionProviderHandle {
+  if (codexProviderId !== undefined) {
+    if (!isCodexProviderId(codexProviderId)) {
+      throw new Error('agent_session_provider_handle_invalid')
+    }
+    return {
+      transport: CODEX_STRUCTURED_HANDLE_NAMESPACE.transport,
+      agent: THIRD_PARTY_CODEX,
+      nativeId: threadId,
+      codexProviderId
+    }
+  }
   return { ...CODEX_STRUCTURED_HANDLE_NAMESPACE, nativeId: threadId }
 }
 
@@ -118,6 +134,17 @@ export function isAgentSessionProviderHandle(value: unknown): value is AgentSess
   ) {
     return false
   }
+  const providerId = 'codexProviderId' in value ? value.codexProviderId : undefined
+  if (agent === THIRD_PARTY_CODEX) {
+    return (
+      transport === CODEX_STRUCTURED_HANDLE_NAMESPACE.transport &&
+      isCodexProviderId(providerId) &&
+      resumeCursor === undefined
+    )
+  }
+  if (providerId !== undefined) {
+    return false
+  }
   const namespace = { transport, agent }
   if (isAgentSessionProviderHandleInNamespace(namespace, CODEX_STRUCTURED_HANDLE_NAMESPACE)) {
     return resumeCursor === undefined
@@ -166,12 +193,19 @@ export function encodePersistedAgentSessionProviderHandle(
     transport: handle.transport,
     agent: handle.agent,
     nativeId: handle.nativeId,
+    ...(handle.codexProviderId ? { codexProviderId: handle.codexProviderId } : {}),
     ...(handle.resumeCursor === undefined ? {} : { resumeCursor: handle.resumeCursor })
   }
 }
 
 /** The neutral form's discriminator and identity fields; a typed stored handle carries none of them. */
-const NEUTRAL_HANDLE_FIELDS = ['transport', 'agent', 'nativeId', 'resumeCursor'] as const
+const NEUTRAL_HANDLE_FIELDS = [
+  'transport',
+  'agent',
+  'nativeId',
+  'resumeCursor',
+  'codexProviderId'
+] as const
 
 export function decodePersistedAgentSessionProviderHandle(
   value: unknown
@@ -208,6 +242,7 @@ export function decodePersistedAgentSessionProviderHandle(
     transport: value.transport,
     agent: value.agent,
     nativeId: value.nativeId,
+    ...(value.codexProviderId ? { codexProviderId: value.codexProviderId } : {}),
     ...(value.resumeCursor === undefined ? {} : { resumeCursor: value.resumeCursor })
   }
 }
@@ -235,7 +270,8 @@ export function agentSessionProviderHandleRoot(handle: AgentSessionProviderHandl
       : `codex:${JSON.stringify(stored.threadId)}`
   }
   // Namespace parts cannot hold `/` or `:`, so this never reads as a typed root.
-  return `${handle.transport}/${handle.agent}:${JSON.stringify(handle.nativeId)}`
+  const id = handle.codexProviderId ? [handle.codexProviderId, handle.nativeId] : handle.nativeId
+  return `${handle.transport}/${handle.agent}:${JSON.stringify(id)}`
 }
 
 /** A handle as `agentSession.attach` carries it and an attach fingerprint covers it. */
@@ -270,13 +306,14 @@ export const AGENT_SESSION_PENDING_PROVIDER_HANDLE_VALUE = 'pending'
 
 /** Journal handle for diagnostics only; nothing reads it back. */
 export function agentSessionJournalProviderHandle(
-  identity: Pick<AgentSessionJournalIdentity, 'agent' | 'providerHandle'>
+  identity: Pick<AgentSessionJournalIdentity, 'agent' | 'providerHandle' | 'codexProviderId'>
 ): AgentSessionJournalProviderHandle {
   const handle = identity.providerHandle
   if (!handle) {
     return {
       kind: 'opaque',
       agent: identity.agent,
+      ...(identity.codexProviderId ? { codexProviderId: identity.codexProviderId } : {}),
       value: AGENT_SESSION_PENDING_PROVIDER_HANDLE_VALUE
     }
   }
@@ -284,6 +321,7 @@ export function agentSessionJournalProviderHandle(
     agentSessionWireProviderHandle(handle) ?? {
       kind: 'opaque',
       agent: handle.agent,
+      ...(handle.codexProviderId ? { codexProviderId: handle.codexProviderId } : {}),
       value: handle.nativeId
     }
   )

@@ -1,3 +1,4 @@
+import type { ConfiguredModelCatalog } from './agent-model-catalog-discovery'
 import type { AgentModelCatalogReadRecords } from './agent-model-catalog-running-account'
 import type { AgentModelCatalogReadOperation } from './agent-model-catalog-operation'
 import type { AgentSessionModelCatalogResult } from '../../../shared/agent-session/agent-session-wire'
@@ -21,6 +22,7 @@ export type AgentModelCatalogServiceDeps = AgentModelCatalogWorkspaceDeps & {
   drivesRecord: (record: AgentModelCatalogRecord) => boolean
   /** Share the launch resolver so recordless reads use the account a new chat would pin. */
   resolveAccountHome: (agent: string) => Promise<AgentSessionAccountHome>
+  configuredCatalogs?: ReadonlyMap<string, ConfiguredModelCatalog>
   probes?: Readonly<Partial<Record<string, AgentModelCatalogProbe>>>
   /** Agents whose listing never runs in warm-up. */
   listsOnDemand?: ReadonlySet<string>
@@ -67,6 +69,7 @@ export type AgentModelCatalogService = {
 
 export type AgentModelCatalogReadParams = {
   agent: string
+  codexProviderId?: string
   /** Older readers follow only actual wait expiry, so retain their terminal wait. */
   progress?: boolean
   records?: AgentModelCatalogReadRecords | null

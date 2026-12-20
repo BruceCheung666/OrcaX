@@ -1,4 +1,8 @@
-import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import {
+  excludingCodexProvider,
+  selectedCodexProviderEntry
+} from '../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
+
 import { shallow } from '@/store/shallow'
 import { sameAgentLaunchPickerModel } from './launch-menu/new-tab-agent-menu-model'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -7,26 +11,27 @@ import { createPortal } from 'react-dom'
 import { Terminal } from 'lucide-react'
 import { RecoverableRenderErrorBoundary } from '@/components/error-boundaries/RecoverableRenderErrorBoundary'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentMenuLoadingRows } from './launch-menu/AgentMenuLoadingRows'
-import { rowLabel } from './launch-menu/agent-menu-row-presentation'
+
 import type { NewTabAgentMenuModel } from './launch-menu/new-tab-agent-menu-model'
 import { useAgentPickerDraftScope } from './agent-launch-picker-drafts'
 import type { AgentLaunchPickerMenu } from './AgentLaunchPickerMenu'
 import type { AgentPickerRailVariant } from './AgentPickerAgentRail'
 import { isAgentMenuZeroReady } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
-import { AgentLaunchPickerTrigger, agentSurfaceName } from './AgentLaunchPickerTriggerLabel'
+import {
+  AgentLaunchPickerTrigger,
+  agentSurfaceName,
+  useAgentPickerFieldSummary,
+  agentPickerFieldLabel
+} from './AgentLaunchPickerTriggerLabel'
 import type { AgentLaunchDefaultsFields } from './AgentLaunchDefaultsFields'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import type { AgentPickerChoice } from './agent-picker-search-rows'
 import { agentPickerBlankTerminalMatches } from '@/lib/agent-catalog/agent-picker-search'
-import {
-  agentLaunchSetupSummary,
-  rememberPickedAgentModel,
-  usePickedAgentModel
-} from './agent-launch-setup-state'
+import { rememberPickedAgentModel } from './agent-launch-setup-state'
 import { useAgentLaunchPickerInventory } from './use-agent-launch-picker-inventory'
 import {
   readAgentLaunchPickerPlacement,
@@ -59,6 +64,7 @@ export const AgentLaunchPicker = memo(
   function AgentLaunchPicker({
     model,
     entries: suppliedEntries,
+    excludedCodexProviderId,
     getPendingEntries,
     triggerLabel,
     triggerDetail,
@@ -90,6 +96,7 @@ export const AgentLaunchPicker = memo(
   }: {
     model: NewTabAgentMenuModel
     entries?: AgentPickerEntry[]
+    excludedCodexProviderId?: string
     /** Agent-only picks while the host resolves launch options. */
     getPendingEntries?: () => AgentPickerEntry[]
     triggerLabel?: string
@@ -143,7 +150,6 @@ export const AgentLaunchPicker = memo(
   }) {
     const t = useTranslate()
     const isSwitcher = variant === 'switcher'
-    const languageRevision = useUiLanguageRevision()
     const ownDraftScope = useAgentPickerDraftScope()
     const trigger = useRef<HTMLButtonElement>(null)
     const searchInput = useRef<HTMLInputElement>(null)
@@ -188,7 +194,14 @@ export const AgentLaunchPicker = memo(
       (open || Boolean(LaunchDefaultsFields)) && !setupDisabled && !suppliedEntries,
       selected ?? agent ?? undefined
     )
-    const entries = suppliedEntries ?? observedEntries
+    const allEntries = suppliedEntries ?? observedEntries
+    const entries = useMemo(
+      () =>
+        excludedCodexProviderId
+          ? allEntries.map((entry) => excludingCodexProvider(entry, excludedCodexProviderId))
+          : allEntries,
+      [allEntries, excludedCodexProviderId]
+    )
     const ownsCatalog = suppliedEntries !== undefined
     const selectAgent = useCallback(
       (next: AgentPickerEntry['agent']) => {
@@ -225,30 +238,22 @@ export const AgentLaunchPicker = memo(
       },
       [onPick]
     )
-    const entry = entries.find((entry) => entry.agent === agent)
-    const draft = entry
-      ? ((value?.agent === entry.agent ? value : undefined) ??
-        draftForEntry?.(entry) ??
-        agentPickerDraft(entry))
+    const original = entries.find((entry) => entry.agent === agent)
+    const draft = original
+      ? ((value?.agent === original.agent ? value : undefined) ??
+        draftForEntry?.(original) ??
+        agentPickerDraft(original))
       : undefined
-    // Why keyed on the draft's content and UI language: forms re-derive an equal draft on every
-    // render, the summary rebuilds the agent's model catalog, and its labels are translated.
-    const summaryKey =
-      entry && draft && !setupDisabled && triggerLabel === undefined
-        ? JSON.stringify([languageRevision, draft])
-        : null
-    const pickedModel = usePickedAgentModel(
-      entry?.agent,
-      entry?.rows[0]?.executionHostId,
-      draft?.choices.model
+    const entry = useMemo(
+      () => original && selectedCodexProviderEntry(original, draft?.codexProviderId),
+      [original, draft?.codexProviderId]
     )
-    const summary = useMemo(() => {
-      if (!entry || !summaryKey) {
-        return ''
-      }
-      const [, parsed]: [unknown, AgentPickerDraft] = JSON.parse(summaryKey)
-      return agentLaunchSetupSummary(entry, parsed, pickedModel, defaultModelLabel).join(' · ')
-    }, [entry, summaryKey, pickedModel, defaultModelLabel])
+    const summary = useAgentPickerFieldSummary(
+      entry,
+      draft,
+      !setupDisabled && triggerLabel === undefined,
+      defaultModelLabel
+    )
     const surface =
       entry && !setupDisabled && !selectAgentOnTab && !entry.textGeneration
         ? cli
@@ -260,16 +265,18 @@ export const AgentLaunchPicker = memo(
     const selectLabel = t('agentPicker.select', 'Select agent')
     // A form field shows the surface at its right edge, so the agent name stays plain.
     const surfaceAside = inline || triggerLabel !== undefined || !agent ? undefined : surface
-    const agentLabel = agent
-      ? surfaceAside
-        ? (entry?.label ?? getAgentLabel(agent))
-        : surface === 'terminal'
-          ? rowLabel({ kind: 'cli', agent }, t)
-          : surface === 'chat'
-            ? `${entry?.label ?? getAgentLabel(agent)} ${t('agentPicker.chatTag', '(Chat)')}`
-            : (entry?.label ?? getAgentLabel(agent))
-      : (emptyLabel ?? selectLabel)
-    const shownLabel = triggerLabel ?? agentLabel
+    const shownLabel = agentPickerFieldLabel(
+      {
+        agent,
+        entry,
+        draft,
+        surface: surfaceAside ? undefined : surface,
+        triggerLabel,
+        withIcon: Boolean(triggerIcon),
+        empty: emptyLabel ?? selectLabel
+      },
+      t
+    )
     const triggerName =
       shownLabel === selectLabel
         ? selectLabel

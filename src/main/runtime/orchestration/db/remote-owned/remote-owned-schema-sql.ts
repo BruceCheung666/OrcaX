@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS remote_dispatches (
   worker_state       TEXT,
   last_failure       TEXT,
   agent              TEXT,
+  codex_provider_id  TEXT,
   last_report        TEXT,
   progress_note      TEXT,
   progress_updated_at TEXT,

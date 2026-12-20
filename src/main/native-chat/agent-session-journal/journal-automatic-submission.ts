@@ -31,7 +31,7 @@ export type JournalAutomaticSelection = {
   providerSwitchedAtFence?: number
   /** Switching is released, so a card's own pick decides its options; unreleased, picks are ignored. */
   cardPicksApply?: true
-  /** Switching is released: the chat's agent, and once asked, whether it owes work. */
+  /** Destination and, once asked, whether the chat owes work before a switch. */
   picks?: JournalQueuePicks
 }
 

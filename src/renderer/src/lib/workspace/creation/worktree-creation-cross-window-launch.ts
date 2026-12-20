@@ -32,9 +32,10 @@ function serializeQueuedMessages(messages: readonly PendingQueuedChatMessage[] |
   if (!messages?.length) {
     return undefined
   }
-  return messages.map(({ id, text, attachments, skills }) => ({
+  return messages.map(({ id, text, targetSelection, attachments, skills }) => ({
     id,
     text,
+    ...(targetSelection ? { targetSelection } : {}),
     ...(attachments?.length
       ? {
           attachments: attachments.map(({ id: attId, path, connectionId, unavailableName }) => ({
@@ -220,6 +221,9 @@ export async function dispatchWorktreeCreationInOwnerWindow(args: {
       creationId,
       repoId: effectiveRequest.repoId,
       agent: effectiveRequest.agent,
+      ...(effectiveRequest.codexProviderId
+        ? { codexProviderId: effectiveRequest.codexProviderId }
+        : {}),
       ...(agentLaunchRoute ? { agentLaunchRoute } : {}),
       structuredLaunch,
       ...(result.setup ? { setup: result.setup } : {}),

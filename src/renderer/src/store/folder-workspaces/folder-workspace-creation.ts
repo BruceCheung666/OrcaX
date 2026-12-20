@@ -1,3 +1,5 @@
+import { translate } from '@/i18n/i18n'
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../types'
 import type { RepoSlice } from '../repos/repo-state'
@@ -23,6 +25,16 @@ export function createFolderWorkspaceCreateAction(
       // Why: a new folder has no row yet, so creation goes to the host the caller picked.
       const target = runtimeTargetForOwnerEnvironment(options.runtimeEnvironmentId)
       await assertWorkspaceAttachmentWriteCapability(target, args)
+      if (target.kind === 'environment' && args.codexProviderId) {
+        await assertRuntimeEnvironmentCapability(
+          target.environmentId,
+          AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
+          translate(
+            'agentPicker.codexProviderHostUpdate',
+            'Update OrcaX on the workspace host to use Third-party Codex.'
+          )
+        )
+      }
       if (
         target.kind === 'environment' &&
         (args.linkedTask?.provider === 'jira' || args.linkedTaskSourceContext?.provider === 'jira')
@@ -33,6 +45,7 @@ export function createFolderWorkspaceCreateAction(
           'Update the remote runtime to link Jira'
         )
       }
+      const waitsForStartup = args.agentLaunchMode === 'structured' || !!args.codexProviderId
       const result =
         target.kind === 'local'
           ? await window.api.folderWorkspaces.create(args)
@@ -41,8 +54,8 @@ export function createFolderWorkspaceCreateAction(
               'folderWorkspace.create',
               args,
               {
-                timeoutMs: args.agentLaunchMode === 'structured' ? 120_000 : 15_000,
-                ...(args.agentLaunchMode === 'structured'
+                timeoutMs: args.codexProviderId ? 10 * 60_000 : waitsForStartup ? 120_000 : 15_000,
+                ...(waitsForStartup
                   ? { signal: options.signal ?? new AbortController().signal }
                   : {})
               }

@@ -1,8 +1,10 @@
+import type { WorkerStartInput } from '../worker-start-input'
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 /** Create PTY worktrees agent-first; structured workers create sessions afterwards without startup agents. Setup/default tabs/lineage stay identical. */
 
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
+import { assertCodexProviderReceipt } from '../../../../../../../../shared/agent-launch/startup/codex-provider-destination'
 import { suggestCreatureNameForPaths } from '../../../../../../../../shared/worktree/naming/worktree-name-suggestion'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../../orchestration/db/orchestration-db'
@@ -140,15 +142,12 @@ export async function createWorkerWorktree(args: {
   target: WorkerWorktreeCreationTarget
   /** Recorded on the new workspace's lineage, so it reads as this worker's. */
   orchestrationContext?: { taskId: string; orchestrationRunId: string }
-  params: {
-    name?: string
-    baseBranch?: string
-    displayName?: string
-    comment?: string
-    setup?: 'run' | 'skip' | 'inherit'
-    from: string
-  }
+  params: Pick<
+    WorkerStartInput,
+    'name' | 'baseBranch' | 'displayName' | 'comment' | 'setup' | 'from'
+  >
   agent: TuiAgent
+  codexProviderId?: string
   /** Structured creation skips startup agent and TUI trust presets: no PTY menu can consume its first paste. Setup/default tabs still run, matching renderer chat creates. */
   withAgentTerminal: boolean
   promisedAgentChat?: boolean
@@ -204,6 +203,7 @@ export async function createWorkerWorktree(args: {
     ...(args.withAgentTerminal
       ? {
           startupAgent: args.agent,
+          ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
           startupLaunchSource: 'orchestration',
           startupSuppressUpdatePrompt: true,
           ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
@@ -270,6 +270,9 @@ export async function createWorkerWorktree(args: {
   if (args.withAgentTerminal && !terminalHandle) {
     throw new Error(created.warning ?? 'Agent-first worktree creation returned no terminal.')
   }
+  if (args.withAgentTerminal) {
+    assertCodexProviderReceipt(args.codexProviderId, terminalCreation ?? {})
+  }
   const listed = await runtime.listTerminals(`id:${created.worktree.id}`, undefined, {
     includeVisualLayouts: false
   })
@@ -289,7 +292,6 @@ export async function createWorkerWorktree(args: {
     effects.push({
       kind: 'terminal',
       role,
-      // Agent-first creation made every listed terminal; reused_agent_terminal incorrectly mixed role with lifecycle.
       action: 'created',
       id: terminal.handle,
       tabId: terminal.tabId,

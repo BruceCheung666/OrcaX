@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
 // Atomically accept Stop/withdrawals/receipt before acting on the captured target.
 // Queue session-ending wind-down in the mutation’s tick; saved failures answer from the receipt.
 
@@ -122,7 +123,7 @@ export function mutateWithChatStop<TValue>(
     }
     if (target.reach === 'close') {
       // Join existing close and retry exit proof; the child already refuses input.
-      if (ctx.agent === 'codex') {
+      if (isCodexAgent(ctx.agent)) {
         stopOutcome ??= {
           pause: 'unconfirmed',
           interrupt: 'unconfirmed',

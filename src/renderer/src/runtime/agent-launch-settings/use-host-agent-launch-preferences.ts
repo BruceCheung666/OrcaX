@@ -1,6 +1,8 @@
 import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
 import { useCallback, useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
+import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
+import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { lastVerifiedRuntimeStatus } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
@@ -27,14 +29,17 @@ import {
 const cancelled = (): DOMException => new DOMException('Agent preferences cancelled', 'AbortError')
 
 function preferencesForWorkspace(state: AppState, workspace: ProspectiveWorkspace) {
+  const host = parseExecutionHostId(resolveAgentLaunchOwner(state, workspace).executionHostId)
   const desktop: AgentLaunchPreferences = {
     defaultTuiAgent: state.settings?.defaultTuiAgent,
     disabledTuiAgents: state.settings?.disabledTuiAgents,
+    codexProviders: host?.kind === 'local' ? state.settings?.codexProviders : undefined,
+    defaultCodexProviderId:
+      host?.kind === 'local' ? state.settings?.defaultCodexProviderId : undefined,
     ...(state.settings?.agentLaunchChoices !== undefined
       ? { agentLaunchChoices: state.settings.agentLaunchChoices }
       : {})
   }
-  const host = parseExecutionHostId(resolveAgentLaunchOwner(state, workspace).executionHostId)
   const owner =
     host?.kind === 'runtime'
       ? {
@@ -148,6 +153,48 @@ function subscribeHostPreferences(
   )
 }
 
+export function useHostCodexProviderNames(
+  executionHostId?: string | null
+): ReadonlyMap<string, string> | undefined {
+  const host = parseExecutionHostId(executionHostId)
+  const local = useAppStoreKeyWhen(
+    host?.kind === 'local',
+    'settings',
+    (settings) => settings?.codexProviders,
+    undefined
+  )
+  const environmentId = host?.kind === 'runtime' ? host.environmentId : undefined
+  const runtimeId = useRuntimeHostStatusViewSelector(
+    environmentId ?? null,
+    (entry) => lastVerifiedRuntimeStatus(entry)?.runtimeId
+  )
+  const pairingRevision = environmentId ? getRuntimeEnvironmentRevision(environmentId) : undefined
+  const key = snapshotKey(environmentId, pairingRevision, runtimeId)
+  const remote = useAppViewExternalStore(
+    useCallback(
+      (listener: () => void) =>
+        environmentId
+          ? acquire(resource({ environmentId, pairingRevision, runtimeId }), listener, false)
+          : () => {},
+      [environmentId, pairingRevision, runtimeId]
+    ),
+    () =>
+      environmentId
+        ? effectiveAgentLaunchPreferences(
+            { environmentId, pairingRevision, runtimeId },
+            { defaultTuiAgent: undefined, disabledTuiAgents: undefined },
+            cachedSnapshot(environmentId, key)
+          ).codexProviders
+        : undefined,
+    () => undefined
+  )
+  const providers = environmentId ? remote : local
+  return useMemo(
+    () => providers && new Map(providers.map((provider) => [provider.id, provider.name])),
+    [providers]
+  )
+}
+
 export function useHostAgentMenuSettings(
   owner: {
     executionHostId: string
@@ -182,6 +229,8 @@ export function useHostAgentMenuSettings(
     return [
       preferences.defaultTuiAgent,
       preferences.disabledTuiAgents,
+      preferences.codexProviders,
+      preferences.defaultCodexProviderId,
       preferences.agentLaunchChoices,
       preferences.agentDefaultArgs,
       preferences.agentPermissionDefault,
@@ -193,6 +242,8 @@ export function useHostAgentMenuSettings(
   const [
     defaultTuiAgent,
     disabledTuiAgents,
+    codexProviders,
+    defaultCodexProviderId,
     agentLaunchChoices,
     agentDefaultArgs,
     agentPermissionDefault,
@@ -208,7 +259,11 @@ export function useHostAgentMenuSettings(
     () => effectiveSnapshot(undefined)
   )
   if (!environmentId) {
-    return { settings: desktopSettings, pending: false, inherited: false }
+    const settings =
+      host?.kind === 'local' || !desktopSettings
+        ? desktopSettings
+        : { ...desktopSettings, codexProviders: undefined, defaultCodexProviderId: undefined }
+    return { settings, pending: false, inherited: false }
   }
   return {
     pending,
@@ -217,6 +272,8 @@ export function useHostAgentMenuSettings(
       ...desktopSettings,
       defaultTuiAgent,
       disabledTuiAgents,
+      codexProviders,
+      defaultCodexProviderId,
       agentLaunchChoices,
       agentDefaultArgs,
       agentPermissionDefault,

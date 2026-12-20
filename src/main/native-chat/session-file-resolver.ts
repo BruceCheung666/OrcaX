@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../shared/agent-launch/catalog/agent-destination'
+import { managedCodexTranscriptProvider } from '../codex/providers/codex-provider-files'
 import { claudeProfileHistoryDirs } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { join } from 'node:path'
 import type { AgentType } from '../../shared/agent-status/contracts/agent-status-types'
@@ -63,6 +65,8 @@ export function hostCodexSessionsDirs(): string[] {
 }
 
 export type ResolveSessionFileOptions = {
+  codexProviderId?: string
+  filePath?: string
   strictErrors?: boolean
   assertCurrent?: () => void
   claudeProjectsDir?: string
@@ -91,6 +95,21 @@ export async function resolveSessionFilePath(
   signal?: AbortSignal
 ): Promise<string | null> {
   signal?.throwIfAborted()
+  if (agent === THIRD_PARTY_CODEX) {
+    const { resolveCodexProviderTranscript } =
+      await import('./transcript-discovery/codex-provider-transcript')
+    return resolveCodexProviderTranscript(sessionId, options, signal)
+  }
+  if (
+    options.codexProviderId !== undefined ||
+    (agent === 'codex' &&
+      managedCodexTranscriptProvider(options.filePath ?? options.transcriptPath))
+  ) {
+    return null
+  }
+  if (options.filePath !== undefined) {
+    return options.filePath
+  }
   const transcriptAgent = resolveNativeChatTranscriptAgent(agent)
   if (!transcriptAgent || transcriptAgent === 'opencode') {
     return null
@@ -152,7 +171,7 @@ export async function resolveSessionFilePath(
   if (!resolved && unavailable) {
     throw unavailable
   }
-  return resolved
+  return agent === 'codex' && resolved && managedCodexTranscriptProvider(resolved) ? null : resolved
 }
 
 async function resolveSessionFileById(

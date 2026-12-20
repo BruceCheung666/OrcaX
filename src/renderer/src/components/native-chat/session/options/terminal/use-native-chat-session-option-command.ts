@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
+import { isCodexAgent } from '../../../../../../../shared/agent-launch/catalog/agent-destination'
 import { emitNativeChatMessageSent } from '@/components/native-chat/telemetry/native-chat-telemetry'
 import {
   captureRemotePtyOwner,
@@ -117,17 +118,16 @@ export function useNativeChatSessionOptionCommand(args: {
             throw commandRejected()
           }
         }
-        const accepted =
-          agent === 'codex'
-            ? await typeNativeChatCommand(target.ptyId, command, sendController.signal, owner)
-            : await sendNativeChatCommandAsMessage(
-                target.ptyId,
-                command,
-                sendController.signal,
-                readTerminalDraft,
-                owner,
-                observer?.arm
-              )
+        const accepted = isCodexAgent(agent)
+          ? await typeNativeChatCommand(target.ptyId, command, sendController.signal, owner)
+          : await sendNativeChatCommandAsMessage(
+              target.ptyId,
+              command,
+              sendController.signal,
+              readTerminalDraft,
+              owner,
+              observer?.arm
+            )
         if (!accepted) {
           throw commandRejected()
         }

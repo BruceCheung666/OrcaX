@@ -1,8 +1,15 @@
 import React from 'react'
-import { DropdownMenuItem, DropdownMenuLabel } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
+} from '@/components/ui/dropdown-menu'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { botTarget } from '@/lib/bot-hosts'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { Bot } from '../../../../shared/bot-types'
 import { AgentInstallOffers } from '../agent/AgentInstallOffers'
 import type { AgentPickerMenuLaunch } from '../agent/AgentLaunchPickerMenuRow'
@@ -35,6 +42,9 @@ export function BotNewChatMenuItems({
   const { startSideChat } = useBotNewChatLaunch(bot, workspaceId)
 
   const entries = offers.agents
+  const providers = entries.filter(
+    (entry) => entry.agent === THIRD_PARTY_CODEX && entry.codexProviderId && !entry.unavailable
+  )
   const isTeammate = offers.workspaceTabs === 'teammate'
   const loading = !isTeammate && model?.state === 'loading'
   const hasReady = !(isTeammate ? false : isAgentMenuZeroReady(model)) && entries.length > 0
@@ -62,7 +72,17 @@ export function BotNewChatMenuItems({
       </DropdownMenuLabel>
       <AgentPickerResultsScroller>
         <div>
-          {entries.map(({ agent, unavailable }) => {
+          {entries.map((entry, index) => {
+            const { agent } = entry
+            if (
+              agent === THIRD_PARTY_CODEX &&
+              index !== entries.findIndex((item) => item.agent === agent)
+            ) {
+              return null
+            }
+            const unavailable =
+              entry.unavailable ??
+              (agent === THIRD_PARTY_CODEX && !providers.length ? 'not-on-host' : undefined)
             const label = botAgentLabel(agent)
             const fullLabel = t('bots.newChatWithAgent', 'New chat with {{name}} · {{agent}}', {
               name: bot.name,
@@ -73,6 +93,35 @@ export function BotNewChatMenuItems({
                 <AgentIcon agent={agent} size={14} className="size-3.5 text-current" />
               </span>
             )
+            if (agent === THIRD_PARTY_CODEX && providers.length) {
+              return (
+                <DropdownMenuSub key={agent}>
+                  <DropdownMenuSubTrigger
+                    variant="launch-row"
+                    onKeyDown={sendTypingToSearch}
+                    aria-label={fullLabel}
+                    title={fullLabel}
+                  >
+                    {icon}
+                    <span className="min-w-0 flex-1 truncate">{label}</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    {providers.map(({ codexProviderId, codexProviderName }) => (
+                      <DropdownMenuItem
+                        key={codexProviderId}
+                        variant="create"
+                        title={codexProviderId}
+                        onSelect={() => startSideChat(agent, codexProviderId)}
+                      >
+                        <span className="min-w-0 truncate">
+                          {codexProviderName ?? codexProviderId}
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              )
+            }
             return unavailable ? (
               <DropdownMenuItem
                 key={agent}

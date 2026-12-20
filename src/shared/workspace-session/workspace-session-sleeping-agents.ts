@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isCodexProviderId } from '../agent-accounts/codex/codex-providers'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { getAgentResumeArgv } from '../agent-launch/startup/agent-resume-argv'
 import {
@@ -83,6 +84,7 @@ export const forkParentSessionIdSchema = lazyZodSchema(() =>
 
 export const sleepingAgentLaunchConfigBaseSchema = lazyZodSchema(() =>
   z.object({
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     agentCommand: z.string().optional(),
     agentArgs: z.string(),
     agentEnv: sleepingAgentLaunchEnvSchema,
@@ -112,6 +114,7 @@ export const sleepingAgentSessionRecordSchema = lazyZodSchema(() =>
       tabId: terminalTabIdSchema.optional(),
       worktreeId: z.string().min(1),
       agent: z.enum(RESUMABLE_TUI_AGENTS),
+      codexProviderId: z.string().refine(isCodexProviderId).optional(),
       providerSession: agentProviderSessionSchema,
       prompt: z.string(),
       state: z.enum(['working', 'blocked', 'waiting', 'done']),
@@ -128,6 +131,14 @@ export const sleepingAgentSessionRecordSchema = lazyZodSchema(() =>
       origin: z.enum(['worktree-sleep', 'quit', 'live']).optional(),
       restoreOnTabOpenOnly: z.boolean().optional()
     })
+    .refine(
+      (record) =>
+        record.agent === 'codex-third-party'
+          ? !!record.codexProviderId &&
+            record.launchConfig?.codexProviderId === record.codexProviderId
+          : !record.codexProviderId && !record.launchConfig?.codexProviderId,
+      { message: 'Mismatched Codex provider binding', path: ['codexProviderId'] }
+    )
     .refine(
       (record) => getAgentResumeArgv(record.agent, record.providerSession) !== null,
       // Resume must use a supported provider key; Pi also requires its transcript path.

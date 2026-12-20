@@ -1,3 +1,4 @@
+import { nativeChatSendFollowUp } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type { StructuredAgentSessionHostCapabilityState } from '../../../../../shared/agent-session/capabilities/structured-agent-session-host-capability'
 import {
   structuredAgentSessionFollowUpsQueue,
@@ -36,4 +37,11 @@ export function structuredAgentSessionQueueRequest(
   alternate?: boolean
 ): 'queue-if-active' | undefined {
   return structuredAgentSessionSendQueues(queue, alternate) ? 'queue-if-active' : undefined
+}
+
+export function structuredQueueSendBehavior(queue: StructuredAgentSessionQueueDelivery) {
+  const sendFollowUp = nativeChatSendFollowUp((alternate) =>
+    structuredAgentSessionSendQueues(queue, alternate)
+  )
+  return { sendsQueue: sendFollowUp.action === 'queue', sendFollowUp }
 }

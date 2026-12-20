@@ -21,6 +21,7 @@ import type {
 } from './daemon-foreground-process-protocol'
 
 import type { StartupCommandDelivery } from '../../../shared/agent-launch/startup/codex-startup-delivery'
+import type { CodexProviderPtyProgram } from '../../providers/pty/provider-contract'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import type { PtyStartupIngressIntent } from '../../../shared/terminal/pty/ingress/pty-startup-ingress-intent'
 import type {
@@ -49,10 +50,12 @@ export type CreateOrAttachRequest = {
     env?: Record<string, string>
     envToDelete?: string[]
     command?: string
+    codexProviderProgram?: CodexProviderPtyProgram
     /** Optional; an old daemon ignores it. */
     startupNotice?: string
     startupCommandDelivery?: StartupCommandDelivery
     launchAgent?: TuiAgent
+    codexProviderId?: string
     /** Canonical agent-command classification from main so `orca-terminal-host` enforces exact root-cwd parity. */
     isRecognizedAgentLaunch?: boolean
     /** Rejects an absent session instead of interpreting mount uncertainty as create permission. */

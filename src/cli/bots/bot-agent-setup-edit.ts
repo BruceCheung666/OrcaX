@@ -7,7 +7,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 /** --agent, --model and --effort on a bot's automation; `--agent bot` goes back to the bot's own. */
 export type BotAgentSetupEdit =
   | { kind: 'clear' }
-  | { kind: 'set'; agent?: BotAgent; model?: string; effort?: string }
+  | { kind: 'set'; agent?: BotAgent; codexProviderId?: string; model?: string; effort?: string }
 
 /**
  * The setup an edit leaves, from what runs now (`base`): the same agent keeps its launch and takes
@@ -29,7 +29,10 @@ export function applyBotAgentSetupEdit(
     return undefined
   }
   const agent = edit.agent ?? base.agent
-  const kept = agent === base.agent ? base.launch : undefined
+  const codexProviderId =
+    edit.codexProviderId ?? (agent === base.agent ? base.codexProviderId : undefined)
+  const kept =
+    agent === base.agent && codexProviderId === base.codexProviderId ? base.launch : undefined
   const launch = botLaunchFromChoices({
     model: edit.model ?? kept?.model,
     options: { ...kept?.options, ...(edit.effort ? { effort: edit.effort } : {}) }
@@ -43,5 +46,5 @@ export function applyBotAgentSetupEdit(
   if (piRefusal) {
     throw new RuntimeClientError('invalid_argument', piRefusal)
   }
-  return { agent, ...(launch ? { launch } : {}) }
+  return { agent, ...(codexProviderId ? { codexProviderId } : {}), ...(launch ? { launch } : {}) }
 }

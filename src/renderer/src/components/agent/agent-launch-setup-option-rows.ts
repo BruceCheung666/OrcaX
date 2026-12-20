@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { defaultFilter } from 'cmdk'
 import { modelPickerSections } from '../../../../shared/agent-session/options/model-catalog/legacy-agent-models'
 import { nativeChatModelDuplicateNameDetails } from '../../../../shared/native-chat/input/session-options/native-chat-model-duplicate-names'
@@ -113,7 +114,10 @@ export function agentLaunchSetupOptionRows(
     ...(currentModel ? { model: currentModel } : {}),
     ...argumentsView.choices.options
   }).descriptors.find((row) => row.id === 'effort')
-  const sharedEffort = agentPickerUsesComposerModelMenu(entry, draft.surface) ? effort : undefined
+  const sharedEffort =
+    entry.agent !== THIRD_PARTY_CODEX && agentPickerUsesComposerModelMenu(entry, draft.surface)
+      ? effort
+      : undefined
   const rows: SessionOptionDescriptor[] = options
     .filter((option) => !sharedEffort || option.id !== 'effort')
     .map((option) => {

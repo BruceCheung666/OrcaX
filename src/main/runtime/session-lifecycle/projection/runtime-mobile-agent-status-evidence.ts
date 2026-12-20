@@ -51,7 +51,7 @@ export function codexHookReportsRunningTurn(
 ): boolean {
   const mainState = status.mainAgent?.state
   return (
-    status.agentType === 'codex' &&
+    (status.agentType === 'codex' || status.agentType === 'codex-third-party') &&
     status.restoredUnconfirmed !== true &&
     mainState !== undefined &&
     mainState !== 'done' &&

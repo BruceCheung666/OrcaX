@@ -51,19 +51,23 @@ export function structuredLaunchIdentity(
   worktreeId: string,
   agent: TuiAgent,
   scope: {
+    codexProviderId?: string
     resumeFrom?: StructuredAgentSessionResumeSource
     forkFrom?: StructuredAgentSessionForkSource
     executionHostId?: string
   } = {}
 ): string {
   const { resumeFrom, forkFrom, executionHostId = LOCAL_EXECUTION_HOST_ID } = scope
+  const destination = scope.codexProviderId
+    ? JSON.stringify([agent, executionHostId, scope.codexProviderId, worktreeId])
+    : `${agent}:${worktreeId}`
   if (forkFrom) {
-    return `${agent}:${worktreeId}:fork:${executionHostId}:${forkFrom.sessionId}:${forkFrom.throughItemId}`
+    return `${destination}:fork:${executionHostId}:${forkFrom.sessionId}:${forkFrom.throughItemId}`
   }
   // A conversation id names a transcript on one host; never join a resume running on another.
   return resumeFrom
-    ? `${agent}:${worktreeId}:resume:${executionHostId}:${resumeFrom.providerSessionId}`
-    : `${agent}:${worktreeId}`
+    ? `${destination}:resume:${executionHostId}:${resumeFrom.providerSessionId}`
+    : destination
 }
 
 export function getStructuredAgentSessionLaunchLifecycle(

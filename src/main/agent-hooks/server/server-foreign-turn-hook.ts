@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import { rowHoldsOtherCodexThread } from '../../../shared/agent-hook-listener/providers/codex/codex-ephemeral-threads'
 import { isStaleGrokTurnEnd } from './server-grok-status-rules'
@@ -12,7 +13,7 @@ function isRelayedCodexSideThreadHook(
   const sessionId = incoming.providerSession?.id
   return Boolean(
     incoming.connectionId &&
-    incoming.payload.agentType === 'codex' &&
+    isCodexAgent(incoming.payload.agentType) &&
     !incoming.toolAgentId &&
     incoming.hookEventName !== 'SessionStart' &&
     sessionId &&

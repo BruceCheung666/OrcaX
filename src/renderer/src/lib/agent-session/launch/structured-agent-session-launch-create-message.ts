@@ -23,6 +23,7 @@ import {
   structuredAgentSessionSendSelection
 } from '../../../../../shared/agent-session/options/view/structured-agent-session-option-view'
 import { firstFrameOptionState } from '@/components/native-chat/session/options/structured/structured-agent-session-option-first-frame'
+import { isCodexAgent } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import {
   applyStructuredLaunchHeldOptions,
   applyStructuredLaunchExplicitOptions,
@@ -130,6 +131,7 @@ function structuredLaunchCreateOptions(
   const overlay = structuredLaunchOptionOverlay(state)
   const requested = structuredLaunchRequestedOptions({ ...state.selection, held: overlay })
   const firstFrame = firstFrameOptionState(intent.agent, intent.target, {
+    codexProviderId: intent.codexProviderId,
     newLaunch: !intent.params.resumeFrom,
     worktree: intent.params.worktree,
     seedsModel: intent.seedOptions?.model !== undefined
@@ -170,7 +172,7 @@ function structuredLaunchCreateOptions(
   // A Codex seed can lag the host. Leave the opening turn on the created pair unless chosen.
   const explicit = state.selection.explicit
   const sendSelection =
-    intent.agent !== 'codex' ||
+    !isCodexAgent(intent.agent) ||
     ['model', 'effort', 'fastMode', 'serviceTier'].some(
       (key) => Object.hasOwn(overlay, key) || (explicit && Object.hasOwn(explicit, key))
     )

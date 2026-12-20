@@ -9,7 +9,12 @@ import type { AgentLaunchSettings } from '../../shared/agent-launch/choices/agen
 import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import { parseExecutionHostId } from '../../shared/execution-host/execution-host'
 
-type InstalledAgent = { id: TuiAgent; name: string; default: boolean }
+type InstalledAgent = {
+  id: TuiAgent
+  name: string
+  default: boolean
+  providers?: { id: string; name: string; default: boolean; model: string }[]
+}
 type InstalledAgentsResult = { agents: InstalledAgent[] }
 
 export const INSTALLED_AGENT_HANDLERS: Record<string, CommandHandler> = {
@@ -27,11 +32,20 @@ export const INSTALLED_AGENT_HANDLERS: Record<string, CommandHandler> = {
     const { settings } = response.result
     // Launch refuses agents turned off in Settings → Agents, so they are not offered here.
     const disabled = new Set(settings?.disabledTuiAgents ?? [])
+    const providers = settings?.codexProviders
+      ?.filter((p) => p.enabled)
+      .map(({ id, name, model }) => ({
+        id,
+        name,
+        model,
+        default: id === settings.defaultCodexProviderId
+      }))
     const agents = response.result.agents
-      .filter((id) => !disabled.has(id))
+      .filter((id) => !disabled.has(id) && (id !== 'codex-third-party' || providers?.length))
       .map((id) => ({
         id,
         name: TUI_AGENT_DISPLAY_NAMES[id] ?? id,
+        ...(id === 'codex-third-party' ? { providers } : {}),
         default: settings?.defaultTuiAgent === id
       }))
     printResult<InstalledAgentsResult>({ ...response, result: { agents } }, json, formatInstalled)
@@ -87,6 +101,11 @@ function formatInstalled({ agents }: InstalledAgentsResult): string {
     return 'No enabled agent CLIs found on this host.'
   }
   return agents
-    .map((agent) => `${agent.id.padEnd(20)} ${agent.name}${agent.default ? ' (default)' : ''}`)
+    .flatMap((agent) => [
+      `${agent.id.padEnd(20)} ${agent.name}${agent.default ? ' (default)' : ''}`,
+      ...(agent.providers ?? []).map(
+        (p) => `  ${p.id}  ${p.name} · ${p.model}${p.default ? ' (default)' : ''}`
+      )
+    ])
     .join('\n')
 }

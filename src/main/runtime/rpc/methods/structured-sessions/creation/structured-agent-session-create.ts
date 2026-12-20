@@ -1,17 +1,15 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { computeAgentSessionPayloadFingerprint } from '../../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import type { NewChatTabPerson } from '../../../../../bots/team-share/teammate-rules'
 import { withCreateTabPerson, type ChatAuthor } from './structured-agent-session-create-tab-person'
 import type { StructuredSessionSurface } from '../../../../agent-session/lifecycle/structured-agent-session-close'
 import { structuredAgentSessionTabId } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
-import { seededPermissionMode } from '../../../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 // Resolve the host launch identity, then commit an at-rest create or the compatible acquired path.
 
 import { assertAgentPromptRequestActive } from '../../../../terminal/input/agent-prompt-signals'
-import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
 import {
   refuse,
-  agentSessionRefusalError,
-  AgentSessionRefusalError
+  agentSessionRefusalError
 } from '../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type {
   AgentSessionAttachResult,
@@ -27,7 +25,6 @@ import type {
   StructuredAgentSessionFirstMessage
 } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import '../../../../../native-chat/agent-session-wire/options/structured-agent-session-options-read'
-import { structuredAgentSessionOptionOverridesRefusal } from '../../../../../native-chat/agent-session-wire/options/structured-agent-session-option-intent'
 import type { StructuredAgentSessionCreateOptions } from '../../../../../native-chat/agent-session-wire/acquisition/structured-agent-session-create'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import {
@@ -51,7 +48,10 @@ export type PreparedStructuredAgentSessionCreate = {
 }
 
 export { structuredAgentSessionCreateIntentFingerprint } from './structured-agent-session-create-intent'
-import { structuredAgentSessionCreateIntentFingerprint } from './structured-agent-session-create-intent'
+import {
+  structuredAgentSessionCreateIntentFingerprint,
+  resolveStructuredCreateOptions
+} from './structured-agent-session-create-intent'
 
 /** Run throwing pre-commit work inside resolveUncommittedStructuredCreate so clients receive a no-effects refusal. */
 export async function prepareStructuredAgentSessionCreateForWorktree(args: {
@@ -62,6 +62,7 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
   envelope: AgentSessionMutationEnvelope
   worktree: string
   agent: StructuredAgentId
+  codexProviderId?: string
   caller: StructuredAgentSessionCaller
   forkFrom?: { sessionId: string; throughItemId: string }
   resumeFrom?: StructuredAgentSessionResumeSource
@@ -93,12 +94,16 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
         )
       : undefined)
   // Adoption replay may need the record loaded from disk before source discovery can be skipped.
-  let host = args.resumeFrom || args.forkFrom ? await args.ensureHost() : null
+  let host =
+    args.resumeFrom || args.forkFrom || args.agent === THIRD_PARTY_CODEX
+      ? await args.ensureHost()
+      : null
   const resolved = await args.runtime.resolveStructuredAgentSessionCreateIntent({
     seedSource: args.seedSource,
     envelope: args.envelope,
     worktree: args.worktree,
     agent: args.agent,
+    codexProviderId: args.codexProviderId,
     callerKey: args.caller.callerKey,
     structuredAgentCliSourceEvidence,
     ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
@@ -124,26 +129,14 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
     (priorOperation?.fingerprint === args.envelope.payloadFingerprint ||
       (args.atRest === true && !legacyReplay))
   const hostFingerprint = atRest ? args.envelope.payloadFingerprint : attachFingerprint
-  if (atRest && args.options) {
-    const refusal = structuredAgentSessionOptionOverridesRefusal(
-      host.deps.agents,
-      args.agent,
-      args.options
-    )
-    if (refusal) {
-      throw new AgentSessionRefusalError(refusal)
-    }
-  }
   const { agent: _agent, provider: _provider, hostLaunchDirectory, ...resolvedAttach } = resolved
-  // Fingerprint explicit picks, never replay-varying defaults; explicit options replace saved seeds, while permission default stays chat-owned.
-  const overlays = atRest
-    ? args.optionsMode !== 'replace-model-selection'
-    : Object.keys(args.options ?? {}).every((id) => id === AGENT_CHAT_PERMISSION_MODE_OPTION_ID)
-  const picked = args.options
-    ? overlays
-      ? { ...resolved.options, ...args.options }
-      : { ...seededPermissionMode(resolved.options), ...args.options }
-    : resolved.options
+  const picked = resolveStructuredCreateOptions(
+    host,
+    resolved,
+    args,
+    atRest,
+    priorOperation?.fingerprint === hostFingerprint
+  )
   return {
     host,
     ...(hostLaunchDirectory ? { hostLaunchDirectory } : {}),
@@ -283,6 +276,7 @@ export async function createStructuredAgentSessionForWorktree(args: {
   envelope: AgentSessionMutationEnvelope
   worktree: string
   agent: StructuredAgentId
+  codexProviderId?: string
   activate: boolean
   optionsMode?: 'replace-model-selection'
   options?: Readonly<Record<string, string>>

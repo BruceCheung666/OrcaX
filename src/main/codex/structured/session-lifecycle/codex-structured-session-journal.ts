@@ -34,6 +34,7 @@ export function createCodexSessionJournalTranslator(input: {
     ? createCodexJournalTranslator({
         sink,
         account,
+        thirdParty: deps.codexProviderSettings !== undefined,
         localClock: input.localClock,
         sessionId,
         acquisitionId,

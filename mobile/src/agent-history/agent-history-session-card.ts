@@ -50,7 +50,10 @@ export function buildMobileAgentHistoryCard(
   return {
     id: session.id,
     agent: session.agent,
-    agentLabel: aiVaultAgentLabel(session.agent),
+    agentLabel:
+      session.codexProviderName || session.codexProviderId
+        ? `${aiVaultAgentLabel(session.agent)} · ${session.codexProviderName || session.codexProviderId}`
+        : aiVaultAgentLabel(session.agent),
     title: session.title || t('agentHistory.sessionCard.untitledSession', 'Untitled session'),
     forked: session.forked === true,
     lastMessage: latestTurn?.text.trim() ?? '',

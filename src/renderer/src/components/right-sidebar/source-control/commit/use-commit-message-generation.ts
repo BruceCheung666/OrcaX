@@ -1,3 +1,4 @@
+import { readSourceControlHostSettings } from '@/lib/source-control/ai/source-control-host-preferences'
 import {
   useSourceControlStoreView,
   useSourceControlState,
@@ -80,7 +81,7 @@ export function useSourceControlCommitMessageGeneration({
   const generateError = activeCommitMessageGenerationRecord?.error ?? ownerGenerateError
 
   const resolveCurrentAi = useCallback(() => {
-    const settings = useAppStore.getState().settings
+    const settings = readSourceControlHostSettings(useAppStore.getState(), activeRepo)
     return settings
       ? resolveSourceControlAiForOperation({
           settings,
@@ -231,7 +232,7 @@ export function useSourceControlCommitMessageGeneration({
   )
 
   const handleGenerateCommitMessageClick = useCallback((): void => {
-    const settings = useAppStore.getState().settings
+    const settings = readSourceControlHostSettings(useAppStore.getState(), activeRepo)
     const resolvedCommitMessageAi = resolveCurrentAi()
     if (!settings || !resolveSourceControlAiEnabled({ settings, repo: activeRepo })) {
       return

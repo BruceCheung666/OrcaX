@@ -3,6 +3,7 @@ import type { RuntimeClient } from '../../runtime/client'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { getTerminalHandle } from '../../terminals/terminal-selector'
 import { wasForeignTerminalHandleDropped } from '../../runtime/connection/runtime-source-fence'
+import { workerCodexMessages } from '../../../shared/orchestration/workers/worker-codex-messages'
 import { hasStructuredSessionMarker } from '../../../shared/agent-launch/environment/structured-session-marker'
 import { readCallerPaneKey } from '../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import {
@@ -228,10 +229,8 @@ export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'fro
   if (process.env.CODEX_THREAD_ID && !process.env.ORCA_TERMINAL_HANDLE) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',
-      'Codex ran this orchestration command without ORCA_TERMINAL_HANDLE. If Codex was started in ' +
-        'an OrcaX terminal, its shell_environment_policy removed it, and relaunching the same way ' +
-        'will not restore it. Start Codex by typing `codex` in an OrcaX terminal, or set ' +
-        'inherit = "all" with include_only listing the variables to keep plus "ORCA_*". ' +
+      'Codex ran this orchestration command without ORCA_TERMINAL_HANDLE. ' +
+        `${workerCodexMessages.missingTerminal} ` +
         `Pass --${flagName} only with your own terminal's handle — another pane's handle would act on ` +
         'its mailbox.'
     )

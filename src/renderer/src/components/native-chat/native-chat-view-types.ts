@@ -31,6 +31,7 @@ export type NativeChatStructuredViewProps = {
   sessionId: string
   target: RuntimeClientTarget
   agent: AgentType
+  codexProviderId?: string
   isVisible: boolean
   /** This pane's split group holds focus; a revealed sibling column must not take the caret. */
   isFocusedGroup: boolean
@@ -40,6 +41,7 @@ export type NativeChatStructuredViewProps = {
 export type NativeChatResolvedViewProps = {
   paneKey: string
   agent: NativeChatSession['agent']
+  codexProviderId?: string
   sessionId: string | null
   transcriptPath: string | null
   isVisible: boolean

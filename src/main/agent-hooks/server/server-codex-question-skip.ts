@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import { codexRowAfterQuestionSkip } from '../../../shared/agent-hook-listener/providers/codex/codex-question-skip'
 import { AGENT_STATUS_STALE_AFTER_MS } from '../../../shared/agent-status/contracts/agent-status-freshness'
 import type { AgentQuestionAnsweredInferenceRequest } from '../../../shared/agent-status/lifecycle/agent-question-answered-intent'
@@ -27,7 +28,8 @@ export abstract class AgentHookServerCodexQuestionSkip extends AgentHookServerSt
       !existing ||
       existing.providerSessionOnly ||
       existing.restoredUnconfirmed ||
-      payload?.agentType !== 'codex' ||
+      !payload ||
+      !isCodexAgent(payload.agentType) ||
       payload.toolName !== CODEX_ASYNC_QUESTION_TOOL ||
       payload.state !== 'waiting' ||
       payload.prompt !== request.baselinePrompt ||

@@ -34,6 +34,7 @@ export type TerminalCreateOptions = {
   resumeOrigin?: 'saved'
   launchToken?: string
   launchAgent?: TuiAgent
+  codexProviderId?: string
   trustWorktreeId?: string
   startupAgent?: TuiAgent
   /** Offer initial text only to compatible startupAgent launch commands; otherwise refuse instead of silently dropping it.
@@ -126,6 +127,7 @@ export type TerminalCreateOptions = {
   onPtySpawnDispatched?: (launch?: {
     launchConfig?: SleepingAgentLaunchConfig
     launchAgent?: TuiAgent
+    codexProviderId?: string
   }) => void
   deferMobileSessionPublish?: boolean
 }

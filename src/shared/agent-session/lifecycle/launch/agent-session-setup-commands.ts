@@ -277,7 +277,7 @@ export function agentSessionInstallCommand(
   agent: string | undefined,
   hostPlatform: string | null | undefined
 ): string | null {
-  const entry = agentSessionSetupFor(agent)
+  const entry = agentSessionSetupFor(agent === 'codex-third-party' ? 'codex' : agent)
   if (!hostPlatform || !entry) {
     return null
   }

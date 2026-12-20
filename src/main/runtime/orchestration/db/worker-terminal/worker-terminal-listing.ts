@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../../../../shared/agent-accounts/codex/codex-providers'
 import type { DispatchStatus } from '../orchestration-records'
 import type { TerminalExitCause } from '../../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import {
@@ -102,6 +103,7 @@ export function listWorkerTerminalResources(
   runId: string
   parentTaskId: string | null
   workerState: WorkerDispatchListState
+  codexProviderId?: string
   dispatchStatus: DispatchStatus
   workerStage: string | null
   agentTerminalHandle: string | null
@@ -182,6 +184,8 @@ export function listWorkerTerminalResources(
               COALESCE(r.pane_key, d.assignee_pane_key) AS raw_pane_key,
               COALESCE(w.worktree_id, r.worktree_id) AS worktree_id,
               w.stage AS worker_stage,
+              CASE WHEN json_valid(w.start_options)
+                THEN json_extract(w.start_options, '$.codexProviderId') END AS codex_provider_id,
               ${WORKER_TERMINAL_HANDED_ON_TO_SQL} AS handed_on_to,
               t.parent_id AS parent_task_id,
               d.task_id, d.run_id, d.status AS dispatch_status,
@@ -205,6 +209,7 @@ export function listWorkerTerminalResources(
     .all(...detailValues) as {
     dispatch_id: string
     worker_state: WorkerDispatchListState
+    codex_provider_id: string | null
     raw_agent_terminal_handle: string | null
     raw_pane_key: string | null
     worktree_id: string | null
@@ -238,6 +243,9 @@ export function listWorkerTerminalResources(
       taskId: row.task_id,
       runId: row.run_id,
       parentTaskId: row.parent_task_id,
+      ...(isCodexProviderId(row.codex_provider_id)
+        ? { codexProviderId: row.codex_provider_id }
+        : {}),
       workerState: row.worker_state,
       dispatchStatus: row.dispatch_status,
       workerStage: row.worker_stage,

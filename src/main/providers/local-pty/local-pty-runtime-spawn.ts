@@ -16,6 +16,7 @@ import {
 } from '../shell-launch/macos/tcc-login-shell'
 import { formatLocalPtyEnvironmentDiag } from '../working-directory/validation'
 import {
+  spawnPtyExecutable,
   spawnShellWithFallback,
   type ShellSpawnParams,
   type ShellSpawnResult
@@ -23,9 +24,11 @@ import {
 
 const UNIX_SHELL_FALLBACKS = ['/bin/zsh', '/bin/bash', '/bin/sh'] as const
 
-type LocalPtySpawn = (
-  params: Omit<ShellSpawnParams, 'ptySpawn'> & { signal?: AbortSignal }
-) => ShellSpawnResult | Promise<ShellSpawnResult>
+type LocalPtySpawnParams = Omit<ShellSpawnParams, 'ptySpawn'> & {
+  signal?: AbortSignal
+  directProgram?: boolean
+}
+type LocalPtySpawn = (params: LocalPtySpawnParams) => ShellSpawnResult | Promise<ShellSpawnResult>
 
 async function isExecutableUnixShell(shellPath: string): Promise<boolean> {
   try {
@@ -38,7 +41,7 @@ async function isExecutableUnixShell(shellPath: string): Promise<boolean> {
 
 async function spawnWithRustHost(
   rustHost: RustPtyHostClient,
-  params: Omit<ShellSpawnParams, 'ptySpawn'> & { signal?: AbortSignal }
+  params: LocalPtySpawnParams
 ): Promise<ShellSpawnResult> {
   const {
     shellPath,
@@ -71,6 +74,9 @@ async function spawnWithRustHost(
     return spawned
   }
 
+  if (params.directProgram) {
+    return { process: await launchOne(shellPath, shellArgs, cwd), shellPath }
+  }
   let primaryError: string | null =
     process.platform !== 'win32' &&
     isAbsolute(shellPath) &&
@@ -176,5 +182,16 @@ export async function loadLocalPtyRuntimeSpawn(): Promise<LocalPtySpawn> {
     }
     return spawned
   }
-  return (params) => spawnShellWithFallback({ ...params, ptySpawn })
+  return (params) =>
+    params.directProgram
+      ? {
+          process: spawnPtyExecutable({
+            ...params,
+            file: params.shellPath,
+            args: params.shellArgs,
+            ptySpawn
+          }),
+          shellPath: params.shellPath
+        }
+      : spawnShellWithFallback({ ...params, ptySpawn })
 }

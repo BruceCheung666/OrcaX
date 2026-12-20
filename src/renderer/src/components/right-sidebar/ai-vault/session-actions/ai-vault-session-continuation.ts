@@ -10,14 +10,15 @@ import {
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { withTimeout } from '../../../../../../shared/concurrency/promise-timeout-fallback'
 
-/** A database row's host saves this one conversation first; null when nothing usable came back. */
-export async function loadDatabaseAiVaultSessionContinuation(
+/** Let the owning host validate a provider transcript or save a single database row. */
+export async function loadHostAiVaultSessionContinuation(
   target: AiVaultSessionContinuationTarget & { session: AiVaultSession }
 ): Promise<AgentSessionContinuationRequest | null> {
   const { session } = target
   const saved = await withTimeout(
     window.api.aiVault.prepareSessionHandoff({
       agent: session.agent,
+      ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
       filePath: session.filePath,
       sessionId: session.sessionId,
       executionHostId: session.executionHostId

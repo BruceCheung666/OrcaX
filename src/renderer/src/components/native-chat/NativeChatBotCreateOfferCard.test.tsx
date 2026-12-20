@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type * as BotCatalog from '@/lib/bot-catalog'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useSyncExternalStore } from 'react'
 import userEvent from '@testing-library/user-event'
@@ -77,7 +78,9 @@ const catalog = vi.hoisted(() => {
   }
   return state
 })
-vi.mock('@/lib/bot-catalog', () => ({
+vi.mock('@/lib/bot-catalog', async (importOriginal) => ({
+  assertBotProviderSupported: (await importOriginal<typeof BotCatalog>())
+    .assertBotProviderSupported,
   useBots: () => {
     const source = useSyncExternalStore(catalog.subscribe, () => catalog.source)
     return [source, catalog.localCollision]

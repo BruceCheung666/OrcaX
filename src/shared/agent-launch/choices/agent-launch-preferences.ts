@@ -30,6 +30,11 @@ export function toAgentLaunchPreferences(
   const preferences: AgentLaunchPreferences = {
     ...(model ? { model } : {}),
     ...(effort ? { effort } : {}),
+    ...(agent === 'codex-third-party' &&
+    typeof sessionOptions.serviceTier === 'string' &&
+    sessionOptions.serviceTier
+      ? { serviceTier: sessionOptions.serviceTier }
+      : {}),
     ...(mode && isTuiAgent(agent) && agentPermissionHasTerminalChoice(agent, mode) ? { mode } : {})
   }
   return Object.keys(preferences).length > 0 ? preferences : undefined

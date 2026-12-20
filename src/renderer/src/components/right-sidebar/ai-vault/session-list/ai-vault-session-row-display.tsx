@@ -53,11 +53,12 @@ export function SessionMetadata({
 }) {
   const t = useTranslate()
   const modelLabel = sessionModelLabel(session)
+  const providerName = session.codexProviderName ?? session.codexProviderId
   const origin = antigravitySessionOrigin(session.filePath)
   return (
     <div
       data-testid="ai-vault-session-metadata"
-      className="mt-1 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-1.5 gap-y-0.5 text-[11px] leading-4 text-muted-foreground"
+      className="mt-1 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-1.5 gap-y-0.5 text-2xs leading-4 text-muted-foreground"
     >
       <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
         <AgentIcon agent={session.agent} size={14} />
@@ -65,7 +66,10 @@ export function SessionMetadata({
       <div className="flex min-w-0 items-center gap-1.5">
         {/* Most finished panes are done; reserve dots for live attention states. */}
         {liveState && liveState !== 'done' ? <AgentStateDot state={liveState} /> : null}
-        <span className="min-w-0 shrink-[2] truncate">{agentLabel(session.agent)}</span>
+        <span className="min-w-0 shrink-[2] truncate">
+          {agentLabel(session.agent)}
+          {providerName ? ` · ${providerName}` : ''}
+        </span>
         {sourceHostLabel ? (
           <WorktreeHostContextBadge
             label={sourceHostLabel}

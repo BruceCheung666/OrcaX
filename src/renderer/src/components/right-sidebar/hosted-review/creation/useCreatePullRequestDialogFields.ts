@@ -1,3 +1,4 @@
+import { usePullRequestAiSettings } from './use-pull-request-ai-settings'
 import { hostedReviewBaseNeedsExactRefSupport } from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
 import { useGitHubImagePending } from '@/components/github/use-github-image-uploads'
 import {
@@ -6,7 +7,6 @@ import {
 } from '../../../../../../shared/jira/jira-review-title'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { DEFAULT_SOURCE_CONTROL_AI_PR_CREATION_DEFAULTS } from '../../../../../../shared/source-control/ai/settings/source-control-ai-settings'
-import { resolveSourceControlAiForOperation } from '../../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import type {
   PullRequestFieldName,
   PullRequestFieldRevisions
@@ -53,13 +53,7 @@ export function useCreatePullRequestDialogFields(options: UseCreatePullRequestDi
     () => (hasTarget ? runtimeTargetForOwnerEnvironment(targetEnvironmentId) : null),
     [hasTarget, targetEnvironmentId]
   )
-  const resolvedPullRequestAi = settings
-    ? resolveSourceControlAiForOperation({
-        settings,
-        repo,
-        operation: 'pullRequest'
-      })
-    : null
+  const resolvedPullRequestAi = usePullRequestAiSettings({ open, target, repo, settings })
   const resolvedPrDefaults = {
     ...DEFAULT_SOURCE_CONTROL_AI_PR_CREATION_DEFAULTS,
     ...prCreationDefaults

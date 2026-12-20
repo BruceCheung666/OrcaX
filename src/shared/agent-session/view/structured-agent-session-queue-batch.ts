@@ -5,7 +5,10 @@ import {
   readAgentSessionExecutionOptions,
   type AgentSessionExecutionOptions
 } from '../options/protocol/agent-session-execution-options'
-import { queuedCardTurnOptions } from '../lifecycle/provider-switch/agent-session-provider-switch'
+import {
+  providerBoundPick,
+  queuedCardTurnOptions
+} from '../lifecycle/provider-switch/agent-session-provider-switch'
 import type { StructuredAgentSessionTargetSelection } from '../requests/structured-agent-session-send-mutation'
 import {
   QUEUE_BATCH_BLOCK_COPY,
@@ -124,11 +127,12 @@ export type QueueBatchRun<TCard extends QueueBatchRow = QueueBatchRow> = {
 function batchCardOptions(
   card: QueueBatchRow,
   picksApply: boolean,
-  currentAgent: string | undefined,
+  sameDestination: boolean,
   cardAgent: string | undefined,
+  codexProviderId: string | undefined,
   switchedAtFence: number | undefined
 ) {
-  if (picksApply && cardAgent !== currentAgent) {
+  if (picksApply && !sameDestination) {
     // Once a run moves away from the chat's current agent, pre-switch card.options are stale.
     return card.targetSelection
       ? readAgentSessionExecutionOptions(card.targetSelection.options)
@@ -136,7 +140,7 @@ function batchCardOptions(
   }
   return readAgentSessionExecutionOptions(
     queuedCardTurnOptions(card, picksApply, {
-      ...(cardAgent ? { provider: cardAgent } : {}),
+      ...(cardAgent ? { provider: cardAgent, codexProviderId } : {}),
       ...(switchedAtFence !== undefined ? { providerSwitchedAtFence: switchedAtFence } : {})
     })
   )
@@ -147,7 +151,8 @@ export function queueBatchCompatibility<TCard extends QueueBatchRow>(
   currentAgent: string | undefined,
   /** True while switching is released: cards split into contiguous same-agent runs. */
   picksApply = false,
-  switchedAtFence?: number
+  switchedAtFence?: number,
+  currentCodexProviderId?: string
 ):
   | {
       options: ReturnType<typeof readAgentSessionExecutionOptions>
@@ -157,6 +162,7 @@ export function queueBatchCompatibility<TCard extends QueueBatchRow>(
   | { block: AgentSessionQueueBatchBlock } {
   const runs: QueueBatchRun<TCard>[] = []
   let activeAgent = currentAgent
+  let activeCodexProviderId = currentCodexProviderId
   for (const card of cards) {
     if (card.holdReason !== null) {
       return { block: 'held' }
@@ -174,13 +180,29 @@ export function queueBatchCompatibility<TCard extends QueueBatchRow>(
     ) {
       return { block: 'separate' }
     }
-    const target = picksApply ? card.targetSelection : undefined
+    const bound = providerBoundPick(currentAgent, card.targetSelection)
+    const target = picksApply || bound ? card.targetSelection : undefined
     const cardAgent = target?.agent ?? activeAgent
-    const cardOptions = batchCardOptions(card, picksApply, currentAgent, cardAgent, switchedAtFence)
+    const codexProviderId = target ? target.codexProviderId : activeCodexProviderId
+    const sameDestination = cardAgent === currentAgent && codexProviderId === currentCodexProviderId
+    if (!picksApply && bound && !sameDestination) {
+      return { block: 'separate' }
+    }
+    const cardOptions = batchCardOptions(
+      card,
+      picksApply,
+      sameDestination,
+      cardAgent,
+      codexProviderId,
+      switchedAtFence
+    )
     const last = runs.at(-1)
-    const sameRunAgent = last !== undefined && (!picksApply || cardAgent === activeAgent)
+    const sameRunAgent =
+      last !== undefined &&
+      (!picksApply || (cardAgent === activeAgent && codexProviderId === activeCodexProviderId))
     if (!sameRunAgent) {
       activeAgent = cardAgent
+      activeCodexProviderId = codexProviderId
       runs.push({
         cards: [card],
         options: cardOptions,
@@ -188,7 +210,7 @@ export function queueBatchCompatibility<TCard extends QueueBatchRow>(
       })
       continue
     }
-    const inheritsSwitchedRun = picksApply && !target && cardAgent !== currentAgent
+    const inheritsSwitchedRun = picksApply && !target && !sameDestination
     if (
       (!inheritsSwitchedRun && !structuralValuesEqual(last.options, cardOptions)) ||
       (picksApply &&

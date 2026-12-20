@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { providerUnavailableMessage } from '../../../agents/mobile-codex-providers'
 import type { BotLinkOpenTarget } from '../../../../../src/shared/bots/bot-link-open-target'
 import {
   openStructuredAgentSession,
@@ -25,6 +27,7 @@ export async function openMobileStructuredSession(args: {
   botLinkTarget?: BotLinkOpenTarget
   client: RpcClient
   source: StructuredSessionOpenSource
+  codexProviderId?: string
   current: () => boolean
   signal?: AbortSignal
   inventory?: { worktreeId: string; tabs: readonly StructuredSessionOpenTab[] }
@@ -118,16 +121,29 @@ export async function openMobileStructuredSession(args: {
       if (!reply.ok) {
         throw Object.assign(new Error('Inventory refused'), reply.error)
       }
-      const rows = structuredOpenTabs
-        .interpret(reply)
-        .tabs.flatMap((tab) =>
-          tab.type === 'agent-session' && tab.sessionId
-            ? [{ id: tab.id, sessionId: tab.sessionId, agent: tab.agent }]
-            : []
-        )
+      const rows = structuredOpenTabs.interpret(reply).tabs.flatMap((tab) =>
+        tab.type === 'agent-session' && tab.sessionId
+          ? [
+              {
+                id: tab.id,
+                sessionId: tab.sessionId,
+                agent: tab.agent,
+                codexProviderId: tab.codexProviderId
+              }
+            ]
+          : []
+      )
       tabs.set(worktreeIdentityKey(target.worktreeId), rows)
     },
     activate: async (tab, target) => {
+      if (
+        args.codexProviderId &&
+        (tab.agent !== THIRD_PARTY_CODEX ||
+          !('codexProviderId' in tab) ||
+          tab.codexProviderId !== args.codexProviderId)
+      ) {
+        throw new Error(providerUnavailableMessage())
+      }
       if (!isStructuredAgentId(tab.agent)) {
         throw Object.assign(new Error('Chat cannot render'), {
           code: 'structured_agent_session_unsupported'

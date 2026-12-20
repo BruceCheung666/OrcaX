@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../src/shared/agent-launch/contracts/agent-launch-runtime-capability'
 // The bot's model and effort choices: its computer's model lists for its agent in its folder, the read the
 // desktop's Agent and model page makes, through the same shared picker rules.
 import { useEffect, useRef, useState } from 'react'
@@ -45,7 +47,8 @@ async function readHostCatalog(
   client: RpcClient,
   agent: string,
   worktree: string | undefined,
-  selectedModel?: string
+  selectedModel?: string,
+  codexProviderId?: string
 ): Promise<AgentSessionModelCatalogResult> {
   const read = (waitForListing: boolean) =>
     callAgentSession<AgentSessionModelCatalogResult>(
@@ -53,6 +56,7 @@ async function readHostCatalog(
       'agentSession.modelCatalog',
       {
         agent,
+        ...(codexProviderId && { codexProviderId }),
         ...(worktree ? { worktree } : {}),
         ...(selectedModel ? { selectedModel } : {}),
         ...(waitForListing ? { waitForListing } : {})
@@ -71,15 +75,16 @@ async function readHostChoices(
   client: RpcClient,
   agent: string,
   worktree: string | undefined,
-  selectedModel?: string
+  selectedModel?: string,
+  codexProviderId?: string
 ): Promise<HostModelChoices> {
   const [catalog, support] = await Promise.all([
-    readHostCatalog(client, agent, worktree, selectedModel),
+    readHostCatalog(client, agent, worktree, selectedModel, codexProviderId),
     worktree
       ? callAgentSession<{ seedOptions?: Record<string, string> }>(
           client,
           'agentSession.createSupport',
-          { worktree, agent }
+          { worktree, agent, ...(codexProviderId && { codexProviderId }) }
         ).catch(() => undefined)
       : Promise.resolve(undefined)
   ])
@@ -91,13 +96,15 @@ export function useHostTargetModelChoices(
   online: boolean,
   target: {
     agent: string | null
+    codexProviderId?: string
     worktree: string | undefined
     scopeKey: string
     pickedModel?: string
     supportsEffortDiscovery?: boolean
   }
 ): HostModelChoices | null {
-  const { agent, worktree, scopeKey: key, pickedModel } = target
+  const { agent, worktree, scopeKey, pickedModel, codexProviderId } = target
+  const key = JSON.stringify([scopeKey, codexProviderId])
   const supportsEffortDiscovery =
     target.supportsEffortDiscovery === true && agent !== null && usesModelSpecificAcpEfforts(agent)
   const [answer, setAnswer] = useState<{ key: string; host: HostModelChoices | null } | null>(null)
@@ -118,14 +125,14 @@ export function useHostTargetModelChoices(
     attempted: new Set()
   })
   useEffect(() => {
-    if (!client || !online || !agent) {
+    if (!client || !online || !agent || (agent === THIRD_PARTY_CODEX && !codexProviderId)) {
       return
     }
     let live = true
     const baseState = { loading: true, attempted: new Set<string>() }
     baseStateRef.current = baseState
     const initialModel = selectedModelRef.current
-    void readHostChoices(client, agent, worktree, initialModel).then(
+    void readHostChoices(client, agent, worktree, initialModel, codexProviderId).then(
       (nextHost) => {
         if (!live) {
           return
@@ -147,7 +154,7 @@ export function useHostTargetModelChoices(
     return () => {
       live = false
     }
-  }, [client, online, agent, worktree, key])
+  }, [client, online, agent, codexProviderId, worktree, key])
   const demandedModel =
     supportsEffortDiscovery &&
     activeModel &&
@@ -165,7 +172,7 @@ export function useHostTargetModelChoices(
       return
     }
     let live = true
-    void readHostCatalog(client, agent, worktree, demandedModel).then(
+    void readHostCatalog(client, agent, worktree, demandedModel, codexProviderId).then(
       (catalog) => {
         if (!live) {
           return
@@ -187,7 +194,7 @@ export function useHostTargetModelChoices(
     return () => {
       live = false
     }
-  }, [client, online, agent, worktree, key, demandedModel, host])
+  }, [client, online, agent, codexProviderId, worktree, key, demandedModel, host])
   return host
 }
 
@@ -195,14 +202,16 @@ export function useHostTargetModelChoices(
 export function useBotModelChoices(
   client: RpcClient | null,
   online: boolean,
-  bot: { agent: string; folderWorkspaceId: string; launch?: BotLaunch }
+  bot: { agent: string; codexProviderId?: string; folderWorkspaceId: string; launch?: BotLaunch }
 ): BotModelChoices | null {
   const { agent, folderWorkspaceId } = bot
   const canDiscoverEfforts = useOptionalRouteCapability(
     AGENT_SESSION_MODEL_EFFORT_DISCOVERY_CAPABILITY
   )
+  const supportsProviders = useOptionalRouteCapability(AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY)
   const host = useHostTargetModelChoices(client, online, {
-    agent,
+    agent: agent === THIRD_PARTY_CODEX && !supportsProviders ? null : agent,
+    codexProviderId: bot.codexProviderId,
     worktree: `id:${folderWorkspaceKey(folderWorkspaceId)}`,
     scopeKey: `${agent}\n${folderWorkspaceId}`,
     pickedModel: bot.launch?.model,

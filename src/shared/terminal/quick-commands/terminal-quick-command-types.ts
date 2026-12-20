@@ -1,3 +1,4 @@
+import type { ExecutionHostId } from '../../execution-host/execution-host'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
 export type TerminalQuickCommandScope =
@@ -26,6 +27,9 @@ export type TerminalCommandQuickCommand = TerminalQuickCommandBase & {
 export type TerminalAgentQuickCommand = TerminalQuickCommandBase & {
   action: 'agent-prompt'
   agent: TuiAgent
+  codexProviderId?: string
+  /** Relative to the host that stores this command. */
+  executionHostId?: ExecutionHostId
   prompt: string
 }
 

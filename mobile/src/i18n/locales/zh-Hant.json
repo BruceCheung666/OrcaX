@@ -5564,7 +5564,13 @@
       "windowsBatchUnsafeArguments": "{{label}} 透過 Windows 批次指令碼執行，該指令碼無法將多行提示詞作為引數接收。請在「設定」中指定代理程式的執行檔，或使用不含 {prompt} 的自訂命令，讓 Orca 透過 stdin 傳送提示詞。",
       "agentAccountPrepareFailed": "無法準備所選代理程式帳戶來產生提交訊息。",
       "branchNameEmptyAfterSanitization": "產生的分支名稱在清理後為空白。",
-      "dictationReturnedNoText": "{{agent}} 未傳回任何文字。"
+      "dictationReturnedNoText": "{{agent}} 未傳回任何文字。",
+      "codexProviderUnavailable": "請在執行主機上選擇已啟用的第三方 Codex 供應商。",
+      "codexProviderWrongHost": "此 Codex 供應商屬於其他主機，請為目前的儲存庫重新選擇。",
+      "codexProviderArguments": "第三方 Codex 僅可指定模型、推理強度和服務層級。",
+      "codexProviderDirectLaunch": "請在支援第三方 Codex 的主機上直接啟動。",
+      "codexProviderLaunchFailed": "無法啟動第三方 Codex。請檢查執行主機上的供應商設定和 API 金鑰。",
+      "codexProviderOptions": "此 Codex 供應商不支援所選模型或選項。"
     },
     "useMobileCommitFailureRecovery": {
       "launchFailed": "無法啟動代理程式"
@@ -6782,7 +6788,8 @@
       "agentCommandMissing": "自動化代理程式未啟動；此主機無法執行其命令（{{missingCommandLine}}）。",
       "agentNoResultWithin6h": "{{agent}} 未在 6 小時內回報結果。請先開啟聊天，再重新執行。",
       "agentUnconfirmedAfterRestart": "Orca 重新啟動後，{{agent}} 無法確認此次執行。請先開啟其工作區，再重新執行。",
-      "agentStoppedReporting": "{{agent}} 已停止回報此次執行的結果。請先開啟聊天，再重新執行。"
+      "agentStoppedReporting": "{{agent}} 已停止回報此次執行的結果。請先開啟聊天，再重新執行。",
+      "codexProviderUnavailable": "執行主機上先前儲存的 Codex 供應商已移除、已停用，或與這項自動化工作不符。"
     },
     "botTarget": {
       "fieldLabel": "機器人或專案",
@@ -7183,6 +7190,20 @@
       "allComputers": "所有電腦",
       "show": "顯示",
       "workers": "工作者"
+    },
+    "codexProvider": {
+      "agent": "第三方 Codex",
+      "back": "返回代理程式列表",
+      "choose": "選擇供應商",
+      "default": "主機預設",
+      "disabled": "已停用",
+      "manage": "請在此主機桌面版的「設定 → 代理程式」中管理 Codex 供應商。",
+      "missing": "在此主機上無法使用",
+      "none": "沒有已啟用的供應商",
+      "settings": "請在各主機桌面版的「設定 → 代理程式」中設定第三方 Codex，並選擇預設供應商。",
+      "title": "Codex 供應商",
+      "unavailable": "請在此主機上選擇已啟用的 Codex 供應商。",
+      "update": "請更新此主機上的 OrcaX 以使用第三方 Codex。"
     }
   },
   "bots": {

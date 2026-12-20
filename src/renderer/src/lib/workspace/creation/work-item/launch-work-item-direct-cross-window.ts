@@ -63,6 +63,9 @@ export function launchPreparedDirectWorkItemInWindow(args: {
     ? undefined
     : buildDirectWorkItemStartupOpts(args.effectiveAgent, args.startupPlan, args.launchSource, {
         ...args.freshLaunchInputs,
+        ...(args.startupPlan?.codexProviderId
+          ? { codexProviderId: args.startupPlan.codexProviderId }
+          : {}),
         prompt: args.draftContent,
         promptDelivery: args.promptDelivery,
         legacy: () => ({
@@ -179,6 +182,7 @@ export function launchWorkItemDirectFromCrossWindowPayload(
         route: 'structured-native-chat',
         requestId,
         agent: payload.agent,
+        ...(payload.codexProviderId ? { codexProviderId: payload.codexProviderId } : {}),
         worktreeId,
         executionHostId: payload.executionHostId ?? hostId,
         ...(payload.requestedSurface ? { requestedSurface: payload.requestedSurface } : {}),
@@ -258,6 +262,7 @@ export async function dispatchWorkItemDirectInOwnerWindow(args: {
       kind: 'work-item-direct',
       repoId: launchArgs.repoId,
       agent: launchPreparation.effectiveAgent,
+      ...(plan?.codexProviderId ? { codexProviderId: plan.codexProviderId } : {}),
       route: launchPreparation.structuredLaunch ? 'structured-native-chat' : 'terminal-tui',
       prompt: args.draftContent,
       promptDelivery: args.promptDelivery,

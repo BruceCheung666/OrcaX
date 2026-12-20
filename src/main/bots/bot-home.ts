@@ -162,6 +162,7 @@ export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
           id: bot.id,
           name: bot.name,
           agent: bot.agent,
+          codexProviderId: bot.codexProviderId,
           avatar: bot.avatar,
           avatarColor: bot.avatarColor ?? clearedLook,
           avatarOutfit: bot.avatarOutfit ?? clearedLook,

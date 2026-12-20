@@ -1,3 +1,4 @@
+import { bindAutomationDestination } from '../../automations/automation-agent-destination'
 import { automationCreateIdentity } from './automation-create-identity'
 import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -117,7 +118,6 @@ export function createAutomation(
     name: input.name.trim() || 'Untitled automation',
     prompt: input.prompt,
     precheck: normalizeAutomationPrecheck(input.precheck),
-    agentId: input.agentId,
     ...(setup.surface ? { surface: setup.surface } : {}),
     ...(setup.launchPreferences !== undefined
       ? { launchPreferences: setup.launchPreferences }
@@ -128,6 +128,7 @@ export function createAutomation(
     runContext: contexts.runContext ?? input.runContext ?? null,
     sourceContext: contexts.sourceContext ?? input.sourceContext ?? null,
     ...botAndTriggerFields(input),
+    ...bindAutomationDestination(operations.state.settings, input),
     projectId: input.projectId,
     ...executionTarget,
     schedulerOwner,

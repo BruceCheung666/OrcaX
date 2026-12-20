@@ -1,3 +1,5 @@
+import { bindSourceControlLaunchRecipe } from '../../../../../../shared/source-control/ai/source-control-launch-agent-selection'
+import { textGenerationCopyText } from '@/lib/text-generation/text-generation-error-copy'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useAppStore } from '@/store'
@@ -5,7 +7,7 @@ import {
   canLaunchSourceControlSectionAgentInPlace,
   showSourceControlAgentStartedIn
 } from './section-agent-placement'
-import type { DirectWorkItemLaunchResult } from '@/lib/workspace/creation/work-item/direct-work-item-setup'
+import type { SourceControlAgentActionStart } from './source-control-agent-action-dialog-result'
 import {
   sourceControlActionRecipeEntry,
   type SelectedSourceControlActionRecipe
@@ -57,23 +59,7 @@ export type RunSourceControlAgentActionStartArgs = {
   recoveryContext?: RuntimeGitContext | null
   signal?: AbortSignal
   onCreateAccepted?: () => void
-  onStart?: (args: {
-    signal?: AbortSignal
-    onCreateAccepted?: () => void
-    onFailureNotified?: () => void
-    agentLaunchPreferences?: AgentLaunchPreferences
-    agent: TuiAgent
-    commandInput: string
-    /** Omitted when CLI arguments do not apply, so the launch resolves the global setting. */
-    agentArgs?: string
-    actionAgentArgs?: string
-    /** The action's saved choice, on either route. */
-    sessionOptions?: Readonly<Record<string, string>>
-    chatSessionOptions?: Readonly<Record<string, string>>
-    preferredSurface?: 'chat'
-    launchChoice?: AgentLaunchChoice
-    sessionOptionsYieldToAgentArgs?: true
-  }) => DirectWorkItemLaunchResult | Promise<DirectWorkItemLaunchResult>
+  onStart?: SourceControlAgentActionStart
   onSaveAgentDefault?: (
     target: SourceControlAiWriteTarget,
     actionId: SourceControlLaunchActionId,
@@ -114,7 +100,17 @@ export async function runSourceControlAgentActionStart({
   onLaunched,
   onClose
 }: RunSourceControlAgentActionStartArgs): Promise<boolean> {
-  const recipe = structuredClone(submittedRecipe)
+  const recipe = bindSourceControlLaunchRecipe(
+    structuredClone(submittedRecipe),
+    selectedAgent,
+    agentLaunchPreferences,
+    launchChoice?.executionHostId ?? (submittedRepo && getRepoExecutionHostId(submittedRepo)),
+    launchChoice?.codexProviderId
+  )
+  if (!recipe) {
+    toast.error(textGenerationCopyText('codexProviderUnavailable'))
+    return false
+  }
   // Detection and delivery planning can outlive the state that opened the composer.
   if (signal?.aborted) {
     return false

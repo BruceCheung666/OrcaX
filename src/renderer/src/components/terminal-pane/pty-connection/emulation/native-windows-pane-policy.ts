@@ -1,3 +1,6 @@
+import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+import { resolveExplicitTerminalTitleAgentType } from '../../../../../../shared/agent-status/title/terminal-title-agent-type'
+import { isCodexAgent } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { useAppStore } from '@/store'
 import {
   isLocalNativeWindowsConpty,
@@ -8,6 +11,15 @@ import { resolveLatestAgentDoneStartedAt } from '../notifications/agent-done-sta
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
 export function installNativeWindowsPanePolicy(session: ConnectPanePtySession): void {
+  session.suppressNativeWindowsIdleCodexFocusReports = false
+  session.setFocusReportSuppressionForAgentCompletion = (
+    title: string | undefined,
+    agentType: AgentType | undefined
+  ): void => {
+    const titleAgentType = resolveExplicitTerminalTitleAgentType(title ?? '')
+    session.suppressNativeWindowsIdleCodexFocusReports =
+      agentType && agentType !== 'unknown' ? isCodexAgent(agentType) : isCodexAgent(titleAgentType)
+  }
   session.isNativeWindowsConpty = isLocalNativeWindowsConpty({
     userAgent: navigator.userAgent,
     connectionId: null,
@@ -30,7 +42,7 @@ export function installNativeWindowsPanePolicy(session: ConnectPanePtySession): 
       !initialAgentStatus &&
       session.paneStartup?.telemetry?.launch_source === 'sidebar' &&
       session.paneStartup.telemetry.request_kind === 'resume' &&
-      (session.paneStartup.launchAgent === 'codex' ||
+      (isCodexAgent(session.paneStartup.launchAgent) ||
         session.paneStartup.telemetry.agent_kind === 'codex')
     ) {
       // Completed Codex resumes can lack a done row; keep the Windows stale-focus guard until work resumes.

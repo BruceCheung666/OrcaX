@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import type { GenerationArgument } from '../../../shared/source-control/ai/generation/generation-argument'
 import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
 import { mergeCommandEnvironment } from '../../../shared/shell/launch/command-environment'
@@ -25,6 +26,8 @@ import type {
 
 export function runLocalPlanForAgent(input: {
   agentId: string
+  probeEnv?: NodeJS.ProcessEnv
+  isProviderOutputSafe?: (text: string) => boolean
   plan: CommitMessagePlan<GenerationArgument>
   target: LocalGenerationTarget
   operation: TextGenerationOperation
@@ -33,7 +36,9 @@ export function runLocalPlanForAgent(input: {
   /** How long the agent may run; the source-control default when absent. */
   timeoutMs?: number
 }): Promise<InternalTextGenerationResult> {
-  const needsPolicy = ['codex', 'kimi', 'dsh', 'antigravity', 'amp', 'muse'].includes(input.agentId)
+  const needsPolicy =
+    isCodexAgent(input.agentId) ||
+    ['kimi', 'dsh', 'antigravity', 'amp', 'muse'].includes(input.agentId)
   const wslDistro =
     input.plan.promptFile || input.plan.taskFiles?.length || needsPolicy
       ? (wslDistroForCommand(input.target.cwd, input.target.wslDistro) ?? undefined)
@@ -51,6 +56,7 @@ export function runLocalPlanForAgent(input: {
   const launch = (plan: CommitMessagePlan<GenerationArgument>, timeoutMs?: number) =>
     runLocalSourceControlPlan({
       plan,
+      isProviderOutputSafe: input.isProviderOutputSafe,
       cwd: input.target.cwd,
       env: wslDistro ? input.target.env : target.env,
       operation: input.operation,
@@ -89,7 +95,11 @@ export function runLocalPlanForAgent(input: {
           canceled.abort()
         }
         signal.throwIfAborted()
-        preparation = prepareSourceControlReadOnlyPlan({ ...input, target, signal })
+        preparation = prepareSourceControlReadOnlyPlan({
+          ...input,
+          target: input.probeEnv ? { ...target, env: input.probeEnv } : target,
+          signal
+        })
         const plan = await preparation.result
         await preparation.processClosed
         signal.throwIfAborted()
@@ -128,7 +138,7 @@ export function runLocalPlanForAgent(input: {
         }
       : launch(input.plan)
   }
-  if (input.agentId !== 'codex') {
+  if (!isCodexAgent(input.agentId)) {
     const execution = start()
     return Promise.resolve(execution).then((execution) =>
       input.shouldExecute

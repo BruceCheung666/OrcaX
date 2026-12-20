@@ -218,7 +218,7 @@ export const BOT_AGENT_SKILLS_FOLDERS = {
 export type BotAgentSkillsFolder = keyof typeof BOT_AGENT_SKILLS_FOLDERS
 
 export type BotPackagePlan = {
-  create: { name: string; agent: BotAgent; avatar?: string }
+  create: { name: string; agent: BotAgent; codexProviderId?: string; avatar?: string }
   /** The archive's avatar.png, set as the upload; null keeps `create.avatar` or the default mascot. */
   avatarImage: string | null
   /** Every archive file but bot.json and the avatar, and the home path it is written to. */
@@ -247,7 +247,7 @@ export function packagedMascotLook(bot: {
 export function planBotFromPackage(
   bot: BotPackageV1,
   inventory: readonly { path: string; executable: boolean }[],
-  choice: { agent: BotAgent; toolIds: readonly string[] }
+  choice: { agent: BotAgent; codexProviderId?: string; toolIds: readonly string[] }
 ): BotPackagePlan {
   const ticked = new Set(choice.toolIds)
   const files = inventory.flatMap((file) => {
@@ -269,6 +269,7 @@ export function planBotFromPackage(
     create: {
       name: bot.name,
       agent: choice.agent,
+      ...(choice.codexProviderId ? { codexProviderId: choice.codexProviderId } : {}),
       ...(bot.avatar && 'mascot' in bot.avatar ? { avatar: mascotAvatar(bot.avatar.mascot) } : {})
     },
     avatarImage: bot.avatar && 'image' in bot.avatar ? bot.avatar.image : null,

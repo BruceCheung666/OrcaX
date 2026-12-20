@@ -24,6 +24,7 @@ export type ExitCallback = Parameters<IPtyProvider['onExit']>[0]
 
 export const ptyProcesses = new Map<string, pty.IPty>()
 export const ptyIncarnations = new Map<string, string>()
+export const ptyCodexProviderIds = new Map<string, string>()
 /** Exact local PTY incarnations stopped by daemon restart so their panes arm restart replacement. */
 export const ptyReplacedByRestartIncarnations = new Map<string, string>()
 
@@ -128,6 +129,7 @@ export function clearPtyState(id: string): void {
   disposePtyExitListener(id)
   ptyProcesses.delete(id)
   ptyIncarnations.delete(id)
+  ptyCodexProviderIds.delete(id)
   ptyAgentSessionIds.delete(id)
   ptyShellPath.delete(id)
   ptyAgentForegroundContextPaths.delete(id)

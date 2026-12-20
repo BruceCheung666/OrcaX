@@ -32,7 +32,11 @@ export function bindDeferredColdRestoreAndSnapshot(session: ConnectPanePtySessio
       return false
     }
     const state = useAppStore.getState()
-    if (!session.pendingStartupCommand && session.shouldDeliverStartupViaTerminalPaste) {
+    if (
+      !startup.codexProviderId &&
+      !session.pendingStartupCommand &&
+      session.shouldDeliverStartupViaTerminalPaste
+    ) {
       session.pendingStartupCommand = {
         command: startup.command,
         resumeSource: startup.resumeSource

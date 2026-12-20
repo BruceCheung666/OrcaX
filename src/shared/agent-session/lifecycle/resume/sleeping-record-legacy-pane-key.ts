@@ -6,13 +6,16 @@ import { parseLegacyNumericPaneKey } from '../../../workspace-layout/stable-pane
 /** One provider conversation in a workspace; aliases of one conversation share it. */
 export function getProviderSessionClaimKey(record: SleepingAgentSessionRecord): string {
   const base = `${record.worktreeId}\0${record.agent}\0${record.providerSession.key}\0${record.providerSession.id}`
+  if (record.agent === 'codex-third-party') {
+    return `${base}\0${record.codexProviderId ?? record.launchConfig?.codexProviderId ?? ''}`
+  }
   return record.agent === 'pi' || record.agent === 'prime-agent'
     ? `${base}\0${record.providerSession.transcriptPath ?? ''}`
     : base
 }
 
 /** Prefer the pane’s numbered record, otherwise the oldest if all numbered records name one conversation.
- * Unknown pane numbers require that one-conversation fallback; aliases contains every numbered key in the workspace/tab. */
+ * Unknown pane numbers require that one-conversation fallback; aliases contains only keys for the same conversation. */
 export function findLegacyNumericSleepingRecord(
   records: Readonly<Record<string, SleepingAgentSessionRecord>>,
   pane: { tabId: string; numericPaneId?: string },
@@ -50,5 +53,13 @@ export function findLegacyNumericSleepingRecord(
     return null
   }
   const [paneKey, record] = selected
-  return { paneKey, record, aliases: legacyMatches.map(([key]) => key) }
+  return {
+    paneKey,
+    record,
+    aliases: legacyMatches
+      .filter(
+        ([, alias]) => getProviderSessionClaimKey(alias) === getProviderSessionClaimKey(record)
+      )
+      .map(([key]) => key)
+  }
 }

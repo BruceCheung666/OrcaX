@@ -1,3 +1,4 @@
+import { chatTabBelongsTo, scopedChatTabId } from '../../conversation/mobile-native-chat-scope-key'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   PAGE_STORAGE_MAX_VALUE_CHARS,
@@ -39,7 +40,8 @@ type Workspace = {
   worktreeId: string
   row: DurableDraftRow
   // Retirements seen before the load lands; the load must not bring those tabs back.
-  retainedTabs: ReadonlySet<string> | null
+  legacyHost?: string
+  retainedTabs: Map<string, Set<string>>
   closedTabs: Set<string>
 }
 
@@ -125,7 +127,7 @@ function workspaceFor(hostId: string, worktreeId: string): Workspace {
     const created: Workspace = {
       hostId,
       worktreeId,
-      retainedTabs: null,
+      retainedTabs: new Map(),
       closedTabs: new Set(),
       row: durableDraftRow(durableDraftRowKey('chat', worktreeId, ''), {
         backend: () => deviceStoreBackend(created, legacyKey),
@@ -148,13 +150,26 @@ function tabOf(scope: string): { workspace: Workspace; tabId: string } | null {
 }
 
 function restore(workspace: Workspace, value: unknown): void {
-  for (const [tabId, draft] of parseSavedDrafts(value)) {
-    const live = workspace.retainedTabs?.has(tabId) ?? true
+  const drafts = parseSavedDrafts(value)
+  for (const [id, draft] of drafts) {
+    // Older drafts predate provider bindings and stored only a bare tab ID.
+    const bound =
+      draft.targetSelection?.codexProviderId ||
+      draft.targetSelection?.pickedFromCodexProviderId ||
+      draft.queued?.some((send) => send.targetSelection?.codexProviderId) ||
+      draft.inFlight.some((send) => send.targetSelection?.codexProviderId)
+    const tabId = draft.hostScoped || bound ? id : scopedChatTabId(id, workspace.legacyHost)
+    if (tabId !== id && drafts.has(tabId)) {
+      continue
+    }
+    const live = [...workspace.retainedTabs].every(
+      ([host, tabs]) => !chatTabBelongsTo(tabId, host) || tabs.has(tabId)
+    )
     if (live && !workspace.closedTabs.has(tabId)) {
       source?.restore(`${workspace.hostId}\0${workspace.worktreeId}\0${tabId}`, draft)
     }
   }
-  workspace.retainedTabs = null
+  workspace.retainedTabs.clear()
   workspace.closedTabs.clear()
 }
 
@@ -163,7 +178,7 @@ function snapshot(workspace: Workspace): unknown {
   for (const [scope, draft] of source?.saved() ?? []) {
     const tab = tabOf(scope)
     if (tab?.workspace === workspace) {
-      drafts.set(tab.tabId, draft)
+      drafts.set(tab.tabId, { ...draft, hostScoped: true })
     }
   }
   return savedDraftsValue(drafts)
@@ -173,9 +188,12 @@ function snapshot(workspace: Workspace): unknown {
 /** True once the saved drafts are in; a refused read leaves them for a later retry. */
 export async function loadMobileNativeChatDrafts(
   hostId: string,
-  worktreeId: string
+  worktreeId: string,
+  executionHost?: string
 ): Promise<boolean> {
-  const { row } = workspaceFor(hostId, worktreeId)
+  const workspace = workspaceFor(hostId, worktreeId)
+  workspace.legacyHost ??= executionHost ?? 'local'
+  const { row } = workspace
   await row.load()
   return row.state() === 'loaded'
 }
@@ -201,11 +219,16 @@ export async function flushMobileNativeChatDraftSave(scope: string): Promise<voi
 export function retainSavedMobileNativeChatDrafts(
   hostId: string,
   worktreeId: string,
-  tabIds: readonly string[]
+  tabIds: readonly string[],
+  executionHost?: string
 ): void {
   const workspace = workspaceFor(hostId, worktreeId)
   if (workspace.row.state() === 'pending') {
-    workspace.retainedTabs = new Set(tabIds)
+    workspace.legacyHost ??= executionHost ?? 'local'
+    workspace.retainedTabs.set(
+      executionHost ?? 'local',
+      new Set(tabIds.map((id) => scopedChatTabId(id, executionHost)))
+    )
   }
   workspace.row.save('immediate')
 }

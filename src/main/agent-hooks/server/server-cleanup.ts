@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import { physicalWorkspaceOf } from '../../../shared/workspace/identity/person-workspace-key'
 import { AgentHookServerPaneSleep } from './server-pane-sleep'
 import type { AgentProcessPresence } from '../../../shared/agent-status/process/agent-process-presence'
@@ -224,7 +225,7 @@ export abstract class AgentHookServerCleanup extends AgentHookServerPaneSleep {
       if (deleted) {
         statusChanged = true
         this.commitStatusRowMutation(deleted, undefined)
-        if (deleted.payload.agentType === 'codex') {
+        if (isCodexAgent(deleted.payload.agentType)) {
           discardCodexPaneOwner(this.state, paneKey)
         } else if (deleted.payload.agentType === 'claude') {
           this.state.claudeSubagentRosterByPaneKey.delete(paneKey)

@@ -1,8 +1,10 @@
+import { assertCodexProviderAttachment } from '../../../shared/agent-launch/startup/codex-provider-destination'
 import { takePtySpawnRetirement } from '../../pty/rust-pty-host/rust-pty-spawn-retirement'
 import type { PtySpawnResult } from '../pty/spawn-result'
 import {
   pendingLocalPtySpawns,
   ptyIncarnations,
+  ptyCodexProviderIds,
   ptyProcesses,
   ptyWslDistroById,
   type PendingLocalPtySpawn
@@ -86,11 +88,18 @@ export async function cancelAndDrainPendingLocalPtySpawns(): Promise<void> {
   }
 }
 
-export function reattachLocalPty(id: string, cols: number, rows: number): PtySpawnResult | null {
+export function reattachLocalPty(
+  id: string,
+  cols: number,
+  rows: number,
+  expected?: { launchAgent?: string; codexProviderId?: string }
+): PtySpawnResult | null {
   const existing = ptyProcesses.get(id)
   if (!existing) {
     return null
   }
+  const codexProviderId = ptyCodexProviderIds.get(id)
+  assertCodexProviderAttachment(expected, codexProviderId)
   let resized = false
   try {
     existing.resize(cols, rows)
@@ -102,6 +111,7 @@ export function reattachLocalPty(id: string, cols: number, rows: number): PtySpa
     id,
     ...(ptyIncarnations.has(id) ? { incarnationId: ptyIncarnations.get(id) } : {}),
     pid: existing.pid,
+    ...(codexProviderId ? { launchAgent: 'codex-third-party' as const, codexProviderId } : {}),
     ...(ptyWslDistroById.has(id) ? { wslDistro: ptyWslDistroById.get(id) ?? null } : {}),
     isReattach: true,
     // This reattach actually resized the live PTY; daemon/relay attachment does not.

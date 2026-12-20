@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import type { BotOfferProviders } from '../../../src/shared/bots/bot-offer-providers'
 // Where an agent's automation runs and where its results go: the desktop sidebar's Runs in, Agent and
 // Send results to, in its order, offering only the places this agent can send to.
 import type { ReactNode } from 'react'
@@ -31,12 +33,12 @@ const RUNS_IN_SAVED_CHAT = 'saved-chat'
 const SAME_AS_BOT = 'same'
 
 /** "Claude Code · Sonnet 5.5": an agent and the model its launch picks. */
-function setupLine(agent: AgentType, model: string | undefined): string {
+function setupLine(agent: AgentType, model: string | undefined, provider?: string): string {
   const label = model
     ? (getAgentSessionOptionLaunchCatalog(agent)?.models.find((entry) => entry.id === model)
         ?.label ?? model)
     : undefined
-  return [botAgentLabel(agent), label].filter(Boolean).join(' · ')
+  return [botAgentLabel(agent), provider, label].filter(Boolean).join(' · ')
 }
 
 /** A row that reads as its choice, opening the choices in a sheet. */
@@ -86,6 +88,7 @@ export function BotAutomationTargetRows(props: {
   threadReplies: boolean
   /** The agents its host can start; null until read. */
   agents: readonly BotAgent[] | null
+  providers?: BotOfferProviders
   onChange: (target: AutomationBotTarget) => void
   present: PresentAutomationSheet
   disabled: boolean
@@ -113,12 +116,15 @@ export function BotAutomationTargetRows(props: {
   const setup = isBotAgent(bot.agent)
     ? botAutomationSetup(target, {
         agent: bot.agent,
+        codexProviderId: bot.codexProviderId,
         ...(bot.launch ? { launch: bot.launch } : {})
       })
     : null
   const own = setup?.own ? setup : null
   const sameAs = t('automations.botTarget.agentSameAsBot', 'Same as {{name}}', { name })
-  const botLine = setupLine(bot.agent, bot.launch?.model)
+  const providers = props.providers?.providers ?? []
+  const providerName = (id?: string) => providers.find((row) => row.id === id)?.name ?? id
+  const botLine = setupLine(bot.agent, bot.launch?.model, providerName(bot.codexProviderId))
   const agentOptions: PickerOption<string>[] = [
     { value: SAME_AS_BOT, label: sameAs, subtitle: botLine },
     ...(props.agents ?? []).map((agent) => ({ value: agent, label: botAgentLabel(agent) })),
@@ -220,7 +226,11 @@ export function BotAutomationTargetRows(props: {
         ) : (
           <ChoiceRow
             title={agentTitle}
-            subtitle={own ? botAgentLabel(own.agent) : botLine}
+            subtitle={
+              own
+                ? setupLine(own.agent, own.launch?.model, providerName(own.codexProviderId))
+                : botLine
+            }
             sheetTitle={agentTitle}
             value={own ? own.agent : SAME_AS_BOT}
             options={agentOptions}
@@ -230,6 +240,26 @@ export function BotAutomationTargetRows(props: {
               const { agentSetup, ...rest } = target
               if (next === SAME_AS_BOT) {
                 onChange(rest)
+              } else if (next === THIRD_PARTY_CODEX) {
+                props.present({
+                  kind: 'picker',
+                  title: providers.length
+                    ? t('agents.codexProvider.title', 'Codex provider')
+                    : t('agents.codexProvider.none', 'No enabled providers'),
+                  options: providers.map((row) => ({ value: row.id, label: row.name })),
+                  selected: own?.codexProviderId ?? props.providers?.defaultCodexProviderId ?? '',
+                  onSelect: (codexProviderId) => {
+                    if (
+                      providers.some((row) => row.id === codexProviderId) &&
+                      codexProviderId !== own?.codexProviderId
+                    ) {
+                      onChange({
+                        ...rest,
+                        agentSetup: { agent: THIRD_PARTY_CODEX, codexProviderId }
+                      })
+                    }
+                  }
+                })
               } else if (isBotAgent(next) && next !== own?.agent) {
                 onChange({ ...rest, agentSetup: { agent: next } })
               } else if (agentSetup) {

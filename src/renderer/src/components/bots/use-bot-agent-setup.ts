@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { resolveCodexProvider } from '../../../../shared/agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { BotAgent } from '../../../../shared/bot-types'
 import type { BotAgentChatDefault, BotAgentSetup } from './BotAgentLaunchPicker'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -71,9 +73,13 @@ function nextIntent(
  *  With `keptPermission` (a bot from a link), the owner's permission is kept apart from the agent:
  *  it starts there and follows every agent that offers it, until the owner picks another. */
 export function useBotAgentSetup(
-  { choices, defaultAgent }: Pick<BotAgentMenu, 'choices' | 'defaultAgent'>,
+  {
+    choices,
+    defaultAgent,
+    model
+  }: Pick<BotAgentMenu, 'choices' | 'defaultAgent'> & Partial<Pick<BotAgentMenu, 'model'>>,
   hostId: ExecutionHostId,
-  initialSetup?: Pick<BotAgentSetup, 'agent' | 'launch'>,
+  initialSetup?: Pick<BotAgentSetup, 'agent' | 'codexProviderId' | 'launch'>,
   keptPermission?: AgentChatPermissionMode,
   /** The agents this computer runs as it is now: an initial agent it would only install first
    *  isn't picked at first (the owner can still pick it). */
@@ -90,7 +96,8 @@ export function useBotAgentSetup(
   const initialAgent = initialSetup?.agent
   const initialHere =
     initialAgent &&
-    (choices.length === 0 ||
+    (initialAgent === THIRD_PARTY_CODEX ||
+      choices.length === 0 ||
       (choices.includes(initialAgent) && (!runnable || runnable.includes(initialAgent))))
       ? initialSetup
       : undefined
@@ -100,7 +107,20 @@ export function useBotAgentSetup(
       : picked?.hostId === hostId
         ? picked.setup
         : (initialHere ?? { agent: chatDefaultAgent })
-  const followed = fallback && !choices.includes(own.agent) ? { agent: fallback } : own
+  const settings = model?.state === 'settled' ? model.pickerContext?.settings : undefined
+  const followed: BotAgentSetup =
+    own.agent === THIRD_PARTY_CODEX
+      ? {
+          ...own,
+          codexProviderId:
+            own.codexProviderId ??
+            (initialHere && runnable && !ownPick
+              ? undefined
+              : resolveCodexProvider(settings ?? {})?.id)
+        }
+      : fallback && !choices.includes(own.agent)
+        ? { agent: fallback }
+        : own
   // Until the owner picks, `initialAgent` on this computer: kept, or swapped for its own as it lacks it.
   const initial =
     ownPick || !initialAgent || !runnable || choices.length === 0
@@ -112,11 +132,15 @@ export function useBotAgentSetup(
   return {
     setup,
     initial,
+    providerReady:
+      botSetupProviderReady(model, setup) &&
+      (setup.agent !== THIRD_PARTY_CODEX || choices.includes(setup.agent)),
     chatDefault: {
       /** Nothing chosen: the computer's default agent on the owner's chat defaults. An agent a
        *  card asked for is a choice, shown by name, even when it is that default. */
       chosen:
         initial !== 'kept' &&
+        setup.agent !== THIRD_PARTY_CODEX &&
         setup.agent === chatDefaultAgent &&
         !setup.launch &&
         !setup.permissionMode &&
@@ -145,4 +169,18 @@ export function useBotAgentSetup(
       setPicked(null)
     }
   }
+}
+
+export function botSetupProviderReady(
+  model: BotAgentMenu['model'] | undefined,
+  setup: BotAgentSetup
+): boolean {
+  return (
+    setup.agent !== THIRD_PARTY_CODEX ||
+    Boolean(
+      model?.state === 'settled' &&
+      setup.codexProviderId &&
+      resolveCodexProvider(model.pickerContext?.settings ?? {}, setup.codexProviderId)
+    )
+  )
 }

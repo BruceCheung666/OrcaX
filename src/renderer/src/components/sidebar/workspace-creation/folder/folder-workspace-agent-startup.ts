@@ -1,3 +1,7 @@
+import { bindAgentDestination } from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import { ensureAgentLaunchPreferences } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
+import type { SubmitFolderWorkspaceCreateParams } from './folder-workspace-composer-submit-input'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   resolveAgentStartupPlanInputs,
   type AgentStartupSettings
@@ -46,6 +50,7 @@ export function resolveFolderWorkspaceLaunchDraft(
 
 export function buildFolderWorkspaceLinkedStartupPlan(args: {
   agent: TuiAgent
+  codexProviderId?: string
   settings?: AgentStartupSettings
   linkedWorkItem: LinkedWorkItemSummary
   note: string
@@ -60,6 +65,7 @@ export function buildFolderWorkspaceLinkedStartupPlan(args: {
 }): AgentStartupPlan | null {
   const inputs = resolveAgentStartupPlanInputs({
     agent: args.agent,
+    codexProviderId: args.codexProviderId,
     settings: args.settings ?? { agentCmdOverrides: args.agentCmdOverrides },
     agentArgs: args.settings ? args.agentArgs : (args.agentArgs ?? null),
     sessionOptions: args.sessionOptions,
@@ -80,6 +86,9 @@ export function buildFolderWorkspaceLinkedStartupPlan(args: {
   if (draftLaunchPlan) {
     return {
       agent: draftLaunchPlan.agent,
+      ...(draftLaunchPlan.codexProviderId
+        ? { codexProviderId: draftLaunchPlan.codexProviderId }
+        : {}),
       launchCommand: draftLaunchPlan.launchCommand,
       expectedProcess: draftLaunchPlan.expectedProcess,
       followupPrompt: null,
@@ -101,4 +110,51 @@ export function buildFolderWorkspaceLinkedStartupPlan(args: {
     startupPlan.draftPrompt = linkedDraftPrompt
   }
   return startupPlan
+}
+
+export async function resolveFolderWorkspaceAgentSettings(
+  state: AppState,
+  {
+    quickAgent,
+    settings,
+    runtimeEnvironmentId,
+    projectGroup,
+    launchChoice,
+    launchInputs
+  }: Pick<
+    SubmitFolderWorkspaceCreateParams,
+    | 'quickAgent'
+    | 'settings'
+    | 'runtimeEnvironmentId'
+    | 'projectGroup'
+    | 'launchChoice'
+    | 'launchInputs'
+  >
+) {
+  const preferences =
+    quickAgent && settings
+      ? await ensureAgentLaunchPreferences(state, {
+          kind: 'folder',
+          runtimeEnvironmentId,
+          executionHostId: getRepoExecutionHostId(projectGroup)
+        })
+      : undefined
+  const codexProviderId = quickAgent
+    ? bindAgentDestination(
+        preferences ?? {},
+        quickAgent,
+        launchChoice?.codexProviderId ?? launchInputs?.codexProviderId
+      ).codexProviderId
+    : undefined
+  const effectiveSettings = settings
+    ? {
+        ...settings,
+        codexProviders: preferences?.codexProviders,
+        defaultCodexProviderId: preferences?.defaultCodexProviderId,
+        agentLaunchChoices: launchInputs
+          ? {}
+          : (preferences?.agentLaunchChoices ?? settings.agentLaunchChoices)
+      }
+    : settings
+  return { codexProviderId, effectiveSettings }
 }

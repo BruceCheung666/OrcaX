@@ -36,6 +36,7 @@ export const SESSION_COLUMN_LIST = (
     'session_id',
     'file_path',
     'codex_home',
+    'codex_provider_id',
     'title',
     'cwd',
     'cwd_key',

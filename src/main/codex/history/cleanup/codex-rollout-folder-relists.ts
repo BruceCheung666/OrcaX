@@ -3,7 +3,7 @@ import { lstat, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { codexPhysicalRolloutId } from '../../../native-chat/transcript-history/codex/codex-rollout-history-source'
+import { codexPhysicalRolloutId } from '../rollouts/codex-rollout-thread-id'
 import { createCodexRolloutFolderStamps } from './codex-rollout-folder-stamps'
 import { resolveCodexSubdirRoots } from './codex-rollout-archive-snapshot'
 

@@ -1,3 +1,11 @@
+import { CodexProviderError } from '../../../../shared/agent-accounts/codex/codex-provider-errors'
+import { thirdPartyCodexModelCatalog } from '../../../codex/structured/catalog/codex-third-party-model-catalog'
+import {
+  THIRD_PARTY_CODEX,
+  bindAgentDestination
+} from '../../../../shared/agent-launch/catalog/agent-destination'
+import { THIRD_PARTY_CODEX_CLI_CONVERSATIONS } from '../../../codex/history/journal-views/codex-third-party-cli-conversations'
+import { ensureProviderDirectory } from '../../../codex/providers/codex-provider-paths'
 import { agentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { applyStructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { ACP_LAUNCH_SPECS } from '../../../acp/launch/acp-launch-registry'
@@ -9,7 +17,10 @@ import {
   selectAcpHostAccountHome,
   selectAcpHostAccountHomeForCatalog
 } from '../../../acp/launch/acp-launch-command'
-import { CODEX_STRUCTURED_AGENT } from '../../../codex/structured/launch/codex-structured-agent-definition'
+import {
+  CODEX_STRUCTURED_AGENT,
+  THIRD_PARTY_CODEX_STRUCTURED_AGENT
+} from '../../../codex/structured/launch/codex-structured-agent-definition'
 import { CLAUDE_STRUCTURED_AGENT } from '../../../claude/structured/claude-structured-agent-definition'
 import { CLAUDE_CLI_CONVERSATIONS } from '../../../claude/claude-cli-conversations'
 import { CODEX_CLI_CONVERSATIONS } from '../../../codex/history/journal-views/codex-cli-conversations'
@@ -66,7 +77,9 @@ function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
   }
 }
 
-function cliChatProgram(agent: 'claude' | 'codex'): StructuredAgentChatProgram {
+function cliChatProgram(
+  agent: 'claude' | 'codex' | typeof THIRD_PARTY_CODEX
+): StructuredAgentChatProgram {
   return {
     resolve: async (env, commandSettings) => {
       const homePath = env.HOME ?? env.USERPROFILE
@@ -75,7 +88,7 @@ function cliChatProgram(agent: 'claude' | 'codex'): StructuredAgentChatProgram {
       return { ...(await resolveStructuredAgentCommandAsync(agent, commandSettings, options)), env }
     },
     // Hosts without the user's own install can install Orca's copy.
-    installable: () => managedAgentCli(agent).available()
+    installable: () => managedAgentCli(agent === THIRD_PARTY_CODEX ? 'codex' : agent).available()
   }
 }
 
@@ -192,6 +205,44 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
           CODEX_STRUCTURED_AGENT,
           await resolveCodexAccountHomePath(request, services)
         )
+    }
+  },
+  {
+    kind: 'codex',
+    metadata: {
+      definition: THIRD_PARTY_CODEX_STRUCTURED_AGENT,
+      chatProgram: cliChatProgram(THIRD_PARTY_CODEX),
+      modelCatalog: ({ deps }) => ({
+        kind: 'configured',
+        read: thirdPartyCodexModelCatalog(deps.codexProviderSettings)
+      }),
+      ...THIRD_PARTY_CODEX_CLI_CONVERSATIONS,
+      supportsLocation: supportsCodexStructuredLocation,
+      resolveAccountHome: async (
+        { codexProviderId, purpose, workspacePath, location, launchEnv },
+        services
+      ) => {
+        const destination = bindAgentDestination(
+          services.hostSettings(),
+          THIRD_PARTY_CODEX,
+          codexProviderId
+        )
+        if (destination.agent !== THIRD_PARTY_CODEX) {
+          throw new CodexProviderError('unavailable')
+        }
+        if (purpose === 'launch' && workspacePath) {
+          const codexHome = await ensureProviderDirectory(destination.codexProviderId, 'home')
+          await applyStructuredChatWorkspaceTrust('codex', {
+            workspacePath: await workspacePath(),
+            launchEnv: { ...launchEnv, CODEX_HOME: codexHome },
+            wslDistro: null,
+            codexHome,
+            settings: services.workspaceTrustSettings(),
+            repoDecision: services.workspaceTrustRepoDecision(location)
+          })
+        }
+        return { kind: THIRD_PARTY_CODEX, codexProviderId: destination.codexProviderId }
+      }
     }
   },
   {

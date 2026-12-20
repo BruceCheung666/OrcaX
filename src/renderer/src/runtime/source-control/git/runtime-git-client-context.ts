@@ -110,11 +110,16 @@ export function getRuntimeGitRepoDiscoveryHostKey(
 export function getRuntimeCommitMessageSettings(
   target: RuntimeClientTarget,
   settings: RuntimeGitPrefs | null | undefined,
-  connectionId?: string
+  connectionId?: string,
+  worktreeId?: string | null
 ): CommitMessageGenerationSettings & {
   commitMessageDiscoveryHostKey?: string
 } {
-  const scope = getRuntimeGitScope(target, connectionId)
+  // A local workspace member uses the runtime instead of path IPC, even without a connection.
+  const scope = getRuntimeGitScope(
+    target,
+    connectionId ?? (isWorkspaceGitMemberId(worktreeId) ? null : undefined)
+  )
   if (!settings) {
     // Why: the host key comes from the route, so a call without prefs still keys its models.
     return { commitMessageDiscoveryHostKey: getCommitMessageModelDiscoveryHostKeyForScope(scope) }

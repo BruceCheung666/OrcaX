@@ -1,3 +1,5 @@
+import type { CreateWebRuntimeSessionTerminalOnHostArgs } from '../terminal-create-contracts'
+import { pinnedCodexProviderId } from '../../../../../../shared/agent-launch/startup/codex-provider-destination'
 import { AGENT_LAUNCH_CHOICES_CAPABILITY } from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   AGENT_SESSION_TRUST_WORKTREE_RUNTIME_CAPABILITY,
@@ -23,9 +25,26 @@ export async function agentSessionCreateCapabilities(environmentId: string) {
   return { complete, capable: complete || choices }
 }
 
+export function webTerminalLaunchInputs(args: CreateWebRuntimeSessionTerminalOnHostArgs) {
+  const agent = args.launchAgent ?? args.agent
+  const codexProviderId = pinnedCodexProviderId(
+    agent,
+    args.codexProviderId,
+    args.launchConfig?.codexProviderId
+  )
+  const agentArgsOverride =
+    args.agentArgs !== undefined
+      ? args.agentArgs
+      : args.agentSessionKind === 'resume'
+        ? args.launchConfig?.agentArgs
+        : undefined
+  return { agent, codexProviderId, agentArgsOverride }
+}
+
 export function agentSessionCreateRequest(args: {
   worktreeId: string
   agent: TuiAgent
+  codexProviderId?: string
   agentArgs?: string | null
   sessionOptions?: Readonly<Record<string, SessionOptionValue>>
   extraAgentArgs?: string
@@ -36,6 +55,7 @@ export function agentSessionCreateRequest(args: {
   return {
     worktree: toRuntimeWorktreeSelector(args.worktreeId),
     agent: args.agent,
+    ...(args.codexProviderId !== undefined ? { codexProviderId: args.codexProviderId } : {}),
     ...(args.agentArgs !== undefined ? { agentArgs: args.agentArgs } : {}),
     ...(args.sessionOptions !== undefined
       ? {

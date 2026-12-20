@@ -1,4 +1,10 @@
-import { translate } from '../../../i18n/mobile-i18n'
+import {
+  unknownCreateResult,
+  unconfirmedMessage,
+  classifyCreateRefusal
+} from './mobile-structured-create-refusal'
+import { validSessionDestination } from '../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { providerUnavailableMessage } from '../../../agents/mobile-codex-providers'
 import { agentSessionForkSourceFailureWords } from '../../../../../src/shared/agent-session/failures/agent-session-fork-source-failure-words'
 import { sayMobileAgentSessionFailure } from './agent-session-failure-copy'
 import type { TuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent'
@@ -7,7 +13,6 @@ import type {
   AgentSessionMutationResult
 } from '../../../../../src/shared/agent-session/agent-session-wire'
 import {
-  isDefinitiveAgentSessionCreateRefusal,
   isAgentSessionForkSourceAdmissionRefusal,
   isAgentSessionCreateAdmissionRefusal
 } from '../../../../../src/shared/agent-session/failures/agent-session-definitive-refusal'
@@ -55,13 +60,14 @@ export type MobileStructuredAgentLaunchResult =
   | { kind: 'unknown'; message: string }
 
 /** What `agentSession.create` alone can answer; only the createSupport probe yields `unsupported`. */
-type MobileStructuredAgentCreateResult = Exclude<
+export type MobileStructuredAgentCreateResult = Exclude<
   MobileStructuredAgentLaunchResult,
   { kind: 'unsupported' }
 >
 
 /** A chat starts fresh, forks a native chat, or resumes a provider conversation. */
 type CreateSource = {
+  codexProviderId?: string
   forkFrom?: StructuredAgentSessionForkSource
   resumeFrom?: StructuredAgentSessionResumeSource
 }
@@ -89,54 +95,24 @@ function createParamsFor(
   })
 }
 
-function unknownCreateResult(agent: TuiAgent, error: unknown): MobileStructuredAgentCreateResult {
-  const message = error instanceof Error ? error.message.trim() : ''
-  return { kind: 'unknown', message: message || unconfirmedMessage(agent) }
-}
-
-const unconfirmedMessage = (agent: TuiAgent): string =>
-  translate(
-    'chat.agentSession.launchUnconfirmed',
-    'The {{agent}} chat result could not be confirmed.',
-    { agent: TUI_AGENT_DISPLAY_NAMES[agent] }
-  )
-
-const failedMessage = (agent: TuiAgent): string =>
-  translate('chat.agentSession.launchFailed', 'Could not open {{agent}} chat.', {
-    agent: TUI_AGENT_DISPLAY_NAMES[agent]
-  })
-
-// Only definitive refusal permits failure/fallback; uncertain creates may already own a session and must not create a sibling.
-function classifyCreateRefusal(
-  agent: TuiAgent,
-  code: string,
-  message: string,
-  refusal?: AgentSessionRefusalReference,
-  definitive = false
-): MobileStructuredAgentCreateResult {
-  if (!definitive && !isDefinitiveAgentSessionCreateRefusal(code)) {
-    return unknownCreateResult(agent, new Error(message))
-  }
-  return {
-    kind: 'failed',
-    message: message || failedMessage(agent),
-    ...(refusal ? { refusal } : {})
-  }
-}
-
 /** Null when the host admits a new chat here; otherwise the unsupported result to return. */
 async function createSupportRefusal(
   client: RpcClient,
   worktree: string,
   agent: TuiAgent,
-  resumeFrom?: MobileStructuredResumePreflight
+  resumeFrom?: MobileStructuredResumePreflight,
+  codexProviderId?: string
 ): Promise<Extract<MobileStructuredAgentLaunchResult, { kind: 'unsupported' }> | null> {
+  if (!validSessionDestination(agent, codexProviderId)) {
+    return { kind: 'unsupported' }
+  }
   let supportResponse
   for (let attempt = 0; ; attempt += 1) {
     try {
       supportResponse = await structuredAgentSupportProbe.request(client, {
         worktree,
         agent,
+        ...(codexProviderId ? { codexProviderId } : {}),
         ...(resumeFrom ? { resumeFrom } : {})
       })
     } catch (error) {
@@ -195,9 +171,10 @@ export function preflightMobileStructuredAgentResume(
   client: RpcClient,
   worktreeId: string,
   agent: TuiAgent,
-  resumeFrom: MobileStructuredResumePreflight
+  resumeFrom: MobileStructuredResumePreflight,
+  codexProviderId?: string
 ): Promise<Extract<MobileStructuredAgentLaunchResult, { kind: 'unsupported' }> | null> {
-  return createSupportRefusal(client, `id:${worktreeId}`, agent, resumeFrom)
+  return createSupportRefusal(client, `id:${worktreeId}`, agent, resumeFrom, codexProviderId)
 }
 
 /** A chat that takes over a terminal's conversation (the host derives every path from its
@@ -207,13 +184,14 @@ export function resumeMobileStructuredAgentSession(
   worktreeId: string,
   agent: TuiAgent,
   resumeFrom: StructuredAgentSessionResumeSource | undefined,
-  tabPlacement?: StructuredAgentSessionCreateParams['tabPlacement']
+  tabPlacement?: StructuredAgentSessionCreateParams['tabPlacement'],
+  codexProviderId?: string
 ): Promise<MobileStructuredAgentCreateResult> {
   return requestStructuredAgentSessionCreate(
     client,
     `id:${worktreeId}`,
     agent,
-    resumeFrom ? { resumeFrom } : {},
+    { codexProviderId, ...(resumeFrom ? { resumeFrom } : {}) },
     tabPlacement
   )
 }
@@ -225,13 +203,14 @@ export function forkMobileStructuredAgentSession(
   agent: TuiAgent,
   forkFrom: StructuredAgentSessionForkSource,
   /** Sent only to a host advertising create placement; the replay keeps it. */
-  tabPlacement?: StructuredAgentSessionCreateParams['tabPlacement']
+  tabPlacement?: StructuredAgentSessionCreateParams['tabPlacement'],
+  codexProviderId?: string
 ): Promise<MobileStructuredAgentCreateResult> {
   return requestStructuredAgentSessionCreate(
     client,
     `id:${worktreeId}`,
     agent,
-    { forkFrom },
+    { forkFrom, codexProviderId },
     tabPlacement
   )
 }
@@ -243,6 +222,9 @@ async function requestStructuredAgentSessionCreate(
   source: CreateSource = {},
   tabPlacement?: StructuredAgentSessionCreateParams['tabPlacement']
 ): Promise<MobileStructuredAgentCreateResult> {
+  if (!validSessionDestination(agent, source.codexProviderId)) {
+    return { kind: 'failed', message: providerUnavailableMessage() }
+  }
   const { forkFrom, resumeFrom } = source
   const params = createParamsFor(agent, worktree, source, tabPlacement)
   rememberMobileCreatedStructuredSession(params.envelope.sessionId, worktree)

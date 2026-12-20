@@ -71,6 +71,8 @@ export async function spawnAndPublishSession(
       env: opts.env,
       envToDelete: opts.envToDelete,
       command: opts.command,
+      codexProviderId: opts.codexProviderId,
+      codexProviderProgram: opts.codexProviderProgram,
       startupCommandDelivery: opts.startupCommandDelivery,
       ...(opts.launchAgent ? { launchAgent: opts.launchAgent } : {}),
       shellOverride: opts.shellOverride,
@@ -104,6 +106,7 @@ export async function spawnAndPublishSession(
   const staging: { current?: StartupCommandStaging } = {}
   // Reconcile fallback-shell capability or its first command could remain queued until timeout.
   const shellReadySupported =
+    !opts.codexProviderProgram &&
     (opts.shellReadySupported ?? false) &&
     (subprocess.shellPath === undefined || ptyLaunchSupportsStartupBarrier(subprocess.shellPath))
   // A wsl.exe guest may be sh/dash, whose reader prints bracketed-paste markers literally.
@@ -122,6 +125,7 @@ export async function spawnAndPublishSession(
     rows: size.rows,
     terminalHandle: opts.env?.ORCA_TERMINAL_HANDLE,
     launchAgent: opts.launchAgent,
+    codexProviderId: opts.codexProviderId,
     subprocess,
     ownerBackend: resolvePtyOwnerBackend({
       platform: process.platform,

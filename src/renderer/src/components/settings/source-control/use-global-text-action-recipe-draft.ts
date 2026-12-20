@@ -127,7 +127,7 @@ export function useGlobalTextActionRecipeDraft({
     }
   }
 
-  const saveAgent = async (selected: string): Promise<void> => {
+  const saveAgent = async (selected: string, codexProviderId?: string): Promise<void> => {
     const agentId =
       selected === '__default_agent__'
         ? null
@@ -138,7 +138,10 @@ export function useGlobalTextActionRecipeDraft({
             : null
     try {
       await writeSourceControlAiSettings((current) => ({
-        actions: setSourceControlActionDefault(current.actions, actionId, { agentId })
+        actions: setSourceControlActionDefault(current.actions, actionId, {
+          agentId,
+          ...(codexProviderId ? { codexProviderId } : {})
+        })
       }))
     } catch (error) {
       onSaveError(error)

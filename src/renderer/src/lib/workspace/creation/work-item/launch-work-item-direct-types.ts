@@ -43,6 +43,7 @@ export type LaunchWorkItemDirectArgs = {
   telemetrySource?: WorkspaceCreateTelemetrySource
   agentLaunchPreferences?: AgentLaunchPreferences
   agentOverride?: TuiAgent
+  codexProviderId?: string
   agentArgs?: string | null
   actionAgentArgs?: string
   /** The saved choice for `agentOverride`; a chat seeds it and a terminal applies it as flags. */
@@ -54,7 +55,10 @@ export type LaunchWorkItemDirectArgs = {
   resolveAgentArgs?: (agent: TuiAgent) => string | null | undefined
   resolveSessionOptions?: (agent: TuiAgent) => Readonly<Record<string, string>> | undefined
   /** For `agentOverride`: a picked surface and host, or a saved replay's terminal. */
-  launchChoice?: Pick<AgentLaunchChoice, 'requestedSurface' | 'executionHostId'> &
+  launchChoice?: Pick<
+    AgentLaunchChoice,
+    'requestedSurface' | 'executionHostId' | 'codexProviderId'
+  > &
     Pick<AgentSessionLaunchRequest, 'preferredSurface'>
   promptDelivery?: 'draft' | 'submit-after-ready'
   launchPlatform?: NodeJS.Platform

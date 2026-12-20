@@ -5,7 +5,11 @@ import SyncDatabase from '../../sqlite/sync-database'
 import { SqliteIdleShrinkTimer } from '../../sqlite/row-cache/sqlite-idle-shrink-timer'
 import { hardenSqliteDatabaseFiles } from '../../sqlite/harden-database-files'
 import * as OrcaAddress from '../../../shared/agent-session/identity/orca-session-address'
-import type { AgentProviderKey } from './agent-provider-key'
+import {
+  agentProviderKeyBindings,
+  agentProviderKeyFromRow,
+  type AgentProviderKey
+} from './agent-provider-key'
 import * as Protocol from './agent-identity-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
 
@@ -161,7 +165,7 @@ export class AgentIdentityStore {
   }
 
   lookup(key: AgentProviderKey): OrcaAddress.OrcaSessionId | null {
-    const row = this.db.prepare(SELECT_LINK).get(...keyBindings(key))
+    const row = this.db.prepare(SELECT_LINK).get(...agentProviderKeyBindings(key))
     const id = row?.orca_session_id
     return typeof id === 'string' && OrcaAddress.isOrcaSessionId(id) ? id : null
   }
@@ -190,7 +194,7 @@ export class AgentIdentityStore {
           `INSERT INTO provider_links(execution_host, wsl_distro, agent, provider_session_id, locator, orca_session_id)
            VALUES (?, ?, ?, ?, ?, ?)`
         )
-        .run(...keyBindings(key), minted)
+        .run(...agentProviderKeyBindings(key), minted)
       this.db.exec('COMMIT')
       return minted
     } catch (error) {
@@ -215,15 +219,7 @@ export class AgentIdentityStore {
       return Protocol.REVERSE_LOOKUP_UNAVAILABLE
     }
     const row = this.db.prepare(sql).get(id)
-    return row
-      ? {
-          executionHost: String(row.execution_host),
-          wslDistro: String(row.wsl_distro),
-          agent: String(row.agent),
-          providerSessionId: String(row.provider_session_id),
-          locator: String(row.locator)
-        }
-      : null
+    return row ? agentProviderKeyFromRow(row) : null
   }
 
   /** Orca ids linked to a provider's own session id, so a caller can be told which to use. */
@@ -290,10 +286,6 @@ function openIdentityDatabase(
     db.close()
     throw error
   }
-}
-
-function keyBindings(key: AgentProviderKey): string[] {
-  return [key.executionHost, key.wslDistro, key.agent, key.providerSessionId, key.locator]
 }
 
 let store: { path: string; store: AgentIdentityStore } | null = null

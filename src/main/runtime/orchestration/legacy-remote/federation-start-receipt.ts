@@ -1,4 +1,5 @@
 import { formatTerminalStartFailure } from '../../../../shared/terminal/pty/lifecycle/terminal-start-failure'
+import { redactString } from '../../../../shared/observability/redactor'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { isFederationEffectUnknown } from './federation-effects'
 import type { WorkerSetupReceipt } from '../../rpc/methods/orchestration/worker/start/placement/worker-placement-topology'
@@ -14,9 +15,10 @@ export function failFederatedAttachmentWithReceipt(args: {
   launch: OrchestrationWorkerLaunchReceipt
   warning?: string
 }): unknown {
-  const reason =
+  const reason = redactString(
     formatTerminalStartFailure(args.error) ??
-    (args.error instanceof Error ? args.error.message : String(args.error))
+      (args.error instanceof Error ? args.error.message : String(args.error))
+  )
   const unknown = isFederationEffectUnknown(args.error, args.failedStage)
   const attachment = args.db.failRemoteAttachment(
     args.dispatchId,

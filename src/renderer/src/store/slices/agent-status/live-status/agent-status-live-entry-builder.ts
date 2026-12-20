@@ -195,6 +195,7 @@ export function buildAgentStatusLiveEntry(
     ...(turnStartedAt !== undefined ? { turnStartedAt } : {}),
     ...turnEnd,
     agentType: identity.agentType,
+    ...(payload.codexProviderId ? { codexProviderId: payload.codexProviderId } : {}),
     model: payload.model ?? (inheritsModel ? existing?.model : undefined),
     ...(modelSwitchCommand ? { modelSwitchCommand } : {}),
     paneKey,

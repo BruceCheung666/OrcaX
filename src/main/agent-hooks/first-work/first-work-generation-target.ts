@@ -1,3 +1,5 @@
+import type { SourceControlAiSettingsInput } from '../../../shared/source-control/ai/source-control-ai-operation-resolution'
+import { THIRD_PARTY_CODEX } from '../../../shared/agent-launch/catalog/agent-destination'
 import type { CommitMessageGenerationTarget } from '../../text-generation/source-control-text-generation-types'
 import {
   prepareLocalCommitMessageAgentEnv,
@@ -7,6 +9,7 @@ import { blockedWslDistroForPath } from '../../wsl/filesystem/wsl-unc-access-gat
 import type { FirstWorkGenerationRuntime } from './first-work-generation-runtime'
 
 export type GenerationTargetDeps = {
+  getSettings?: () => SourceControlAiSettingsInput
   getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined
   /** The workspace's project runtime; see firstWorkGenerationRuntime. */
   getGenerationRuntime: (worktreeId: string) => FirstWorkGenerationRuntime
@@ -66,6 +69,7 @@ export async function prepareGenerationTarget(
     target: {
       kind: 'local',
       cwd: workspace.cwd,
+      ...(agentId === THIRD_PARTY_CODEX ? { getProviderSettings: deps.getSettings } : {}),
       ...(wslDistro ? { wslDistro } : {}),
       ...(localEnv.env ? { env: localEnv.env } : {})
     }

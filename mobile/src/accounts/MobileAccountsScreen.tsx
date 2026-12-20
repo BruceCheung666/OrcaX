@@ -1,3 +1,9 @@
+import { MobileCodexProviderAccounts } from '../agents/MobileCodexProviderPicker'
+import { useQueryClient } from '@tanstack/react-query'
+import {
+  reloadNewTabSettings,
+  useMobileProviderSettings
+} from '../session/agent-launch/mobile-agent-launch-queries'
 import { useEffect, useState, useCallback } from 'react'
 import { View, ScrollView, ActivityIndicator } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -89,11 +95,14 @@ export function MobileAccountsScreen() {
     lastConnectedAt: connectionInputs.lastConnectedAt
   })
   const { snapshot, live, refreshing, acceptSnapshot } = accounts
+  const queryClient = useQueryClient()
+  const providerSettings = useMobileProviderSettings(hostId, client, live)
   const [providerAccountsReload, setProviderAccountsReload] = useState(0)
   const refresh = useCallback(async () => {
+    reloadNewTabSettings(queryClient, hostId, 'local', client)
     setProviderAccountsReload((value) => value + 1)
     await accounts.refresh()
-  }, [accounts.refresh])
+  }, [accounts.refresh, client, hostId, queryClient])
   const error = accounts.error ?? hostError
   // Stored accounts stay up while connecting or offline; re-pair and a failed read on a live connection say so instead.
   const showsAccounts =
@@ -366,6 +375,7 @@ export function MobileAccountsScreen() {
             ) : null}
             {renderProviderSection('claude')}
             {renderProviderSection('codex')}
+            <MobileCodexProviderAccounts {...providerSettings} />
             <ProviderAccountSections
               client={client}
               live={live}

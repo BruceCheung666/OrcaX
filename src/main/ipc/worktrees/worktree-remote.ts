@@ -1,3 +1,9 @@
+import { runDesktopCodexSetup } from './create/codex-workspace-setup'
+import {
+  CODEX_SETUP_FAILED,
+  needsCodexSetup
+} from '../../runtime/workspaces/startup/codex-workspace-setup'
+import { pinnedCodexProviderId } from '../../../shared/agent-launch/startup/codex-provider-destination'
 import { readableWslDistroHoldText } from '../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import { canCheckoutExistingLocalBranch } from '../../runtime/workspaces/creation/runtime-worktree-create-git'
 /* eslint-disable max-lines */
@@ -246,7 +252,7 @@ function worktreePushTargetMaterializeKey(repoPath: string, remoteName: string):
 type StagedStartupResult = {
   startupTerminal?: CreateWorktreeResult['startupTerminal']
   activationSetup?: CreateWorktreeResult['setup']
-  didSpawnSetup: boolean
+  setupHandled: boolean
   warning?: string
 }
 
@@ -448,8 +454,21 @@ async function spawnLocalStartupAndSetupTerminals(args: {
   const { runtime, worktree, startup, defaultTabs, createdWithAgent } = args
   const userAct = args.automationCreate ? {} : { wslUserAct: true as const }
   let { setup } = args
+  const launchAgent = isTuiAgent(createdWithAgent) ? createdWithAgent : startup?.launchAgent
+  let setupHandled = false
+  if (setup && needsCodexSetup(launchAgent, setup)) {
+    if (!(await runDesktopCodexSetup(runtime, worktree, setup, userAct))) {
+      return {
+        setupHandled: true,
+        startupTerminal: { spawned: false },
+        warning: CODEX_SETUP_FAILED
+      }
+    }
+    setupHandled = true
+    setup = undefined
+  }
   if (!startup || defaultTabs?.tabs.length) {
-    return { didSpawnSetup: false }
+    return { setupHandled }
   }
 
   let warning: string | undefined
@@ -458,7 +477,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
 
   let sequencedStartup = startup
   let wrappedSetupCommandStr: string | undefined
-  if (startup && setup?.waitForAgentStartup === true) {
+  if (setup?.waitForAgentStartup === true) {
     const platform = getSetupRunnerCommandPlatformForLaunch(
       setup,
       process.platform === 'win32' ? 'windows' : 'posix'
@@ -479,6 +498,11 @@ async function spawnLocalStartupAndSetupTerminals(args: {
   }
 
   try {
+    const codexProviderId = pinnedCodexProviderId(
+      launchAgent,
+      startup.codexProviderId,
+      startup.launchConfig?.codexProviderId
+    )
     // Git add and metadata registration must finish before runtime PTYs can safely resolve this workspace.
     const terminal = await runtime.createTerminal(
       `id:${worktree.id}`,
@@ -487,7 +511,10 @@ async function spawnLocalStartupAndSetupTerminals(args: {
         ...(setup ? { claudeAgentTeamsSourceCommand: startup.command } : {}),
         env: sequencedStartup.env,
         ...(sequencedStartup.launchConfig ? { launchConfig: sequencedStartup.launchConfig } : {}),
-        ...(isTuiAgent(createdWithAgent) ? { launchAgent: createdWithAgent } : {}),
+        ...(launchAgent ? { launchAgent } : {}),
+        ...(codexProviderId
+          ? { codexProviderId, appliedSessionOptions: startup.sessionOptions }
+          : {}),
         ...(sequencedStartup.viewMode ? { viewMode: sequencedStartup.viewMode } : {}),
         startupCommandDelivery: sequencedStartup.startupCommandDelivery,
         telemetry: sequencedStartup.telemetry,
@@ -508,10 +535,13 @@ async function spawnLocalStartupAndSetupTerminals(args: {
     )
     warning = `Failed to create the startup terminal for ${worktree.path}: ${message}`
     console.warn(`[worktree-create] ${warning}`)
-    return { didSpawnSetup: false, warning }
+    return {
+      setupHandled,
+      warning,
+      ...(launchAgent === 'codex-third-party' ? { startupTerminal: { spawned: false } } : {})
+    }
   }
 
-  let didSpawnSetup = false
   if (setup) {
     try {
       const setupCommand =
@@ -536,7 +566,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
         },
         worktree
       )
-      didSpawnSetup = true
+      setupHandled = true
     } catch (error) {
       const message = readableWslDistroHoldText(
         error instanceof Error ? error.message : String(error)
@@ -548,7 +578,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
   }
 
   return {
-    ...(setup && !didSpawnSetup
+    ...(setup && !setupHandled
       ? {
           activationSetup: {
             ...setup,
@@ -559,7 +589,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
         }
       : {}),
     ...(startupTerminal ? { startupTerminal } : {}),
-    didSpawnSetup,
+    setupHandled,
     ...(warning ? { warning } : {})
   }
 }
@@ -2161,13 +2191,13 @@ async function performLocalWorktreeCreate(
 
   // Automation terminals are host-provisioned, so return none for renderer launch.
   const provisionedByHost = Boolean(args.automationProvenance)
-  if (provisionedByHost && (setup || defaultTabs?.tabs.length)) {
+  if (provisionedByHost && ((setup && !stagedStartup.setupHandled) || defaultTabs?.tabs.length)) {
     void runtime.provisionManagedWorktreeTerminals(
       {
         worktreeSelector: `id:${worktree.id}`,
         worktreeId: worktree.id,
         worktreePath: worktree.path,
-        ...(setup ? { setup } : {}),
+        ...(setup && !stagedStartup.setupHandled ? { setup } : {}),
         ...(defaultTabs ? { defaultTabs } : {}),
         hasStartupTerminal: false,
         setupCommandPlatform: getSetupRunnerCommandPlatformForLaunch(setup, 'posix'),
@@ -2212,7 +2242,7 @@ async function performLocalWorktreeCreate(
       : {
           ...(stagedStartup.activationSetup
             ? { setup: stagedStartup.activationSetup }
-            : setup && !stagedStartup.didSpawnSetup
+            : setup && !stagedStartup.setupHandled
               ? { setup }
               : {}),
           ...(defaultTabs ? { defaultTabs } : {})

@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../src/shared/agent-accounts/codex/codex-providers'
+import { MobileCodexProviderPicker } from '../agents/MobileCodexProviderPicker'
 // The editor's Where: the project, a new or existing workspace, and the agent, each a picker row.
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import { ListGroup, ListRow } from '../components/list/ListGroup'
@@ -89,6 +92,7 @@ export function AutomationWhereRows(props: {
         ]
       : [])
   ]
+  const providers = agents.find((option) => option.agent === THIRD_PARTY_CODEX)
   const agentOptions: PickerOption[] = agents.map((option) => ({
     value: option.agent,
     label: option.label,
@@ -97,7 +101,7 @@ export function AutomationWhereRows(props: {
   if (draft.agentId && !agentOptions.some((option) => option.value === draft.agentId)) {
     agentOptions.unshift({
       value: draft.agentId,
-      label: mobileTuiAgentLabel(draft.agentId),
+      label: mobileTuiAgentLabel(draft.agentId, draft.codexProviderId, providers),
       renderIcon: () => <MobileAgentIcon agentId={draft.agentId ?? ''} size={17} />
     })
   }
@@ -110,93 +114,120 @@ export function AutomationWhereRows(props: {
     present({ kind: 'picker', title, options, selected, onSelect, searchable: options.length > 8 })
 
   return (
-    <ListGroup>
-      <ListRow
-        title={t('automations.mobile.project', 'Project')}
-        value={
-          setup?.label ??
-          (props.current ? t('automations.mobile.savedTarget', 'Saved target') : loading)
-        }
-        picker
-        disabled={disabled}
-        onPress={() =>
-          pick(
-            t('automations.mobile.project', 'Project'),
-            projectOptions,
-            draft.setupId,
-            (setupId) => {
-              const target = targets?.setups.find((entry) => automationSetupKey(entry) === setupId)
-              changeTarget({
-                setupId,
-                workspaceId: '',
-                workspaceMode: target?.kind === 'folder' ? 'existing' : draft.workspaceMode,
-                reuseSession: false,
-                agentId: null
-              })
-            }
-          )
-        }
-      />
-      <ListRow
-        title={t('automations.mobile.workspace', 'Workspace')}
-        value={
-          draft.workspaceMode === 'new_per_run'
-            ? t('automations.mobile.newEachRun', 'New each run')
-            : draft.workspaceId
-              ? workspace
-                ? workspace.displayName || workspace.path
-                : t('automations.mobile.savedWorkspace', 'Saved workspace')
-              : t('automations.mobile.notSet', 'Not set')
-        }
-        picker
-        disabled={disabled}
-        onPress={() =>
-          pick(
-            t('automations.mobile.workspace', 'Workspace'),
-            workspaceOptions,
-            // An existing workspace not picked yet ticks nothing.
-            draft.workspaceMode === 'new_per_run' ? '' : draft.workspaceId || NO_WORKSPACE,
-            (value) => {
-              if (value === MORE_WORKSPACES) {
-                props.onLoadMore()
-              } else if (value === '') {
-                changeTarget({ workspaceMode: 'new_per_run', workspaceId: '', reuseSession: false })
-              } else {
-                // The mode, then the workspace, as two picks: each restores what was set under it.
-                if (draft.workspaceMode !== 'existing') {
-                  changeTarget({ workspaceMode: 'existing', reuseSession: false })
-                }
-                changeTarget({ workspaceId: value, agentId: props.current?.agentId ?? null })
+    <>
+      <ListGroup>
+        <ListRow
+          title={t('automations.mobile.project', 'Project')}
+          value={
+            setup?.label ??
+            (props.current ? t('automations.mobile.savedTarget', 'Saved target') : loading)
+          }
+          picker
+          disabled={disabled}
+          onPress={() =>
+            pick(
+              t('automations.mobile.project', 'Project'),
+              projectOptions,
+              draft.setupId,
+              (setupId) => {
+                const target = targets?.setups.find(
+                  (entry) => automationSetupKey(entry) === setupId
+                )
+                changeTarget({
+                  setupId,
+                  workspaceId: '',
+                  workspaceMode: target?.kind === 'folder' ? 'existing' : draft.workspaceMode,
+                  reuseSession: false,
+                  agentId: draft.agentId === THIRD_PARTY_CODEX ? draft.agentId : null,
+                  codexProviderId:
+                    target?.hostId === setup?.hostId ? draft.codexProviderId : undefined
+                })
               }
-            }
-          )
-        }
-      />
-      <ListRow
-        title={t('automations.mobile.agent', 'Agent')}
-        value={
-          agentsLoading || !targets
-            ? loading
-            : draft.agentId
-              ? mobileTuiAgentLabel(draft.agentId)
-              : t('automations.mobile.notSet', 'Not set')
-        }
-        valueIcon={
-          draft.agentId && !agentsLoading ? (
-            <MobileAgentIcon agentId={draft.agentId} size={13} />
-          ) : undefined
-        }
-        picker
-        disabled={disabled || agentsLoading || agentOptions.length === 0}
-        onPress={() =>
-          pick(
-            t('automations.mobile.agent', 'Agent'),
-            agentOptions,
-            draft.agentId ?? '',
-            (agentId) => change({ agentId })
-          )
-        }
-      />
-    </ListGroup>
+            )
+          }
+        />
+        <ListRow
+          title={t('automations.mobile.workspace', 'Workspace')}
+          value={
+            draft.workspaceMode === 'new_per_run'
+              ? t('automations.mobile.newEachRun', 'New each run')
+              : draft.workspaceId
+                ? workspace
+                  ? workspace.displayName || workspace.path
+                  : t('automations.mobile.savedWorkspace', 'Saved workspace')
+                : t('automations.mobile.notSet', 'Not set')
+          }
+          picker
+          disabled={disabled}
+          onPress={() =>
+            pick(
+              t('automations.mobile.workspace', 'Workspace'),
+              workspaceOptions,
+              // An existing workspace not picked yet ticks nothing.
+              draft.workspaceMode === 'new_per_run' ? '' : draft.workspaceId || NO_WORKSPACE,
+              (value) => {
+                if (value === MORE_WORKSPACES) {
+                  props.onLoadMore()
+                } else if (value === '') {
+                  changeTarget({
+                    workspaceMode: 'new_per_run',
+                    workspaceId: '',
+                    reuseSession: false
+                  })
+                } else {
+                  // The mode, then the workspace, as two picks: each restores what was set under it.
+                  if (draft.workspaceMode !== 'existing') {
+                    changeTarget({ workspaceMode: 'existing', reuseSession: false })
+                  }
+                  changeTarget({ workspaceId: value })
+                }
+              }
+            )
+          }
+        />
+        <ListRow
+          title={t('automations.mobile.agent', 'Agent')}
+          value={
+            agentsLoading || !targets
+              ? loading
+              : draft.agentId
+                ? mobileTuiAgentLabel(draft.agentId, draft.codexProviderId, providers)
+                : t('automations.mobile.notSet', 'Not set')
+          }
+          valueIcon={
+            draft.agentId && !agentsLoading ? (
+              <MobileAgentIcon agentId={draft.agentId} size={13} />
+            ) : undefined
+          }
+          picker
+          disabled={disabled || agentsLoading || agentOptions.length === 0}
+          onPress={() =>
+            pick(
+              t('automations.mobile.agent', 'Agent'),
+              agentOptions,
+              draft.agentId ?? '',
+              (agentId) =>
+                change({
+                  agentId,
+                  codexProviderId:
+                    agentId !== THIRD_PARTY_CODEX
+                      ? undefined
+                      : draft.agentId === agentId
+                        ? draft.codexProviderId
+                        : resolveCodexProvider(providers ?? {})?.id
+                })
+            )
+          }
+        />
+      </ListGroup>
+      {draft.agentId === THIRD_PARTY_CODEX && !agentsLoading ? (
+        <MobileCodexProviderPicker
+          settings={providers ?? {}}
+          selected={draft.codexProviderId}
+          disabled={disabled}
+          onSelect={(codexProviderId) => change({ codexProviderId })}
+        />
+      ) : null}
+    </>
   )
 }

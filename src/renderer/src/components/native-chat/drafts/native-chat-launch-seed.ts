@@ -2,6 +2,7 @@ import type { NativeChatLaunchDraft } from './native-chat-launch-prompt'
 
 /** The unsent TUI launch prefill and this pane’s adoption/cleanup authority. */
 export type NativeChatLaunchSeed = {
+  codexProviderId?: string
   launchDraft: NativeChatLaunchDraft | null
   /** True once the transcript shows the TUI-side draft was submitted or cleared. */
   launchDraftResolved: boolean

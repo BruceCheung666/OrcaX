@@ -1,3 +1,4 @@
+import { validSessionDestination } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { JournalEpochRow } from '../durable-rows/journal-row-schema'
@@ -7,7 +8,12 @@ const handle = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('codex'), threadId: text }),
     z.object({ kind: z.literal('claude'), sessionId: text, leafUuid: text.nullable() }),
-    z.object({ kind: z.literal('opaque'), agent: text, value: text })
+    z.object({
+      kind: z.literal('opaque'),
+      agent: text,
+      value: text,
+      codexProviderId: text.optional()
+    })
   ])
 )
 const legacyOrigin = lazyZodSchema(() =>
@@ -54,7 +60,14 @@ export function sameJournalConversation(a: unknown, b: unknown): boolean {
   if (x.kind === 'claude' && y.kind === 'claude') {
     return x.sessionId === y.sessionId
   }
-  return x.kind === 'opaque' && y.kind === 'opaque' && x.agent === y.agent && x.value === y.value
+  return (
+    x.kind === 'opaque' &&
+    y.kind === 'opaque' &&
+    x.agent === y.agent &&
+    x.value === y.value &&
+    validSessionDestination(x.agent, x.codexProviderId) &&
+    x.codexProviderId === y.codexProviderId
+  )
 }
 
 export function journalHistoryOrigin(row: JournalEpochRow): JournalHistoryOrigin | null {

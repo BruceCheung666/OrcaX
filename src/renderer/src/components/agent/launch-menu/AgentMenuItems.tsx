@@ -1,3 +1,4 @@
+import { useAgentLaunchPickerInventorySource } from '../use-agent-launch-picker-inventory'
 import { terminalPendingReason } from './new-tab-agent-menu-model'
 import { SubscribedAgentLaunchPickerMenu } from '@/components/agent/AgentLaunchPickerMenu'
 import { AgentInstallOffers } from '@/components/agent/AgentInstallOffers'
@@ -49,7 +50,15 @@ function QuickLaunchAgentMenuItemsInner(props: QuickLaunchAgentMenuItemsProps): 
   const detectionTarget = useAgentDetectionTargetForWorktree(props.worktreeId)
   const model = useNewTabAgentMenuRows(props.worktreeId, true, detectionTarget)
   const runLaunch = useTabAgentMenuLaunch(props)
-  return <ProjectedAgentMenuItems {...props} model={model} runLaunch={runLaunch} />
+  const inventory = useAgentLaunchPickerInventorySource(props.worktreeId, model, true)
+  return (
+    <ProjectedAgentMenuItems
+      {...props}
+      model={model}
+      pickerInventory={inventory}
+      runLaunch={runLaunch}
+    />
+  )
 }
 
 export function ProjectedAgentMenuItems({

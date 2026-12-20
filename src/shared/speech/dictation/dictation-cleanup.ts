@@ -1,3 +1,5 @@
+import { agentDestinationKey } from '../../agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../agent-accounts/codex/codex-providers'
 import type { DictationTerm } from './dictation-dictionary'
 import { DICTATION_CLEANUP_PROMPT_OPENING } from '../../text-generation/text-task-prompt-openings'
 import {
@@ -47,8 +49,38 @@ export function dictationCorrectionWord(voice: CleanupVoice | undefined): string
 export function resolveDictationCleanupAgent(
   settings: SourceControlAiSettingsInput
 ): ResolvedSourceControlAiGenerationParams['agentId'] | null {
+  return resolveDictationCleanupDestination(settings)?.agentId ?? null
+}
+
+export function resolveDictationCleanupDestination(settings: SourceControlAiSettingsInput): {
+  agentId: ResolvedSourceControlAiGenerationParams['agentId']
+  codexProviderId?: string
+  providerName?: string
+  origin?: string
+  consentKey: string
+} | null {
   const resolved = resolveSourceControlAiForOperation({ settings, operation: 'dictationCleanup' })
-  return resolved.ok ? resolved.value.params.agentId : null
+  if (!resolved.ok) {
+    return null
+  }
+  const { agentId, codexProviderId } = resolved.value.params
+  const key = agentDestinationKey(agentId, codexProviderId)
+  if (!codexProviderId) {
+    return { agentId, consentKey: key }
+  }
+  const provider = resolveCodexProvider(settings, codexProviderId)
+  if (!provider || !URL.canParse(provider.baseUrl)) {
+    return null
+  }
+  const origin = new URL(provider.baseUrl).origin
+  // A provider can be edited in place. A different destination needs fresh consent.
+  return {
+    agentId,
+    codexProviderId,
+    providerName: provider.name,
+    origin,
+    consentKey: JSON.stringify([key, origin])
+  }
 }
 
 /** Whether cleanup is set to run the shared Custom command, even while that command is empty. */
@@ -67,7 +99,9 @@ export function isDictationCleanupOn(
   settings: SourceControlAiSettingsInput & { voice?: CleanupVoice }
 ): boolean {
   const consent = settings.voice?.aiCleanup ? settings.voice.aiCleanupConsentAgent : undefined
-  return consent !== undefined && consent === resolveDictationCleanupAgent(settings)
+  return (
+    consent !== undefined && consent === resolveDictationCleanupDestination(settings)?.consentKey
+  )
 }
 
 /** The correction word, kept only while cleanup is on: nothing else acts on it. */

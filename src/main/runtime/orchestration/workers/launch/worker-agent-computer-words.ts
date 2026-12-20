@@ -2,6 +2,8 @@
 // a paired server's name for its workers, "this computer" for this Orca's own.
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { workerCodexMessages } from '../../../../../shared/orchestration/workers/worker-codex-providers'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { agentSessionSignInCommand } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 
@@ -18,6 +20,9 @@ export function workerAgentNotInstalledMessage(agent: TuiAgent, computer: string
 
 /** Null for a value that names no agent Orca launches. */
 export function workerAgentSignInMessage(agent: unknown, computer: string): string | null {
+  if (agent === THIRD_PARTY_CODEX) {
+    return workerCodexMessages.signIn
+  }
   if (!isTuiAgent(agent)) {
     return null
   }

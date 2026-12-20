@@ -123,6 +123,11 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     // Nested subagent transcripts are not independent top-level conversations.
     directoryPredicate: (name) => name !== SUBAGENT_DIR_NAME
   },
+  'codex-third-party': {
+    rootDirs: (options) => [...(options.codexProviderSessionsDirs ?? [])],
+    extensions: ['.jsonl', '.zst'],
+    filePredicate: (filePath) => /^rollout-.+\.jsonl(?:\.zst)?$/.test(basename(filePath))
+  },
   codex: {
     rootDirs: (options, wslHomeDirs) => {
       const defaultHome = options.defaultCodexHomeDir ?? DEFAULT_CODEX_HOME_DIR

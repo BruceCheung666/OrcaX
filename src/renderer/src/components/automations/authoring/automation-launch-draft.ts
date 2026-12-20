@@ -7,6 +7,10 @@ import {
 } from '../../../../../shared/automations/launch/automation-launch-source-edits'
 import { parseExtraAgentArgs } from '../../../../../shared/agent-launch/startup/automation-extra-agent-args'
 import type { AgentPickerDraft } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
+import {
+  agentDestinationKey,
+  THIRD_PARTY_CODEX
+} from '../../../../../shared/agent-launch/catalog/agent-destination'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AutomationDraft } from './AutomationEditorDialog'
 
@@ -27,9 +31,22 @@ export function pickAutomationLaunch(
   accepted: AgentPickerDraft | undefined,
   pickedSurface: 'chat' | 'terminal' | undefined,
   modern: boolean,
-  surface: 'chat' | 'terminal'
+  surface: 'chat' | 'terminal',
+  entryProviderId?: string,
+  hostKey?: string
 ): AutomationDraft {
-  const rebound = current.agentId !== agentId
+  const codexProviderId =
+    agentId === THIRD_PARTY_CODEX
+      ? (accepted?.codexProviderId ??
+        entryProviderId ??
+        (current.agentId === agentId ? current.codexProviderId : undefined))
+      : undefined
+  const rebound =
+    agentDestinationKey(current.agentId, current.codexProviderId) !==
+      agentDestinationKey(agentId, codexProviderId) ||
+    (agentId === THIRD_PARTY_CODEX &&
+      hostKey !== undefined &&
+      current.codexProviderHostKey !== hostKey)
   const edits = modern ? accepted?.acceptedEdits : undefined
   const choices = edits?.choices
   const choicesChanged =
@@ -43,11 +60,14 @@ export function pickAutomationLaunch(
   let setup = automationCanonicalLaunchSetup(current)
   let patch: AutomationLaunchEdit = { ...current.launchSetupPatch }
   if (rebound) {
-    const extraAgentArgs = editsSupplementalArguments(current, modern)
-      ? current.extraAgentArgs
-      : current.launchArgumentsInput?.kind === 'legacy'
-        ? current.launchArgumentsInput.value
-        : automationLegacyArguments(current.agentId, current)
+    const extraAgentArgs =
+      agentId === THIRD_PARTY_CODEX || current.agentId === THIRD_PARTY_CODEX
+        ? undefined
+        : editsSupplementalArguments(current, modern)
+          ? current.extraAgentArgs
+          : current.launchArgumentsInput?.kind === 'legacy'
+            ? current.launchArgumentsInput.value
+            : automationLegacyArguments(current.agentId, current)
     setup = { surface: pickedSurface ?? surface, ...(extraAgentArgs ? { extraAgentArgs } : {}) }
     patch =
       modern || hasModernAutomationLaunchSetup(current) || current.launchSetupPatch?.copy
@@ -85,6 +105,8 @@ export function pickAutomationLaunch(
     ...current,
     ...setup,
     agentId,
+    codexProviderId,
+    codexProviderHostKey: codexProviderId ? (hostKey ?? current.codexProviderHostKey) : undefined,
     extraAgentArgs: setup.extraAgentArgs ?? '',
     launchPreferences: setup.launchPreferences,
     agentArgs: setup.agentArgs,

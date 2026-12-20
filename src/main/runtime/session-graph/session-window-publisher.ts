@@ -286,7 +286,12 @@ export abstract class OrcaRuntimeWithAdmitWindowPublisher extends OrcaRuntimeWit
       buildPayload: () => {
         const nativeChatLaunchDraftResolutions =
           this.getNativeChatLaunchDraftResolutionClientEventSnapshot().map(
-            ({ tabId, text, createdAt }) => ({ tabId, text, createdAt })
+            ({ tabId, text, createdAt, codexProviderId }) => ({
+              tabId,
+              text,
+              createdAt,
+              ...(codexProviderId ? { codexProviderId } : {})
+            })
           )
         return {
           ...this.getStatus(),

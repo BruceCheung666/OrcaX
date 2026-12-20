@@ -146,6 +146,7 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
       row.receivedAt <= refused.expectedStatus.receivedAt &&
       row.stateStartedAt === refused.expectedStatus.stateStartedAt &&
       row.payload.agentType === refused.agent &&
+      row.payload.codexProviderId === refused.codexProviderId &&
       agentProviderSessionsEqual(refused.agent, row.providerSession, refused.providerSession)
     ) {
       this.dropStatusEntry(ownerKey, { preserveResumeIdentity: false })

@@ -12,6 +12,7 @@ export function terminalPanePlacementRow(tab: TerminalTab): TerminalPaneNewTabRo
     shellOverride,
     quickCommandLabel,
     launchAgent,
+    codexProviderId,
     viewMode
   } = tab
   return {
@@ -24,6 +25,7 @@ export function terminalPanePlacementRow(tab: TerminalTab): TerminalPaneNewTabRo
     shellOverride,
     quickCommandLabel,
     launchAgent,
+    codexProviderId,
     viewMode
   }
 }

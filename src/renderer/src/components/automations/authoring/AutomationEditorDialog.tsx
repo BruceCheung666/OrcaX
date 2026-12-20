@@ -13,7 +13,6 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useManageProjectsSettingsAction } from '@/components/new-workspace/type-ahead/manage-settings-navigation'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
-import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import type {
   AutomationLaunchPreferences,
   AutomationLaunchSetupPatch
@@ -52,6 +51,9 @@ export type AutomationDraft = {
   name: string
   prompt: string
   agentId: TuiAgent
+  codexProviderId?: string
+  /** A provider ID only identifies a destination on the host that offered it. */
+  codexProviderHostKey?: string
   surface?: 'chat' | 'terminal'
   /** Saved as-is; empty means none. */
   extraAgentArgs: string
@@ -196,17 +198,7 @@ export function AutomationEditorDialog({
   const routeState = useAppStoreWithHostStatuses(selectAgentLaunchRouteView)
   const chatSupported = automationChatSupport(routeState, draft, launchWorkspace)
   const surface = automationDraftSurface(draft, settings, chatSupported)
-  const visibleAgents = React.useMemo(() => {
-    const catalog = getAgentCatalog()
-    const enabledIds = new Set(
-      listedAgentIds({
-        detected: catalog.map((agent) => agent.id),
-        disabled: settings?.disabledTuiAgents,
-        kept: draft.agentId
-      })
-    )
-    return catalog.filter((agent) => enabledIds.has(agent.id))
-  }, [draft.agentId, settings?.disabledTuiAgents])
+  const visibleAgents = getAgentCatalog()
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

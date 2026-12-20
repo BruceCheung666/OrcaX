@@ -6,7 +6,9 @@ import type { SourceControlTextActionId } from '../../../../../shared/source-con
 import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { agentDetectionTargetForHost } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useSourceControlHostPreferences } from '@/lib/source-control/ai/source-control-host-preferences'
+import { withCodexProvider } from '../../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import { sourceControlModelLabel, sourceControlThinkingLabel } from './source-control-model-label'
 import type { CommitMessageAiSettings } from '../../../../../shared/source-control/ai/generation/commit-message-ai-types'
 import {
@@ -97,7 +99,8 @@ export function useCommitMessagePickerDetection(
   executionHostId: ExecutionHostId | undefined,
   enabled: boolean
 ): { entries: AgentPickerEntry[]; model: NewTabAgentMenuModel } {
-  const disabledTuiAgents = useAppStoreKey('settings', (settings) => settings?.disabledTuiAgents)
+  const preferences = useSourceControlHostPreferences(executionHostId ?? 'local', enabled)
+  const { disabledTuiAgents } = preferences
   const detectionTarget = useMemo(
     () =>
       enabled
@@ -112,24 +115,33 @@ export function useCommitMessagePickerDetection(
   )
   const unreadyReason = detection.detectedIds === null ? 'check-failed' : 'not-installed'
   const entries = useMemo(() => {
-    const built = baseEntries.map((entry): AgentPickerEntry => ({
-      ...entry,
-      rows: [
-        readyAgentIds.has(entry.agent)
-          ? { agent: entry.agent, kind: 'cli', executionHostId }
-          : {
-              agent: entry.agent,
-              kind: 'chat-unavailable',
-              reason: unreadyReason,
-              executionHostId
-            }
-      ]
-    }))
+    const built = baseEntries
+      .filter(
+        (entry) => entry.agent !== THIRD_PARTY_CODEX || !disabledTuiAgents?.includes(entry.agent)
+      )
+      .map((base): AgentPickerEntry => {
+        const entry = withCodexProvider(base, preferences)
+        const destination = entry.codexProviderId ? { codexProviderId: entry.codexProviderId } : {}
+        return {
+          ...entry,
+          rows: [
+            readyAgentIds.has(entry.agent)
+              ? { agent: entry.agent, kind: 'cli', executionHostId, ...destination }
+              : {
+                  agent: entry.agent,
+                  kind: 'chat-unavailable',
+                  reason: unreadyReason,
+                  ...destination,
+                  executionHostId
+                }
+          ]
+        }
+      })
     return [
       ...built.filter((entry) => readyAgentIds.has(entry.agent)),
       ...built.filter((entry) => !readyAgentIds.has(entry.agent))
     ]
-  }, [baseEntries, readyAgentIds, executionHostId, unreadyReason])
+  }, [baseEntries, readyAgentIds, executionHostId, unreadyReason, preferences, disabledTuiAgents])
   const loading =
     Boolean(detectionTarget) &&
     detection.detectedIds === null &&

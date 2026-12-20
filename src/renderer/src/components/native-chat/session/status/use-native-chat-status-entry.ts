@@ -1,5 +1,5 @@
 import { useShallow } from '@/store/shallow'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useAppStoreEntry, useAppStoreFields } from '@/store/use-app-store-keys'
 import { findTabAgentEntry } from './native-chat-tab-agent-entry'
 
 export function useNativeChatStatusEntry(
@@ -14,8 +14,8 @@ export function useNativeChatStatusEntry(
         : findTabAgentEntry(state.agentStatusByPaneKey, terminalTabId)
     )
   )
-  return {
-    entry,
-    paneKey: preferredPaneKey ?? entry?.paneKey ?? `${terminalTabId}:`
-  }
+  const paneKey = preferredPaneKey ?? entry?.paneKey ?? `${terminalTabId}:`
+  const launch = useAppStoreEntry('agentLaunchConfigByPaneKey', paneKey)
+  const boundCodex = entry?.launchAttested !== false && !!launch?.launchConfig.codexProviderId
+  return { entry, paneKey, boundCodex }
 }

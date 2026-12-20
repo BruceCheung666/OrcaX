@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../catalog/agent-destination'
 import { uniqueSourceArgValue } from '../choices/agent-choice-args'
 import { getAgentResumeLaunchModelArgs } from './agent-resume-argv'
 import {
@@ -37,7 +38,7 @@ function agentTerminalInputArgs(
   agent: TuiAgent,
   platform: NodeJS.Platform | null
 ): readonly string[] {
-  return agent === 'codex' && platform !== null && platform !== 'win32'
+  return isCodexAgent(agent) && platform !== null && platform !== 'win32'
     ? ['-c', 'disable_paste_burst=true']
     : []
 }

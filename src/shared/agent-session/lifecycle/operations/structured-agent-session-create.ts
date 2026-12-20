@@ -23,6 +23,7 @@ export type StructuredAgentSessionCreateParams = {
   envelope: AgentSessionMutationEnvelope
   worktree: string
   agent: StructuredAgentId
+  codexProviderId?: string
   forkFrom?: StructuredAgentSessionForkSource
   resumeFrom?: StructuredAgentSessionResumeSource
   /** Sent only to a host advertising `AGENT_SESSION_CREATE_TAB_ID_RUNTIME_CAPABILITY`. */
@@ -51,6 +52,7 @@ export function structuredAgentSessionCreateParams(args: {
   sessionId: string
   worktree: string
   agent: StructuredAgentId
+  codexProviderId?: string
   forkFrom?: StructuredAgentSessionForkSource
   resumeFrom?: StructuredAgentSessionResumeSource
   tabId?: string
@@ -68,6 +70,7 @@ export function structuredAgentSessionCreateParams(args: {
   const fields = {
     worktree: args.worktree,
     agent: args.agent,
+    ...(args.codexProviderId !== undefined ? { codexProviderId: args.codexProviderId } : {}),
     ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
     ...(args.forkFrom ? { forkFrom: args.forkFrom } : {}),
     ...(args.tabId ? { tabId: args.tabId } : {}),

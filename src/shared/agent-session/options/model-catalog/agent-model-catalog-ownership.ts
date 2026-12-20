@@ -1,5 +1,7 @@
+import { isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
+
 export function independentAgentModelCatalog(agent: string): boolean {
-  return agent === 'claude' || agent === 'codex'
+  return agent === 'claude' || isCodexAgent(agent)
 }
 
 /** Claude and Codex run at standard speed until Fast is picked; ACP agents keep each model's own default. */

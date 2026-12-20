@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { inspectRuntimeTerminalProcess } from '@/runtime/hosted-terminals/inspection/runtime-terminal-process-inspection'
 import { isAgentForegroundProcess } from '../../../../../../shared/agent-status/process/agent-process-recognition'
 import { resolveDraftPasteReadyTimeoutMs } from '../../../../../../shared/agent-launch/startup/readiness/draft-paste-ready-timeout'
@@ -154,7 +155,7 @@ export function bindStartupDraftPaste(session: ConnectPanePtySession): void {
     }).onTimeout()
   }
   const onStartupDraftDeadline = (): void => {
-    if (session.startupDraftAgent === 'codex') {
+    if (isCodexAgent(session.startupDraftAgent)) {
       return abandonStartupDraft()
     }
     startupDraftHardTimer = null

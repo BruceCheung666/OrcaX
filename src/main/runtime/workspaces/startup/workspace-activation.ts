@@ -15,9 +15,9 @@ import {
   type WorktreeStartupDraftPaste,
   type WorktreeStartupFollowup,
   buildWorktreeStartupForAgent,
-  buildWorktreeStartupForDraft,
-  resolveWorktreeStartupDraftAgent
+  buildWorktreeStartupForDraft
 } from './runtime-worktree-agent-startup'
+import { resolveWorktreeStartupDraftAgent } from './worktree-startup-draft-agent'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { WorktreeLineageResolution } from '../lineage/runtime-worktree-lineage-resolution'
@@ -174,6 +174,7 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
     launchSource?: string,
     inputs?: {
       createdWithAgent?: TuiAgent
+      codexProviderId?: string
       startupAgentArgs?: string | null
       startupSessionOptions?: Parameters<typeof buildWorktreeStartupForDraft>[0]['sessionOptions']
       startupLaunchPreferences?: AgentLaunchPreferences
@@ -186,6 +187,7 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
       repo,
       draft,
       originalAgent: inputs?.createdWithAgent ?? requestedAgent,
+      codexProviderId: inputs?.codexProviderId,
       agentArgs: inputs?.startupAgentArgs,
       sessionOptions:
         inputs?.startupSessionOptions ??
@@ -203,6 +205,7 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
     prompt: string | undefined,
     launchPreferences?: AgentLaunchPreferences,
     launchInputs?: {
+      codexProviderId?: string
       agentArgs?: string | null
       sessionOptions?: Parameters<typeof buildWorktreeStartupForAgent>[0]['sessionOptions']
       extraAgentArgs?: string

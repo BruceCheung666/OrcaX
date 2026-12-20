@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { assertMobileDestination } from '../agents/mobile-codex-providers'
 import {
   aiVaultAgentLabel,
   type AiVaultSession
@@ -6,6 +8,7 @@ import {
   aiVaultSessionAfterResumePreparation,
   aiVaultSessionNeedsResumePreparation,
   aiVaultTerminalResumeRequest,
+  aiVaultTerminalResumeResult,
   isAiVaultPrepareSessionResumeUnavailableError
 } from '../../../src/shared/ai-vault/resume/ai-vault-resume-preparation'
 import { aiVaultResumePreparationRun } from './mobile-ai-vault-resume-operations'
@@ -19,12 +22,15 @@ export const RESUME_RPC_TIMEOUT_MS = 30_000
 /** Every terminal resume asks the host first, as desktop does: it refuses a conversation a chat now holds. */
 export async function prepareMobileAiVaultSessionResume(
   client: UnvalidatedRpcRequestPort,
-  session: AiVaultSession
+  session: AiVaultSession,
+  hostCapabilities?: readonly string[]
 ): Promise<AiVaultSession> {
+  assertMobileDestination(session.agent, session.codexProviderId, hostCapabilities)
   const response = await aiVaultResumePreparationRun.request(
     client,
     aiVaultTerminalResumeRequest({
       agent: session.agent,
+      ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
       ...(session.sessionId ? { sessionId: session.sessionId } : {}),
       filePath: session.filePath,
       codexHome: session.codexHome,
@@ -33,7 +39,10 @@ export async function prepareMobileAiVaultSessionResume(
     { timeoutMs: RESUME_RPC_TIMEOUT_MS }
   )
   if (!response.ok) {
-    if (isAiVaultPrepareSessionResumeUnavailableError(response.error)) {
+    if (
+      session.agent !== THIRD_PARTY_CODEX &&
+      isAiVaultPrepareSessionResumeUnavailableError(response.error)
+    ) {
       // Why: older hosts cannot prepare, but their shared home still supports the legacy resume path.
       return session
     }
@@ -50,6 +59,18 @@ export async function prepareMobileAiVaultSessionResume(
     return session
   }
   const result = aiVaultResumePreparationRun.interpret(response)
+  if (session.agent === THIRD_PARTY_CODEX) {
+    aiVaultTerminalResumeResult(
+      session,
+      typeof result?.useRealCodexHome === 'boolean'
+        ? {
+            useRealCodexHome: result.useRealCodexHome,
+            substituteCodexHome: result.substituteCodexHome
+          }
+        : null
+    )
+    return session
+  }
   return aiVaultSessionAfterResumePreparation(session, {
     useRealCodexHome: result?.useRealCodexHome === true,
     substituteCodexHome: result?.substituteCodexHome

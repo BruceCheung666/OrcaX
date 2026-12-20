@@ -22,6 +22,7 @@ export type ReadAiVaultFirstUserPromptArgs = {
   agent: AiVaultAgent
   filePath: string
   sessionId?: string
+  codexProviderId?: string
   executionHostId?: ExecutionHostId
   codexHome?: string | null
   wslOpenCodeReaders?: readonly OpenCodeWslRuntime[]
@@ -52,6 +53,7 @@ export async function readAiVaultFirstUserPrompt(
       parseSessionForFullFirstUserPrompt({
         agent: args.agent,
         filePath,
+        codexProviderId: args.codexProviderId,
         sessionId: args.sessionId?.trim() || undefined,
         codexHome: args.codexHome ?? null
       })
@@ -60,6 +62,13 @@ export async function readAiVaultFirstUserPrompt(
     return { prompt: null }
   }
 
+  if (
+    session?.codexProviderId !== args.codexProviderId ||
+    (args.agent === 'codex-third-party' &&
+      (session?.agent !== args.agent || session.sessionId !== args.sessionId))
+  ) {
+    return { prompt: null }
+  }
   const prompt = session?.firstUserPrompt?.trim() || null
   return { prompt }
 }
@@ -68,6 +77,7 @@ async function parseSessionForFullFirstUserPrompt(args: {
   agent: AiVaultAgent
   filePath: string
   sessionId?: string
+  codexProviderId?: string
   codexHome: string | null
 }): Promise<AiVaultSession | null> {
   const { agent, filePath, sessionId } = args
@@ -113,6 +123,7 @@ async function parseSessionForFullFirstUserPrompt(args: {
     {
       agent: args.agent,
       file,
+      codexProviderId: args.codexProviderId,
       codexHome: args.codexHome
     },
     process.platform

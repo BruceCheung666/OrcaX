@@ -1,4 +1,5 @@
 import { mirroredPaneNaming, type MirroredPaneTabReader } from './sender-pane-title'
+import { structuredChatNaming } from './sender-chat-name'
 import { senderDispatchLaunch, senderDispatchLaunchReader } from './sender-dispatch-launch'
 // Name another agent from host records when sending on its behalf or listing its worktree.ps row.
 
@@ -15,7 +16,6 @@ import {
   liveSenderAgent,
   liveSenderName,
   observeOrchestrationSender,
-  structuredChatNaming,
   captureMirroredTabs,
   type MirroredTabs,
   type SenderHookRow,
@@ -45,6 +45,7 @@ type RuntimeSenderNameDeps = {
   getPtyAgents: (ptyId: string) =>
     | {
         launchAgent?: AgentType | null
+        codexProviderId?: string
         foregroundAgent?: AgentType | null
         connectionId?: string | null
         wslDistro?: string | null
@@ -68,7 +69,8 @@ type SessionLookup = RuntimeSenderNameDeps['getWorkspaceSession']
 type AgentRowNamingSource = Pick<
   RuntimeWorktreeAgentSource,
   'paneKey' | 'tabId' | 'worktreeId' | 'ptyId' | 'agentType' | 'providerSessionId'
->
+> &
+  Pick<SenderHookRow, 'codexProviderId'>
 
 export class RuntimeOrchestrationSenderNames {
   private readonly launchInstallation: { database: OrchestrationDb | null } = { database: null }
@@ -87,8 +89,12 @@ export class RuntimeOrchestrationSenderNames {
   }
 
   /** The agent a chat or terminal party is running now, as its sender card would show it. */
-  liveAgentOf(party: AgentMessageSender['party']): AgentType | null {
-    return liveSenderAgent(observeOrchestrationSender(party, this.namingSources()))
+  liveDestinationOf(party: AgentMessageSender['party']) {
+    const observed = observeOrchestrationSender(party, this.namingSources())
+    return {
+      agent: liveSenderAgent(observed),
+      codexProviderId: (observed.chat ?? observed.terminal)?.codexProviderId
+    }
   }
 
   /** Name and agent share one current chat or terminal observation. */
@@ -162,7 +168,8 @@ export class RuntimeOrchestrationSenderNames {
             source.agentType,
             generatedTitlesEnabled,
             pane.paneTitle,
-            source.providerSessionId
+            source.providerSessionId,
+            source.codexProviderId
           )
         : null
     }
@@ -181,6 +188,7 @@ export class RuntimeOrchestrationSenderNames {
         paneKey: row.paneKey,
         worktreeId: row.worktreeId,
         agentType: row.agentType,
+        codexProviderId: row.codexProviderId,
         providerSession: row.providerSession
           ? { key: row.providerSession.key, id: row.providerSession.id }
           : row.providerSession,
@@ -297,6 +305,7 @@ export class RuntimeOrchestrationSenderNames {
       ),
       agent: status?.agentType ?? pty?.launchAgent ?? pty?.foregroundAgent ?? null,
       providerSessionId: status?.providerSession?.id,
+      codexProviderId: status ? status.codexProviderId : pty?.codexProviderId,
       paneKey,
       hostScope: this.deps.getHostScope?.(handle),
       processIncarnation: this.deps.getProcessIncarnation?.(handle)

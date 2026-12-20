@@ -6,22 +6,18 @@ import type { OrchestrationWorkerReadTranscriptResult } from '../../../../../../
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
+import { workerCodexMessages } from '../../../../../../shared/orchestration/workers/worker-codex-providers'
+import { validSessionDestination } from '../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { WorkerStructuredJournalArchive } from '../../../../orchestration/workers/archives/structured-worker-journal-archive'
 import type { WorkerTerminalReleaseState } from '../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
-import {
-  readStructuredLineageJournalPage,
-  type StructuredLineageJournalPage
-} from '../../../../orchestration/workers/archives/structured-worker-journal-page'
+import { readStructuredLineageJournalPage } from '../../../../orchestration/workers/archives/structured-worker-journal-page'
 import {
   createWorkerOutputSourceIdentity,
   decodeWorkerOutputCursor,
   encodeWorkerOutputCursor
 } from '../../../../orchestration/workers/transcripts/worker-output-cursor'
 import { pageWorkerTranscriptMessages } from '../../../../orchestration/workers/transcripts/worker-transcript-payload'
-import {
-  projectStructuredItemToNativeChat,
-  projectStructuredItemsToNativeChat
-} from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { projectStructuredItemsToNativeChat } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import {
   requireRunningStructuredWorker,
   resolveStructuredWorkerIdentity,
@@ -39,6 +35,7 @@ import {
 } from '../../../../agent-session/lifecycle/structured-agent-session-close'
 import {
   chatAssigneeJournal,
+  structuredJournalPrefixIdentity,
   type StructuredJournalSource
 } from './orchestration-chat-assignee-journal'
 
@@ -151,6 +148,17 @@ export async function readStructuredWorkerJournal(args: {
   limit?: number
 }): Promise<OrchestrationWorkerReadTranscriptResult> {
   const running = requireRunningStructuredWorker(args.identity)
+  const { codexProviderId } = running.record
+  if (
+    !validSessionDestination(running.record.provider, codexProviderId) ||
+    !validSessionDestination(args.agent, codexProviderId) ||
+    ((args.archived || args.identity.codexProviderId) &&
+      args.identity.codexProviderId !== codexProviderId)
+  ) {
+    throw new OrchestrationError('source_changed', workerCodexMessages.sourceChanged, {
+      i18nKey: 'codexProviders.worker.sourceChanged'
+    })
+  }
   const page = await readStructuredLineageJournalPage(running.lineage)
   if (!page) {
     throw new OrchestrationError(
@@ -168,7 +176,11 @@ export async function readStructuredWorkerJournal(args: {
   const messages = projectStructuredItemsToNativeChat(page.items)
   // Identity of the PREFIX the caller already holds — see `structuredJournalPrefixIdentity`.
   const identityAt = (position: number): string =>
-    structuredJournalPrefixIdentity({ identity: args.identity, page, position })
+    structuredJournalPrefixIdentity({
+      identity: { ...args.identity, codexProviderId },
+      page,
+      position
+    })
   if (cursor) {
     // An initial read of an empty journal stamps `''` as its oldest item; accept it at p=0 before the window slides.
     const matchesEmptyStart =
@@ -179,6 +191,7 @@ export async function readStructuredWorkerJournal(args: {
           'structured-journal',
           args.identity.processIncarnation,
           args.identity.paneKey,
+          ...(codexProviderId ? [codexProviderId] : []),
           ''
         ])
     if (
@@ -199,43 +212,13 @@ export async function readStructuredWorkerJournal(args: {
     dispatchId: args.dispatchId,
     workerState: args.workerState,
     agent: args.agent,
+    codexProviderId,
     identityAt,
     start: cursor?.position,
     limit: args.limit,
     archived: args.archived ?? false,
     liveness: args.liveness
   })
-}
-
-/** Anchor cursors to the oldest item and the ids/revisions of messages below position.
- * Journal messages mutate or appear in place, so oldest-item-only misses omissions/duplicates.
- * Hash only the consumed prefix: unseen tail growth must not invalidate active readers; oldest-item changes still detect window slides. */
-function structuredJournalPrefixIdentity(args: {
-  identity: StructuredJournalSource
-  page: StructuredLineageJournalPage
-  position: number
-}): string {
-  // Namespace successor items by session because /clear copies drafts; keep root ids bare for earlier cursors.
-  const itemKey = (index: number): string => {
-    const itemId = args.page.items[index]?.itemId ?? ''
-    const sessionId = args.page.sessionIds[index]
-    return sessionId === undefined || sessionId === args.identity.sessionId
-      ? itemId
-      : `${sessionId}/${itemId}`
-  }
-  // Fingerprint message-producing items in projection order; bounded output is their prefix.
-  const projected = args.page.items.flatMap((item, index) =>
-    projectStructuredItemToNativeChat(item) === null ? [] : [{ index, revision: item.revision }]
-  )
-  return createWorkerOutputSourceIdentity([
-    'structured-journal',
-    args.identity.processIncarnation,
-    args.identity.paneKey,
-    args.page.items.length > 0 ? itemKey(0) : '',
-    ...projected
-      .slice(0, args.position)
-      .flatMap(({ index, revision }) => [itemKey(index), String(revision)])
-  ])
 }
 
 export function readArchivedStructuredJournal(args: {
@@ -294,6 +277,7 @@ function pageMessages(input: {
   dispatchId: string
   workerState: string
   agent: AgentType
+  codexProviderId?: string
   /** Identity of the prefix below a position; the returned cursor is stamped with its own end. */
   identityAt: (position: number) => string
   start: number | undefined
@@ -311,6 +295,7 @@ function pageMessages(input: {
     source: 'transcript',
     sourceIdentity,
     provider: input.agent,
+    ...(input.codexProviderId ? { codexProviderId: input.codexProviderId } : {}),
     transcript: {
       messages: page.messages,
       nextCursor,

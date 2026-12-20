@@ -1,3 +1,8 @@
+import { mobileProviderSettings } from '../../../agents/mobile-codex-providers'
+import {
+  requestServerAgentPolicy,
+  withServerAgentPolicy
+} from '../../../session/agent-launch/mobile-new-tab-settings-operations'
 import {
   optionalSettingsRead,
   settingsRead
@@ -47,6 +52,7 @@ function readCreationSettings(payload: unknown):
   const disabled = readProbeMember(payload, 'disabledTuiAgents')
   const host = readProbeMember(payload, 'defaultWorktreeHostId')
   return {
+    ...mobileProviderSettings(payload),
     defaultTuiAgent: agent === 'blank' || isTuiAgent(agent) ? agent : null,
     disabledTuiAgents: Array.isArray(disabled) ? disabled.filter(isTuiAgent) : undefined,
     defaultWorktreeHostId: typeof host === 'string' ? normalizeExecutionHostId(host) : null,
@@ -172,13 +178,19 @@ export function useNewWorkspaceRuntimeContext(
           return value
         })
         .catch(() => null)
-      const [settingsValue, uiRes] = await Promise.all([
+      const [desktopSettings, uiRes, policy] = await Promise.all([
         settingsPromise,
         newWorkspaceUiStateRead.request(client).then(
           (value) => ({ status: 'fulfilled' as const, value }),
           (reason) => ({ status: 'rejected' as const, reason })
-        )
+        ),
+        requestServerAgentPolicy(client)
+          .then((read) => read())
+          .catch(() => ({ unavailable: true as const }))
       ])
+      const settingsValue = policy
+        ? readCreationSettings(withServerAgentPolicy(desktopSettings, policy))
+        : desktopSettings
       if (stale) {
         return
       }
@@ -241,11 +253,17 @@ export async function refreshCreateSettings(
     setRuntimeSettings: (value: NewWorktreeRuntimeSettings) => void
   }
 ): Promise<NewWorktreeRuntimeSettings | null> {
-  const settings = await settingsRead
+  const desktop = settingsRead
     .request(client)
     .then((reply) => settingsRead.interpret(reply))
     .catch(() => null)
-  const latest = settings?.accepted ? readCreationSettings(settings.value) : null
+  const [settings, policy] = await Promise.all([
+    desktop,
+    requestServerAgentPolicy(client).then((read) => read())
+  ])
+  const latest = readCreationSettings(
+    withServerAgentPolicy(settings?.accepted ? settings.value : null, policy)
+  )
   if (!latest) {
     return args.runtimeSettings
   }

@@ -19,6 +19,7 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 
 export type AgentPaneConversation<Agent extends AgentType> = {
   agent: Agent
+  codexProviderId?: string
   executionHostId: ExecutionHostId
   providerSession: AgentProviderSessionMetadata
   refresh: boolean
@@ -112,6 +113,7 @@ export function sameSleepingRecordFact(
 ): boolean {
   return (
     left.agent === right.agent &&
+    left.codexProviderId === right.codexProviderId &&
     left.paneKey === right.paneKey &&
     left.tabId === right.tabId &&
     left.worktreeId === right.worktreeId &&
@@ -134,6 +136,7 @@ export function sameConversationIdentityFact(
 ): boolean {
   return (
     left.agent === right.agent &&
+    left.codexProviderId === right.codexProviderId &&
     left.paneKey === right.paneKey &&
     left.worktreeId === right.worktreeId &&
     left.executionHostId === right.executionHostId &&
@@ -147,6 +150,7 @@ export function sameConversationIdentityFact(
 function liveCandidateFields(entry: AgentStatusEntry) {
   return {
     paneKey: entry.paneKey,
+    codexProviderId: entry.codexProviderId,
     priority: 30,
     refresh: true,
     tabId: entry.tabId,
@@ -178,6 +182,7 @@ export function resolveTabAgentPaneConversation<Agent extends AgentType>(
     current: RequestCandidate<Agent> | null,
     args: {
       agent: Agent
+      codexProviderId?: string
       paneKey: string
       priority: number
       providerSession: AgentProviderSessionMetadata
@@ -201,6 +206,7 @@ export function resolveTabAgentPaneConversation<Agent extends AgentType>(
     }
     return {
       agent: args.agent,
+      ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
       executionHostId: hostId(),
       providerSession: args.providerSession,
       refresh: args.refresh,
@@ -239,6 +245,7 @@ export function resolveTabAgentPaneConversation<Agent extends AgentType>(
       }
       winner = consider(winner, {
         agent: record.agent,
+        codexProviderId: record.codexProviderId,
         paneKey: record.paneKey,
         priority: 20,
         providerSession: record.providerSession,

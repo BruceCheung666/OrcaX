@@ -8,6 +8,8 @@ import {
   PLUGIN_HOST_TEXT_MAX_LENGTH,
   isPluginPlainLine,
   pluginAgentSchema,
+  pluginCodexProviderIdSchema,
+  validPluginAgentDestination,
   pluginLabelNameSchema,
   pluginTerminalIdSchema,
   pluginWorkspaceIdSchema
@@ -37,6 +39,8 @@ const workspaceCreateParams = lazyZodSchema(() =>
         .optional(),
       /** Starts this agent in the new workspace once its setup has run; also needs `agent:launch`. */
       agent: pluginAgentSchema.optional(),
+      /** Provider on the project host for third-party Codex. */
+      codexProviderId: pluginCodexProviderIdSchema.optional(),
       /** Sent to `agent` as its first message. */
       prompt: z.string().min(1).max(PLUGIN_HOST_TEXT_MAX_LENGTH).optional(),
       /** `skip`: create it without the project's setup script. Absent: setup runs as the project's
@@ -45,6 +49,7 @@ const workspaceCreateParams = lazyZodSchema(() =>
       /** Shows the new workspace in Orca's window; default false. */
       open: z.boolean().optional()
     })
+    .refine(validPluginAgentDestination, 'Only codex-third-party accepts codexProviderId')
     .refine((params) => params.prompt === undefined || params.agent !== undefined, {
       message: 'prompt requires agent',
       path: ['prompt']
@@ -55,21 +60,32 @@ const workspaceCreateResult = lazyZodSchema(() =>
     /** The id `workspace.list` gives the new workspace. */
     workspaceId: pluginWorkspaceIdSchema,
     /** The agent's terminal, when `agent` was given. */
-    terminalId: pluginTerminalIdSchema.optional()
+    terminalId: pluginTerminalIdSchema.optional(),
+    codexProviderId: pluginCodexProviderIdSchema.optional()
   })
 )
 
 const agentResumeParams = lazyZodSchema(() =>
-  z.strictObject({
-    workspaceId: pluginWorkspaceIdSchema,
-    /** The agent that ran the session; agents that resume from a transcript file are refused. */
-    agent: z
-      .enum(RESUMABLE_TUI_AGENTS)
-      .refine((agent) => pluginResumeKey(agent) !== null, 'this agent cannot resume by session id'),
-    /** The session, as `agents.list`, `agent.status.changed` and `agent.listSessions` give its
-     *  `sessionId`. */
-    sessionId: pluginAgentSessionIdSchema
-  })
+  z
+    .strictObject({
+      workspaceId: pluginWorkspaceIdSchema,
+      /** The agent that ran the session; agents that resume from a transcript file are refused. */
+      agent: z
+        .enum(RESUMABLE_TUI_AGENTS)
+        .refine(
+          (agent) => pluginResumeKey(agent) !== null,
+          'this agent cannot resume by session id'
+        ),
+      /** The session, as `agents.list`, `agent.status.changed` and `agent.listSessions` give its
+       *  `sessionId`. */
+      sessionId: pluginAgentSessionIdSchema,
+      /** Required for third-party Codex. Use the original ID from the session or status event. */
+      codexProviderId: pluginCodexProviderIdSchema.optional()
+    })
+    .refine(
+      (params) => (params.agent === 'codex-third-party') === (params.codexProviderId !== undefined),
+      'codexProviderId is required only for codex-third-party'
+    )
 )
 const agentResumeResult = lazyZodSchema(() =>
   z.object({
@@ -83,7 +99,7 @@ const agentResumeResult = lazyZodSchema(() =>
 export const PLUGIN_WORKSPACE_CREATE_API = {
   'workspace.create': spec({
     summary:
-      "Creates a workspace (a new branch and worktree) in a Git project, local or SSH, and returns its id; with `agent`, starts that agent there once setup has run, in the background unless `open`; if the agent fails after the workspace exists, the error names its id. Orca's workspace-create and agent hooks run as for any create.",
+      "Creates a workspace (a new branch and worktree) in a Git project, local or SSH, and returns its id; with `agent`, starts that agent there once setup has run, in the background unless `open`; if the agent fails after the workspace exists, the error names its id. Orca's workspace-create and agent hooks run as for any create. For `codex-third-party`, pass `codexProviderId` or use the project host's default. The result includes the chosen ID.",
     since: 8,
     scope: 'any-workspace',
     capability: 'workspace:create',
@@ -95,7 +111,7 @@ export const PLUGIN_WORKSPACE_CREATE_API = {
   }),
   'agent.resume': spec({
     summary:
-      "Resumes an agent's earlier session by its `sessionId` in a new terminal of a workspace, in the background; `started` is false when an Orca terminal already runs it. From host API 1.9, a session no Orca pane runs that Agent Session History lists on this computer (among the workspace's own sessions and the 200 newest) is prepared and started as Orca's own Resume does, in the agent account Orca would pick; only `agent:launch` is needed, since the plugin must already know the id. Other sessions, and workspaces on another host, resume by id. In WSL it uses the distro's default agent account, as `agent.launch` does.",
+      "Resumes an agent's earlier session by its `sessionId` in a new terminal of a workspace, in the background; `started` is false when an Orca terminal already runs it. From host API 1.9, a session no Orca pane runs that Agent Session History lists on this computer (among the workspace's own sessions and the 200 newest) is prepared and started as Orca's own Resume does, in the agent account Orca would pick; only `agent:launch` is needed, since the plugin must already know the id. Other sessions, and workspaces on another host, resume by id. For `codex-third-party`, always pass the original `codexProviderId` with `sessionId`. Other agents in WSL use the distro's default agent account, as `agent.launch` does.",
     since: 8,
     scope: 'any-workspace',
     capability: 'agent:launch',

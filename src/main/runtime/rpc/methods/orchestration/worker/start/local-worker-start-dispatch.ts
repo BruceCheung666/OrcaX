@@ -1,10 +1,6 @@
 import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchModeReceipt as WorkerStartModeReceipt } from '../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import {
-  reusedWorkerLaunchReceipt,
-  type OrchestrationWorkerLaunchReceipt
-} from './launch/worker-launch-preferences'
-import { resolveDispatchAssigneeParty } from '../../../../../orchestration/addressing/orchestration-party'
+import type { OrchestrationWorkerLaunchReceipt } from './launch/worker-launch-preferences'
 import type { WorkerStartInput } from './worker-start-input'
 import type { startLocalWorker } from './local-worker-start'
 import { startingDispatchCreator } from '../../runs/dispatch-creator'
@@ -68,7 +64,8 @@ export function createLocalWorkerStartDispatch(
         db,
         followUp.retainedChat,
         resolvedWorktreeId,
-        Boolean(params.terminal)
+        Boolean(params.terminal),
+        followUp.codexProviderId
       )
     : undefined
   refuseClaimedWorkerTerminal(
@@ -94,14 +91,10 @@ export function createLocalWorkerStartDispatch(
     baseBranch: params.baseBranch ?? null,
     terminal: params.terminal ?? null,
     agent: agent ?? null,
-    // Mail from a reuse start that never binds still names the agent already running there.
-    launch: params.terminal
-      ? reusedWorkerLaunchReceipt(
-          runtime,
-          launchReceipt,
-          resolveDispatchAssigneeParty(params.terminal, db)
-        )
-      : launchReceipt,
+    ...(launchReceipt.effective?.codexProviderId
+      ? { codexProviderId: launchReceipt.effective.codexProviderId }
+      : {}),
+    launch: launchReceipt,
     timeoutMs: params.timeoutMs ?? 60_000,
     setup: createsWorktree ? (params.setup ?? 'run') : 'not_applicable',
     setupSource: createsWorktree

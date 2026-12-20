@@ -211,12 +211,14 @@ function QuickTabBody({
   const [quickAgentPick, setQuickAgentPick] = useState<
     Omit<NonNullable<ComposerModalData['recovery']>, 'note'>
   >(modalData.recovery ?? { agent: null })
-  const pickerDraft =
+  const selected =
     quickAgentPick.agent === quickAgent && quickAgentPick.contextKey === observation.contextKey
-      ? quickAgentPick.draft
+      ? quickAgentPick
       : undefined
-  const quickAgentSurface = quickAgentPick.agent === quickAgent ? quickAgentPick.surface : undefined
-  const launchSelection = observation.selectionFor(quickAgent, quickAgentSurface)
+  const pickerDraft = selected?.draft
+  const surface = selected?.surface
+  const providerId = pickerDraft?.codexProviderId
+  const launchSelection = observation.selectionFor(quickAgent, surface, undefined, providerId)
   const createDisabled = formDisabled || !launchSelection.ready
 
   const handleQuickAgentChange = useCallback(
@@ -271,11 +273,7 @@ function QuickTabBody({
           }
         })
       },
-      ...quickWorkspacePickerInputs(
-        pickerDraft,
-        quickAgentPick.entry,
-        launchSelection.choice?.executionHostId
-      )
+      ...quickWorkspacePickerInputs(pickerDraft, selected?.entry, launchSelection.choice)
     })
   }, [
     createDisabled,
@@ -283,6 +281,7 @@ function QuickTabBody({
     launchSelection.choice,
     submitQuick,
     pickerDraft,
+    selected,
     quickAgentPick,
     isSubmissionCancelled,
     modalData,
@@ -384,7 +383,7 @@ function QuickTabBody({
             ? {
                 model: observation.model,
                 selection: launchSelection,
-                surface: quickAgentSurface,
+                surface,
                 contextKey: observation.contextKey,
                 onPick: handleQuickAgentChange
               }

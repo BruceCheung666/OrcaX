@@ -1,3 +1,4 @@
+import { codexProviderRecordingMatches } from '../../../../../../shared/agent-launch/startup/codex-provider-destination'
 import {
   isResumableTuiAgent,
   type SleepingAgentSessionRecord
@@ -30,12 +31,19 @@ export function paneResumeRecord(
     return null
   }
   const launchConfig = coldRestore?.launchConfig ?? session.paneStartup?.launchConfig
+  const codexProviderId = coldRestore
+    ? coldRestore.codexProviderId
+    : session.paneStartup?.codexProviderId
+  if (!codexProviderRecordingMatches(agent, codexProviderId, launchConfig?.codexProviderId)) {
+    return null
+  }
   const now = Date.now()
   return {
     paneKey: session.cacheKey,
     tabId: session.deps.tabId,
     worktreeId: session.deps.worktreeId,
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     providerSession,
     ...(coldRestore?.connectionId !== undefined ? { connectionId: coldRestore.connectionId } : {}),
     prompt: '',

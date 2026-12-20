@@ -27,6 +27,7 @@ export function agentLaunchFolderWorkspaceCreator(
     launchSource,
     paneKey,
     options,
+    codexProviderId,
     accountEnv
   }) => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: AgentLaunch validated this payload before selecting its create factory.
@@ -38,6 +39,7 @@ export function agentLaunchFolderWorkspaceCreator(
       signal: context.signal,
       creatorProvenance: resolveRpcWorkspaceCreatorProvenance(context),
       createdWithAgent: agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       startupAgent,
       ...(promisedAgentChat ? { agentLaunchMode: 'structured' as const } : {}),
       startupPrompt,
@@ -57,7 +59,10 @@ export function agentLaunchFolderWorkspaceCreator(
         promptRodeLaunchCommand = carried
       }
     })
-    if (startupAgent && !result.startupTerminal?.spawned) {
+    if (
+      (startupAgent && !result.startupTerminal?.spawned) ||
+      (codexProviderId && result.startupTerminal?.spawned === false)
+    ) {
       throw new Error(
         `Could not start ${agent}. Setup or agent startup did not complete. Open the workspace, check Setup and try again.`
       )

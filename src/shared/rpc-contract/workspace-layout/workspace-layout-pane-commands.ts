@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { AI_VAULT_TITLE_AGENTS } from '../../ai-vault/contracts/ai-vault-session-title'
 import { isTerminalLeafId } from '../../workspace-layout/stable-pane-id'
 import { MAX_CLOSED_PAGE_URL_LENGTH } from '../../workspace-layout/workspace-layout-command-types'
@@ -148,6 +149,7 @@ export function buildWorkspaceLayoutPaneCommands() {
 
   const AiVaultTitle = z.object({
     agent: z.enum(AI_VAULT_TITLE_AGENTS),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     sessionId: z.string(),
     title: z.string(),
     kind: z.enum(['named', 'fallback']).optional().catch(undefined)

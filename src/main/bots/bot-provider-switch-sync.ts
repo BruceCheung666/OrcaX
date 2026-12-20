@@ -68,7 +68,7 @@ export function createBotProviderSwitchSync(
       bot.id,
       'owner',
       { sessionId: record.sessionId, agent: record.provider },
-      { agent: record.provider, launch }
+      { agent: record.provider, codexProviderId: record.codexProviderId, launch }
     )
     await linkBotOwnSkills(botHomeFolder(updated), {
       agent: record.provider,
@@ -89,6 +89,9 @@ export function createBotDefaultTargetResolver(
     const bot = deps.botOfRecord(record)
     if (
       !bot ||
+      // A change to the bot default must never redirect a provider-bound Home Chat.
+      bot.agent === 'codex-third-party' ||
+      record.provider === 'codex-third-party' ||
       bot.chatAgent === undefined ||
       bot.chatAgent !== record.provider ||
       bot.chatAgent === bot.agent

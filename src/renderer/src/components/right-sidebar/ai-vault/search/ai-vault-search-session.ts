@@ -1,3 +1,4 @@
+import { agentDestinationKey } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { useMemo } from 'react'
 import type { AiVaultSearchHit } from '../../../../../../shared/ai-vault/search/ai-vault-search-types'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -13,9 +14,12 @@ export function aiVaultSearchHitToSession(
   const timestamp = hit.updatedAt ?? ''
 
   return {
-    id: `${executionHostId}:${hit.agent}:${hit.sessionId}:${filePath}`,
+    id: `${executionHostId}:${agentDestinationKey(hit.agent, hit.codexProviderId)}:${hit.sessionId}:${filePath}`,
     executionHostId,
     agent: hit.agent,
+    ...(hit.codexProviderId
+      ? { codexProviderId: hit.codexProviderId, codexProviderName: hit.codexProviderName }
+      : {}),
     sessionId: hit.sessionId,
     title: hit.title,
     cwd: hit.cwd,
@@ -78,15 +82,23 @@ export function withAiVaultHistoryPreviews(
 }
 
 function previewIdentity(
-  session: Pick<AiVaultSession, 'executionHostId' | 'agent' | 'sessionId'>
+  session: Pick<AiVaultSession, 'executionHostId' | 'agent' | 'codexProviderId' | 'sessionId'>
 ): string {
-  return JSON.stringify([session.executionHostId, session.agent, session.sessionId])
+  return JSON.stringify([
+    session.executionHostId,
+    session.agent,
+    session.codexProviderId,
+    session.sessionId
+  ])
 }
 
 export function canResumeAiVaultSearchHit(hit: AiVaultSearchHit): boolean {
   return (
     hit.structuredSession !== undefined ||
-    (hit.source.presence === 'present' && hit.resumeCommand !== undefined)
+    (hit.source.presence === 'present' &&
+      (hit.agent === 'codex-third-party'
+        ? Boolean(hit.codexProviderId && hit.source.filePath)
+        : hit.resumeCommand !== undefined))
   )
 }
 

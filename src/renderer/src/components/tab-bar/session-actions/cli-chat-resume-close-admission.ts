@@ -62,6 +62,7 @@ export function withoutJoiningLaunchHolder(
   held: LaunchHeld
 ): AgentSessionLaunchPlan {
   const identity = structuredLaunchIdentity(source.workspaceId, agent, {
+    codexProviderId: source.codexProviderId,
     resumeFrom: { providerSessionId: source.providerSessionId },
     executionHostId: source.executionHostId
   })
@@ -120,7 +121,7 @@ export async function admitCliChatResumeClose(
       row.terminalResumeEligible === false &&
       !!row.worktreeId &&
       getExecutionHostIdForWorktree(state, row.worktreeId) === source.executionHostId &&
-      namesCliConversation(row, agent, source.providerSessionId)
+      namesCliConversation(row, agent, source.providerSessionId, source.codexProviderId)
   )
   const ownerTab = ownerRow?.worktreeId
     ? state.unifiedTabsByWorktree[ownerRow.worktreeId]?.find((tab) => tab.id === ownerRow.tabId)
@@ -145,7 +146,7 @@ export async function admitCliChatResumeClose(
         providerSessionId: source.providerSessionId,
         closingPaneKeys: cliChatResumeClosingPaneKeys(state, source)
       },
-      { signal }
+      { signal, codexProviderId: source.codexProviderId }
     ),
     signal
   )

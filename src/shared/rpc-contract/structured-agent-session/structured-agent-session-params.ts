@@ -12,7 +12,9 @@ import { MutationEnvelope } from './structured-agent-session-mutation-envelope'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTextSearchQueryTooLarge } from '../../text-search/text-match-ranges'
 import {
-  CreateIntentParams,
+  CodexProviderId,
+  CreateIntentFields,
+  validOptionalCodexDestination,
   OptionsParams,
   PickedAgent,
   StructuredAgent
@@ -67,7 +69,9 @@ export const SwitchToChatParams = lazyZodSchema(() =>
           })
           .strict()
           .optional(),
-        create: CreateIntentParams.omit({ firstMessage: true }).optional(),
+        create: CreateIntentFields.omit({ firstMessage: true })
+          .refine(validOptionalCodexDestination)
+          .optional(),
         source: TerminalClose.required().optional()
       })
       .strict()
@@ -136,17 +140,20 @@ export const AvailabilityParams = lazyZodSchema(() => z.strictObject({}))
 /** Session pins the account; otherwise use the account/config a launch in worktree would select.
  * Send waitForListing only after the host reports one in progress; old hosts refuse the key. */
 export const ModelCatalogParams = lazyZodSchema(() =>
-  z.strictObject({
-    agent: StructuredAgent,
-    sessionId: SessionId.optional(),
-    worktree: Identifier('Invalid worktree selector').optional(),
-    waitForListing: z.boolean().optional(),
-    // Read saved data without starting a listing; gate on saved-only capability because older hosts refuse unknown keys.
-    savedOnly: z.boolean().optional(),
-    // Lists the agent's catalog again first; gate on the relist capability for the same reason.
-    relist: z.literal(true).optional(),
-    selectedModel: Identifier('Invalid selected model').optional()
-  })
+  z
+    .strictObject({
+      agent: StructuredAgent,
+      codexProviderId: CodexProviderId.optional(),
+      sessionId: SessionId.optional(),
+      worktree: Identifier('Invalid worktree selector').optional(),
+      waitForListing: z.boolean().optional(),
+      // Read saved data without starting a listing; gate on saved-only capability because older hosts refuse unknown keys.
+      savedOnly: z.boolean().optional(),
+      // Lists the agent's catalog again first; gate on the relist capability for the same reason.
+      relist: z.literal(true).optional(),
+      selectedModel: Identifier('Invalid selected model').optional()
+    })
+    .refine(validOptionalCodexDestination)
 )
 
 export const ConversationCommandParams = lazyZodSchema(() =>

@@ -1,5 +1,6 @@
+import { botProviderBinding } from './bot-agent-destination'
 import type { Bot, BotAgent } from '../../shared/bot-types'
-import { botOnSetup } from '../../shared/bots/bot-agent-setup'
+import { botOnSetup, sameBotDestination } from '../../shared/bots/bot-agent-setup'
 import type { BotLaunch } from '../../shared/bots/bot-launch'
 import {
   botHome,
@@ -26,18 +27,19 @@ type OfferStorage = Pick<
   | 'getBotsIncludingPending'
 >
 
-export type BotStore = Required<
-  Pick<
-    RuntimeStore,
-    | 'getBots'
-    | 'saveBot'
-    | 'removeBot'
-    | 'getProjectGroups'
-    | 'createProjectGroup'
-    | 'getFolderWorkspaces'
-    | 'updateFolderWorkspace'
-  >
-> &
+export type BotStore = Partial<Pick<RuntimeStore, 'getSettings'>> &
+  Required<
+    Pick<
+      RuntimeStore,
+      | 'getBots'
+      | 'saveBot'
+      | 'removeBot'
+      | 'getProjectGroups'
+      | 'createProjectGroup'
+      | 'getFolderWorkspaces'
+      | 'updateFolderWorkspace'
+    >
+  > &
   OfferStorage
 
 export type BotOfferStore = BotStore & Required<OfferStorage>
@@ -79,7 +81,9 @@ export function requireBotStore(store: RuntimeStore | null): BotStore {
   return store
 }
 
-export type BotHomeAgentUpdate = BotAgent | { agent: BotAgent; launch?: BotLaunch | null }
+export type BotHomeAgentUpdate =
+  | BotAgent
+  | { agent: BotAgent; codexProviderId?: string; launch?: BotLaunch | null }
 
 export async function saveBotHomeChange(
   deps: { filesystem: BotHomeFilesystem; botsRoot: () => string },
@@ -101,13 +105,19 @@ export async function saveBotHomeChange(
   ) {
     return { previous: bot, next: bot }
   }
-  const agentChanged = of === 'owner' && agent !== undefined && agent !== bot.agent
+  const codexProviderId = typeof agentUpdate === 'object' ? agentUpdate.codexProviderId : undefined
+  const agentChanged =
+    of === 'owner' && agent !== undefined && !sameBotDestination(bot, { agent, codexProviderId })
   const launchChanged = of === 'owner' && launch !== undefined
+  if (agentChanged && agent === 'codex-third-party') {
+    botProviderBinding(store.getSettings?.() ?? {}, {}, { agent, codexProviderId })
+  }
   const home = agentChanged || launchChanged ? await readBotHomePicture(deps, bot) : null
   const base = home ? home.bot : bot
   let updatedBot = agentChanged
     ? botOnSetup(withUnrecordedBotHomeAgents(base, base.agent), {
         agent,
+        codexProviderId,
         ...(launch ? { launch } : {})
       })
     : base

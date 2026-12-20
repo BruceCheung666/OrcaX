@@ -1,3 +1,5 @@
+import { supportsCodexProviders } from '../../agents/mobile-codex-providers'
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { hashKey, useQueryClient } from '@tanstack/react-query'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -196,10 +198,15 @@ export function useMobileNewTabAgentOptions(args: {
     const ids = availableChatAgents
       ? [...detected.detectedAgents, ...availableChatAgents]
       : detected.detectedAgents
-    return newTabAgentOptionsFrom(settings.data?.settings, ids).map((option) =>
-      cli.has(option.agent) ? option : { ...option, chatOnly: true, nativeChatDefault: true }
-    )
-  }, [availableChatAgents, detected, loadState, settings.data])
+    return newTabAgentOptionsFrom(settings.data?.settings, ids)
+      .filter(
+        (option) =>
+          option.agent !== THIRD_PARTY_CODEX || supportsCodexProviders(args.hostCapabilities)
+      )
+      .map((option) =>
+        cli.has(option.agent) ? option : { ...option, chatOnly: true, nativeChatDefault: true }
+      )
+  }, [args.hostCapabilities, availableChatAgents, detected, loadState, settings.data])
   const registered = useMobileRegisteredAgents(client, connected && structuredHost && open)
   const picked = useSerializedStoredState<AgentLaunchSurface | null>(
     null,

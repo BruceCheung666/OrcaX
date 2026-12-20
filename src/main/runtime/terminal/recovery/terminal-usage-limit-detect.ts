@@ -70,7 +70,11 @@ export function detectCodexTerminalUsageLimit(
   now: number
 ): AutomaticSwitchTerminalLimit | null {
   const failure = row.mainAgent?.failure
-  if (failure?.error !== 'usage_limit_exceeded') {
+  if (
+    row.agentType === 'codex-third-party' ||
+    row.codexProviderId ||
+    failure?.error !== 'usage_limit_exceeded'
+  ) {
     return null
   }
   const limit = failure.usageLimit

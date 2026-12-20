@@ -1,3 +1,4 @@
+import { agentDestinationKey } from '../../../shared/agent-launch/catalog/agent-destination'
 import { basename, extname } from 'node:path'
 import {
   aiVaultAgentLabel,
@@ -25,12 +26,14 @@ import {
 
 export function createAccumulator(args: {
   agent: AiVaultAgent
+  codexProviderId?: string
   file: FileWithMtime
   sessionId: string
   messages?: TranscriptMessageSink
 }): SessionAccumulator {
   return {
     agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     messages: args.messages ?? NO_TRANSCRIPT_MESSAGES,
     sessionId: args.sessionId,
     title: null,
@@ -125,12 +128,21 @@ export function finalizeSession(
   const executionHostId = options.executionHostId ?? LOCAL_EXECUTION_HOST_ID
 
   return {
-    id: `${executionHostId}:${accumulator.agent}:${sessionId}:${accumulator.filePath}`,
+    id: `${executionHostId}:${agentDestinationKey(accumulator.agent, accumulator.codexProviderId)}:${sessionId}:${accumulator.filePath}`,
     executionHostId,
     ...(options.executionHostPlatform
       ? { executionHostPlatform: options.executionHostPlatform }
       : {}),
     agent: accumulator.agent,
+    ...(accumulator.codexProviderId
+      ? {
+          codexProviderId: accumulator.codexProviderId,
+          accountHome: {
+            kind: 'codex-third-party' as const,
+            codexProviderId: accumulator.codexProviderId
+          }
+        }
+      : {}),
     sessionId,
     title,
     ...(options.titleKind ? { titleKind: options.titleKind } : {}),
@@ -155,6 +167,7 @@ export function finalizeSession(
     subagentTranscriptCount: accumulator.subagentTranscriptCount,
     resumeCommand: buildAiVaultResumeCommand({
       agent: accumulator.agent,
+      codexProviderId: accumulator.codexProviderId,
       sessionId,
       resumeFilePath: accumulator.filePath,
       cwd: accumulator.cwd,

@@ -4,6 +4,7 @@ import {
   isLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { codexProviderHome } from '../codex/providers/codex-provider-runtime'
 import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
 import { claudeConfigDirEnvPatch } from '../claude/structured/launch/claude-config-dir-pin'
 
@@ -20,6 +21,9 @@ export function agentAccountHomeEnv(
     return agent === 'claude'
       ? { ...base, ...claudeConfigDirEnvPatch(accountHome.path, { env: base }) }
       : { ...base, [accountHome.variable]: accountHome.path }
+  }
+  if (accountHome.kind === 'codex-third-party') {
+    return { ...base, CODEX_HOME: codexProviderHome(accountHome.codexProviderId) }
   }
   const spec = acpLaunchSpecFor(agent)
   if (!spec) {

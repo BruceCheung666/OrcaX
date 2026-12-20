@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
 import {
   CODEX_CAPACITY_MESSAGE,
   createCodexCapacityNoticeTracker,
@@ -15,7 +16,7 @@ const reconnectFailedTrackers = new WeakMap<HeadlessEmulator, CodexNoticeTracker
 const launchIdentities = new WeakMap<HeadlessEmulator, { command?: string; codex: boolean }>()
 type CodexCapacityStatus = Pick<
   AgentStatusIpcPayload,
-  'agentType' | 'prompt' | 'model' | 'subagents' | 'mainAgent' | 'turnStartedAt'
+  'agentType' | 'codexProviderId' | 'prompt' | 'model' | 'subagents' | 'mainAgent' | 'turnStartedAt'
 >
 
 /** A pane earns a tracker once it is known to run Codex; other agents never scan for its notices. */
@@ -29,7 +30,7 @@ function codexNoticeTracker(
   readStatus: () => Pick<AgentStatusIpcPayload, 'agentType'> | undefined
 ): CodexNoticeTracker | null {
   let tracker = trackers.get(emulator)
-  if (!tracker && launchAgent !== 'codex') {
+  if (!tracker && !isCodexAgent(launchAgent)) {
     let identity = launchIdentities.get(emulator)
     if (!identity || identity.command !== startupCommand) {
       identity = {
@@ -41,7 +42,7 @@ function codexNoticeTracker(
     // A Codex started from an existing shell is identified by its host-owned hook row.
     if (
       !identity.codex &&
-      ((!data.includes('■') && !data.includes('⚠')) || readStatus()?.agentType !== 'codex')
+      ((!data.includes('■') && !data.includes('⚠')) || !isCodexAgent(readStatus()?.agentType))
     ) {
       return null
     }
@@ -85,7 +86,8 @@ export function observeCodexCapacityTerminalStatus(
   startupCommand: string | undefined,
   launchAgent: string | null | undefined,
   readStatus: () => CodexCapacityStatus | undefined,
-  outputObservedAt = Date.now()
+  outputObservedAt = Date.now(),
+  codexProviderId?: string
 ): ParsedAgentStatusPayload | null {
   const tracker = codexNoticeTracker(
     capacityTrackers,
@@ -109,7 +111,12 @@ export function observeCodexCapacityTerminalStatus(
     return null
   }
   const previous = readStatus()
-  if (previous && previous.agentType !== 'codex') {
+  if (
+    previous &&
+    (!isCodexAgent(previous.agentType) ||
+      (isCodexAgent(launchAgent) && previous.agentType !== launchAgent) ||
+      (codexProviderId && previous.codexProviderId && previous.codexProviderId !== codexProviderId))
+  ) {
     return null
   }
   // Same-tick ordering is ambiguous; queued output must yield to a newer hook turn.
@@ -119,9 +126,17 @@ export function observeCodexCapacityTerminalStatus(
   if (previous?.mainAgent?.outcome === 'failure') {
     return null
   }
+  const provider = codexProviderId ?? previous?.codexProviderId
+  if (
+    !provider &&
+    (launchAgent === 'codex-third-party' || previous?.agentType === 'codex-third-party')
+  ) {
+    return null
+  }
   return {
     state: 'done',
-    agentType: 'codex',
+    agentType: provider ? 'codex-third-party' : 'codex',
+    ...(provider ? { codexProviderId: provider } : {}),
     prompt: previous?.prompt ?? '',
     model: previous?.model,
     subagents: previous?.subagents,

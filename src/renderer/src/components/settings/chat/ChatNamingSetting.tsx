@@ -121,7 +121,15 @@ export function ChatNamingSetting({
                 'auto.components.settings.SourceControlAiActionRecipeDefaults.0740d30915',
                 'Custom command'
               )
-            : getAgentLabel(cliAgent)
+            : [
+                getAgentLabel(cliAgent),
+                cliRecipe?.ok &&
+                  settings?.codexProviders?.find(
+                    (row) => row.id === cliRecipe.value.params.codexProviderId
+                  )?.name
+              ]
+                .filter(Boolean)
+                .join(' · ')
       })
     : cliRecipe
       ? t('settings.chat.names.configuredCliAgentUnknown', 'Use configured CLI agent')
@@ -220,7 +228,9 @@ export function ChatNamingSetting({
               baseValue={persisted}
               hasUnsavedChanges={dirty}
               isSavingTemplate={isSaving}
-              onAgentChange={(_id, selected) => void saveAgent(selected)}
+              onAgentChange={(_id, selected, choice) =>
+                void saveAgent(selected, choice?.codexProviderId)
+              }
               onTemplateChange={(_id, template) =>
                 updateDraft({ ...value, commandInputTemplate: template })
               }

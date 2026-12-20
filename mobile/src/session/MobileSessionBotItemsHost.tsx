@@ -135,7 +135,12 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
             }
             leaveBotItemsPage(cur.pageKey)
             // The Home Chat's own draft, as the desktop does, whichever chat is showing.
-            const scope = mobileNativeChatScopeKey(cur.hostId, cur.worktreeId, cur.homeTab.id)
+            const scope = mobileNativeChatScopeKey(
+              cur.hostId,
+              cur.worktreeId,
+              cur.homeTab.id,
+              cur.executionHost
+            )
             if (scope) {
               setMobileNativeChatDraftText(scope, (current) =>
                 appendReturnedDraftText(current, ask)
@@ -164,7 +169,7 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
     }
     let live = true
     // A write before the saved draft is in outranks it, losing what the owner typed; theirs wins.
-    void loadMobileNativeChatDrafts(hostId, worktreeId).then((loaded) => {
+    void loadMobileNativeChatDrafts(hostId, worktreeId, executionHost).then((loaded) => {
       if (live && loaded) {
         askHomeDraft(homeDraft)
       }
@@ -172,7 +177,7 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
     return () => {
       live = false
     }
-  }, [homeDraft, homeTabId, hostId, worktreeId])
+  }, [homeDraft, homeTabId, hostId, worktreeId, executionHost])
   const { connectTrips, signInTab } = useMobileConnectSignIn(controller, closePanel)
   const treeActions = useMemo<BotChatTreeActions>(
     () => ({

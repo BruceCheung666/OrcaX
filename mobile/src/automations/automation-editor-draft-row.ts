@@ -17,6 +17,7 @@ const editsSchema = z
     name: z.string(),
     prompt: z.string(),
     agentId: z.string().nullable(),
+    codexProviderId: z.string(),
     surface: z.string(),
     setupId: z.string(),
     workspaceId: z.string(),
@@ -63,7 +64,15 @@ export function laySavedEdits(
 ): AutomationDraft {
   const before = new Map(Object.entries(original))
   const now = new Map(Object.entries(form))
-  const untouched = Object.entries(edits).filter(([key]) => now.get(key) === before.get(key))
+  const sameDestination =
+    form.agentId === original.agentId &&
+    form.codexProviderId === original.codexProviderId &&
+    form.setupId === original.setupId
+  const untouched = Object.entries(edits).filter(([key]) =>
+    key === 'agentId' || key === 'codexProviderId'
+      ? sameDestination
+      : now.get(key) === before.get(key)
+  )
   return untouched.length ? { ...form, ...Object.fromEntries(untouched) } : form
 }
 

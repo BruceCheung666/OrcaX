@@ -27,6 +27,7 @@ export function isAiVaultDatabaseSession(session: {
 export const AI_VAULT_SESSION_HANDOFF_TIMEOUT_MS = 30_000
 
 export type AiVaultSessionHandoffArgs = {
+  codexProviderId?: string
   agent: AiVaultAgent
   /** The database path, or `<db>#<session id>`. */
   filePath: string

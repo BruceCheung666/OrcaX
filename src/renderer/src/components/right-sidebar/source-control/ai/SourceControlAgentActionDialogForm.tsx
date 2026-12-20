@@ -1,12 +1,8 @@
-import type { AgentPickerEntry } from '../../../../../../shared/agent-launch/picker/agent-launch-picker'
-import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import {
-  canonicalSourceControlActionSelection,
-  type SelectedSourceControlActionRecipe
-} from '../../../../../../shared/source-control/ai/recipes/source-control-action-selection'
+import React, { useCallback, useLayoutEffect, useRef } from 'react'
+import type { SelectedSourceControlActionRecipe } from '../../../../../../shared/source-control/ai/recipes/source-control-action-selection'
 import { Info, RefreshCw, RotateCcw, Settings, Sparkles, TriangleAlert } from 'lucide-react'
 import { AgentLaunchPicker } from '@/components/agent/AgentLaunchPicker'
-import { sourceControlPickerDraft } from '../../../../lib/source-control/ai/source-control-agent-launch-picker'
+import { useSourceControlPickerDraft } from '../../../../lib/source-control/ai/source-control-agent-launch-picker'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
@@ -156,30 +152,11 @@ export function SourceControlAgentActionDialogForm({
   const onPickerPick = useCallback<
     NonNullable<React.ComponentProps<typeof AgentLaunchPicker>['onPick']>
   >((agent, draft, entry, surface) => currentPick.current(agent, surface, draft, entry), [])
-  const selectedSetup = surfaceRows.launchSelection ?? canonicalSourceControlActionSelection(recipe)
-  const {
-    agentId,
-    agentArgs: sourceArgs,
-    argumentChoices,
-    surface: sourceSurface
-  } = selectedSetup.current
-  const source = selectedSetup.source
-  const setupSelection = useMemo(
-    () => ({
-      current: { agentId, agentArgs: sourceArgs, argumentChoices, surface: sourceSurface },
-      source
-    }),
-    [agentId, sourceArgs, argumentChoices, sourceSurface, source]
-  )
-  const draftForEntry = useCallback(
-    (entry: AgentPickerEntry) =>
-      sourceControlPickerDraft(
-        setupSelection,
-        entry,
-        (selectedAgent === entry.agent ? surfaceRows.surface : undefined) ?? entry.defaultSurface,
-        selectedAgent
-      ),
-    [setupSelection, surfaceRows.surface, selectedAgent]
+  const draftForEntry = useSourceControlPickerDraft(
+    surfaceRows.launchSelection,
+    recipe,
+    selectedAgent,
+    surfaceRows.surface
   )
   return (
     <div className="flex min-h-0 flex-col gap-4">

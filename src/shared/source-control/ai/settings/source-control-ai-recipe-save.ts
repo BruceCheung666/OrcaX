@@ -7,6 +7,7 @@ import {
   DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES,
   SOURCE_CONTROL_TEXT_ACTION_IDS,
   canonicalActionLaunchPreferences,
+  sourceControlCodexBinding,
   type SourceControlActionId,
   type SourceControlActionRecipe
 } from '../recipes/source-control-ai-actions'
@@ -41,6 +42,8 @@ type SaveSourceControlActionRecipeInput = {
 
 type ReadCompatibleActionRecipe = {
   agentId?: SourceControlActionRecipe['agentId']
+  codexProviderId?: string
+  codexProviderHostKey?: string
   commandInputTemplate?: string | null
   agentArgs?: string | null
   argumentChoices?: SourceControlActionRecipe['argumentChoices']
@@ -95,6 +98,7 @@ function normalizeCompleteRecipe(
     ...trimActionArgumentDocument({ agentArgs, argumentChoices: recipe.argumentChoices }),
     ...(rawAgentArgs === null ? { agentArgs: null } : {}),
     agentId: recipe.agentId ?? null,
+    ...sourceControlCodexBinding(recipe),
     commandInputTemplate,
 
     ...(recipe.launchPreferences
@@ -231,6 +235,7 @@ export function saveSourceControlActionRecipe(
     }
   }
 
+  const { codexProviderHostKey: _host, ...repoRecipe } = savedRecipe
   const currentRepoAi = normalizeWritableRepoSourceControlAiOverrides(input.repo?.sourceControlAi)
   const next = dropLegacyInstructionForAction(
     {
@@ -240,7 +245,7 @@ export function saveSourceControlActionRecipe(
         : {}),
       actionOverrides: {
         ...currentRepoAi?.actionOverrides,
-        [input.actionId]: savedRecipe
+        [input.actionId]: repoRecipe
       }
     },
     input.actionId

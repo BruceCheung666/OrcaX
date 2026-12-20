@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { structuredAgentSessionSendSwitchesAgent } from '../../../../../shared/agent-session/requests/structured-agent-session-send-delivery'
 import type { AgentJournalSubmission } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type {
   AgentSessionQueuedMessage,
@@ -7,6 +8,7 @@ import type {
 import type { StructuredAgentSessionOptimisticMessage } from '../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { handedOffQueuedMessageIds } from '../../../../../shared/agent-session/view/structured-agent-session-draft-hand-off'
 import {
+  projectQueuedMessageCards,
   queuedMessageCardContent,
   queuedMessageSteersIn,
   type QueuedMessageCard
@@ -24,18 +26,49 @@ import {
 } from '../session/structured/delivery/structured-agent-session-message-sender'
 import type { StructuredAgentSessionMutate } from '../session/structured/writes/use-structured-agent-session-mutate'
 
+export function projectChatQueueCards(
+  queuedMessages: readonly AgentSessionQueuedMessage[] | null,
+  submissions: readonly AgentJournalSubmission[],
+  sending: readonly StructuredAgentSessionPendingSend[],
+  session: Parameters<typeof projectQueuedMessageCards>[2] & { agentWorking: boolean }
+): QueuedMessageCard[] {
+  const pending = pendingQueueSendsOnTheirWay(
+    sending,
+    (queuedMessages ?? []).map((message) => message.messageId),
+    session.agentWorking,
+    submissions
+  )
+  return [
+    ...projectQueuedMessageCards(queuedMessages, submissions, session),
+    ...sendingQueuedMessageCards(pending, session.chatAgent, session.chatCodexProviderId)
+  ]
+}
+
 export function sendingQueuedMessageCards(
   entries: readonly StructuredAgentSessionPendingSend[],
-  chatAgent?: string
+  chatAgent?: string,
+  chatCodexProviderId?: string
 ): QueuedMessageCard[] {
-  return entries.map((entry, index) => ({
-    messageId: entry.clientMessageId,
-    // After every card the host holds, in send order.
-    position: Number.MAX_SAFE_INTEGER - entries.length + index,
-    ...queuedMessageCardContent(entry.body, chatAgent),
-    state: 'waiting',
-    hold: 'sending'
-  }))
+  return entries.map((entry, index) => {
+    const target = entry.targetSelection
+    const switches = structuredAgentSessionSendSwitchesAgent(
+      target?.agent,
+      chatAgent,
+      target?.codexProviderId,
+      chatCodexProviderId
+    )
+    return {
+      messageId: entry.clientMessageId,
+      // After every card the host holds, in send order.
+      position: Number.MAX_SAFE_INTEGER - entries.length + index,
+      ...queuedMessageCardContent(entry.body, chatAgent),
+      ...(switches
+        ? { switchesTo: target?.agent, switchesToCodexProviderId: target?.codexProviderId }
+        : {}),
+      state: 'waiting',
+      hold: 'sending'
+    }
+  })
 }
 
 /** Host-owned cards and active queue requests stay out of transcript echoes; recorded sends remain until their row arrives. */

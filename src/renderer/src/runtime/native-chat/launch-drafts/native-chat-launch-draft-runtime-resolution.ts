@@ -14,6 +14,7 @@ export function applyNativeChatLaunchDraftResolved(
 ): void {
   state.resolveNativeChatLaunchDraft(event.tabId, {
     text: event.text,
+    ...(event.codexProviderId ? { codexProviderId: event.codexProviderId } : {}),
     createdAt: event.createdAt
   })
 }

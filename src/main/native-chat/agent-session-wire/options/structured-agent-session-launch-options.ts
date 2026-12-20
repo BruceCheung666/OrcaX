@@ -1,4 +1,5 @@
 // Apply bot-level launch options to existing structured sessions using native chat's option path.
+import { codexProviderRecordingMatches } from '../../../../shared/agent-launch/startup/codex-provider-destination'
 import {
   shallowOptionsEqual,
   type AtRestAgentSessionOptionsReplacement
@@ -26,6 +27,7 @@ type LaunchOptionsContext = StructuredAgentSessionMutationContext & {
 }
 type LaunchOptionsInput = {
   provider: string
+  codexProviderId?: string
   options: Readonly<Record<string, string>>
   previousOptions?: Readonly<Record<string, string>>
 }
@@ -41,11 +43,17 @@ const warnSync = (
 const readEligibleRecord = (
   store: LaunchOptionsContext['deps']['store'],
   id: string,
-  provider: string
-) =>
-  store.deletedChats.hasSession(id) || store.isSessionUnreadable(id)
-    ? null
-    : ((r) => (r?.provider === provider ? r : null))(store.getRecord(id))
+  { provider, codexProviderId }: LaunchOptionsInput
+) => {
+  if (store.deletedChats.hasSession(id) || store.isSessionUnreadable(id)) {
+    return null
+  }
+  const record = store.getRecord(id)
+  return record?.provider === provider &&
+    codexProviderRecordingMatches(provider, codexProviderId, record.codexProviderId)
+    ? record
+    : null
+}
 
 function computeNextLaunchOptions(
   previous: Readonly<Record<string, string>>,
@@ -90,7 +98,7 @@ async function applySingleLaunchOptions(
   if (attempt === 0) {
     // Carry a superseded sync's baseline so unpinned keys are not dropped.
     const older = pendingSync.get(sessionId)?.input
-    if (older) {
+    if (older?.provider === input.provider && older.codexProviderId === input.codexProviderId) {
       const { previousOptions: mine, ...rest } = input
       input =
         older.previousOptions && mine
@@ -125,7 +133,7 @@ async function applySingleLaunchOptions(
         return false
       }
       const { store, adapter, agents, logger } = context.deps
-      const raw = readEligibleRecord(store, sessionId, input.provider)
+      const raw = readEligibleRecord(store, sessionId, input)
       const atRest = raw?.lease.claimStatus === 'released' && raw.lease.ownerProcess === null
       const record = raw && (atRest || raw.lease.claimStatus === 'live') ? raw : null
       const def = record ? agents.definition(record.provider) : undefined
@@ -239,7 +247,7 @@ export async function applyStructuredAgentSessionLaunchOptionsBatch(
       liveIds.push(sessionId)
       continue
     }
-    const record = readEligibleRecord(store, sessionId, input.provider)
+    const record = readEligibleRecord(store, sessionId, input)
     if (!record) {
       continue
     }
@@ -254,6 +262,8 @@ export async function applyStructuredAgentSessionLaunchOptionsBatch(
       atRestBatch.push({
         sessionId,
         fence: record.lease.runtimeFence,
+        expectedProvider: record.provider,
+        expectedCodexProviderId: record.codexProviderId,
         expectedUpdatedAt: record.updatedAt,
         expectedOptions: previous,
         options: computed.nextOptions,
@@ -273,7 +283,7 @@ export async function applyStructuredAgentSessionLaunchOptionsBatch(
           await context
             .serialize(id, async () => {
               const cur = context.sessions.get(id)
-              if (cur) {
+              if (cur && readEligibleRecord(store, id, input)) {
                 recordPreClearMessageIds(cur, cleared, await readPreClearMessageIds(cur))
               }
             })

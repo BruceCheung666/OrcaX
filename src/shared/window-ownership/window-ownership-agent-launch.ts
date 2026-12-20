@@ -1,3 +1,6 @@
+import type { StructuredAgentSessionTargetSelection } from '../agent-session/requests/structured-agent-session-send-mutation'
+import { isStructuredAgentSessionTargetSelection } from '../agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { isCodexProviderId } from '../agent-accounts/codex/codex-providers'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { AgentLaunchInputViews } from '../agent-launch/choices/agent-launch-choices'
 import type { AgentStartupPlan } from '../agent-launch/startup/tui-agent-startup'
@@ -24,6 +27,7 @@ export type OwnershipAgentLaunchRoute = 'structured-native-chat' | 'terminal-tui
 export type OwnershipWorkItemDirectLaunchPayload = {
   readonly kind: 'work-item-direct'
   readonly repoId: string
+  readonly codexProviderId?: string
   readonly agent: TuiAgent
   readonly route: OwnershipAgentLaunchRoute
   readonly prompt: string
@@ -48,6 +52,7 @@ export type OwnershipWorkItemDirectLaunchPayload = {
 export type OwnershipSessionForkLaunchPayload = {
   readonly kind: 'session-fork'
   readonly repoId: string
+  readonly codexProviderId?: string
   readonly agent: TuiAgent
   readonly prompt: string
   readonly launchPlatform?: NodeJS.Platform
@@ -67,6 +72,7 @@ export type OwnershipWorktreeCreationComposerDraft = {
 }
 
 export type OwnershipWorktreeCreationQueuedChatMessage = {
+  readonly targetSelection?: StructuredAgentSessionTargetSelection
   readonly id: string
   readonly text: string
   readonly attachments?: readonly OwnershipWorktreeCreationComposerDraftImage[]
@@ -77,6 +83,7 @@ export type OwnershipWorktreeCreationLaunchPayload = {
   readonly kind: 'worktree-creation'
   readonly creationId: string
   readonly repoId: string
+  readonly codexProviderId?: string
   readonly agent: TuiAgent | null
   readonly agentLaunchRoute?: OwnershipAgentLaunchRoute
   readonly structuredLaunch: boolean
@@ -114,7 +121,12 @@ export type OwnershipWorktreeCreationPreparePayload = {
 
 export type ForegroundAgentAction =
   | { action: 'fix-checks'; repoId: string; basePrompt: string }
-  | { action: 'resume'; agent: CliConversationRowAgent; sessionId: string }
+  | {
+      action: 'resume'
+      agent: CliConversationRowAgent
+      codexProviderId?: string
+      sessionId: string
+    }
   | { action: 'view-run'; sessionId: string; environmentId: string | null }
 
 export type OwnershipAgentLaunchPayload =
@@ -188,6 +200,23 @@ function isOwnershipAgentLaunchRequest(raw: unknown): raw is OwnershipAgentLaunc
   if (!isPlainRecord(payload)) {
     return false
   }
+  if (
+    payload.codexProviderId !== undefined &&
+    (payload.agent !== 'codex-third-party' || !isCodexProviderId(payload.codexProviderId))
+  ) {
+    return false
+  }
+  if (payload.agent === 'codex-third-party' && !payload.codexProviderId) {
+    return false
+  }
+  if (
+    (payload.kind === 'work-item-direct' || payload.kind === 'worktree-creation') &&
+    payload.startupPlan != null &&
+    (!isPlainRecord(payload.startupPlan) ||
+      payload.startupPlan.codexProviderId !== payload.codexProviderId)
+  ) {
+    return false
+  }
   if (payload.kind === 'foreground') {
     if (!parseExactHostId(workspace.hostId)) {
       return false
@@ -208,6 +237,20 @@ function isOwnershipAgentLaunchRequest(raw: unknown): raw is OwnershipAgentLaunc
   }
   if (!isNonEmptyString(payload.repoId)) {
     return false
+  }
+  if (payload.kind === 'worktree-creation' && payload.queuedChatMessages !== undefined) {
+    const messages = payload.queuedChatMessages
+    if (
+      !Array.isArray(messages) ||
+      !messages.every(
+        (message) =>
+          isPlainRecord(message) &&
+          (message.targetSelection === undefined ||
+            isStructuredAgentSessionTargetSelection(message.targetSelection))
+      )
+    ) {
+      return false
+    }
   }
   const kind = payload.kind
   return (

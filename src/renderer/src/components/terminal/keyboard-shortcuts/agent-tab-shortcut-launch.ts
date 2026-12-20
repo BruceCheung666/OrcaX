@@ -12,16 +12,36 @@ import {
   type AgentTabLaunchContext
 } from '../../../lib/agent-session/launch/pane/agent-tab-launch-context'
 import type { TerminalAgentTabShortcut } from './terminal-agent-tab-shortcut'
+import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../../shared/agent-accounts/codex/codex-providers'
 
 function launchAgentTab(
   worktreeId: string,
   agent: TuiAgent,
   { groupId, focusIntent }: AgentTabLaunchContext
 ): void {
+  const codexProviderId =
+    agent === THIRD_PARTY_CODEX
+      ? resolveCodexProvider(
+          readAgentLaunchPreferencesForWorktree(useAppStore.getState(), worktreeId)
+        )?.id
+      : undefined
+  if (agent === THIRD_PARTY_CODEX && !codexProviderId) {
+    focusIntent.cancel()
+    toast.error(
+      translate(
+        'agentPicker.codexProviderDefaultRequired',
+        'Choose a default Codex provider in Agents settings on this host.'
+      )
+    )
+    return
+  }
   launchAgentInNewTabWithOutcome({
     requestId: createNonSecureContextUuid(),
     focusIntent,
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     worktreeId,
     groupId,
     launchSource: 'shortcut'

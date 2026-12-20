@@ -47,7 +47,7 @@ export const MobileHomeAutomationRow = memo(function MobileHomeAutomationRow(pro
     <View style={[list.row, pressed && list.rowPressed]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${automation.name}, ${mobileTuiAgentLabel(automation.agentId)}, ${subtitle}`}
+        accessibilityLabel={`${automation.name}, ${mobileTuiAgentLabel(automation.agentId, automation.codexProviderName ?? automation.codexProviderId)}, ${subtitle}`}
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
         onPress={props.onOpen}

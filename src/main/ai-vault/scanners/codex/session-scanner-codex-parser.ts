@@ -51,21 +51,27 @@ export async function parseCodexSessionFile(
   platform: NodeJS.Platform = process.platform,
   codexHome: string | null = null,
   executionHostId?: ExecutionHostId,
-  messages?: TranscriptMessageSink
+  messages?: TranscriptMessageSink,
+  codexProviderId?: string
 ): Promise<AiVaultSession | null> {
   // readline decodes UTF-8 across chunk boundaries, so both streams stay binary.
   const raw = openTranscriptReadStream(file.path, {}, 'scan')
   const input = isZstdTranscriptPath(file.path) ? zstdTranscriptStream(raw) : raw
   const lines = createInterface({ input, crlfDelay: Infinity })
   try {
-    return await parseCodexSessionLines({
-      file,
-      lines,
-      platform,
+    const state = createCodexParseState(file, messages)
+    for await (const line of lines) {
+      consumeCodexRecordLine(state, line)
+      if (state.nonUserOrigin) {
+        return null
+      }
+    }
+    return await finalizeCodexParseState(state, platform, {
       codexHome,
+      codexProviderId,
       executionHostId,
-      messages,
-      titleReader: (sessionId) => readCodexSessionIndexTitle(file.path, codexHome, sessionId)
+      titleReader: (sessionId) =>
+        readCodexSessionIndexTitle(file.path, codexHome, sessionId, codexProviderId)
     })
   } finally {
     // readline.close() leaves its input open; an abandoned zstd decoder would keep inflating.
@@ -217,6 +223,7 @@ async function finalizeCodexParseState(
   platform: NodeJS.Platform,
   args: {
     codexHome: string | null
+    codexProviderId?: string
     titleReader?: (sessionId: string) => Promise<string | null>
     signal?: AbortSignal
     executionHostId?: ExecutionHostId
@@ -228,6 +235,10 @@ async function finalizeCodexParseState(
   }
   // Finalize a snapshot: the live state keeps accumulating appended lines.
   const snapshot = cloneCodexParseState(state)
+  if (args.codexProviderId) {
+    snapshot.accumulator.agent = 'codex-third-party'
+    snapshot.accumulator.codexProviderId = args.codexProviderId
+  }
   // Recheck the signature-cached index: a title can arrive after the transcript stops growing.
   let titleKind: AiVaultSessionTitleKind =
     snapshot.titleSource === 'meta' && snapshot.accumulator.title ? 'named' : 'fallback'
@@ -252,7 +263,8 @@ async function finalizeCodexParseState(
 export function codexResumeStateFromParseState(
   state: CodexSessionParseState,
   codexHome: string | null,
-  titleReader: (sessionId: string) => Promise<string | null>
+  titleReader: (sessionId: string) => Promise<string | null>,
+  codexProviderId?: string
 ): ResumableSessionParseState {
   return {
     consumeLine: (line) => consumeCodexRecordLine(state, line),
@@ -270,36 +282,21 @@ export function codexResumeStateFromParseState(
     shouldStop: () => state.nonUserOrigin !== null,
     identity: () => accumulatorSessionIdentity(state.accumulator),
     clone: () =>
-      codexResumeStateFromParseState(cloneCodexParseState(state), codexHome, titleReader),
+      codexResumeStateFromParseState(
+        cloneCodexParseState(state),
+        codexHome,
+        titleReader,
+        codexProviderId
+      ),
     touchFile: (file) => {
       state.accumulator.modifiedAt = file.modifiedAt
     },
     finalize: (platform, options?: ResumableParseFinalizeOptions) =>
-      finalizeCodexParseState(state, platform, { codexHome, titleReader, ...options })
+      finalizeCodexParseState(state, platform, {
+        codexHome,
+        codexProviderId,
+        titleReader,
+        ...options
+      })
   }
-}
-
-async function parseCodexSessionLines(args: {
-  file: FileWithMtime
-  lines: AsyncIterable<string> | Iterable<string>
-  platform: NodeJS.Platform
-  codexHome: string | null
-  executionHostId?: ExecutionHostId
-  executionHostPlatform?: NodeJS.Platform | null
-  titleReader?: (sessionId: string) => Promise<string | null>
-  messages?: TranscriptMessageSink
-}): Promise<AiVaultSession | null> {
-  const state = createCodexParseState(args.file, args.messages)
-  for await (const line of args.lines) {
-    consumeCodexRecordLine(state, line)
-    if (state.nonUserOrigin) {
-      return null
-    }
-  }
-  return finalizeCodexParseState(state, args.platform, {
-    codexHome: args.codexHome,
-    titleReader: args.titleReader,
-    executionHostId: args.executionHostId,
-    executionHostPlatform: args.executionHostPlatform
-  })
 }

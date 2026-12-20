@@ -12,7 +12,7 @@ export type TabBarCreateEntryProps = {
   menuOptions?: readonly TabCreateMenuOption[]
   onDidOpenEntry?: () => void
   /** Legacy agent-only callback for callers that do not project surfaces. */
-  onLaunchAgent?: (agent: TabAgentLaunchOption['agent']) => void
+  onLaunchAgent?: (agent: TabAgentLaunchOption['agent'], codexProviderId?: string) => void
   onLaunchAgentOption?: (option: TabAgentLaunchOption) => boolean | void | Promise<boolean>
   onOpenDefaultTerminal?: () => void
   onOpenEntry?: (args: TabCreateEntryArgs) => Promise<void>

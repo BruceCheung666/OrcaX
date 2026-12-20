@@ -1,3 +1,8 @@
+import {
+  agentDestinationKey,
+  THIRD_PARTY_CODEX
+} from '../../../../shared/agent-launch/catalog/agent-destination'
+import { sessionMatchesTarget } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionAgentSwitchFailureCause } from '../../../../shared/agent-session/failures/agent-session-failure'
@@ -11,13 +16,11 @@ import {
   sessionOwesWorkForProviderSwitch,
   type ProviderSwitchHostContext
 } from './structured-agent-session-provider-switch-commit'
-import {
-  filterSupportedSwitchOptions,
-  queuedPickPermissionMode
-} from './structured-agent-session-provider-handoff'
+import { queuedPickPermissionMode } from './structured-agent-session-provider-handoff'
 import { readHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
 import {
   failSwitch,
+  queuedSwitchOptions,
   isIndependentTargetlessTurn,
   refusalFor,
   resolveQueuedStructuredAgentSessionTarget,
@@ -110,18 +113,33 @@ export function createHostSwitchHandoverHooks(
       }
       const released =
         input.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased()
-      const session = released ? input.sessions.get(sessionId) : undefined
+      const session = input.sessions.get(sessionId)
       let record = session ? input.deps.store.getRecord(sessionId) : null
       if (!session || !record) {
         return 'ready'
       }
       const explicitTarget = submission.targetSelection
+      if (!released) {
+        return explicitTarget &&
+          !sessionMatchesTarget(record, explicitTarget) &&
+          (record.provider === THIRD_PARTY_CODEX || explicitTarget.agent === THIRD_PARTY_CODEX)
+          ? failSwitch(
+              getContext(),
+              sessionId,
+              session,
+              record,
+              submission,
+              explicitTarget.agent,
+              'unavailable'
+            )
+          : 'ready'
+      }
       const candidate =
         explicitTarget ??
-        (record.stagedTargetSelection === undefined
+        (record.provider !== THIRD_PARTY_CODEX && record.stagedTargetSelection === undefined
           ? input.deps.resolveDefaultTargetSelection?.(record)
           : undefined)
-      if (!candidate || candidate.agent === record.provider) {
+      if (!candidate || sessionMatchesTarget(record, candidate)) {
         return 'ready'
       }
       const derived = explicitTarget === undefined
@@ -156,18 +174,18 @@ export function createHostSwitchHandoverHooks(
         }
         if (derived) {
           target =
-            record.stagedTargetSelection === undefined
+            record.provider !== THIRD_PARTY_CODEX && record.stagedTargetSelection === undefined
               ? ctx.deps.resolveDefaultTargetSelection?.(record)
               : undefined
         }
-        if (!target || target.agent === record.provider) {
+        if (!target || sessionMatchesTarget(record, target)) {
           return 'ready'
         }
       }
       if (await sessionOwesWorkForProviderSwitch(ctx, sessionId, session)) {
         return 'stop'
       }
-      const initialRefusal = refusalFor(ctx, record, target.agent)
+      const initialRefusal = refusalFor(ctx, record, target.agent, target.codexProviderId)
       if (initialRefusal) {
         if (lookups.get(sessionId)?.clientMessageId === submission.clientMessageId) {
           lookups.delete(sessionId)
@@ -180,7 +198,7 @@ export function createHostSwitchHandoverHooks(
         record,
         ctx.deps.configuredPermissionMode
       )
-      const flightKey = `${sessionId}:${target.agent}:${mode ?? ''}`
+      const flightKey = `${sessionId}:${agentDestinationKey(target.agent, target.codexProviderId)}:${mode ?? ''}`
       const existing = lookups.get(sessionId)
       if (
         existing?.session !== session ||
@@ -218,10 +236,10 @@ export function createHostSwitchHandoverHooks(
       }
       if (derived) {
         const rechecked =
-          latest.stagedTargetSelection === undefined
+          latest.provider !== THIRD_PARTY_CODEX && latest.stagedTargetSelection === undefined
             ? ctx.deps.resolveDefaultTargetSelection?.(latest)
             : undefined
-        if (!rechecked || rechecked.agent === latest.provider) {
+        if (!rechecked || sessionMatchesTarget(latest, rechecked)) {
           lookups.delete(sessionId)
           return 'ready'
         }
@@ -231,26 +249,34 @@ export function createHostSwitchHandoverHooks(
           latest,
           ctx.deps.configuredPermissionMode
         )
-        if (rechecked.agent !== target.agent || recheckedMode !== mode) {
+        if (
+          rechecked.agent !== target.agent ||
+          rechecked.codexProviderId !== target.codexProviderId ||
+          recheckedMode !== mode
+        ) {
           lookups.delete(sessionId)
           return 'continue'
         }
         target = rechecked
       }
-      if (target.agent === latest.provider) {
+      if (sessionMatchesTarget(latest, target)) {
         lookups.delete(sessionId)
         return 'ready'
       }
-      const latestRefusal = refusalFor(ctx, latest, target.agent)
+      const latestRefusal = refusalFor(ctx, latest, target.agent, target.codexProviderId)
       if (latestRefusal) {
         lookups.delete(sessionId)
         return failSwitch(ctx, sessionId, session, latest, submission, target.agent, latestRefusal)
       }
       lookups.delete(sessionId)
+      const options = queuedSwitchOptions(ctx, target)
+      if (options === null) {
+        return failSwitch(ctx, sessionId, session, latest, submission, target.agent, 'unavailable')
+      }
       await commitProviderSwitchOnRecord(ctx, sessionId, session, latest, {
         provider: target.agent,
         accountHome: existing.accountHome,
-        options: filterSupportedSwitchOptions(ctx.deps.agents, target.agent, target.options),
+        options,
         permissionMode: queuedPickPermissionMode(
           target.agent,
           target.permissionMode,

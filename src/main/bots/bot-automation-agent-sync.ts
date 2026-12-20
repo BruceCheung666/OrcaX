@@ -1,23 +1,39 @@
+import { THIRD_PARTY_CODEX } from '../../shared/agent-launch/catalog/agent-destination'
 // A bot automation's agentId is the agent its runs start on, so every reader can show and filter by
 // it; a bot switching agents moves the automations that follow it.
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
 import { BotAgentSetupSchema, botAutomationSetup } from '../../shared/bots/bot-agent-setup'
 
-type BotAutomationAgent = Pick<Automation, 'id' | 'agentId' | 'bot'>
+type BotAutomationAgent = Pick<Automation, 'id' | 'agentId' | 'codexProviderId' | 'bot'>
 
 function runAgent(automation: BotAutomationAgent, bots: readonly Bot[]): Bot['agent'] | null {
   // A row a damaged store left empty has no bot to follow.
   const target = automation?.bot
+  if (
+    automation?.agentId === THIRD_PARTY_CODEX ||
+    automation?.codexProviderId !== undefined ||
+    target?.agentSetup?.agent === THIRD_PARTY_CODEX ||
+    target?.agentSetup?.codexProviderId !== undefined
+  ) {
+    return null
+  }
   const bot = target && bots.find((entry) => entry.id === target.botId)
-  return target && bot ? botAutomationSetup(target, bot).agent : null
+  const agent = target && bot ? botAutomationSetup(target, bot).agent : null
+  return agent === THIRD_PARTY_CODEX ? null : agent
 }
 
 /** A stored setup this Orca can't run (an agent since held back) is dropped, so the automation
  *  runs on its bot's agent and its next edit doesn't fail on it. */
 function withoutUnreadableSetup<A extends BotAutomationAgent>(automation: A): A {
   const target = automation?.bot
-  if (!target?.agentSetup || BotAgentSetupSchema.safeParse(target.agentSetup).success) {
+  if (
+    !target?.agentSetup ||
+    target.agentSetup.agent === THIRD_PARTY_CODEX ||
+    target.agentSetup.codexProviderId !== undefined ||
+    automation.agentId === THIRD_PARTY_CODEX ||
+    BotAgentSetupSchema.safeParse(target.agentSetup).success
+  ) {
     return automation
   }
   console.warn(

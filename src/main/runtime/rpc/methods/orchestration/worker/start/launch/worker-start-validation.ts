@@ -1,4 +1,9 @@
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { THIRD_PARTY_CODEX } from '../../../../../../../../shared/agent-launch/catalog/agent-destination'
+import {
+  assertWorkerProviderBinding,
+  resolveWorkerCodexLaunch
+} from '../../../../../../orchestration/workers/launch/worker-codex-provider'
 import {
   isTuiAgentEnabled,
   TUI_AGENT_AUTO_PICK_ORDER
@@ -117,9 +122,11 @@ export async function prepareLocalWorkerStart(args: {
     createsWorktree,
     terminal: params.terminal,
     agent: params.agent,
+    codexProviderId: params.codexProviderId,
     model: params.model,
     effort: params.effort,
     inheritedLaunchPreferences: params.inheritedLaunchPreferences,
+    requireBinding: !!params.retryOf || params.adoptTaskId !== undefined,
     missingAgentMessage: 'A configured --agent is required when worker-start creates a terminal.'
   })
 }
@@ -132,6 +139,7 @@ export async function prepareFederationAttachmentWorkerStart(args: {
 }): Promise<{ agent: TuiAgent | undefined; launch: WorkerStartLaunch }> {
   const { params, createsWorktree, runtime } = args
   assertWorkerLaunchPreferencesCreateTerminal(params)
+  assertWorkerProviderBinding(params.agent, params.codexProviderId)
   if (createsWorktree && !params.repo) {
     throw new OrchestrationError(
       'invalid_argument',
@@ -161,8 +169,10 @@ export async function prepareFederationAttachmentWorkerStart(args: {
     openCodeModelLaunchSupported: args.openCodeModelLaunchSupported,
     createsWorktree,
     surface: 'terminal',
+    requireBinding: true,
     terminal: params.terminal,
     agent: params.agent,
+    codexProviderId: params.codexProviderId,
     model: params.model,
     effort: params.effort,
     missingAgentMessage:
@@ -177,9 +187,11 @@ async function resolveWorkerStartAgent(args: {
   surface?: AgentLaunchSurface
   terminal?: string
   agent?: string
+  codexProviderId?: string
   model?: string
   effort?: string
   inheritedLaunchPreferences?: boolean
+  requireBinding?: boolean
   missingAgentMessage: string
 }): Promise<{ agent: TuiAgent | undefined; launch: WorkerStartLaunch }> {
   const agent = args.agent
@@ -210,8 +222,30 @@ async function resolveWorkerStartAgent(args: {
       `${args.missingAgentMessage} Pass --agent with one of the enabled agents: ${enabled.join(', ')}.`
     )
   }
+  if (args.requireBinding) {
+    assertWorkerProviderBinding(agent, args.codexProviderId)
+  }
   if (agent) {
     args.runtime.validateOrchestrationAgentLauncher(agent)
+    if (agent === THIRD_PARTY_CODEX) {
+      const { codexProviderId, ...preferences } = resolveWorkerCodexLaunch(
+        args.runtime.requireStore().getSettings(),
+        args
+      )
+      const receipt = createWorkerLaunchReceipt({
+        agent,
+        codexProviderId,
+        model: args.model,
+        effort: args.effort
+      })
+      receipt.effective = {
+        agent,
+        codexProviderId,
+        model: preferences.model,
+        effort: preferences.effort ?? null
+      }
+      return { agent, launch: { preferences, receipt } }
+    }
     return {
       agent,
       launch: resolveWorkerLaunchPreferences({

@@ -113,6 +113,7 @@ export type PtyConnectResult = TerminalLaunchResult & {
    *  Startup commands may be ignored; recovery still requires separate ownership evidence. */
   isReattach?: boolean
   launchAgent?: TuiAgent
+  codexProviderId?: string
   launchConfig?: SleepingAgentLaunchConfig
   snapshot?: string
   snapshotCols?: number
@@ -219,6 +220,7 @@ export type PtyTransport = {
     resumeOrigin?: 'saved'
     launchToken?: string
     launchAgent?: TuiAgent
+    codexProviderId?: string
     startupCommandDelivery?: StartupCommandDelivery
     /** Consume only at fresh spawn dispatch; main stops the returned predecessor before resolving ownership. Reattach leaves retirement with the caller. */
     claimReplacedPtyId?: () => string | null
@@ -357,6 +359,7 @@ export type IpcPtyTransportOptions = {
   agentLaunchPreferences?: AgentLaunchPreferences
   launchToken?: string
   launchAgent?: TuiAgent
+  codexProviderId?: string
   agentLaunch?: AgentPaneLaunchRequest
   /** Options `command` applies, shown on paired phones until the agent is typed into. */
   launchSessionOptions?: Record<string, SessionOptionValue>

@@ -37,7 +37,10 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
-import { terminalQuickCommandMatchesWorkspaceProject } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-project-scope'
+import {
+  terminalQuickCommandMatchesHost,
+  terminalQuickCommandMatchesWorkspaceProject
+} from '../../../../../shared/terminal/quick-commands/terminal-quick-command-project-scope'
 
 type TabBarQuickCommandsButtonProps = {
   worktreeId: string
@@ -82,7 +85,10 @@ export function TabBarQuickCommandsButton({
     const globalList: HostedTerminalQuickCommand[] = []
     for (const entry of flattenTerminalQuickCommandHosts(hosts)) {
       const { command } = entry
-      if (!isTerminalQuickCommandComplete(command)) {
+      if (
+        !isTerminalQuickCommandComplete(command) ||
+        !terminalQuickCommandMatchesHost(command, entry.hostId, executionHostId)
+      ) {
         continue
       }
       const scope = getTerminalQuickCommandScope(command)
@@ -175,6 +181,7 @@ export function TabBarQuickCommandsButton({
   const handleRun = (entry: HostedTerminalQuickCommand): void => {
     runQuickCommandInNewTab({
       command: entry.command,
+      commandHostId: entry.hostId,
       worktreeId,
       groupId,
       historyId: entry.key

@@ -10,9 +10,13 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { retryBackgroundWorktreeCreation } from '@/lib/workspace/creation/worktree-creation-flow'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+import { useHostCodexProviderNames } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
+import { NativeChatCodexProviders } from '@/components/native-chat/native-chat-codex-provider-names'
 import { holdNativeChatStagedInput } from '@/components/native-chat/drafts/native-chat-draft-attachment-staging'
 import {
   pendingCreationChatAgent,
+  pendingCreationChatTarget,
+  pendingCreationCodexProviderId,
   pendingCreationChatDraftScopeKey,
   pendingCreationHeldChatMessage,
   type PendingWorktreeCreation
@@ -82,6 +86,17 @@ export default function PendingNativeChatCreation({
     (s) => pendingChatAccountOwner(s, creationId).hostId ?? undefined
   )
   const options = usePendingNativeChatOptions(entry, executionHostId, sourceWorktreeId)
+  const codexProviderId = pendingCreationCodexProviderId(entry)
+  const providerNames = useHostCodexProviderNames(
+    codexProviderId ||
+      entry?.queuedChatMessages?.some((message) => message.targetSelection?.codexProviderId)
+      ? executionHostId
+      : null
+  )
+  const codexProviders = React.useMemo(
+    () => ({ codexProviderId, names: providerNames }),
+    [codexProviderId, providerNames]
+  )
   const appearanceStyle = useNativeChatStoreAppearanceStyle()
   const composerRef = React.useRef<NativeChatComposerHandle>(null)
   const { composerError, reportComposerError } = useNativeChatComposerError(NO_COMMAND_CAUSES)
@@ -122,6 +137,10 @@ export default function PendingNativeChatCreation({
         if (!current || current.status !== 'creating' || current.chatInputHandedOff) {
           return false
         }
+        const targetSelection = pendingCreationChatTarget(current)
+        if (!targetSelection) {
+          return false
+        }
         const images = attachments.map(({ id, path, connectionId }) => ({
           id,
           path,
@@ -137,6 +156,7 @@ export default function PendingNativeChatCreation({
               {
                 id: createNonSecureContextUuid(),
                 text,
+                targetSelection,
                 ...(images.length ? { attachments: images } : {}),
                 ...(request?.skills?.length ? { skills: request.skills } : {})
               }
@@ -199,7 +219,7 @@ export default function PendingNativeChatCreation({
   if (!entry || agent === null) {
     return null
   }
-  const agentLabel = structuredAgentLabel(agent)
+  const agentLabel = structuredAgentLabel(agent, codexProviderId, providerNames)
   const isError = entry.status === 'error'
   const tabId = `${pendingCreationChatDraftScopeKey(creationId)}:tab`
   // Explicit back-outs drop the unsent draft; completion leaves it for the launch to move.
@@ -276,23 +296,25 @@ export default function PendingNativeChatCreation({
                   />
                 )}
               </div>
-              <PendingCreationQueuedMessages
-                creationId={creationId}
-                messages={entry.queuedChatMessages}
-                locked={handedOff}
-                onRemoved={() => composerRef.current?.focus()}
-              />
-              <NativeChatComposer
-                ref={composerRef}
-                terminalTabId={tabId}
-                paneKey={`${tabId}:composer`}
-                draftScopeKey={pendingCreationChatDraftScopeKey(creationId)}
-                targetPtyId={null}
-                agent={agent}
-                structuredTransport={transport}
-                notices={notices}
-                workspacePending
-              />
+              <NativeChatCodexProviders value={codexProviders}>
+                <PendingCreationQueuedMessages
+                  creationId={creationId}
+                  messages={entry.queuedChatMessages}
+                  locked={handedOff}
+                  onRemoved={() => composerRef.current?.focus()}
+                />
+                <NativeChatComposer
+                  ref={composerRef}
+                  terminalTabId={tabId}
+                  paneKey={`${tabId}:composer`}
+                  draftScopeKey={pendingCreationChatDraftScopeKey(creationId)}
+                  targetPtyId={null}
+                  agent={agent}
+                  structuredTransport={transport}
+                  notices={notices}
+                  workspacePending
+                />
+              </NativeChatCodexProviders>
             </SyntaxColorSchemeContext.Provider>
           </div>
         </NativeChatPaneFileDropSurface>

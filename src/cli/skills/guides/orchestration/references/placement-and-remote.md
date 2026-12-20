@@ -25,6 +25,16 @@ ORCAX orchestration worker-start --task <task_id> --on <server> --worktree new-c
 ORCAX orchestration worker-start --task <task_id> --on <server> --worktree new-top-level --repo id:<repoId> --name <name> --agent <agent> --setup run
 ```
 
+For a Third-party Codex worker, choose a provider on the execution host.
+Provider IDs, defaults and model catalogs are specific to each host. Never
+pass credentials in the task or flags. If the server lacks provider support,
+update OrcaX there before starting this worker.
+
+```text
+ORCAX orchestration codex-providers --on <server> --json
+ORCAX orchestration worker-start --on <server> --task <task_id> --worktree new-child --repo id:<repoId> --agent codex-third-party --codex-provider <provider_id>
+```
+
 With `--on`, both `new-child` and `new-top-level` need `--repo` naming a
 project on that server: `id:<repoId>` from that server's `project setups` row
 (see "Which machine" below). `new-child` nests the server's worktree under your

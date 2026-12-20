@@ -1,3 +1,5 @@
+import { readSourceControlHostSettings } from '@/lib/source-control/ai/source-control-host-preferences'
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { useAppStore } from '@/store/index'
 import React, { useCallback, useMemo, useState } from 'react'
 import { RefreshCw, Save, Sparkles, Terminal, TriangleAlert } from 'lucide-react'
@@ -32,7 +34,12 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { toast } from 'sonner'
 import { SourceControlActionVariableChips } from '../../../source-control/SourceControlActionVariableChips'
 import { buildBasePromptPreview } from './text-generation-prompt-preview'
-import { sourceControlTextGenerationDefaultsMatchTarget } from './text-generation-defaults'
+import {
+  sourceControlTextGenerationDefaultsMatchTarget,
+  type SourceControlTextGenerationSaveTarget,
+  sourceControlTextGenerationSaveTargetKey,
+  getDefaultSourceControlTextGenerationSaveTargetKey
+} from './text-generation-defaults'
 import {
   buildCommitMessageGenerationParams,
   type CommitMessageGenerationAgentChoice
@@ -41,17 +48,12 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { runWithFinally } from '@/lib/run-with-finally'
 
-export type SourceControlTextGenerationSaveTarget = {
-  target: SourceControlAiWriteTarget
-  label: string
-  successMessage: string
-}
-
 type SourceControlTextGenerationDialogFormProps = {
   actionId: SourceControlTextActionId
   generateLabel: string
   settings: SourceControlRenderSettings | null
   repo: Pick<Repo, 'id' | 'sourceControlAi' | 'connectionId' | 'executionHostId'> | null
+  discoveryHostKey?: string
   baseParams: ResolvedSourceControlAiGenerationParams | null
   /** Omitted by workspace-less callers (Settings dry-run); `null` means "linked to nothing". */
   linkedIssue?: number | null
@@ -64,26 +66,13 @@ type SourceControlTextGenerationDialogFormProps = {
   ) => Promise<void> | void
 }
 
-export function sourceControlTextGenerationSaveTargetKey(
-  target: SourceControlAiWriteTarget
-): string {
-  return target.type === 'repo' ? `repo:${target.repoId}` : 'global'
-}
-
-export function getDefaultSourceControlTextGenerationSaveTargetKey(
-  saveTargets: SourceControlTextGenerationSaveTarget[]
-): string {
-  const defaultTarget =
-    saveTargets.find((saveTarget) => saveTarget.target.type === 'global') ?? saveTargets[0]
-  return defaultTarget ? sourceControlTextGenerationSaveTargetKey(defaultTarget.target) : 'global'
-}
-
 export function SourceControlTextGenerationDialogForm({
   actionId,
   generateLabel,
   settings,
   repo,
   baseParams,
+  discoveryHostKey,
   linkedIssue,
   saveTargets,
   onGenerate,
@@ -91,7 +80,14 @@ export function SourceControlTextGenerationDialogForm({
   onSaveDefaults
 }: SourceControlTextGenerationDialogFormProps): React.JSX.Element {
   const t = useTranslate()
-  const baseEntries = useMemo(() => buildCommitMessageBaseEntries(actionId), [actionId])
+  const [codexProviderId, setCodexProviderId] = useState(baseParams?.codexProviderId)
+  const baseEntries = useMemo(
+    () =>
+      buildCommitMessageBaseEntries(actionId).map((entry) =>
+        entry.agent === THIRD_PARTY_CODEX ? { ...entry, codexProviderId } : entry
+      ),
+    [actionId, codexProviderId]
+  )
   const { entries, model: pickerModel } = useCommitMessagePickerDetection(
     baseEntries,
     repo ? getRepoExecutionHostId(repo) : 'local',
@@ -120,6 +116,8 @@ export function SourceControlTextGenerationDialogForm({
   const buildParams = (settings: SourceControlRenderSettings | null) =>
     buildCommitMessageGenerationParams({
       agentId,
+      codexProviderId,
+      discoveryHostKey,
       commandTemplate,
       agentArgs,
       baseParams,
@@ -220,7 +218,17 @@ export function SourceControlTextGenerationDialogForm({
       )
       return
     }
-    onGenerate(buildParams(useAppStore.getState().settings) ?? params)
+    const latest = buildParams(readSourceControlHostSettings(useAppStore.getState(), repo))
+    if (!latest && agentId === THIRD_PARTY_CODEX) {
+      setGenerationError(
+        t(
+          'sourceControl.textGeneration.errors.codexProviderUnavailable',
+          'Choose an enabled Third-party Codex provider on the execution host.'
+        )
+      )
+      return
+    }
+    onGenerate(latest ?? params)
     onOpenChange(false)
   }
 
@@ -257,7 +265,8 @@ export function SourceControlTextGenerationDialogForm({
               'auto.components.right.sidebar.SourceControlTextGenerationDialogForm.cce2cbd01d',
               'Choose agent'
             )}
-            onPick={(agent) => {
+            onPick={(agent, draft, entry) => {
+              setCodexProviderId(draft?.codexProviderId ?? entry?.codexProviderId)
               setAgentId(agent)
               setGenerationError(null)
             }}

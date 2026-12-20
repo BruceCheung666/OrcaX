@@ -1,3 +1,5 @@
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { pinnedCodexProviderId } from '../../../../../shared/agent-launch/startup/codex-provider-destination'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
   isAgentSessionCreateAdmissionRefusal,
@@ -78,10 +80,21 @@ export async function askHostCreateSupport(
   worktree: string,
   agent: TuiAgent,
   resumeFrom?: StructuredLaunchResumeAdmission,
-  options?: { signal?: AbortSignal }
+  options?: { signal?: AbortSignal; codexProviderId?: string }
 ): Promise<HostCreateSupport> {
   const signal = options?.signal
   throwIfSignalAborted(signal)
+  const codexProviderId = pinnedCodexProviderId(agent, options?.codexProviderId)
+  if (
+    codexProviderId &&
+    target.kind !== 'local' &&
+    (await structuredAgentSessionHostCapabilityState(
+      target,
+      AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY
+    )) !== 'supported'
+  ) {
+    return { kind: 'declined' }
+  }
   // An older host's strict params reject the field, and one whose capabilities could not be read
   // may be older: both get the plain question, and create still refuses, only later. The answer
   // says which, so only a caller about to act irreversibly withholds it on an unread capability.
@@ -106,7 +119,12 @@ export async function askHostCreateSupport(
       }>(
         target,
         'agentSession.createSupport',
-        { worktree, agent, ...(asksWriters ? { resumeFrom } : {}) },
+        {
+          worktree,
+          agent,
+          ...(codexProviderId ? { codexProviderId } : {}),
+          ...(asksWriters ? { resumeFrom } : {})
+        },
         rpcOptions
       )
       if (support.supported !== true) {
@@ -154,9 +172,10 @@ export async function admitStructuredLaunchOnHost(
   target: RuntimeClientTarget,
   worktree: string,
   agent: TuiAgent,
-  resumeFrom?: StructuredLaunchResumeAdmission
+  resumeFrom?: StructuredLaunchResumeAdmission,
+  codexProviderId?: string
 ): Promise<StructuredLaunchAdmission> {
-  const asked = askHostCreateSupport(target, worktree, agent, resumeFrom).then(
+  const asked = askHostCreateSupport(target, worktree, agent, resumeFrom, { codexProviderId }).then(
     (support): StructuredLaunchAdmission =>
       support.kind === 'unreachable' ? { kind: 'unreachable' } : support
   )

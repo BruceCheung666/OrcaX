@@ -48,6 +48,7 @@ export function openBackgroundDeclinedTerminal(
       ...(built?.freshAgentLaunch ?? args.request.launchInputs),
       submitFollowup: true,
       agent: args.request.agent,
+      codexProviderId: args.request.codexProviderId,
       environmentId: host.environmentId,
       worktreeId: args.worktreeId,
       prompt: heldChatMessage ?? args.request.launchDraftPrompt ?? args.request.quickPrompt,
@@ -169,6 +170,7 @@ export async function openLayoutRefusedWorktreeTerminalFallback(args: {
   const fallback = launchAgentInNewTabWithOutcome({
     agent: args.agent,
     ...args.request.launchInputs,
+    codexProviderId: args.request.codexProviderId,
     worktreeId: args.worktreeId,
     prompt: args.prompt,
     promptDelivery: args.promptDelivery,
@@ -177,6 +179,7 @@ export async function openLayoutRefusedWorktreeTerminalFallback(args: {
       route: 'terminal-tui',
       requestId: args.creationId,
       agent: args.agent,
+      codexProviderId: args.request.codexProviderId,
       worktreeId: args.worktreeId
     })
   })

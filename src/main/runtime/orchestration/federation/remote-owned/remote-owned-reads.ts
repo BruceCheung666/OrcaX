@@ -89,6 +89,13 @@ export async function remoteWorkerShow(runtime: ReadsRuntime, record: RemoteDisp
     worker: {
       dispatchId: record.dispatch_id,
       state: record.worker_state ?? record.status,
+      ...(record.codex_provider_id
+        ? {
+            agent: record.agent,
+            codexProviderId: record.codex_provider_id,
+            startOptions: { agent: record.agent, codexProviderId: record.codex_provider_id }
+          }
+        : {}),
       stage: 'server_record',
       agentTerminalHandle: null,
       worktreeId: null,
@@ -144,6 +151,9 @@ async function remoteWorkerListRow(
     taskId: record.task_id,
     runId: record.run_id,
     workerState: record.worker_state ?? record.status,
+    ...(record.codex_provider_id
+      ? { agent: record.agent, codexProviderId: record.codex_provider_id }
+      : {}),
     dispatchStatus: record.status,
     agentTerminalHandle: null,
     terminalState: null,

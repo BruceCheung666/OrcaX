@@ -36,6 +36,7 @@ export type AgentLaunchTarget =
 export type AgentLaunchReusedTerminal = { handle: string }
 
 export type AgentLaunchIntent = {
+  codexProviderId?: string
   agent: TuiAgent
   target: AgentLaunchTarget
   prompt?: AgentLaunchPrompt
@@ -108,6 +109,7 @@ export type AgentLaunchPromptReceipt = {
 } & AgentLaunchPromptDisposal
 
 export type AgentLaunchResult = {
+  codexProviderId?: string
   outcome: AgentLaunchOutcome
   /** The workspace the agent runs in, resolved or created. */
   worktreeId: string
@@ -264,6 +266,7 @@ function isAgentLaunchPromptDelivery(value: unknown): value is AgentLaunchPrompt
 /** Create payloads cannot carry agent fields that bypass the host's launch router. */
 export const AGENT_LAUNCH_RESERVED_CREATE_FIELDS = [
   'startupAgent',
+  'codexProviderId',
   'startupCommand',
   'startupPrompt',
   'startupDraft',

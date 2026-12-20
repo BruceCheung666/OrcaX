@@ -8,7 +8,8 @@ import { useTabCreateEntryOptions } from './use-tab-create-entry-options'
 import { isTabEntryAbsolutePathLike } from './tab-create-entry-path-validation'
 import {
   matchingAgentLaunchOptions,
-  tabAgentLaunchOptionDisabled
+  tabAgentLaunchOptionDisabled,
+  tabAgentLaunchOptionNeedsSetup
 } from './tab-agent-launch-options'
 import { findMatchingTabCreateMenuOptions } from '../create-menu/tab-create-menu-options'
 import { getActiveOptionId, type ActiveOption } from './tab-create-entry-active-option'
@@ -265,12 +266,17 @@ function TabBarCreateEntrySession({
       return
     }
     if (selectedOption.kind === 'agent') {
+      if (tabAgentLaunchOptionNeedsSetup(selectedOption.option)) {
+        setupSubmenu.change(getActiveOptionId(selectedOption), true)
+        return false
+      }
+      const { agent, codexProviderId } = selectedOption.option
       if (tabAgentLaunchOptionDisabled(selectedOption.option)) {
         return false
       }
       const accepted = onLaunchAgentOption
         ? onLaunchAgentOption(selectedOption.option)
-        : onLaunchAgent?.(selectedOption.option.agent)
+        : onLaunchAgent?.(agent, codexProviderId)
       if (accepted !== false) {
         onDidOpenEntry?.()
       }

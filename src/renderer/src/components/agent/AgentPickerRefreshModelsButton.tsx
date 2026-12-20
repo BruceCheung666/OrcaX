@@ -25,6 +25,7 @@ export function AgentPickerRefreshModelsButton({
   useEffect(() => () => clearTimeout(spin.current), [])
   const { ownerKey } = entry
   if (
+    entry.agent === 'codex-third-party' ||
     !ownerKey ||
     !entry.surfaces.length ||
     entry.catalogRead === 'unsupported' ||

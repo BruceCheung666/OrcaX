@@ -1,4 +1,6 @@
-import { useCallback } from 'react'
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { enabledCodexProviders } from '../agents/mobile-codex-providers'
+import { useCallback, useState } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
 import { Bot } from 'lucide-react-native'
 import { ITEM_ONLY_PARAM } from '../navigation/host-stack-navigation'
@@ -66,31 +68,71 @@ export function useMobileSessionPanelRouteActions(scope: MobileSessionPresentati
   const sendDiffNotesStatusRow = agentStatusRow(
     t('session.usePanelRouteActions.copyNotesHint', 'Copy notes instead')
   )
+  const [providerDelivery, setProviderDelivery] = useState<typeof pendingDiffNotesDelivery>(null)
+  const sendNotes = (option: (typeof createTabAgentOptions)[number], codexProviderId?: string) => {
+    const delivery = pendingDiffNotesDelivery
+    setProviderDelivery(null)
+    setPendingDiffNotesDelivery(null)
+    if (!delivery) {
+      return
+    }
+    void sendDiffNotesToNewAgent(delivery, async () => {
+      await handleCreateTerminal(
+        option.agent,
+        {
+          chatOnly: option.chatOnly,
+          initialPrompt: delivery.prompt,
+          onPromptSent: () => void clearDeliveredDiffComments(delivery.comments)
+        },
+        option.nativeChatDefault,
+        codexProviderId
+      )
+    })
+  }
+  const providerAgent =
+    providerDelivery === pendingDiffNotesDelivery
+      ? createTabAgentOptions.find((option) => option.agent === THIRD_PARTY_CODEX)
+      : undefined
   const sendDiffNotesAgentActions: ActionSheetAction[] =
     pendingDiffNotesDelivery === null
       ? []
       : sendDiffNotesStatusRow
         ? [sendDiffNotesStatusRow]
-        : createTabAgentOptions.map((option) => ({
-            id: `agent:${option.agent}`,
-            label: option.label,
-            hint: t('session.usePanelRouteActions.newSessionHint', 'New agent session'),
-            icon: Bot,
-            onPress: () => {
-              const delivery = pendingDiffNotesDelivery
-              setPendingDiffNotesDelivery(null)
-              if (!delivery) {
-                return
+        : providerAgent
+          ? [
+              {
+                id: 'back',
+                label: t('agents.codexProvider.back', 'Back to agents'),
+                skipAutoClose: true,
+                onPress: () => setProviderDelivery(null)
+              },
+              ...enabledCodexProviders(providerAgent).map((provider) => ({
+                id: provider.id,
+                label: provider.name,
+                hint: provider.model,
+                checked: provider.id === providerAgent.defaultCodexProviderId,
+                onPress: () => sendNotes(providerAgent, provider.id)
+              }))
+            ]
+          : createTabAgentOptions.map((option) => {
+              const chooseProvider = option.agent === THIRD_PARTY_CODEX
+              const missing = chooseProvider && !enabledCodexProviders(option).length
+              return {
+                id: `agent:${option.agent}`,
+                label: option.label,
+                hint: missing
+                  ? t('agents.codexProvider.none', 'No enabled providers')
+                  : chooseProvider
+                    ? t('agents.codexProvider.choose', 'Choose a provider')
+                    : t('session.usePanelRouteActions.newSessionHint', 'New agent session'),
+                icon: Bot,
+                disabled: missing,
+                skipAutoClose: chooseProvider,
+                navigates: chooseProvider,
+                onPress: () =>
+                  chooseProvider ? setProviderDelivery(pendingDiffNotesDelivery) : sendNotes(option)
               }
-              void sendDiffNotesToNewAgent(delivery, async () => {
-                await handleCreateTerminal(option.agent, {
-                  chatOnly: option.chatOnly,
-                  initialPrompt: delivery.prompt,
-                  onPromptSent: () => void clearDeliveredDiffComments(delivery.comments)
-                })
-              })
-            }
-          }))
+            })
 
   const handleSessionContentRowLayout = useCallback((event: LayoutChangeEvent) => {
     const width = Math.round(event.nativeEvent.layout.width)

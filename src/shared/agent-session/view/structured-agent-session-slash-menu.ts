@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../agent-launch/catalog/agent-destination'
 import { getTextDrivenNativeChatCommands } from '../../native-chat/input/commands/native-chat-agent-profiles'
 import type { AgentType } from '../../agent-status/contracts/agent-status-types'
 import {
@@ -82,7 +83,7 @@ export function structuredSessionSlashCommands(
   const modeCommands: SlashCommandSuggestion[] = interactionModeSupported
     ? [
         { name: 'plan', description: 'Switch to Plan mode', orcaOwned: true },
-        ...(agent === 'codex'
+        ...(isCodexAgent(agent)
           ? [{ name: 'default', description: 'Switch to Build mode', orcaOwned: true as const }]
           : [])
       ]

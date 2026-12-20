@@ -1,3 +1,4 @@
+import { prepareDaemonCodexProcess } from './daemon-codex-process'
 import {
   isDaemonRestartInFlight,
   LocalPtyProviderChangedError
@@ -147,19 +148,22 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
     context: DaemonPtySpawnContext,
     historySeedSegments: readonly string[] | null
   ): Promise<CreateOrAttachResult> {
-    const shellRequest = context.attachOnly
-      ? undefined
-      : await resolveWindowsHostShellRequestAsync({
-          shellOverride: context.opts.shellOverride,
-          terminalWindowsPowerShellImplementation:
-            context.opts.terminalWindowsPowerShellImplementation,
-          env: context.opts.env
-        })
+    const { opts } = context
     const requestCreateOrAttach = async (
       historySeed: string | undefined,
       historySeedTransferId: string | undefined
     ): Promise<CreateOrAttachReply> => {
-      const { opts } = context
+      const child = await prepareDaemonCodexProcess(context, this.protocolVersion)
+      const direct = Boolean(child)
+      const shellRequest =
+        context.attachOnly || direct
+          ? undefined
+          : await resolveWindowsHostShellRequestAsync({
+              shellOverride: context.opts.shellOverride,
+              terminalWindowsPowerShellImplementation:
+                context.opts.terminalWindowsPowerShellImplementation,
+              env: context.opts.env
+            })
       if (isHostStoppingOrShuttingDown()) {
         throw new Error('Terminal startup canceled during shutdown')
       }
@@ -175,21 +179,24 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
         rows: context.effectiveRows,
         ...(!context.attachOnly && !context.restoreInfo && opts.cell ? { cell: opts.cell } : {}),
         cwd: context.effectiveCwd,
-        env: opts.env,
-        envToDelete: opts.envToDelete,
-        command: context.attachOnly ? undefined : opts.command,
+        env: child?.env ?? opts.env,
+        envToDelete: child ? undefined : opts.envToDelete,
+        ...(opts.codexProviderId ? { codexProviderId: opts.codexProviderId } : {}),
+        ...(child ? { codexProviderProgram: { program: child.program, args: child.args } } : {}),
+        command: context.attachOnly || direct ? undefined : opts.command,
         ...(!context.attachOnly && opts.startupNotice ? { startupNotice: opts.startupNotice } : {}),
-        startupCommandDelivery: context.attachOnly ? undefined : opts.startupCommandDelivery,
+        startupCommandDelivery:
+          context.attachOnly || direct ? undefined : opts.startupCommandDelivery,
         launchAgent: context.attachOnly ? undefined : opts.launchAgent,
         ...(context.attachOnly && !context.emulateLegacyAttachOnly ? { attachOnly: true } : {}),
         shellOverride: shellRequest?.shellOverride,
-        terminalShellArgs: context.attachOnly ? undefined : opts.terminalShellArgs,
+        terminalShellArgs: context.attachOnly || direct ? undefined : opts.terminalShellArgs,
         terminalWindowsWslDistro: context.attachOnly
           ? undefined
           : (context.wslDistro ?? opts.terminalWindowsWslDistro),
         terminalWindowsPowerShellImplementation:
           shellRequest?.terminalWindowsPowerShellImplementation,
-        shellReadySupported: context.attachOnly ? false : context.shellReadySupported,
+        shellReadySupported: context.attachOnly || direct ? false : context.shellReadySupported,
         ...(!context.attachOnly && context.shellReadyTimeoutMs !== undefined
           ? { shellReadyTimeoutMs: context.shellReadyTimeoutMs }
           : {}),

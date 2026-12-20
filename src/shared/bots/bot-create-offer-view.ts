@@ -252,12 +252,12 @@ function offerLaunchLabels(
  *  else its proposer's. Null when the proposer's is one this build doesn't know. Only a requested
  *  agent is checked, so an older card creates exactly as it always has. */
 export function botCreateOfferAgent(
-  proposal: Pick<BotProposal, 'agent' | 'launch'>,
+  proposal: Pick<BotProposal, 'agent' | 'codexProviderId' | 'launch'>,
   proposer: { name: string; agent: string } | null,
   check: BotOfferAgentCheck,
   agentName: (agent: BotAgent) => string,
   say: BotCreateOfferSay,
-  created?: { agent: string; launch?: BotProposal['launch'] },
+  created?: { agent: string; codexProviderId?: string; launch?: BotProposal['launch'] },
   optionSay: NativeChatSessionOptionSay = sayNativeChatSessionOptionEnglish
 ): BotCreateOfferAgent | null {
   if (proposal.agent) {
@@ -265,7 +265,8 @@ export function botCreateOfferAgent(
     if (!isBotAgent(agent)) {
       return null
     }
-    const name = agentName(agent)
+    const provider = created ? created.codexProviderId : proposal.codexProviderId
+    const name = [agentName(agent), provider].filter(Boolean).join(' · ')
     const { model, effort, summary } = offerLaunchLabels(
       agent,
       created ? created.launch : proposal.launch,
@@ -280,7 +281,11 @@ export function botCreateOfferAgent(
       requested: true,
       create: check.kind,
       label: summary ? `${label} · ${summary}` : label,
-      text: model ? summary : effort ? `${name} · ${effort}` : name,
+      text: model
+        ? [provider, summary].filter(Boolean).join(' · ')
+        : effort
+          ? `${name} · ${effort}`
+          : name,
       warning:
         check.kind === 'unavailable'
           ? say('agentUnavailable', { agent: name, reason: check.reason })

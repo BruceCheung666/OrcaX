@@ -1,0 +1,40 @@
+import { defineMethod, InvalidArgumentError } from '../../core'
+import { isPersonCaller } from '../orchestration/access/worker-approval-access'
+import { CodexProviderRequest } from '../../../../../shared/rpc-contract/agent-launch/codex-provider-params'
+import { manageCodexProviders } from '../../../client/settings/runtime-codex-providers'
+import { AgentLaunchSettingsMutation } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-settings-params'
+
+export const AGENT_LAUNCH_SETTINGS_METHODS = [
+  defineMethod({
+    name: 'settings.getAgentLaunch',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: null,
+    handler: (_params, { runtime }) => ({ settings: runtime.getClientAgentLaunchSettings() })
+  }),
+  defineMethod({
+    name: 'settings.codexProviders',
+    permission: 'settings-write',
+    share: 'not-shared',
+    params: CodexProviderRequest,
+    handler: (params, context) => {
+      if (
+        context.plugin ||
+        !isPersonCaller(context) ||
+        (context.callerScope?.kind === 'runtime-paired' && context.callerScope.browser)
+      ) {
+        throw new InvalidArgumentError('Manage Codex providers from OrcaX Settings.')
+      }
+      return manageCodexProviders(context.runtime.requireStore(), params)
+    }
+  }),
+  defineMethod({
+    name: 'settings.mutateAgentLaunch',
+    permission: 'settings-write',
+    share: 'not-shared',
+    params: AgentLaunchSettingsMutation,
+    handler: async (params, { runtime }) => ({
+      settings: await runtime.mutateClientAgentLaunchSettings(params)
+    })
+  })
+] as const

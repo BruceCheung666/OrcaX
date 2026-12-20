@@ -3,6 +3,10 @@ import type {
   AgentType
 } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import {
+  isCodexAgent,
+  THIRD_PARTY_CODEX
+} from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { isNativeChatSupportedAgent } from '../../../../../../shared/native-chat/native-chat-agent-support'
 import { nativeChatAvailabilityAgent } from '../../../../../../shared/native-chat/native-chat-availability'
 
@@ -19,6 +23,7 @@ export type NativeChatPaneResolutionInput = {
 
 export type NativeChatPaneResolution = {
   agent: AgentType
+  codexProviderId?: string
   sessionId: string | null
   /** Prefer hook paths; recent Claude Code paths can diverge from session ids. */
   transcriptPath: string | null
@@ -30,16 +35,24 @@ export type NativeChatPaneResolution = {
 export function resolveNativeChatSession(
   input: NativeChatPaneResolutionInput
 ): NativeChatPaneResolution | null {
-  const agent = nativeChatAvailabilityAgent({
+  const detected = nativeChatAvailabilityAgent({
     detectedAgent: input.agentStatusEntry?.agentType,
     launchAgent: input.launchAgent,
     resolvedAgent: input.resolvedAgent
   })
+  const agent =
+    isCodexAgent(detected) &&
+    (input.launchAgent === THIRD_PARTY_CODEX || input.agentStatusEntry?.codexProviderId)
+      ? THIRD_PARTY_CODEX
+      : detected
   if (!agent || !isNativeChatSupportedAgent(agent)) {
     return null
   }
   return {
     agent,
+    ...(agent === THIRD_PARTY_CODEX && input.agentStatusEntry?.codexProviderId
+      ? { codexProviderId: input.agentStatusEntry.codexProviderId }
+      : {}),
     sessionId: input.agentStatusEntry?.providerSession?.id ?? null,
     transcriptPath: input.agentStatusEntry?.providerSession?.transcriptPath ?? null,
     ptyId: input.ptyId,

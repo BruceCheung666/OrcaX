@@ -284,6 +284,7 @@ async function readLocalWorkerOutput(
     runtime,
     dispatchId: params.dispatch,
     terminalHandle: liveHandle,
+    startOptions: worker?.start_options,
     workerState: worker?.state ?? 'unsupervised',
     terminalStatus:
       observation.status === 'exited'

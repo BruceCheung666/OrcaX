@@ -11,6 +11,7 @@ export async function deliverCreatedWebRuntimeAgentSessionPrompt(
   created: CreatedWebRuntimeSessionTerminal,
   args: {
     agent: TuiAgent
+    codexProviderId?: string
     rendererTabId?: string
     beforePaste?: () => boolean
     launchPty?: Promise<string | null>
@@ -34,6 +35,7 @@ export async function deliverCreatedWebRuntimeAgentSessionPrompt(
       tabId,
       content: args.promptAfterReady,
       agent: args.agent,
+      codexProviderId: args.codexProviderId,
       submit: args.submitPrompt === true,
       forcePaste: args.forcePromptPaste === true,
       beforePaste: args.beforePaste,
@@ -44,6 +46,7 @@ export async function deliverCreatedWebRuntimeAgentSessionPrompt(
     seedNativeChatLaunchDraftForAgentTab({
       tabId,
       agent: args.agent,
+      codexProviderId: args.codexProviderId,
       text: args.launchDraft
     })
   }

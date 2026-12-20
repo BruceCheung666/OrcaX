@@ -1,3 +1,5 @@
+import { CodexProviderError } from '../../../../shared/agent-accounts/codex/codex-provider-errors'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { sharedCodexServerPool } from '../../app-server/shared-servers/codex-shared-server-pool'
 import { waitForConfirmedCodexThreadUnload } from '../../app-server/codex-thread-closings'
 import { KeptProviderRelayUnreachableError } from '../../../provider-relay/app-provider-relays'
@@ -24,11 +26,13 @@ import {
 // follows the selection, as Claude chats do.
 
 import {
+  accountCodexProviderId,
   agentSessionAccountHomesEqual,
   requireLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
+  structuredCodexHome,
   verifyCodexLaunchAccountBinding,
   type CodexPreparedLaunchAccount
 } from './codex-structured-launch-account'
@@ -159,7 +163,14 @@ export function codexStructuredLaunchPart(
 ): StructuredAgentLaunchPartResolver<CodexStructuredLaunch> {
   return async (basis) => {
     const { record } = basis
-    const recordHome = requireLegacyAgentSessionAccountHome(record.accountHome)
+    const codexProviderId = accountCodexProviderId(record.accountHome)
+    if (
+      (record.provider === THIRD_PARTY_CODEX) !== (codexProviderId !== undefined) ||
+      record.codexProviderId !== codexProviderId
+    ) {
+      throw new CodexProviderError('unavailable')
+    }
+    const recordHome = structuredCodexHome(record.accountHome)
     const { command, prefixArgs, configuredProgram } = await resolveCodexStructuredInvocation({
       ...(deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
       refreshEnvironmentAfterMiss: basis.refreshAfterMissingProgram,
@@ -174,7 +185,9 @@ export function codexStructuredLaunchPart(
     const model = record.options?.model
     const visuals = await basis.visuals()
     const launchDirectory = await basis.launchDirectory()
-    const preparedSelection = await deps.prepareLaunchAccountHome?.(record, launchDirectory)
+    const preparedSelection = codexProviderId
+      ? null
+      : await deps.prepareLaunchAccountHome?.(record, launchDirectory)
     const preparedAccount: CodexPreparedLaunchAccount | null =
       preparedSelection && 'home' in preparedSelection ? preparedSelection : null
     const selectedHome: AgentSessionAccountHome | null | undefined = preparedAccount
@@ -182,12 +195,12 @@ export function codexStructuredLaunchPart(
       : preparedSelection && !('home' in preparedSelection)
         ? preparedSelection
         : null
-    const accountHome = selectedHome
-      ? requireLegacyAgentSessionAccountHome(selectedHome)
+    const accountHomePath = selectedHome
+      ? requireLegacyAgentSessionAccountHome(selectedHome).path
       : recordHome
-    const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
+    const codexHome = accountHomePath || environment?.CODEX_HOME || getSystemCodexHomePath()
     const launchAccount = verifyCodexLaunchAccountBinding(preparedAccount, codexHome)
-    const placed = codexPooledRunOf(record.sessionId)
+    const placed = codexProviderId ? null : codexPooledRunOf(record.sessionId)
     const kept =
       placed !== null &&
       (basis.start
@@ -216,8 +229,8 @@ export function codexStructuredLaunchPart(
       }
       await moveCodexThreadIntoAccountHome({
         threadId: resumeThreadId,
-        fromHome: recordHome.path,
-        toHome: accountHome.path
+        fromHome: recordHome,
+        toHome: accountHomePath
       })
     }
     const linkedSkills = await basis.linkedSkills()
@@ -227,7 +240,9 @@ export function codexStructuredLaunchPart(
     // Codex merges a same-named server from Orca into one of its own, so that one runs alone.
     // Its tools may take the daemon's front unless the run is kept on a shared server, which has
     // none; a launch given one runs on its own relayed app-server even with sharing on (opener).
-    const offered = await basis.toolServers(!configuredProgram && !kept && !basis.start?.passive)
+    const offered = await basis.toolServers(
+      !codexProviderId && !configuredProgram && !kept && !basis.start?.passive
+    )
     const tools = await deliverHostMcpServers(record.sessionId, 'Codex', offered, async () => [
       ...(await agentOwnMcpServerNames(
         'codex',
@@ -271,7 +286,8 @@ export function codexStructuredLaunchPart(
         ...(tools.appBound ? { appBoundGrants: true as const } : {}),
         // Before the user's args: a later -c table replaces this one, so their hooks.state wins.
         args: [...prefixArgs, ...codexOrcaHooksOffArgs(codexHome), ...args, 'app-server'],
-        codexHome: accountHome.path,
+        codexHome: accountHomePath,
+        ...(codexProviderId ? { codexProviderId } : {}),
         launchAccount,
         resumeThreadId,
         ...(supersedeIfUnsaved ? { supersedeIfUnsaved } : {}),
@@ -301,7 +317,7 @@ export function codexStructuredLaunchPart(
       },
       env: withNativeChatVisualsEnv(
         withSessionMcpToolsEnv(
-          { ...environment, ...(accountHome.path ? { CODEX_HOME: accountHome.path } : {}) },
+          { ...environment, ...(accountHomePath ? { CODEX_HOME: accountHomePath } : {}) },
           tools
         ),
         visuals

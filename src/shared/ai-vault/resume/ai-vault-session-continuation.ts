@@ -1,3 +1,5 @@
+import { validAiVaultProviderBinding } from '../contracts/ai-vault-provider-binding'
+import { pinnedCodexProviderId } from '../../agent-launch/startup/codex-provider-destination'
 import type { AgentSessionContinuationRequest } from '../../agent-session/conversation-context/agent-session-continuation'
 import type { AiVaultSession, AiVaultSessionPreviewMessage } from '../contracts/ai-vault-types'
 import { isAiVaultDatabaseSession } from '../contracts/ai-vault-session-handoff'
@@ -10,10 +12,14 @@ export function canContinueAiVaultSessionInNewSession(
 ): boolean {
   return Boolean(
     targetWorktreeId &&
+    validAiVaultProviderBinding(session.agent, session.codexProviderId, session.accountHome) &&
     // Only its chat holds the conversation, so the hand-off starts from that chat instead.
     !isCursorAcpSessionRow(session) &&
     // A database row's host saves its conversation when Hand Off opens, even with no preview text.
     (isAiVaultDatabaseSession(session) ||
+      (session.agent === 'codex-third-party' &&
+        session.filePath &&
+        !isOrcaJournalSessionPath(session.filePath)) ||
       vaultTranscriptPath(session) ||
       session.previewMessages.some((message) => message.text.trim()))
   )
@@ -22,7 +28,7 @@ export function canContinueAiVaultSessionInNewSession(
 /** The History row fields a hand-off reads; a phone sends exactly these to its host. */
 export type AiVaultContinuationSession = Pick<
   AiVaultSession,
-  'agent' | 'title' | 'cwd' | 'filePath' | 'lastUserPrompt'
+  'agent' | 'codexProviderId' | 'title' | 'cwd' | 'filePath' | 'lastUserPrompt'
 > & { previewMessages: readonly Pick<AiVaultSessionPreviewMessage, 'role' | 'text'>[] }
 
 export type AiVaultSessionContinuationTarget = {
@@ -38,10 +44,12 @@ export function prepareAiVaultSessionContinuation(
   }
 ): AgentSessionContinuationRequest {
   const { session, targetWorktreeId, targetWorkspacePath } = args
+  const codexProviderId = pinnedCodexProviderId(session.agent, session.codexProviderId)
   return {
     source: {
       capturedText: previewTranscript(session),
       sourceAgent: session.agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       sourceTitle: session.title,
       sourceWorkingDirectory: session.cwd,
       transcriptPath: args.savedTranscriptPath ?? vaultTranscriptPath(session),
@@ -69,8 +77,9 @@ function previewTranscript(session: AiVaultContinuationSession): string {
 }
 
 function vaultTranscriptPath(session: Pick<AiVaultSession, 'agent' | 'filePath'>): string | null {
-  // These rows name an account-wide database; handing that path over would expose every conversation in it.
+  // Hand off only a host-validated provider path or a single-conversation database snapshot.
   if (
+    session.agent === 'codex-third-party' ||
     isAiVaultDatabaseSession(session) ||
     isCursorAcpSessionRow(session) ||
     isOrcaJournalSessionPath(session.filePath)

@@ -1,3 +1,4 @@
+import { isCodexAgent, THIRD_PARTY_CODEX } from '../catalog/agent-destination'
 import { getAgentSessionOptionLaunchCatalog } from '../../agent-session/options/agent-session-option-catalog'
 import type { SessionOptionDescriptor } from '../../native-chat/input/native-chat-session-options'
 import { tokenizeStartupCommand } from '../startup/tui-agent-startup-shell'
@@ -20,7 +21,7 @@ export function codexChatPickDefaults(
 ): Record<string, string> {
   const model = draft.choices.model
   if (
-    entry.agent !== 'codex' ||
+    !isCodexAgent(entry.agent) ||
     !model ||
     entry.textGeneration ||
     entry.structuredDefaultsPending ||
@@ -28,6 +29,16 @@ export function codexChatPickDefaults(
     draft.delegated?.includes('model')
   ) {
     return {}
+  }
+  if (entry.agent === THIRD_PARTY_CODEX) {
+    const listed =
+      entry.catalog.origin === 'unknown'
+        ? undefined
+        : entry.catalog.models.find((row) => row.id === model)
+    return listed?.defaultEffort &&
+      (options?.ignoreEffortDelegation || !draft.delegated?.includes('effort'))
+      ? { effort: listed.defaultEffort }
+      : {}
   }
   const chatDraft: AgentPickerDraft = { ...draft, surface: 'chat' }
   // Chat launches read saved Settings Arguments on the host, never the terminal-lane draft.arguments.

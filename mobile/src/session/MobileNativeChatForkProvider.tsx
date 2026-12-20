@@ -1,3 +1,4 @@
+import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useHostProtocolGates } from '../components/host-connection/host-protocol-gates-context'
 import { saveMobileClipboardImageAsTempFile } from '../files/attachments/mobile-clipboard-image'
@@ -106,6 +107,7 @@ export function MobileNativeChatForkProvider({
 }): React.JSX.Element {
   const { client, nativeChatController: chat, openNativeSession, worktreeId } = controller
   const { statusPending } = useHostProtocolGates()
+  const executionHost = useWorkspaceExecutionHost()
   const tab = controller.activeSessionTab
   const draftTarget =
     tab?.type === 'agent-session'
@@ -120,23 +122,39 @@ export function MobileNativeChatForkProvider({
   })
   useLayoutEffect(() => {
     if (
-      applyQueuedMobileCreatedSessionDraft(controller.hostId, worktreeId, draftTarget, tab?.id) ===
-      'blocked'
+      applyQueuedMobileCreatedSessionDraft(
+        controller.hostId,
+        worktreeId,
+        draftTarget,
+        tab?.id,
+        executionHost
+      ) === 'blocked'
     ) {
       latestController.current.showToast(mobileCreatedChatDraftBlockedMessage(), 3500)
     }
-  }, [controller.hostId, worktreeId, draftTarget, tab?.id])
+  }, [controller.hostId, worktreeId, draftTarget, tab?.id, executionHost])
   const createFork = useCallback(
     (agent: TuiAgent, forkFrom: StructuredAgentSessionForkSource) =>
-      forkMobileStructuredChat(latestController.current, agent, forkFrom),
-    []
+      forkMobileStructuredChat(
+        latestController.current,
+        agent,
+        forkFrom,
+        chat.nativeChatCodexProviderId
+      ),
+    [chat.nativeChatCodexProviderId]
   )
   const createNewChat = useCallback(
     (agent: TuiAgent, msg: NativeChatMessage, onCopy?: (text: string) => void) => {
       const c = latestController.current
-      return startMobileChatWithMessage(c, agent, () => prepareMessageDraft(c, msg), onCopy)
+      return startMobileChatWithMessage(
+        { ...c, chatExecutionHost: executionHost },
+        agent,
+        () => prepareMessageDraft(c, msg),
+        onCopy,
+        chat.nativeChatCodexProviderId
+      )
     },
-    []
+    [chat.nativeChatCodexProviderId, executionHost]
   )
   const fork = useMobileNativeChatFork({
     client,

@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { validSessionDestination } from '../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { supportsCodexProviders } from '../../../agents/mobile-codex-providers'
 import { SquareTerminal } from 'lucide-react-native'
 import type { ActionSheetAction } from '../../../components/sheets/ActionSheetModal'
 import type { Translate } from '../../../i18n/mobile-i18n'
@@ -12,6 +15,7 @@ export function canOfferMobileNativeChatCliFork(args: {
 }): boolean {
   return (
     args.workspaceOnPairedHost &&
+    (args.agent !== THIRD_PARTY_CODEX || supportsCodexProviders(args.hostCapabilities)) &&
     agentForksConversations(args.agent) &&
     args.hostCapabilities?.includes(SESSION_TABS_CHAT_FORK_CLI_RUNTIME_CAPABILITY) === true
   )
@@ -19,7 +23,7 @@ export function canOfferMobileNativeChatCliFork(args: {
 
 export function getMobileNativeChatCliForkActions(args: {
   controller: Pick<MobileSessionController, 'client' | 'hostCapabilities' | 'handleCreateTerminal'>
-  tab: { sessionId: string; agent: string } | null
+  tab: { sessionId: string; agent: string; codexProviderId?: string } | null
   workspaceOnPairedHost: boolean
   t: Translate
 }): ActionSheetAction[] {
@@ -28,6 +32,7 @@ export function getMobileNativeChatCliForkActions(args: {
   if (
     !client ||
     !tab ||
+    !validSessionDestination(tab.agent, tab.codexProviderId) ||
     !canOfferMobileNativeChatCliFork({
       agent: tab.agent,
       hostCapabilities,
@@ -43,9 +48,14 @@ export function getMobileNativeChatCliForkActions(args: {
       label: args.t('session.nativeChatCliFork.continueInTerminal', 'Continue in terminal'),
       icon: SquareTerminal,
       onPress: () => {
-        void handleCreateTerminal(undefined, {
-          sourceChatFork: { sessionId: tab.sessionId, agent: tab.agent }
-        })
+        void handleCreateTerminal(
+          undefined,
+          {
+            sourceChatFork: { sessionId: tab.sessionId, agent: tab.agent }
+          },
+          undefined,
+          tab.codexProviderId
+        )
       }
     }
   ]

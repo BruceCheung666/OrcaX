@@ -71,9 +71,12 @@ function getOptionalDayFlag(flags: Map<string, string | boolean>): number | unde
 }
 
 export function getProviderFlag(flags: Map<string, string | boolean>): TuiAgent {
-  const provider = getRequiredStringFlag(flags, 'provider')
-  if (!isTuiAgent(provider)) {
-    throw new RuntimeClientError('invalid_argument', `Unknown provider: ${provider}`)
+  const provider = getOptionalProviderFlag(flags)
+  if (!provider) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'Pass --agent or --provider for a project automation.'
+    )
   }
   return provider
 }
@@ -81,10 +84,13 @@ export function getProviderFlag(flags: Map<string, string | boolean>): TuiAgent 
 export function getOptionalProviderFlag(
   flags: Map<string, string | boolean>
 ): TuiAgent | undefined {
-  const provider = getOptionalStringFlag(flags, 'provider')
-  if (provider === undefined) {
+  if (flags.has('agent') && flags.has('provider')) {
+    throw new RuntimeClientError('invalid_argument', 'Choose one of --agent and --provider.')
+  }
+  if (!flags.has('agent') && !flags.has('provider')) {
     return undefined
   }
+  const provider = getRequiredStringFlag(flags, flags.has('agent') ? 'agent' : 'provider')
   if (!isTuiAgent(provider)) {
     throw new RuntimeClientError('invalid_argument', `Unknown provider: ${provider}`)
   }

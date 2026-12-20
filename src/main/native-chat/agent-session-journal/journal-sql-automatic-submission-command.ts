@@ -1,7 +1,10 @@
 import { checkpointJournalRequestEvents } from './journal-writer-request-events'
 import type Database from '../../sqlite/sync-database'
 import { structuredMessageSteeringOptionsDiffer } from '../../../shared/agent-session/options/codex-message-compiler'
-import { queuedCardTurnOptions } from '../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import {
+  providerBoundPick,
+  queuedCardTurnOptions
+} from '../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import type { JournalAutomaticSubmissionResult } from './journal-automatic-submission'
 import { selectJournalAutomaticSubmission } from './journal-domain-automatic-selection'
@@ -71,6 +74,7 @@ export function applyJournalSqlAutomaticSubmissionCommand(
   const effectiveCardOptions = card
     ? queuedCardTurnOptions(card, selection.cardPicksApply === true, {
         provider: selection.provider ?? selection.picks?.owner,
+        codexProviderId: selection.picks?.codexProviderId,
         providerSwitchedAtFence: selection.providerSwitchedAtFence
       })
     : undefined
@@ -122,7 +126,9 @@ export function applyJournalSqlAutomaticSubmissionCommand(
           body: card.body,
           payloadFingerprint: card.fingerprint,
           ...(effectiveCardOptions !== undefined ? { options: effectiveCardOptions } : {}),
-          ...(selection.cardPicksApply && card.targetSelection
+          ...(card.targetSelection &&
+          (selection.cardPicksApply ||
+            providerBoundPick(selection.provider ?? selection.picks?.owner, card.targetSelection))
             ? { targetSelection: card.targetSelection }
             : {})
         }

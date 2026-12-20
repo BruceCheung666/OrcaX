@@ -1,3 +1,4 @@
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   AI_VAULT_ANTIGRAVITY_SESSION_TITLES_RUNTIME_CAPABILITY,
   AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY
@@ -25,7 +26,7 @@ import type { AiVaultTitleRequest } from './ai-vault-tab-title-requests'
 import { collectAgentPaneConversations } from '../../identity/pane-agent-conversations'
 
 export function aiVaultTitleRequestKey(request: AiVaultTitleRequest): string {
-  return `${request.tabId}\0${request.paneKey}\0${request.executionHostId}\0${request.agent}\0${request.providerSession.id}\0${request.providerSession.transcriptPath ?? ''}`
+  return `${request.tabId}\0${request.paneKey}\0${request.executionHostId}\0${request.agent}\0${request.codexProviderId ?? ''}\0${request.providerSession.id}\0${request.providerSession.transcriptPath ?? ''}`
 }
 
 function runtimeHasCapability(
@@ -56,12 +57,15 @@ export function supportsSessionTitleRefresh(
   )
 }
 
-/** Older paired hosts reject `antigravity` in `aiVault.resolveSessionTitles`; skip until advertised. */
+/** A single unknown agent would invalidate the whole title batch on an older host. */
 export function supportsAiVaultTitleRequest(
   statuses: RuntimeStatuses,
   request: AiVaultTitleRequest
 ): boolean {
-  if (request.agent !== 'antigravity' || request.executionHostId === 'local') {
+  if (
+    (request.agent !== 'antigravity' && request.agent !== 'codex-third-party') ||
+    request.executionHostId === 'local'
+  ) {
     return true
   }
   return (
@@ -69,7 +73,9 @@ export function supportsAiVaultTitleRequest(
     runtimeHasCapability(
       statuses,
       request.executionHostId.slice(8),
-      AI_VAULT_ANTIGRAVITY_SESSION_TITLES_RUNTIME_CAPABILITY
+      request.agent === 'codex-third-party'
+        ? AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY
+        : AI_VAULT_ANTIGRAVITY_SESSION_TITLES_RUNTIME_CAPABILITY
     )
   )
 }
@@ -87,16 +93,18 @@ export function changedTitleRefreshHosts(
   for (const environmentId of new Set([...current.keys(), ...prior.keys()])) {
     if (
       current.get(environmentId) !== prior.get(environmentId) &&
-      (runtimeHasCapability(
-        current,
-        environmentId,
-        AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY
-      ) !==
+      (runtimeHasCapability(current, environmentId, AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY) !==
+        runtimeHasCapability(prior, environmentId, AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY) ||
         runtimeHasCapability(
-          prior,
+          current,
           environmentId,
           AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY
-        ) ||
+        ) !==
+          runtimeHasCapability(
+            prior,
+            environmentId,
+            AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY
+          ) ||
         runtimeHasCapability(
           current,
           environmentId,
@@ -211,6 +219,7 @@ export function titleRefreshInterval(
 ): number {
   const missing =
     stored?.agent !== request.agent ||
+    stored.codexProviderId !== request.codexProviderId ||
     stored.sessionId !== request.providerSession.id ||
     !stored.title.trim()
   return missing || supportsSessionTitleRefresh(statuses, request) ? 20_000 : 5 * 60_000

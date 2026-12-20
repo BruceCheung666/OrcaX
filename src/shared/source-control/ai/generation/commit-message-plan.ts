@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
+import { planCodexProviderTextGeneration, type CodexTextOptions } from './codex-provider-text-plan'
 import {
   generationArgumentText,
   generationOptionTokens,
@@ -21,6 +23,7 @@ import { planCustomCommand, type CommandTemplateBackslash } from './commit-messa
 import {
   KIMI_VALUE_OPTIONS,
   findRecipeOption,
+  insertAdditionalAgentArgs,
   planAdditionalAgentArgs,
   compactRecipeOptions
 } from './commit-message-generation-options'
@@ -41,6 +44,8 @@ import { buildAntigravityGenerationInput } from '../../../text-generation/output
 
 export type CommitMessagePlanInput = {
   agentId: TuiAgent | 'custom'
+  codexProviderId?: string
+  codexProviderHostKey?: string
   /** Default POSIX escapes; use literal backslashes only for known native-Windows execution, where they separate paths (#11375). */
   backslash?: CommandTemplateBackslash
   model: string
@@ -53,6 +58,8 @@ export type CommitMessagePlanInput = {
 }
 
 export type CommitMessagePlan<Argument = string> = {
+  codexProviderId?: string
+  codexTextOptions?: CodexTextOptions
   binary: string
   args: Argument[]
   /** Non-null when the prompt should be piped via stdin. */
@@ -79,44 +86,17 @@ export type CommitMessagePlanResult =
 
 const DEFAULT_SINGLETON_OPTIONS: readonly (readonly string[])[] = [['--model']]
 
-function insertAdditionalAgentArgs(args: {
-  baseArgs: GenerationArgument[]
-  agentArgs: GenerationArgument[]
-  promptDelivery: 'argv' | 'stdin' | 'file'
-  prompt?: GenerationArgument
-  /** Built-in argv, whose `--` before the prompt ends options; a custom `--` may pass args through a wrapper. */
-  builtIn?: boolean
-}): GenerationArgument[] {
-  if (!args.agentArgs.length) {
-    return args.baseArgs
-  }
-  const promptPlaceholderIndex = args.baseArgs.lastIndexOf('{prompt}')
-  if (promptPlaceholderIndex !== -1) {
-    const merged = [...args.baseArgs]
-    merged.splice(promptPlaceholderIndex, 0, ...args.agentArgs)
-    return merged
-  }
-  if (
-    args.promptDelivery === 'argv' &&
-    args.prompt !== undefined &&
-    generationArgumentText(args.prompt).length > 0 &&
-    args.baseArgs.at(-1) === args.prompt
-  ) {
-    const insertAt = args.builtIn && args.baseArgs.at(-2) === '--' ? -2 : -1
-    return [
-      ...args.baseArgs.slice(0, insertAt),
-      ...args.agentArgs,
-      ...args.baseArgs.slice(insertAt)
-    ]
-  }
-  return [...args.baseArgs, ...args.agentArgs]
-}
-
 export function planCommitMessageGeneration(
   input: CommitMessagePlanInput,
   prompt: string,
   options: ClaudeGenerationArgOptions = {}
 ): CommitMessagePlanResult {
+  if (input.agentId === THIRD_PARTY_CODEX) {
+    return planCodexProviderTextGeneration(input, prompt)
+  }
+  if (input.codexProviderId !== undefined || input.codexProviderHostKey !== undefined) {
+    return { ok: false, ...textGenerationFailure('codexProviderUnavailable') }
+  }
   if (isCustomAgentId(input.agentId)) {
     const command = input.customAgentCommand?.trim() ?? ''
     if (!command) {

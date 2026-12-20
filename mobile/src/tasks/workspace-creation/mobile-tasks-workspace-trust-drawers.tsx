@@ -169,7 +169,10 @@ export function renderMobileTasksSetupTrustDrawer(model: ConnectionPresentationM
                   setupPrompt.noteOverride,
                   setupPrompt.baseBranchOverride,
                   setupPrompt.branchNameOverride,
-                  setupPrompt.sparseCheckoutOverride
+                  setupPrompt.sparseCheckoutOverride,
+                  undefined,
+                  setupPrompt.codexProviderId,
+                  setupPrompt.providerHostKey
                 )
               }
             />
@@ -188,7 +191,10 @@ export function renderMobileTasksSetupTrustDrawer(model: ConnectionPresentationM
                   setupPrompt.noteOverride,
                   setupPrompt.baseBranchOverride,
                   setupPrompt.branchNameOverride,
-                  setupPrompt.sparseCheckoutOverride
+                  setupPrompt.sparseCheckoutOverride,
+                  undefined,
+                  setupPrompt.codexProviderId,
+                  setupPrompt.providerHostKey
                 )
               }
             />
@@ -224,7 +230,9 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
       prompt.baseBranchOverride,
       prompt.branchNameOverride,
       prompt.sparseCheckoutOverride,
-      { setup, hostedStartPoint: prompt.hostedStartPoint }
+      { setup, hostedStartPoint: prompt.hostedStartPoint },
+      prompt.codexProviderId,
+      prompt.providerHostKey
     )
   const approve = (alwaysTrust: boolean) => {
     const prompt = orcaYamlTrustPrompt

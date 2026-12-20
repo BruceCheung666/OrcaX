@@ -26,7 +26,7 @@ export function agentModelCatalogFingerprint(identity: AgentModelCatalogIdentity
   const parts = account
     ? isLegacyAgentSessionAccountHome(account)
       ? [account.variable, account.path]
-      : [account.kind, account.locator]
+      : [account.kind, account.kind === 'opencode' ? account.locator : account.codexProviderId]
     : [identity.accountHomeVariable, identity.accountHomePath]
   return createHash('sha256')
     .update(

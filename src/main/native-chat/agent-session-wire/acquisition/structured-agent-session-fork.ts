@@ -1,3 +1,5 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { accountCodexProviderFields } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
   admitStructuredAgentSessionFork,
   type StructuredAgentSessionForkInput
@@ -40,6 +42,7 @@ export async function prepareStructuredAgentSessionFork(
     location: input.location,
     provider: input.agent,
     agent: input.agent,
+    ...accountCodexProviderFields(record.accountHome),
     accountHome: record.accountHome,
     runtimeKind: 'native' as const,
     options: {
@@ -84,6 +87,7 @@ export async function prepareStructuredAgentSessionFork(
       workspaceId: record.location.workspaceId,
       hostId: record.location.executionHostId,
       agent: input.agent,
+      ...accountCodexProviderFields(record.accountHome),
       providerHandle: sourceHead.handle
     },
     targetSessionId: input.envelope.sessionId,
@@ -116,18 +120,20 @@ export async function prepareStructuredAgentSessionFork(
   requireUnownedStructuredAgentSessionAdoption({
     host,
     agent: input.agent,
+    ...accountCodexProviderFields(record.accountHome),
     providerSessionId: copy.sessionId,
     selfSessionId: input.envelope.sessionId
   })
   const providerHandle = {
     transport: metadata.definition.handleTransport,
     agent: input.agent,
+    ...accountCodexProviderFields(record.accountHome),
     nativeId: transcriptImport.handleNamesTranscript ? copy.filePath! : copy.sessionId,
     ...(copy.resumeCursor ? { resumeCursor: copy.resumeCursor } : {})
   }
   const prepared = await host.deps.journalDatabase.prepareForkCopy({
     source: proof,
-    ...(input.agent === 'codex'
+    ...(isCodexAgent(input.agent)
       ? { sourceThreadId: providerSessionId, childThreadId: copy.sessionId }
       : {})
   })

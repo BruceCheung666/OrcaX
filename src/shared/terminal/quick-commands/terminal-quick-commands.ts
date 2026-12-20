@@ -1,3 +1,8 @@
+import {
+  parseRoutableExecutionHostId,
+  type ExecutionHostId
+} from '../../execution-host/execution-host'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { isTuiAgent, TUI_AGENT_CONFIG } from '../../agent-launch/catalog/tui-agent-config'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 import type {
@@ -67,7 +72,19 @@ export function getTerminalQuickCommandBody(command: TerminalQuickCommand): stri
   return isTerminalAgentQuickCommand(command) ? command.prompt : command.command
 }
 
+export function isQuickCommandExecutionHostId(value: unknown): value is ExecutionHostId {
+  return typeof value === 'string' && parseRoutableExecutionHostId(value)?.id === value
+}
+
 export function isTerminalQuickCommandComplete(command: TerminalQuickCommand): boolean {
+  if (
+    isTerminalAgentQuickCommand(command) &&
+    command.agent === 'codex-third-party' &&
+    (!isCodexProviderId(command.codexProviderId) ||
+      !isQuickCommandExecutionHostId(command.executionHostId))
+  ) {
+    return false
+  }
   return command.label.trim().length > 0 && getTerminalQuickCommandBody(command).trim().length > 0
 }
 
@@ -127,6 +144,12 @@ export function normalizeTerminalQuickCommands(input: unknown): TerminalQuickCom
         ...base,
         action: 'agent-prompt',
         agent: agentId,
+        ...(agentId === 'codex-third-party' && isCodexProviderId(record.codexProviderId)
+          ? { codexProviderId: record.codexProviderId }
+          : {}),
+        ...(agentId === 'codex-third-party' && isQuickCommandExecutionHostId(record.executionHostId)
+          ? { executionHostId: record.executionHostId }
+          : {}),
         prompt: hasPrompt ? String(record.prompt).trimEnd() : ''
       })
     } else {
@@ -180,7 +203,18 @@ function isNormalizedTerminalQuickCommand(value: unknown, expected: TerminalQuic
   }
   if (isTerminalAgentQuickCommand(expected)) {
     return (
-      hasExactKeys(command, ['id', 'label', 'action', 'agent', 'prompt', 'scope']) &&
+      hasExactKeys(command, [
+        'id',
+        'label',
+        'action',
+        'agent',
+        'prompt',
+        'scope',
+        ...(expected.codexProviderId ? ['codexProviderId'] : []),
+        ...(expected.executionHostId ? ['executionHostId'] : [])
+      ]) &&
+      command.codexProviderId === expected.codexProviderId &&
+      command.executionHostId === expected.executionHostId &&
       command.action === 'agent-prompt' &&
       command.agent === expected.agent &&
       command.prompt === expected.prompt

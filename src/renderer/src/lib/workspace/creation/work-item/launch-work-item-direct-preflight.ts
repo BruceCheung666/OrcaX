@@ -4,7 +4,14 @@ import {
   resolveStartupShell
 } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { readAgentLaunchPreferencesForWorkspace } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
+import {
+  bindAgentDestination,
+  THIRD_PARTY_CODEX
+} from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import {
+  ensureAgentLaunchPreferences,
+  readAgentLaunchPreferencesForWorkspace
+} from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import { useAppStore } from '@/store/index'
 import {
   ensureDetectedAgentsForRepo,
@@ -81,6 +88,7 @@ export function resolveDirectLaunchOwnerRow(
 export async function planDirectWorkItemLaunch(args: {
   requestId: string
   prospectiveAgent: TuiAgent | null
+  codexProviderId?: string
   projectContext?: ProjectLaunchContext
   repoId: string
   repoOwnerHostId: ExecutionHostId
@@ -104,15 +112,26 @@ export async function planDirectWorkItemLaunch(args: {
   const chatSessionOptions = args.launchInputs
     ? args.launchInputs.chatSessionOptions
     : args.chatSessionOptions
+  const workspace = {
+    kind: projectContext?.workspaceKind ?? 'git-worktree',
+    repoId: args.repoId,
+    executionHostId: args.repoOwnerHostId,
+    ...(projectContext ? { executionContext: projectContext.executionContext } : {})
+  } as const
+  const preferences =
+    prospectiveAgent === THIRD_PARTY_CODEX
+      ? await ensureAgentLaunchPreferences(useAppStore.getState(), workspace)
+      : {}
   const request: AgentSessionLaunchRequest = {
     requestId: args.requestId,
-    agent: prospectiveAgent,
-    workspace: {
-      kind: projectContext?.workspaceKind ?? 'git-worktree',
-      repoId: args.repoId,
-      executionHostId: args.repoOwnerHostId,
-      ...(projectContext ? { executionContext: projectContext.executionContext } : {})
-    },
+    ...bindAgentDestination(
+      preferences,
+      prospectiveAgent,
+      args.codexProviderId ??
+        args.launchInputs?.codexProviderId ??
+        args.launchChoice?.codexProviderId
+    ),
+    workspace,
     prompt: args.draftContent,
     promptDelivery: args.promptDelivery,
     ...(sessionOptions ? { launchOptions: sessionOptions } : {}),

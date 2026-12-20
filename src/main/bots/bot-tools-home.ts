@@ -1,3 +1,5 @@
+import { isCodexAgent } from '../../shared/agent-launch/catalog/agent-destination'
+import type { CodexProvidersSettings } from '../../shared/agent-accounts/codex/codex-providers'
 import type { BotAgent } from '../../shared/bot-types'
 
 export type BotToolsFolder = {
@@ -16,13 +18,19 @@ export type BotToolsFolder = {
 
 /** The agent CLI a Claude Code or Codex bot's turns run, as the host would launch it now. */
 export type BotToolsCli = BotToolsFolder & {
-  agent: 'claude' | 'codex'
   command: string
   prefixArgs: string[]
   env: Record<string, string>
   /** Claude: its config dir when not the default; Codex: its CODEX_HOME. */
   accountHome: string | null
-}
+} & (
+    | { agent: 'claude' | 'codex' }
+    | {
+        agent: 'codex-third-party'
+        codexProviderId: string
+        providerSettings: () => CodexProvidersSettings
+      }
+  )
 
 export type BotToolsLaunchContext = {
   env?: NodeJS.ProcessEnv
@@ -42,4 +50,4 @@ export type BotToolsHome =
     })
 
 export const hasBotToolsCli = (home: BotToolsHome): home is BotToolsCli =>
-  home.agent === 'claude' || home.agent === 'codex'
+  home.agent === 'claude' || isCodexAgent(home.agent)

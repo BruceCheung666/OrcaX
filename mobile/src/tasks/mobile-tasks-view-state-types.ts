@@ -1,3 +1,4 @@
+import type { CodexProvidersSettings } from '../../../src/shared/agent-accounts/codex/codex-providers'
 import type { DetailComment } from './mobile-tasks-provider-detail-types'
 import type { TuiAgent } from '../../../src/shared/agent-launch/catalog/tui-agent'
 import type { TaskProvider } from '../../../src/shared/work-items/task-providers'
@@ -49,7 +50,7 @@ export type TaskResumeState = {
   jiraQuery?: string
 }
 
-export type RuntimeTaskSettings = {
+export type RuntimeTaskSettings = CodexProvidersSettings & {
   defaultTuiAgent?: TuiAgent | 'blank' | null
   disabledTuiAgents?: TuiAgent[]
   agentCmdOverrides?: Record<string, string>

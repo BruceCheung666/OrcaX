@@ -142,15 +142,18 @@ const GEMINI: SessionScopeCwdSource = {
   }
 }
 
+// Codex base instructions can enlarge the first record beyond the default read chunk.
+const CODEX_HEADER = head(
+  (record) => (record.type === 'session_meta' ? asRecord(record.payload)?.cwd : undefined),
+  64 * 1024
+)
+
 export const AI_VAULT_SCOPE_CWD_SOURCES: Record<AiVaultAgent, SessionScopeCwdSource> = {
   claude: { kind: 'bucket', layout: CLAUDE_CWD_BUCKET_LAYOUT },
   pi: { kind: 'bucket', layout: PI_CWD_BUCKET_LAYOUT },
   codebuddy: { kind: 'bucket', layout: CODEBUDDY_CWD_BUCKET_LAYOUT },
-  // Codex base instructions can enlarge the first record beyond the default read chunk.
-  codex: head(
-    (record) => (record.type === 'session_meta' ? asRecord(record.payload)?.cwd : undefined),
-    64 * 1024
-  ),
+  codex: CODEX_HEADER,
+  'codex-third-party': CODEX_HEADER,
   qoder: head((record) => record.cwd),
   omp: SESSION_HEADER,
   'prime-agent': SESSION_HEADER,

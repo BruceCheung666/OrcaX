@@ -129,7 +129,7 @@ export class RuntimeAutomationController {
     const [
       {
         assertAutomationBotAtWrite,
-        botAutomationAgent,
+        botAutomationDestination,
         botAutomationTarget,
         requireCreatableAutomationBot,
         assertThreadReplies,
@@ -161,12 +161,13 @@ export class RuntimeAutomationController {
         name: input.name,
         prompt: input.prompt,
         precheck: input.precheck,
-        agentId: bot ? botAutomationAgent(botTarget, bot) : input.agentId,
+        ...(bot && botTarget
+          ? botAutomationDestination(botTarget, bot, input.codexProviderId)
+          : { agentId: input.agentId, codexProviderId: input.codexProviderId }),
         extraAgentArgs: input.extraAgentArgs,
         launchSetupPatch: input.launchSetupPatch,
         runContext: input.runContext,
         sourceContext: input.sourceContext,
-        ...(botTarget ? { bot: botTarget } : {}),
         ...(on ? { on } : {}),
         ...(input.once ? { once: input.once } : {}),
         projectId: target.projectId,

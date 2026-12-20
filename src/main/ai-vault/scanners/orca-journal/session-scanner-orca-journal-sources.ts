@@ -1,3 +1,4 @@
+import { agentDestinationKey } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { access, constants } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type {
@@ -124,7 +125,8 @@ export async function orcaJournalDiscoveries(
       return false
     }
     const primary = JOURNAL_PRIMARY_AGENTS.has(row.agent)
-    const exhausted = exhaustiveByAgent.get(row.agent) ?? true
+    const destination = agentDestinationKey(row.agent, row.codexProviderId)
+    const exhausted = exhaustiveByAgent.get(destination) ?? true
     const cappedNativeId = !primary && !exhausted && !matchesScope ? row.nativeId : null
     if (
       cappedNativeId &&
@@ -133,14 +135,15 @@ export async function orcaJournalDiscoveries(
     ) {
       return false
     }
-    return !nativePathsCoverSession(indexByAgent.get(row.agent), row.nativeId)
+    return !nativePathsCoverSession(indexByAgent.get(destination), row.nativeId)
   })
 
-  const byAgent = new Map<AiVaultAgent, OrcaJournalDiscoveryRow[]>()
+  const byAgent = new Map<string, OrcaJournalDiscoveryRow[]>()
   for (const row of rows) {
-    const list = byAgent.get(row.agent) ?? []
+    const key = agentDestinationKey(row.agent, row.codexProviderId)
+    const list = byAgent.get(key) ?? []
     list.push(row)
-    byAgent.set(row.agent, list)
+    byAgent.set(key, list)
   }
   const toFile = (row: OrcaJournalDiscoveryRow): FileWithMtime => ({
     path: buildOrcaJournalSessionPath(dbPath, row.sessionId),
@@ -149,7 +152,8 @@ export async function orcaJournalDiscoveries(
     revision: row.lastSequence
   })
   const discoveries: SessionFileDiscovery[] = []
-  for (const [agent, agentRows] of byAgent) {
+  for (const agentRows of byAgent.values()) {
+    const { agent, codexProviderId } = agentRows[0]!
     agentRows.sort((left, right) => right.mtimeMs - left.mtimeMs)
     const files = (limited ? agentRows.slice(0, limitPerAgent) : agentRows).map(toFile)
     const scopeFiles =
@@ -161,6 +165,7 @@ export async function orcaJournalDiscoveries(
         : undefined
     discoveries.push({
       agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       rootDir,
       orcaJournal: true,
       sqliteContainer,

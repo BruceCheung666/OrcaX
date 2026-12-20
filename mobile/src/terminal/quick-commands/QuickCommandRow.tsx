@@ -1,3 +1,4 @@
+import type { CodexProvidersSettings } from '../../../../src/shared/agent-accounts/codex/codex-providers'
 import { useEffect, useRef, useState } from 'react'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import { useClipboardWriter } from '../../platform/clipboard/clipboard'
@@ -17,6 +18,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 
 type QuickCommandRowProps = {
   command: TerminalQuickCommand
+  providerSettings?: CodexProvidersSettings
   first: boolean
   onLaunch: (command: TerminalQuickCommand) => void
   onEdit: (command: TerminalQuickCommand) => void
@@ -32,6 +34,7 @@ type CopyFeedback = {
 export function QuickCommandRow({
   command,
   first,
+  providerSettings,
   onLaunch,
   onEdit,
   onDelete,
@@ -138,7 +141,7 @@ export function QuickCommandRow({
             {command.label}
           </Text>
           <Text style={[styles.rowPreview, !isAgent && styles.mono]} numberOfLines={1}>
-            {getQuickCommandDisplayPreview(command)}
+            {getQuickCommandDisplayPreview(command, providerSettings)}
           </Text>
         </View>
       </Pressable>

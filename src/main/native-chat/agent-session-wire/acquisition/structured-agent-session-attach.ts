@@ -1,3 +1,8 @@
+import {
+  accountCodexProviderFields,
+  accountCodexProviderId
+} from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { validSessionDestination } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { AgentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { JournalSqlForkCopy } from '../../agent-session-journal/journal-sql-fork-copy'
 import type { NativeCopyOrigin } from '../../agent-session-journal/context-epochs/journal-history-origin'
@@ -49,6 +54,7 @@ export type AgentSessionAttachParams = {
   location: AgentSessionExecutionLocation
   provider: StructuredAgentId
   agent: StructuredAgentId
+  codexProviderId?: string
   accountHome: AgentSessionAccountHome
   /** Retain native in params because fingerprints include it. */
   runtimeKind: 'native'
@@ -98,6 +104,7 @@ export function attachFingerprintFields(params: AgentSessionAttachParams): Recor
     location: params.location,
     provider: params.provider,
     agent: params.agent,
+    codexProviderId: params.codexProviderId,
     accountHome: params.accountHome,
     runtimeKind: params.runtimeKind,
     providerHandle: params.providerHandle,
@@ -117,6 +124,7 @@ export function attachParamsForRecord(
     location,
     provider,
     agent: provider,
+    ...accountCodexProviderFields(accountHome),
     accountHome,
     runtimeKind: 'native'
   }
@@ -129,33 +137,33 @@ export function attachParamsForRecord(
   return { ...params, envelope: { ...params.envelope, payloadFingerprint } }
 }
 
+export function validAttachDestination(params: AgentSessionAttachParams): boolean {
+  return (
+    params.agent === params.provider &&
+    validSessionDestination(params.provider, params.codexProviderId) &&
+    params.codexProviderId === accountCodexProviderId(params.accountHome) &&
+    (!params.adopt ||
+      (params.adopt.providerHandle.codexProviderId === params.codexProviderId &&
+        agentSessionProviderHandleBelongsTo(params.adopt.providerHandle, params.provider))) &&
+    (!params.providerHandle ||
+      agentSessionProviderHandleBelongsTo(
+        agentSessionProviderHandleFromWire(params.providerHandle),
+        params.provider
+      ))
+  )
+}
+
 export function admitAttachOrRefuse(
   params: AgentSessionAttachParams
 ): { ok: true; fingerprint: string } | { ok: false; refusal: AgentSessionWireRefusal } {
   // Record validation and adapter routing must agree on the agent.
-  if (params.agent !== params.provider) {
+  if (!validAttachDestination(params)) {
     return {
       ok: false,
       refusal: refuse(
         'agent_session_operation_invalid',
         { reason: 'requestMalformed' },
-        `A ${params.provider} session cannot be started as ${params.agent}.`
-      )
-    }
-  }
-  if (
-    params.providerHandle &&
-    !agentSessionProviderHandleBelongsTo(
-      agentSessionProviderHandleFromWire(params.providerHandle),
-      params.provider
-    )
-  ) {
-    return {
-      ok: false,
-      refusal: refuse(
-        'agent_session_operation_invalid',
-        { reason: 'requestMalformed' },
-        `A ${params.provider} session requires a ${params.provider} provider handle.`
+        'The create request is malformed.'
       )
     }
   }
@@ -184,6 +192,7 @@ export function journalIdentityFor(
     workspaceId: params.location.workspaceId,
     hostId: params.location.executionHostId,
     agent: params.agent,
+    ...(params.codexProviderId ? { codexProviderId: params.codexProviderId } : {}),
     providerHandle
   }
 }

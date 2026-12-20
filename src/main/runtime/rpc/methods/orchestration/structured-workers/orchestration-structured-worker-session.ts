@@ -1,3 +1,4 @@
+import { assertWorkerContinuation } from '../../../../orchestration/workers/launch/worker-codex-provider'
 import { stampWorkerChatActsFor } from '../../../../../bots/team-share/bot-share-chats'
 import {
   closeStructuredAgentSessionChild,
@@ -37,11 +38,9 @@ import {
 } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import {
-  mintStructuredWorkerHandle,
+  registerStructuredWorker,
   structuredWorkerHostScope,
   structuredWorkerIdentities,
-  mintStructuredWorkerPaneKey,
-  structuredWorkerProcessIncarnation,
   type StructuredWorkerIdentity
 } from '../../../../orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import type { NewChatTabPerson } from '../../../../../bots/team-share/teammate-rules'
@@ -137,6 +136,7 @@ export async function createStructuredWorkerSession(args: {
   runtime: OrcaRuntimeService
   worktreeId: string
   agent: TuiAgent
+  codexProviderId?: string
   dispatchId: string
   /** The dispatch's model, effort and inherited chat permission seeds. */
   options?: Readonly<Record<string, string>>
@@ -150,17 +150,7 @@ export async function createStructuredWorkerSession(args: {
   options?: Readonly<Record<string, string>>
 }> {
   const sessionId = randomUUID()
-  // Register before attach builds child env or missing ORCA_TERMINAL_HANDLE can misroute orchestration to the coordinator.
-  // Assert the provisional local scope against the created record; discard non-local sessions.
-  const identity = structuredWorkerIdentities.register({
-    handle: mintStructuredWorkerHandle(),
-    sessionId,
-    agent: args.agent,
-    paneKey: mintStructuredWorkerPaneKey(sessionId),
-    processIncarnation: structuredWorkerProcessIncarnation(sessionId),
-    worktreeId: args.worktreeId,
-    hostScope: { kind: 'local', hostId: 'local' }
-  })
+  const identity = registerStructuredWorker(sessionId, args)
   let created: Awaited<ReturnType<typeof createStructuredAgentSessionForWorktree>> | undefined
   try {
     await stampWorkerChat(args.runtime, args.worktreeId, sessionId, args.dispatchId)
@@ -180,6 +170,7 @@ export async function createStructuredWorkerSession(args: {
       },
       worktree: `id:${args.worktreeId}`,
       agent: args.agent,
+      ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
       person: args.person,
       // Absent, the host seeds the user's saved selection — the same fallback a chat gets.
       ...(args.options ? { options: args.options } : {}),
@@ -203,6 +194,7 @@ export async function createStructuredWorkerSession(args: {
         'A structured worker must run on the local execution host outside WSL.'
       )
     }
+    assertWorkerContinuation(args.codexProviderId, record.provider, record.codexProviderId)
     const options = await seedListedAntigravityFamily(host, record)
     ensureStructuredWorkerSessionBinding(identity)
     return { identity, host, fence: created.value.fence, options }

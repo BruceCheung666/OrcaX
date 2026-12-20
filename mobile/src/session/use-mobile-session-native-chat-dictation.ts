@@ -52,7 +52,13 @@ export function useMobileSessionNativeChatDictation(
       noteExplicitTerminalOpen(scope, h, { intent: 'user' })
     }
   }, [])
-  const nativeChatScopeKey = mobileNativeChatScopeKey(hostId, worktreeId, activeSessionTabId)
+  const executionHost = useWorkspaceExecutionHost()
+  const nativeChatScopeKey = mobileNativeChatScopeKey(
+    hostId,
+    worktreeId,
+    activeSessionTabId,
+    executionHost
+  )
   const nativeChatSendError = useMobileNativeChatSendError({
     scopeKey: nativeChatScopeKey,
     showToast
@@ -69,7 +75,6 @@ export function useMobileSessionNativeChatDictation(
     connected: connState === 'connected'
   })
   const runtimeProbe = client ? readRuntimeStatusProbe(client) : null
-  const executionHost = useWorkspaceExecutionHost()
   const botHost = scope.isFolderWorkspaceRoute ? hostBotsKey(hostId, executionHost) : null
   const botChat = useSyncExternalStore(
     subscribeHostBots,

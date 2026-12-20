@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../shared/agent-launch/catalog/agent-destination'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import { applyClaudeLaunchPreparation } from '../../claude-accounts/runtime-auth/environment'
 import { readShellStartupEnvVar } from '../../pty/shell-startup/shell-startup-env'
@@ -96,7 +97,8 @@ function prepareShellConfigDirEnv(
 }
 
 async function resolveHostBaseEnv(
-  resolvers: CommitMessageAgentEnvironmentResolvers | undefined
+  resolvers: CommitMessageAgentEnvironmentResolvers | undefined,
+  privateRun: boolean
 ): Promise<Record<string, string> | undefined> {
   if (!resolvers?.resolveBaseEnvironment) {
     return undefined
@@ -104,7 +106,9 @@ async function resolveHostBaseEnv(
   try {
     return { ...(await resolvers.resolveBaseEnvironment()) }
   } catch (error) {
-    console.error('[commit-message] Failed to resolve the login-shell environment:', error)
+    if (!privateRun) {
+      console.error('[commit-message] Failed to resolve the login-shell environment:', error)
+    }
     return undefined
   }
 }
@@ -117,7 +121,15 @@ export async function prepareLocalCommitMessageAgentEnv(
 ): Promise<{ ok: true; env?: NodeJS.ProcessEnv } | ({ ok: false } & TextGenerationFailureFields)> {
   const target: CommitMessageAgentRuntimeTarget = spawnTarget ?? { runtime: 'host' }
   // Host agents need shell proxies/tokens; WSL resolves them in the guest.
-  const hostBase = target.runtime === 'wsl' ? undefined : await resolveHostBaseEnv(resolvers)
+  const hostBase =
+    target.runtime === 'wsl'
+      ? undefined
+      : await resolveHostBaseEnv(resolvers, agentId === THIRD_PARTY_CODEX)
+  if (agentId === THIRD_PARTY_CODEX) {
+    const env = hostBase ?? cloneProcessEnv()
+    stripInheritedAgentSessionEnv(env)
+    return { ok: true, env }
+  }
   // Shell-config agents short-circuit below; never put a Codex/Claude-style resolver agent on this path.
   const shellConfigEnv =
     target.runtime === 'wsl' ? null : prepareShellConfigDirEnv(agentId, hostBase)

@@ -1,3 +1,4 @@
+import { sessionMatchesTarget } from '../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type Database from '../../sqlite/sync-database'
 import { pendingPromptsAllUnanswerableHere } from '../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { refuse } from '../../../shared/agent-session/failures/agent-session-wire-refusals'
@@ -279,7 +280,7 @@ export function applyJournalSqlSendAdmission(
   const switches =
     targetSel !== undefined &&
     eligibility.record !== null &&
-    targetSel.agent !== eligibility.record.provider
+    !sessionMatchesTarget(eligibility.record, targetSel)
   const targetOpts = Object.keys(targetSel?.options ?? {}).length ? targetSel?.options : undefined
   const submissionInput = targetOpts
     ? { ...input, options: targetOpts }

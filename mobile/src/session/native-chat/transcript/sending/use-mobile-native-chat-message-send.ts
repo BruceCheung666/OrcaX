@@ -1,11 +1,15 @@
+import { isCodexAgent } from '../../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { providerUnavailableMessage } from '../../../../agents/mobile-codex-providers'
 import { useCallback, type MutableRefObject } from 'react'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import {
   clearMobileNativeChatInput,
+  terminalSendIntent,
   openMobileNativeChatSendBudget,
   readMobileNativeChatInputClear,
   sendMobileNativeChatMessageWithOutcome,
   typeMobileNativeChatCommandWithOutcome,
+  type MobileNativeChatMessageSend,
   type MobileNativeChatSendIntent,
   type MobileNativeChatSendOutcome
 } from '../../composer/delivery/mobile-native-chat-send'
@@ -28,23 +32,7 @@ import * as sendCopy from '../../composer/delivery/use-mobile-native-chat-unconf
 import type { MobileNativeChatLaunchDraftSeed } from '../../composer/drafts/use-mobile-native-chat-launch-draft-seed'
 import { buildNativeChatPasteBytes } from '../../../../../../src/shared/native-chat/input/composer/native-chat-paste-bytes'
 
-export type MobileNativeChatMessageSend = {
-  send: (text: string, images?: string[]) => Promise<boolean>
-  // Preserve unknown for callers healing pre-pasted input; spend their existing action deadline across paste and text.
-  sendWithOutcome: (
-    text: string,
-    images?: string[],
-    deadline?: number,
-    // Only a structured send carries them; a terminal chat's images were pasted before this.
-    _attachments?: readonly unknown[],
-    sentAt?: number,
-    intent?: MobileNativeChatSendIntent
-  ) => Promise<MobileNativeChatSendOutcome>
-  dispatchCommand: (
-    text: string,
-    options?: { delivery?: CatalogCommandDelivery }
-  ) => Promise<MobileNativeChatSendOutcome>
-}
+export type { MobileNativeChatMessageSend }
 
 export function useMobileNativeChatMessageSend(args: {
   client: RpcClient | null
@@ -52,6 +40,7 @@ export function useMobileNativeChatMessageSend(args: {
   handleRef: MutableRefObject<string | null>
   deviceTokenRef: MutableRefObject<string | null>
   agentRef: MutableRefObject<string | null>
+  codexProviderId?: string
   // Capture control-send scope before await so later tab switches cannot record options on the wrong tab.
   commandSendRef: MutableRefObject<(command: string) => void>
   captureSendOrigin: (text: string, sentAt?: number) => MobileNativeChatSendOrigin | null
@@ -77,6 +66,7 @@ export function useMobileNativeChatMessageSend(args: {
     handleRef,
     deviceTokenRef,
     agentRef,
+    codexProviderId,
     commandSendRef,
     captureSendOrigin,
     readSeededLaunchDraftSeed,
@@ -102,6 +92,12 @@ export function useMobileNativeChatMessageSend(args: {
       const handle = handleRef.current
       const origin = captureSendOrigin(text, sentAt)
       const agent = agentRef.current
+      const boundIntent = terminalSendIntent(agent, codexProviderId, intent)
+      if (boundIntent === null) {
+        onSendError(providerUnavailableMessage())
+        return 'rejected'
+      }
+      intent = boundIntent
       const recordCommand = commandSendRef.current
       // Connection drops precede lease collapse by one render; gate immediately to avoid waiting the whole send budget.
       if (!client || !handle || !origin || !enabled) {
@@ -137,7 +133,7 @@ export function useMobileNativeChatMessageSend(args: {
           })
         : null
       const typesCodexCommand =
-        agent === 'codex' &&
+        isCodexAgent(agent) &&
         classification !== 'chat' &&
         isSlashCommandDraft(text) &&
         !images?.length
@@ -233,6 +229,7 @@ export function useMobileNativeChatMessageSend(args: {
     },
     [
       acceptSend,
+      codexProviderId,
       agentRef,
       captureSendOrigin,
       clearDraftForSend,
@@ -277,7 +274,7 @@ export function useMobileNativeChatMessageSend(args: {
         return 'rejected'
       }
       try {
-        if (agentRef.current === 'codex') {
+        if (isCodexAgent(agentRef.current)) {
           if (!client || !terminal || !enabled) {
             return 'rejected'
           }

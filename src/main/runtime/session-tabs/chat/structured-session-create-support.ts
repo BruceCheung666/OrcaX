@@ -1,3 +1,9 @@
+import { OrcaRuntimeWithStructuredSessionLaunchOptions } from './structured-session-launch-options'
+import {
+  isCodexAgent,
+  THIRD_PARTY_CODEX
+} from '../../../../shared/agent-launch/catalog/agent-destination'
+import { accountCodexProviderFields } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { resolveStructuredAgentSessionForkIntent } from '../../../native-chat/agent-session-wire/acquisition/structured-agent-session-fork-intent'
 import {
@@ -6,7 +12,6 @@ import {
 } from '../../../native-chat/conversation-adoption/structured-agent-cli-source'
 import type { OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce as RestoreStructuredAgentSessionTabsOnceMethods } from './structured-session-tab-restoration'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { OrcaRuntimeWithStructuredResumeFolderCheck } from './structured-session-resume-folder-check'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   resolveCommittedStructuredAgentSessionAdoptionIntent,
@@ -17,8 +22,6 @@ import {
 } from '../../agent-session/ownership/structured-agent-session-create-adoption'
 import type { AgentSessionAttachParams } from '../../../native-chat/agent-session-wire/acquisition/structured-agent-session-attach'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session/launch/structured-agent-launch-support'
-import { structuredAgentCreateSupportAt } from '../../agent-session/launch/structured-agent-create-support-at'
-import type { StructuredAgentCreateSupportOptions } from '../../agent-session/launch/structured-agent-create-support-at'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import { structuredLaunchSeedOptions } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import { hasPersistedStructuredAgentSessionStore as hasPersistedStructuredAgentSessionStoreOnDisk } from '../../agent-session/records/agent-session-record-store-slot'
@@ -32,9 +35,8 @@ import {
   lookupFolderWorkspace
 } from '../../../workspaces/cleanup/chat-history/deleted-bot-home-paths'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 
-export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport extends OrcaRuntimeWithStructuredResumeFolderCheck {
+export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport extends OrcaRuntimeWithStructuredSessionLaunchOptions {
   protected abstract restoreStructuredAgentSessionTabsOnce(
     ...args: Parameters<
       RestoreStructuredAgentSessionTabsOnceMethods['restoreStructuredAgentSessionTabsOnce']
@@ -43,62 +45,28 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
     RestoreStructuredAgentSessionTabsOnceMethods['restoreStructuredAgentSessionTabsOnce']
   >
 
-  /** A workspace, or a repo a workspace is about to be created in, which runs where the repo does. */
-  async getStructuredAgentSessionCreateSupport(
-    place: string | { repo: string },
-    agent: StructuredAgentId,
-    options?: StructuredAgentCreateSupportOptions
-  ): ReturnType<typeof structuredAgentCreateSupportAt> {
-    const accountHome = () => this.resolveStructuredAgentAccountHome(agent, 'read')
-    const at = { ...options, agent, runtime: this, accountHome }
-    if (typeof place === 'string') {
-      const target = () => this.resolveRuntimeFileTarget(place)
-      const location = await this.resolveStructuredAgentSessionLocation(place)
-      return structuredAgentCreateSupportAt({
-        ...at,
-        location,
-        workspacePath: async () => (await target()).worktree.path
-      })
-    }
-    const repo = await this.resolveRepoSelector(place.repo)
-    const location = this.structuredAgentSessionLocationForRepo(repo)
-    return structuredAgentCreateSupportAt({ ...at, location, workspacePath: async () => repo.path })
-  }
-
-  /** Use this runtime's registered definition to pin account home; reads/create must not install the host just to inspect it. */
-  protected requireRegisteredStructuredAgent(agent: StructuredAgentId) {
-    const definition = structuredAgentRuntimeMetadata(agent)?.definition
-    if (!definition) {
-      throw agentSessionRefusalError('structured_agent_session_unsupported', {
-        reason: 'hostUnsupported'
-      })
-    }
-    return definition
-  }
-
-  /** Share new-chat selection between create and createSupport so client pickers show what create will run. */
-  structuredAgentSessionLaunchSeedOptions(
-    agent: StructuredAgentId,
-    source: 'chat' | 'configured' = 'configured'
-  ): Record<string, string> | undefined {
-    return structuredLaunchSeedOptions(this.requireStore().getSettings(), agent, source)
-  }
-
   async resolveStructuredAgentSessionCreateIntent(
     input: StructuredAgentSessionCreateIntentInput
   ): Promise<AgentSessionAttachParams & { hostLaunchDirectory?: string }> {
+    input = this.bindStructuredSessionDestination(input)
     if (input.resumeFrom) {
       const { providerSessionId } = input.resumeFrom
       try {
         requireUnownedStructuredAgentSessionAdoption({
           host: getStructuredAgentSessionHost(),
           agent: input.agent,
+          codexProviderId: input.codexProviderId,
           providerSessionId,
           selfSessionId: input.envelope.sessionId
         })
       } catch (ownerConflict) {
         // Refuse transfer from a live terminal or the chat's first send starts a second writer.
-        await this.assertStructuredAdoptionTerminalWritersExited(input.agent, providerSessionId)
+        await this.assertStructuredAdoptionTerminalWritersExited(
+          input.agent,
+          providerSessionId,
+          undefined,
+          input.codexProviderId
+        )
         throw ownerConflict
       }
     }
@@ -135,7 +103,8 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
             input.agent,
             input.worktree,
             'launch',
-            hostLaunchDirectory
+            hostLaunchDirectory,
+            input.codexProviderId
           )
         )
     return !resolved.hostLaunchDirectory && hostLaunchDirectory
@@ -161,7 +130,8 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
       | null
   ): Promise<AgentSessionAttachParams & { hostLaunchDirectory?: string }> {
     const support = await this.getStructuredAgentSessionCreateSupport(input.worktree, input.agent, {
-      resumesConversation: input.resumeFrom !== undefined
+      resumesConversation: input.resumeFrom !== undefined,
+      codexProviderId: input.codexProviderId
     })
     // Adopting a conversation reads the agent's own transcript, so only an agent registered with an
     // importer adopts.
@@ -172,14 +142,23 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
         ...(support.installation ? { agentInstallation: support.installation } : {})
       })
     }
-    await this.accounts.prepareHostAgentLaunch(input.agent)
+    if (input.agent !== THIRD_PARTY_CODEX) {
+      await this.accounts.prepareHostAgentLaunch(input.agent)
+    }
     const settings = this.requireStore().getSettings()
     const launchEnv = this.structuredAgentLaunchEnv(input.agent, settings)
-    const options = structuredLaunchSeedOptions(
-      input.resumeFrom ? { ...settings, agentLaunchChoices: undefined } : settings,
-      input.agent,
-      input.seedSource ?? 'configured'
-    )
+    const options =
+      input.agent === THIRD_PARTY_CODEX
+        ? this.structuredAgentSessionLaunchSeedOptions(
+            input.agent,
+            input.seedSource,
+            input.codexProviderId
+          )
+        : structuredLaunchSeedOptions(
+            input.resumeFrom ? { ...settings, agentLaunchChoices: undefined } : settings,
+            input.agent,
+            input.seedSource ?? 'configured'
+          )
     const location = await this.resolveStructuredAgentSessionLocation(input.worktree)
     const definition = this.requireRegisteredStructuredAgent(input.agent)
     const host = getStructuredAgentSessionHost()
@@ -196,7 +175,9 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
     if (resumeFrom) {
       await this.assertStructuredAdoptionTerminalWritersExited(
         input.agent,
-        resumeFrom.providerSessionId
+        resumeFrom.providerSessionId,
+        undefined,
+        input.codexProviderId
       )
     }
     const workspaceCwd = resumeFrom
@@ -215,6 +196,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
             resolveTranscriptSource: () =>
               structuredAgentCliSourceFromEvidence({
                 agent: input.agent,
+                codexProviderId: input.codexProviderId,
                 resumeFrom,
                 workspaceId: location.workspaceId,
                 evidence: input.structuredAgentCliSourceEvidence
@@ -235,14 +217,16 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
       location,
       provider: input.agent,
       agent: input.agent,
-      accountHome: adoption ? adoption.accountHome : selectedAccountHome,
+      ...accountCodexProviderFields(adoption?.accountHome ?? selectedAccountHome),
+      accountHome: adoption?.accountHome ?? selectedAccountHome,
       ...(options ? { options } : {}),
       ...(input.resumeFrom && adoption
         ? {
             adopt: structuredAgentSessionAdoptAttach({
               definition,
+              ...accountCodexProviderFields(adoption.accountHome),
               handleNamesTranscript: transcriptImport!.handleNamesTranscript,
-              ...(input.agent === 'codex'
+              ...(isCodexAgent(input.agent)
                 ? {
                     conversationStore:
                       transcriptImport!.conversationStore({

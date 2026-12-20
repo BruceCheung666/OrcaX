@@ -15,6 +15,8 @@ import { OrcaRuntimeWithWindowlessTerminalActivity } from '../sidebar-inputs/tem
 type RestartResumeRuntime = Pick<
   OrcaRuntimeService,
   | 'resumeAgentSessionInWorkspace'
+  | 'validateOrchestrationAgentLauncher'
+  | 'requireStore'
   | 'getOrchestrationDispatchAuthority'
   | 'getTerminalPaneKey'
   | 'getTerminalProcessIncarnation'
@@ -96,7 +98,8 @@ function createTerminalWorkerRestartResume(
         : null
     },
     handleForPane: (paneKey) => runtime.getTerminalHandleForPaneKey(paneKey),
-    paneConversation: (paneKey, sessionId) => paneConversation(runtime, paneKey, sessionId),
+    paneConversation: (paneKey, sessionId, codexProviderId) =>
+      paneConversation(runtime, paneKey, sessionId, codexProviderId),
     paneSessions: (paneKey) => paneLiveSessions(runtime, paneKey),
     // A resumed agent is a fresh launch: its composer must be up, or it drops the prompt.
     waitForAgentReady: async (handle, agent) => {

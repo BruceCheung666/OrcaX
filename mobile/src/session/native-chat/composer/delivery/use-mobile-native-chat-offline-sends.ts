@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { isStructuredAgentId } from '../../../../../../src/shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { useMemo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { StructuredAgentSessionTargetSelection } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { MobileNativeChatSendIntent } from './mobile-native-chat-send'
 import type { MobileNativeChatInputLockReason } from '../../MobileNativeChatView'
@@ -58,8 +59,9 @@ export function useMobileNativeChatOfflineQueue(args: {
   send: Send
   /** Snapshots the active staged target when queueing a message while offline. */
   readTargetSelection?: () => StructuredAgentSessionTargetSelection | undefined
+  activeTarget?: StructuredAgentSessionTargetSelection
 }): MobileNativeChatOfflineQueue {
-  const { scope, inputLockReason, held, send, readTargetSelection } = args
+  const { scope, inputLockReason, held, send, readTargetSelection, activeTarget } = args
   const lockReason = useSettledMobileNativeChatInputLock(inputLockReason)
   const offline = inputLockReason === 'disconnected'
   // Wait out the settle too, so a connection that blinks back doesn't send into a stale chat.
@@ -139,9 +141,11 @@ export function useMobileNativeChatOfflineQueue(args: {
           readTargetSelection?.() ??
           (draftTarget && {
             agent: draftTarget.agent,
+            ...(draftTarget.codexProviderId && { codexProviderId: draftTarget.codexProviderId }),
             ...(draftTarget.options && { options: draftTarget.options }),
             ...(draftTarget.permissionMode && { permissionMode: draftTarget.permissionMode })
-          }))
+          }) ??
+          activeTarget)
       queueMobileNativeChatOfflineSend(scope, {
         text,
         ...(intent?.alternate ? { alternate: true } : {}),
@@ -164,7 +168,7 @@ export function useMobileNativeChatOfflineQueue(args: {
       recordTerminalInputHistory(text, 'chat')
       return true
     },
-    [offline, readTargetSelection, scope, send]
+    [offline, readTargetSelection, scope, send, activeTarget]
   )
 
   const sendNow = useCallback(
@@ -210,4 +214,49 @@ export function useMobileNativeChatOfflineQueue(args: {
     edit,
     editor
   }
+}
+
+export function useMobileNativeChatComposerQueue({
+  agent,
+  codexProviderId,
+  pickedTargetSelection,
+  onClearSendError,
+  jumpToTail,
+  ...queue
+}: Pick<
+  Parameters<typeof useMobileNativeChatOfflineQueue>[0],
+  'scope' | 'inputLockReason' | 'held' | 'send'
+> & {
+  agent?: string | null
+  codexProviderId?: string
+  pickedTargetSelection?: StructuredAgentSessionTargetSelection
+  onClearSendError?: () => void
+  jumpToTail: () => void
+}) {
+  const activeTarget = useMemo(
+    () =>
+      agent && isStructuredAgentId(agent)
+        ? { agent, ...(codexProviderId && { codexProviderId }) }
+        : undefined,
+    [agent, codexProviderId]
+  )
+  const offlineQueue = useMobileNativeChatOfflineQueue({
+    ...queue,
+    readTargetSelection: useCallback(() => pickedTargetSelection, [pickedTargetSelection]),
+    activeTarget
+  })
+  const handleSend = useCallback(
+    async (...send: Parameters<Send>): Promise<boolean> => {
+      // Retire the previous notice before this action can report a new one.
+      onClearSendError?.()
+      const accepted = await offlineQueue.send(...send)
+      if (!accepted) {
+        return false
+      }
+      jumpToTail()
+      return true
+    },
+    [offlineQueue.send, onClearSendError, jumpToTail]
+  )
+  return { offlineQueue, handleSend }
 }

@@ -1,3 +1,10 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import {
+  providerUnavailableMessage,
+  providerUpdateMessage
+} from '../../agents/mobile-codex-providers'
+import { readNewWorktreeRuntimeCapabilities } from './worktree-create-capability'
 // A project group's folder workspace from New workspace: agent.launch when an agent starts in it, else
 // folderWorkspace.create. Never resent: each create makes a new workspace, so a lost reply is reported, not retried.
 import * as z from 'zod'
@@ -46,17 +53,34 @@ export async function createGroupWorkspace(args: {
   /** Empty: the host names it "<group> workspace", as the desktop does. */
   name: string
   agent: TuiAgent | null
+  codexProviderId?: string
 }): Promise<GroupWorkspaceCreateResult> {
   const create = { projectGroupId: args.projectGroupId, ...(args.name ? { name: args.name } : {}) }
   try {
     if (args.agent) {
+      if (args.agent === THIRD_PARTY_CODEX) {
+        const support = (await readNewWorktreeRuntimeCapabilities(args.client))?.agentLaunch
+        if (!support || !support.supportsCodexProviders) {
+          return { error: providerUpdateMessage(), uncertain: false }
+        }
+        if (!isCodexProviderId(args.codexProviderId)) {
+          return { error: providerUnavailableMessage(), uncertain: false }
+        }
+      }
       const reply = agentLaunchRun.interpret(
         await agentLaunchRun.request(
           args.client,
-          { agent: args.agent, target: { kind: 'create-folder-workspace', create } },
+          {
+            agent: args.agent,
+            ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
+            target: { kind: 'create-folder-workspace', create }
+          },
           { timeoutMs: WORKTREE_CREATE_TIMEOUT_MS }
         )
       )
+      if (args.codexProviderId && reply.codexProviderId !== args.codexProviderId) {
+        return { error: providerUnavailableMessage(), uncertain: true }
+      }
       const outcome = readAgentLaunchCreateOutcome(reply)
       if (!outcome) {
         return {

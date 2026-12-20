@@ -1,5 +1,8 @@
 import type { CommitMessageAiSettings } from '../generation/commit-message-ai-types'
-import { readSourceControlActionDefault } from '../recipes/source-control-ai-actions'
+import {
+  readSourceControlActionDefault,
+  sourceControlCodexBinding
+} from '../recipes/source-control-ai-actions'
 import {
   hasActionAgentRecipe,
   legacyPromptFromCommandTemplate
@@ -15,6 +18,9 @@ export function projectSourceControlAiToLegacyCommitMessageAi(
   const commitRecipe = readSourceControlActionDefault(sourceControlAi.actions, 'commitMessage')
   return {
     enabled: sourceControlAi.enabled,
+    ...sourceControlCodexBinding(
+      hasActionAgentRecipe(commitRecipe) ? commitRecipe : sourceControlAi
+    ),
     agentId: hasActionAgentRecipe(commitRecipe) ? commitRecipe.agentId : sourceControlAi.agentId,
     selectedModelByAgent: {
       ...sourceControlAi.selectedModelByAgent,

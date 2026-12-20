@@ -1,7 +1,7 @@
 import type { Dirent } from 'node:fs'
 import { extname, join } from 'node:path'
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
-import { PrioritySemaphore } from '../../../shared/concurrency/priority-semaphore'
+export { withNativeDiscoverySlot } from './session-file-observation'
 import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { SessionNewestFiles } from './session-newest-files'
 import type {
@@ -30,22 +30,12 @@ import type { SessionDiscoveryStatCache } from './session-discovery-stat-cache'
 import {
   directoryMtime,
   observeSessionFile,
+  withNativeDiscoverySlot,
   type SessionFileObservation
 } from './session-file-observation'
 
 const NATIVE_DISCOVERY_CONCURRENCY = 4
 const NATIVE_DISCOVERY_BATCH_SIZE = 16
-const nativeDiscoverySlots = new PrioritySemaphore(8)
-
-export async function withNativeDiscoverySlot<T>(read: () => Promise<T>): Promise<T> {
-  const release = await nativeDiscoverySlots.acquire(0)
-  try {
-    return await read()
-  } finally {
-    release()
-  }
-}
-
 export async function discoverFiles(args: {
   rootDir: string
   limit: number
@@ -84,6 +74,9 @@ export async function discoverFiles(args: {
           agent: args.agent,
           ...observation.issue
         })
+        continue
+      }
+      if (args.agent === 'codex-third-party' && observation.file.nlink !== 1) {
         continue
       }
       noteAiVaultScanFileFound(args.signal, args.agent, observation.file)
@@ -176,7 +169,8 @@ export async function discoverFiles(args: {
   }
 
   // Sidecars can change without their transcript, so agents with one always restat.
-  const statCache = args.contentDependencyPath ? undefined : args.statCache
+  const statCache =
+    args.contentDependencyPath || args.agent === 'codex-third-party' ? undefined : args.statCache
 
   async function observe(path: string): Promise<SessionFileObservation> {
     const reused = statCache?.reusable(path)

@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
 import { AGENT_STATUS_STALE_AFTER_MS } from '../../agent-status/contracts/agent-status-freshness'
 import type { FleetAgentStatusEvidence } from './orchestration-fleet-agent-status-evidence'
 import { projectOrchestrationFleetAttention } from './orchestration-fleet-attention'
@@ -191,7 +192,12 @@ export function projectOrchestrationFleetWorker(
   // A live session's own status row dates its last activity; its age never makes the worker stale.
   const evidence = session ? sessionActivityEvidence(session) : hookEvidence
   const fresh = liveness.verdict === 'live' && Boolean(evidence)
-  const activity = evidence?.activity
+  const activity =
+    worker.codexProviderId && worker.codexProviderId !== evidence?.activity.codexProviderId
+      ? undefined
+      : evidence?.activity
+  const codexProviderId = worker.codexProviderId ?? activity?.codexProviderId
+  const agent = codexProviderId ? THIRD_PARTY_CODEX : activity?.agentType
   const stageActivity = fresh && activity ? activity.state : 'unknown'
   // Only a working turn can be waiting on its model; keep checking even if terminal hook freshness
   // decayed to stale while the live watch still confirms the silence.
@@ -222,7 +228,8 @@ export function projectOrchestrationFleetWorker(
     runId: worker.runId,
     role: 'worker',
     parent: worker.parentTaskId ? { taskId: worker.parentTaskId } : null,
-    provider: activity?.agentType ? { id: activity.agentType, model: activity.model } : null,
+    provider: agent ? { id: agent, model: activity?.model ?? null } : null,
+    ...(codexProviderId ? { codexProviderId } : {}),
     host: projectHost(activity?.connectionId ?? null, worker.resource?.hostScope),
     workspace: workspaceId ? { id: workspaceId, kind: 'folder_or_worktree' } : null,
     stage: {

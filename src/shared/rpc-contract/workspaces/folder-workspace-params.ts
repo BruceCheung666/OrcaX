@@ -4,6 +4,7 @@ import { WorkspaceLinkedItemSchema } from '../../workspace-attachments/workspace
 import { WorkspaceAttachmentsSchema } from '../../workspace-attachments/workspace-attachment-schema'
 import { TaskSourceContextSchema } from '../../work-items/task-source-context-schema'
 import { isWorkspaceLinkedItemSourceContextMatch } from '../../workspace-attachments/workspace-linked-item-source-context'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import {
@@ -25,6 +26,7 @@ export const FolderWorkspaceHookCreateShape = {
   startupLaunchConfig: sleepingAgentLaunchConfigSchema,
   startupCommandDelivery: lazyZodSchema(() => z.enum(['fast', 'shell-ready']).optional()),
   startupAgent: lazyZodSchema(() => z.string().refine(isTuiAgent).optional()),
+  codexProviderId: lazyZodSchema(() => z.string().refine(isCodexProviderId).optional()),
   startupPrompt: OptionalString,
   startupDraft: OptionalString,
   startupAgentArgs: lazyZodSchema(() => AgentArgs.optional()),

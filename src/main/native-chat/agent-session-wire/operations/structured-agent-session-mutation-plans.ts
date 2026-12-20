@@ -152,6 +152,7 @@ export function sendPlan(
         clientMessageId,
         ...(params.options ? { options: params.options } : {}),
         ...(params.selection !== undefined ? { selection: params.selection } : {}),
+        ...(params.targetSelection ? { targetSelection: params.targetSelection } : {}),
         // Body-only, so the reducer's echo aliasing never sees control fields or the sender.
         payloadFingerprint: agentSessionSendBodyFingerprint(params.envelope.sessionId, params.body),
         body: params.body
@@ -272,12 +273,14 @@ export function setTargetSelectionPlan(
   params: {
     targetSelection: {
       agent: string
+      codexProviderId?: string
       options?: Readonly<Record<string, string>>
       permissionMode?: string
     } | null
   },
   readCurrent?: () => {
     agent: string
+    codexProviderId?: string
     options?: Readonly<Record<string, string>>
     permissionMode?: string
   } | null

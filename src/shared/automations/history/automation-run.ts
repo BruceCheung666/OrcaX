@@ -129,6 +129,7 @@ export type AutomationRunStarter = {
 
 export type AutomationRun = {
   id: string
+  codexProviderId?: string
   automationId: string
   runContext?: WorkspaceRunContext | null
   sourceContext?: TaskSourceContext | null

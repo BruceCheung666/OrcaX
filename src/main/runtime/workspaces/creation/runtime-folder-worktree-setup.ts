@@ -129,18 +129,22 @@ export async function startRuntimeFolderWorktreeSetupTerminals(args: {
           )
         }
       : {}),
-    ...(started.didSpawnStartup && started.startupTerminalHandle
-      ? {
-          startupTerminal: {
-            spawned: true,
-            handle: started.startupTerminalHandle,
-            ...(started.startupTerminalTabId ? { tabId: started.startupTerminalTabId } : {}),
-            ...(started.startupTerminalPaneKey ? { paneKey: started.startupTerminalPaneKey } : {}),
-            ...(started.startupTerminalPtyId ? { ptyId: started.startupTerminalPtyId } : {}),
-            surface: 'background' as const
+    ...(started.setupBlocked
+      ? { startupTerminal: { spawned: false } }
+      : started.didSpawnStartup && started.startupTerminalHandle
+        ? {
+            startupTerminal: {
+              spawned: true,
+              handle: started.startupTerminalHandle,
+              ...(started.startupTerminalTabId ? { tabId: started.startupTerminalTabId } : {}),
+              ...(started.startupTerminalPaneKey
+                ? { paneKey: started.startupTerminalPaneKey }
+                : {}),
+              ...(started.startupTerminalPtyId ? { ptyId: started.startupTerminalPtyId } : {}),
+              surface: 'background' as const
+            }
           }
-        }
-      : {}),
+        : {}),
     ...(started.warning ? { warning: started.warning } : {})
   }
 }

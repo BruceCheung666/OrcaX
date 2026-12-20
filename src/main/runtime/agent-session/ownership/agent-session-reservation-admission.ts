@@ -245,6 +245,7 @@ export function assertAdoptedConversationUnowned(
         // One id from two chat agents that open the same conversations (`opencode`, `opencode2`).
         (head.handle.transport === adopted.handle.transport &&
           head.handle.nativeId === adopted.handle.nativeId &&
+          head.handle.codexProviderId === adopted.handle.codexProviderId &&
           chatAgentsShareConversations(head.handle.agent, adopted.handle.agent)))
     if (holdsSameConversation) {
       throw agentSessionRefusalError('agent_session_conflict', {

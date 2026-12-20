@@ -50,15 +50,15 @@ export type TerminalActions = {
   setRecentQuickCommandForGroup: (groupId: string, quickCommandId: string) => void
   claimAutomaticAgentResume: (tabId: string, claim: AutomaticAgentResumeClaim) => void
   seedNativeChatLaunchPrompt: (prompt: NativeChatLaunchPrompt) => void
-  markNativeChatLaunchPromptFailed: (tabId: string) => void
-  clearNativeChatLaunchPrompt: (tabId: string) => void
+  markNativeChatLaunchPromptFailed: (tabId: string, codexProviderId?: string) => void
+  clearNativeChatLaunchPrompt: (tabId: string, codexProviderId?: string) => void
   seedNativeChatLaunchDraft: (draft: NativeChatLaunchDraft) => void
-  markNativeChatLaunchDraftAdopted: (tabId: string) => void
+  markNativeChatLaunchDraftAdopted: (tabId: string, codexProviderId?: string) => void
   resolveNativeChatLaunchDraft: (
     tabId: string,
-    resolution: Pick<NativeChatLaunchDraft, 'createdAt' | 'text'>
+    resolution: Pick<NativeChatLaunchDraft, 'createdAt' | 'text' | 'codexProviderId'>
   ) => void
-  clearNativeChatLaunchDraft: (tabId: string) => void
+  clearNativeChatLaunchDraft: (tabId: string, codexProviderId?: string) => void
   markDefaultTerminalTabsApplied: (worktreeId: string) => void
   setHydrationSucceeded: (value: boolean) => void
   consumePendingSnapshot: (ptyId: string) => {
@@ -98,6 +98,7 @@ export type TerminalActions = {
       /** `id` is a mirrored host tab's `web-terminal-` id, minted here and never taken from IPC. */
       mirroredHostTab?: boolean
       launchAgent?: TuiAgent
+      codexProviderId?: string
       /** The pane a host `agent.launch` laid out before its agent existed, while its fate is open. */
       agentLaunchPane?: TerminalTab['agentLaunchPane']
       quickCommandLabel?: string | null
@@ -262,6 +263,7 @@ export type TerminalActions = {
       resumeOrigin?: 'saved'
       launchToken?: string
       launchAgent?: TuiAgent
+      codexProviderId?: string
       freshAgentLaunch?: FreshWorkspaceAgentLaunch
       agentArgsOverride?: string | null
       draftPrompt?: string
@@ -290,6 +292,7 @@ export type TerminalActions = {
     resumeOrigin?: 'saved'
     launchToken?: string
     launchAgent?: TuiAgent
+    codexProviderId?: string
     freshAgentLaunch?: FreshWorkspaceAgentLaunch
     agentArgsOverride?: string | null
     draftPrompt?: string

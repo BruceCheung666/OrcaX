@@ -9,7 +9,10 @@ import {
   pluginWorkspaceContextSchema
 } from '../workers/plugin-host-api'
 import { pluginEditorTypographySchema } from '../workers/plugin-host-api-editor-typography'
-import { pluginWorkspaceIdSchema } from '../workers/plugin-host-api-workspace-methods'
+import {
+  pluginCodexProviderIdSchema,
+  pluginWorkspaceIdSchema
+} from '../workers/plugin-host-api-workspace-methods'
 import { pluginAgentSessionIdSchema } from '../workers/plugin-host-api-panel-methods'
 
 /**
@@ -85,7 +88,9 @@ export const agentStatusChangedPayloadSchema = lazyZodSchema(() =>
       .optional(),
     /** The agent's own session id, which `agent.resume` takes; absent when Orca has none, and
      *  before host API 1.8. */
-    sessionId: pluginAgentSessionIdSchema.optional()
+    sessionId: pluginAgentSessionIdSchema.optional(),
+    /** Pass this ID with sessionId when resuming third-party Codex. */
+    codexProviderId: pluginCodexProviderIdSchema.optional()
   })
 )
 

@@ -6,11 +6,15 @@ import type { TerminalSnapshot } from '../../protocol/terminal-snapshot'
 
 export function daemonSpawnResultIdentity(
   result: CreateOrAttachResult
-): Pick<PtySpawnResult, 'incarnationId' | 'agentSessionEnsure' | 'launchAgent' | 'launchNote'> {
+): Pick<
+  PtySpawnResult,
+  'incarnationId' | 'agentSessionEnsure' | 'launchAgent' | 'codexProviderId' | 'launchNote'
+> {
   return {
     ...(result.incarnationId ? { incarnationId: result.incarnationId } : {}),
     ...(result.agentSessionEnsure ? { agentSessionEnsure: result.agentSessionEnsure } : {}),
     ...(result.launchAgent ? { launchAgent: result.launchAgent } : {}),
+    ...(result.codexProviderId ? { codexProviderId: result.codexProviderId } : {}),
     ...(result.launchNote !== undefined ? { launchNote: result.launchNote } : {})
   }
 }

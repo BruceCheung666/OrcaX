@@ -1,16 +1,49 @@
+import { pinnedCodexProviderId } from '../../../../../../shared/agent-launch/startup/codex-provider-destination'
 import { replaceRecordEntries } from '@/store/record-transitions/keyed-record-transitions'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../../terminal-state'
 
 type TabStartupCommand = TerminalSlice['pendingStartupByTabId'][string]
 
-export function normalizeTabStartupCommand(startup: TabStartupCommand): TabStartupCommand {
+type TabDestination = Pick<TabStartupCommand, 'launchAgent' | 'codexProviderId'>
+
+export function tabStartupProvider(
+  startup?: TabStartupCommand,
+  tab?: TabDestination
+): TabDestination {
+  const intent = startup?.agentLaunch?.launch
+  const ids = [
+    tab?.codexProviderId,
+    startup?.codexProviderId,
+    startup?.launchConfig?.codexProviderId,
+    startup?.freshAgentLaunch?.codexProviderId,
+    intent?.codexProviderId
+  ]
+  if (ids.every((id) => id === undefined)) {
+    return {}
+  }
+  const agent =
+    tab?.launchAgent ?? startup?.launchAgent ?? intent?.agent ?? startup?.initialAgentStatus?.agent
+  const codexProviderId = pinnedCodexProviderId(agent, ids[0], ...ids.slice(1))
+  for (const candidate of [startup?.launchAgent, intent?.agent]) {
+    if (candidate) {
+      pinnedCodexProviderId(candidate, codexProviderId)
+    }
+  }
+  return { launchAgent: 'codex-third-party', codexProviderId }
+}
+
+export function normalizeTabStartupCommand(
+  startup: TabStartupCommand,
+  tab?: TabDestination
+): TabStartupCommand {
   // Why: launchToken is only meaningful for tracked launch-config reuse; plain startup commands must not mint a synthetic token.
   const launchToken = startup.launchConfig
     ? (startup.launchToken ?? createBrowserUuid())
     : undefined
   return {
     ...startup,
+    ...tabStartupProvider(startup, tab),
     ...(launchToken ? { launchToken } : {})
   }
 }

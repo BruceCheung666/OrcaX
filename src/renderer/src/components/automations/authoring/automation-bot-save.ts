@@ -112,7 +112,14 @@ export async function saveBotAutomation(
       ...(edited('name') ? { name: draft.name } : {}),
       ...(edited('prompt') ? { prompt: draft.prompt } : {}),
       // Unchanged, it is left out, so an automation whose bot was deleted can still be renamed.
-      ...(botEdited && !isSameBotTarget(current?.bot, bot) ? { bot } : {}),
+      ...(botEdited && !isSameBotTarget(current?.bot, bot)
+        ? {
+            bot,
+            ...(bot.runsIn === 'new' && draft.codexProviderId
+              ? { codexProviderId: draft.codexProviderId }
+              : {})
+          }
+        : {}),
       ...(edited('missedRunGraceMinutes') ? { missedRunGraceMinutes } : {}),
       ...(scheduleEdited
         ? botSchedulePatch(draft.eventsOnly === true, current, {
@@ -151,13 +158,16 @@ export async function saveBotAutomation(
     local.setEditorNotice(botHostUnavailableNotice(botHost))
     return
   }
+  const setup = isBotAgent(draft.agentId)
+    ? botAutomationSetup(bot, { agent: draft.agentId, codexProviderId: draft.codexProviderId })
+    : undefined
   const input: AutomationCreateInput = {
     name: draft.name,
     prompt: draft.prompt,
-    // The host records the agent runs start on; the draft holds the bot's.
-    agentId: isBotAgent(draft.agentId)
-      ? botAutomationSetup(bot, { agent: draft.agentId }).agent
-      : draft.agentId,
+    agentId: setup?.agent ?? draft.agentId,
+    ...(bot.runsIn === 'new' && setup?.codexProviderId
+      ? { codexProviderId: setup.codexProviderId }
+      : {}),
     bot,
     projectId: '',
     workspaceMode: 'existing',

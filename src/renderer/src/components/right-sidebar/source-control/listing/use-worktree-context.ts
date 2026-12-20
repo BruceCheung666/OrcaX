@@ -1,3 +1,4 @@
+import { useSourceControlHostPreferences } from '@/lib/source-control/ai/source-control-host-preferences'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
   useSourceControlScope,
@@ -31,6 +32,8 @@ const SOURCE_CONTROL_SETTINGS = [
   'commitMessageAi',
   'defaultTuiAgent',
   'disabledTuiAgents',
+  'codexProviders',
+  'defaultCodexProviderId',
   'agentCmdOverrides',
   'agentDefaultArgs',
   'terminalWindowsShell',
@@ -162,6 +165,8 @@ export function useSourceControlWorktreeContext() {
         commitMessageAi: settings.commitMessageAi,
         defaultTuiAgent: settings.defaultTuiAgent,
         disabledTuiAgents: settings.disabledTuiAgents,
+        codexProviders: settings.codexProviders,
+        defaultCodexProviderId: settings.defaultCodexProviderId,
         agentCmdOverrides: settings.agentCmdOverrides,
         agentDefaultArgs: settings.agentDefaultArgs,
         terminalWindowsShell: settings.terminalWindowsShell,
@@ -172,7 +177,15 @@ export function useSourceControlWorktreeContext() {
       return previous
     }
   }, [])
-  const settings = useSourceControlState(selectSettings)
+  const desktop = useSourceControlState(selectSettings)
+  const preferences = useSourceControlHostPreferences(
+    scope?.executionHostId ??
+      getRepoExecutionHostId({
+        connectionId: activeRepoConnectionId,
+        executionHostId: activeRepoExecutionHostId
+      })
+  )
+  const settings = useMemo(() => desktop && { ...desktop, ...preferences }, [desktop, preferences])
   const hostedReviewCacheKey =
     activeRepo && branchName
       ? getHostedReviewCacheKey(

@@ -144,6 +144,7 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
     if (source !== 'claude' || typeof body !== 'object' || body === null) {
       const event = normalizeHookPayload(this.state, source, body, this.env, {
         isReplay,
+        bindCodex: (incoming) => this.bindCodexProvider(incoming, 'hook'),
         admitOpenCodeTui: (identity) => {
           const disposition = this.getAgentStatusDisposition(identity.paneKey, {
             ...identity,

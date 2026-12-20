@@ -47,6 +47,7 @@ export function buildAutomationWorktreeCreateArgs({
     activate: false,
     createdWithAgent: automation.agentId,
     startupAgent: automation.agentId,
+    ...(automation.codexProviderId ? { codexProviderId: automation.codexProviderId } : {}),
     startupPrompt: automation.prompt,
     startupSuppressUpdatePrompt: true,
     startupTitle: run.title,

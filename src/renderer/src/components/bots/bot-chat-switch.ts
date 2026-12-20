@@ -2,6 +2,7 @@
 // chats switch on their own and mark their divider "This chat only".
 import { createContext, useMemo } from 'react'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
+import { agentDestinationKey } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import {
   useNativeChatHarnessSwitch,
@@ -54,14 +55,28 @@ export function useBotChatHarnessSwitch(
       switchTo: async (
         agent: string,
         options?: Readonly<Record<string, string>>,
-        modelLabel?: string
+        modelLabel?: string,
+        codexProviderId?: string
       ): Promise<boolean> => {
         // A model or effort change within the chosen agent, or going back, applies quietly.
-        if (agent === activeAgent || agent === selectedAgent) {
-          return switchTo(agent, options, modelLabel)
+        const change = (): Promise<boolean> =>
+          codexProviderId === undefined
+            ? switchTo(agent, options, modelLabel)
+            : switchTo(agent, options, modelLabel, codexProviderId)
+        const key = agentDestinationKey(agent, codexProviderId)
+        if (
+          key === agentDestinationKey(activeAgent, control.activeCodexProviderId) ||
+          key === agentDestinationKey(selectedAgent, control.selectedCodexProviderId)
+        ) {
+          return change()
         }
-        return (await confirmHomeSwitch(botName, agent))
-          ? switchTo(agent, options, modelLabel)
+        return (await confirmHomeSwitch(
+          botName,
+          agent,
+          codexProviderId,
+          control.activeCodexProviderId
+        ))
+          ? change()
           : false
       }
     }

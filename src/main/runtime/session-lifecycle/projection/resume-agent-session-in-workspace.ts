@@ -1,4 +1,5 @@
 import { OrcaRuntimeWithAgentSessionResumeOwnership } from './agent-session-resume-ownership'
+import { validSessionDestination } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import {
   normalizeAgentProviderSession,
@@ -43,6 +44,7 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
     worktreeId: string,
     request: {
       agent: TuiAgent
+      codexProviderId?: string
       providerSession: AgentProviderSessionMetadata
       /** The execution host whose hook row reported the session. */
       captureHostId: ExecutionHostId
@@ -56,7 +58,13 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
     }
   ): Promise<AgentSessionResumeResult> {
     const providerSession = normalizeAgentProviderSession(request.providerSession)
-    if (!providerSession) {
+    const codexProviderId = request.codexProviderId ?? request.launchConfig?.codexProviderId
+    if (
+      !providerSession ||
+      !validSessionDestination(request.agent, codexProviderId) ||
+      (request.launchConfig?.codexProviderId !== undefined &&
+        request.launchConfig.codexProviderId !== codexProviderId)
+    ) {
       return { ok: false, reason: 'no_resume_command' }
     }
     const seed = `${worktreeId}\0${request.mutationId}`
@@ -64,7 +72,7 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       tabId: deterministicAgentSessionUuid(`agent-session-resume-tab\0${seed}`),
       leafId: deterministicAgentSessionUuid(`agent-session-resume-leaf\0${seed}`)
     }
-    const session: ResumedAgentSession = { agent: request.agent, providerSession }
+    const session: ResumedAgentSession = { agent: request.agent, providerSession, codexProviderId }
     const claim = this.agentSessionResumeClaims.claim(
       session,
       makePaneKey(identity.tabId, identity.leafId),
@@ -143,6 +151,7 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
       (record) =>
         worktreeIdsEqual(record.worktreeId, worktreeId) &&
         record.agent === session.agent &&
+        record.codexProviderId === session.codexProviderId &&
         agentProviderSessionsEqual(record.agent, record.providerSession, session.providerSession)
     )
     if (records.some((record) => !this.isPaneOwnedResumeRecord(record))) {
@@ -190,7 +199,9 @@ export abstract class OrcaRuntimeWithResumeAgentSessionInWorkspace extends OrcaR
         wslUserAct: true,
         command: resume.command,
         env: resume.env,
+        envToDelete: resume.envToDelete,
         startupCommandDelivery: resume.startupCommandDelivery,
+        codexProviderId: session.codexProviderId,
         launchConfig: resume.launchConfig,
         launchAgent: resume.launchAgent,
         launchRuntime: resume.launchRuntime,

@@ -43,6 +43,7 @@ import {
 /** Simple controls save immediately; arguments and templates stay drafts until Save. */
 export function useRepositorySourceControlAiGlobalUx({
   repoId,
+  hostKey,
   persistedRepoAi,
   settings,
   source,
@@ -189,14 +190,16 @@ export function useRepositorySourceControlAiGlobalUx({
         return rest
       })
     }
-    commitImmediate(withRepoAiActionMode(immediateRepoAiRef.current, settings, actionId, nextMode))
-    persist((base) => withRepoAiActionMode(base, settings, actionId, nextMode))
+    commitImmediate(
+      withRepoAiActionMode(immediateRepoAiRef.current, settings, actionId, nextMode, hostKey)
+    )
+    persist((base) => withRepoAiActionMode(base, settings, actionId, nextMode, hostKey))
   }
 
   const updateActionAgent = (
     actionId: SourceControlActionId,
     value: string,
-    choice?: Pick<SourceControlActionRecipe, 'surface'>
+    choice?: Pick<SourceControlActionRecipe, 'surface' | 'codexProviderId'>
   ): void => {
     const agentId =
       value === DEFAULT_AGENT_VALUE
@@ -204,8 +207,15 @@ export function useRepositorySourceControlAiGlobalUx({
         : value === CUSTOM_AGENT_ID
           ? CUSTOM_AGENT_ID
           : (value as TuiAgent)
-    const changed =
-      readCompleteRecipeForDraft(immediateRepoAiRef.current, settings, actionId).agentId !== agentId
+    const previous = readCompleteRecipeForDraft(
+      immediateRepoAiRef.current,
+      settings,
+      actionId,
+      hostKey
+    )
+    const providerChanged = previous.codexProviderId !== choice?.codexProviderId
+    const changed = previous.agentId !== agentId || providerChanged
+    const retainedAgent = providerChanged ? undefined : agentId
     const captured = actionTextDrafts[actionId]?.launchPreferences
     commitImmediate(
       withRepoAiActionAgent(immediateRepoAiRef.current, settings, actionId, agentId, choice)
@@ -215,7 +225,7 @@ export function useRepositorySourceControlAiGlobalUx({
       () => {
         if (changed) {
           setActionTextDrafts((current) =>
-            resetActionDraftLaunchPreferences(current, actionId, agentId, captured)
+            resetActionDraftLaunchPreferences(current, actionId, retainedAgent, captured)
           )
         }
       }
@@ -251,26 +261,17 @@ export function useRepositorySourceControlAiGlobalUx({
     setSavingActionIds((current) => ({ ...current, [actionId]: true }))
     const repoIdForWrite = beginWrite()
     try {
-      const ok = await queueRef.current.persistTransform((base) => {
-        let next = base
-        if (!hasOwnActionOverride(next.actionOverrides, actionId)) {
-          next = withRepoAiActionMode(next, settings, actionId, 'override')
-        }
-        return withRepoAiActionRecipeText(next, settings, actionId, draft, repoIdForWrite)
-      })
+      const save = (base: RepoSourceControlAiOverrides) => {
+        const next = hasOwnActionOverride(base.actionOverrides, actionId)
+          ? base
+          : withRepoAiActionMode(base, settings, actionId, 'override', hostKey)
+        return withRepoAiActionRecipeText(next, settings, actionId, draft, repoIdForWrite, hostKey)
+      }
+      const ok = await queueRef.current.persistTransform(save)
       if (repoIdRef.current !== repoIdForWrite || !mountedRef.current || !ok) {
         return
       }
-      // Built outside a state updater: replaying the menu edits reads the store's current settings.
-      commitImmediate(
-        withRepoAiActionRecipeText(
-          immediateRepoAiRef.current,
-          settings,
-          actionId,
-          draft,
-          repoIdForWrite
-        )
-      )
+      commitImmediate(save(immediateRepoAiRef.current))
       setActionTextDrafts((current) =>
         clearActionTextDraftIfUnchanged(current, actionId, actionTextDrafts[actionId] ?? draft)
       )

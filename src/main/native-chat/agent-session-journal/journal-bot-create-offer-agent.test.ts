@@ -29,6 +29,19 @@ const proposer = { name: 'Builder', agent: 'codex' }
 const label = (agent: string) => agent.toUpperCase()
 
 describe('a card that names its agent', () => {
+  it('round trips the pinned Codex provider from a stored offer through acceptance', () => {
+    const proposal = {
+      ...offer().proposal,
+      agent: 'codex-third-party' as const,
+      codexProviderId: 'studio'
+    }
+    const body = botCreateOfferBody({ ...offer(), proposal }, 'Builder')
+    const read = botCreateOfferOf(stored(body))
+    expect(
+      proposalCreateParams(read!.proposal, 'codex-third-party', { templatePackages: true })
+    ).toMatchObject({ agent: 'codex-third-party', codexProviderId: 'studio' })
+  })
+
   it('reaches Create as that agent, and builds that read only the old key show the line instead', () => {
     const body = botCreateOfferBody(offer('claude'), 'Builder')
     // A released build reads `botCreateOffer` only; it would drop the agent and make a Codex bot.

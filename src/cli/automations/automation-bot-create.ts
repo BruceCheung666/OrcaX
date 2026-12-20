@@ -6,7 +6,11 @@ import type {
   AutomationBotTarget
 } from '../../shared/automations/automation-definition'
 import { BOT_AGENTS, BOT_HELD_BACK_AGENTS, isBotAgent, type Bot } from '../../shared/bot-types'
-import { botAutomationSetup, chatRunAgentSetupRefusal } from '../../shared/bots/bot-agent-setup'
+import {
+  botAgentSetup,
+  botAutomationSetup,
+  chatRunAgentSetupRefusal
+} from '../../shared/bots/bot-agent-setup'
 import { botEventTriggerRefusal } from '../../shared/bot-event-sources'
 import type { HandlerContext } from '../dispatch/dispatch'
 import {
@@ -20,6 +24,8 @@ import {
 import { RuntimeClientError } from '../runtime/connection/types'
 import { findBot } from '../bots/bot'
 import { applyBotAgentSetupEdit, type BotAgentSetupEdit } from '../bots/bot-agent-setup-edit'
+import { assertCliProviderAgent } from '../agents/codex-provider'
+import { resolveBotAgentEdit } from './automation-agent-selection'
 import { getEnabledFlag } from './automation-handler-flags'
 import { getPrecheckFlag } from './automation-precheck-flag'
 import { getTimezoneFlags } from './automation-timezone-flag'
@@ -57,6 +63,7 @@ export function getBotAgentSetupEdit(
 ): BotAgentSetupEdit | undefined {
   // An empty --agent must fail: a dropped override silently runs the automation on the bot's own agent.
   const agent = getPresentStringFlag(flags, 'agent')
+  assertCliProviderAgent(agent, getPresentStringFlag(flags, 'codex-provider'))
   const model = getOptionalStringFlag(flags, 'model')
   const effort = getOptionalStringFlag(flags, 'effort')
   if (agent === undefined && model === undefined && effort === undefined) {
@@ -85,20 +92,17 @@ export function getBotAgentSetupEdit(
 function withAgentSetup(
   target: AutomationBotTarget,
   edit: BotAgentSetupEdit | undefined,
-  bot: Pick<Bot, 'agent' | 'launch'> | undefined
+  bot: Pick<Bot, 'agent' | 'codexProviderId' | 'launch'> | undefined
 ): AutomationBotTarget {
   const next = { ...target }
-  if (edit) {
-    const base = target.agentSetup ?? (bot ? { agent: bot.agent, launch: bot.launch } : null)
+  if (edit?.kind === 'clear') {
+    delete next.agentSetup
+  } else if (edit) {
+    const base = target.agentSetup ?? (bot ? botAgentSetup(bot) : null)
     if (!base) {
       throw new RuntimeClientError('invalid_argument', 'The bot this automation runs as is gone.')
     }
-    const setup = applyBotAgentSetupEdit(base, edit)
-    if (setup) {
-      next.agentSetup = setup
-    } else {
-      delete next.agentSetup
-    }
+    next.agentSetup = applyBotAgentSetupEdit(base, edit)
   }
   if (next.agentSetup && next.runsIn !== 'new') {
     throw new RuntimeClientError('invalid_argument', chatRunAgentSetupRefusal())
@@ -138,19 +142,12 @@ export async function getBotTargetFlags(
   once?: AutomationOnce
 ): Promise<{ bot: Bot; target: AutomationBotTarget } | null> {
   const selector = getPresentStringFlag(flags, 'bot')
-  const agentEdit = getBotAgentSetupEdit(flags)
   if (!selector) {
     // Only a bot's automations start on events.
     if (flags.has('runs-in') || flags.has('results-to') || flags.has('on') || once) {
       throw new RuntimeClientError(
         'invalid_argument',
         '--runs-in, --results-to, --on and --once need --bot'
-      )
-    }
-    if (agentEdit) {
-      throw new RuntimeClientError(
-        'invalid_argument',
-        '--agent, --model and --effort need --bot; a project automation takes --provider.'
       )
     }
     return null
@@ -176,7 +173,9 @@ export async function getBotTargetFlags(
   )
   const asked = parseResultsTo(getOptionalStringFlagAllowingEmpty(flags, 'results-to'))
   // Listing first also refuses a host without bots, which would drop the bot and target cwd.
+  const edit = getBotAgentSetupEdit(flags)
   const bot = await findBot(client, selector)
+  const agentEdit = await resolveBotAgentEdit(client, flags, edit, bot)
   const resultsTo = asked ?? 'chat'
   return {
     bot,
@@ -212,7 +211,7 @@ export function editedBotTarget(
   automation: Pick<Automation, 'bot'>,
   edits: Partial<Pick<AutomationBotTarget, 'runsIn' | 'chat' | 'resultsTo'>>,
   agentEdit?: BotAgentSetupEdit,
-  bot?: Pick<Bot, 'agent' | 'launch'>
+  bot?: Pick<Bot, 'agent' | 'codexProviderId' | 'launch'>
 ): AutomationBotTarget | undefined {
   if (edits.runsIn === undefined && edits.resultsTo === undefined && !agentEdit) {
     return undefined
@@ -223,7 +222,8 @@ export function editedBotTarget(
       "--runs-in, --results-to, --agent, --model and --effort apply only to a bot's automation"
     )
   }
-  return withAgentSetup({ ...automation.bot, ...edits }, agentEdit, bot)
+  const edit = !agentEdit && edits.runsIn === 'chat' ? { kind: 'clear' as const } : agentEdit
+  return withAgentSetup({ ...automation.bot, ...edits }, edit, bot)
 }
 
 /** A bot automation names only the bot; the host fills in its folder and agent. */
@@ -242,11 +242,18 @@ export async function createBotAutomation(
   }
   const item = await automationItemFlag(client, flags, bot.id)
   const runsInDefault = !flags.has('runs-in') || (once && target.runsIn === 'chat' && !target.chat)
+  const setup = botAutomationSetup(target, bot)
+  const caller = callerChat()
   const saved = await client.call<{ automation: Automation }>('automation.create', {
     name: getRequiredStringFlag(flags, 'name'),
     prompt: getPromptFlag(flags),
     precheck: getPrecheckFlag(flags),
-    agentId: botAutomationSetup(target, bot).agent,
+    agentId: setup.agent,
+    ...(target.runsIn === 'new' &&
+    (setup.own || !runsInDefault || !caller.callerSessionId) &&
+    setup.codexProviderId
+      ? { codexProviderId: setup.codexProviderId }
+      : {}),
     bot: target,
     workspaceMode: 'existing',
     ...getTimezoneFlags(flags),
@@ -255,7 +262,7 @@ export async function createBotAutomation(
     ...schedule,
     ...(on?.length ? { on } : {}),
     ...(once ? { once } : {}),
-    ...callerChat(),
+    ...caller,
     ...(runsInDefault ? { runsInDefault: true } : {})
   })
   if (item !== undefined) {

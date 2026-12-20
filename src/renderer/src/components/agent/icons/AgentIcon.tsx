@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import type React from 'react'
 import { cn } from '@/lib/class-names'
 import { getAgentCatalog, getAgentLabel } from '../../../lib/agent-catalog/agent-catalog'
@@ -34,7 +35,7 @@ export function AgentIcon({
   if (agent === 'claude' || agent === 'claude-agent-teams') {
     return <ClaudeIcon size={size} className={className} monochrome={monochrome} />
   }
-  if (agent === 'codex') {
+  if (isCodexAgent(agent)) {
     return <OpenAIIcon size={size} className={className} />
   }
   if (agent === 'droid') {

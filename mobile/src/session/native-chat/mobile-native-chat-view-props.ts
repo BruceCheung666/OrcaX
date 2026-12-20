@@ -1,3 +1,4 @@
+import type { CodexProvidersSettings } from '../../../../src/shared/agent-accounts/codex/codex-providers'
 import type { WorkerDockEntry } from '../../../../src/shared/orchestration/dock/worker-dock'
 import type { StructuredAgentSessionTargetSelection } from '../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { MobileSessionItemNavigation } from '../mobile-session-item-target'
@@ -43,6 +44,8 @@ export type MobileNativeChatViewProps = MobileNativeChatSendProps &
     /** A sent /clear hid the old rows: show a blank list until its divider lands, not the new-chat copy. */
     clearing?: boolean
     agent?: string | null
+    codexProviderId?: string
+    providerSettings?: CodexProvidersSettings
     sessionLive?: boolean
     /** The turn is live: working, or waiting on the reader. */
     agentWorking?: boolean

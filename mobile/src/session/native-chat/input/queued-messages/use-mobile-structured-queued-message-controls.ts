@@ -1,4 +1,4 @@
-import type { DragReorderMove } from '../../../../components/reorder/drag-reorder-positions'
+import type { CodexProvidersSettings } from '../../../../../../src/shared/agent-accounts/codex/codex-providers'
 import { useHostUpdateToast } from '../../../../host-update-notice/HostUpdateNotice'
 import {
   queuedAlreadySentMessage,
@@ -25,7 +25,8 @@ import { createWaitingAgentMailRows } from '../../../../../../src/shared/agent-s
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import {
   mobileQueuedMessageCards,
-  type MobileQueuedMessageCard
+  type MobileStructuredQueuedMessageControls,
+  type MobileQueuedMessageEdit
 } from './mobile-structured-queued-message-cards'
 import {
   useMobileQueuedBatch,
@@ -34,35 +35,11 @@ import {
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import { useMobileStructuredQueuedEdit } from './use-mobile-structured-queued-edit'
 import { useMobileWaitingAgentMailArrivalAnnouncement } from '../../transcript/agent-messages/use-mobile-waiting-agent-mail-arrival-announcement'
-import type { MobileQueuedMessageInlineEditor } from './mobile-queued-message-edit-draft'
-import {
-  createQueueBatchCardSource,
-  type QueueBatchControl
-} from '../../../../../../src/shared/agent-session/view/structured-agent-session-queue-batch'
+import { createQueueBatchCardSource } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queue-batch'
 
 const CLEAR_DELETE_CONCURRENCY = 8
 
-// Notify only after copying into the composer, before Delete leaves.
-export type MobileQueuedMessageEdit = (messageId: string, onCopied?: () => void) => Promise<boolean>
-
-export type MobileStructuredQueuedMessageControls = {
-  /** Every message the host holds, other agents' waiting mail included, in queue order. */
-  cards: MobileQueuedMessageCard[]
-  send: (messageId: string) => Promise<boolean>
-  sendAll?: QueueBatchControl
-  delete: (messageId: string) => Promise<boolean>
-  clear: (messageIds: string[]) => Promise<boolean>
-  /** What Delete all deletes and holds: every message the host holds, waiting agent mail included. */
-  clearIds: readonly string[]
-  edit?: MobileQueuedMessageEdit
-  editor?: MobileQueuedMessageInlineEditor
-  move?: (move: DragReorderMove) => Promise<boolean>
-  pause: AgentSessionQueuePause | null
-  resume: () => Promise<boolean>
-  sessionKey: string
-  /** The host still holds this message as a card. */
-  holds: (messageId: string) => boolean
-}
+export type { MobileStructuredQueuedMessageControls, MobileQueuedMessageEdit }
 
 const NO_ITEMS: readonly AgentJournalRenderItem[] = []
 const NO_ROWS: readonly NativeChatMessage[] = []
@@ -79,6 +56,8 @@ export function useMobileStructuredQueuedMessageControls(args: {
   composerScopeKey?: string | null
   reorderCapable?: boolean
   chatAgent?: string
+  chatCodexProviderId?: string
+  providerSettings?: CodexProvidersSettings
   nextWhileMonitoring?: string | null
   agentName?: string
   journalItems?: readonly AgentJournalRenderItem[]
@@ -121,6 +100,8 @@ export function useMobileStructuredQueuedMessageControls(args: {
     const visibleCards = mobileQueuedMessageCards(queuedMessages, submissions, t, {
       agentWorking,
       chatAgent: args.chatAgent,
+      chatCodexProviderId: args.chatCodexProviderId,
+      providerSettings: args.providerSettings,
       nextWhileMonitoring: args.nextWhileMonitoring,
       queuePaused,
       agentName: args.agentName,
@@ -134,6 +115,8 @@ export function useMobileStructuredQueuedMessageControls(args: {
     agentWorking,
     args.agentName,
     args.chatAgent,
+    args.chatCodexProviderId,
+    args.providerSettings,
     args.nextWhileMonitoring,
     failureItems,
     hostUpdate,

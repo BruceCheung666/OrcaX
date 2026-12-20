@@ -1,3 +1,4 @@
+import { accountCodexProviderId } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import {
   agentSessionExecutionLocationsEqual,
@@ -14,7 +15,7 @@ import { clearSuccessor } from './agent-session-sender-identity-revision'
 /** What keys may depend on: a write that leaves these alone (a lease renewal) moves no key. */
 type AgentSessionConversationKeyInputs = Pick<
   AgentSessionConversationView,
-  'provider' | 'location' | 'providerHandleChain' | 'conversationCommand'
+  'provider' | 'accountHome' | 'location' | 'providerHandleChain' | 'conversationCommand'
 >
 
 /** The lookup keys one chat answers to. Pass a module-level function: the store keeps one index
@@ -234,6 +235,7 @@ function sameKeyInputs(
     !!before &&
     !!after &&
     before.provider === after.provider &&
+    accountCodexProviderId(before.accountHome) === accountCodexProviderId(after.accountHome) &&
     clearSuccessor(before) === clearSuccessor(after) &&
     agentSessionExecutionLocationsEqual(before.location, after.location) &&
     before.providerHandleChain.length === after.providerHandleChain.length &&

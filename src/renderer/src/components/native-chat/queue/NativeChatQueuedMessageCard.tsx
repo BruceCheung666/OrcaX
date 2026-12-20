@@ -52,7 +52,8 @@ import { nativeChatImageLabelCopy } from '@/components/native-chat/media/images/
 import { QueuedMessageFullText } from '@/components/native-chat/queue/NativeChatQueuedMessageFullText'
 import { QueuedMessageExpandToggle } from '@/components/native-chat/queue/NativeChatQueuedMessageExpandToggle'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
-import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+
+import { useNativeChatAgentLabel } from '../native-chat-codex-provider-names'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 
 /** The visible caption under the text; the default waiting hold needs none. */
@@ -148,6 +149,7 @@ export function NativeChatQueuedMessageCard({
   drag?: QueuedMessageDragPresentation
 }): React.JSX.Element {
   const t = useTranslate()
+  const switchLabel = useNativeChatAgentLabel(card.switchesTo, card.switchesToCodexProviderId)
   const caption = queuedMessageCardCaption(card, agentName, statedFailures, t, agentWorking)
   const cardText = queuedMessageCardLine(card, nativeChatImageLabelCopy(t))
   // A reply's card leads with the user's own words; its quote sits under them, muted, and opens
@@ -214,7 +216,7 @@ export function NativeChatQueuedMessageCard({
         ) : null}
         <span className={card.waitsForBackgroundTasks ? 'break-words' : 'truncate'}>
           {t('components.native-chat.queuedMessages.switchesTo', 'Switches to {{agent}}', {
-            agent: structuredAgentLabel(card.switchesTo)
+            agent: switchLabel
           })}
           {card.waitsForBackgroundTasks
             ? ` · ${t('components.native-chat.writeNotice.backgroundTasksRunning', 'Background tasks are still running.')}`

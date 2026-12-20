@@ -206,6 +206,7 @@ export type RuntimeRendererSyncWindowGraph = RuntimeSyncWindowGraph & {
 
 export type RuntimeNativeChatLaunchDraftResolution = {
   tabId: string
+  codexProviderId?: string
   text: string
   createdAt: number
 }

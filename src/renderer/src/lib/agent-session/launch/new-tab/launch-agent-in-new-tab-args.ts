@@ -1,3 +1,9 @@
+import {
+  bindAgentDestination,
+  THIRD_PARTY_CODEX
+} from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import { pinnedCodexProviderId } from '../../../../../../shared/agent-launch/startup/codex-provider-destination'
+import type { CodexProvidersSettings } from '../../../../../../shared/agent-accounts/codex/codex-providers'
 import type { AgentSessionLaunchRequest } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { LaunchSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
@@ -11,6 +17,7 @@ export type LaunchAgentInNewTabArgs = LaunchAgentInNewTabRequest & {
   preferredSurface?: AgentSessionLaunchRequest['preferredSurface']
   selectedExecutionHostId?: AgentSessionLaunchRequest['selectedExecutionHostId']
   agent: TuiAgent
+  codexProviderId?: string
   worktreeId: string
   /** Workspace owner captured by the action, independent of selection after an await. */
   workspaceExecutionHostId?: ExecutionHostId
@@ -64,9 +71,21 @@ export type LaunchAgentInNewTabArgs = LaunchAgentInNewTabRequest & {
   onStructuredHostDeclined?: () => StructuredLaunchTerminal
 }
 
-export function snapshotAgentTabLaunchArgs(args: LaunchAgentInNewTabArgs): LaunchAgentInNewTabArgs {
+export function snapshotAgentTabLaunchArgs(
+  args: LaunchAgentInNewTabArgs,
+  preferences: CodexProvidersSettings
+): LaunchAgentInNewTabArgs {
+  const { agent, agentSessionLaunchPlan: previous } = args
+  const codexProviderId =
+    previous || args.codexProviderId !== undefined
+      ? pinnedCodexProviderId(agent, args.codexProviderId, previous?.codexProviderId)
+      : bindAgentDestination(preferences, agent).codexProviderId
+  if (agent === THIRD_PARTY_CODEX && previous) {
+    pinnedCodexProviderId(agent, previous.codexProviderId)
+  }
   return {
     ...args,
+    ...(codexProviderId ? { codexProviderId } : {}),
     ...(args.sessionOptions !== undefined ? { sessionOptions: { ...args.sessionOptions } } : {}),
     ...(args.chatSessionOptions !== undefined
       ? { chatSessionOptions: { ...args.chatSessionOptions } }

@@ -1,3 +1,4 @@
+import type { AutomationEventSource } from '../../../src/shared/automation-event-triggers'
 // An agent's automation as its phone editor holds it, and the update a save sends, as the desktop's.
 import { AutomationBotTarget } from '../../../src/shared/rpc-contract/automation-bot-params'
 import type { AutomationBotTarget as BotTarget } from '../../../src/shared/automations/automation-definition'
@@ -57,4 +58,21 @@ export function botAutomationUpdates(
       : {}),
     ...botSchedulePatch(draft.eventsOnly, saved, { rrule: draft.rrule, dtstart: now })
   }
+}
+
+type Trigger = { id: string; source: AutomationEventSource; event?: string }
+
+export function savedTriggers(automation: MobileAutomation): Trigger[] {
+  const on: unknown = automation.on
+  return Array.isArray(on)
+    ? on.filter(
+        (trigger): trigger is Trigger =>
+          typeof trigger === 'object' &&
+          trigger !== null &&
+          'source' in trigger &&
+          typeof trigger.source === 'string' &&
+          'id' in trigger &&
+          typeof trigger.id === 'string'
+      )
+    : []
 }

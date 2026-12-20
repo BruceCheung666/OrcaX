@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type {
   AgentSessionMutationEnvelope,
   AgentSessionMutationResult
@@ -58,16 +59,15 @@ export function captureQueuedLiveSelection(
           stopping
         }
       : null,
-    steering:
-      provider !== 'codex'
-        ? { kind: 'other' }
-        : child
-          ? (ctx.deps.adapter.captureMessageSteeringInputs?.({
-              sessionId,
-              fence: child.fence,
-              acquisitionGeneration: child.generation
-            }) ?? { kind: 'codex-unavailable' })
-          : { kind: 'codex-unavailable' }
+    steering: !isCodexAgent(provider)
+      ? { kind: 'other' }
+      : child
+        ? (ctx.deps.adapter.captureMessageSteeringInputs?.({
+            sessionId,
+            fence: child.fence,
+            acquisitionGeneration: child.generation
+          }) ?? { kind: 'codex-unavailable' })
+        : { kind: 'codex-unavailable' }
   }
 }
 

@@ -1,3 +1,7 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../shared/agent-accounts/codex/codex-providers'
+import { accountCodexProviderId } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { sessionMatchesTarget } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -23,6 +27,7 @@ import {
 } from './structured-agent-session-provider-switch-commit'
 import {
   providerDisplayName,
+  filterSupportedSwitchOptions,
   queuedPickApprovalRefusal,
   queuedPickPermissionMode
 } from './structured-agent-session-provider-handoff'
@@ -54,10 +59,10 @@ export async function resolveQueuedStructuredAgentSessionTarget(
   target: StructuredAgentSessionTargetSelection
 ): Promise<AgentSessionAccountHome | null> {
   const record = context.deps.store.getRecord(sessionId)
-  if (!record || target.agent === record.provider) {
+  if (!record || sessionMatchesTarget(record, target)) {
     return null
   }
-  if (!hostSupportsTargetAgent(context.deps, record, target.agent)) {
+  if (!hostSupportsTargetAgent(context.deps, record, target.agent, target.codexProviderId)) {
     throw new QueuedSwitchFailure('unavailable')
   }
   const resolveHome = context.deps.resolveSwitchAccountHome
@@ -71,7 +76,13 @@ export async function resolveQueuedStructuredAgentSessionTarget(
       record,
       context.deps.configuredPermissionMode
     )
-    return await resolveHome(target.agent, record, mode)
+    const home = await (target.codexProviderId
+      ? resolveHome(target.agent, record, mode, target.codexProviderId)
+      : resolveHome(target.agent, record, mode))
+    if (accountCodexProviderId(home) !== target.codexProviderId) {
+      throw new QueuedSwitchFailure('unavailable')
+    }
+    return home
   } catch (error) {
     throw new QueuedSwitchFailure(switchLookupFailureCause(error))
   }
@@ -86,7 +97,13 @@ export async function failSwitch(
   toAgent: StructuredAgentId,
   cause?: AgentSessionAgentSwitchFailureCause
 ): Promise<'continue'> {
-  await clearMatchingStagedTargetOnSwitchFailure(ctx, sessionId, record, toAgent)
+  await clearMatchingStagedTargetOnSwitchFailure(
+    ctx,
+    sessionId,
+    record,
+    toAgent,
+    submission.targetSelection?.codexProviderId
+  )
   const fence = record.lease.runtimeFence
   const agentName = tuiAgentDisplayName(record.provider) ?? providerDisplayName(record.provider)
   const words = agentSessionFailureWords(
@@ -146,10 +163,32 @@ export async function isIndependentTargetlessTurn(
 export function refusalFor(
   ctx: ProviderSwitchHostContext,
   record: AgentSessionRecord,
-  agent: StructuredAgentId
+  agent: StructuredAgentId,
+  codexProviderId?: string
 ): AgentSessionAgentSwitchFailureCause | undefined {
   if (queuedPickApprovalRefusal(agent, record)) {
     return 'approvals'
   }
-  return hostSupportsTargetAgent(ctx.deps, record, agent) ? undefined : 'unavailable'
+  return hostSupportsTargetAgent(ctx.deps, record, agent, codexProviderId)
+    ? undefined
+    : 'unavailable'
+}
+
+/** Re-read the model after account preparation, before committing the new binding. */
+export function queuedSwitchOptions(
+  ctx: ProviderSwitchHostContext,
+  target: StructuredAgentSessionTargetSelection
+) {
+  const options = filterSupportedSwitchOptions(ctx.deps.agents, target.agent, target.options)
+  if (target.agent !== THIRD_PARTY_CODEX) {
+    return options
+  }
+  const provider = target.codexProviderId
+    ? resolveCodexProvider(ctx.deps.codexProviderSettings?.() ?? {}, target.codexProviderId)
+    : null
+  const model = options?.model
+  if (!provider || (model && model !== provider.model && !provider.models.includes(model))) {
+    return null
+  }
+  return { model: provider.model, ...options }
 }

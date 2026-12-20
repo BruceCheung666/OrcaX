@@ -48,7 +48,7 @@ function withTerminalFacts(row: TerminalRow, facts: MainRowFacts): TerminalRow {
     ...(tabWide && facts.windowView
       ? { aiVaultTitle: row.aiVaultTitle ?? null, resolvesSessionTitle: true as const }
       : {}),
-    ...(launchDraft
+    ...(launchDraft && launchDraft.codexProviderId === row.codexProviderId
       ? { launchDraft: launchDraft.text, launchDraftCreatedAt: launchDraft.createdAt }
       : {})
   }

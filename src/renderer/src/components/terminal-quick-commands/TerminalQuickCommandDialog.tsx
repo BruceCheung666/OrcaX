@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../shared/agent-accounts/codex/codex-providers'
 import { useSubmitAttempt } from '@/components/ui/field-error'
 import { useRef, useState } from 'react'
 import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
@@ -8,6 +10,7 @@ import {
   getTerminalQuickCommandAction,
   getTerminalQuickCommandScope,
   isTerminalAgentQuickCommand,
+  isQuickCommandExecutionHostId,
   supportsTerminalAgentQuickCommand
 } from '../../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { getTerminalQuickCommandBodySize } from '../../../../shared/terminal/quick-commands/terminal-quick-command-prompt-limit'
@@ -144,6 +147,17 @@ export function TerminalQuickCommandDialog({
   }
 
   const [attempted, setAttempted] = useSubmitAttempt(open)
+  const commandHostId = hostId ?? 'local'
+  const providerHostId =
+    commandHostId === 'local' && isAgentAction
+      ? (draft.executionHostId ?? commandHostId)
+      : commandHostId
+  const missingProvider =
+    isAgentAction &&
+    draft.agent === THIRD_PARTY_CODEX &&
+    (!isCodexProviderId(draft.codexProviderId) ||
+      !isQuickCommandExecutionHostId(draft.executionHostId) ||
+      (commandHostId !== 'local' && draft.executionHostId !== 'local'))
   const saveDraft = async (): Promise<void> => {
     if (savingRef.current) {
       return
@@ -155,6 +169,9 @@ export function TerminalQuickCommandDialog({
           label: draft.label.trim(),
           action: 'agent-prompt',
           agent: draft.agent,
+          ...(draft.codexProviderId
+            ? { codexProviderId: draft.codexProviderId, executionHostId: draft.executionHostId }
+            : {}),
           prompt: draft.prompt.trimEnd(),
           scope: selectedScope
         }
@@ -168,6 +185,7 @@ export function TerminalQuickCommandDialog({
         }
     if (
       !next.label ||
+      missingProvider ||
       bodyTooLong ||
       (isTerminalAgentQuickCommand(next)
         ? !next.prompt.trim() || !supportsTerminalAgentQuickCommand(next.agent)
@@ -193,7 +211,10 @@ export function TerminalQuickCommandDialog({
     }
   }
 
-  const canSave = !saving && (!isAgentAction || supportsTerminalAgentQuickCommand(draft.agent))
+  const canSave =
+    !saving &&
+    !missingProvider &&
+    (!isAgentAction || supportsTerminalAgentQuickCommand(draft.agent))
   const submitShortcutLabel = getScreenSubmitShortcutLabel()
 
   return (
@@ -276,7 +297,8 @@ export function TerminalQuickCommandDialog({
             <TerminalQuickCommandContentSection
               attempted={attempted}
               open={open}
-              hostId={hostId}
+              hostId={providerHostId}
+              commandHostId={commandHostId}
               disabled={saving}
               draft={draft}
               isAgentAction={isAgentAction}

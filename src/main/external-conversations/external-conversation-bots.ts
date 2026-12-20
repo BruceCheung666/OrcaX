@@ -108,6 +108,8 @@ export async function botChatFor(
                     : record.provider !== link?.agent)
                 const picked =
                   target &&
+                  record.provider !== 'codex-third-party' &&
+                  target.agent !== 'codex-third-party' &&
                   record.provider !== target.agent &&
                   !handSwitched &&
                   record.stagedTargetSelection === undefined

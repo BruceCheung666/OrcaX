@@ -18,7 +18,13 @@ export function resolveTerminalLaunchResult(
   result: TerminalSpawnResult,
   requested: Pick<
     TerminalCreateOptions,
-    'launchConfig' | 'launchAgent' | 'launchToken' | 'title' | 'viewMode' | 'requireFreshPane'
+    | 'launchConfig'
+    | 'launchAgent'
+    | 'codexProviderId'
+    | 'launchToken'
+    | 'title'
+    | 'viewMode'
+    | 'requireFreshPane'
   >
 ) {
   const stablePaneAdopted = admitStablePaneAdoption(result, requested)
@@ -27,6 +33,14 @@ export function resolveTerminalLaunchResult(
     result.isReattach === true ||
     result.agentSessionEnsure?.disposition === 'adopted'
   const refused = Boolean(result.agentResumeRefused)
+  const providerId = result.codexProviderId ?? result.launchConfig?.codexProviderId
+  if (
+    adoptedStablePane &&
+    (requested.launchAgent || requested.codexProviderId) &&
+    (requested.codexProviderId ?? requested.launchConfig?.codexProviderId) !== providerId
+  ) {
+    throw new Error('terminal_create_identity_conflict')
+  }
   const owner = result.stablePaneOwner
   const surface =
     result.agentSessionEnsure?.owner.surface ??
@@ -34,6 +48,9 @@ export function resolveTerminalLaunchResult(
   return {
     adoptedStablePane,
     surface,
+    codexProviderId: refused
+      ? undefined
+      : (providerId ?? (adoptedStablePane ? undefined : requested.codexProviderId)),
     launchAgent: refused
       ? undefined
       : (result.launchAgent ?? (adoptedStablePane ? undefined : requested.launchAgent)),
@@ -45,6 +62,20 @@ export function resolveTerminalLaunchResult(
       : (result.launchToken ?? (adoptedStablePane ? undefined : requested.launchToken)),
     effectiveTitle: refused || adoptedStablePane ? null : requested.title,
     effectiveViewMode: refused || adoptedStablePane ? undefined : requested.viewMode
+  }
+}
+
+export function terminalRevealOptions(
+  opts: TerminalCreateOptions,
+  launch: ReturnType<typeof resolveTerminalLaunchResult>,
+  pty?: RuntimePtyWorktreeRecord | null
+): TerminalCreateOptions {
+  return {
+    ...opts,
+    title: launch.effectiveTitle?.trim() || pty?.title || undefined,
+    launchAgent: pty?.launchAgent ?? undefined,
+    codexProviderId: pty?.codexProviderId,
+    viewMode: launch.effectiveViewMode
   }
 }
 
@@ -86,12 +117,14 @@ export function recordTerminalLaunchMetadata(
       nextToken && !pty.launchIncarnationId ? pty.incarnationId : pty.launchIncarnationId
     writeLaunchIdentity(pty, nextToken, nextIncarnation)
     pty.launchAgent ??= result.launchAgent ?? null
+    pty.codexProviderId ??= launch.codexProviderId
     return null
   }
   pty.launchConfig = launch.launchConfig ? copySleepingAgentLaunchConfig(launch.launchConfig) : null
   const nextToken = launch.launchToken ?? null
   writeLaunchIdentity(pty, nextToken, nextToken ? pty.incarnationId : null)
   pty.launchAgent = launch.launchAgent ?? null
+  pty.codexProviderId = launch.codexProviderId
   pty.foregroundAgent = null
   recordFreshLaunch(pty, {
     agent: pty.launchAgent ?? undefined,
@@ -103,7 +136,9 @@ export function recordTerminalLaunchMetadata(
     return null
   }
   awaitTerminalLaunchPaint(pty, command)
-  pty.launchCommandAgent = resolveLaunchCommandPaneAgent(command)
+  pty.launchCommandAgent = launch.codexProviderId
+    ? 'codex-third-party'
+    : resolveLaunchCommandPaneAgent(command)
   return resolveLaunchedAgent(command, pty.launchAgent)
 }
 
@@ -116,6 +151,7 @@ export function terminalLaunchPublicFacts(
     ...terminalLaunchFacts(result),
     launchConfig: pty?.launchConfig ?? undefined,
     launchAgent: pty?.launchAgent ?? undefined,
+    ...(pty?.codexProviderId ? { codexProviderId: pty.codexProviderId } : {}),
     launchToken: pty?.launchToken ?? undefined,
     ...(!adoptedStablePane && result.coldRestore ? { coldRestore: result.coldRestore } : {}),
     ...(result.pid ? { processId: result.pid } : {}),

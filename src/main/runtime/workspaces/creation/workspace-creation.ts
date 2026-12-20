@@ -275,24 +275,26 @@ export abstract class OrcaRuntimeWithCreateManagedWorktree extends RuntimeResour
       ...(addResult.localBaseRefUpdateSuggestion
         ? { localBaseRefUpdateSuggestion: addResult.localBaseRefUpdateSuggestion }
         : {}),
-      ...(terminalResult.didSpawnStartup && terminalResult.startupTerminalHandle
-        ? {
-            startupTerminal: {
-              spawned: true,
-              handle: terminalResult.startupTerminalHandle,
-              ...(terminalResult.startupTerminalTabId
-                ? { tabId: terminalResult.startupTerminalTabId }
-                : {}),
-              ...(terminalResult.startupTerminalPaneKey
-                ? { paneKey: terminalResult.startupTerminalPaneKey }
-                : {}),
-              ...(terminalResult.startupTerminalPtyId
-                ? { ptyId: terminalResult.startupTerminalPtyId }
-                : {}),
-              surface: 'background' as const
+      ...(terminalResult.setupBlocked
+        ? { startupTerminal: { spawned: false } }
+        : terminalResult.didSpawnStartup && terminalResult.startupTerminalHandle
+          ? {
+              startupTerminal: {
+                spawned: true,
+                handle: terminalResult.startupTerminalHandle,
+                ...(terminalResult.startupTerminalTabId
+                  ? { tabId: terminalResult.startupTerminalTabId }
+                  : {}),
+                ...(terminalResult.startupTerminalPaneKey
+                  ? { paneKey: terminalResult.startupTerminalPaneKey }
+                  : {}),
+                ...(terminalResult.startupTerminalPtyId
+                  ? { ptyId: terminalResult.startupTerminalPtyId }
+                  : {}),
+                surface: 'background' as const
+              }
             }
-          }
-        : {})
+          : {})
     }
   }
 }

@@ -28,10 +28,12 @@ import { lockedStructuredAgentSessionOptionSnapshot } from '../../../../../../sr
 
 export function useMobileStructuredAgentOptions(args: {
   agent: string | null
+  codexProviderId?: string
   /** This world's last host lists for the chat's agent; absent, the picker waits for the host. */
   modelCatalogCache?: HostModelCatalogCache | null
   client: RpcClient | null
   sessionId: string | null
+  sessionKey?: string
   enabled: boolean
   fence: number | null
   turnId: string | null
@@ -93,6 +95,8 @@ export function useMobileStructuredAgentOptions(args: {
     reread
   } = useMobileStructuredOptionState({
     agent,
+    sessionKey: args.sessionKey,
+    codexProviderId: args.codexProviderId,
     enabled,
     statusFeed: hostSupport?.statusFeed === true,
     fence,
@@ -173,6 +177,7 @@ export function useMobileStructuredAgentOptions(args: {
   const modelOption = optionSnapshot.find((row) => row.id === 'model')
   const demandModelCatalog = useMobileHostModelCatalogUpgrade({
     agent,
+    codexProviderId: args.codexProviderId,
     selectedModel:
       hostSupport?.modelEffortDiscovery && modelOption?.kind.type === 'select'
         ? modelOption.kind.currentValue

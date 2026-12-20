@@ -45,7 +45,38 @@ import { ONE_SHOT_MIGRATION_MARKERS } from './new-profile-cohort-seeds'
 import { isTaskViewPresetId } from '../../../../shared/work-items/task-preset-query'
 import { normalizeAllowedUncHosts } from '../../../../shared/file-access/unc-host'
 import { normalizePausedAccounts } from '../../../../shared/settings/paused-accounts'
+import {
+  resolveCodexProvider,
+  validateCodexProvider,
+  type CodexProvidersSettings
+} from '../../../../shared/agent-accounts/codex/codex-providers'
 import { normalizeWorkspaceDirHistory } from '../../../../shared/worktree/paths/orca-workspace-layout'
+
+function loadCodexProviders(settings: CodexProvidersSettings | undefined): CodexProvidersSettings {
+  const rows = Array.isArray(settings?.codexProviders) ? settings.codexProviders : []
+  const selectors = new Map<string, number>()
+  const valid = rows.flatMap((provider) => {
+    try {
+      validateCodexProvider(provider)
+    } catch {
+      return []
+    }
+    const keys = new Set([provider.id, provider.name.normalize('NFKC').trim().toLowerCase()])
+    for (const key of keys) {
+      selectors.set(key, (selectors.get(key) ?? 0) + 1)
+    }
+    return [{ provider, keys }]
+  })
+  // No winner for a duplicate ID or CLI name. Unrelated profiles remain usable.
+  const codexProviders = valid.flatMap(({ provider, keys }) =>
+    [...keys].every((key) => selectors.get(key) === 1) ? [provider] : []
+  )
+  return {
+    codexProviders,
+    defaultCodexProviderId:
+      resolveCodexProvider({ codexProviders }, settings?.defaultCodexProviderId)?.id ?? null
+  }
+}
 
 export function normalizeLoadedGlobalSettings(
   parsed: PersistedState,
@@ -115,6 +146,7 @@ export function normalizeLoadedGlobalSettings(
       },
       defaults.settings
     ),
+    ...loadCodexProviders(parsed.settings),
     defaultTuiAgent: normalizeDefaultTuiAgent(parsed.settings?.defaultTuiAgent),
     defaultWorktreeHostId: normalizeDefaultWorktreeHostId(parsed.settings?.defaultWorktreeHostId),
     agentDefaultSurface: normalizeAgentDefaultSurface(parsed.settings?.agentDefaultSurface),

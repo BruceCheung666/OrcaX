@@ -60,6 +60,7 @@ export type PluginAgentStatusRow = {
   terminalHandle?: string
   state: AgentStatusState
   agentType?: string
+  codexProviderId?: string
   stateStartedAt: number
   providerSessionOnly?: boolean
   /** The SSH connection the pane runs on; null or absent on this machine. */
@@ -190,6 +191,7 @@ export function projectPluginWorkspaceAgents(
       state: row.state,
       stateStartedAt: row.stateStartedAt,
       sessionId: pluginAgentSessionId(row.providerSession) ?? null,
+      ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
       // Only that it is a dispatched task, and its title: never the dispatch's own records.
       task:
         taskTitle === undefined

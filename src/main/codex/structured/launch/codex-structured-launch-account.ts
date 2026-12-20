@@ -1,4 +1,7 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { codexProviderHome } from '../../providers/codex-provider-paths'
 import {
+  accountCodexProviderId,
   agentSessionAccountHome,
   requireLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome,
@@ -14,6 +17,11 @@ import type {
 } from '../../app-server/codex-app-server-connection-types'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
 import { CODEX_STRUCTURED_AGENT } from './codex-structured-agent-definition'
+
+export function structuredCodexHome(home: AgentSessionAccountHome): string {
+  const id = accountCodexProviderId(home)
+  return id !== undefined ? codexProviderHome(id) : requireLegacyAgentSessionAccountHome(home).path
+}
 
 export type CodexPreparedLaunchAccount = {
   home: AgentSessionAccountHome
@@ -77,9 +85,20 @@ export function verifyCodexLaunchAccountBinding(
 }
 
 export function codexRunAccount(
-  launch: { codexHome: string | null; launchAccount?: CodexLaunchAccountBinding },
+  launch: {
+    codexProviderId?: string
+    codexHome: string | null
+    launchAccount?: CodexLaunchAccountBinding
+  },
   connection?: Pick<CodexAppServerConnection, 'relay' | 'launchAccount'>
 ): AgentSessionLaunchAccountProof {
+  if (launch.codexProviderId !== undefined) {
+    return {
+      kind: 'fresh',
+      route: 'unknown',
+      accountHome: { kind: THIRD_PARTY_CODEX, codexProviderId: launch.codexProviderId }
+    }
+  }
   if (connection?.relay?.reattached === true || connection?.relay?.rebuilt === true) {
     return { kind: 'kept' }
   }

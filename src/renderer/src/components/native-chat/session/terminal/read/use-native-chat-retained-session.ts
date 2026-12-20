@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { boundNativeChatWindow } from '../../../../../../../shared/native-chat/transcript/streaming/native-chat-merge'
 import { NATIVE_CHAT_INITIAL_LIMIT } from '../../../viewport/history/native-chat-pagination'
-import {
-  createNativeChatTranscriptRetention,
-  encodeNativeChatTranscriptIdentity
-} from '../../../../../../../shared/native-chat/transcript/messages/native-chat-transcript-retention'
+import { createNativeChatTranscriptRetention } from '../../../../../../../shared/native-chat/transcript/messages/native-chat-transcript-retention'
+import { formatNativeChatSourceKey } from './native-chat-row-updates'
 import { useNativeChatLiveSession } from './use-native-chat-live-session'
 import type {
   UseNativeChatLiveSessionArgs,
@@ -16,13 +14,7 @@ export function useNativeChatRetainedSession(
   args: UseNativeChatLiveSessionArgs
 ): NativeChatLiveSession {
   const session = useNativeChatLiveSession(args)
-  const identity = encodeNativeChatTranscriptIdentity([
-    args.paneKey,
-    args.runtimeEnvironmentId ?? null,
-    args.agent,
-    args.sessionId,
-    args.transcriptPath ?? null
-  ])
+  const identity = formatNativeChatSourceKey(args)
   const activeIdentityRef = useRef(identity)
   const retentionRef = useRef<ReturnType<typeof createNativeChatTranscriptRetention>>(undefined!)
   if (retentionRef.current == null) {

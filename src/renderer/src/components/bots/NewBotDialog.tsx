@@ -97,7 +97,12 @@ export function NewBotDialogBody({
   const name = typedName
   const menu = useNewBotAgentMenu(hostId, open)
   const runnable = agentAskedBy ? botAgentChoices(menu.model, undefined, true) : undefined
-  const agentSetup = useBotAgentSetup(menu, hostId, initialSetup, undefined, runnable)
+  const initialHost = offerAcceptance?.initial.hostId ?? offerHostId
+  const requested =
+    initialSetup?.agent === 'codex-third-party' && initialHost && initialHost !== hostId
+      ? { agent: initialSetup.agent }
+      : initialSetup
+  const agentSetup = useBotAgentSetup(menu, hostId, requested, undefined, runnable)
   const [creating, setCreating] = useState(false)
   const createInFlight = useRef(false)
   const [submitted, setSubmitted] = useState(false)
@@ -179,7 +184,14 @@ export function NewBotDialogBody({
     if (createInFlight.current || hostChoice.busy) {
       return
     }
-    if (!trimmedName || purposeTooLong || blocked || !menu.choices.length || intake.reading) {
+    if (
+      !trimmedName ||
+      purposeTooLong ||
+      blocked ||
+      !menu.choices.length ||
+      !agentSetup.providerReady ||
+      intake.reading
+    ) {
       flushSync(() => setSubmitted(true))
       formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       return
@@ -204,6 +216,7 @@ export function NewBotDialogBody({
               )
             : { name: trimmedName }),
           ...agentSetup.setup,
+          codexProviderId: agentSetup.setup.codexProviderId,
           launch: agentSetup.setup.launch,
           avatar: picture.avatar,
           avatarColor: picture.avatarColor,

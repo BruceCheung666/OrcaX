@@ -40,6 +40,11 @@ type ExtraAgentArgOption = {
 const MODEL_OPTION = { kind: 'model', aliases: ['--model'] } as const
 const MODEL_OR_M_OPTION = { kind: 'model', aliases: ['-m', '--model'] } as const
 
+const CODEX_OPTIONS: ExtraAgentArgOption[] = [
+  MODEL_OR_M_OPTION,
+  { kind: 'effort', aliases: ['-c', '--config'], valuePrefix: 'model_reasoning_effort=' }
+]
+
 // Allowlist paired-client extras so they cannot alter permissions or Orca-owned prompt/resume/cwd/print/config/MCP flags.
 const EXTRA_AGENT_ARG_OPTIONS: Partial<Record<TuiAgent, readonly ExtraAgentArgOption[]>> = {
   antigravity: [
@@ -51,10 +56,8 @@ const EXTRA_AGENT_ARG_OPTIONS: Partial<Record<TuiAgent, readonly ExtraAgentArgOp
     { kind: 'effort', aliases: ['--effort'] },
     { kind: 'repeatable', aliases: ['--add-dir'] }
   ],
-  codex: [
-    MODEL_OR_M_OPTION,
-    { kind: 'effort', aliases: ['-c', '--config'], valuePrefix: 'model_reasoning_effort=' }
-  ],
+  codex: CODEX_OPTIONS,
+  'codex-third-party': CODEX_OPTIONS,
   codebuddy: [MODEL_OPTION, { kind: 'effort', aliases: ['--effort'] }],
   copilot: [
     MODEL_OPTION,
@@ -76,16 +79,11 @@ export function supportsExtraAgentArgs(agent: TuiAgent): boolean {
 }
 
 export function getExtraAgentArgsPlaceholder(agent: TuiAgent): string {
+  const examples = { model: agent === 'claude' ? 'opus' : 'model-id', effort: 'high' }
   return (EXTRA_AGENT_ARG_OPTIONS[agent] ?? [])
     .map((option) => {
       const value =
-        option.kind === 'model'
-          ? agent === 'claude'
-            ? 'opus'
-            : 'model-id'
-          : option.kind === 'effort'
-            ? 'high'
-            : (option.values?.[0] ?? 'docs')
+        option.kind === 'repeatable' ? (option.values?.[0] ?? 'docs') : examples[option.kind]
       return `${option.aliases[0]} ${option.valuePrefix ?? ''}${value}`
     })
     .join(' ')

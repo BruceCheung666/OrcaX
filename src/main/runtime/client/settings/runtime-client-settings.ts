@@ -72,6 +72,8 @@ export class RuntimeClientSettingsController {
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
     return {
       ...projectHostOwnedSettings(settings, ['artifactSharingEnabled', 'agentSkillSharingEnabled']),
+      codexProviders: settings.codexProviders ?? [],
+      defaultCodexProviderId: settings.defaultCodexProviderId ?? null,
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,

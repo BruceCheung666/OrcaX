@@ -33,6 +33,7 @@ export type PtySpawnResult = TerminalLaunchResult & {
   pid?: number | null
   /** Minimal allowlisted launch ownership returned by daemon reattach. */
   launchAgent?: TuiAgent
+  codexProviderId?: string
   /** The unretired launch main armed before a restart, returned by daemon reattach. */
   launchNote?: DaemonLaunchNote | null
   /** Local WSL context: null is native; undefined is unavailable/legacy. */

@@ -27,6 +27,7 @@ export type OrchestrationSessionWorker = {
   title: string
   /** The agent the worker runs, e.g. `claude` or `codex`; null when the host never named one. */
   agent: string | null
+  codexProviderId?: string
   state: OrchestrationSessionWorkerState
   /** The agent's own reported state while its process is live; `unknown` without a fresh report.
    *  Absent from older hosts. */

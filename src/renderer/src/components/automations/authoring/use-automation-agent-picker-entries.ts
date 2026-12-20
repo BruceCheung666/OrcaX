@@ -10,6 +10,8 @@ import {
   type AgentPickerDraft,
   type AgentPickerEntry
 } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
+import { withCodexProvider } from '../../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import { automationLaunchChoices } from '../../../../../shared/automations/launch/automation-launch-choices'
 import { mergeExtraAgentArgs } from '../../../../../shared/agent-launch/startup/automation-extra-agent-args'
 import type { AutomationDraft } from './AutomationEditorDialog'
@@ -24,11 +26,15 @@ export function useAutomationAgentPickerEntries(
   draft: AutomationDraft,
   workspace: ProspectiveWorkspace,
   visibleAgents: AgentCatalogEntry[],
-  surface: 'chat' | 'terminal'
+  surface: 'chat' | 'terminal',
+  hostKey?: string
 ) {
   const projections = useMemo(() => new WeakMap<AgentPickerEntry, Projection>(), [])
   const entries = observed.map((entry): AgentPickerEntry => {
-    const own = entry.agent === draft.agentId
+    const anotherHost =
+      entry.agent === THIRD_PARTY_CODEX &&
+      Boolean(draft.codexProviderHostKey && hostKey !== draft.codexProviderHostKey)
+    const own = entry.agent === draft.agentId && !anotherHost
     const chat =
       automationChatSupport(state, { ...draft, agentId: entry.agent }, workspace) === true
     const label = visibleAgents.find((agent) => agent.id === entry.agent)?.label ?? entry.label
@@ -44,14 +50,35 @@ export function useAutomationAgentPickerEntries(
         : undefined
     const args = merged?.ok ? merged.agentArgs : entry.arguments
     const preferences = own ? draft.launchPreferences : undefined
-    const signature = [label, chat, defaultSurface, args, own, preferences, own && draft.agentArgs]
+    const signature = [
+      label,
+      chat,
+      defaultSurface,
+      args,
+      own,
+      preferences,
+      own && draft.agentArgs,
+      own && draft.codexProviderId,
+      anotherHost,
+      draft.codexProviderHostKey
+    ]
     const previous = projections.get(entry)
     if (previous && shallow(previous.signature, signature)) {
       return previous.entry
     }
+    const needsSelection =
+      anotherHost || (own && draft.codexProviderHostKey && !draft.codexProviderId)
+    const bound =
+      entry.agent === THIRD_PARTY_CODEX && entry.agent === draft.agentId
+        ? withCodexProvider(
+            entry,
+            needsSelection ? { ...entry, defaultCodexProviderId: null } : entry,
+            needsSelection ? null : draft.codexProviderId
+          )
+        : entry
     const projected: AgentPickerEntry = {
-      ...entry,
-      catalog: keptSetupCatalog(entry.agent, entry.catalog),
+      ...bound,
+      catalog: keptSetupCatalog(bound.agent, bound.catalog),
       label,
       surfaces: chat ? ['chat', 'terminal'] : ['terminal'],
       defaultSurface,
@@ -62,6 +89,7 @@ export function useAutomationAgentPickerEntries(
       entry: projected,
       draft: {
         agent: entry.agent,
+        ...(bound.codexProviderId ? { codexProviderId: bound.codexProviderId } : {}),
         surface: defaultSurface,
         choices: own ? automationLaunchChoices(draft) : {},
         ...(own && draft.agentArgs !== undefined

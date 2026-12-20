@@ -1,3 +1,4 @@
+import { selectedCodexProviderEntry } from '../../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
@@ -92,6 +93,7 @@ export function useTabAgentMenuLaunch({
             }
           : {}),
         agent,
+        ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
         ...(draft
           ? agentPickerFreshLaunchInputs(
               draft,
@@ -99,7 +101,7 @@ export function useTabAgentMenuLaunch({
                 surface: row.kind === 'chat' ? 'chat' : 'terminal',
                 executionHostId: row.executionHostId
               },
-              pickerEntry
+              pickerEntry && selectedCodexProviderEntry(pickerEntry, draft.codexProviderId)
             )
           : {}),
         worktreeId,

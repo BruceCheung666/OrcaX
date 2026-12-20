@@ -1,3 +1,4 @@
+import { validSessionDestination } from '../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { MessageSquare } from 'lucide-react-native'
 import type { ActionSheetAction } from '../../../components/sheets/ActionSheetModal'
 import type { Translate } from '../../../i18n/mobile-i18n'
@@ -17,6 +18,7 @@ export type MobileTerminalChatContinuation = {
   tab: TerminalTab
   terminal: string
   agent: CliConversationRowAgent
+  codexProviderId?: string
   providerSessionId: string
   /** The host's own pane key, so writer checks and the CLI source match its rows. */
   paneKey: string
@@ -41,15 +43,25 @@ export function resolveMobileTerminalChatContinuation(args: {
   const status = tab.agentStatus
   const agent = status?.agentType
   const providerSessionId = status?.providerSession?.id
+  const codexProviderId = tab.codexProviderId ?? status?.codexProviderId
   if (
     !adoptsCliConversations(agent) ||
+    !validSessionDestination(agent, codexProviderId) ||
+    (status?.codexProviderId !== undefined && status.codexProviderId !== codexProviderId) ||
     !hostSupportsCliConversationResume(agent, hostCapabilities) ||
     !providerSessionId ||
     !status?.paneKey
   ) {
     return null
   }
-  return { tab, terminal: tab.terminal, agent, providerSessionId, paneKey: status.paneKey }
+  return {
+    tab,
+    terminal: tab.terminal,
+    agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
+    providerSessionId,
+    paneKey: status.paneKey
+  }
 }
 
 export function getMobileTerminalChatContinuationActions(args: {

@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { createReadStream } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import {
@@ -31,6 +32,7 @@ import {
 
 export type AdoptedTranscriptSource = {
   providerSessionId: string
+  codexProviderId?: string
   workspaceCwd: string
   /** Host-selected account store, never supplied by a wire caller or persisted. */
   conversationStore?: string
@@ -80,7 +82,7 @@ export function adoptedTranscriptSourceObserver(input: {
   signal?: AbortSignal
 }) {
   let sessionId: string | null =
-    input.agent === 'claude' || input.agent === 'codex'
+    input.agent === 'claude' || isCodexAgent(input.agent)
       ? sessionIdFromFileName(input.filePath)
       : null
   let cwd: string | null = null
@@ -119,7 +121,7 @@ export function adoptedTranscriptSourceObserver(input: {
     if (input.agent === 'claude') {
       sessionId = extractString(record.sessionId) ?? sessionId
       cwd ??= extractString(record.cwd)
-    } else if (input.agent === 'codex' && record.type === 'session_meta' && !sawCodexMetadata) {
+    } else if (isCodexAgent(input.agent) && record.type === 'session_meta' && !sawCodexMetadata) {
       sawCodexMetadata = true
       const payload = asRecord(record.payload)
       sessionId = extractString(payload?.id) ?? sessionId
@@ -148,7 +150,7 @@ export function adoptedTranscriptSourceObserver(input: {
       await assertAdoptedSourceIdentity(
         input.source,
         await identity(),
-        input.agent !== 'codex',
+        !isCodexAgent(input.agent),
         input.signal,
         input.agent
       )
@@ -205,6 +207,9 @@ function folderCheckedTranscriptAgent(agent: AgentType) {
   // Droid, Kimi, and DSH load a session only in the folder it was saved in.
   if (agent === 'droid' || agent === 'kimi' || agent === 'dsh') {
     return agent
+  }
+  if (isCodexAgent(agent)) {
+    return null
   }
   const transcriptAgent = agent === 'pi' ? 'omp' : resolveNativeChatTranscriptAgent(agent)
   return transcriptAgent === 'codex' ? null : transcriptAgent

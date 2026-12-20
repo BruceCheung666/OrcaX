@@ -26,7 +26,7 @@ import {
 } from '@/lib/agent-session/resume/history/ai-vault-session-resume-preparation'
 import { translate } from '@/i18n/i18n'
 import { describeAiVaultCliForkFailure } from './ai-vault-session-cli-fork'
-import { loadDatabaseAiVaultSessionContinuation } from './ai-vault-session-continuation'
+import { loadHostAiVaultSessionContinuation } from './ai-vault-session-continuation'
 import { prepareAiVaultSessionContinuation } from '../../../../../../shared/ai-vault/resume/ai-vault-session-continuation'
 import { isAiVaultDatabaseSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-session-handoff'
 import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
@@ -90,7 +90,7 @@ export function useAiVaultSessionLaunchActions({
 
   const copyResumeCommand = useCallback(
     async (session: AiVaultSession, worktreeId?: string | null): Promise<void> => {
-      if (session.structuredSession) {
+      if (session.structuredSession || session.agent === 'codex-third-party') {
         return
       }
       let command: string
@@ -139,6 +139,7 @@ export function useAiVaultSessionLaunchActions({
       const key = JSON.stringify([
         session.executionHostId,
         session.agent,
+        session.codexProviderId,
         session.id,
         targetId.worktreeId
       ])
@@ -270,12 +271,12 @@ export function useAiVaultSessionLaunchActions({
       const target = { session, targetWorktreeId: targetId.worktreeId, targetWorkspacePath }
       const attempt = {}
       continuationAttempt.current = attempt
-      if (!isAiVaultDatabaseSession(session)) {
+      if (session.agent !== 'codex-third-party' && !isAiVaultDatabaseSession(session)) {
         setContinuation({ request: prepareAiVaultSessionContinuation(target) })
         return
       }
       setContinuation({ request: null })
-      void loadDatabaseAiVaultSessionContinuation(target).then((request) => {
+      void loadHostAiVaultSessionContinuation(target).then((request) => {
         if (continuationAttempt.current !== attempt) {
           return
         }

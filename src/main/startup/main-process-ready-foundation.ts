@@ -1,3 +1,4 @@
+import { recordDesktopProviderProfile } from '../codex/providers/codex-provider-paths'
 import { app, session } from 'electron'
 import { configureMacMenuDeadKeyGuard } from '../menu/macos-menu-dead-key'
 import * as activation from '../window/activation/foreground-activation-policy'
@@ -146,6 +147,7 @@ export async function initializeReadyFoundation(): Promise<void> {
   }
   await retireCloudState(getProfileUserDataPath())
   const profile = ensureActiveOrcaProfile()
+  recordDesktopProviderProfile(profile.profile.id)
   state.activeOrcaProfile = profile
   // Read durable browser hosting ID before window argv stamps it or renderer and lease ownership diverge.
   initializeBrowserClientHostId(profile.profileDirectory)

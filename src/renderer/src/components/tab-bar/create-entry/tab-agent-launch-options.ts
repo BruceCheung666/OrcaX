@@ -1,4 +1,9 @@
 import { terminalPendingReason } from '../../agent/launch-menu/new-tab-agent-menu-model'
+import {
+  agentDestinationKey,
+  THIRD_PARTY_CODEX
+} from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { selectedCodexProviderEntry } from '../../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { searchAgentPickerSetups } from '../../../../../shared/agent-launch/picker/agent-launch-picker-search'
 import type {
   AgentPickerDraft,
@@ -24,6 +29,7 @@ import type { Bot, BotAgent } from '../../../../../shared/bot-types'
 
 export type TabAgentLaunchOption = {
   agent: TuiAgent
+  codexProviderId?: string
   aliases: readonly string[]
   label: string
   disabled?: boolean
@@ -110,6 +116,7 @@ export function buildTabAgentLaunchOptionsFromRows(
     return {
       ...base,
       agent: row.agent,
+      ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
       aliases: base?.aliases ?? [],
       label: rowLabel(row, t),
       disabled: row.kind === 'chat-unavailable',
@@ -219,17 +226,24 @@ export function matchingAgentPickerLaunchOptions(
     const surface = setup.entry.defaultSurface
     return {
       agent: setup.entry.agent,
+      ...(setup.entry.codexProviderId ? { codexProviderId: setup.entry.codexProviderId } : {}),
       label: setup.label,
       aliases: [],
-      id: `setup:${setup.entry.agent}:${setup.model.id}:${setup.choices.options?.effort ?? ''}:${surface}`,
+      id: `setup:${agentDestinationKey(setup.entry.agent, setup.entry.codexProviderId)}:${setup.model.id}:${setup.choices.options?.effort ?? ''}:${surface}`,
       row: {
         agent: setup.entry.agent,
+        codexProviderId: setup.entry.codexProviderId,
         kind: surface === 'chat' ? 'chat' : 'cli',
         executionHostId: setup.entry.rows[0]?.executionHostId
       },
       ...(surface === 'chat' ? { reason: entrySetupLabel(setup.entry) } : {}),
       preset: { model: setup.model.id, effort: setup.choices.options?.effort },
-      setup: { agent: setup.entry.agent, surface, choices: setup.choices },
+      setup: {
+        agent: setup.entry.agent,
+        codexProviderId: setup.entry.codexProviderId,
+        surface,
+        choices: setup.choices
+      },
       pickerEntry: setup.entry
     }
   })
@@ -243,8 +257,12 @@ export function configuredAgentPickerLaunchOption(
   return terminalReadyOption(
     {
       ...option,
+      codexProviderId: draft.codexProviderId,
+      pickerEntry:
+        option.pickerEntry && selectedCodexProviderEntry(option.pickerEntry, draft.codexProviderId),
       row: {
         agent: draft.agent,
+        codexProviderId: draft.codexProviderId,
         kind: draft.surface === 'chat' ? 'chat' : 'cli',
         executionHostId: option.row?.executionHostId
       },
@@ -273,8 +291,18 @@ function terminalReadyOption(
   return { ...option, terminalWaiting: Boolean(terminalPendingReason(terminalPending, option.row)) }
 }
 
+export function tabAgentLaunchOptionNeedsSetup(option: TabAgentLaunchOption): boolean {
+  return option.agent === THIRD_PARTY_CODEX && Boolean(option.pickerEntry && !option.setup)
+}
+
 export function tabAgentLaunchOptionDisabled(option: TabAgentLaunchOption): boolean {
-  return Boolean(option.disabled || option.terminalWaiting)
+  return Boolean(
+    option.disabled ||
+    option.terminalWaiting ||
+    (option.agent === THIRD_PARTY_CODEX &&
+      !option.codexProviderId &&
+      !tabAgentLaunchOptionNeedsSetup(option))
+  )
 }
 
 /** The agent options a query lists; each one's surface waits the same way while the host connects. */

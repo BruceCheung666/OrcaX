@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../../shared/agent-accounts/codex/codex-providers'
 import { isAgentSessionOwnerBinding } from '../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { MAX_CLAIMED_AGENT_PTY_OWNER_ENTRIES } from '../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner'
 import { cloneAgentSessionOwnerBinding } from '../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner-snapshot'
@@ -77,6 +78,7 @@ export class PtyProcessListAdmission {
       (value.routed !== undefined && typeof value.routed !== 'boolean') ||
       worktreeIdBytes === null ||
       terminalHandleBytes === null ||
+      (value.codexProviderId !== undefined && !isCodexProviderId(value.codexProviderId)) ||
       paneKeyBytes === null ||
       wslDistroBytes === null ||
       evidenceBytes === null ||
@@ -115,6 +117,7 @@ export class PtyProcessListAdmission {
       inventorySourceBytes +
       worktreeIdBytes +
       terminalHandleBytes +
+      (value.codexProviderId?.length ?? 0) +
       paneKeyBytes +
       wslDistroBytes +
       evidenceBytes +
@@ -145,6 +148,7 @@ export class PtyProcessListAdmission {
       ...(value.incarnationId !== undefined ? { incarnationId: value.incarnationId } : {}),
       ...(value.rootProcessId !== undefined ? { rootProcessId: value.rootProcessId } : {}),
       ...(value.worktreeId !== undefined ? { worktreeId: value.worktreeId } : {}),
+      ...(value.codexProviderId ? { codexProviderId: value.codexProviderId } : {}),
       ...(value.terminalHandle !== undefined ? { terminalHandle: value.terminalHandle } : {}),
       ...(value.paneKey !== undefined ? { paneKey: value.paneKey } : {}),
       ...(value.wslDistro !== undefined ? { wslDistro: value.wslDistro } : {}),

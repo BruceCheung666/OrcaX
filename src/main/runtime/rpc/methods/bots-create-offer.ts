@@ -1,190 +1,32 @@
 // `orca bot create --offer`: a bot proposes a new bot, and Orca puts a card in its chat. Nothing is
 // created until the owner presses Create bot on it.
 import { randomUUID } from 'node:crypto'
-import { z } from 'zod'
 import type { AgentJournalPlainStatusItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../shared/agent-session/journal/agent-session-turn-notice'
-import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { piModelOptionIdRefusal } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-pi'
 import { parseBotAvatar, randomMascotAvatar } from '../../../../shared/bot-avatar'
-import { BOTS_CREATE_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
-import type { BotAgent } from '../../../../shared/bot-types'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { botOfferProviderId } from '../../../../shared/bots/bot-offer-providers'
+import { botProviderBinding } from '../../../bots/bot-agent-destination'
 import {
   BOT_CREATE_OFFER_DESTINATION_FRAME_KIND,
   botCreateOfferBody,
   botCreateOfferRunText,
   botCreateOfferText,
-  type BotCreateOfferRecord,
-  type BotOfferDestination
+  type BotCreateOfferRecord
 } from '../../../../shared/bots/bot-proposal'
-import { RuntimeHostDescriptorSchema } from '../../../../shared/remote-runtime/host-status/runtime-host-descriptor'
-import { RuntimeEnvironmentStoreError } from '../../../../shared/remote-runtime/host-store/runtime-environment-store-records'
-import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import { BotCreateOfferRequest } from '../../../../shared/rpc-contract/bots-params'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../bots/bot-look-around-policy'
 import { refuseBotGroupRoomCard } from '../../../bots/bot-group-session-access'
-import { onRuntimeEnvironmentTransportGenerationRetired } from '../../../ipc/runtime-environments/connections/runtime-environment-transport-generation'
-import {
-  isRuntimeEnvironmentManuallyDisconnected,
-  runtimeEnvironmentManualDisconnectCount
-} from '../../../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   boundPayload,
   PROVIDER_FRAME_PAYLOAD_LIMITS
 } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
-import type { OrcaRuntimeService } from '../../orca-runtime'
-import type { OrchestrationWorkerServer } from '../../orchestration/federation/environment-transport'
 import { defineMethod, InvalidArgumentError } from '../core'
 
-const OfferDestinationStatus = lazyZodSchema(() =>
-  z.object({
-    capabilities: z.array(z.string()).optional(),
-    hostDescriptor: RuntimeHostDescriptorSchema.pick({ installationId: true }).optional()
-  })
-)
-const OfferDestinationAgents = lazyZodSchema(() =>
-  z.object({
-    agents: z.array(z.string()),
-    unavailable: z.record(z.string(), z.string()).optional(),
-    offer: z
-      .object({ botsEnabled: z.boolean(), nameTaken: z.boolean(), accountReady: z.boolean() })
-      .optional()
-  })
-)
-
-async function resolveOfferServer(runtime: OrcaRuntimeService, selector: string) {
-  try {
-    return await runtime.resolveOrchestrationWorkerServer(selector)
-  } catch (error) {
-    if (error instanceof RuntimeEnvironmentStoreError && error.code === 'invalid_argument') {
-      throw new InvalidArgumentError(error.message)
-    }
-    throw error
-  }
-}
-
-async function checkBotOfferDestination(
-  runtime: OrcaRuntimeService,
-  selector: string,
-  name: string,
-  agent: BotAgent
-): Promise<{ destination: BotOfferDestination; nameTaken: boolean }> {
-  const server = await resolveOfferServer(runtime, selector)
-  const id = server.environmentId
-  const disconnects = runtimeEnvironmentManualDisconnectCount(id)
-  const disconnected = () =>
-    isRuntimeEnvironmentManuallyDisconnected(id) ||
-    runtimeEnvironmentManualDisconnectCount(id) !== disconnects
-  const failure = () =>
-    new RemoteRuntimeClientError(
-      'runtime_manually_disconnected',
-      `The saved server ${server.name} was disconnected. Connect it before proposing a bot there.`
-    )
-  if (disconnected()) {
-    throw failure()
-  }
-  const controller = new AbortController()
-  const release = onRuntimeEnvironmentTransportGenerationRetired((environmentId) => {
-    if (environmentId === id && disconnected()) {
-      controller.abort(failure())
-    }
-  })
-  try {
-    const result = await readBotOfferDestination(
-      runtime,
-      server,
-      selector,
-      name,
-      agent,
-      controller.signal
-    )
-    if (disconnected()) {
-      throw failure()
-    }
-    return result
-  } finally {
-    release()
-    controller.abort()
-  }
-}
-
-async function readBotOfferDestination(
-  runtime: OrcaRuntimeService,
-  server: OrchestrationWorkerServer,
-  selector: string,
-  name: string,
-  agent: BotAgent,
-  signal: AbortSignal
-): Promise<{ destination: BotOfferDestination; nameTaken: boolean }> {
-  const read = async <T>(method: string, schema: z.ZodType<T>, params?: unknown): Promise<T> => {
-    const result = schema.safeParse(
-      await runtime.callOrchestrationWorkerServer(
-        server.environmentId,
-        method,
-        params,
-        15_000,
-        undefined,
-        { expectedEnvironmentPairingRevision: server.pairingRevision, observeOnly: true, signal }
-      )
-    )
-    if (!result.success) {
-      throw new RemoteRuntimeClientError(
-        'invalid_runtime_response',
-        `Could not verify bot creation on ${server.name} because its ${method} response was invalid.`
-      )
-    }
-    return result.data
-  }
-  const status = await read('status.get', OfferDestinationStatus)
-  if (!status.capabilities?.includes(BOTS_CREATE_RUNTIME_CAPABILITY)) {
-    throw new RemoteRuntimeClientError(
-      'incompatible_runtime',
-      `${server.name} does not support bot creation. Update Orca on that server and try again.`
-    )
-  }
-  const installationId = status.hostDescriptor?.installationId
-  if (!installationId) {
-    throw new InvalidArgumentError(`Could not verify the identity of Orca on ${server.name}.`)
-  }
-  const choices = await read('bots.agentChoices', OfferDestinationAgents, { proposedName: name })
-  if (!choices.offer) {
-    throw new RemoteRuntimeClientError(
-      'incompatible_runtime',
-      `Update Orca on ${server.name} so it can check a remote bot offer.`
-    )
-  }
-  if (!choices.offer.botsEnabled) {
-    throw new InvalidArgumentError(`Bots are turned off on ${server.name}.`)
-  }
-  if (!choices.offer.nameTaken) {
-    if (!choices.offer.accountReady) {
-      throw new InvalidArgumentError(`Ask your owner to sign in to Orca on ${server.name} first.`)
-    }
-    if (!choices.agents.includes(agent) || choices.unavailable?.[agent]) {
-      throw new InvalidArgumentError(
-        `${server.name} cannot run ${tuiAgentDisplayName(agent) ?? agent}. Choose an agent available there with --agent.`
-      )
-    }
-  }
-  const current = await resolveOfferServer(runtime, selector)
-  if (
-    current.environmentId !== server.environmentId ||
-    current.pairingRevision !== server.pairingRevision ||
-    current.peerFingerprint !== server.peerFingerprint
-  ) {
-    throw new RemoteRuntimeClientError(
-      'server_pairing_changed',
-      `The pairing for ${server.name} changed while checking the offer. Check the saved server and try again.`
-    )
-  }
-  return {
-    destination: { version: 1, installationId, label: current.name },
-    nameTaken: choices.offer.nameTaken
-  }
-}
+import { checkBotOfferDestination } from './bots-create-offer-destination'
 
 function remoteBotOfferBody(
   offer: BotCreateOfferRecord,
@@ -208,7 +50,10 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
   permission: 'workspace',
   share: 'not-shared',
   params: BotCreateOfferRequest,
-  handler: async ({ callerSessionId, on, ...proposal }, { runtime, pairedDeviceId }) => {
+  handler: async (
+    { callerSessionId, on, providerInstallationId, ...proposal },
+    { runtime, pairedDeviceId }
+  ) => {
     runtime.bots.assertEnabled()
     // A session id names a chat only on its own host.
     const bot = pairedDeviceId === undefined ? botOfSession(runtime.bots, callerSessionId) : null
@@ -249,6 +94,24 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
         message: `${remote.destination.label} already has a bot named ${proposal.name}; no offer was shown. Pick another name.`
       }
     }
+    if (
+      (providerInstallationId && providerInstallationId !== remote?.destination.installationId) ||
+      (proposal.codexProviderId && agent !== THIRD_PARTY_CODEX)
+    ) {
+      throw new InvalidArgumentError(
+        'This Codex provider selection belongs to another destination.'
+      )
+    }
+    const codexProviderId =
+      agent !== THIRD_PARTY_CODEX
+        ? undefined
+        : remote
+          ? botOfferProviderId(remote.codexProviderChoices, proposal.codexProviderId)
+          : botProviderBinding(
+              runtime.requireStore().getSettings(),
+              { agent, codexProviderId: proposal.codexProviderId },
+              proposal.agent ? undefined : bot
+            ).codexProviderId
     const mascot = parseBotAvatar(randomMascotAvatar(null))
     const offeredAt = Date.now()
     const offerId = randomUUID()
@@ -257,7 +120,8 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
       offerId,
       proposal: {
         ...proposal,
-        ...(proposal.launch ? { agent } : {}),
+        ...(proposal.launch || codexProviderId ? { agent } : {}),
+        ...(codexProviderId ? { codexProviderId } : {}),
         ...(mascot?.kind === 'mascot' ? { mascot: mascot.id } : {})
       },
       offeredAt
@@ -281,7 +145,7 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
       }
       return {
         offered: true,
-        message: `Your owner now sees an offer for ${proposal.name} on ${remote.destination.label}${proposal.launch ? ` (${botCreateOfferRunText(offer.proposal)})` : ''}. Accepting it requires remote bot creation support.`
+        message: `Your owner now sees an offer for ${proposal.name} on ${remote.destination.label}${proposal.launch || codexProviderId ? ` (${botCreateOfferRunText(offer.proposal)})` : ''}. Accepting it requires remote bot creation support.`
       }
     }
     const setup = botCreateOfferRunText(offer.proposal)

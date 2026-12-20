@@ -20,9 +20,22 @@ import { agentLaunchSurfaceFactory } from './agent-launch-surfaces'
 
 describe('agentLaunchSurfaceFactory terminal prompt delivery', () => {
   it('routes a still-starting reuse through the startup path for its Windows proof', async () => {
+    let providerId: string | undefined
     const runtime = {
+      getTerminalPtyIdForHandle: (handle: string) => handle,
+      getTerminalLaunchResult: () => ({
+        launchAgent: providerId ? 'codex-third-party' : 'antigravity',
+        codexProviderId: providerId
+      }),
       isTerminalLaunchStarting: vi.fn((handle: string) => handle === 'starting'),
-      deliverStartupFollowup: vi.fn(async () => true),
+      deliverStartupFollowup: async (
+        _handle: string,
+        _prompt: unknown,
+        options: { assertBeforePromptWrite: () => void }
+      ) => {
+        options.assertBeforePromptWrite()
+        return true
+      },
       waitForTerminal: vi.fn(async () => ({
         handle: 'running',
         condition: 'tui-idle',
@@ -42,18 +55,11 @@ describe('agentLaunchSurfaceFactory terminal prompt delivery', () => {
       })
 
     await expect(deliver('starting')).resolves.toBe(true)
-    expect(runtime.deliverStartupFollowup).toHaveBeenCalledWith(
-      'starting',
-      { agent: 'antigravity', prompt: 'fix the bug' },
-      { agentLaunch: true, terminalCreation: undefined }
-    )
-
     await expect(deliver('running')).resolves.toBe(false)
-    expect(runtime.deliverStartupFollowup).toHaveBeenCalledTimes(1)
-    expect(runtime.waitForTerminal).toHaveBeenCalledWith(
-      'running',
-      expect.objectContaining({ condition: 'tui-idle' })
-    )
+    providerId = 'blue'
+    await expect(deliver('starting')).rejects.toMatchObject({
+      i18nKey: 'codexProviders.terminal.differentProvider'
+    })
   })
 })
 

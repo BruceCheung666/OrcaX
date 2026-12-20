@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
-import type { NativeChatLaunchDraft } from '@/components/native-chat/drafts/native-chat-launch-prompt'
+import {
+  ownsNativeChatLaunch,
+  type NativeChatLaunchDraft
+} from '@/components/native-chat/drafts/native-chat-launch-prompt'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import {
   launchDraftResolvedByTranscript,
@@ -22,6 +25,7 @@ import {
 export function useNativeChatLaunchDraftSignal(args: {
   terminalTabId: string
   agent: string
+  codexProviderId?: string
   session: { messages: NativeChatMessage[]; readPhase: ReadState['phase'] }
 }): {
   launchDraft: NativeChatLaunchDraft | null
@@ -34,7 +38,10 @@ export function useNativeChatLaunchDraftSignal(args: {
     args.terminalTabId,
     (entry) => entry ?? null
   )
-  const paneLaunchDraft = launchDraft?.agent === args.agent ? launchDraft : null
+  const paneLaunchDraft =
+    launchDraft && ownsNativeChatLaunch(launchDraft, args.agent, args.codexProviderId)
+      ? launchDraft
+      : null
   const messages = args.session.messages
   // In-flight or awaiting messages may not be this session’s history; defer baseline capture as mobile does, and never re-offer an already-submitted prefill.
   const transcriptLoading = isNativeChatTranscriptUnsettled(args.session.readPhase)
@@ -45,7 +52,7 @@ export function useNativeChatLaunchDraftSignal(args: {
   } | null>(null)
   // Key only by draft identity so reloads cannot replace the baseline and swallow the resolving turn.
   const baselineKey = paneLaunchDraft
-    ? `${paneLaunchDraft.tabId} ${paneLaunchDraft.createdAt}`
+    ? `${paneLaunchDraft.tabId} ${paneLaunchDraft.codexProviderId ?? ''} ${paneLaunchDraft.createdAt}`
     : null
   // Capture during render so the first settled transcript already resolves against its baseline.
   let held = heldBaseline
@@ -89,7 +96,7 @@ export function useNativeChatLaunchDraftAdoption(args: {
   const launchDraftResolved = launchSeed?.launchDraftResolved === true
   const ownsTabWideLaunchDraft = launchSeed?.ownsTabWideLaunchDraft === true
   useEffect(() => {
-    if (!launchDraft || launchDraft.agent !== agent) {
+    if (!launchDraft || !ownsNativeChatLaunch(launchDraft, agent, launchSeed?.codexProviderId)) {
       return
     }
     if (launchDraftResolved) {
@@ -109,7 +116,9 @@ export function useNativeChatLaunchDraftAdoption(args: {
       }
       // Only the owner or its untouched copy may drop a seed; the owner may not have mirrored it yet.
       if (ownsTabWideLaunchDraft || holdsUntouchedCopy) {
-        useAppStore.getState().clearNativeChatLaunchDraft(terminalTabId)
+        useAppStore
+          .getState()
+          .clearNativeChatLaunchDraft(terminalTabId, launchDraft.codexProviderId)
       }
       return
     }
@@ -121,7 +130,9 @@ export function useNativeChatLaunchDraftAdoption(args: {
       return
     }
     // Mark before copying so composer text that declined an Orca seed keeps declining it after clearing.
-    useAppStore.getState().markNativeChatLaunchDraftAdopted(terminalTabId)
+    useAppStore
+      .getState()
+      .markNativeChatLaunchDraftAdopted(terminalTabId, launchDraft.codexProviderId)
     if (draft === '' || draft === launchDraft.replacesText) {
       // Do not persist the untouched copy; after reload its seed can no longer replace the TUI input.
       setDraft(launchDraft.text, { unsaved: true })
@@ -140,6 +151,7 @@ export function useNativeChatLaunchDraftAdoption(args: {
     draft,
     launchDraft,
     launchDraftResolved,
+    launchSeed?.codexProviderId,
     ownsTabWideLaunchDraft,
     setCaret,
     setDraft,

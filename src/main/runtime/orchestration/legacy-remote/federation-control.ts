@@ -218,6 +218,7 @@ export const ORCHESTRATION_FEDERATION_CONTROL_METHODS = [
         runtime,
         dispatchId: params.dispatchId,
         terminalHandle: observation.terminal.handle,
+        codexProviderId: attachment.codex_provider_id ?? undefined,
         workerState: attachment.state,
         terminalStatus:
           observation.status === 'exited'

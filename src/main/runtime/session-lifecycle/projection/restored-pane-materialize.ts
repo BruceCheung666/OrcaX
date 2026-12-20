@@ -1,5 +1,6 @@
 // Restore terminal-less saved panes for pending-row activation and workspace wakes; main-owned layouts also handle triggers outside desktop restore.
 
+import { restoredPaneAgentStartup, restoredPaneLaunchOptions } from './restored-pane-agent-startup'
 import { holderOfTabList } from '../../session-tabs/person/person-workspace-target'
 import type { OrcaRuntimeWithAgentSessionResumeOwnership as AgentSessionResume } from './agent-session-resume-ownership'
 import type {
@@ -242,19 +243,13 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
     const home = `id:${holderOfTabList(worktreeId).home}`
     const resolveLaunchScope = () =>
       this.resolveTerminalWorkspaceLaunchScope(home, undefined, { wslUserAct })
-    if (resumeStartup === undefined && tab.launchAgent) {
-      let workspace
-      try {
-        workspace = await resolveLaunchScope()
-        agentStartup = await this.resolveMobileSessionTerminalCommand(workspace, {
-          agent: tab.launchAgent
-        })
-      } catch {
-        // Disabled/unresolvable agents fall back to a tappable shell; runtime repair errors still refuse rather than hide failure under an agent icon.
-        if (workspace) {
-          this.resolveAgentLaunchRuntime(workspace, tab.launchAgent)
-        }
-      }
+    if (resumeStartup === undefined) {
+      agentStartup = await restoredPaneAgentStartup(
+        tab,
+        resolveLaunchScope,
+        (workspace, options) => this.resolveMobileSessionTerminalCommand(workspace, options),
+        (workspace, agent) => this.resolveAgentLaunchRuntime(workspace, agent)
+      )
     }
     const hostId = this.getWorkspaceSessionHostIdForWorktree(worktreeId)
     let dispatched = false
@@ -276,13 +271,9 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
         {
           identity: { tabId: tab.parentTabId, leafId: tab.leafId, sessionId: claim.sessionId },
           cwd: tab.startupCwd,
-          command: agentStartup.command,
-          env: agentStartup.env,
-          startupCommandDelivery: agentStartup.startupCommandDelivery,
-          launchConfig: agentStartup.launchConfig,
+          ...restoredPaneLaunchOptions(tab, agentStartup),
           ...(trigger.launchToken ? { launchToken: trigger.launchToken } : {}),
           ...(trigger.presentation ? { presentation: trigger.presentation } : {}),
-          launchAgent: agentStartup.launchAgent ?? tab.launchAgent,
           // Restore admission must authorize resumes too.
           ...('resumeProviderSession' in agentStartup
             ? {
@@ -291,7 +282,6 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
                 spawnIntent: automatic ? 'automatic-restore' : 'user-resume'
               }
             : {}),
-          launchRuntime: agentStartup.launchRuntime,
           targetGroupId: trigger.targetGroupId,
           ...(wslUserAct ? { wslUserAct } : {}),
           onPtySpawnDispatched: () => {
@@ -317,10 +307,14 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
         }
       )
       // A worker held across this pane's restart comes back only in the conversation this start resumed.
-      this.terminalWorkerRestartResume.releaseReplacedPane(paneKey, resumedSessionId)
+      this.terminalWorkerRestartResume.releaseReplacedPane(
+        paneKey,
+        resumedSessionId,
+        resuming?.codexProviderId
+      )
       if (created.tab.ptyId) {
         await claim.persistSiblingRestoreBindings()
-        if (resumedRecord) {
+        if (resumedRecord && resumedSessionId) {
           void markResumedRecordLive(
             (e) => this.commitWorkspaceSessionEdit(hostId, e),
             paneKey,

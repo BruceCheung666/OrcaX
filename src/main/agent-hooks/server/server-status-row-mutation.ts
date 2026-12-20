@@ -1,3 +1,12 @@
+import { previewHookPresence } from '../../../shared/agent-hook-listener/presence/agent-hook-presence-transition'
+import {
+  needsHookRootEvidence,
+  readHookProcessVerdict
+} from '../../../shared/agent-hook-listener/presence/agent-hook-owner-presence'
+import {
+  isCodexAgent,
+  THIRD_PARTY_CODEX
+} from '../../../shared/agent-launch/catalog/agent-destination'
 import type { AgentStatusObservationOrigin } from '../../../shared/agent-status/contracts/agent-status-observation'
 import { resumedAcceptedTurn } from './pane-agent-turn-continuity'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
@@ -14,8 +23,101 @@ import {
   withHeldChildWaitMainAgent
 } from './server-claude-status-rules'
 import { AgentHookServerStatusApplication } from './server-status-application'
+import { managedCodexTranscriptProvider } from '../../codex/providers/codex-provider-files'
 
 export abstract class AgentHookServerStatusRowMutation extends AgentHookServerStatusApplication {
+  private codexProviderLookup?: (paneKey: string) => string | undefined
+
+  setCodexProviderLookup(lookup: ((paneKey: string) => string | undefined) | undefined): void {
+    this.codexProviderLookup = lookup
+  }
+
+  // Both CLIs report codex. The pane launch owns the binding, never an OSC or hook payload.
+  protected bindCodexProvider(
+    incoming: IncomingAgentHookEvent,
+    origin: AgentStatusObservationOrigin
+  ): IncomingAgentHookEvent | null {
+    const { agentType, codexProviderId } = incoming.payload
+    if (!isCodexAgent(agentType)) {
+      return codexProviderId === undefined ? incoming : null
+    }
+    const providerId =
+      this.codexProviderLookup?.(incoming.paneKey) ??
+      (origin === 'launch' && agentType === THIRD_PARTY_CODEX ? codexProviderId : undefined)
+    const recorded = managedCodexTranscriptProvider(incoming.providerSession?.transcriptPath)
+    if (recorded && recorded !== providerId) {
+      return null
+    }
+    if (!providerId) {
+      return agentType === THIRD_PARTY_CODEX || codexProviderId !== undefined ? null : incoming
+    }
+    if (codexProviderId !== undefined && codexProviderId !== providerId) {
+      return null
+    }
+    return {
+      ...incoming,
+      payload: { ...incoming.payload, agentType: THIRD_PARTY_CODEX, codexProviderId: providerId }
+    }
+  }
+
+  protected bindTerminalStatus<
+    T extends {
+      payload: AgentHookEventPayload['payload']
+      origin?: 'process'
+      fromProgramStatus?: true
+    }
+  >(paneKey: string, connectionId: string | null, event: T, recorded?: AgentHookEventPayload) {
+    // Codex reports app=codex for every provider. Compare OSC with the hook under the PTY's binding.
+    const bound = this.bindCodexProvider(
+      { paneKey, connectionId, payload: event.payload },
+      event.origin ?? 'osc'
+    )
+    if (!bound) {
+      return null
+    }
+    // OSC 7501 names OpenCode 2 opencode. Keep its hook or launch generation.
+    const payload: AgentHookEventPayload['payload'] =
+      event.fromProgramStatus === true &&
+      event.payload.agentType === 'opencode' &&
+      recorded?.payload.agentType === 'opencode2'
+        ? { ...event.payload, agentType: 'opencode2' }
+        : bound.payload
+    const changedProvider =
+      isCodexAgent(payload.agentType) &&
+      isCodexAgent(recorded?.payload.agentType) &&
+      recorded?.payload.codexProviderId !== payload.codexProviderId
+    return {
+      event: bound.payload === event.payload ? event : { ...event, payload: bound.payload },
+      payload,
+      changedProvider
+    }
+  }
+
+  protected previewStatusPresence(
+    incoming: IncomingAgentHookEvent,
+    recordedRow: AgentHookEventPayload | undefined,
+    fromHook: boolean,
+    retireBinding: boolean
+  ) {
+    const sender = incoming.agentPresence?.process
+    return previewHookPresence(
+      incoming,
+      recordedRow,
+      fromHook,
+      retireBinding,
+      // A relay's owner is root proof only with the binding this link issued for the pane; its
+      // PID is never probed here. Without it the baseline never displaces a record.
+      incoming.connectionId
+        ? incoming.rooted && needsHookRootEvidence(recordedRow, sender)
+          ? 'root'
+          : undefined
+        : readHookProcessVerdict(this.state, recordedRow, {
+            paneKey: incoming.paneKey,
+            process: sender
+          })
+    )
+  }
+
   protected stripIngestOnlyFields(event: IncomingAgentHookEvent) {
     const {
       authorityRestartId,

@@ -1,3 +1,5 @@
+import { sameBotDestination } from '../../shared/bots/bot-agent-setup'
+import { applyBoundBotUpdates, botProviderBinding } from './bot-agent-destination'
 import { notifyLocalBotOwnershipGone } from '../persistence/window-ownership-item-gone'
 import { BotShareNameChanges } from './bot-share-name-changes'
 import {
@@ -23,11 +25,7 @@ import { botFolderName } from '../../shared/bots/bot-folder-name'
 import { assertBotNameFree, freeBotName } from './bot-free-name'
 import { areHostBotsEnabled, assertHostBotsEnabled } from './bot-team-policy'
 import { type BotRosterEntry, botRosterFields, soulSpecialty } from '../../shared/bot-roster'
-import {
-  applyBotUpdates,
-  type BotCreateParams,
-  type BotDeleteParams
-} from '../../shared/rpc-contract/bots-params'
+import type { BotCreateParams, BotDeleteParams } from '../../shared/rpc-contract/bots-params'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { botOfferCreation } from './bot-offer-creation'
 import { assertBotOwnsHome, type BotHomeFilesystem, botHomeFolder, writeBotHome } from './bot-home'
@@ -195,7 +193,8 @@ export class BotController {
     checkpoint?: BotAllocationCheckpoint
   ): Promise<Bot> {
     const name = freeBotName(store.getBotsIncludingPending?.() ?? store.getBots(), input.name)
-    const draft = { ...newBotRecord({ ...input, name }, Date.now()), ...origin }
+    const binding = botProviderBinding(store.getSettings?.() ?? {}, input)
+    const draft = { ...newBotRecord({ ...input, ...binding, name }, Date.now()), ...origin }
     const bot = { ...draft, ...(await allocateBotHome(this.deps, store, draft, input, checkpoint)) }
     const reply = input.importFrom?.reply?.trim()
     if (reply) {
@@ -241,7 +240,7 @@ export class BotController {
       if (updates.name !== undefined) {
         assertBotNameFree(store.getBotsIncludingPending?.() ?? store.getBots(), updates.name, botId)
       }
-      const updated: Bot = { ...applyBotUpdates(bot, updates), updatedAt: Date.now() }
+      const updated = applyBoundBotUpdates(store.getSettings?.() ?? {}, bot, updates)
       // Any picture, color or outfit choice counts, even one that sets the same value again. Every other edit
       // keeps the highest revision seen, so rewriting bot.json from a record that lost it can't lower it.
       if (pictureChoice) {
@@ -258,7 +257,7 @@ export class BotController {
       store.saveBot(next)
       this.shareNames.saved(bot, next)
       this.deps.notifyBotsWritten(next.name !== bot.name)
-      if (next.agent !== bot.agent) {
+      if (!sameBotDestination(next, bot)) {
         this.deps.botAgentChanged?.(next)
       }
       return next
@@ -295,7 +294,7 @@ export class BotController {
       const { previous, next } = await saveBotHomeChange(this.deps, store, id, of, home, agent)
       this.shareNames.saved(previous, next)
       this.deps.notifyBotsWritten(false)
-      if (next.agent !== previous.agent) {
+      if (!sameBotDestination(next, previous)) {
         this.deps.botAgentChanged?.(next)
       }
       return next

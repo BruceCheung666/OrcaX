@@ -1,3 +1,4 @@
+import { CodexProviderTerminalError } from '../../../shared/agent-launch/startup/codex-provider-terminal-errors'
 import { isHostStoppingOrShuttingDown } from '../../startup/quit/host-shutdown-state'
 import {
   isDaemonRestartInFlight,
@@ -60,7 +61,7 @@ export async function spawnLocalPty(
         await pendingShutdown.promise
         throwIfCanceled()
       }
-      const existing = reattachLocalPty(reattachId, args.cols, args.rows)
+      const existing = reattachLocalPty(reattachId, args.cols, args.rows, args)
       if (existing) {
         return existing
       }
@@ -114,12 +115,21 @@ export async function spawnLocalPty(
     const finalEnv = envResult instanceof Promise ? await envResult : envResult
     throwIfCanceled()
     enforceLocalPtySpawnEnvironmentOverrides(args, finalEnv)
-    const historyResult = finalizeLocalPtySpawnEnvironment({
-      spawn: args,
-      getOptions,
-      plan,
-      env: finalEnv
-    })
+    const direct = args.launchAgent === 'codex-third-party'
+    if (
+      (direct || args.codexProviderId || args.prepareCodexProcess) &&
+      (!direct || !args.codexProviderId || !args.prepareCodexProcess || plan.isWslShell)
+    ) {
+      throw new CodexProviderTerminalError('invalidLaunch')
+    }
+    const historyResult = direct
+      ? undefined
+      : finalizeLocalPtySpawnEnvironment({
+          spawn: args,
+          getOptions,
+          plan,
+          env: finalEnv
+        })
 
     const fallbackHistory = historyResult?.historyDir ? historyResult : undefined
     const [spawn] = await Promise.all([
@@ -136,17 +146,31 @@ export async function spawnLocalPty(
       }
       checkCanceled()
       // Preflight can yield to a same-id winner; attach before creating another shell.
-      const concurrentWinner = reattachId ? reattachLocalPty(id, args.cols, args.rows) : null
+      const concurrentWinner = reattachId ? reattachLocalPty(id, args.cols, args.rows, args) : null
       if (concurrentWinner) {
         return concurrentWinner
       }
+      const child = args.prepareCodexProcess
+        ? await args.prepareCodexProcess(finalEnv, plan.effectiveCwd)
+        : undefined
+      checkCanceled()
+      if (child) {
+        const winner = reattachId ? reattachLocalPty(id, args.cols, args.rows, args) : null
+        if (winner) {
+          return winner
+        }
+        plan.startupCommandDeliveredInShellArgs = true
+        plan.shellReadyLaunch = null
+        plan.getFallbackShellReadyConfig = undefined
+      }
       const pendingSpawn = spawn({
-        shellPath: plan.shellPath,
-        shellArgs: plan.shellArgs,
+        directProgram: Boolean(child),
+        shellPath: child?.program ?? plan.shellPath,
+        shellArgs: child?.args ?? plan.shellArgs,
         cols: args.cols,
         rows: args.rows,
         cwd: plan.effectiveCwd,
-        env: finalEnv,
+        env: child?.env ?? finalEnv,
         termName: finalEnv.TERM,
         signal: args.signal ? AbortSignal.any([args.signal, cancellation]) : cancellation,
         getShellReadyConfig: plan.getFallbackShellReadyConfig,
@@ -178,7 +202,7 @@ export async function spawnLocalPty(
         plan.shellReadyLaunch = plan.getFallbackShellReadyConfig(plan.shellPath)
       }
 
-      if (process.platform !== 'win32') {
+      if (process.platform !== 'win32' && !child) {
         finalEnv.SHELL = plan.shellPath
       }
 

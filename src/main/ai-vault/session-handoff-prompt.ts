@@ -1,3 +1,4 @@
+import { validAiVaultProviderBinding } from '../../shared/ai-vault/contracts/ai-vault-provider-binding'
 import {
   buildAgentSessionContinuationPrompt,
   resolveAgentSessionContinuationTranscriptPath
@@ -15,7 +16,10 @@ export async function prepareAiVaultSessionHandoffPrompts(
   session: AiVaultContinuationSession & { sessionId?: string }
 ): Promise<AiVaultSessionHandoffPrompts> {
   // Only its chat holds the conversation; a last-turn preview is not one to hand off.
-  if (isCursorAcpSessionRow(session)) {
+  if (
+    !validAiVaultProviderBinding(session.agent, session.codexProviderId) ||
+    isCursorAcpSessionRow(session)
+  ) {
     return {}
   }
   const saved = await writeAiVaultSessionHandoffSnapshot(session)

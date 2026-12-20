@@ -3,6 +3,7 @@ import type { TabGroupLayoutNode } from '../workspace-layout/tab-groups/tab-type
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import { terminalTabIdSchema } from '../workspace-layout/terminal-surfaces/terminal-tab-id-schema'
 import { parseExecutionHostId, type ExecutionHostId } from '../execution-host/execution-host'
+import { isCodexProviderId } from '../agent-accounts/codex/codex-providers'
 import { isTuiAgent } from '../agent-launch/catalog/tui-agent-config'
 import { tabContentTypeSchema } from './workspace-session-tab-type-schema'
 import { isStructuredAgentId } from '../agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
@@ -26,6 +27,7 @@ export const terminalTabSchema = lazyZodSchema(() =>
     aiVaultTitle: z
       .object({
         agent: z.enum(AI_VAULT_TITLE_AGENTS),
+        codexProviderId: z.string().refine(isCodexProviderId).optional(),
         sessionId: z.string(),
         title: z.string(),
         kind: z.enum(['named', 'fallback']).optional().catch(undefined)
@@ -47,6 +49,7 @@ export const terminalTabSchema = lazyZodSchema(() =>
     shellOverride: z.string().min(1).optional().catch(undefined),
     forceHostRuntime: z.boolean().optional().catch(undefined),
     // Retain the idle agent icon before hooks fire; unknown IDs degrade to absent without resetting the session.
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     launchAgent: z
       .custom<TuiAgent>((v) => isTuiAgent(v))
       .optional()
@@ -73,6 +76,7 @@ export const tabSchema = lazyZodSchema(() =>
     aiVaultTitle: z
       .object({
         agent: z.enum(AI_VAULT_TITLE_AGENTS),
+        codexProviderId: z.string().refine(isCodexProviderId).optional(),
         sessionId: z.string(),
         title: z.string(),
         kind: z.enum(['named', 'fallback']).optional().catch(undefined)

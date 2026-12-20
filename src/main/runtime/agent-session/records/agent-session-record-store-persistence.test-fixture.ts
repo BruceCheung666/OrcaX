@@ -1,3 +1,4 @@
+import { readOperationKey } from './agent-session-store-row-rules'
 import type { AgentSessionOperationRow } from '../../../../shared/agent-session/lifecycle/operations/agent-session-operation-ledger'
 import type { PersistedAgentSessionRecord } from '../../../../shared/agent-session/lifecycle/leases/agent-session-legacy-handoff-lease'
 import {
@@ -147,10 +148,12 @@ function readPersisted(db: Database.Database): PersistedTestAgentSessionStore {
     ) as PersistedAgentSessionRecord
   }
   for (const row of db
-    .prepare('SELECT operation_key, row_json FROM agent_session_operations ORDER BY rowid')
+    .prepare(
+      'SELECT CAST(operation_key AS BLOB) AS key_bytes, row_json FROM agent_session_operations ORDER BY rowid'
+    )
     .all()) {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test read-back of rows the store wrote after validating them.
-    persisted.operations[String(row.operation_key)] = parsed(
+    persisted.operations[readOperationKey(row.key_bytes)] = parsed(
       row.row_json
     ) as AgentSessionOperationRow
   }

@@ -1,3 +1,4 @@
+import { agentDestinationKey } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type {
   NativeChatTranscriptFrame,
@@ -87,9 +88,12 @@ export const NATIVE_CHAT_METHODS = [
       const result = await readNativeChatTranscriptTail(
         {
           agent: params.agent,
+          codexProviderId: params.codexProviderId,
           sessionId: params.sessionId,
           transcriptPath: nativeChatTranscriptPathOnExecutionHost(
-            runtime.getAgentProviderSessionRows(),
+            runtime
+              .getAgentProviderSessionRows()
+              .filter((row) => row.codexProviderId === params.codexProviderId),
             params.sessionId,
             params.transcriptPath
           ),
@@ -129,7 +133,9 @@ export const NATIVE_CHAT_METHODS = [
       let unsubscribe = (): void => {}
       const setupController = new AbortController()
       // Drain a bounded tail first, then appended turns merged by id. Use the supplied cleanup token or legacy agent:sessionId so unsubscribe matches.
-      const cleanupToken = params.subscriptionId ?? `${params.agent}:${params.sessionId}`
+      const cleanupToken =
+        params.subscriptionId ??
+        `${agentDestinationKey(params.agent, params.codexProviderId)}:${params.sessionId}`
       const subscriptionId = `nativeChat:${connectionId ?? 'local'}:${cleanupToken}`
       const limit = params.limit ?? MOBILE_NATIVE_CHAT_DEFAULT_WINDOW
       const sourceOrder = params.capabilities?.transcriptSourceOrder === 1
@@ -166,9 +172,12 @@ export const NATIVE_CHAT_METHODS = [
       }
       const subscribeArgs: SubscribeNativeChatTranscriptArgs = {
         agent: params.agent,
+        codexProviderId: params.codexProviderId,
         sessionId: params.sessionId,
         transcriptPath: nativeChatTranscriptPathOnExecutionHost(
-          runtime.getAgentProviderSessionRows(),
+          runtime
+            .getAgentProviderSessionRows()
+            .filter((row) => row.codexProviderId === params.codexProviderId),
           params.sessionId,
           params.transcriptPath
         ),

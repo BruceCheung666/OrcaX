@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../../agent-accounts/codex/codex-providers'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../schema/lazy-zod-schema'
 import type {
@@ -10,7 +11,10 @@ import { ResumeProviderSessionParam } from '../../../rpc-contract/terminal/termi
 import { sleepingAgentLaunchConfigBaseSchema } from '../../../workspace-session/workspace-session-sleeping-agents'
 
 /** A launch recipe for a pane the window was not shown; the reveal otherwise carries it. */
-export type PaneLaunchRecipe = Pick<TerminalLaunchResult, 'launchToken' | 'launchAgent'> & {
+export type PaneLaunchRecipe = Pick<
+  TerminalLaunchResult,
+  'launchToken' | 'launchAgent' | 'codexProviderId'
+> & {
   tabId: string
   leafId: string
   launchConfig: SleepingAgentLaunchConfig
@@ -28,6 +32,7 @@ const launchResultSchema = lazyZodSchema(() =>
     savedResumeDecision: z
       .object({
         agent: z.string().min(1),
+        codexProviderId: z.string().refine(isCodexProviderId).optional(),
         providerSession: ResumeProviderSessionParam,
         verdict: z.enum(['admitted', 'chat-home', 'chat-writing', 'unverifiable'])
       })
@@ -37,6 +42,7 @@ const launchResultSchema = lazyZodSchema(() =>
     refusedResume: z
       .object({
         agent: z.string().min(1),
+        codexProviderId: z.string().refine(isCodexProviderId).optional(),
         providerSession: ResumeProviderSessionParam,
         expectedStatus: z
           .object({
@@ -56,6 +62,7 @@ const launchResultSchema = lazyZodSchema(() =>
       .optional(),
     launchConfig: sleepingAgentLaunchConfigBaseSchema.optional(),
     launchAgent: z.custom<TuiAgent>(isTuiAgent).optional(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     launchToken: z.string().min(1).optional(),
     resumeProviderSession: ResumeProviderSessionParam.optional()
   })

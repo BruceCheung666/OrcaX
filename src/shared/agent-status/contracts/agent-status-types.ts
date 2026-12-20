@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { readAgentSessionUsageLimit } from '../../agent-session/failures/agent-session-usage-limit'
 // Normalize explicit hook/OSC status; a guarded interrupt fallback supplies done when the cancellation hook is missing.
 
@@ -78,6 +79,7 @@ export type AgentStatusEntry = {
   /** How the host identified that end; see `TurnEndDisposition`. */
   turnEndDisposition?: TurnEndDisposition
   agentType?: AgentType
+  codexProviderId?: string
   /** Provider model currently used by this session. */
   model?: string
   /** Command installed by the running OMP extension; absent on older hosts. */
@@ -159,6 +161,7 @@ export type AgentStatusPayload = {
   workingMode?: AgentWorkingMode
   prompt?: string
   agentType?: AgentType
+  codexProviderId?: string
   model?: string
   modelSwitchCommand?: 'orca-model'
   toolName?: string
@@ -198,6 +201,7 @@ export function pickParsedAgentStatusPayload(
     state: row.state,
     ...(row.workingMode !== undefined ? { workingMode: row.workingMode } : {}),
     prompt: row.prompt,
+    ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
     ...(row.agentType !== undefined ? { agentType: row.agentType } : {}),
     ...(row.model !== undefined ? { model: row.model } : {}),
     ...(row.modelSwitchCommand ? { modelSwitchCommand: row.modelSwitchCommand } : {}),
@@ -329,6 +333,9 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
     prompt: normalizePromptField(obj.prompt),
     // Why: normalize like the other single-line fields so embedded newlines (e.g. `agentType: "claude\nrogue"`) can't break single-line UI and equality checks.
     agentType: normalizeOptionalField(obj.agentType, AGENT_TYPE_MAX_LENGTH),
+    ...(obj.agentType === 'codex-third-party' && isCodexProviderId(obj.codexProviderId)
+      ? { codexProviderId: obj.codexProviderId }
+      : {}),
     model: normalizeOptionalField(obj.model, AGENT_MODEL_MAX_LENGTH),
     ...(obj.modelSwitchCommand === 'orca-model'
       ? { modelSwitchCommand: 'orca-model' as const }

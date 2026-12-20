@@ -1,3 +1,4 @@
+import { sessionMatchesTarget } from '../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { AgentSessionCommandsResult } from '../../../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionTargetSelection } from '../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
@@ -16,21 +17,26 @@ export async function readPickedAgentCommands(
   host: StructuredAgentSessionHost,
   runtime: Pick<OrcaRuntimeService, 'resolveStructuredAgentAccountHome'>,
   sessionId: string,
-  { agent, permissionMode }: Pick<StructuredAgentSessionTargetSelection, 'agent' | 'permissionMode'>
+  {
+    agent,
+    codexProviderId,
+    permissionMode
+  }: Pick<StructuredAgentSessionTargetSelection, 'agent' | 'codexProviderId' | 'permissionMode'>
 ): Promise<AgentSessionCommandsResult> {
   const record = host.deps.store.getRecord(sessionId)
   if (!record) {
     return {}
   }
-  if (record.provider === agent) {
+  if (sessionMatchesTarget(record, { agent, codexProviderId })) {
     const reply = await host.readCommands(sessionId, true)
-    return host.sessionAgent(sessionId) === agent ? reply : {}
+    const current = host.deps.store.getRecord(sessionId)
+    return current && sessionMatchesTarget(current, { agent, codexProviderId }) ? reply : {}
   }
   const catalog = host.deps.agents.registration(agent)?.adapter.atRestCommands
   if (
     !isAgentSessionProviderSwitchReleased() ||
     !catalog ||
-    !hostSupportsTargetAgent(host.deps, record, agent) ||
+    !hostSupportsTargetAgent(host.deps, record, agent, codexProviderId) ||
     // The send refuses this pick, so its agent's list would offer commands that never run.
     queuedPickApprovalRefusal(agent, record) !== undefined
   ) {
@@ -42,6 +48,7 @@ export async function readPickedAgentCommands(
     accountHome = await runtime.resolveStructuredAgentAccountHome(agent, 'catalog', {
       location,
       launchDirectory,
+      codexProviderId,
       permissionMode: queuedPickPermissionMode(
         agent,
         permissionMode,

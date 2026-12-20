@@ -1,3 +1,9 @@
+import { terminalQuickCommandMatchesHost } from '../../../../src/shared/terminal/quick-commands/terminal-quick-command-project-scope'
+import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import type { CodexProvidersSettings } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import { mobileTuiAgentLabel } from '../../agents/mobile-tui-agents'
 import type { TerminalQuickCommand } from '../../../../src/shared/terminal/quick-commands/terminal-quick-command-types'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import {
@@ -20,6 +26,7 @@ export function supportsMobileQuickCommands(capabilities: readonly string[] | un
 
 export type MobileQuickCommandLaunch = {
   agent?: TuiAgent
+  codexProviderId?: string
   options: {
     agentPrompt?: string
     startupCommand?: string
@@ -31,13 +38,24 @@ export type MobileQuickCommandLaunch = {
 }
 
 export function buildMobileQuickCommandLaunch(
-  command: TerminalQuickCommand
+  command: TerminalQuickCommand,
+  executionHostId: ExecutionHostId = 'local'
 ): MobileQuickCommandLaunch | null {
   if (isTerminalAgentQuickCommand(command)) {
-    if (!command.prompt.trim() || !supportsTerminalAgentQuickCommand(command.agent)) {
+    if (
+      !command.prompt.trim() ||
+      (command.agent === THIRD_PARTY_CODEX &&
+        (!isCodexProviderId(command.codexProviderId) ||
+          !terminalQuickCommandMatchesHost(command, 'local', executionHostId))) ||
+      !supportsTerminalAgentQuickCommand(command.agent)
+    ) {
       return null
     }
-    return { agent: command.agent, options: { agentPrompt: command.prompt } }
+    return {
+      agent: command.agent,
+      ...(command.codexProviderId ? { codexProviderId: command.codexProviderId } : {}),
+      options: { agentPrompt: command.prompt }
+    }
   }
   if (!command.command.trim()) {
     return null
@@ -69,15 +87,21 @@ export function getQuickCommandAgentLabel(agent: TuiAgent): string {
   return MOBILE_TUI_AGENT_LABELS[agent] ?? agent
 }
 
-export function getQuickCommandPreview(command: TerminalQuickCommand): string {
+export function getQuickCommandPreview(
+  command: TerminalQuickCommand,
+  providerSettings?: CodexProvidersSettings
+): string {
   if (isTerminalAgentQuickCommand(command)) {
-    return `${getQuickCommandAgentLabel(command.agent)}: ${command.prompt}`
+    return `${mobileTuiAgentLabel(command.agent, command.codexProviderId, providerSettings)}: ${command.prompt}`
   }
   return command.command
 }
 
-export function getQuickCommandDisplayPreview(command: TerminalQuickCommand): string {
-  const preview = getQuickCommandPreview(command)
+export function getQuickCommandDisplayPreview(
+  command: TerminalQuickCommand,
+  providerSettings?: CodexProvidersSettings
+): string {
+  const preview = getQuickCommandPreview(command, providerSettings)
   if (preview.length <= MAX_QUICK_COMMAND_DISPLAY_PREVIEW_LENGTH) {
     return preview
   }

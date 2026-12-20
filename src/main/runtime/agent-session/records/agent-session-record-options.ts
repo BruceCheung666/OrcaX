@@ -1,3 +1,4 @@
+import { codexProviderRecordingMatches } from '../../../../shared/agent-launch/startup/codex-provider-destination'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionOptionsReplacement } from '../../../../shared/agent-session/options/protocol/agent-session-options-replacement'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
@@ -19,6 +20,8 @@ export function replaceAgentSessionRecordOptions(
 }
 
 export type AtRestAgentSessionOptionsReplacement = AgentSessionOptionsReplacement & {
+  expectedProvider: string
+  expectedCodexProviderId?: string
   expectedUpdatedAt: number
   expectedOptions: Readonly<Record<string, string>>
 }
@@ -40,6 +43,12 @@ export function replaceAtRestAgentSessionOptionsBatch(
     const record = records.get(entry.sessionId)
     if (
       !record ||
+      record.provider !== entry.expectedProvider ||
+      !codexProviderRecordingMatches(
+        record.provider,
+        entry.expectedCodexProviderId,
+        record.codexProviderId
+      ) ||
       record.updatedAt !== entry.expectedUpdatedAt ||
       record.lease.runtimeFence !== entry.fence ||
       record.lease.claimStatus !== 'released' ||

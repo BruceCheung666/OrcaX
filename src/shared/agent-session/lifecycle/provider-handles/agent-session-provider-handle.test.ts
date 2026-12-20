@@ -7,7 +7,10 @@ import {
 } from './agent-session-provider-handle'
 import {
   agentSessionProviderHandleKey,
-  claudeProviderHandle
+  claudeProviderHandle,
+  codexProviderHandle,
+  decodePersistedAgentSessionProviderHandle,
+  encodePersistedAgentSessionProviderHandle
 } from './agent-session-provider-handle-encoding'
 
 function created(fence: number, leaf: string | null = null): AgentSessionProviderHandleLink {
@@ -64,6 +67,34 @@ function restartedChain(length: number): AgentSessionProviderHandleLink[] {
     ...Array.from({ length: length - 1 }, (_, index) => resumed(index + 1))
   ])
 }
+
+it('keeps equal Codex thread IDs distinct and rejects cross-provider handle chains on restore', () => {
+  const handle = codexProviderHandle('thread', 'alpha')
+  const other = codexProviderHandle('thread', 'beta')
+  const stored = {
+    transport: 'codex-app-server',
+    agent: 'codex-third-party',
+    codexProviderId: 'alpha',
+    nativeId: 'thread'
+  }
+  expect(encodePersistedAgentSessionProviderHandle(handle)).toEqual(stored)
+  expect(decodePersistedAgentSessionProviderHandle(stored)).toEqual(handle)
+  expect(
+    decodePersistedAgentSessionProviderHandle({ ...stored, codexProviderId: undefined })
+  ).toBeNull()
+  expect(decodePersistedAgentSessionProviderHandle({ ...stored, agent: 'codex' })).toBeNull()
+  expect(agentSessionProviderHandleKey(handle)).toBe(
+    'codex-app-server/codex-third-party:["alpha","thread"]'
+  )
+  expect(agentSessionProviderHandleKey(other)).toBe(
+    'codex-app-server/codex-third-party:["beta","thread"]'
+  )
+  expect(agentSessionProviderHandleKey(codexProviderHandle('thread'))).toBe('codex:"thread"')
+  const root = { ...created(1), handle }
+  expect(
+    isAgentSessionProviderHandleChain([root, { ...forked(2, 'unused', root), handle: other }])
+  ).toBe(false)
+})
 
 describe('provider handle chain at its cap', () => {
   it('grows by one link per resume below the cap', () => {

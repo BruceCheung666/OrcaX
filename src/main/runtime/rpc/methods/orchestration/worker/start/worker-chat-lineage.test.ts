@@ -47,7 +47,7 @@ describe('a chat-lineage worker start', () => {
     expect(wsl.detail).toContain(lead)
   })
 
-  it("starts a terminal where the agent's chat couldn't run Orca commands as itself", async () => {
+  it("starts a terminal where the agent's chat couldn't run OrcaX commands as itself", async () => {
     const gap =
       "Orca's agent status hooks for Hermes are off in the Hermes profile its chats run in"
     const getStructuredAgentSessionCreateSupport = vi.fn(
@@ -66,7 +66,7 @@ describe('a chat-lineage worker start', () => {
     const fallback = await resolveWorkerStartModeOnHost(runtime, lineage, place, 'hermes')
     expect(fallback).toMatchObject({ mode: 'terminal', reason: 'chat_cannot_run_orca_commands' })
     expect(fallback.detail).toBe(
-      `Workers started from a persistent agent's home, and their workers, run as structured chat sessions, but ${gap}, so its chats here can't run Orca commands as themselves; started a terminal agent worker instead.`
+      `Workers started from a persistent agent's home, and their workers, run as structured chat sessions, but ${gap}, so its chats here can't run OrcaX commands as themselves; started a terminal agent worker instead.`
     )
     // A chat the settings chose keeps the check it had.
     const chosen = decideWorkerStartMode({

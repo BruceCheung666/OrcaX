@@ -69,6 +69,7 @@ const AiVaultRowResumeParams = lazyZodSchema(() =>
       agent: z.enum(AI_VAULT_AGENTS),
       sessionId: z.string().min(1).max(512).optional(),
       filePath: z.string().min(1).max(AI_VAULT_SCOPE_PATH_MAX_LENGTH),
+      codexProviderId: z.string().min(1).max(64).optional(),
       codexHome: z.string().min(1).max(AI_VAULT_SCOPE_PATH_MAX_LENGTH).nullable(),
       executionHostId: z.string().optional(),
       fork: z.boolean().optional()
@@ -100,6 +101,7 @@ export const AiVaultSessionTitlesParams = lazyZodSchema(() =>
       .array(
         z.object({
           agent: z.enum(AI_VAULT_TITLE_AGENTS),
+          codexProviderId: z.string().min(1).max(64).optional(),
           sessionId: z.string().min(1).max(512),
           transcriptPath: z.string().min(1).max(32_768).optional()
         })
@@ -120,6 +122,7 @@ export const AiVaultDeleteSessionParams = lazyZodSchema(() =>
 // Only the row identity travels; the host reads its own database and writes the snapshot locally.
 export const AiVaultPrepareSessionHandoffParams = lazyZodSchema(() =>
   z.object({
+    codexProviderId: z.string().min(1).max(64).optional(),
     agent: z.enum(AI_VAULT_AGENTS),
     sessionId: z.string().min(1).max(512).optional(),
     filePath: z.string().min(1).max(AI_VAULT_SCOPE_PATH_MAX_LENGTH)

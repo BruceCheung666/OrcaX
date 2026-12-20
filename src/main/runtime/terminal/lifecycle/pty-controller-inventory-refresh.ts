@@ -201,6 +201,10 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
             ? { tabId: persistedSurface.tabId, paneKey: persistedSurface.paneKey }
             : {})
         })
+        if (session.codexProviderId && session.incarnationId === pty.incarnationId) {
+          pty.codexProviderId = session.codexProviderId
+          pty.launchAgent = 'codex-third-party'
+        }
         if (restoresExactSurface && controllerIdentity) {
           this.rememberRestoredOrchestrationAuthority(
             pty,

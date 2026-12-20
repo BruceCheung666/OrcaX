@@ -1,6 +1,7 @@
 // @protected-copy scope=file
 // A permission's name and description: a language pack must never make Full access read as Ask.
 import type { LucideIcon } from 'lucide-react'
+import { isCodexAgent } from '../../../../../../../shared/agent-launch/catalog/agent-destination'
 import { FilePenLine, Hand, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -75,7 +76,7 @@ export function nativeChatPermissionModeDescription(
         'Reviews approval requests for you'
       )
     case 'full-access':
-      if (agent === 'codex') {
+      if (isCodexAgent(agent)) {
         return t(
           'components.native-chat.composer.permissionFullAccessCodexDescription',
           'Never asks; can edit any file and use the network'

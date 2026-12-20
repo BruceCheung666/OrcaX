@@ -1,5 +1,6 @@
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { z } from 'zod'
+import { redactString } from '../../../../../shared/observability/redactor'
 import type { OrchestrationMethodAccessDeclaration } from '../../../rpc/methods/orchestration/access/orchestration-method-access'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import { stripAnsiEscapeSequences } from '../../../../../shared/terminal/protocol/escape/ansi-escape-sequences'
@@ -58,7 +59,10 @@ export function failedStartOutcome(
   }
   const error = typeof failed.data.lastError === 'string' ? failed.data.lastError : ''
   return {
-    failure: toSafeDisplayBlock(stripAnsiEscapeSequences(error)).slice(0, START_FAILURE_MAX_CHARS),
+    failure: toSafeDisplayBlock(redactString(stripAnsiEscapeSequences(error))).slice(
+      0,
+      START_FAILURE_MAX_CHARS
+    ),
     ...(failed.data.circuitBroken ? { circuitBroken: true } : {})
   }
 }

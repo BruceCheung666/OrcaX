@@ -40,6 +40,8 @@ export type AgentSessionProviderHandle = {
   agent: AgentType
   /** The provider's own conversation id: Claude's session id, Codex's thread id. */
   nativeId: string
+  /** A third-party thread id is local to the provider's managed home. */
+  codexProviderId?: string
   /** Adapter-owned resume state; shared code never parses it. Only Claude's legacy key includes its cursor as identity. */
   resumeCursor?: string
 }
@@ -93,6 +95,7 @@ export function agentSessionProviderHandlesEqual(
     left.transport === right.transport &&
     left.agent === right.agent &&
     left.nativeId === right.nativeId &&
+    left.codexProviderId === right.codexProviderId &&
     left.resumeCursor === right.resumeCursor
   )
 }
@@ -194,7 +197,10 @@ function appendLink(
     }
     return [link]
   }
-  if (!isAgentSessionProviderHandleInNamespace(link.handle, head.handle)) {
+  if (
+    !isAgentSessionProviderHandleInNamespace(link.handle, head.handle) ||
+    link.handle.codexProviderId !== head.handle.codexProviderId
+  ) {
     throw new Error('agent_session_provider_handle_provider_mismatch')
   }
   if (link.mintedAtFence < head.mintedAtFence) {

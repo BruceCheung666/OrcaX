@@ -45,6 +45,7 @@ export async function startFixChecksFromDialog(args: {
   item: GitHubWorkItem
   agent: Parameters<typeof launchWorkItemDirect>[0]['agentOverride']
   commandInput: string
+  codexProviderId?: string
   /** Omitted when CLI arguments do not apply, so the launch resolves the global Agents setting. */
   agentArgs?: string
   actionAgentArgs?: string
@@ -73,6 +74,7 @@ export async function startFixChecksFromDialog(args: {
     telemetrySource: 'sidebar',
     promptDelivery: 'submit-after-ready',
     agentOverride: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     agentLaunchPreferences: args.agentLaunchPreferences,
     agentArgs: args.agentArgs,
     actionAgentArgs: args.actionAgentArgs,

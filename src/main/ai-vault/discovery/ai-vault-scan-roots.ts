@@ -1,3 +1,4 @@
+import { codexProviderSessionsDirs } from './codex-provider-history'
 import { join } from 'node:path'
 import { ANTIGRAVITY_HISTORY_ROOTS } from '../../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
@@ -32,6 +33,7 @@ type LocalAiVaultScanRoots = Required<
   Pick<
     AiVaultScanOptions,
     | 'executionHostId'
+    | 'codexProviderSessionsDirs'
     | 'wslOpenCodeReaders'
     | 'claudeProfileProjectsDirs'
     | 'opencodeAccountDataDirs'
@@ -65,12 +67,13 @@ export async function resolveLocalAiVaultScanRoots(options?: {
   roots: LocalAiVaultScanRoots
   wslConfirmed: boolean
 }> {
-  const [additionalCodexHomes, wsl] = await Promise.all([
+  const [additionalCodexHomes, wsl, providerSessions] = await Promise.all([
     // Confirmed only: a stale list could name a distro that stopped; a failed probe drops WSL homes.
     filterPathsToRunningWslDistrosAsync(configuredAdditionalCodexHomePaths(), {
       requireConfirmed: true
     }).catch(() => configuredAdditionalCodexHomePaths().filter((home) => !isWslUncPath(home))),
-    scanWslHomeDirs()
+    scanWslHomeDirs(),
+    codexProviderSessionsDirs().catch(() => [])
   ])
   const devinAccountCliDirs = managedDevinCliDirectories()
   const antigravityOrigins =
@@ -88,6 +91,7 @@ export async function resolveLocalAiVaultScanRoots(options?: {
       additionalCodexSessionsDirs: additionalCodexHomes.map((homePath) =>
         join(homePath, 'sessions')
       ),
+      codexProviderSessionsDirs: providerSessions,
       wslHomeDirs: wsl.homes,
       // Scanner workers have no account router; supply profile roots from this process.
       claudeProfileProjectsDirs: claudeProfileHistoryDirs('projects'),

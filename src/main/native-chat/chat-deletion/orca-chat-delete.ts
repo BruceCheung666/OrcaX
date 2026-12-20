@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 // The user's Delete chat: stop the chat, then one locked store commit forgets every session of its
 // /clear lineage and writes its tombstone. From then on nothing opens, sends to, lists or adopts it;
 // its journal rows page out in the background. Workers it started, memory, items, connector threads
@@ -17,7 +18,7 @@ import { handOverBotChatToHome } from '../../bots/bot-side-chat-handover'
 import type { Bot } from '../../../shared/bot-types'
 import { withoutBotHome } from '../../../shared/bots/bot-home-of'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import type { DeletedChatConversation } from './deleted-chats'
+import { deletedConversationKey, type DeletedChatConversation } from './deleted-chats'
 import { getStructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-registry'
 import { forgetHostChatFiles } from '../chat-files/chat-file-cleanup'
 import { withdrawClientAsksOf } from '../../runtime/orchestration/federation/client-asks/client-ask-queue'
@@ -63,7 +64,13 @@ function chatConversations(records: readonly AgentSessionRecord[]): DeletedChatC
     const history = structuredAgentRuntimeMetadata(provider)?.sessionHistory
     for (const link of providerHandleChain) {
       const providerSessionId = history ? history.rowSessionId(link) : link.handle.nativeId
-      conversations.set(`${provider}\0${providerSessionId}`, { provider, providerSessionId })
+      const { codexProviderId } = link.handle
+      const conversation = {
+        provider,
+        providerSessionId,
+        ...(codexProviderId ? { codexProviderId } : {})
+      }
+      conversations.set(deletedConversationKey(conversation), conversation)
     }
   }
   return [...conversations.values()]
@@ -164,7 +171,7 @@ async function stopChat(
       host.isSessionTabVisible(sessionId) ||
       runtime.chatTabPeople(sessionId).length > 1
     ) {
-      if (record.provider === 'codex') {
+      if (isCodexAgent(record.provider)) {
         const rootThreadIds = codexRootThreadIds(host.deps.store.getRecord(sessionId) ?? record)
         await host.serialize(sessionId, async () => {
           await host.deps.adapter.prepareChatDelete?.(sessionId, rootThreadIds)

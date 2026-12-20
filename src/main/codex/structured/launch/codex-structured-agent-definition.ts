@@ -1,12 +1,14 @@
-import type { DirectoryAccountAgentDefinition } from '../../../native-chat/agent-session-wire/providers/structured-agent-definition'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import type {
+  StructuredAgentDefinition,
+  DirectoryAccountAgentDefinition
+} from '../../../native-chat/agent-session-wire/providers/structured-agent-definition'
 import { CODEX_STRUCTURED_HANDLE_NAMESPACE } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { isCodexTurnOptionKey } from '../turns/codex-turn-option-keys'
 import { managedAgentCli } from '../../../managed-agent-cli/managed-agent-cli-registry'
 
-export const CODEX_STRUCTURED_AGENT: DirectoryAccountAgentDefinition = {
-  agent: 'codex',
+const shared = {
   handleTransport: CODEX_STRUCTURED_HANDLE_NAMESPACE.transport,
-  accountHomeVariable: 'CODEX_HOME',
   managedRuntime: () => managedAgentCli('codex').available(),
   // A resumed thread keeps the developer instructions it started with.
   instructionsEachStart: false,
@@ -31,4 +33,16 @@ export const CODEX_STRUCTURED_AGENT: DirectoryAccountAgentDefinition = {
     // A running child answers only the effort its thread reported, never the model's default.
     effortDefaultsToModel: false
   }
+} satisfies Omit<StructuredAgentDefinition, 'agent' | 'accountHomeVariable' | 'accountLocatorKind'>
+
+export const CODEX_STRUCTURED_AGENT: DirectoryAccountAgentDefinition = {
+  ...shared,
+  agent: 'codex',
+  accountHomeVariable: 'CODEX_HOME'
+}
+
+export const THIRD_PARTY_CODEX_STRUCTURED_AGENT: StructuredAgentDefinition = {
+  ...shared,
+  agent: THIRD_PARTY_CODEX,
+  accountLocatorKind: THIRD_PARTY_CODEX
 }

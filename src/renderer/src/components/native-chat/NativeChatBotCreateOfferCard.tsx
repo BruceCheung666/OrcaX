@@ -10,15 +10,15 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useBots, useCardBot } from '@/lib/bot-catalog'
 import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { cn } from '@/lib/class-names'
-import { BotAvatar, BotAvatarTile } from '../bots/BotAvatar'
-import { BOT_MASCOT_URLS } from '../bots/bot-mascots'
+import { BotAvatar } from '../bots/BotAvatar'
+import { ProposalAvatar } from '../bots/ProposalAvatar'
+export { ProposalAvatar } from '../bots/ProposalAvatar'
 import { botErrorMessage } from '../bots/bot-presentation'
 import { useBotOfferCard } from '../bots/use-bot-offer-card'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { NativeChatBotOfferHost } from './NativeChatBotOfferHost'
-import { isBotMascotId } from '../../../../shared/bot-avatar'
-import { botInitial } from '../../../../shared/bots/bot-avatar-fallback'
+import { botAgentSetup } from '../../../../shared/bots/bot-agent-setup'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { AgentIcon } from '../agent/icons/AgentIcon'
 import { StateIndicatorTooltip } from '../agent/status/StateIndicatorTooltip'
@@ -74,19 +74,6 @@ function useTakenOver(bot: Bot | undefined, worktrees: BotProposal['worktrees'])
   )
 }
 
-/** A proposed bot's picture: its mascot, else its initial. Also drawn on Bot templates' suggestions. */
-export function ProposalAvatar({
-  proposal,
-  className = 'mt-0.5 size-8 rounded-lg'
-}: {
-  proposal: BotProposal
-  className?: string
-}): React.JSX.Element {
-  const src =
-    proposal.mascot && isBotMascotId(proposal.mascot) ? BOT_MASCOT_URLS[proposal.mascot] : null
-  return <BotAvatarTile src={src} fallback={botInitial(proposal.name)} className={className} />
-}
-
 type OfferCardProps = {
   offer: BotCreateOfferRecord
   proposer: Bot
@@ -128,7 +115,11 @@ function OfferCard({
   )
   const toggle = useRef<HTMLButtonElement>(null)
   // Only an open card that asks for an agent reads whether the accepting computer can run it.
-  const { check: availability, recheck } = useBotOfferAgentCheck(card.checkHostId, card.asked)
+  const { check: availability, recheck } = useBotOfferAgentCheck(
+    card.checkHostId,
+    card.asked,
+    proposal.codexProviderId
+  )
   const check: BotOfferAgentCheck =
     availability.kind !== 'unavailable'
       ? availability
@@ -368,7 +359,7 @@ function OfferCard({
             proposal={proposal}
             offerAcceptance={card.dialog}
             initialSetup={
-              proposal.agent ? { agent: proposal.agent, launch: proposal.launch } : undefined
+              proposal.agent ? botAgentSetup({ ...proposal, agent: proposal.agent }) : undefined
             }
             agentAskedBy={proposal.agent ? proposer.name : undefined}
             origin={botCreateOfferOrigin(proposal, proposer.name, say, (text) =>

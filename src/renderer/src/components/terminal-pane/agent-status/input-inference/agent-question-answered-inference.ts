@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import {
   AGENT_STATUS_STALE_AFTER_MS,
   isAgentStatusFresh as isExplicitAgentStatusFresh
@@ -61,7 +62,7 @@ function inferQuestionAnsweredFromEntry(
 function answersWait(entry: AgentStatusEntry, wait: AnsweredWait): boolean {
   switch (wait) {
     case 'codex-skip':
-      return entry.agentType === 'codex' && entry.toolName === CODEX_ASYNC_QUESTION_TOOL
+      return isCodexAgent(entry.agentType) && entry.toolName === CODEX_ASYNC_QUESTION_TOOL
     case 'question':
       return entry.agentType === 'claude' && isAskUserQuestionTool(entry.toolName)
     case 'claude-permission':

@@ -93,6 +93,7 @@ export type RuntimePtyController = {
     cwd?: string
     command?: string
     launchAgent?: TuiAgent
+    codexProviderId?: string
     trustWorktreeId?: string
     launchConfig?: WorktreeStartupLaunch['launchConfig']
     launchToken?: string

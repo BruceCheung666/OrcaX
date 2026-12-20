@@ -85,6 +85,7 @@ export function sameWorker(a: OrchestrationSessionWorker, b: OrchestrationSessio
     a.dispatchId === b.dispatchId &&
     a.title === b.title &&
     a.agent === b.agent &&
+    a.codexProviderId === b.codexProviderId &&
     a.state === b.state &&
     a.activity === b.activity &&
     sameBackgroundWait(a.backgroundWait, b.backgroundWait) &&

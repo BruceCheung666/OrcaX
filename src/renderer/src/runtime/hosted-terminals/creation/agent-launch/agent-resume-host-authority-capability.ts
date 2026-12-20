@@ -1,3 +1,4 @@
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import type { ResumableTuiAgent } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import {
@@ -24,6 +25,7 @@ const RESUME_HOST_AUTHORITY_CAPABILITY_BY_AGENT = {
   claude: undefined,
   codebuddy: AGENT_SESSION_CODEBUDDY_RESUME_RUNTIME_CAPABILITY,
   codex: undefined,
+  'codex-third-party': AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
   cursor: AGENT_SESSION_CURSOR_RESUME_RUNTIME_CAPABILITY,
   qoder: AGENT_SESSION_QODER_RESUME_RUNTIME_CAPABILITY,
   'qoder-cn': AGENT_SESSION_QODER_CN_RESUME_RUNTIME_CAPABILITY,

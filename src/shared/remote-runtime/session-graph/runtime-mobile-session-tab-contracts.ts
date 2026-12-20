@@ -37,6 +37,7 @@ export type RuntimeMobileSessionTerminalTab = {
   unreadAt?: number
   /** Event-only lead-turn end time for paired clients; never persisted in AgentStatusEntry. */
   turnCompletedAt?: number
+  codexProviderId?: string
   launchAgent?: TuiAgent
   /** Whether the host's launch owner attests that the Orca launch it admitted still runs here; older hosts omit it. */
   launchAttested?: boolean
@@ -149,6 +150,7 @@ export type RuntimeMobileSessionAgentTab = {
   replacesSessionId?: string
   /** Host-registered agent; gate names beyond Claude/Codex on client registered-agents capability. */
   agent: StructuredAgentId
+  codexProviderId?: string
   /** The chat is a fork, so its title follows the fork mark. Old hosts omit it. */
   forked?: true
   /** The host appended this chat with no anchor and no client has placed it yet. A chat-scoped

@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
 import type { AgentMainAgentStatus } from '../../../agent-status/lifecycle/main-agent-status'
 import type { ParsedAgentStatusPayload } from '../../../agent-status/contracts/agent-status-types'
 import { isAskUserQuestionTool } from '../../../agent-status/lifecycle/agent-question-answered-intent'
@@ -263,7 +264,7 @@ export function reconcileRemoteCodexState(
   previous: ParsedAgentStatusPayload | undefined,
   remoteRosterAuthority?: CodexRemoteRosterAuthority
 ): ParsedAgentStatusPayload {
-  if (previous?.agentType === 'codex') {
+  if (previous && isCodexAgent(previous.agentType)) {
     seedCodexStateFromSnapshot(state, paneKey, previous)
   } else {
     seedCodexStateFromSnapshot(state, paneKey, payload)
@@ -322,7 +323,7 @@ export function reconcileRemoteCodexState(
   const resolution = resolveCodexPaneStatus(state, paneKey, lead)
   // Child hooks often omit root prompts; keep the last label across relay restarts.
   const prompt =
-    agentId && payload.prompt.length === 0 && previous?.agentType === 'codex'
+    agentId && payload.prompt.length === 0 && previous && isCodexAgent(previous.agentType)
       ? previous.prompt
       : payload.prompt
   return {

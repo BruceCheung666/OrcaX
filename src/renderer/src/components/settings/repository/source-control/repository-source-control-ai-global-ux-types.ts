@@ -11,6 +11,7 @@ export type HostedReviewDefaultKey = keyof NonNullable<
 
 export type UseRepositorySourceControlAiGlobalUxArgs = {
   repoId: string
+  hostKey?: string
   persistedRepoAi: RepoSourceControlAiOverrides
   settings: Pick<GlobalSettings, 'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent'> | null
   source: SourceControlAiSettings

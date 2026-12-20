@@ -21,8 +21,9 @@ import { extractFullFirstUserPromptText } from '../../prompts/session-scanner-fi
 import { readOpenCodeDatabase } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
 import type { DecodedSessionMessage } from '../../transcripts/session-decoded-message'
 import { NO_TRANSCRIPT_MESSAGES } from '../../transcripts/session-transcript-consumers'
-import { resolveOrcaJournalRecordCwd } from './orca-journal-sqlite-protocol'
-import { decodeStoredJournalMessage } from './session-scanner-orca-journal-message-decode'
+import { journalProviderBinding, resolveOrcaJournalRecordCwd } from './orca-journal-sqlite-protocol'
+import { buildRowDecoder, buildTailSeqColumn } from './session-scanner-orca-journal-message-decode'
+export { buildRowDecoder, buildTailSeqColumn } from './session-scanner-orca-journal-message-decode'
 
 const PREVIEW_TURNS = 12
 export const VISIBLE_MESSAGE_WHERE =
@@ -41,6 +42,7 @@ export type OrcaJournalReadArgs = {
 
 type OrcaJournalHeader = {
   provider: AiVaultSession['agent']
+  codexProviderId?: string
   epoch: string
   headerLastSequence: number
   cwd: string | null
@@ -106,6 +108,20 @@ function readOrcaJournalHeader(
   if (!parsedRecord || !provider || !isAiVaultAgent(provider)) {
     return null
   }
+  const home = asRecord(parsedRecord.accountHome)
+  const chain = parsedRecord.providerHandleChain
+  const head = Array.isArray(chain) ? asRecord(chain.at(-1)) : null
+  const binding = journalProviderBinding(
+    provider,
+    parsedRecord.codexProviderId,
+    home?.kind,
+    home?.codexProviderId,
+    header.adopted_native_id,
+    asRecord(head?.handle)?.codexProviderId
+  )
+  if (!binding) {
+    return null
+  }
   const location = asRecord(parsedRecord.location)
   const options = asRecord(parsedRecord.options)
   const createdAt = Number(parsedRecord.createdAt ?? 0)
@@ -118,6 +134,7 @@ function readOrcaJournalHeader(
   )
   return {
     provider,
+    ...binding,
     epoch,
     headerLastSequence: Math.max(0, Number(header.last_sequence ?? 0)),
     cwd: resolveOrcaJournalRecordCwd(
@@ -165,35 +182,6 @@ export function readOrcaJournalVisibleMessages(
   )
   const messageCount = Number(countRow?.n ?? 0)
   return messageCount > 0 ? { header, contextFloor, floorClause, floorParams, messageCount } : null
-}
-
-export function buildTailSeqColumn(hasTailTable: boolean): string {
-  return hasTailTable
-    ? `, CASE WHEN message_role = 'assistant' THEN (
-         SELECT MAX(t.seq) FROM journal_text_tail t
-         WHERE t.session_id = journal_items.session_id
-           AND t.epoch = journal_items.epoch
-           AND t.item_id = journal_items.item_id
-       ) END AS tail_seq`
-    : ''
-}
-
-export function buildRowDecoder(
-  db: SyncDatabase,
-  hasTailTable: boolean,
-  orcaSessionId: string,
-  epoch: string
-): (row: Record<string, unknown> | null) => DecodedSessionMessage | null {
-  return (row) => {
-    if (!row) {
-      return null
-    }
-    const normalized =
-      hasTailTable && row.tail_seq === null && typeof row.item_id === 'string'
-        ? { ...row, no_tail_id: row.item_id }
-        : row
-    return decodeStoredJournalMessage(db, hasTailTable, orcaSessionId, epoch, normalized)
-  }
 }
 
 export function populatePreviewMetadata(args: {
@@ -262,6 +250,7 @@ export function createJournalAccumulator(
 ): ReturnType<typeof createAccumulator> {
   const accumulator = createAccumulator({
     agent: header.provider,
+    codexProviderId: header.codexProviderId,
     file: {
       path: buildOrcaJournalSessionPath(args.dbPath, args.orcaSessionId),
       mtimeMs: header.mtimeMs,

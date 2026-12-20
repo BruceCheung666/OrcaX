@@ -75,7 +75,13 @@ export async function launchCreatedWorktreeInWindow(args: {
       const launchAgent = startupOpt?.launchAgent ?? preparedRequest.agent
       const verifiedLaunchTabId =
         result.startupTerminal?.tabId ??
-        (launchAgent ? existingTabs.find((tab) => tab.launchAgent === launchAgent)?.id : undefined)
+        (launchAgent
+          ? existingTabs.find(
+              (tab) =>
+                tab.launchAgent === launchAgent &&
+                tab.codexProviderId === preparedRequest.codexProviderId
+            )?.id
+          : undefined)
       if (verifiedLaunchTabId && !primaryTabId) {
         primaryTabId = verifiedLaunchTabId
       } else if (!primaryTabId && (existingTabs.length === 0 || startupOpt)) {
@@ -195,6 +201,7 @@ export async function launchCreatedWorktreeFromCrossWindowPayload(
     name: known?.displayName ?? worktreeId,
     setupDecision: 'inherit',
     agent: payload.agent,
+    codexProviderId: payload.codexProviderId,
     ...(payload.agentLaunchRoute ? { agentLaunchRoute: payload.agentLaunchRoute } : {}),
     ...(payload.launchInputs ? { launchInputs: payload.launchInputs } : {}),
     ...(payload.issueCommand ? { issueCommand: payload.issueCommand } : {}),

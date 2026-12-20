@@ -19,6 +19,7 @@ export function resolveResumeLaunchRecipe(
     return { agentArgs: bypass ? CLAUDE_BYPASS_ARGS : '', agentEnv: {} }
   }
   return {
+    ...(launchConfig.codexProviderId ? { codexProviderId: launchConfig.codexProviderId } : {}),
     agentArgs: launchConfig.agentArgs,
     agentEnv: launchConfig.agentEnv,
     ...(launchConfig.agentCommand ? { agentCommand: launchConfig.agentCommand } : {}),

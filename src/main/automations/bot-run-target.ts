@@ -1,4 +1,8 @@
-import type { AutomationBotTarget } from '../../shared/automations/automation-definition'
+import { codexProviderRecordingMatches } from '../../shared/agent-launch/startup/codex-provider-destination'
+import type {
+  Automation,
+  AutomationBotTarget
+} from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-workspace-types'
@@ -31,7 +35,8 @@ export const BOT_FOLDER_MISSING = AUTOMATION_RUN_FAILURE_COPY.botFolderMissing
 
 export function resolveBotAutomationRunTarget(
   store: BotTargetStore,
-  target: AutomationBotTarget
+  target: AutomationBotTarget,
+  automation?: Pick<Automation, 'agentId' | 'codexProviderId'>
 ): AutomationBotRunTarget | ({ ok: false } & AutomationRunFailure) {
   if (botsBlockedByTeam()) {
     return { ok: false, ...automationRunFailure('botsOffByTeam') }
@@ -52,6 +57,18 @@ export function resolveBotAutomationRunTarget(
     return { ok: false, ...automationRunFailure('botFolderMissing') }
   }
   const setup = botAutomationSetup(target, bot)
+  if (
+    automation &&
+    target.runsIn === 'new' &&
+    (!codexProviderRecordingMatches(
+      setup.agent,
+      setup.codexProviderId,
+      automation.codexProviderId
+    ) ||
+      (automation.agentId === 'codex-third-party' && setup.agent !== automation.agentId))
+  ) {
+    return { ok: false, ...automationRunFailure('codexProviderUnavailable') }
+  }
   return {
     ok: true,
     cwd: folder.folderPath,

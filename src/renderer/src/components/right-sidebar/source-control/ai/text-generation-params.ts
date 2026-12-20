@@ -1,3 +1,9 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import {
+  codexTextCapability,
+  codexTextProvider
+} from '../../../../../../shared/source-control/ai/generation/codex-provider-text-models'
+import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from '../../../../../../shared/source-control/ai/generation/commit-message-host-key'
 import {
   CUSTOM_AGENT_ID,
   getCommitMessageAgentCapability,
@@ -12,10 +18,18 @@ export type CommitMessageGenerationAgentChoice =
 
 export function buildCommitMessageGenerationParams(args: {
   agentId: CommitMessageGenerationAgentChoice
+  codexProviderId?: string
+  discoveryHostKey?: string
   commandTemplate: string
   agentArgs?: string
   baseParams: ResolvedSourceControlAiGenerationParams | null
-  settings: Pick<GlobalSettings, 'agentCmdOverrides'> | null | undefined
+  settings:
+    | Pick<
+        GlobalSettings,
+        'agentCmdOverrides' | 'codexProviders' | 'defaultCodexProviderId' | 'disabledTuiAgents'
+      >
+    | null
+    | undefined
   customAgentCommand?: string
 }): ResolvedSourceControlAiGenerationParams | null {
   if (!args.agentId) {
@@ -29,6 +43,35 @@ export function buildCommitMessageGenerationParams(args: {
       commandInputTemplate: args.commandTemplate,
       ...(args.agentArgs !== undefined ? { agentArgs: args.agentArgs } : {}),
       customAgentCommand: args.baseParams?.customAgentCommand ?? args.customAgentCommand ?? ''
+    }
+  }
+  if (args.agentId === THIRD_PARTY_CODEX) {
+    const provider =
+      args.settings &&
+      args.codexProviderId &&
+      codexTextProvider(args.settings, args.codexProviderId)
+    if (!provider) {
+      return null
+    }
+    const same =
+      args.baseParams?.agentId === THIRD_PARTY_CODEX &&
+      provider.id === args.baseParams.codexProviderId
+    const modelId = (same && args.baseParams?.model) || provider.model
+    const model = codexTextCapability(provider).models.find((candidate) => candidate.id === modelId)
+    if (!model) {
+      return null
+    }
+    const thinkingLevel = (same && args.baseParams?.thinkingLevel) || model.defaultThinkingLevel
+    return {
+      agentId: THIRD_PARTY_CODEX,
+      codexProviderId: provider.id,
+      ...(args.discoveryHostKey && args.discoveryHostKey !== LOCAL_COMMIT_MESSAGE_HOST_KEY
+        ? { codexProviderHostKey: args.discoveryHostKey }
+        : {}),
+      model: modelId,
+      ...(thinkingLevel ? { thinkingLevel } : {}),
+      commandInputTemplate: args.commandTemplate,
+      ...(args.agentArgs !== undefined ? { agentArgs: args.agentArgs } : {})
     }
   }
   const capability = getCommitMessageAgentCapability(args.agentId)

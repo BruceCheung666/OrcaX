@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../../../shared/agent-accounts/codex/codex-providers'
 import type {
   AiVaultAgent,
   AiVaultScanIssue,
@@ -10,10 +11,30 @@ import type { TranscriptMessage } from '../../transcripts/session-transcript-con
 export type OrcaJournalDiscoveryRow = {
   sessionId: string
   nativeId: string | null
+  codexProviderId?: string
   agent: AiVaultAgent
   cwd: string | null
   mtimeMs: number
   lastSequence: number
+}
+
+export function journalProviderBinding(
+  agent: AiVaultAgent,
+  id: unknown,
+  kind: unknown,
+  accountId: unknown,
+  nativeId: unknown,
+  handleProviderId: unknown
+): { codexProviderId?: string } | null {
+  if (nativeId != null && (id ?? null) !== (handleProviderId ?? null)) {
+    return null
+  }
+  if (agent !== 'codex-third-party') {
+    return id == null && accountId == null && kind !== 'codex-third-party' ? {} : null
+  }
+  return isCodexProviderId(id) && kind === agent && accountId === id
+    ? { codexProviderId: id }
+    : null
 }
 
 export type OrcaJournalDiscoverValue = {

@@ -1,3 +1,4 @@
+import { sessionMatchesTarget } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { agentSessionRecordShownName } from '../../../runtime/agent-session/records/agent-session-record-shown-name'
 import { isInheritedAgentSessionItem } from '../../../../shared/agent-session/lifecycle/records/agent-session-fork'
 import {
@@ -38,6 +39,7 @@ export type StructuredAgentSessionForkInput = {
   sessionId: string
   throughItemId: string
   agent: StructuredAgentId
+  codexProviderId?: string
   location: AgentSessionExecutionLocation
   envelope: AgentSessionAttachParams['envelope']
 }
@@ -120,7 +122,7 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
       )
     }
     if (
-      record.provider !== input.agent ||
+      !sessionMatchesTarget(record, input) ||
       !agentSessionExecutionLocationsEqual(record.location, input.location) ||
       input.sessionId === input.envelope.sessionId
     ) {
@@ -267,6 +269,7 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
         ? null
         : structuredAgentSessionForkBoundary(currentSnapshot, current, throughItemId, capability)
       if (
+        !sessionMatchesTarget(current, input) ||
         !agentSessionExecutionLocationsEqual(current.location, record.location) ||
         currentBoundary?.retained !== selected.retained ||
         (capability === 'tip' &&

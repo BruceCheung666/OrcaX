@@ -1,3 +1,4 @@
+import { assertCodexHistoryResume } from '../../ai-vault/discovery/codex-provider-history'
 import { AiVaultPrepareSessionResumeParams } from '../../../shared/rpc-contract/ai-vault/ai-vault-params'
 import { prepareStructuredChatCliFork } from '../../ai-vault/structured-sessions/structured-chat-cli-fork'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
@@ -79,13 +80,17 @@ export async function prepareAiVaultSessionResume(
   }
   // Why: the desktop process must never materialize transcript paths owned by an SSH host.
   if (executionHost?.kind === 'ssh') {
+    if (args.agent === 'codex-third-party') {
+      throw new Error('The session host is unavailable. Reconnect it and retry resume.')
+    }
     return { useRealCodexHome: false }
   }
+  await assertCodexHistoryResume(args)
   // Resuming a session is a user act: start its stopped distro before the gated transcript reads.
   await wakeNativeChatTranscriptDistro(wslDistroForPath(args.filePath))
   if (!isWslUncPath(args.filePath)) {
     if (options.ensureStructuredSessionOwnership) {
-      await (args.codexHome === null && !args.fork
+      await (args.agent !== 'codex-third-party' && args.codexHome === null && !args.fork
         ? tryEnsureStructuredAgentSessionHostForResume(options.ensureStructuredSessionOwnership)
         : options.ensureStructuredSessionOwnership())
     }

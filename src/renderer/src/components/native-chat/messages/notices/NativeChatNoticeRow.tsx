@@ -114,7 +114,7 @@ export function NativeChatNoticeRow({
     return <NativeChatForkedFromRow look={look} />
   }
   if (look.kind === 'harness-switched') {
-    return <NativeChatHarnessSwitchedRow look={look} />
+    return <NativeChatHarnessSwitchedRow look={{ ...look, ...block.harnessSwitch }} />
   }
   if (look.kind === 'automatic-switch') {
     return <NativeChatAutomaticSwitchRow look={look} />

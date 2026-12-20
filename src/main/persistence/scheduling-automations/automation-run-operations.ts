@@ -28,7 +28,8 @@ import {
 } from '../../../shared/automations/history/automation-run-cursor'
 import type { HostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
-import { foldOccurrence, touchAutomation } from './automation-run-occurrence-folding'
+import { touchAutomation } from './automation-run-occurrence-folding'
+export { recordRepeatedAutomationSkip } from './automation-run-occurrence-folding'
 import * as cm from './automation-context-migration'
 import * as runTracker from '../loading-store/automation-state/automation-runs-change-tracker'
 
@@ -115,6 +116,7 @@ export function createAutomationRun(
   const run: AutomationRun = {
     id,
     automationId: automation.id,
+    ...(automation.codexProviderId ? { codexProviderId: automation.codexProviderId } : {}),
     runNumber,
     runContext: automation.runContext ?? null,
     sourceContext: automation.sourceContext ?? null,
@@ -164,31 +166,6 @@ export function createAutomationRun(
   }
   operations.flush({ touchedAutomations: false })
   return run
-}
-
-/** With an event, folds only into an event row, which then carries that latest event. */
-export function recordRepeatedAutomationSkip(
-  operations: AutomationRunOperations,
-  automationId: string,
-  error: string,
-  scheduledFor: number,
-  event?: AutomationRunEvent
-): AutomationRun | null {
-  let latest: AutomationRun | null = null
-  for (const run of operations.state.automationRuns ?? []) {
-    if (run.automationId === automationId && (!latest || run.createdAt > latest.createdAt)) {
-      latest = run
-    }
-  }
-  if (
-    !latest ||
-    (latest.status !== 'skipped_unavailable' && latest.status !== 'skipped_missed') ||
-    latest.trigger !== (event ? 'event' : 'scheduled') ||
-    latest.error !== error
-  ) {
-    return null
-  }
-  return foldOccurrence(operations, latest, scheduledFor, event)
 }
 
 export function updateAutomationRun(

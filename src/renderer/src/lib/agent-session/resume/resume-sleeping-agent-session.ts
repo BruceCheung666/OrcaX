@@ -68,15 +68,9 @@ function getCurrentPaneOwnedClaimKeys(records: readonly SleepingAgentSessionReco
   return keys
 }
 
-function getAgentStatusTabId(entry: {
-  paneKey: string
-  tabId?: string | undefined
-}): string | null {
-  if (entry.tabId) {
-    return entry.tabId
-  }
+function getAgentStatusTabId(entry: { paneKey: string; tabId?: string }): string | null {
   const separatorIndex = entry.paneKey.indexOf(':')
-  return separatorIndex === -1 ? null : entry.paneKey.slice(0, separatorIndex)
+  return entry.tabId || (separatorIndex === -1 ? null : entry.paneKey.slice(0, separatorIndex))
 }
 
 function activeOrQueuedResumeClaimsProviderSession(
@@ -96,6 +90,7 @@ function activeOrQueuedResumeClaimsProviderSession(
     const pane = parsePaneKey(entry.paneKey)
     if (
       entry.agentType !== record.agent ||
+      entry.codexProviderId !== record.codexProviderId ||
       !agentProviderSessionsEqual(record.agent, entry.providerSession, record.providerSession)
     ) {
       continue
@@ -126,6 +121,7 @@ function activeOrQueuedResumeClaimsProviderSession(
     if (
       worktreeTabIds.has(tabId) &&
       startup.launchAgent === record.agent &&
+      startup.codexProviderId === record.codexProviderId &&
       agentProviderSessionsEqual(
         record.agent,
         startup.resumeProviderSession,
@@ -141,6 +137,7 @@ function activeOrQueuedResumeClaimsProviderSession(
       worktreeTabIds.has(tabId) &&
       claim.worktreeId === record.worktreeId &&
       claim.launchAgent === record.agent &&
+      claim.codexProviderId === record.codexProviderId &&
       agentProviderSessionsEqual(record.agent, claim.providerSession, record.providerSession)
     ) {
       return true
@@ -160,6 +157,7 @@ function providerSessionOwnedElsewhere(
     (other) =>
       other.worktreeId !== record.worktreeId &&
       other.agent === record.agent &&
+      other.codexProviderId === record.codexProviderId &&
       !isInvalidWorktreeActivationRecord(other) &&
       !activationTreatsNoteAsFinished(other) &&
       sleepingRecordHostAllowsSessionClaim(other, record, state) &&

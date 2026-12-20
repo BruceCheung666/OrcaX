@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../shared/agent-launch/catalog/agent-destination'
+import { parseCodexProviderCommand } from '../../../shared/agent-launch/startup/codex-provider-command'
 import { projectAgentLaunchProfile } from '../../../shared/agent-launch/choices/agent-launch-profile'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
@@ -24,16 +26,17 @@ export function structuredAgentConfiguredArgs(
         platform
       )
     }) ?? 'posix'
-  const parsed = tokenizeStartupCommand(
-    isTuiAgent(agent)
-      ? projectAgentLaunchProfile(
-          agent,
-          { ...settings, agentLaunchChoices: undefined },
-          { target: 'structured', shell }
-        ).args
-      : resolveTuiAgentLaunchArgs(agent, settings),
-    shell
-  )
+  const args = isTuiAgent(agent)
+    ? projectAgentLaunchProfile(
+        agent,
+        { ...settings, agentLaunchChoices: undefined },
+        { target: 'structured', shell }
+      ).args
+    : resolveTuiAgentLaunchArgs(agent, settings)
+  if (agent === THIRD_PARTY_CODEX) {
+    return parseCodexProviderCommand(`codex ${args}`, shell).args
+  }
+  const parsed = tokenizeStartupCommand(args, shell)
   if (!parsed.ok) {
     throw new Error(`${agent} Arguments are invalid: ${parsed.error}`)
   }

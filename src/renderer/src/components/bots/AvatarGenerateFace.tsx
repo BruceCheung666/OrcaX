@@ -183,7 +183,8 @@ function DescriptionField({
     box.focus({ preventScroll: true })
     box.setSelectionRange(box.value.length, box.value.length)
   }, [count])
-  const allSignedOut = face.agents.length > 0 && face.agent === null
+  const allSignedOut =
+    face.agents.length > 0 && face.agents.every((entry) => entry.status === 'signed-out')
   const ready =
     face.description.trim().length > 0 &&
     face.agent !== null &&
@@ -233,10 +234,11 @@ function DescriptionField({
       <div className="flex shrink-0 items-center gap-1 py-[3px]">
         <AvatarGenerateAgentMenu
           agent={face.agent}
+          codexProviderId={face.codexProviderId}
           agents={face.agents}
           disabled={running}
-          onSelectAgent={(next) => {
-            face.selectAgent(next)
+          onSelectAgent={(next, id) => {
+            face.selectAgent(next, id)
             face.focusField()
           }}
           onSignIn={onSignIn}

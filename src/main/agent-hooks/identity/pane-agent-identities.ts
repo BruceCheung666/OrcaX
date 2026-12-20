@@ -5,7 +5,12 @@ import {
 import type { AgentProviderSessionMetadata } from '../../../shared/agent-session/lifecycle/agent-session-resume'
 import { providerSessionLocatorIdentifies } from '../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import type { OrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
-import { sameProviderKey, type AgentProviderKey } from './agent-provider-key'
+import { validSessionDestination } from '../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import {
+  agentProviderKeyBindings,
+  sameProviderKey,
+  type AgentProviderKey
+} from './agent-provider-key'
 import { AgentIdentityWorkerClient, type AgentIdentityClient } from './agent-identity-worker-client'
 import { AgentIdentityDemand, type KeyDemand } from './agent-identity-demand'
 import type { ReverseLookupUnavailable } from './agent-identity-worker-protocol'
@@ -15,6 +20,7 @@ const THIS_HOST = 'local'
 
 export type ProviderSessionSighting = {
   agent: string | undefined
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata | undefined
   /** Hook transport provenance; WSL relay rows name their distro, remote relays get no id. */
   connectionId: string | null
@@ -22,8 +28,13 @@ export type ProviderSessionSighting = {
 
 /** The provider key a hook row or sleeping record names, or null when it names none here. */
 export function agentProviderKeyOf(sighting: ProviderSessionSighting): AgentProviderKey | null {
-  const { agent, providerSession, connectionId } = sighting
-  if (!agent || agent === 'unknown' || !providerSession?.id) {
+  const { agent, codexProviderId, providerSession, connectionId } = sighting
+  if (
+    !agent ||
+    agent === 'unknown' ||
+    !providerSession?.id ||
+    !validSessionDestination(agent, codexProviderId)
+  ) {
     return null
   }
   let wslDistro = ''
@@ -37,6 +48,7 @@ export function agentProviderKeyOf(sighting: ProviderSessionSighting): AgentProv
     executionHost: THIS_HOST,
     wslDistro,
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     providerSessionId: providerSession.id,
     locator: providerSessionLocatorIdentifies(agent) ? (providerSession.transcriptPath ?? '') : ''
   }
@@ -44,12 +56,13 @@ export function agentProviderKeyOf(sighting: ProviderSessionSighting): AgentProv
 
 /** The provider conversation a status row names. */
 export function agentSightingOf(row: {
-  payload: { agentType?: string }
+  payload: { agentType?: string; codexProviderId?: string }
   providerSession?: AgentProviderSessionMetadata
   connectionId: string | null
 }): ProviderSessionSighting {
   return {
     agent: row.payload.agentType,
+    codexProviderId: row.payload.codexProviderId,
     providerSession: row.providerSession,
     connectionId: row.connectionId
   }
@@ -319,13 +332,7 @@ export class PaneAgentIdentities {
   private keyString(key: AgentProviderKey): string {
     let keyString = this.keyStrings.get(key)
     if (keyString === undefined) {
-      keyString = [
-        key.executionHost,
-        key.wslDistro,
-        key.agent,
-        key.providerSessionId,
-        key.locator
-      ].join('\u0000')
+      keyString = agentProviderKeyBindings(key).join('\u0000')
       this.keyStrings.set(key, keyString)
     }
     return keyString

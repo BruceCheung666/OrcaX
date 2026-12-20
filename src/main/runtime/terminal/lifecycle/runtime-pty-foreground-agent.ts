@@ -212,7 +212,11 @@ export class RuntimePtyForegroundAgent {
     { supersedesScan }: { supersedesScan: boolean }
   ): Promise<{ agent: TerminalAgent | null; superseded: boolean }> {
     const foregroundName = result.process
-    const agent = recognizeAgentProcess(foregroundName)?.agent ?? null
+    const recognized = recognizeAgentProcess(foregroundName)?.agent ?? null
+    const agent =
+      recognized === 'codex' && this.deps.getPty(ptyId)?.codexProviderId
+        ? 'codex-third-party'
+        : recognized
     const confirmed = this.confirmedByPtyId.get(ptyId)
     // Native Claude's p_comm is its versions/<semver> binary; only a process-table scan reads its argv.
     if (agent || !foregroundName || !NATIVE_CLAUDE_VERSION_NAME.test(foregroundName)) {
@@ -242,8 +246,12 @@ export class RuntimePtyForegroundAgent {
     if (this.deps.getPty(ptyId)?.launchAgent === 'claude') {
       return { agent: 'claude', superseded: this.foregroundEpochs.get(ptyId) !== epoch }
     }
-    const confirmedAgent =
+    const confirmedName =
       recognizeAgentProcess(await this.confirm(result.controller, ptyId))?.agent ?? null
+    const confirmedAgent =
+      confirmedName === 'codex' && this.deps.getPty(ptyId)?.codexProviderId
+        ? 'codex-third-party'
+        : confirmedName
     const superseded = this.foregroundEpochs.get(ptyId) !== epoch
     if (result.controller !== this.deps.getController()) {
       return { agent: null, superseded }

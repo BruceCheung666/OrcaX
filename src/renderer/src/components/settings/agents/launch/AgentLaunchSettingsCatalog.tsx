@@ -2,6 +2,7 @@ import { useAppStateValue } from '@/store/retained-views/app-state-view'
 import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { AgentCliUpdateButton } from '@/components/agent-cli-update/AgentCliUpdateButton'
 
+import { HostCodexProviderSettings } from './CodexProviderSettings'
 import { AgentLaunchChoiceEditor } from '@/components/agent/launch-settings/AgentLaunchChoiceEditor'
 import {
   agentChatPermissionModes,
@@ -9,7 +10,7 @@ import {
 } from '../../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
 import { useEffect, useMemo } from 'react'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { recomputeOn } from '@/lib/recompute-on'
 import type {
   AgentLaunchSettings,
@@ -116,7 +117,7 @@ export function AgentLaunchSettingsCatalog({
   const isLocalTarget = detectionTarget.kind === 'local'
   useEffect(() => {
     if (isLocalTarget) {
-      void useAppStore.getState().refreshDetectedAgentsIfStale(localWorktreeId, true)
+      void appStoreActions.refreshDetectedAgentsIfStale(localWorktreeId, true)
     }
   }, [isLocalTarget, localWorktreeId])
   const detectedIds = useMemo(() => (detected ? new Set(detected) : null), [detected])
@@ -224,7 +225,10 @@ export function AgentLaunchSettingsCatalog({
     isDetected: boolean
   ): AgentCatalogRowProps => ({
     cliUpdate: isDetected ? (
-      <AgentCliUpdateButton detectionTarget={detectionTarget} agent={agent.id} />
+      <AgentCliUpdateButton
+        detectionTarget={detectionTarget}
+        agent={agent.id === 'codex-third-party' ? 'codex' : agent.id}
+      />
     ) : undefined,
     agentId: agent.id,
     label: agent.label,
@@ -250,7 +254,10 @@ export function AgentLaunchSettingsCatalog({
     permission: typed ? undefined : permissions.rows.get(agent.id),
     permissionChoice: choiceRow(agent.id),
     launchChoiceEditor:
-      choicesSupported && settings.agentChoices && (isDetected || chatOnly.has(agent.id))
+      agent.id !== 'codex-third-party' &&
+      choicesSupported &&
+      settings.agentChoices &&
+      (isDetected || chatOnly.has(agent.id))
         ? (permissionControlRef) => (
             <AgentLaunchChoiceEditor
               permissionControlRef={permissionControlRef}
@@ -304,6 +311,7 @@ export function AgentLaunchSettingsCatalog({
         ? buildCodexSessionSourceHomeControl(local.settings, local.updateSettings)
         : undefined
   })
+  const providerProps = { target: detectionTarget, hostName, settings, refresh: refreshSettings }
   const rowProps = (
     agent: (typeof catalog)[number],
     listedInstalled: boolean
@@ -322,6 +330,10 @@ export function AgentLaunchSettingsCatalog({
           })
         : undefined,
       reserveOpensAsSlot: Boolean(local),
+      providerSettings:
+        agent.id === 'codex-third-party' ? (
+          <HostCodexProviderSettings {...providerProps} />
+        ) : undefined,
       chatRuntime:
         chatAgents.includes(agent.id) &&
         (managedChatAgents.has(agent.id) || chatUnavailableOnThisDesktop(agent.id)) &&

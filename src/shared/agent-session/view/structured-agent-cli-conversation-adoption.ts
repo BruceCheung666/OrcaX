@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../agent-launch/contracts/agent-launch-runtime-capability'
 import {
   STRUCTURED_AGENT_SESSION_COPILOT_RESUME_RUNTIME_CAPABILITY,
   STRUCTURED_AGENT_SESSION_RESUME_HISTORY_RUNTIME_CAPABILITY
@@ -10,6 +12,7 @@ export const CLI_CONVERSATION_ADOPTING_AGENTS = {
   antigravity: ['antigravity'],
   claude: ['claude'],
   codex: ['codex'],
+  [THIRD_PARTY_CODEX]: [THIRD_PARTY_CODEX],
   copilot: ['copilot'],
   droid: ['droid'],
   dsh: ['dsh'],
@@ -41,10 +44,10 @@ export function hostSupportsCliConversationResume(
   ) {
     return false
   }
-  return (
-    agent !== 'copilot' ||
-    capabilities.includes(STRUCTURED_AGENT_SESSION_COPILOT_RESUME_RUNTIME_CAPABILITY)
-  )
+  return agent === THIRD_PARTY_CODEX
+    ? capabilities.includes(AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY)
+    : agent !== 'copilot' ||
+        capabilities.includes(STRUCTURED_AGENT_SESSION_COPILOT_RESUME_RUNTIME_CAPABILITY)
 }
 
 /** Whether chats of the two agents can hold one conversation: both take over one row's. */
@@ -69,12 +72,20 @@ export function cliConversationRowsShareAgent(
 /** A local status row naming the conversation a chat of `agent` would take over: the host's
  * writer admission and the renderer's open-chat lookup read rows the same way. */
 export function namesCliConversation(
-  row: { connectionId?: string | null; agentType?: string; providerSession?: { id: string } },
+  row: {
+    connectionId?: string | null
+    agentType?: string
+    codexProviderId?: string
+    providerSession?: { id: string }
+  },
   agent: string,
-  providerSessionId: string
+  providerSessionId: string,
+  codexProviderId?: string
 ): boolean {
   return (
     !row.connectionId &&
+    (agent !== THIRD_PARTY_CODEX ||
+      (codexProviderId !== undefined && row.codexProviderId === codexProviderId)) &&
     adoptsCliConversations(row.agentType) &&
     row.providerSession?.id === providerSessionId &&
     CLI_CONVERSATION_ADOPTING_AGENTS[row.agentType].some((chat) =>

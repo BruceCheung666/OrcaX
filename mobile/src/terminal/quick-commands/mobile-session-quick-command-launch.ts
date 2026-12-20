@@ -1,3 +1,4 @@
+import { normalizeExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { buildMobileQuickCommandLaunch, type MobileQuickCommandLaunch } from './quick-commands'
 
 import { triggerError } from '../../platform/haptics/haptics'
@@ -10,6 +11,7 @@ export function launchMobileSessionQuickCommand(
   scope: Pick<
     MobileSessionAttachmentsModel,
     | 'client'
+    | 'worktreeHostId'
     | 'connState'
     | 'creatingTerminalRef'
     | 'creatingBrowser'
@@ -18,7 +20,9 @@ export function launchMobileSessionQuickCommand(
   >,
   createTerminal: (
     agent?: MobileNewTabAgentOption['agent'],
-    options?: MobileQuickCommandLaunch['options'] & { errorToast?: string }
+    options?: MobileQuickCommandLaunch['options'] & { errorToast?: string },
+    nativeChatDefault?: boolean,
+    codexProviderId?: string
   ) => Promise<unknown>,
   command: TerminalQuickCommand
 ): boolean {
@@ -31,7 +35,10 @@ export function launchMobileSessionQuickCommand(
   ) {
     return false
   }
-  const launch = buildMobileQuickCommandLaunch(command)
+  const launch = buildMobileQuickCommandLaunch(
+    command,
+    normalizeExecutionHostId(scope.worktreeHostId) ?? 'local'
+  )
   if (!launch) {
     triggerError()
     scope.showToast(
@@ -45,11 +52,16 @@ export function launchMobileSessionQuickCommand(
   }
   const label =
     command.label.trim() || translate('session.quickCommandLaunch.defaultLabel', 'Quick command')
-  void createTerminal(launch.agent, {
-    ...launch.options,
-    errorToast: translate('session.quickCommandLaunch.runFailed', "Couldn't run {{label}}", {
-      label
-    })
-  })
+  void createTerminal(
+    launch.agent,
+    {
+      ...launch.options,
+      errorToast: translate('session.quickCommandLaunch.runFailed', "Couldn't run {{label}}", {
+        label
+      })
+    },
+    undefined,
+    launch.codexProviderId
+  )
   return true
 }

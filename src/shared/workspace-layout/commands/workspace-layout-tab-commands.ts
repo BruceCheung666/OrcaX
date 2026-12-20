@@ -202,10 +202,10 @@ export function setTabProps(
     ...(command.isPinned !== undefined ? { isPinned: command.isPinned } : {}),
     ...(command.viewMode !== undefined ? { viewMode: command.viewMode } : {})
   }
-  const next: LayoutTab =
-    command.clearLaunchAgent && tab.kind === 'terminal'
-      ? { ...tab, ...props, terminal: omitStoredFields(tab.terminal, ['launchAgent']) }
-      : { ...tab, ...props }
+  let next: LayoutTab = { ...tab, ...props }
+  if (command.clearLaunchAgent && next.kind === 'terminal') {
+    next.terminal = omitStoredFields(next.terminal, ['launchAgent', 'codexProviderId'])
+  }
   let updated = {
     ...workspace,
     tabs: workspace.tabs.map((entry) => (entry.id === tab.id ? next : entry))

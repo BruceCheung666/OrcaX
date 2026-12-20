@@ -19,7 +19,7 @@ import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launc
 import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
 
 export function formatBot(bot: Bot): string {
-  return `${bot.name} (${bot.agent}${bot.paused ? ', paused' : ''})  id: ${bot.id}`
+  return `${bot.name} (${[bot.agent, bot.codexProviderId].filter(Boolean).join(' · ')}${bot.paused ? ', paused' : ''})  id: ${bot.id}`
 }
 
 export function callBots<TResult>(

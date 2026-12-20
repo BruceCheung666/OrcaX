@@ -1,3 +1,4 @@
+import { CODEX_SETUP_FAILED } from '../../../workspaces/startup/codex-workspace-setup'
 import type { RuntimeTerminalCreate } from '../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 /** Terminal launches create agent-first worktrees; structured launches create the workspace without an agent and add chat afterwards.
  * The executor chooses; setup, default tabs, provenance and lineage use the normal create path. */
@@ -53,6 +54,7 @@ export function agentLaunchWorkspaceFactory(
       launchSource,
       paneKey,
       options,
+      codexProviderId,
       accountEnv
     }) => {
       const startupLaunchPreferences =
@@ -117,14 +119,20 @@ export function agentLaunchWorkspaceFactory(
           ...(accountEnv ? { startupAccountEnv: { ...accountEnv } } : {}),
           // Record the launch's agent on the workspace even when it has no startup terminal.
           createdWithAgent: agent,
+          ...(codexProviderId ? { codexProviderId } : {}),
           ...(promisedAgentChat ? { promisedAgentChat } : {}),
           ...(onWorkspaceCreated ? { onWorkspaceCreated } : {}),
           // Chats have no startup command to sequence after setup; provision setup synchronously and return its completion token.
           awaitTerminalProvisioning: true,
           observeSetupCompletion: true
         })
+        if (codexProviderId && startupAgent && !result.startupTerminal?.handle) {
+          throw new Error(
+            'Third-party Codex could not start. Check Setup and provider settings before retrying.'
+          )
+        }
         if (!startupAgent) {
-          await waitForStructuredSetup(runtime, result.setupReceipt)
+          await waitForStructuredSetup(runtime, result.setupReceipt, !!codexProviderId)
         }
         finishAutomationWorkspaceProvenanceRequest(params.automationProvenanceRequest)
         const warning =
@@ -165,8 +173,16 @@ function withoutHostActivation(params: WorktreeCreateParams): WorktreeCreatePara
 
 export async function waitForStructuredSetup(
   runtime: Pick<OrcaRuntimeService, 'waitForSetupTerminalCompletion'>,
-  receipt: Awaited<ReturnType<OrcaRuntimeService['createManagedWorktree']>>['setupReceipt']
+  receipt: Awaited<ReturnType<OrcaRuntimeService['createManagedWorktree']>>['setupReceipt'],
+  requireSuccess = false
 ): Promise<void> {
+  if (
+    requireSuccess &&
+    receipt?.startupPolicy === 'wait-for-setup' &&
+    (receipt.state === 'spawn_failed' || (receipt.state === 'running' && !receipt.terminalHandle))
+  ) {
+    throw new Error(CODEX_SETUP_FAILED)
+  }
   if (
     !receipt ||
     receipt.startupPolicy !== 'wait-for-setup' ||
@@ -178,7 +194,7 @@ export async function waitForStructuredSetup(
   const abort = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    await Promise.race([
+    const result = await Promise.race([
       runtime.waitForSetupTerminalCompletion(receipt.terminalHandle, abort.signal),
       new Promise<void>((resolve) => {
         timer = setTimeout(() => {
@@ -187,9 +203,15 @@ export async function waitForStructuredSetup(
         }, STRUCTURED_SETUP_WAIT_TIMEOUT_MS)
       })
     ])
+    if (!requireSuccess || (result && result.exitCode === 0)) {
+      return
+    }
   } catch {
-    // Setup completion is evidence, not a reason to strand a launch when the PTY disappears.
+    if (!requireSuccess) {
+      return
+    }
   } finally {
     clearTimeout(timer)
   }
+  throw new Error(CODEX_SETUP_FAILED)
 }

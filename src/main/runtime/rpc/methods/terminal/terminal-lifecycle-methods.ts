@@ -53,6 +53,21 @@ export const TERMINAL_LIFECYCLE_METHODS = [
       const activate = pairedViewer ? false : params.activate === true
       const presentation =
         pairedViewer && params.presentation === 'focused' ? 'background' : params.presentation
+      const launch = {
+        command: params.command,
+        terminalImageViewerSupported: terminalImageViewerSupported(context),
+        ...(params.shell ? { shellOverride: params.shell } : {}),
+        startupCommandDelivery: params.startupCommandDelivery,
+        env: params.env,
+        envToDelete: params.envToDelete,
+        ...(params.launchConfig ? { launchConfig: params.launchConfig } : {}),
+        resumeProviderSession: params.resumeProviderSession,
+        codexProviderId: params.codexProviderId,
+        ...(params.resumeOrigin ? { resumeOrigin: params.resumeOrigin } : {}),
+        ...(params.launchToken ? { launchToken: params.launchToken } : {}),
+        ...(params.launchAgent ? { launchAgent: params.launchAgent } : {}),
+        ...(params.trustWorktreeId ? { trustWorktreeId: params.trustWorktreeId } : {})
+      }
       // The window's own new tab, which main starts; refused as a pane-named split is.
       if (params.windowTab) {
         // Only transport-proven local IPC owns these host tabs; paired viewers create tabs on their own hosts.
@@ -68,21 +83,9 @@ export const TERMINAL_LIFECYCLE_METHODS = [
           params.worktree.slice('id:'.length),
           { tabId: params.tabId, leafId: params.leafId },
           {
-            command: params.command,
+            ...launch,
             ...(params.cwd ? { cwd: params.cwd } : {}),
-            ...(params.shell ? { shellOverride: params.shell } : {}),
-            startupCommandDelivery: params.startupCommandDelivery,
-            env: params.env,
-            envToDelete: params.envToDelete,
-            ...(params.launchConfig ? { launchConfig: params.launchConfig } : {}),
-            ...(params.resumeProviderSession
-              ? { resumeProviderSession: params.resumeProviderSession }
-              : {}),
-            ...(params.launchToken ? { launchToken: params.launchToken } : {}),
-            ...(params.launchAgent ? { launchAgent: params.launchAgent } : {}),
-            ...(params.trustWorktreeId ? { trustWorktreeId: params.trustWorktreeId } : {}),
-            ...windowTabStartOptions(params),
-            terminalImageViewerSupported: terminalImageViewerSupported(context)
+            ...windowTabStartOptions(params)
           }
         )
         // One call writes the tab and starts it: its refusal or failed start answers with a frame.
@@ -99,20 +102,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
           runtime.createTerminal(canonicalWorktreeSelector, {
             // A CLI command (typed or an agent's) or a window's create is the user's act.
             wslUserAct: true,
-            command: params.command,
-            terminalImageViewerSupported: terminalImageViewerSupported(context),
-            ...(params.shell ? { shellOverride: params.shell } : {}),
-            startupCommandDelivery: params.startupCommandDelivery,
-            env: params.env,
-            envToDelete: params.envToDelete,
-            ...(params.launchConfig ? { launchConfig: params.launchConfig } : {}),
-            ...(params.resumeProviderSession
-              ? { resumeProviderSession: params.resumeProviderSession }
-              : {}),
-            ...(params.resumeOrigin ? { resumeOrigin: params.resumeOrigin } : {}),
-            ...(params.launchToken ? { launchToken: params.launchToken } : {}),
-            ...(params.launchAgent ? { launchAgent: params.launchAgent } : {}),
-            ...(params.trustWorktreeId ? { trustWorktreeId: params.trustWorktreeId } : {}),
+            ...launch,
             ...(params.terminalKittyKeyboardProtocol === true
               ? { terminalKittyKeyboardProtocol: true }
               : {}),
@@ -138,6 +128,13 @@ export const TERMINAL_LIFECYCLE_METHODS = [
           }),
         { wslUserAct: true }
       )
+      if (
+        (params.launchAgent || params.command || params.codexProviderId || params.launchConfig) &&
+        (params.codexProviderId ?? params.launchConfig?.codexProviderId) !==
+          terminal.codexProviderId
+      ) {
+        throw new Error('terminal_create_identity_conflict')
+      }
       // Switch point. A CLI start is work in the workspace; a window or phone tab is a person opening one.
       if (
         ORCA_SIDEBAR_INPUTS_IS_MAIN &&

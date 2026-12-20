@@ -49,7 +49,7 @@ export abstract class OrcaRuntimeWithCreateAgentPromptRenderGate extends OrcaRun
   } | null {
     const pty = this.ptysById.get(ptyId)
     const agent = pty?.launchAgent ?? pty?.foregroundAgent ?? ''
-    if (!['claude', 'codex'].includes(agent)) {
+    if (!['claude', 'codex', 'codex-third-party'].includes(agent)) {
       return null
     }
     let armed = false

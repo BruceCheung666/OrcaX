@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import { isTuiAgentEnabled } from '../../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import { resolveCodexProvider } from '../../../../../../shared/agent-accounts/codex/codex-providers'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { nativeChatPreferenceFor } from '../../../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
@@ -11,6 +14,7 @@ import type {
 /** Accepted renderer intent; route and explicitness remain distinct through admission. */
 export type AgentLaunchChoice = {
   agent: TuiAgent
+  codexProviderId?: string
   route: AgentLaunchRoute
   executionHostId?: ExecutionHostId
   requestedSurface?: AgentLaunchSurface
@@ -18,6 +22,7 @@ export type AgentLaunchChoice = {
 
 export function resolveAgentMenuSelection(input: {
   agent: TuiAgent | null
+  codexProviderId?: string
   surface?: AgentLaunchSurface
   preferredSurface?: 'chat'
   settings: NewTabAgentMenuSettings | null | undefined
@@ -39,6 +44,17 @@ export function resolveAgentMenuSelection(input: {
   if (agent === null) {
     return { ready: true, cli: false }
   }
+  const providerId =
+    agent === THIRD_PARTY_CODEX
+      ? (input.codexProviderId ?? input.settings?.defaultCodexProviderId ?? undefined)
+      : undefined
+  const providerReady =
+    agent !== THIRD_PARTY_CODEX ||
+    Boolean(
+      input.settings &&
+      isTuiAgentEnabled(agent, input.settings.disabledTuiAgents) &&
+      resolveCodexProvider(input.settings, providerId)
+    )
   const wantsChat =
     surface === 'chat' ||
     (surface !== 'terminal' &&
@@ -50,11 +66,16 @@ export function resolveAgentMenuSelection(input: {
   const route =
     wantsChat && !pending && answer === 'yes' ? 'structured-native-chat' : 'terminal-tui'
   return {
-    ready: input.inventoryReady && !pending && !(input.cliMissing && route === 'terminal-tui'),
+    ready:
+      providerReady &&
+      input.inventoryReady &&
+      !pending &&
+      !(input.cliMissing && route === 'terminal-tui'),
     cli: !pending && !input.plain && route === 'terminal-tui',
     choice: {
       agent,
       route,
+      ...(providerId !== undefined ? { codexProviderId: providerId } : {}),
       executionHostId: input.executionHostId,
       ...(surface ? { requestedSurface: route === 'terminal-tui' ? 'terminal' : 'chat' } : {})
     }

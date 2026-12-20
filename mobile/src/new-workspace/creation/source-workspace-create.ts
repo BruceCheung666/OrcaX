@@ -1,11 +1,11 @@
+export {
+  resolveComposerSelectionBase,
+  composerCreateRepoId,
+  composerSetupHooksCreateSource
+} from './composer-source-selection'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchPrompt } from '../../../../src/shared/agent-launch/contracts/agent-launch-intent'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import {
-  resolveComposerMrBase,
-  resolveComposerPrBase
-} from '../source-selection/composer-source-base-resolve'
-import { getBaseResolveError } from '../source-selection/composer-source-copy'
 import type { MobileComposerCreateSelection } from '../source-selection/mobile-composer-source-types'
 import { resolveWorkspaceCreateName } from '../../../../src/shared/workspace/naming/workspace-name'
 import type { WorkspaceAgentChoice } from './workspace-agent-selection'
@@ -26,16 +26,17 @@ import type { WorktreeCreateAgentLaunch } from '../../session/agent-launch/agent
 import { seedMobileCreatedChatDraft } from '../../session/native-chat/composer/drafts/mobile-created-chat-draft'
 import type { WorktreeCreateIdempotencyProbe } from './worktree-create-idempotency-policy'
 import { getClientWorktreeCreateCandidate } from '../../../../src/shared/new-workspace/worktree-create-retry-policy'
-import type { SetupHooksCreateSource } from '../../../../src/shared/worktree/setup-hooks-create-source'
 
 // Host resolution applies agent permission flags and shell quoting.
 export type WorkspaceCreateAgentBundle = {
   choice: WorkspaceAgentChoice
+  codexProviderId?: string
 }
 
 export type CreateWorkspaceFromComposerArgs = {
   client: RpcClient
   hostId?: string
+  executionHost?: string
   selection: MobileComposerCreateSelection
   targetRepoId: string
   setupDecision: WorkspaceCreateSetupDecision
@@ -63,71 +64,15 @@ export async function createWorkspaceFromComposerSource(
   return createWorkItemWorkspace({ ...args, selection: args.selection })
 }
 
-/** Reuse select-time PR/MR base resolution; resolve again only when a linked item lacks it. */
-export async function resolveComposerSelectionBase<Selection extends MobileComposerCreateSelection>(
-  client: RpcClient,
-  selection: Selection,
-  targetRepoId: string
-): Promise<Selection> {
-  if (selection.kind !== 'work-item' || selection.baseBranch) {
-    return selection
-  }
-  const item = selection.item
-  if (item.provider === 'linear' || (item.type !== 'pr' && item.type !== 'mr')) {
-    return selection
-  }
-  const repoId = item.repoId ?? targetRepoId
-  const resolved = await (
-    item.type === 'pr'
-      ? resolveComposerPrBase({ client, repoId, prNumber: item.number })
-      : resolveComposerMrBase({ client, repoId, mrIid: item.number })
-  ).catch((error: unknown) => {
-    // Why: like Tasks, a failed PR/MR lookup blocks the create instead of using the default branch.
-    // Rewrap so the submit's isRpcDeliveryUnknown check does not read a lookup timeout as a possible create.
-    throw new Error(getBaseResolveError(error))
-  })
-  return {
-    ...selection,
-    baseBranch: resolved.baseBranch,
-    compareBaseRef: resolved.compareBaseRef,
-    pushTarget: resolved.pushTarget,
-    branchNameOverride: resolved.branchNameOverride ?? selection.branchNameOverride
-  }
-}
-
-/** The repo the create lands in: a GitHub or GitLab item keeps its own repo when another is selected. */
-export function composerCreateRepoId(
-  selection: MobileComposerCreateSelection | null | undefined,
-  selectedRepoId: string
-): string {
-  return selection?.kind === 'work-item' &&
-    (selection.item.provider === 'github' || selection.item.provider === 'gitlab')
-    ? (selection.item.repoId ?? selectedRepoId)
-    : selectedRepoId
-}
-
-/** The ref the create checks out, so its setup prompt shows that ref's orca.yaml. */
-export function composerSetupHooksCreateSource(
-  selection: MobileComposerCreateSelection
-): SetupHooksCreateSource {
-  switch (selection.kind) {
-    case 'branch':
-      return selection.reuse
-        ? { kind: 'branch', ref: selection.localBranchName, baseBranch: selection.refName }
-        : { kind: 'base', baseBranch: selection.baseBranch }
-    case 'work-item':
-      return { kind: 'base', baseBranch: selection.baseBranch }
-    case 'new-branch':
-      return { kind: 'base' }
-  }
-}
-
 function resolveComposerAgentLaunch(
   agentId: TuiAgent | undefined,
   supported: WorktreeCreateAgentLaunch['supported'],
+  codexProviderId?: string,
   prompt?: AgentLaunchPrompt
 ): WorktreeCreateAgentLaunch | undefined {
-  return agentId ? { agent: agentId, supported, ...(prompt ? { prompt } : {}) } : undefined
+  return agentId
+    ? { agent: agentId, codexProviderId, supported, ...(prompt ? { prompt } : {}) }
+    : undefined
 }
 
 async function createWorkItemWorkspace(
@@ -144,6 +89,7 @@ async function createWorkItemWorkspace(
   const agentLaunch = resolveComposerAgentLaunch(
     createdWithAgentId,
     args.agentLaunchSupported,
+    agent.codexProviderId,
     draftUrl ? { text: draftUrl, delivery: 'draft' } : undefined
   )
   const params = buildTaskWorkspaceCreateParams({
@@ -151,6 +97,7 @@ async function createWorkItemWorkspace(
     targetRepoId,
     setupDecision,
     agent: agent.choice,
+    codexProviderId: agent.codexProviderId,
     workspaceName,
     note,
     baseBranch,
@@ -176,7 +123,8 @@ async function createWorkItemWorkspace(
       args.hostId,
       result.worktreeId,
       result.structuredTabId,
-      draftUrl
+      draftUrl,
+      args.executionHost
     )
   }
   return result
@@ -198,10 +146,14 @@ async function createBranchWorkspace(
     note
   } = args
   const createdWithAgentId = agent.choice === 'blank' ? undefined : agent.choice
-  const agentLaunch = resolveComposerAgentLaunch(createdWithAgentId, args.agentLaunchSupported)
+  const agentLaunch = resolveComposerAgentLaunch(
+    createdWithAgentId,
+    args.agentLaunchSupported,
+    agent.codexProviderId
+  )
   const manualDisplayName = nameIsAutoManaged === true ? undefined : workspaceName?.trim()
   const applyCommon = (params: WorkspaceCreateParams): WorkspaceCreateParams => {
-    Object.assign(params, startupAgentCreateFields(createdWithAgentId))
+    Object.assign(params, startupAgentCreateFields(createdWithAgentId, agent.codexProviderId))
     if (note?.trim()) {
       params.comment = note.trim()
     }
@@ -290,7 +242,11 @@ async function createNewBranchWorkspace(
     note
   } = args
   const createdWithAgentId = agent.choice === 'blank' ? undefined : agent.choice
-  const agentLaunch = resolveComposerAgentLaunch(createdWithAgentId, args.agentLaunchSupported)
+  const agentLaunch = resolveComposerAgentLaunch(
+    createdWithAgentId,
+    args.agentLaunchSupported,
+    agent.codexProviderId
+  )
   const manualDisplayName = nameIsAutoManaged === true ? undefined : workspaceName?.trim()
   // Preserve typed git branch names, including slashes; sanitize only the folder, and retry suffixes against the branch name.
   return createWorktreeWithNameRetry({
@@ -310,7 +266,7 @@ async function createNewBranchWorkspace(
         ...(manualDisplayName
           ? { displayName: manualDisplayName, displayNameKind: 'user' as const }
           : {}),
-        ...startupAgentCreateFields(createdWithAgentId)
+        ...startupAgentCreateFields(createdWithAgentId, agent.codexProviderId)
       }
       if (note?.trim()) {
         params.comment = note.trim()

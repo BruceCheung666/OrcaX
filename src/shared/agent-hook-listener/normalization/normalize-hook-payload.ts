@@ -46,6 +46,7 @@ export function normalizeHookPayload(
     bindingStatusByPaneKey?: ReadonlyMap<string, AgentHookEventPayload>
     /** Spool replay restates recorded evidence; it never advances turn identity. */
     isReplay?: boolean
+    bindCodex?: (event: AgentHookEventPayload) => AgentHookEventPayload | null
     admitOpenCodeTui?: (
       identity: Pick<
         AgentHookEventPayload,
@@ -155,21 +156,20 @@ export function normalizeHookPayload(
     options.bindingStatusByPaneKey ?? state.lastStatusByPaneKey,
     { paneKey, worktreeId, process: agentProcess }
   )
+  const probe: AgentHookEventPayload = {
+    paneKey,
+    worktreeId,
+    connectionId: null,
+    providerSession: providerSession ?? undefined,
+    statusAdmissionSession,
+    agentPresence: agentProcess ? { agent: source, process: agentProcess } : undefined,
+    payload: { agentType: source, state: 'working', prompt: '' }
+  }
+  const candidate = source === 'codex' && options.bindCodex ? options.bindCodex(probe) : probe
   if (
+    !candidate ||
     processAdmission.refused ||
-    isInheritedHookStatus(
-      {
-        paneKey,
-        worktreeId,
-        connectionId: null,
-        providerSession: providerSession ?? undefined,
-        statusAdmissionSession,
-        agentPresence: agentProcess ? { agent: source, process: agentProcess } : undefined,
-        payload: { agentType: source, state: 'working', prompt: '' }
-      },
-      admissionStatus,
-      processAdmission.verdict
-    )
+    isInheritedHookStatus(candidate, admissionStatus, processAdmission.verdict)
   ) {
     return null
   }

@@ -126,6 +126,7 @@ export type AgentStatusCacheIdentity = {
 
 /** A pane's resume identity the host retired after an exit or refused restore. */
 export type RefusedPaneResume = {
+  codexProviderId?: string
   expectedStatus?: AgentStatusCacheIdentity
   expectedSavedRecord?: { paneKey: string; capturedAt: number; updatedAt: number }
   agent: string

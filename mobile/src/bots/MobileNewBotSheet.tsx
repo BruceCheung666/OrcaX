@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { BottomDrawer } from '../components/bottom-drawer/BottomDrawer'
@@ -24,7 +25,7 @@ import { MobileBotTemplatesSheet } from './MobileBotTemplatesSheet'
 import { MobileBotImportSheet, type BotImportFrom } from './MobileBotImportSheet'
 import { useBotImportSources } from './bot-import-host-reads'
 import { botImportNudge } from '../../../src/shared/bots/bot-import'
-import { BOT_NAME_MAX_LENGTH, type BotAgent } from '../../../src/shared/bot-types'
+import { BOT_NAME_MAX_LENGTH } from '../../../src/shared/bot-types'
 import { botCreate } from './bot-sheet-operations'
 import type { ListedBot, PhoneBot } from './host-bots-operations'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
@@ -34,7 +35,7 @@ import {
   newBotComputerNote,
   NewBotAgentRow,
   NewBotAskedAgentNote,
-  keptAgent,
+  useNewBotDestination,
   type NewBotSeed,
   NewBotAgentSheet,
   NewBotComputerSheet,
@@ -85,8 +86,6 @@ function NewBotForm(props: NewBotSheetProps) {
   const [name, setName] = useState(seed?.proposal.name ?? '')
   const [purpose, setPurpose] = useState('')
   const [computerId, setComputerId] = useState(props.computerId)
-  // The owner's own pick; until then the seed's agent (`keptAgent`).
-  const [picked, setPicked] = useState<BotAgent | undefined>()
   const [avatar, setAvatar] = useState(() =>
     seed?.proposal.mascot && isBotMascotId(seed.proposal.mascot)
       ? mascotAvatar(seed.proposal.mascot)
@@ -121,16 +120,15 @@ function NewBotForm(props: NewBotSheetProps) {
   const choices = answer?.agents ?? null
   const importRead = useBotImportSources(seed ? null : client)
   const nudge = importRead.status === 'ready' ? botImportNudge(importRead.sources) : null
-  // The kept agent moves to the computer's default (else by rank) when it lacks it, as does none
-  // kept; until it answers, the kept one shows.
-  const kept = keptAgent(picked, seed, answer)
-  const agent = kept ?? answer?.defaultAgent ?? choices?.[0] ?? 'claude'
+  const { picked, agent, codexProviderId, providerLabel, unavailable, pickAgent, resetProvider } =
+    useNewBotDestination(seed, answer)
+  const destination = codexProviderId ? { codexProviderId } : {}
   // Runs on shows when there is another computer to pick, and, locked, for a seed's pinned one.
   const choosesComputer = props.computers.length > 1 || seed !== undefined || !listed
   const trimmed = name.trim()
   const template = botTemplate(proposal?.value.templateId)
   // Until the computer says which agents it has, or when it has none, it makes no bot, as the desktop's New bot.
-  const agentsReady = client !== null && choices !== null && choices.length > 0
+  const agentsReady = client !== null && choices !== null && choices.length > 0 && !unavailable
   const ready = trimmed.length > 0 && agentsReady
 
   // An import names its bot on its own page.
@@ -142,24 +140,41 @@ function NewBotForm(props: NewBotSheetProps) {
     setError(null)
     setPurposeRefusedBy(null)
     // A typed purpose seeds SOUL.md as a template's does.
-    const made = proposal?.value ?? { name: trimmed, purpose: purpose.trim() }
+    const made: BotProposal = proposal?.value ?? { name: trimmed, purpose: purpose.trim() }
     try {
       const { bot } = botCreate.interpret(
         await botCreate.request(
           client,
           imported
-            ? { name: imported.name, agent, avatar, importFrom: imported.importFrom }
+            ? {
+                name: imported.name,
+                agent,
+                ...destination,
+                avatar,
+                importFrom: imported.importFrom
+              }
             : {
                 // A workspace with no note or branch words seeds no purpose: a plain bot, as on the desktop.
                 ...(made.purpose.trim()
-                  ? proposalCreateParams({ ...made, name: trimmed }, agent, {
-                      templatePackages: computer?.templatePackages === true,
-                      templateNameShown: template
-                        ? botTemplateWord(template, 'name', t)
-                        : undefined,
-                      ...(seed?.fromOffer ? { fromOffer: seed.fromOffer } : {})
-                    })
+                  ? proposalCreateParams(
+                      {
+                        ...made,
+                        name: trimmed,
+                        ...(agent === THIRD_PARTY_CODEX && made.codexProviderId !== codexProviderId
+                          ? { launch: undefined }
+                          : {})
+                      },
+                      agent,
+                      {
+                        templatePackages: computer?.templatePackages === true,
+                        templateNameShown: template
+                          ? botTemplateWord(template, 'name', t)
+                          : undefined,
+                        ...(seed?.fromOffer ? { fromOffer: seed.fromOffer } : {})
+                      }
+                    )
                   : { name: trimmed, agent }),
+                ...destination,
                 avatar,
                 ...(seed?.takingOver ? { takingOver: true as const } : {})
               }
@@ -209,6 +224,7 @@ function NewBotForm(props: NewBotSheetProps) {
     <NewBotAgentRow
       key="agent"
       agent={choices?.length === 0 ? null : agent}
+      provider={providerLabel}
       loading={client !== null && choices === null}
       onPick={() => pick('agent')}
     />
@@ -218,7 +234,13 @@ function NewBotForm(props: NewBotSheetProps) {
     reachable: client !== null,
     noAgents: choices?.length === 0
   })
-  const pickerNote = note ? <SettingsNote>{note}</SettingsNote> : null
+  const pickerNote =
+    note || (answer && unavailable) ? (
+      <SettingsNote>
+        {note ||
+          t('agents.codexProvider.unavailable', 'Choose an enabled Codex provider on this host.')}
+      </SettingsNote>
+    ) : null
 
   return (
     // iOS cannot present over a closing sibling Modal; the form and its pickers share one.
@@ -246,7 +268,12 @@ function NewBotForm(props: NewBotSheetProps) {
         visible={props.visible && picking === 'computer'}
         computers={props.computers}
         chosen={computerId}
-        onPick={setComputerId}
+        onPick={(id) => {
+          if (id !== computerId) {
+            resetProvider()
+          }
+          setComputerId(id)
+        }}
         onClose={() => setPicking(null)}
       />
       <NewBotAgentSheet
@@ -254,7 +281,9 @@ function NewBotForm(props: NewBotSheetProps) {
         hostLabel={computer?.label ?? ''}
         agents={choices?.length ? choices : [agent]}
         chosen={agent}
-        onPick={setPicked}
+        providerChoices={answer?.codexProviderChoices}
+        codexProviderId={codexProviderId}
+        onPick={pickAgent}
         onClose={() => setPicking(null)}
       />
       <MobileBotImportSheet

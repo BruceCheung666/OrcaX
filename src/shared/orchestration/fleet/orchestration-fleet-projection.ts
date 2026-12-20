@@ -20,6 +20,7 @@ export type FleetTerminalState =
   | 'released'
 
 export type FleetDurableWorker = {
+  codexProviderId?: string
   dispatchId: string
   taskId: string
   runId: string
@@ -120,6 +121,7 @@ export type OrchestrationFleetWorker = {
   role: 'worker'
   parent: { taskId: string } | null
   provider: { id: string; model: string | null } | null
+  codexProviderId?: string
   host: { kind: 'local' | 'remote'; id: string }
   workspace: { id: string; kind: 'folder_or_worktree' } | null
   stage: {

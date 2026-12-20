@@ -11,6 +11,8 @@ import {
   type StructuredWorkerIdentity
 } from '../../terminal-authority/structured-sessions/structured-worker-identity'
 import { logWorkerLaunchObservationFailure } from './worker-launch-observation'
+import { parseRecordedWorkerLaunchOptions } from './recorded-worker-launch'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
 
 const lastObservation = new WeakMap<
   StructuredWorkerIdentity,
@@ -38,14 +40,27 @@ export function bindWorkerRuntime(sessionId: string, existingDb: () => Orchestra
     if (!dispatchId) {
       return
     }
+    const codexProviderId =
+      identity.agent === null
+        ? parseRecordedWorkerLaunchOptions(db.getWorkerDispatch(dispatchId)?.start_options ?? '{}')
+            .codexProviderId
+        : identity.codexProviderId
     return (executed?: Readonly<Record<string, string>>) => {
       try {
-        const selection = workerSelection(executed)
+        const selection =
+          executed &&
+          workerSelection({
+            agent: codexProviderId ? THIRD_PARTY_CODEX : identity.agent,
+            codexProviderId,
+            model: executed.model,
+            effort: executed.effort
+          })
         const runtime: WorkerRuntime | undefined = selection && { source: 'admitted', ...selection }
         const last = lastObservation.get(identity)
         if (
           last?.db === db &&
           last.dispatchId === dispatchId &&
+          last.runtime?.codexProviderId === runtime?.codexProviderId &&
           last.runtime?.model === runtime?.model &&
           last.runtime?.effort === runtime?.effort
         ) {

@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
 import { isAgentSessionId } from '../identity/agent-session-id'
 import { isOptionalUsageLimitContinueCancel } from './stopping/agent-session-usage-limit-continue'
 import type { AgentSessionDeathEvidence } from './leases/agent-session-death-evidence'
@@ -38,6 +39,7 @@ import {
 import { isStructuredAgentId } from './provider-handles/agent-session-provider-handle-encoding'
 import { isNonNegativeSafeInteger } from '../../remote-runtime/ssh/ssh-retained-payload-limits'
 import {
+  accountCodexProviderId,
   isAgentSessionAccountHome,
   isOptionalAgentSessionLaunchedAccount,
   MAX_PATH_LENGTH,
@@ -131,6 +133,7 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   location: AgentSessionExecutionLocation
   /** The agent this session names, whether this build can run it or not. */
   provider: string
+  codexProviderId?: string
   providerHandleChain: AgentSessionProviderHandleLink[]
   providerContextBoundary?: AgentSessionProviderContextBoundary
   accountHome: AgentSessionAccountHome
@@ -184,8 +187,6 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
 const MAX_ID_LENGTH = 512
 /** A death evidence's `detail` past this fails a load, so whoever writes one cuts it here. */
 export const MAX_AGENT_SESSION_DEATH_DETAIL_CHARS = MAX_ID_LENGTH
-const MAX_LAUNCH_ENV_ENTRIES = 256
-const MAX_LAUNCH_ENV_VALUE_LENGTH = 65_536
 export { isAgentSessionId }
 
 const isBoundedString = (value: unknown, max: number): value is string =>
@@ -242,21 +243,7 @@ export function isAgentSessionProcessIdentity(
   )
 }
 
-export function isAgentSessionLaunchEnv(value: unknown): value is AgentSessionLaunchEnv {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false
-  }
-  const entries = Object.entries(value)
-  return (
-    entries.length <= MAX_LAUNCH_ENV_ENTRIES &&
-    entries.every(
-      ([key, entry]) =>
-        isBoundedString(key, MAX_ID_LENGTH) &&
-        typeof entry === 'string' &&
-        entry.length <= MAX_LAUNCH_ENV_VALUE_LENGTH
-    )
-  )
-}
+export { isAgentSessionLaunchEnv } from './records/agent-session-launch-args'
 
 function isAgentSessionDeathEvidence(value: unknown): value is AgentSessionDeathEvidence {
   if (typeof value !== 'object' || value === null) {
@@ -326,6 +313,8 @@ export function isPersistedAgentSessionObservationRecord(
     isAgentSessionExecutionLocation(record.location) &&
     isStructuredAgentId(record.provider) &&
     isAgentSessionAccountHome(record.accountHome) &&
+    record.codexProviderId === accountCodexProviderId(record.accountHome) &&
+    (record.provider === THIRD_PARTY_CODEX) === (record.codexProviderId !== undefined) &&
     isOptionalAgentSessionLaunchedAccount(record.launchedAccount) &&
     (record.launchDirectory === undefined ||
       isBoundedString(record.launchDirectory, MAX_PATH_LENGTH)) &&
@@ -356,6 +345,7 @@ export function isPersistedAgentSessionObservationRecord(
     chain !== null &&
     // Chain validation already enforces one namespace.
     (!head || head.handle.agent === record.provider) &&
+    chain.every((link) => link.handle.codexProviderId === record.codexProviderId) &&
     (record.providerContextBoundary === undefined ||
       record.providerContextBoundary.afterFence <= record.lease.runtimeFence) &&
     (record.lease.claimStatus !== 'live' ||

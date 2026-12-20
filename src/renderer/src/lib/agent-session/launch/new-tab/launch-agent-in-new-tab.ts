@@ -3,7 +3,6 @@ import {
   launchNewTabPromptThroughHost,
   newTabPromptLaunchesThroughHost
 } from '@/lib/agent-session/launch/new-tab/launch-agent-new-tab-host-route'
-import type { LaunchAgentInNewTabArgs } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-args'
 import { useAppStore } from '@/store/index'
 import { toast } from 'sonner'
 import { invalidTerminalArgsMessage } from '../../../workspace/creation/work-item/launch-work-item-direct-messages'
@@ -18,7 +17,10 @@ import { tuiAgentToAgentKind } from '../../../../../../shared/agent-status/ident
 import { seedNativeChatLaunchDraftForAgentTab } from '@/lib/agent-session/launch/prompt/agent-launch-prompt-delivery'
 import { pasteAgentLaunchPromptOnceReady } from '@/lib/agent-session/launch/prompt/launch-agent-tab-prompt-paste'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { snapshotAgentTabLaunchArgs } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-args'
+import {
+  snapshotAgentTabLaunchArgs,
+  type LaunchAgentInNewTabArgs
+} from './launch-agent-in-new-tab-args'
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
 import { launchAgentInWebHostTab } from '@/lib/agent-session/launch/new-tab/launch-agent-web-host-tab'
 import { resolveAgentStartupPlanInputs } from '../../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
@@ -61,9 +63,12 @@ function openAgentInNewTab(
   notifyFailure: boolean,
   notify: () => void
 ): AgentTabLaunchOutcome {
-  args = snapshotAgentTabLaunchArgs(args)
+  const store = agentTabLaunchStore(useAppStore.getState(), args)
+  const preferences = readAgentLaunchPreferencesForWorktree(store, args.worktreeId)
+  args = snapshotAgentTabLaunchArgs(args, preferences)
   const {
     agent,
+    codexProviderId,
     worktreeId,
     groupId,
     prompt,
@@ -81,7 +86,6 @@ function openAgentInNewTab(
     beforeSurfaceOpen,
     activate
   } = args
-  const store = agentTabLaunchStore(useAppStore.getState(), args)
   const trimmedPrompt = prompt?.trim() ?? ''
   const hasPrompt = trimmedPrompt.length > 0
   const isFollowupPath = TUI_AGENT_CONFIG[agent].promptInjectionMode === 'stdin-after-start'
@@ -91,6 +95,7 @@ function openAgentInNewTab(
   // Resolve structured ownership first; only terminal routes plan CLI arguments.
   const route = routeNewTabLaunch(store, args, {
     agent,
+    codexProviderId,
     requestedSurface: args.requestedSurface,
     preferredSurface: args.preferredSurface,
     selectedExecutionHostId: args.selectedExecutionHostId,
@@ -159,13 +164,12 @@ function openAgentInNewTab(
   if (argsProblem) {
     return refuseAgentTabLaunch(args, argsProblem, () => toast.error(argsProblem), notifyFailure)
   }
-  const buildStartup = (
-    agentLaunchChoices = readAgentLaunchPreferencesForWorktree(store, worktreeId).agentLaunchChoices
-  ) =>
+  const buildStartup = () =>
     planLaunchAgentStartupPrompt({
       base: resolveAgentStartupPlanInputs({
         agent,
-        settings: { ...store.settings, agentLaunchChoices },
+        codexProviderId,
+        settings: { ...store.settings, ...preferences },
         agentArgs,
         sessionOptions,
         sessionOptionsYieldToAgentArgs: args.sessionOptionsYieldToAgentArgs,
@@ -185,6 +189,7 @@ function openAgentInNewTab(
     }
     const webHostDelivery = launchAgentInWebHostTab({
       agent,
+      codexProviderId,
       worktreeId,
       environmentId: runtimeEnvironmentId,
       workspaceExecutionHostId: args.workspaceExecutionHostId,
@@ -225,6 +230,7 @@ function openAgentInNewTab(
   ) {
     const launched = launchNewTabPromptThroughHost({
       agent,
+      codexProviderId,
       worktreeId,
       ...(groupId ? { groupId } : {}),
       prompt: trimmedPrompt,
@@ -238,8 +244,8 @@ function openAgentInNewTab(
       ...(pendingActivationSpawn ? { pendingActivationSpawn: true } : {}),
       pasteContent: pasteDraftAfterLaunch,
       submit: submitPastedPrompt,
-      ...(onPromptDelivered ? { onPromptDelivered } : {}),
-      ...(onPromptDeliveryUnconfirmed ? { onPromptDeliveryUnconfirmed } : {})
+      onPromptDelivered,
+      onPromptDeliveryUnconfirmed
     })
     return {
       surface: { kind: 'local-terminal', tabId: launched.tabId },
@@ -250,6 +256,7 @@ function openAgentInNewTab(
   }
   const tab = store.createTab(worktreeId, groupId, undefined, {
     launchAgent: agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     quickCommandLabel,
     ...(initialCwd?.trim() ? { startupCwd: initialCwd } : {}),
     ...(pendingActivationSpawn ? { pendingActivationSpawn: true } : {}),
@@ -260,6 +267,7 @@ function openAgentInNewTab(
       ...(startupPlan.env ? { env: startupPlan.env } : {}),
       launchConfig: startupPlan.launchConfig,
       launchAgent: agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       ...(startupPlan.sessionOptions ? { launchSessionOptions: startupPlan.sessionOptions } : {}),
       ...(agentArgs !== undefined ? { agentArgsOverride: agentArgs } : {}),
       ...(startupPlan.startupCommandDelivery
@@ -278,21 +286,22 @@ function openAgentInNewTab(
   // Safe for native-prefill agents: delivery skips paste when their draft already arrived at launch.
   if (hasPrompt && promptDelivery === 'draft' && pasteDraftAfterLaunch === null) {
     // Native argv prefill skips the paste callback, so seed the chat composer here.
-    seedNativeChatLaunchDraftForAgentTab({ tabId: tab.id, agent, text: trimmedPrompt })
+    const draft = { tabId: tab.id, agent, codexProviderId, text: trimmedPrompt }
+    seedNativeChatLaunchDraftForAgentTab(draft)
   }
   if (pasteDraftAfterLaunch !== null) {
-    const deliveryPromise = pasteAgentLaunchPromptOnceReady({
+    promptDeliveryResult = pasteAgentLaunchPromptOnceReady({
       worktreeId,
       tabId: tab.id,
       agent,
+      codexProviderId,
       content: pasteDraftAfterLaunch,
       submit: submitPastedPrompt,
       prompt: trimmedPrompt,
-      ...(onPromptDelivered ? { onPromptDelivered } : {}),
-      ...(onPromptDeliveryUnconfirmed ? { onPromptDeliveryUnconfirmed } : {})
+      onPromptDelivered,
+      onPromptDeliveryUnconfirmed
     })
-    promptDeliveryResult = deliveryPromise
-    void deliveryPromise.catch((error) =>
+    void promptDeliveryResult.catch((error) =>
       console.error('Prompt delivery failed after launch', error)
     )
   } else if (hasPrompt) {

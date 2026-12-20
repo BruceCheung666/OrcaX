@@ -1,3 +1,5 @@
+import { isCodexProviderId } from '../../../../shared/agent-accounts/codex/codex-providers'
+import { CodexProviderTerminalError } from '../../../../shared/agent-launch/startup/codex-provider-terminal-errors'
 import { applyRemoteViewerLaunchEnv } from '../../terminal/launch/remote-viewer-launch-env'
 import type { RuntimeManagedWorktreeCreateArgs } from '../creation/runtime-managed-worktree-create-types'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
@@ -15,7 +17,11 @@ type StartupBuilders = {
     launchSource?: string,
     inputs?: Pick<
       RuntimeManagedWorktreeCreateArgs,
-      'createdWithAgent' | 'startupAgentArgs' | 'startupSessionOptions' | 'startupLaunchPreferences'
+      | 'codexProviderId'
+      | 'createdWithAgent'
+      | 'startupAgentArgs'
+      | 'startupSessionOptions'
+      | 'startupLaunchPreferences'
     >
   ) => ReturnType<typeof buildWorktreeStartupForDraft>
 }
@@ -27,6 +33,30 @@ export async function resolveManagedWorktreeCreateStartup(
   build: StartupBuilders
 ) {
   const requestedAgent = args.startupAgent ?? args.createdWithAgent
+  const destination = args.startupDraftAgent ?? requestedAgent ?? args.startup?.launchAgent
+  const bindings = [
+    args.codexProviderId,
+    args.startup?.codexProviderId,
+    args.startup?.launchConfig?.codexProviderId
+  ].filter((id) => id !== undefined)
+  if (bindings.length && destination !== 'codex-third-party') {
+    throw new CodexProviderTerminalError('unexpectedBinding')
+  }
+  if (destination === 'codex-third-party') {
+    if (!isTuiAgentEnabled(destination, disabledTuiAgents)) {
+      throw new Error('Third-party Codex is disabled on this host.')
+    }
+    if (
+      args.startupAccountEnv ||
+      (requestedAgent !== undefined && requestedAgent !== destination) ||
+      (args.startupDraftPaste && args.startupDraftPaste.agent !== destination) ||
+      new Set(bindings).size > 1 ||
+      (args.startup && !isCodexProviderId(bindings[0])) ||
+      (args.startup?.launchAgent && args.startup.launchAgent !== destination)
+    ) {
+      throw new CodexProviderTerminalError('bindingMismatch')
+    }
+  }
   const requestedAgentEnabled =
     requestedAgent !== undefined ? isTuiAgentEnabled(requestedAgent, disabledTuiAgents) : false
   if ((args.startup || args.startupAgent) && requestedAgent && !requestedAgentEnabled) {
@@ -59,11 +89,15 @@ export async function resolveManagedWorktreeCreateStartup(
           env: { ...draftStartup.startup.env, ...args.startupAccountEnv }
         }
       : resolvedStartupBase
-  const effectiveStartup = resolvedStartup
+  const boundStartup =
+    resolvedStartup && args.startup && bindings[0]
+      ? { ...resolvedStartup, codexProviderId: bindings[0] }
+      : resolvedStartup
+  const effectiveStartup = boundStartup
     ? applyRemoteViewerLaunchEnv(
-        resolvedStartup,
+        boundStartup,
         args.terminalImageViewerSupported,
-        resolvedStartup.launchAgent ??
+        boundStartup.launchAgent ??
           args.startupAgent ??
           args.createdWithAgent ??
           agentStartup?.agent ??
@@ -75,7 +109,7 @@ export async function resolveManagedWorktreeCreateStartup(
     ? undefined
     : (agentStartup ?? draftStartup)?.launchRuntime
   const effectiveCreatedWithAgent = args.startup
-    ? args.createdWithAgent
+    ? (args.createdWithAgent ?? (destination === 'codex-third-party' ? destination : undefined))
     : (agentStartup?.agent ??
       draftStartup?.agent ??
       (requestedAgentEnabled ? requestedAgent : undefined))

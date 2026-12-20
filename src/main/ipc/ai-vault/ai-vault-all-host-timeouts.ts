@@ -16,3 +16,23 @@ export function allHostsRuntimeScanTimeoutMs(
     ? AI_VAULT_ALL_HOST_TIMEOUT_MS.sshTunneledRuntimeScan
     : AI_VAULT_ALL_HOST_TIMEOUT_MS.runtimeScan
 }
+
+export async function withLegTimeout<T>(
+  pending: Promise<T>,
+  timeoutMs: number | undefined
+): Promise<T> {
+  if (timeoutMs === undefined) {
+    return pending
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([
+      pending,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error('Session search host timed out.')), timeoutMs)
+      })
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}

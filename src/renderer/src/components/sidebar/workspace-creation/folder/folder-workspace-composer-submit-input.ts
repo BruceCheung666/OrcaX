@@ -43,5 +43,5 @@ export type SubmitFolderWorkspaceCreateParams = {
   createFolderWorkspace: (
     input: FolderWorkspaceCreateInput
   ) => Promise<FolderWorkspaceCreateResult | null>
-  onOpenChange: (open: boolean) => void
+  onOpenChange: (open: boolean, options?: { preserveDraft: boolean }) => void
 }

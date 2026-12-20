@@ -1,3 +1,5 @@
+import { basename } from 'node:path'
+
 // A reverted thread's rollout adds `_<rollout id>` after the thread id.
 const CODEX_ROLLOUT_THREAD_ID_PATTERN =
   /^rollout-(.+)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:_[0-9a-f-]{36})?\.jsonl(?:\.zst)?$/i
@@ -11,4 +13,11 @@ export function parseCodexRolloutThreadId(
 
 function lastPathSegment(filePath: string): string {
   return filePath.split(/[\\/]/).at(-1) ?? ''
+}
+
+export function codexPhysicalRolloutId(path: string): string | null {
+  const match = basename(path).match(
+    /^rollout-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))?\.jsonl(?:\.zst)?$/i
+  )
+  return (match?.[2] ?? match?.[1])?.toLowerCase() ?? null
 }

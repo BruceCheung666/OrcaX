@@ -1,3 +1,4 @@
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { AGENT_SESSION_HOST_AUTHORITY_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import type { RuntimeCapability } from '../../../../../../shared/remote-runtime/protocol/protocol-version'
 import { RuntimeRpcCallError } from '../../../rpc/calls/runtime-rpc-result'
@@ -6,10 +7,25 @@ import { isRuntimeCompatBlockError } from '../../../rpc/compatibility/runtime-pr
 
 export async function runRemoteAgentSessionLaunch<TResult>(args: {
   environmentId: string
+  codexProviderId?: string
   hostAuthority?: () => Promise<TResult>
   hostAuthorityCapability?: RuntimeCapability
   legacy: (options: { skipCompatibilityCheck: boolean }) => Promise<TResult>
 }): Promise<TResult> {
+  if (args.codexProviderId) {
+    // A legacy host may discard the destination and type the command into an ordinary shell.
+    if (
+      !(await runtimeEnvironmentSupportsCapability(
+        args.environmentId,
+        AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY
+      ))
+    ) {
+      throw new Error('capability_unsupported')
+    }
+    return args.hostAuthority
+      ? await args.hostAuthority()
+      : await args.legacy({ skipCompatibilityCheck: false })
+  }
   if (!args.hostAuthority) {
     return await args.legacy({ skipCompatibilityCheck: false })
   }

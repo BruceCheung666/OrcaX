@@ -88,6 +88,18 @@ export abstract class OrcaRuntimeWithDaemonLaunchNote extends OrcaRuntimeWithInv
   ): void {
     const pending = recordReattachedLaunch(pty, incarnationId, note)
     if (pending && note && incarnationId && agent) {
+      // A direct provider PTY cannot return to a shell. Its live incarnation owns this exact binding.
+      if (agent === 'codex-third-party') {
+        if (pty.codexProviderId && pty.codexProviderId === note.launchConfig.codexProviderId) {
+          pty.launchConfig = note.launchConfig
+          holdLaunch(pty, incarnationId, {
+            agent,
+            token: note.launchToken,
+            config: note.launchConfig
+          })
+        }
+        return
+      }
       void this.checkReattachedLaunch(pty, pending, incarnationId, note, agent)
     }
   }

@@ -111,6 +111,9 @@ export function reportPtyPaneAdoption(
     return
   }
   ensureWslHookRelayForReattach(adopted.result, ctx.args.connectionId)
+  if (adopted.result.codexProviderId || adopted.result.launchAgent === 'codex-third-party') {
+    return
+  }
   ctx.deps.options?.onCodexHomePtySpawned?.({
     id: adopted.result.id,
     codexHomePath: null,

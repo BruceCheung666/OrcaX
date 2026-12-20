@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../agent-launch/catalog/agent-destination'
 // Who can ask a bot, what that lets them reach through it, and what to change before sharing it.
 // One owner for every Who can ask surface (setup dialogs, connector rows, the phone); each side words it
 // from BOT_ACCESS_COPY.
@@ -56,7 +57,7 @@ export function botPermissionNotes(
   if (permission.fellBackFrom) {
     notes.push('permissionFellBack')
   }
-  if (agent === 'codex' && mode) {
+  if (isCodexAgent(agent) && mode) {
     notes.push(
       mode === 'full-access' ? 'codexNoSandbox' : mode === 'auto' ? 'codexOwnSandbox' : 'codexAsk'
     )

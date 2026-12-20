@@ -15,8 +15,6 @@ import { isFloatingWorkspaceId } from '../../../../shared/workspace/identity/flo
 
 import { isAgentSessionCreateAdmissionRefusal } from '../../../../shared/agent-session/failures/agent-session-definitive-refusal'
 
-import { agentSessionSendBodyFingerprint } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-
 import { refuse } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 
 import type {
@@ -30,7 +28,11 @@ import { journalOpenRefusalError } from '../../agent-session-journal/replay/jour
 
 import type { StructuredAgentSessionAttachContext } from './structured-agent-session-attach-context'
 
-import { reserveRequestFor, type AgentSessionAttachParams } from './structured-agent-session-attach'
+import {
+  reserveRequestFor,
+  validAttachDestination,
+  type AgentSessionAttachParams
+} from './structured-agent-session-attach'
 
 import { openStructuredAgentSessionConversationJournal } from '../host/structured-agent-session-conversation-open'
 
@@ -55,7 +57,7 @@ import { observedReceipt } from '../operations/structured-agent-session-operatio
 
 import { resolveAgentSessionReplayOutcome } from '../operations/structured-agent-session-replay-outcome'
 
-import { openingMessageOptions } from '../options/structured-agent-session-execution-options'
+import { openingMessageInput } from '../options/structured-agent-session-execution-options'
 import { copyForkedChatScratch } from '../../conversation-files/native-chat-scratch-folder-copy'
 
 export async function foundConversation(
@@ -69,7 +71,7 @@ export async function foundConversation(
   const { store } = deps
   const sessionId = params.envelope.sessionId
   const prior = store.getRecord(sessionId)
-  if (params.envelope.expectedRuntimeFence !== null || params.agent !== params.provider) {
+  if (params.envelope.expectedRuntimeFence !== null || !validAttachDestination(params)) {
     return {
       ok: false,
       refusal: refuse(
@@ -227,16 +229,7 @@ export async function foundConversation(
               ),
               now: context.now
             },
-            {
-              ...first,
-              payloadFingerprint: agentSessionSendBodyFingerprint(sessionId, first.body),
-              ...(callerKey.startsWith('bot:')
-                ? { origin: 'host' as const }
-                : { origin: 'client' as const, source: { kind: 'user' as const } }),
-              ...(first.selection === undefined
-                ? openingMessageOptions(candidate.record.options)
-                : {})
-            }
+            openingMessageInput(first, candidate.record, callerKey)
           ).catch((error: unknown) => {
             if (!(error instanceof CommandReceiptExistsError)) {
               throw error

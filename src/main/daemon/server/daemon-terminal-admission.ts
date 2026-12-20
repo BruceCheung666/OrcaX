@@ -124,6 +124,8 @@ export class DaemonTerminalAdmission {
         env: payload.env,
         envToDelete: payload.envToDelete,
         command: payload.command,
+        codexProviderId: payload.codexProviderId,
+        codexProviderProgram: payload.codexProviderProgram,
         ...(typeof payload.startupNotice === 'string'
           ? { startupNotice: payload.startupNotice }
           : {}),
@@ -196,6 +198,7 @@ export class DaemonTerminalAdmission {
       shellState: result.shellState,
       incarnationId: result.incarnationId,
       ...(result.launchAgent ? { launchAgent: result.launchAgent } : {}),
+      ...(result.codexProviderId ? { codexProviderId: result.codexProviderId } : {}),
       ...(result.launchNote !== undefined ? { launchNote: result.launchNote } : {}),
       wslDistro: result.wslDistro,
       ...(result.historySeeded !== undefined ? { historySeeded: result.historySeeded } : {}),

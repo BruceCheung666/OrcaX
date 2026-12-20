@@ -16,6 +16,7 @@ import type { StructuredLaunchAttempt } from './structured-agent-session-launch-
 import type { StructuredAgentSessionCreateGate } from './structured-agent-session-launch-errors'
 
 export type StructuredAgentLaunchOptions = StructuredLaunchPromptOptions & {
+  codexProviderId?: string
   /** The user action this start serves; only a re-delivery of it joins its chat. */
   requestId: string
   /** Background launches never ask host publication to select their tab. */

@@ -7,6 +7,7 @@ import { parseExecutionHostId } from '../../../../shared/execution-host/executio
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { isBotAgent, type BotAgent } from '../../../../shared/bot-types'
+import { BotOfferProviders } from '../../../../shared/bots/bot-offer-providers'
 import type { ChatUnavailableReason } from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import {
   forgetSettledBotOfferRead,
@@ -21,6 +22,7 @@ export type BotOfferAgentAvailability =
 
 type HostAnswer = {
   agents: BotAgent[]
+  providers: string[]
   unavailable: Partial<Record<string, string>>
 } | null
 
@@ -33,11 +35,15 @@ function readHostAnswer(hostId: ExecutionHostId, key: string): Promise<HostAnswe
     reads,
     key,
     () =>
-      callRuntimeRpc<{ agents?: unknown; unavailable?: unknown }>(
+      callRuntimeRpc<{ agents?: unknown; unavailable?: unknown; codexProviderChoices?: unknown }>(
         botHostTarget(hostId),
         'bots.agentChoices'
       ).then(
         (result) => ({
+          providers:
+            BotOfferProviders.safeParse(result.codexProviderChoices).data?.providers.map(
+              ({ id }) => id
+            ) ?? [],
           agents: Array.isArray(result.agents) ? result.agents.filter(isBotAgent) : [],
           unavailable:
             typeof result.unavailable === 'object' && result.unavailable !== null
@@ -96,7 +102,8 @@ const REASONS: readonly (ChatUnavailableReason | 'off')[] = [
  *  for its minute; a failed one is asked again at once. */
 export function useBotOfferAgentCheck(
   hostId: ExecutionHostId,
-  agent: BotAgent | null
+  agent: BotAgent | null,
+  codexProviderId?: string
 ): { check: BotOfferAgentAvailability; recheck: () => void } {
   const key = useAppStoreKey('runtimeEnvironments', (runtimeEnvironments) =>
     agent ? readKey(runtimeEnvironments, hostId) : ''
@@ -117,7 +124,7 @@ export function useBotOfferAgentCheck(
       live = false
     }
   }, [hostId, key, asked])
-  const check = availability(agent, key, answer)
+  const check = availability(agent, key, answer, codexProviderId)
   const recheck = (): void => {
     // The computer couldn't check this agent in time: its kept answer says nothing new.
     if (check.kind === 'unavailable' && check.reason === 'check-failed' && answer) {
@@ -131,7 +138,8 @@ export function useBotOfferAgentCheck(
 function availability(
   agent: BotAgent | null,
   key: string,
-  answer: { key: string; value: HostAnswer } | null
+  answer: { key: string; value: HostAnswer } | null,
+  codexProviderId?: string
 ): BotOfferAgentAvailability {
   if (!agent) {
     return { kind: 'ready' }
@@ -141,6 +149,12 @@ function availability(
   }
   if (!answer.value) {
     return { kind: 'unavailable', reason: 'check-failed' }
+  }
+  if (
+    agent === 'codex-third-party' &&
+    (!codexProviderId || !answer.value.providers.includes(codexProviderId))
+  ) {
+    return { kind: 'unavailable', reason: 'not-on-host' }
   }
   const said = answer.value.unavailable[agent]
   if (answer.value.agents.includes(agent) && said === undefined) {

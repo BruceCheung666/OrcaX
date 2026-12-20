@@ -25,6 +25,7 @@ export async function readLegacyImportTranscript(
     filePath: string
     codex: boolean
     roots?: readonly string[]
+    codexProviderId?: string
     signal?: AbortSignal
     salvageTrailingZstdError?: () => boolean
   },

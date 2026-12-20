@@ -58,6 +58,7 @@ export abstract class OrcaRuntimeWithStructuredSessionCliWriterHost extends Orca
         ? saved.result
         : {}),
       launchAgent: pty.launchAgent ?? undefined,
+      codexProviderId: pty.codexProviderId ?? undefined,
       launchToken: pty.launchToken ?? undefined,
       launchConfig: pty.launchConfig ?? undefined
     })
@@ -85,14 +86,20 @@ export abstract class OrcaRuntimeWithStructuredSessionCliWriterHost extends Orca
         agents.includes(record.provider)
       )
     ) {
-      await this.assertStructuredAdoptionTerminalWritersExited(record.provider, key.id)
+      await this.assertStructuredAdoptionTerminalWritersExited(
+        record.provider,
+        key.id,
+        undefined,
+        record.codexProviderId
+      )
     }
   }
 
   async assertStructuredAdoptionTerminalWritersExited(
     agent: StructuredAgentId,
     providerSessionId: string,
-    closingPaneKeys?: readonly string[]
+    closingPaneKeys?: readonly string[],
+    codexProviderId?: string
   ): Promise<void> {
     await assertCliConversationWritersExited(
       {
@@ -106,7 +113,8 @@ export abstract class OrcaRuntimeWithStructuredSessionCliWriterHost extends Orca
       },
       agent,
       providerSessionId,
-      closingPaneKeys
+      closingPaneKeys,
+      codexProviderId
     )
   }
 }

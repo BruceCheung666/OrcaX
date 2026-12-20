@@ -18,6 +18,11 @@ export function refreshCachedCodexTitle(
   session: AiVaultSession
 ): Promise<AiVaultSession> {
   return refreshCodexTitleFromIndex(session, (sessionId) =>
-    readCodexSessionIndexTitle(candidate.file.path, candidate.codexHome, sessionId)
+    readCodexSessionIndexTitle(
+      candidate.file.path,
+      candidate.codexHome,
+      sessionId,
+      candidate.codexProviderId
+    )
   )
 }

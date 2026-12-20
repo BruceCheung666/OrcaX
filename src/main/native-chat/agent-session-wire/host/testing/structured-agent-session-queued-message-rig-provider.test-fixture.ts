@@ -127,9 +127,10 @@ export function createQueuedRigProvider(
       const record = getStore().getRecord(identity.sessionId)
       const context = record ? activeProviderContext(record) : null
       const resumes = options.restartable === true && context?.head != null
-      const thread = context?.pendingClear
-        ? `${THREAD}-context-${record!.providerContextBoundary!.operationId}`
-        : (context?.head?.handle.nativeId ?? THREAD)
+      const thread =
+        context?.pendingClear && !record?.codexProviderId
+          ? `${THREAD}-context-${record!.providerContextBoundary!.operationId}`
+          : (context?.head?.handle.nativeId ?? THREAD)
       const accountHome = options.acquiredAccountHome?.()
       const accountKey = options.accountKey?.()
       const link: AgentSessionProviderHandleLink = {
@@ -137,8 +138,8 @@ export function createQueuedRigProvider(
         handle:
           identity.agent === 'claude'
             ? claudeProviderHandle(thread, null)
-            : identity.agent === 'codex'
-              ? codexProviderHandle(thread)
+            : identity.agent === 'codex' || identity.agent === 'codex-third-party'
+              ? codexProviderHandle(thread, record?.codexProviderId)
               : { transport: 'acp', agent: identity.agent, nativeId: thread },
         origin: resumes ? 'resumed' : 'created',
         mintedAtFence: fence,

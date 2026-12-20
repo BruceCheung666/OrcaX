@@ -1,3 +1,9 @@
+import { THIRD_PARTY_CODEX } from '../../shared/agent-launch/catalog/agent-destination'
+import {
+  codexTextCapability,
+  codexTextProvider
+} from '../../shared/source-control/ai/generation/codex-provider-text-models'
+import { textGenerationFailure } from '../../shared/text-generation/text-generation-failure-copy'
 import type { TextGenerationFailureFields } from '../../shared/text-generation/text-generation-failure-copy'
 import type { BranchNameWorkContext } from '../../shared/source-control/ai/naming/branch-name-from-work'
 import type { ConversationNameContext } from '../../shared/source-control/ai/generation/conversation-name-generation'
@@ -59,6 +65,28 @@ export function resolveCommitMessageSettings(
     discoveryHostKey
   })
   return resolved.ok ? { ok: true, params: resolved.value.params } : resolved
+}
+
+export function discoverCodexProviderTextModels(
+  settings: Parameters<typeof codexTextProvider>[0],
+  agentId: string,
+  codexProviderId?: string
+): DiscoverCommitMessageModelsResult | null {
+  if (agentId !== THIRD_PARTY_CODEX && codexProviderId === undefined) {
+    return null
+  }
+  const provider = agentId === THIRD_PARTY_CODEX && codexTextProvider(settings, codexProviderId)
+  if (!provider) {
+    return { success: false, ...textGenerationFailure('codexProviderUnavailable') }
+  }
+  const capability = codexTextCapability(provider)
+  return {
+    success: true,
+    capability,
+    models: capability.models,
+    defaultModelId: capability.defaultModelId,
+    catalogOrigin: 'spec'
+  }
 }
 
 export function discoverCommitMessageModelsLocal(

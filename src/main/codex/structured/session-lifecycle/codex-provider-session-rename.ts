@@ -1,4 +1,12 @@
-import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { CodexProviderError } from '../../../../shared/agent-accounts/codex/codex-provider-errors'
+import { accountCodexProviderId } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import {
+  isCodexAgent,
+  THIRD_PARTY_CODEX
+} from '../../../../shared/agent-launch/catalog/agent-destination'
+import type { CodexProvidersSettings } from '../../../../shared/agent-accounts/codex/codex-providers'
+import { structuredCodexHome } from '../launch/codex-structured-launch-account'
+import { thirdPartyCodexProcess } from '../launch/codex-third-party-process'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
   runCodexAppServerSession,
@@ -11,7 +19,10 @@ import { agentSessionPinnedLaunchDirectory } from '../../../runtime/agent-sessio
 import { resolveHiddenProbeCwd } from '../../../lib/hidden-probe-cwd'
 import { isNativeLocalLocation as supportsCodexStructuredLocation } from '../../../../shared/execution-host/execution-host'
 import { agentDrivesSession } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-provider-support'
-import { CODEX_STRUCTURED_AGENT } from '../launch/codex-structured-agent-definition'
+import {
+  CODEX_STRUCTURED_AGENT,
+  THIRD_PARTY_CODEX_STRUCTURED_AGENT
+} from '../launch/codex-structured-agent-definition'
 import { codexStructuredLaunchArgs } from '../launch/codex-structured-launch-args'
 import {
   resolveCodexStructuredInvocation,
@@ -25,6 +36,7 @@ import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../../../codex-cli/code
 import type { CodexSession } from './codex-structured-session-state'
 
 export type CodexProviderInvocationDeps = CodexStructuredInvocationDeps & {
+  codexProviderSettings?: () => CodexProvidersSettings
   resolveLaunchArgs: () => Promise<string[]> | string[]
   resolveWorkspacePath: (workspaceId: string) => Promise<string>
 }
@@ -89,7 +101,10 @@ export async function renameCodexProviderSession(input: {
 }): Promise<void> {
   const { session, providerSessionId, name } = input
   const live = session && !session.ended && !session.connection.closed ? session : null
-  if (live?.threadId === providerSessionId) {
+  if (
+    live?.threadId === providerSessionId &&
+    live.codexProviderId === input.record.codexProviderId
+  ) {
     // Ephemeral threads reject metadata updates in Codex and never appear in its history.
     if (live.ephemeral) {
       return
@@ -103,9 +118,17 @@ export async function renameCodexProviderSession(input: {
   }
   const { record, invocation } = input
   if (
-    record.provider !== 'codex' ||
+    !isCodexAgent(record.provider) ||
     !supportsCodexStructuredLocation(record.location) ||
-    !agentDrivesSession({ definition: () => CODEX_STRUCTURED_AGENT }, record)
+    !agentDrivesSession(
+      {
+        definition: () =>
+          record.provider === THIRD_PARTY_CODEX
+            ? THIRD_PARTY_CODEX_STRUCTURED_AGENT
+            : CODEX_STRUCTURED_AGENT
+      },
+      record
+    )
   ) {
     throw new Error('unsupported Codex rename location, account or handles')
   }
@@ -131,8 +154,15 @@ export async function runCodexProviderAppServer<T>(
   },
   body: (rpc: CodexAppServerRpc, cwd: string) => Promise<T>
 ): Promise<T> {
-  const { codexHome = requireLegacyAgentSessionAccountHome(record.accountHome).path, ...session } =
-    options
+  const { codexHome = structuredCodexHome(record.accountHome), ...session } = options
+  const providerId = accountCodexProviderId(record.accountHome)
+  if (
+    (record.provider === THIRD_PARTY_CODEX) !== (providerId !== undefined) ||
+    providerId !== record.codexProviderId ||
+    (providerId && codexHome !== structuredCodexHome(record.accountHome))
+  ) {
+    throw new CodexProviderError('unavailable')
+  }
   const cwd = await codexProviderProbeCwd(record, invocation)
   const { command, prefixArgs, environment } = await resolveCodexStructuredInvocation({
     ...invocation,
@@ -145,14 +175,32 @@ export async function runCodexProviderAppServer<T>(
       (entry): entry is [string, string] => entry[1] !== undefined
     )
   )
+  const prepared = providerId
+    ? await thirdPartyCodexProcess(
+        invocation.codexProviderSettings,
+        providerId,
+        env,
+        cwd,
+        record.options?.model
+      )
+    : undefined
   return runCodexAppServerSession(
     {
       command,
-      args: [...prefixArgs, ...args, ...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS],
+      args: [
+        ...prefixArgs,
+        ...args,
+        ...(prepared?.args ?? []),
+        ...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS
+      ],
       cwd,
       cliPath: command,
-      env: { ...env, CODEX_HOME: codexHome },
-      envToDelete: [NATIVE_CHAT_SCRATCH_DIR_ENV, LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV],
+      env: prepared?.env ?? { ...env, CODEX_HOME: codexHome },
+      envToDelete: [
+        ...(prepared?.envToDelete ?? []),
+        NATIVE_CHAT_SCRATCH_DIR_ENV,
+        LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
+      ],
       ...session
     },
     (rpc) => body(rpc, cwd)

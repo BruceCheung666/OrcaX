@@ -1,3 +1,4 @@
+import { validSessionDestination } from '../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 // A deleted chat's tombstone, written in the commit that forgets its records and kept for good: Orca
 // never lists, resumes or adopts its agent conversations again. The transcripts stay the CLI's own.
 import type Database from '../../sqlite/sync-database'
@@ -30,6 +31,10 @@ function isDeletedChat(value: unknown): value is DeletedChat {
         entry !== null &&
         'provider' in entry &&
         typeof entry.provider === 'string' &&
+        validSessionDestination(
+          entry.provider,
+          'codexProviderId' in entry ? entry.codexProviderId : undefined
+        ) &&
         'providerSessionId' in entry &&
         typeof entry.providerSessionId === 'string'
     )

@@ -30,6 +30,8 @@ import type { NativeChatDefaultSettings } from '../../../../shared/agent-launch/
 export type RuntimeClientSettings = Pick<
   GlobalSettings,
   | 'botsEnabled'
+  | 'codexProviders'
+  | 'defaultCodexProviderId'
   | 'defaultTuiAgent'
   | 'defaultWorktreeHostId'
   | 'newWorkspaceSetupOnly'

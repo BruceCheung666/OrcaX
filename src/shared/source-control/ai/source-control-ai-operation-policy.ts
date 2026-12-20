@@ -1,3 +1,8 @@
+import {
+  getRepoCommitMessageModelDiscoveryHostKey,
+  LOCAL_COMMIT_MESSAGE_HOST_KEY
+} from './generation/commit-message-host-key'
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
 import { trimActionArgumentDocument } from './recipes/source-control-action-argument-document'
 import {
   selectSourceControlActionRecipe,
@@ -8,8 +13,10 @@ import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { Repo } from '../../repository/repo-types'
 import {
   readSourceControlActionDefault,
+  sourceControlCodexBinding,
   resolveSourceControlActionCommandTemplate,
   type AiActionId,
+  type SourceControlActionRecipe,
   type SourceControlTextActionId,
   isGlobalAiTextAction
 } from './recipes/source-control-ai-actions'
@@ -110,11 +117,38 @@ export function resolvePrCreationDefaults(
     : base
 }
 
+// An agent override can inherit a provider's command and launch choices only on that same host and provider.
+function inheritsAgentSetup(
+  global: Pick<SourceControlActionRecipe, 'agentId' | 'codexProviderId' | 'codexProviderHostKey'>,
+  repo: Pick<SourceControlActionRecipe, 'agentId' | 'codexProviderId'> | undefined,
+  hostKey: string
+) {
+  if (
+    repo?.agentId === undefined ||
+    (repo.agentId !== THIRD_PARTY_CODEX && global.agentId !== THIRD_PARTY_CODEX)
+  ) {
+    return true
+  }
+  return (
+    global.agentId === repo.agentId &&
+    !!global.codexProviderId &&
+    global.codexProviderId === repo.codexProviderId &&
+    (global.codexProviderHostKey ?? LOCAL_COMMIT_MESSAGE_HOST_KEY) === hostKey
+  )
+}
+
 export function resolveActionRecipeForTextOperation(
   source: SourceControlAiSettings,
   repoOverrides: RepoSourceControlAiOverrides | null | undefined,
-  operation: AiTextOperation
-): { agentId?: TuiAgent | CustomAgentId | null; commandInputTemplate: string; agentArgs?: string } {
+  operation: AiTextOperation,
+  hostKey = LOCAL_COMMIT_MESSAGE_HOST_KEY
+): {
+  agentId?: TuiAgent | CustomAgentId | null
+  codexProviderId?: string
+  codexProviderHostKey?: string
+  commandInputTemplate: string
+  agentArgs?: string
+} {
   const globalRecipe = readSourceControlActionDefault(source.actions, operation)
   const repoRecipe = isGlobalAiTextAction(operation)
     ? undefined
@@ -137,6 +171,7 @@ export function resolveActionRecipeForTextOperation(
         ? ''
         : undefined
   return {
+    ...sourceControlCodexBinding(repoRecipe?.agentId !== undefined ? repoRecipe : globalRecipe),
     ...(repoRecipe?.agentId !== undefined
       ? { agentId: repoRecipe.agentId }
       : globalRecipe.agentId !== undefined
@@ -144,7 +179,8 @@ export function resolveActionRecipeForTextOperation(
         : {}),
     ...(repoAgentArgs !== undefined
       ? { agentArgs: repoAgentArgs }
-      : globalRecipe.agentArgs !== undefined
+      : globalRecipe.agentArgs !== undefined &&
+          inheritsAgentSetup(globalRecipe, repoRecipe, hostKey)
         ? { agentArgs: globalRecipe.agentArgs }
         : {}),
     commandInputTemplate:
@@ -187,7 +223,7 @@ export function resolveSourceControlAiEnabled(input: {
 
 export function captureSourceControlActionSelection(input: {
   settings: Pick<GlobalSettings, 'sourceControlAi' | 'commitMessageAi'> | null | undefined
-  repo?: Pick<Repo, 'sourceControlAi'> | null
+  repo?: Pick<Repo, 'sourceControlAi' | 'connectionId' | 'executionHostId'> | null
   actionId: AiActionId
 }): CurrentActionSelection {
   const source = normalizeSourceControlAiSettings(
@@ -205,16 +241,31 @@ export function captureSourceControlActionSelection(input: {
     input.actionId
   )
   const ownsRaw = repoRecipe?.agentArgs !== undefined
-  const raw = ownsRaw ? repoRecipe : globalRecipe
+  const inherit = inheritsAgentSetup(
+    globalRecipe,
+    repoRecipe,
+    getRepoCommitMessageModelDiscoveryHostKey(input.repo ?? {})
+  )
+  const raw = ownsRaw ? repoRecipe : inherit ? globalRecipe : undefined
   const {
     launchPreferences: _globalPreferences,
     argumentChoices: _globalDocument,
     agentArgs: _globalArgs,
     surface: globalSurface,
+    codexProviderId: _globalProvider,
+    codexProviderHostKey: _globalProviderHost,
     ...globalBase
   } = globalRecipe
   const current = trimActionArgumentDocument({
     ...globalBase,
+    ...sourceControlCodexBinding(
+      repoRecipe?.agentId !== undefined
+        ? repoRecipe
+        : {
+            ...globalRecipe,
+            codexProviderHostKey: globalRecipe.codexProviderHostKey ?? LOCAL_COMMIT_MESSAGE_HOST_KEY
+          }
+    ),
     commandInputTemplate,
     ...(raw?.agentArgs !== undefined ? { agentArgs: raw.agentArgs ?? '' } : {}),
     ...(raw?.argumentChoices ? { argumentChoices: raw.argumentChoices } : {}),
@@ -233,7 +284,7 @@ export function captureSourceControlActionSelection(input: {
           scope: 'repo',
           authoredAgentId: repoRecipe.agentId,
           authoredPreferences: repoRecipe.launchPreferences,
-          parentPreferences: globalRecipe.launchPreferences,
+          parentPreferences: inherit ? globalRecipe.launchPreferences : undefined,
           ownsArgs: ownsRaw
         }
       : {

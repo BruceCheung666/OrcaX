@@ -1,3 +1,9 @@
+import { assertCodexHistoryResume } from '../discovery/codex-provider-history'
+import {
+  accountCodexProviderFields,
+  agentSessionAccountHomesEqual
+} from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { pinnedCodexProviderId } from '../../../shared/agent-launch/startup/codex-provider-destination'
 import { stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { getSystemCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
@@ -11,6 +17,7 @@ import { agentSessionProviderHandleChainHead } from '../../../shared/agent-sessi
 import { pendingAgentSessionRewindFork } from '../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import type {
   AiVaultPrepareChatForkArgs,
+  AiVaultPrepareSessionResumeArgs,
   AiVaultPrepareSessionResumeResult,
   AiVaultSessionResumePreparation
 } from '../../../shared/ai-vault/resume/ai-vault-resume-preparation'
@@ -88,12 +95,23 @@ export async function prepareStructuredChatCliFork(
       current.location.workspaceId !== record.location.workspaceId ||
       current.location.executionHostId !== record.location.executionHostId ||
       current.location.wslDistro !== record.location.wslDistro ||
+      current.provider !== record.provider ||
+      current.codexProviderId !== record.codexProviderId ||
+      !agentSessionAccountHomesEqual(current.accountHome, record.accountHome) ||
       currentHead?.linkId !== head.linkId
     ) {
       throw new Error('This chat has no saved conversation available on this host.')
     }
   }
   const agent = record.provider
+  const provider = accountCodexProviderFields(record.accountHome)
+  if (
+    record.codexProviderId !== provider.codexProviderId ||
+    head.handle.codexProviderId !== record.codexProviderId
+  ) {
+    throw new Error('The saved conversation does not match this chat.')
+  }
+  pinnedCodexProviderId(agent, provider.codexProviderId)
   // The terminal resumes where the chat runs, as its launch does: the pinned folder first.
   const cwd =
     agentSessionPinnedLaunchDirectory(record) ??
@@ -160,14 +178,24 @@ export async function prepareStructuredChatCliFork(
       ? record.accountHome.path
       : null
   requireCurrent()
-  const result = await prepare({
+  const request: AiVaultPrepareSessionResumeArgs = {
     agent,
+    ...provider,
     sessionId: providerSessionId,
     filePath,
     codexHome,
     executionHostId: LOCAL_EXECUTION_HOST_ID,
     fork: true
-  })
+  }
+  await assertCodexHistoryResume(request)
+  const result = await prepare(request)
+  requireCurrent()
+  if (
+    provider.codexProviderId &&
+    (result.useRealCodexHome || result.substituteCodexHome || result.forkedSession)
+  ) {
+    throw new Error('The saved conversation does not match this chat.')
+  }
   const preparedHome = result.useRealCodexHome ? null : (result.substituteCodexHome ?? codexHome)
   if (codexHome && (result.useRealCodexHome || result.substituteCodexHome)) {
     // Codex canonicalizes CODEX_HOME, so Windows transcripts can carry a \\?\ prefix (#27200).
@@ -185,6 +213,7 @@ export async function prepareStructuredChatCliFork(
     ...result,
     cliForkSource: {
       agent,
+      ...provider,
       sourceAgent: agent,
       sessionId: providerSessionId,
       filePath,

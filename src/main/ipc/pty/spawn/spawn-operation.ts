@@ -1,3 +1,4 @@
+import { applyReattachedLaunchIdentity } from '../pane/launch-authority'
 import { takeReplacedPaneOwner, type PaneSpawnOperation } from '../pane/pane-spawn-operation'
 import { adoptedOutcome, type PtySpawnOutcome } from './spawn-outcome'
 import type {
@@ -80,7 +81,11 @@ export async function runPtySpawn<State extends PtySpawnOperationState>(
   const inherit = (adopted: Parameters<typeof adoptedOutcome>[0]) => {
     adapter.adoption?.().validateAttach?.(adopted.result.id)
     const outcome = adoptedOutcome(adopted)
-    Object.assign(outcome.result, ctx.deps.runtime?.getTerminalLaunchResult?.(outcome.result.id))
+    applyReattachedLaunchIdentity(
+      args,
+      outcome.result,
+      ctx.deps.runtime?.getTerminalLaunchResult?.(outcome.result.id)
+    )
     return finish(outcome)
   }
   const complete = async (operation: PaneSpawnOperation): Promise<PtySpawnOutcome> => {

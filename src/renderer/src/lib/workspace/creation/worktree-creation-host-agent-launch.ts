@@ -31,6 +31,7 @@ export function hostPlannableAgentLaunch(
   const launchSource = request.quickTelemetry?.launch_source
   return {
     agent: request.agent,
+    ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
     ...(request.quickPrompt.trim() ? { prompt: request.quickPrompt } : {}),
     ...(launchSource ? { launchSource } : {})
   }
@@ -70,7 +71,7 @@ function planWindowStartup(
   backendSpawned: boolean
 ): { startup?: WorktreeStartupPayload; agent: TuiAgent | null } {
   if (result.hostPlannedStartup) {
-    if (!backendSpawned) {
+    if (!backendSpawned && result.startupTerminal?.spawned !== false) {
       // No reported terminal does not prove the host window started no agent.
       toast.error(agentLaunchPaneNoticeText({ kind: 'unconfirmed' }, request.agent))
     }
@@ -110,6 +111,7 @@ export function worktreeCreationAgentLaunchOptions(
   return {
     creationAgentLaunch: {
       agent: request.agent,
+      ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
       prompt: request.quickPrompt,
       draft: request.launchDraftPrompt,
       inputs: request.launchInputs,

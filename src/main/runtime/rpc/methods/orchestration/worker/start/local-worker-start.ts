@@ -27,7 +27,10 @@ import {
   releaseRetriedWorkerTerminal
 } from '../release/retried-worker-terminal-release'
 import { createWorkerTerminalBinder } from './placement/worker-placement-topology'
-import { joinWorkerStartWarnings } from './launch/worker-launch-preferences'
+import {
+  joinWorkerStartWarnings,
+  reusedWorkerLaunchReceipt
+} from './launch/worker-launch-preferences'
 import { buildWorkerReadinessState } from './readiness/carried-worker-readiness'
 import { deliverAndSettleWorkerStartReadiness } from './readiness/worker-start-readiness-settlement'
 import { handOverWhenReady, wakeReusedSleptAgent } from './readiness/placed-worker-readiness'
@@ -37,6 +40,7 @@ import {
 } from '../../../../../orchestration/workers/launch/worker-start-card'
 import { rebindReusedStructuredWorker } from '../../structured-workers/orchestration-structured-worker-session'
 import { placedWorkerParty } from '../follow-up/worker-follow-up-placement'
+import { assertWorkerContinuation } from '../../../../../orchestration/workers/launch/worker-codex-provider'
 
 export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<unknown> {
   const { runtime, db, coordinator, callerSession, orchestrationMutation, followUp } = args
@@ -98,9 +102,22 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<u
     resolvedLaunch
   })
   let { mode } = preflight
-  const { launch, warning: retryLaunchWarning } = preflight
+  const { warning: retryLaunchWarning } = preflight
   if (followUp?.retainedChat) {
     await runtime.ensureStructuredAgentSessionHost()
+  }
+  const launch = terminal
+    ? {
+        ...preflight.launch,
+        receipt: reusedWorkerLaunchReceipt(runtime, preflight.launch.receipt, terminal)
+      }
+    : preflight.launch
+  if (followUp || (terminal && params.retryOf)) {
+    assertWorkerContinuation(
+      followUp?.codexProviderId,
+      launch.receipt.effective?.agent,
+      launch.receipt.effective?.codexProviderId
+    )
   }
   const { run, started, retained, effects } = createLocalWorkerStartDispatch(args, {
     params,

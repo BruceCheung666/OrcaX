@@ -31,8 +31,10 @@ import { withResolvedNextCommands } from '../recovery/orchestration-mutation-rec
 import { readTextOrFileFlag } from '../../arguments/command-body-input'
 import { refuseAgentServerRoute } from '../identity/agent-server-route'
 import { readWorkerStartWakeNote } from './worker-start-wake-note'
+import { listWorkerCodexProviders, resolveWorkerProviderId } from './worker-codex-providers'
 
 export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler> = {
+  'orchestration codex-providers': listWorkerCodexProviders,
   'orchestration worker-start': async (ctx) => {
     const { flags, client, cwd, json } = ctx
     // Read first, while the starting turn still runs, so a later turn this start wakes is told where
@@ -42,8 +44,10 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const terminal = getPresentStringFlag(flags, 'terminal')
     const model = getOptionalStringFlag(flags, 'model')
     const effort = getOptionalStringFlag(flags, 'effort')
+    let capabilities: readonly string[] | undefined
     if (model || effort) {
       const status = await client.call<RuntimeStatus>('status.get')
+      capabilities = status.result.capabilities
       if (
         !status.result.capabilities?.includes(
           ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
@@ -63,6 +67,17 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const parent = getPresentStringFlag(flags, 'parent')
     const item = getOptionalStringFlag(flags, 'item')
     const forQuestion = getOptionalStringFlag(flags, 'for')
+    const on = getPresentNonBlankStringFlag(flags, 'on')
+    const retryOf = getPresentNonBlankStringFlag(flags, 'retry-of')
+    const agent = getPresentNonBlankStringFlag(flags, 'agent')
+    const codexProviderId = await resolveWorkerProviderId(client, {
+      agent,
+      terminal,
+      selector: getPresentNonBlankStringFlag(flags, 'codex-provider'),
+      on,
+      retryOf,
+      capabilities
+    })
     const params = {
       task,
       ...(spec ? { spec } : {}),
@@ -73,7 +88,7 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       ...(item ? { origin: `bot-item:${item}` } : {}),
       ...(forQuestion ? { forQuestion } : {}),
       // An empty --on/--worktree/--repo must fail: a dropped selector silently places the worker here.
-      on: getPresentStringFlag(flags, 'on'),
+      on,
       worktree: getPresentStringFlag(flags, 'worktree'),
       name: getOptionalStringFlag(flags, 'name'),
       repo: getPresentStringFlag(flags, 'repo'),
@@ -81,11 +96,12 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       displayName: getOptionalStringFlag(flags, 'display-name'),
       comment: getOptionalStringFlag(flags, 'comment'),
       setup: getOptionalStringFlag(flags, 'setup'),
-      agent: getOptionalStringFlag(flags, 'agent'),
+      agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       model,
       effort,
       terminal,
-      retryOf: getOptionalStringFlag(flags, 'retry-of'),
+      retryOf,
       timeoutMs: getOptionalPositiveIntegerValueFlag(flags, 'timeout-ms'),
       run: getPresentNonBlankStringFlag(flags, 'run'),
       from: await resolveCoordinatorTerminalHandle(flags, cwd, client),

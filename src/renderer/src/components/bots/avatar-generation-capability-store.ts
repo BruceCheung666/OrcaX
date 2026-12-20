@@ -1,6 +1,9 @@
 // Which installed agents can make pictures, kept app-wide so a picture picker knows at its first
 // render whether it has a Generate face. Fetched after startup settles and again on each open.
-import { useEffect, useSyncExternalStore } from 'react'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useEffect, useSyncExternalStore, useRef } from 'react'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStore } from '@/store'
 import { scheduleAfterInputQuiet } from '@/lib/window-activity/input-quiet-scheduler'
@@ -73,6 +76,39 @@ export function setAvatarAgentStatus(
   }
 }
 
+let signedOutEpoch = 0
+
+export function trackAvatarPreference(agent: AvatarImageAgent) {
+  const startedRemembered = useAppStore.getState().settings?.avatarGenerationAgent
+  const startedEpoch = signedOutEpoch
+  return {
+    signedOut() {
+      if (agent === THIRD_PARTY_CODEX) {
+        return
+      }
+      signedOutEpoch += 1
+      setAvatarAgentStatus(agent, 'signed-out')
+      if (useAppStore.getState().settings?.avatarGenerationAgent === agent) {
+        void appStoreActions.updateSettings({ avatarGenerationAgent: undefined })
+      }
+    },
+    remember(used: AvatarImageAgent) {
+      const settings = useAppStore.getState().settings
+      const current = settings?.avatarGenerationAgent
+      if (
+        settings &&
+        signedOutEpoch === startedEpoch &&
+        current === startedRemembered &&
+        agent === used &&
+        used !== THIRD_PARTY_CODEX &&
+        current !== used
+      ) {
+        void appStoreActions.updateSettings({ avatarGenerationAgent: used })
+      }
+    }
+  }
+}
+
 export function readAvatarCapability(): readonly AvatarImageAgentStatus[] | null {
   return agents
 }
@@ -93,6 +129,24 @@ function detectedAgentsKey(ids: readonly string[] | null): string | null {
 /** Checks once startup settles, so the first picture picker opened already knows the answer,
  *  and again whenever the launcher detects a different set of installed agents. */
 export function usePrefetchAvatarCapability(): void {
+  const availability = useAppStoreKey('settings', (settings) =>
+    JSON.stringify([
+      settings?.disabledTuiAgents,
+      settings?.codexProviders?.some((provider) => provider.enabled)
+    ])
+  )
+  const previous = useRef(availability)
+  useEffect(() => {
+    if (previous.current === availability) {
+      return
+    }
+    previous.current = availability
+    if (checking) {
+      void checking.then(refreshAvatarCapability)
+    } else {
+      refreshAvatarCapability()
+    }
+  }, [availability])
   useEffect(() => {
     const cancel = scheduleAfterInputQuiet(refreshAvatarCapability, {
       delayMs: 3_000,

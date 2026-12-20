@@ -47,6 +47,7 @@ export async function preflightWorkerLaunchMode(
     await preflightWorkerAgentOnHost({
       runtime: args.runtime,
       agent: args.agent,
+      codexProviderId: args.resolvedLaunch.launch.receipt.effective?.codexProviderId,
       resolvedWorktree: args.resolvedWorktree,
       creationTarget: args.creationTarget,
       terminal: args.params.terminal,
@@ -98,6 +99,7 @@ export async function preflightWorkerAgentOnHost(args: {
   runtime: PreflightRuntime
   mode: WorkerStartModeReceipt
   agent: TuiAgent | undefined
+  codexProviderId?: string
   resolvedWorktree?: { id: string; repoId: string }
   creationTarget?: { repoSelector: string }
   /** `--terminal` hands the task to an agent already running there. */
@@ -106,7 +108,12 @@ export async function preflightWorkerAgentOnHost(args: {
   const { runtime, agent, creationTarget } = args
   const place = args.resolvedWorktree ? { worktreeId: args.resolvedWorktree.id } : creationTarget
   // The chat check adds "new enough" for chats; a too-old CLI falls back or refuses there.
-  const mode = await resolveWorkerStartModeOnHost(runtime, args.mode, place, agent)
+  const mode = await resolveWorkerStartModeOnHost(
+    runtime,
+    args.mode,
+    place && { ...place, codexProviderId: args.codexProviderId },
+    agent
+  )
   const repoSelector = creationTarget?.repoSelector ?? args.resolvedWorktree?.repoId
   // Installed is checked for every mode: a chat check alone never proves the CLI is there.
   await refuseUninstalledWorkerAgent(runtime, {

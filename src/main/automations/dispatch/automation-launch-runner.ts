@@ -1,3 +1,4 @@
+import { codexProviderRecordingMatches } from '../../../shared/agent-launch/startup/codex-provider-destination'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type {
   AutomationDispatchResult,
@@ -73,6 +74,19 @@ export async function runAutomationLaunch<Target extends RunTarget>(
   ctx: AutomationLaunchContext<Target>
 ): Promise<AutomationRun> {
   const { automation, run, target } = ctx
+  if (
+    !codexProviderRecordingMatches(
+      automation.agentId,
+      automation.codexProviderId,
+      run.codexProviderId
+    )
+  ) {
+    return ctx.transition({
+      status: 'dispatch_failed',
+      workspaceId: automation.workspaceId,
+      ...automationRunFailure('codexProviderUnavailable')
+    }).run
+  }
   let dispatched = false
   // A late wake-up of a timed-out step finds the gate closed, so it never starts, sends or posts.
   const gate = createAutomationLaunchGate(() => dispatched || ctx.isDispatching())

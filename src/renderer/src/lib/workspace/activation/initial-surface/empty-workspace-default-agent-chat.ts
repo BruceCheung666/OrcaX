@@ -22,6 +22,8 @@ import { planAgentSessionLaunch } from '@/lib/agent-session/launch/routing/agent
 
 import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../../../shared/agent-accounts/codex/codex-providers'
 import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import type { AgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
 
@@ -90,10 +92,16 @@ export function openDefaultAgentChatInEmptyWorkspace(
   if (!agent) {
     return null
   }
+  const codexProviderId =
+    agent === THIRD_PARTY_CODEX ? resolveCodexProvider(host.preferences)?.id : undefined
+  if (agent === THIRD_PARTY_CODEX && !codexProviderId) {
+    return null
+  }
   // No user gesture: opening this empty workspace is the one action this chat serves.
   const agentSessionLaunchPlan = planAgentSessionLaunch(state, {
     requestId: createNonSecureContextUuid(),
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     workspace: { kind: workspaceKindForWorktreeId(worktreeId), worktreeId },
     tuiCustomization: { cwd: initialCwd }
   })
@@ -103,6 +111,7 @@ export function openDefaultAgentChatInEmptyWorkspace(
   }
   const result = launchAgentInNewTabWithOutcome({
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     worktreeId,
     initialCwd,
     launchSource: 'unknown',

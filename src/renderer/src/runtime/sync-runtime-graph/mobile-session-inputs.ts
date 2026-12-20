@@ -28,6 +28,7 @@ import {
   resolveMobileTabWideAgentHintLeafId
 } from './mobile-session-surfaces'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { ownsNativeChatLaunch } from '@/components/native-chat/drafts/native-chat-launch-prompt'
 export { excludeCrossPlacedEditorFiles } from './cross-placed-editor-files'
 
 export function getOpenFileIndexes(openFiles: AppState['openFiles']): OpenFileIndexes {
@@ -213,7 +214,11 @@ export function buildMobileLaunchDraftsByPaneKey(args: {
       leafId: ownerLeafId,
       leafIds
     })
-    if (!launchAgent || launchAgent !== draft.agent || !ownerLeafId) {
+    if (
+      !launchAgent ||
+      !ownsNativeChatLaunch(draft, launchAgent, terminal.codexProviderId) ||
+      !ownerLeafId
+    ) {
       continue
     }
     draftsByPaneKey ??= new Map()

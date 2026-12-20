@@ -1,3 +1,4 @@
+import { agentDestinationKey } from '../../../shared/agent-launch/catalog/agent-destination'
 import type SyncDatabase from '../../sqlite/sync-database'
 import {
   AI_VAULT_TITLE_FIT,
@@ -23,12 +24,15 @@ const TITLE_SCAN_FACTOR = 10
 // How far back the newest-first pass looks; it reads sessions rather than the title index.
 const RECENT_WINDOW_ROWS = 10_000
 const NARROW_COLUMNS =
-  'sessions.id, sessions.agent, sessions.session_id, sessions.title, sessions.cwd, sessions.file_path'
+  'sessions.id, sessions.agent, sessions.session_id, sessions.codex_provider_id, sessions.title, sessions.cwd, sessions.file_path'
 // The title index, newest row first; CROSS JOIN keeps it the outer loop so the walk stops early.
 const TITLE_INDEX =
   'session_titles_fts CROSS JOIN sessions ON sessions.id = session_titles_fts.rowid'
 
-type NarrowRow = Pick<SessionRow, 'id' | 'agent' | 'session_id' | 'title' | 'cwd' | 'file_path'>
+type NarrowRow = Pick<
+  SessionRow,
+  'id' | 'agent' | 'session_id' | 'codex_provider_id' | 'title' | 'cwd' | 'file_path'
+>
 
 export type TitleMatches = {
   /** Sessions to list even without a message hit: every named one, then the newest by title. */
@@ -70,11 +74,12 @@ export function sessionsMatchedByTitle(
   sessionsFound: readonly SessionRow[]
 ): TitleMatches {
   const named = request.namedSessions ?? []
-  const namedKey = (agent: string, sessionId: string): string => `${agent}\0${sessionId}`
+  const namedKey = (agent: string, sessionId: string, codexProviderId?: string | null): string =>
+    `${agentDestinationKey(agent, codexProviderId)}\0${sessionId}`
   // A name matched every word, so a caller that does not grade it leaves it at words anywhere.
   const namedFits = new Map<string, AiVaultTitleFit>()
-  for (const { agent, sessionId, fit } of named) {
-    const key = namedKey(agent, sessionId)
+  for (const { agent, sessionId, codexProviderId, fit } of named) {
+    const key = namedKey(agent, sessionId, codexProviderId)
     const known = namedFits.get(key) ?? AI_VAULT_TITLE_FIT.words
     namedFits.set(key, closerAiVaultTitleFit(fit ?? AI_VAULT_TITLE_FIT.words, known))
   }
@@ -86,12 +91,13 @@ export function sessionsMatchedByTitle(
   const { terms } = titleQuery
   // SQL only narrows: the word-start rule and full Unicode case folding are decided here.
   const matches = (session: NarrowRow): boolean =>
-    namedFits.has(namedKey(session.agent, session.session_id)) ||
+    namedFits.has(namedKey(session.agent, session.session_id, session.codex_provider_id)) ||
     aiVaultTitleMatchesTerms(session.title, terms)
   const fit = (session: SessionRow): AiVaultTitleFit =>
     closerAiVaultTitleFit(
       aiVaultTitleFit(session.title, titleQuery),
-      namedFits.get(namedKey(session.agent, session.session_id)) ?? AI_VAULT_TITLE_FIT.none
+      namedFits.get(namedKey(session.agent, session.session_id, session.codex_provider_id)) ??
+        AI_VAULT_TITLE_FIT.none
     )
   const { conditions, values } = scope.filter
   const limit = Math.ceil(scope.candidateLimit / TITLE_SHARE)
@@ -135,7 +141,7 @@ export function sessionsMatchedByTitle(
           [JSON.stringify(named.map((session) => session.sessionId)), ...values],
           namedFits.size,
           (session) => {
-            const key = namedKey(session.agent, session.session_id)
+            const key = namedKey(session.agent, session.session_id, session.codex_provider_id)
             if (!namedFits.has(key) || taken.has(key)) {
               return false
             }

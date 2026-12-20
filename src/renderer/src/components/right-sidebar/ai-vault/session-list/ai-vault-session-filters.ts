@@ -129,7 +129,12 @@ export function useAiVaultPanelSessions(
 // A chat also answers to its chat id, whichever of its conversations each side holds, and a
 // transcript adopted into a chat since history loaded still answers to its own id.
 function sessionIdentities(session: AiVaultSession): string[] {
-  const transcript = JSON.stringify([session.executionHostId, session.agent, session.sessionId])
+  const transcript = JSON.stringify([
+    session.executionHostId,
+    session.agent,
+    session.codexProviderId,
+    session.sessionId
+  ])
   return session.structuredSession
     ? [transcript, JSON.stringify([session.executionHostId, session.structuredSession.sessionId])]
     : [transcript]

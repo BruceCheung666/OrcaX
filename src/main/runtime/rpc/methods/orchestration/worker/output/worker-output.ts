@@ -7,6 +7,10 @@ import type { RuntimeTerminalState } from '../../../../../../../shared/terminal/
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import {
+  parseRecordedWorkerLaunchOptions,
+  recordedWorkerProviderMatches
+} from '../../../../../orchestration/workers/launch/recorded-worker-launch'
+import {
   createWorkerOutputSourceIdentity,
   decodeWorkerOutputCursor,
   encodeWorkerOutputCursor
@@ -19,6 +23,8 @@ import { isWslHookRelayConnectionId } from '../../../../../../../shared/agent-ho
 export async function readExactWorkerOutput(args: {
   runtime: OrcaRuntimeService
   dispatchId: string
+  startOptions?: string
+  codexProviderId?: string
   terminalHandle: string
   workerState: string
   terminalStatus: RuntimeTerminalState
@@ -44,6 +50,9 @@ export async function readExactWorkerOutput(args: {
     }
     return fallbackOrThrow(args, 'session_not_reported')
   }
+  if (!recordedWorkerProviderMatches(args.startOptions, session, args.codexProviderId)) {
+    throw sourceChanged()
+  }
   const isWslSession = isWslHookRelayConnectionId(session.connectionId)
   if (isWslSession && !session.wslDistro) {
     return fallbackOrThrow(args, 'remote_capability_unavailable')
@@ -60,6 +69,7 @@ export async function readExactWorkerOutput(args: {
     await import('../../../../../orchestration/workers/transcripts/worker-transcript-read')
   const transcript = await readWorkerTranscript({
     agent: session.agent,
+    codexProviderId: session.codexProviderId,
     sessionId: session.providerSession.id,
     transcriptPath: session.providerSession.transcriptPath,
     wslDistro: session.wslDistro,
@@ -81,6 +91,7 @@ export async function readExactWorkerOutput(args: {
     'transcript',
     session.processIncarnation,
     session.agent,
+    ...(session.codexProviderId ? [session.codexProviderId] : []),
     session.providerSession.key,
     session.providerSession.id,
     session.connectionId ?? 'local',
@@ -98,6 +109,7 @@ export async function readExactWorkerOutput(args: {
     !sessionAfterRead ||
     sessionAfterRead.processIncarnation !== session.processIncarnation ||
     sessionAfterRead.agent !== session.agent ||
+    sessionAfterRead.codexProviderId !== session.codexProviderId ||
     sessionAfterRead.providerSession.key !== session.providerSession.key ||
     sessionAfterRead.providerSession.id !== session.providerSession.id ||
     sessionAfterRead.providerSession.transcriptPath !== session.providerSession.transcriptPath ||
@@ -110,6 +122,7 @@ export async function readExactWorkerOutput(args: {
     dispatchId: args.dispatchId,
     sourceIdentity,
     agent: session.agent,
+    codexProviderId: session.codexProviderId,
     transcript,
     status: {
       worker: args.workerState,
@@ -124,6 +137,7 @@ export function workerTranscriptReadResult(args: {
   dispatchId: string
   sourceIdentity: string
   agent: AgentType
+  codexProviderId?: string
   transcript: WorkerTranscriptReadSuccess
   status: OrchestrationWorkerReadResult['status']
 }): OrchestrationWorkerReadResult {
@@ -140,6 +154,7 @@ export function workerTranscriptReadResult(args: {
     source: 'transcript',
     sourceIdentity: args.sourceIdentity,
     provider: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     transcript: {
       messages: transcript.messages,
       nextCursor,
@@ -168,7 +183,15 @@ async function readTerminalOutput(
       `Worker Dispatch ${args.dispatchId} no longer resolves to its exact process.`
     )
   }
-  const sourceIdentity = createWorkerOutputSourceIdentity(['terminal', processIncarnation, paneKey])
+  const codexProviderId = args.startOptions
+    ? parseRecordedWorkerLaunchOptions(args.startOptions).codexProviderId
+    : args.codexProviderId
+  const sourceIdentity = createWorkerOutputSourceIdentity([
+    'terminal',
+    processIncarnation,
+    paneKey,
+    ...(codexProviderId ? [codexProviderId] : [])
+  ])
   if (
     cursor?.source === 'terminal' &&
     cursor.sourceIdentity !== null &&
@@ -180,6 +203,15 @@ async function readTerminalOutput(
     cursor: cursor?.source === 'terminal' ? cursor.position : undefined,
     limit: args.limit
   })
+  if (codexProviderId) {
+    const session = args.runtime.getExactWorkerProviderSession(
+      args.terminalHandle,
+      orchestrationTimestampToMs(args.attachedAt)
+    )
+    if (session && !recordedWorkerProviderMatches(undefined, session, codexProviderId)) {
+      throw sourceChanged()
+    }
+  }
   const redactedTerminal = redactWorkerTerminalView(terminal)
   const position =
     terminal.nextCursor !== null && /^\d+$/.test(terminal.nextCursor)
@@ -192,6 +224,7 @@ async function readTerminalOutput(
   return {
     dispatchId: args.dispatchId,
     source: 'terminal',
+    ...(codexProviderId ? { codexProviderId } : {}),
     sourceIdentity,
     terminal: {
       ...terminal,

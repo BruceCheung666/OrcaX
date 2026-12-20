@@ -41,6 +41,7 @@ const terminalReadAnswer = lazyZodSchema(() =>
 )
 const agentLaunchAnswer = lazyZodSchema(() =>
   z.object({
+    codexProviderId: z.string().optional(),
     outcome: z.object({ kind: z.literal('terminal'), handle: z.string() }),
     prompt: z.object({ outcome: z.string() }).optional()
   })
@@ -149,6 +150,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
       {
         target: { kind: 'existing', worktree: workspaceSelector(params.workspaceId) },
         agent: params.agent,
+        ...(params.codexProviderId ? { codexProviderId: params.codexProviderId } : {}),
         // A terminal, so `terminal.read` and `terminal.sendText` reach the agent the call returns.
         surface: 'terminal',
         ...(prompt ? { prompt: { text: prompt, delivery: 'submit' } } : {}),
@@ -158,9 +160,10 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
       published.resolve
     )
     // The prompt can outlive the host call while the agent's composer opens.
-    const { handle: terminalId } = agentLaunchAnswer.parse(
-      await Promise.race([published.promise, launch])
-    ).outcome
+    const {
+      outcome: { handle: terminalId },
+      codexProviderId
+    } = agentLaunchAnswer.parse(await Promise.race([published.promise, launch]))
     // A plugin that lost approval, or a worker that cancelled, while the call ran gains no close
     // rights from it.
     ctx.scope.assertActive()
@@ -179,7 +182,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
         (error: unknown) => logUndelivered(`: ${failureDetail(error)}`)
       )
     }
-    return { terminalId }
+    return { terminalId, ...(codexProviderId ? { codexProviderId } : {}) }
   }),
   'editor.open': bind(api['editor.open'], async ({ workspaceId, path }, { services, scope }) => {
     scope.assertActive()

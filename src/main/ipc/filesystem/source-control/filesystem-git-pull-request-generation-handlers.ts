@@ -152,11 +152,11 @@ export function registerFilesystemGitPullRequestGenerationHandlers(
           ...textGenerationFailureCodeFields(localEnv)
         }
       }
-      return generatePullRequestFieldsFromContext(
-        context,
-        resolvedSettings.params,
-        getLocalTextGenerationTarget(worktreePath, gitOptions, localEnv.env)
-      )
+      return generatePullRequestFieldsFromContext(context, resolvedSettings.params, {
+        ...getLocalTextGenerationTarget(worktreePath, gitOptions, localEnv.env),
+        getProviderSettings: () => store.getSettings(),
+        discoveryHostKey
+      })
     }
   )
 

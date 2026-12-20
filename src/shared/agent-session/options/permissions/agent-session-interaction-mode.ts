@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
 import type { SessionOptionDescriptor } from '../../../native-chat/input/native-chat-session-options'
 import type { StructuredAgentSessionOptionState } from '../structured-agent-session-options'
 
@@ -59,7 +60,7 @@ export function parseAgentSessionInteractionCommand(
   }
   const command = match[1]!.toLowerCase()
   const mode: AgentSessionInteractionMode | null =
-    command === 'plan' ? 'plan' : command === 'default' && agent === 'codex' ? 'default' : null
+    command === 'plan' ? 'plan' : command === 'default' && isCodexAgent(agent) ? 'default' : null
   if (mode === null) {
     return null
   }

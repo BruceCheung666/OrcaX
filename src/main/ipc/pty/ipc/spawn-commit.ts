@@ -130,6 +130,7 @@ function ipcSpawnResponse(ctx: PtyIpcSpawnState) {
     ...(!ctx.result.isReattach && !resumeSpawnRefusal(ctx.resumeAdmission)
       ? {
           launchAgent: args.launchAgent,
+          ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
           launchToken: typeof args.launchToken === 'string' ? args.launchToken : undefined,
           resumeProviderSession: ctx.codexResumeLaunch.droppedResumeArgv
             ? undefined

@@ -2,6 +2,7 @@
 
 import { AGENT_SESSION_RESTART_CONTINUATION_MESSAGE } from '../../../../../shared/agent-session/lifecycle/stopping/agent-session-restart-continuation'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import { redactValue } from '../../../../../shared/observability/redactor'
 import { isWorkerRestartResumeOpen } from '../../db/worker-dispatch/worker-restart-resume'
 import type { TerminalWorkerRestartResumeDeps } from './restart-resume-holds'
 
@@ -14,6 +15,8 @@ export type ResumedWorker = {
   handle: string
   paneKey: string
   agent: TuiAgent
+  codexProviderId?: string
+  sessionId: string
   /** Its composer was seen up already, so the prompt goes now. */
   agentReady: boolean
 }
@@ -24,6 +27,7 @@ export async function continueResumedWorker(
     TerminalWorkerRestartResumeDeps,
     | 'getDb'
     | 'waitForAgentReady'
+    | 'paneConversation'
     | 'sendPrompt'
     | 'reportResting'
     | 'reportContinueWithheld'
@@ -44,7 +48,7 @@ export async function continueResumedWorker(
   } catch (error) {
     console.warn('[orchestration] continuing a resumed terminal worker failed', {
       dispatchId: worker.dispatchId,
-      error
+      error: redactValue(error instanceof Error ? error.message : error)
     })
     // Its agent is alive in the rebound terminal: the coordinator hears it rests, and mail continues it.
     await deps.reportResting(worker.paneKey).catch(() => undefined)
@@ -54,7 +58,7 @@ export async function continueResumedWorker(
 /** A pane started again in place takes input only once its new process is attached and its agent up. */
 async function continueWhenReady(
   deps: Parameters<typeof continueResumedWorker>[0],
-  { dispatchId, handle, agent, agentReady }: ResumedWorker
+  { dispatchId, handle, agent, agentReady, paneKey, sessionId, codexProviderId }: ResumedWorker
 ): ReturnType<typeof deps.sendPrompt> {
   const deadline = Date.now() + RESTART_CONTINUE_BUDGET_MS
   while (!agentReady && !(await deps.waitForAgentReady(handle, agent))) {
@@ -67,6 +71,12 @@ async function continueWhenReady(
   // Stopped during the wait: the stop owns the outcome, and the agent is not asked to go on.
   if (!db || !isWorkerRestartResumeOpen(db, dispatchId)) {
     return true
+  }
+  if (codexProviderId) {
+    const identity = deps.paneConversation(paneKey, sessionId, codexProviderId)
+    if (identity === 'other' || identity === 'different-provider') {
+      return false
+    }
   }
   // Sent once, even when it fails: a send can fail after writing, and a second paste could stack
   // a duplicate turn or double the composer text.

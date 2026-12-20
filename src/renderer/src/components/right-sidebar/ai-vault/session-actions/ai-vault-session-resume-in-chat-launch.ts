@@ -1,3 +1,4 @@
+import { pinnedCodexProviderId } from '../../../../../../shared/agent-launch/startup/codex-provider-destination'
 import { toast } from 'sonner'
 import { agentActionSender } from '@/lib/workspace/ownership/owner-agent-action'
 import { parseRoutableExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -51,13 +52,21 @@ export function activateAiVaultResumeWorkspace(
 
 /** Adopt through the eligibility verdict; silent terminal fallback would hide actionable refusals. */
 export async function resumeAiVaultSessionInNewChat(
-  session: AiVaultSession | { executionHostId: ExecutionHostId; sessionId: string; prepared: true },
+  session:
+    | AiVaultSession
+    | {
+        executionHostId: ExecutionHostId
+        sessionId: string
+        codexProviderId?: string
+        prepared: true
+      },
   rowAgent: CliConversationRowAgent,
   worktreeId: string,
   requestId: string,
   replacing?: AiVaultChatReplacement
 ): Promise<void> {
   try {
+    const codexProviderId = pinnedCodexProviderId(rowAgent, session.codexProviderId)
     const recordingHost = parseRoutableExecutionHostId(session.executionHostId)
     // The owner listener already verified the prepared session's exact workspace and host.
     const workspaceOwner = structuredLaunchOwner(
@@ -81,12 +90,20 @@ export async function resumeAiVaultSessionInNewChat(
       !replacing && !('prepared' in session) && agentActionSender(worktreeId, executionHostId)
     if (send) {
       const { sessionId } = await prepared
-      await send({ action: 'resume', agent: rowAgent, sessionId }, requestId)
+      await send(
+        {
+          action: 'resume',
+          agent: rowAgent,
+          sessionId,
+          ...(codexProviderId ? { codexProviderId } : {})
+        },
+        requestId
+      )
       return
     }
     const [preparedSession, agent] = await Promise.all([
       prepared,
-      adoptingAgentOnHost(rowAgent, worktreeId, executionHostId)
+      adoptingAgentOnHost(rowAgent, worktreeId, executionHostId, codexProviderId)
     ])
     if (replacing?.current?.() === false) {
       replacing.onSettled(null)
@@ -96,6 +113,7 @@ export async function resumeAiVaultSessionInNewChat(
       route: 'structured-native-chat',
       requestId,
       agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       worktreeId,
       executionHostId,
       resumeFrom: { providerSessionId: preparedSession.sessionId }
@@ -163,7 +181,8 @@ export async function resumeAiVaultSessionInNewChat(
 export async function adoptingAgentOnHost(
   rowAgent: CliConversationRowAgent,
   worktreeId: string,
-  executionHostId?: ExecutionHostId
+  executionHostId?: ExecutionHostId,
+  codexProviderId?: string
 ): Promise<TuiAgent> {
   const [first, ...rest] = CLI_CONVERSATION_ADOPTING_AGENTS[rowAgent]
   const owner = structuredLaunchOwner(
@@ -175,11 +194,30 @@ export async function adoptingAgentOnHost(
   for (const next of rest) {
     if (
       !owner ||
-      (await admitStructuredLaunchOnHost(owner.target, selector, agent)).kind !== 'declined'
+      (await admitStructuredLaunchOnHost(owner.target, selector, agent, undefined, codexProviderId))
+        .kind !== 'declined'
     ) {
       return agent
     }
     agent = next
+  }
+  if (owner && agent === 'codex-third-party') {
+    const result = await admitStructuredLaunchOnHost(
+      owner.target,
+      selector,
+      agent,
+      undefined,
+      codexProviderId
+    )
+    if (result.kind === 'declined') {
+      throw new Error(
+        result.reason ||
+          translate(
+            'aiVault.codexProviderUnavailable',
+            'The original Codex provider is unavailable on this host.'
+          )
+      )
+    }
   }
   return agent
 }

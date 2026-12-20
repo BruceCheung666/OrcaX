@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../../../src/shared/agent-accounts/codex/codex-providers'
 import type { AgentJournalSkillRef } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
 import { isStructuredAgentSessionTargetSelection } from '../../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { StructuredAgentSessionTargetSelection } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
@@ -36,6 +38,8 @@ export type MobileNativeChatSavedTargetSelection = {
   permissionMode?: string
   modelLabel?: string
   pickedFromAgent: string
+  pickedFromCodexProviderId?: string
+  codexProviderId?: string
 }
 
 // A message queued while the desktop was out; it comes back paused, never sent by itself.
@@ -51,6 +55,7 @@ export type MobileNativeChatSavedQueuedSend = {
 }
 
 export type MobileNativeChatSavedDraft = {
+  hostScoped?: true
   text: string
   skills: readonly AgentJournalSkillRef[]
   skillOrigin?: string
@@ -122,10 +127,14 @@ const parseTarget = (value: unknown): StructuredAgentSessionTargetSelection | un
   isStructuredAgentSessionTargetSelection(value)
     ? {
         agent: value.agent,
+        ...(value.codexProviderId && { codexProviderId: value.codexProviderId }),
         ...(value.options && { options: { ...value.options } }),
         ...(value.permissionMode && { permissionMode: value.permissionMode })
       }
-    : undefined
+    : // Preserve an unbound destination so corrupt queued messages remain recoverable but cannot be routed.
+      isRecord(value) && (value.agent === THIRD_PARTY_CODEX || value.codexProviderId !== undefined)
+      ? { agent: THIRD_PARTY_CODEX }
+      : undefined
 
 const parseSavedTarget = (value: unknown): MobileNativeChatSavedTargetSelection | undefined => {
   if (!isRecord(value) || typeof value.pickedFromAgent !== 'string' || !value.pickedFromAgent) {
@@ -137,7 +146,10 @@ const parseSavedTarget = (value: unknown): MobileNativeChatSavedTargetSelection 
         ...target,
         ...(typeof value.modelLabel === 'string' &&
           value.modelLabel && { modelLabel: value.modelLabel }),
-        pickedFromAgent: value.pickedFromAgent
+        pickedFromAgent: value.pickedFromAgent,
+        ...(isCodexProviderId(value.pickedFromCodexProviderId) && {
+          pickedFromCodexProviderId: value.pickedFromCodexProviderId
+        })
       }
     : undefined
 }
@@ -171,6 +183,7 @@ export function parseSavedDrafts(value: unknown): Map<string, MobileNativeChatSa
     }
     const targetSelection = parseSavedTarget(draft.targetSelection)
     const parsed: MobileNativeChatSavedDraft = {
+      ...(draft.hostScoped === true && { hostScoped: true }),
       text: draft.text,
       skills: parseList(draft.skills, parseSkill),
       skillOrigin: typeof draft.skillOrigin === 'string' ? draft.skillOrigin : undefined,

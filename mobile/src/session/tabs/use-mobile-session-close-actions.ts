@@ -1,3 +1,4 @@
+import { useWorkspaceExecutionHost } from '../../navigation/workspace-execution-host'
 import {
   pendingSelectionHandle,
   pendingSelectionTabId,
@@ -38,6 +39,7 @@ export function mobileSessionCloseLanding(
 }
 
 export function useMobileSessionCloseActions(scope: MobileSessionContentCreateActionsModel) {
+  const executionHost = useWorkspaceExecutionHost()
   const {
     hostId,
     worktreeId,
@@ -219,7 +221,7 @@ export function useMobileSessionCloseActions(scope: MobileSessionContentCreateAc
       if (!response.accepted || response.value.refused) {
         keepTab(reply.ok ? undefined : reply.error.code)
       } else {
-        const chatScope = mobileNativeChatScopeKey(hostId, worktreeId, tab.id)
+        const chatScope = mobileNativeChatScopeKey(hostId, worktreeId, tab.id, executionHost)
         if (chatScope && response.value.retirementConfirmed) {
           closeMobileNativeChatTabDraft(chatScope)
         }

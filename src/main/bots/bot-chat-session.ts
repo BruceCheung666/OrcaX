@@ -1,3 +1,4 @@
+import { botStartDestination } from './bot-agent-destination'
 // An agent's sessions are native chats in its home folder; each person it works with has one ongoing
 // Home Chat: the owner's, shared with its direct messages, and one per teammate it is shared with.
 import { opensHostTab } from '../../shared/bots/bot-acts-for'
@@ -42,14 +43,13 @@ import {
 } from './bot-chat-replacement'
 export { botOnAgent, botWorkspaceSelector, closeBotSession } from './bot-chat-replacement'
 import type { QueuedCarryHost } from './bot-chat-queued-carry'
-import { botStartOptions } from './bot-start-options'
+import { botSessionLaunchOptions } from './bot-start-options'
 import { BotSessionRefusedError } from './bot-session-refused-error'
 import {
   showBotSessionTab,
   syncBotSessionTabSnapshot,
   type BotSessionTabHost
 } from './bot-session-tab-show'
-import { supportedStructuredSeedOptions } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 
 export type BotChatHost = StructuredAgentTurnHost &
   BotHomeHost &
@@ -204,7 +204,7 @@ export function botChatSessions(deps: BotChatDependencies) {
     run?: BotRunFields
   ): Promise<Delivered> =>
     deliverUnderLock(homeLockKey(botId, of), botId, async (host, bot, admitting) =>
-      deliver(host, admitting, botId, await open(host, bot, of), text, from, run)
+      deliver(host, admitting, botId, await open(host, bot, of, run), text, from, run)
     )
 
   /** As `sendToChat`, into another of the bot's chats the caller already checked takes mail. */
@@ -261,21 +261,14 @@ export async function startBotSession(
   bot: Bot,
   input: BotSessionStart
 ): Promise<string> {
+  const settings = () => runtime.requireStore().getSettings()
+  const binding = botStartDestination(settings, bot, input.message?.run)
   const sessionId = input.sessionId ?? randomUUID()
   if (input.actsFor) {
     runtime.getOrchestrationDb().recordBotConversationActsFor(sessionId, input.actsFor)
   }
   const permissionMode = bot.permissionMode && newChatPermissionMode(bot.agent, bot.permissionMode)
-  // A model the agent no longer lists still goes through: the agent's own failure names it, as for any chat.
-  const settings = () => runtime.requireStore().getSettings()
-  const saved = botStartOptions(settings, bot, input.background === true)
-  const launch = supportedStructuredSeedOptions(bot.agent, saved)
-  const dropped = Object.keys(saved).filter((key) => !(key in launch))
-  if (dropped.length) {
-    console.warn(
-      `[bots] ${bot.agent} no longer offers ${dropped.join(', ')}; starting without them`
-    )
-  }
+  const launch = botSessionLaunchOptions(settings, bot, input.background === true)
   const options = {
     ...launch,
     ...(permissionMode ? { [AGENT_CHAT_PERMISSION_MODE_OPTION_ID]: permissionMode } : {})
@@ -300,6 +293,7 @@ export async function startBotSession(
     },
     worktree: botWorkspaceSelector(bot),
     agent: bot.agent,
+    ...binding,
     // Whom it acts for names its tab's person; background work has none.
     person: input.background ? 'no-one' : actsForTabPerson(bot, input.actsFor.actsFor),
     // A picked model replaces the default selection, so a default effort for another model never rides along.

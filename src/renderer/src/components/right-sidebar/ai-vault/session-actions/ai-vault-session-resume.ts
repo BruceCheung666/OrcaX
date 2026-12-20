@@ -242,13 +242,15 @@ function resolveAiVaultResumeTargetState(args: {
 
 // Require real turns; blocked CLI sessions may still copy commands, but native-owned sessions must reopen natively.
 export function aiVaultSessionRowResumeGating(
-  session: Pick<AiVaultSession, 'messageCount' | 'previewMessages' | 'structuredSession'>,
+  session: Pick<AiVaultSession, 'messageCount' | 'previewMessages' | 'structuredSession'> &
+    Partial<Pick<AiVaultSession, 'agent'>>,
   state: Pick<AiVaultSessionResumeState, 'blocked'> | null
 ): { resumeDisabled: boolean; canCopyResumeCommand: boolean } {
   const hasResumableContent = isAiVaultSessionResumableContent(session)
   return {
     resumeDisabled: (state?.blocked ?? true) || !hasResumableContent,
-    canCopyResumeCommand: hasResumableContent && !session.structuredSession
+    canCopyResumeCommand:
+      hasResumableContent && !session.structuredSession && session.agent !== 'codex-third-party'
   }
 }
 

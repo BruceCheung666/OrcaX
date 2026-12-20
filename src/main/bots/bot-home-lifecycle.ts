@@ -1,3 +1,5 @@
+import { botStartDestination } from './bot-agent-destination'
+import type { BotRunFields } from './bot-run-message-body'
 // A person's Home Chat over its life: opened as it is while it belongs to the agent, else replaced by a
 // new one that takes over its queued messages and its Home name.
 import { randomUUID } from 'node:crypto'
@@ -59,12 +61,14 @@ export function botHomeLifecycle(
     host: BotChatHost,
     bot: Bot,
     of: BotHomeOf,
-    requestedBy?: string
+    requestedBy?: string,
+    run?: BotRunFields
   ): Promise<string> => {
     // A removed or declined teammate never gets a chat made for them.
     if (!botHomeOpenable(bot, of)) {
       throw new Error('bot_not_shared')
     }
+    botStartDestination(host.deps.codexProviderSettings ?? (() => ({})), bot, run)
     const replaced = botHome(bot, of)
     const hadOld = Boolean(replaced && host.deps.store.getConversation(replaced))
     // Read before the close, which makes another tab its workspace's active one.
@@ -199,8 +203,16 @@ export function botHomeLifecycle(
     ) {
       return null
     }
-    if (of === 'owner' ? !isBotAgent(nextRecord.provider) : nextRecord.provider !== bot.agent) {
+    const destinationChanged =
+      nextRecord.provider !== bot.agent || nextRecord.codexProviderId !== bot.codexProviderId
+    if (of === 'owner' ? !isBotAgent(nextRecord.provider) : destinationChanged) {
       return null
+    }
+    if (nextRecord.provider === 'codex-third-party') {
+      botStartDestination(host.deps.codexProviderSettings ?? (() => ({})), {
+        agent: nextRecord.provider,
+        codexProviderId: nextRecord.codexProviderId
+      })
     }
     const oldSessionId =
       currentHome !== replacedSessionId &&
@@ -219,7 +231,7 @@ export function botHomeLifecycle(
       }
     }
     const nextAgent =
-      of === 'owner' && isBotAgent(nextRecord.provider) && nextRecord.provider !== bot.agent
+      of === 'owner' && isBotAgent(nextRecord.provider) && destinationChanged
         ? nextRecord.provider
         : undefined
     let saved: Bot
@@ -236,7 +248,7 @@ export function botHomeLifecycle(
             nextAgent
           )
         },
-        nextAgent
+        nextAgent ? { agent: nextAgent, codexProviderId: nextRecord.codexProviderId } : undefined
       )
     } catch (error) {
       if (hadOld && of === 'owner') {
@@ -257,11 +269,16 @@ export function botHomeLifecycle(
   }
 
   /** Existing Home Chats stay open across bot default changes; only a missing record replaces. */
-  const open = (host: BotChatHost, bot: Bot, of: BotHomeOf): Promise<string> | string => {
+  const open = (
+    host: BotChatHost,
+    bot: Bot,
+    of: BotHomeOf,
+    run?: BotRunFields
+  ): Promise<string> | string => {
     const home = botHome(bot, of)
     const record = home ? host.deps.store.getConversation(home) : null
     if (!record) {
-      return replace(host, bot, of)
+      return replace(host, bot, of, undefined, run)
     }
     if (botHomeAgent(bot, of) !== undefined) {
       return record.sessionId

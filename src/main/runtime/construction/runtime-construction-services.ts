@@ -164,6 +164,7 @@ export abstract class RuntimeConstructionServices extends RuntimeAgentStatusRead
   protected abstract makeDecorativeTitleGateKey(rawTitle: string, normalizedTitle: string): string
   protected abstract refreshTerminalSideEffectConsumerAvailability(): void
   protected abstract resolveNativeChatLaunchDraftOwner(handle: string): {
+    codexProviderId?: string
     tabId: string
     worktreeId: string
   } | null

@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import { getRepoCommitMessageModelDiscoveryHostKey } from '../../../../../../shared/source-control/ai/generation/commit-message-host-key'
 import { buildRouteInputForStatuses } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { workspaceKindForWorktreeId } from '../../../../../../shared/agent-launch/contracts/workspace-launch-kind'
@@ -80,6 +82,19 @@ export function useSourceControlActionAgentChoice(args: {
             observation.model.state === 'settled' &&
             observation.model.rows.some((row) => row.kind === 'chat' && row.agent === agent)
         })
+  const executionHostId =
+    observation.model.state === 'settled'
+      ? observation.model.pickerContext?.executionHostId
+      : undefined
+  const hostKey = getRepoCommitMessageModelDiscoveryHostKey(
+    executionHostId ? { executionHostId } : (args.repo ?? {})
+  )
+  const providerId =
+    recipe.agentId === THIRD_PARTY_CODEX
+      ? recipe.codexProviderHostKey && recipe.codexProviderHostKey !== hostKey
+        ? ''
+        : (recipe.codexProviderId ?? '')
+      : undefined
   const savedSurface = recipe.agentId === selectedAgent ? recipe.surface : undefined
   const liveSurface = args.terminalOnly ? 'terminal' : (args.livePick ?? savedSurface)
   const selection = observation.selectionFor(
@@ -87,7 +102,8 @@ export function useSourceControlActionAgentChoice(args: {
     args.terminalOnly
       ? 'terminal'
       : (args.livePick ?? (savedSurface === 'terminal' ? 'terminal' : undefined)),
-    !args.terminalOnly && savedSurface === 'chat' ? 'chat' : undefined
+    !args.terminalOnly && savedSurface === 'chat' ? 'chat' : undefined,
+    providerId
   )
   const enabledDetectedAgents = detectedAgents.filter((agent) =>
     isTuiAgentEnabled(agent, disabledAgents)
@@ -111,6 +127,7 @@ export function useSourceControlActionAgentChoice(args: {
   )
   return {
     observation,
+    hostKey,
     canSaveSurface,
     detectedAgents,
     detecting,

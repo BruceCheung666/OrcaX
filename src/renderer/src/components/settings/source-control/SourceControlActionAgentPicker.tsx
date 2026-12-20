@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { AgentLaunchDefaultsFields } from '@/components/agent/AgentLaunchDefaultsFields'
 import { sameAgentLaunchPickerModel } from '../../agent/launch-menu/new-tab-agent-menu-model'
@@ -5,6 +6,7 @@ import { memo, useCallback, useLayoutEffect, useRef, type ComponentProps } from 
 import { pickSourceControlLaunchAgent } from '../../../../../shared/source-control/ai/source-control-launch-agent-selection'
 import { AgentLaunchPicker } from '@/components/agent/AgentLaunchPicker'
 import {
+  sourceControlPickerHostKey,
   sourceControlPickerDraft,
   applySourceControlPickerDraft,
   sameSourceControlSetupSelection
@@ -16,9 +18,7 @@ import {
 } from '../../../../../shared/source-control/ai/recipes/source-control-action-selection'
 import { useAgentMenuObservation } from '@/components/agent/launch-menu/use-new-tab-agent-menu-rows'
 import { useAppStore } from '@/store/index'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
-  sourceControlRepoAgentRows,
   savedSurfaceForPick,
   type SourceControlAgentRows
 } from '@/lib/source-control/ai/source-control-agent-picker'
@@ -35,7 +35,6 @@ type PickerProps = {
   /** Where the recipe's Permissions and Arguments fields render. */
   launchDefaultsContainer?: HTMLElement | null
   surface?: SourceControlActionRecipe['surface']
-  repoId?: string
   disabled?: boolean
   selection?: CurrentActionSelection
   onSetupPick?: (
@@ -43,20 +42,17 @@ type PickerProps = {
     previous: CurrentActionSelection,
     argumentsAuthored: boolean
   ) => void
-  onPick: (agent: TuiAgent | null, choice: Pick<SourceControlActionRecipe, 'surface'>) => void
+  onPick: (
+    agent: TuiAgent | null,
+    choice: Pick<SourceControlActionRecipe, 'surface' | 'codexProviderId'>
+  ) => void
 }
 
 export function SourceControlActionAgentPicker(props: PickerProps) {
-  const repo = useAppStoreKey(
-    'repos',
-    (repos) => repos.find((repo) => repo.id === props.repoId) ?? null
-  )
-  const rows = props.repoId
-    ? sourceControlRepoAgentRows(repo)
-    : {
-        target: { workspace: { kind: 'git-worktree' as const } },
-        detectionTarget: { kind: 'local' as const }
-      }
+  const rows = {
+    target: { workspace: { kind: 'git-worktree' as const, executionHostId: 'local' as const } },
+    detectionTarget: { kind: 'local' as const }
+  }
   const observation = useAgentMenuObservation(rows.target, !props.disabled, rows.detectionTarget)
   const canSaveSurface = canSaveSourceControlActionSurface(rows.target, props.agent ?? 'claude')
   return (
@@ -64,7 +60,14 @@ export function SourceControlActionAgentPicker(props: PickerProps) {
       {...props}
       observation={observation}
       canSaveSurface={canSaveSurface}
-      cli={observation.selectionFor(props.agent, props.surface).cli}
+      cli={
+        observation.selectionFor(
+          props.agent,
+          props.surface,
+          undefined,
+          props.selection?.current.codexProviderId
+        ).cli
+      }
     />
   )
 }
@@ -122,15 +125,30 @@ export function SourceControlActionAgentPickerView(props: ViewProps) {
           : props.canSaveSurface
             ? savedSurfaceForPick(props.observation.model, agent, surface, entry)
             : undefined
-      if (!draft || props.agent !== agent || props.surface !== saved) {
-        props.onPick(agent, { surface: saved })
+      const id = draft?.codexProviderId ?? entry?.codexProviderId
+      const host = sourceControlPickerHostKey(entry)
+      if (agent === THIRD_PARTY_CODEX && !id) {
+        return
+      }
+      if (
+        !draft ||
+        props.agent !== agent ||
+        props.surface !== saved ||
+        id !== selection.current.codexProviderId ||
+        (id &&
+          selection.current.codexProviderHostKey &&
+          selection.current.codexProviderHostKey !== host)
+      ) {
+        props.onPick(agent, { surface: saved, ...(id ? { codexProviderId: id } : {}) })
       }
       if (draft && entry) {
         const picked = pickSourceControlActionAgent(
           selection,
           agent,
           preview.status === 'ready' ? preview.agent : null,
-          saved
+          saved,
+          id,
+          host
         )
         const next = applySourceControlPickerDraft(picked, entry, draft)
         if (next !== picked) {
@@ -209,5 +227,8 @@ const SelectedSourceControlActionAgentPicker = memo(
     a.observation.preferencesPending === b.observation.preferencesPending &&
     a.observation.preferences.defaultTuiAgent === b.observation.preferences.defaultTuiAgent &&
     a.observation.preferences.disabledTuiAgents === b.observation.preferences.disabledTuiAgents &&
+    a.observation.preferences.codexProviders === b.observation.preferences.codexProviders &&
+    a.observation.preferences.defaultCodexProviderId ===
+      b.observation.preferences.defaultCodexProviderId &&
     sameAgentLaunchPickerModel(a.observation.model, b.observation.model)
 )

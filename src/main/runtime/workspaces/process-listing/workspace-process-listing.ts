@@ -275,11 +275,12 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
         resolveStructuredAgentLaunchAccountHome: (record, purpose) =>
           this.resolveStructuredAgentLaunchAccountHome(record, purpose),
         // Codex's launch prepares its selected account again, so here it's only read: prepared once.
-        resolveStructuredAgentSwitchAccountHome: (agent, record, permissionMode) =>
+        resolveStructuredAgentSwitchAccountHome: (agent, record, permissionMode, codexProviderId) =>
           this.resolveStructuredAgentAccountHome(agent, agent === 'codex' ? 'read' : 'launch', {
             worktree: `id:${record.location.workspaceId}`,
             location: record.location,
             launchDirectory: record.launchDirectory,
+            ...(codexProviderId ? { codexProviderId } : {}),
             ...(permissionMode ? { permissionMode } : {})
           }),
         prepareStructuredAgentLaunchAccountHome: (record, launchDirectory) =>

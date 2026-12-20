@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createPtyShellLaunchPlan } from './shell-launch-plan'
 import { createDaemonPtyEnvironment } from './spawn-environment'
@@ -6,6 +7,44 @@ import type { PtySubprocessOptions } from './pty-subprocess'
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
+})
+
+it('runs only the pinned provider program without restoring the daemon account or a shell fallback', () => {
+  vi.stubEnv('OPENAI_API_KEY', 'stale-test-login')
+  vi.stubEnv('ORCA_CODEX_HOME', 'stale-host-home')
+  vi.stubEnv('CODEX_HOME', 'stale-host-home')
+  const argv = ['-m', 'example', '--', 'literal & "prompt"']
+  const program = resolve('test-tools', 'codex')
+  const opts: PtySubprocessOptions = {
+    sessionId: 'pane',
+    cols: 80,
+    rows: 24,
+    cwd: resolve('workspace'),
+    launchAgent: 'codex-third-party',
+    codexProviderId: 'blue',
+    env: {
+      CODEX_HOME: resolve('managed', 'blue'),
+      ORCAX_CODEX_PROVIDER_API_KEY: 'ephemeral-test-grant'
+    },
+    codexProviderProgram: { program, args: argv },
+    shellOverride: 'different-shell',
+    terminalShellArgs: ['-c', 'echo shell']
+  }
+  const env = createDaemonPtyEnvironment(opts)
+  const plan = createPtyShellLaunchPlan(opts, env)
+  expect(env.OPENAI_API_KEY).toBeUndefined()
+  expect(env.ORCA_CODEX_HOME).toBeUndefined()
+  expect(env.CODEX_HOME).toBe(resolve('managed', 'blue'))
+  expect(env.ORCAX_CODEX_PROVIDER_API_KEY).toBe('ephemeral-test-grant')
+  expect(plan.shellPath).toBe(program)
+  expect(plan.shellArgs).toEqual(['-m', 'example', '--', 'literal & "prompt"'])
+  expect(plan.startupCommandDeliveredInShellArgs).toBe(true)
+  expect(plan.windowsFallbackAttempts).toEqual([])
+  expect(() =>
+    createPtyShellLaunchPlan({ ...opts, codexProviderProgram: undefined }, env)
+  ).toThrow()
+  expect(() => createPtyShellLaunchPlan({ ...opts, launchAgent: 'codex' }, env)).toThrow()
+  expect(() => createPtyShellLaunchPlan({ ...opts, codexProviderId: undefined }, env)).toThrow()
 })
 
 it('drops the inherited Chromium crashpad pipe but keeps an explicit one (#19792)', () => {

@@ -1,4 +1,5 @@
 import { publicCliCommand } from '../../../../../shared/cli/orca-cli-command-name'
+import { isCodexAgent } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import {
   resolvedTuiAgentArgsBypassPermissions,
   type AgentLaunchProfileSettings
@@ -13,10 +14,10 @@ export function resolveWindowsBriefPointerSandboxHint(args: {
   agent?: string | null
   settings?: AgentLaunchProfileSettings | null
 }): WindowsDispatchBriefSandboxHint | undefined {
-  if (args.agent !== 'codex') {
+  if (!isCodexAgent(args.agent)) {
     return undefined
   }
-  return resolvedTuiAgentArgsBypassPermissions('codex', args.settings, 'win32')
+  return resolvedTuiAgentArgsBypassPermissions(args.agent, args.settings, 'win32')
     ? undefined
     : 'windows-codex'
 }

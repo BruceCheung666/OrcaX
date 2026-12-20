@@ -29,6 +29,7 @@ export function ensureFolderWorkspaceInitialTerminal(
     undefined,
     {
       reseedEmptiedWorkspace: providesInitialSurface !== true,
+      createNewTerminalForStartup: Boolean(startup?.codexProviderId),
       ...opts
     }
   )

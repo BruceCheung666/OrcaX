@@ -1,5 +1,6 @@
 import { readNativeChatComposerDraft } from '../../drafts/native-chat-composer-draft-store'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
+import { isCodexAgent } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
   nativeChatReplyCustody,
@@ -148,7 +149,7 @@ export function useNativeChatPtyComposerSend(args: {
       // Why: slash-like text must not silently drop its attached images.
       if (route === 'command') {
         pendingHandle =
-          args.agent === 'codex' && isSlashCommandDraft(text)
+          isCodexAgent(args.agent) && isSlashCommandDraft(text)
             ? sendNativeChatTypedCommand(target.ptyId, text, launchSendOptions)
             : sendNativeChatMessage(target.ptyId, text, sendOptions)
       } else if (imagePaths.length > 0) {
@@ -212,7 +213,9 @@ export function useNativeChatPtyComposerSend(args: {
         args.clearSkillOrigin()
         args.clearImageAttachments()
         args.setNotice(null)
-        useAppStore.getState().clearNativeChatLaunchDraft(args.terminalTabId)
+        useAppStore
+          .getState()
+          .clearNativeChatLaunchDraft(args.terminalTabId, args.launchDraft?.codexProviderId)
       }
       return true
     },

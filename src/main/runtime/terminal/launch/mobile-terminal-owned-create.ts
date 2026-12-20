@@ -1,7 +1,9 @@
+import {
+  verifyMobileDispatchRecipe,
+  type MobileDispatchRecipe
+} from './mobile-terminal-dispatch-recipe'
 import type { OrcaRuntimeWithScheduleMobileSessionTabsChanged as SessionTabsPublication } from '../../session-tabs/publication/session-tabs-change-publication'
 import { OrcaRuntimeWithResolveMobileSessionTerminalCommand } from './mobile-terminal-startup'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import type { SleepingAgentLaunchConfig } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type {
   RuntimeMobileSessionCreateTerminalResult,
   RuntimeMobileSessionTabsSnapshot
@@ -39,15 +41,7 @@ export abstract class OrcaRuntimeWithCreateRuntimeOwnedMobileSessionTerminal ext
     ...args: Parameters<PtyTerminalSummaryMethods['getPtyManualTitle']>
   ): ReturnType<PtyTerminalSummaryMethods['getPtyManualTitle']>
 
-  private readonly ownedMobileDispatchRecipes = new Map<
-    string,
-    {
-      launchConfig?: SleepingAgentLaunchConfig
-      launchAgent?: TuiAgent
-      connectionId: string | null
-      recordedAt: number
-    }
-  >()
+  private readonly ownedMobileDispatchRecipes = new Map<string, MobileDispatchRecipe>()
 
   /** `worktreeId` is the tab list it joins; a teammate's (`person:`) runs in their agent's Home. */
   protected async createRuntimeOwnedMobileSessionTerminal(
@@ -99,6 +93,7 @@ export abstract class OrcaRuntimeWithCreateRuntimeOwnedMobileSessionTerminal ext
               ...(launch.launchConfig
                 ? { launchConfig: copySleepingAgentLaunchConfig(launch.launchConfig) }
                 : {}),
+              ...(launch.codexProviderId ? { codexProviderId: launch.codexProviderId } : {}),
               ...(launch.launchAgent ? { launchAgent: launch.launchAgent } : {})
             })
           }
@@ -118,6 +113,7 @@ export abstract class OrcaRuntimeWithCreateRuntimeOwnedMobileSessionTerminal ext
         ...(opts.spawnIntent ? { spawnIntent: opts.spawnIntent } : {}),
         ...(opts.wslUserAct ? { wslUserAct: true } : {}),
         ...(opts.resumeOrigin ? { resumeOrigin: opts.resumeOrigin } : {}),
+        ...(opts.codexProviderId !== undefined ? { codexProviderId: opts.codexProviderId } : {}),
         ...(opts.launchAgent ? { launchAgent: opts.launchAgent } : {}),
         ...(opts.trustWorktreeId ? { trustWorktreeId: opts.trustWorktreeId } : {}),
         ...(opts.launchRuntime ? { launchRuntime: opts.launchRuntime } : {}),
@@ -161,37 +157,19 @@ export abstract class OrcaRuntimeWithCreateRuntimeOwnedMobileSessionTerminal ext
     if (!livePty) {
       throw new Error('terminal_handle_stale')
     }
+    if (
+      (opts.codexProviderId ?? opts.launchConfig?.codexProviderId) !==
+        livePty.pty.codexProviderId &&
+      (opts.launchAgent || opts.command || opts.codexProviderId)
+    ) {
+      throw new Error('terminal_create_identity_conflict')
+    }
     if (opts.createMutation) {
-      if (
-        livePty.pty.launchAgent &&
-        opts.launchAgent &&
-        livePty.pty.launchAgent !== opts.launchAgent
-      ) {
-        throw new Error('terminal_create_identity_conflict')
-      }
-      const dispatchedRecipe =
-        mutationHandle === terminal.handle && this.ownedMobileDispatchRecipes.get(terminal.handle)
       const recipe =
-        dispatchedRecipe &&
-        dispatchedRecipe.connectionId === (workspace.connectionId ?? null) &&
-        (!livePty.pty.launchAgent || livePty.pty.launchAgent === dispatchedRecipe.launchAgent)
-          ? dispatchedRecipe
-          : null
-      if (opts.launchConfig && !livePty.pty.launchConfig && !recipe?.launchConfig) {
-        // Missing original dispatch evidence cannot authorize a retry's captured recipe.
-        throw new Error('runtime_unavailable')
-      }
-      if (recipe) {
-        livePty.pty.launchAgent ??= recipe.launchAgent ?? null
-        // A finished launch's recipe must not return to the shell left behind.
-        if (
-          !livePty.pty.launchConfig &&
-          recipe.launchConfig &&
-          livePty.pty.launchEvidence?.kind !== 'gone'
-        ) {
-          livePty.pty.launchConfig = copySleepingAgentLaunchConfig(recipe.launchConfig)
-        }
-      }
+        mutationHandle === terminal.handle
+          ? this.ownedMobileDispatchRecipes.get(terminal.handle)
+          : undefined
+      verifyMobileDispatchRecipe(livePty.pty, opts, workspace.connectionId ?? null, recipe)
       livePty.pty.runtimeSessionOwned = true
       if (mutationHandle) {
         this.ownedMobileDispatchRecipes.delete(mutationHandle)
@@ -252,6 +230,7 @@ export abstract class OrcaRuntimeWithCreateRuntimeOwnedMobileSessionTerminal ext
       ...((terminal.savedStartupCwd ?? cwd) && (terminal.savedStartupCwd ?? cwd) !== workspace.path
         ? { startupCwd: terminal.savedStartupCwd ?? cwd }
         : {}),
+      ...(livePty.pty.codexProviderId ? { codexProviderId: livePty.pty.codexProviderId } : {}),
       ...(livePty.pty.launchAgent ? { launchAgent: livePty.pty.launchAgent } : {}),
       ...(!terminal.agentResumeRefused && opts.viewMode ? { viewMode: opts.viewMode } : {}),
       parentLayout,

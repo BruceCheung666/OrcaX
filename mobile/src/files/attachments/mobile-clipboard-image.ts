@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../src/shared/agent-launch/catalog/agent-destination'
 import { isWindowsAbsolutePathLike } from '../../../../src/shared/file-access/cross-platform-path'
 import { formatImageDropPasteText } from '../../../../src/shared/terminal/input/image-path-paste'
 import { formatAgentImagePath } from '../../../../src/shared/native-chat/input/composer/agent-image-paste'
@@ -149,7 +150,7 @@ export function buildMobileTerminalImagePastePayload(
   agent?: string | null
 ): string {
   const id = agent?.trim()
-  if (!id || id === 'unknown' || id === 'codex') {
+  if (!id || id === 'unknown' || isCodexAgent(id)) {
     const pasted = formatImageDropPasteText(
       filePath,
       isWindowsAbsolutePathLike(filePath) ? 'windows' : 'posix'

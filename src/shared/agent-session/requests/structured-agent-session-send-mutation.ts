@@ -28,6 +28,7 @@ export type StructuredAgentSessionSendControl = {
 
 export type StructuredAgentSessionTargetSelection = {
   agent: StructuredAgentId
+  codexProviderId?: string
   options?: Readonly<Record<string, string>>
   permissionMode?: string
 }

@@ -2269,7 +2269,8 @@
       "queueFollowUps": "機器人工作時將後續訊息排入佇列",
       "queueFollowUpsDescription": "等到機器人完成後再處理。關閉時，會在下一步讀取後續訊息。Slack 不受影響。",
       "askAgentSwitch": "切換機器人的代理程式前先詢問",
-      "askAgentSwitchDescription": "在 Home Chat 中切換代理程式，也會變更機器人的預設代理程式。"
+      "askAgentSwitchDescription": "在 Home Chat 中切換代理程式，也會變更機器人的預設代理程式。",
+      "providerModelDescription": "新聊天將使用此供應商。現有聊天和自動化將繼續使用各自儲存的供應商。"
     },
     "windowMaterial": {
       "description": "半透明終端機後方顯示的內容。需要重新啟動。",
@@ -24447,7 +24448,8 @@
         "seconds": "{{seconds}} 秒",
         "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒",
         "hoursMinutesSeconds": "{{hours}} 小時 {{minutes}} 分 {{seconds}} 秒"
-      }
+      },
+      "codexProviderMissing": "此聊天未綁定有效的 Codex 供應商，無法讀取歷史記錄。"
     },
     "tab": {
       "bar": {
@@ -26483,7 +26485,13 @@
         "agentCannotGenerateDictationCleanup": "代理程式「{{agent}}」不支援聽寫整理。支援的代理程式：{{agents}}，也可選擇「自訂命令」。",
         "agentAccountPrepareFailed": "無法準備所選代理程式帳戶來產生提交訊息。",
         "branchNameEmptyAfterSanitization": "產生的分支名稱在清理後為空白。",
-        "dictationReturnedNoText": "{{agent}} 未傳回任何文字。"
+        "dictationReturnedNoText": "{{agent}} 未傳回任何文字。",
+        "codexProviderUnavailable": "請在執行主機上選擇已啟用的第三方 Codex 供應商。",
+        "codexProviderWrongHost": "此 Codex 供應商屬於其他主機，請為目前的儲存庫重新選擇。",
+        "codexProviderArguments": "第三方 Codex 僅可指定模型、推理強度和服務層級。",
+        "codexProviderDirectLaunch": "請在支援第三方 Codex 的主機上直接啟動。",
+        "codexProviderLaunchFailed": "無法啟動第三方 Codex。請檢查執行主機上的供應商設定和 API 金鑰。",
+        "codexProviderOptions": "此 Codex 供應商不支援所選模型或選項。"
       },
       "enableSourceControlAi": "請在「設定 -> Git」中啟用原始碼控制 AI。",
       "chooseBaseBranch": "產生前請先選擇基礎分支。",
@@ -26822,7 +26830,8 @@
     "sessionAccountUnknown": "未知",
     "errors": {
       "runtimeHostsUnavailable": "無法使用執行環境主機。"
-    }
+    },
+    "codexProviderUnavailable": "此主機上的原 Codex 供應商無法使用。"
   },
   "common": {
     "new": "新增",
@@ -29269,7 +29278,8 @@
       "agentCommandMissing": "自動化代理程式未啟動；此主機無法執行其命令（{{missingCommandLine}}）。",
       "agentNoResultWithin6h": "{{agent}} 未在 6 小時內回報結果。請先開啟聊天，再重新執行。",
       "agentUnconfirmedAfterRestart": "Orca 重新啟動後，{{agent}} 無法確認此次執行。請先開啟其工作區，再重新執行。",
-      "agentStoppedReporting": "{{agent}} 已停止回報此次執行的結果。請先開啟聊天，再重新執行。"
+      "agentStoppedReporting": "{{agent}} 已停止回報此次執行的結果。請先開啟聊天，再重新執行。",
+      "codexProviderUnavailable": "執行主機上先前儲存的 Codex 供應商已移除、已停用，或與這項自動化工作不符。"
     },
     "extraAgentArgs": {
       "errors": {
@@ -29381,7 +29391,11 @@
     "webhooksOffScheduled": "僅按排程執行。託管事件無法使用。",
     "openConnectors": "開啟連接器",
     "hostUnreachable": "無法連線至 {{host}}。待其恢復後請再試一次。",
-    "once": "一次"
+    "once": "一次",
+    "codexProvider": {
+      "chooseOnHost": "請在執行主機上選擇已啟用的 Codex 供應商。",
+      "hostUpdate": "請更新執行主機上的 OrcaX，以使用第三方 Codex。"
+    }
   },
   "codeHost": {
     "errors": {
@@ -29883,7 +29897,8 @@
       "description": "{{name}} 的 Home Chat 將在 {{agent}} 上重新開始。目前的對話會保留在歷史記錄中。",
       "kept": "保留：靈魂、記憶、自動化、連接器",
       "notKept": "不保留：目前的對話",
-      "action": "切換到 {{agent}}"
+      "action": "切換到 {{agent}}",
+      "providerDescription": "與 {{name}} 的新聊天將使用 {{agent}}。現有聊天和自動化將繼續使用各自儲存的供應商。"
     },
     "avatar": {
       "intake": {
@@ -29915,7 +29930,8 @@
         "failed": "{{agent}} 無法產生圖片。請再試一次。",
         "face": "產生圖片",
         "agent": "使用 {{agent}} 產生",
-        "needsAgent": "需要登入 Codex 或 Grok。"
+        "needsAgent": "需要登入 Codex 或 Grok。",
+        "chooseAgent": "選擇代理程式"
       }
     },
     "linear": {
@@ -30565,7 +30581,8 @@
         "noAgents": "無代理程式",
         "noAgentsAvailable": "沒有可用的代理程式",
         "pictureLoading": "正在載入圖片…",
-        "updateOrca": "更新 Orca"
+        "updateOrca": "更新 Orca",
+        "codexProvider": "請在此主機上選擇已啟用的 Codex 供應商。"
       },
       "parts": {
         "olderHost": "{{host}} 需要更新 Orca，才能新增技能和排程",
@@ -32741,7 +32758,8 @@
     "homeAgentSwitch": {
       "title": "要將 {{name}} 切換到 {{agent}} 嗎？",
       "action": "切換到 {{agent}}",
-      "body": "此聊天、新聊天和自動化將使用 {{agent}}。其他聊天不會變更。"
+      "body": "此聊天、新聊天和自動化將使用 {{agent}}。其他聊天不會變更。",
+      "providerBody": "目前聊天和新聊天將使用 {{agent}}。其他聊天和現有自動化將繼續使用各自儲存的供應商。"
     },
     "followUpsChangeNotice": {
       "title": "新變化：機器人會更早讀取訊息",
@@ -32870,7 +32888,13 @@
     "fewerModels": "收合更多模型",
     "openIn": "開啟方式",
     "surfaceChat": "聊天",
-    "surfaceTerminal": "終端機"
+    "surfaceTerminal": "終端機",
+    "codexProvider": "供應商",
+    "chooseCodexProvider": "選擇供應商",
+    "noCodexProviders": "請在此主機的「代理程式」設定中新增供應商。",
+    "codexProviderUnavailable": "此供應商不可用，請選擇其他供應商。",
+    "codexProviderDefaultRequired": "請在此主機的「代理程式」設定中選擇預設 Codex 供應商。",
+    "codexProviderHostUpdate": "請更新工作區主機上的 OrcaX 以使用第三方 Codex。"
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} 正在控制一個瀏覽器分頁",
@@ -33804,5 +33828,142 @@
   "forms": {
     "required": "此欄位為必填。",
     "port": "請輸入 1 到 65535 之間的連接埠號碼。"
+  },
+  "agents": {
+    "thirdPartyCodex": "第三方 Codex"
+  },
+  "codexProviders": {
+    "envExample": "PROVIDER_API_KEY",
+    "urlExample": "https://api.example.com/v1",
+    "title": "Codex 供應商",
+    "add": "新增供應商",
+    "edit": "編輯",
+    "remove": "移除",
+    "local": "本機",
+    "default": "預設",
+    "makeDefault": "設為預設",
+    "enabled": "啟用 {{name}}",
+    "editTitle": "編輯 Codex 供應商",
+    "confirm": "移除 {{name}}？",
+    "removeInfo": "移除後會刪除已儲存的憑證並停止新的執行。此主機將保留供應商目錄和唯讀歷史記錄，現有任務仍綁定原供應商。",
+    "empty": "新增支援 Responses API 的供應商，即可使用第三方 Codex。每個供應商在此主機上都有獨立的憑證和歷史記錄。",
+    "host": "憑證和工作階段儲存在 {{host}} 上。請只填寫你信任的 Responses API 網址。",
+    "disabled": "請先啟用此供應商，再測試連線或匯入模型。",
+    "name": "供應商名稱",
+    "url": "API 基礎網址",
+    "fixed": "如需更換網址，請新增新的供應商，以保護現有工作階段和憑證。",
+    "byEnv": "從主機環境變數讀取 API 金鑰",
+    "variable": "環境變數名",
+    "key": "API 金鑰",
+    "replace": "已儲存金鑰，留空可保留原金鑰",
+    "secure": "API 金鑰，在主機上加密儲存",
+    "defaultModel": "預設模型 ID",
+    "models": "模型 ID，每行一個",
+    "import": "匯入模型",
+    "sharing": "個人指令和技能",
+    "instructions": "共用我的個人 AGENTS.md",
+    "skills": "共用我的個人技能",
+    "shareWarning": "共用的指令和技能可能會傳送給此供應商。工作階段和憑證仍保持獨立。",
+    "providerId": "供應商 ID",
+    "directory": "查看供應商目錄",
+    "wait": "正在等待主機回應…",
+    "test": "測試連線",
+    "imported": "已獲取 {{count}} 個模型。請核對列表後儲存。",
+    "connected": "此模型已成功回應 Responses API 請求。",
+    "keyRequired": "請輸入 API 金鑰或選擇主機環境變數。",
+    "failed": "無法更新 Codex 供應商。",
+    "updateHost": "請重新連線或更新執行主機以管理 Codex 供應商。",
+    "ssh": "請透過 OrcaX Server 連線此主機，以安全地管理供應商。",
+    "capabilities": "推理強度和服務層級",
+    "model": "模型",
+    "effort": "支援的推理強度",
+    "defaultEffort": "預設推理強度",
+    "autoEffort": "使用模型預設值",
+    "tiers": "支援的服務層級",
+    "errors": {
+      "invalidUrl": "請使用 HTTPS 網址或本機回環 HTTP 網址，移除憑證、查詢參數和片段。",
+      "invalidId": "Codex 供應商 ID 無效。",
+      "invalidKeyEnv": "請為此供應商的 API 金鑰使用專用環境變數。",
+      "invalidSettings": "Codex 供應商設定無效。",
+      "invalidName": "請輸入不超過 64 個字元的 Codex 供應商名稱。",
+      "invalidModels": "請輸入有效且不重復的 Codex 模型 ID。",
+      "invalidCapabilities": "Codex 模型能力設定無效。",
+      "invalidList": "Codex 供應商列表無效。",
+      "duplicate": "Codex 供應商的 ID 和名稱必須唯一。",
+      "addressChanged": "如需使用其他 API 基礎網址，請新增新的 Codex 供應商。",
+      "invalidDefault": "請選擇已啟用的 Codex 供應商作為預設值。",
+      "unavailable": "綁定的 Codex 供應商在此主機上不可用或已停用。",
+      "modelUnavailable": "此 Codex 供應商不支援所選模型。",
+      "invalidKey": "請在執行主機上提供有效的供應商 API 金鑰。",
+      "keyConflict": "儲存金鑰前，請先取消使用 API 金鑰環境變數。",
+      "storeUnavailable": "此主機無法使用安全儲存，請透過環境變數提供 API 金鑰。",
+      "encryptFailed": "無法加密 Codex 供應商的 API 金鑰。",
+      "keyMissing": "請在執行主機上為此 Codex 供應商儲存 API 金鑰。",
+      "decryptFailed": "無法讀取已儲存的 Codex 供應商金鑰，請在此主機上重新儲存。",
+      "unsafeResponse": "Codex 供應商的回應存在安全風險。",
+      "relayUnavailable": "無法在此主機上連線 Codex 供應商。",
+      "relayFailed": "向 Codex 供應商傳送請求失敗。",
+      "invalidRoot": "OrcaX 資料目錄無效。",
+      "unsafeDirectory": "Codex 供應商目錄存在安全風險。",
+      "unsafeFile": "Codex 供應商檔案存在安全風險。",
+      "fileChanged": "讀取期間 Codex 供應商檔案發生了變化。",
+      "instructionsConflict": "此供應商已有獨立的 AGENTS.md。更改共用設定前請先備份。",
+      "instructionsChanged": "啟動期間 Codex 供應商指令發生了變化，請再試一次。",
+      "unexpectedSkills": "此供應商的共用技能目錄包含意外檔案。",
+      "unsafeSkills": "此供應商的共用技能目錄包含意外連結。",
+      "noModels": "Codex 供應商未傳回可用的模型 ID。",
+      "keyRejected": "Codex 供應商拒絕了此 API 金鑰。",
+      "requestRejected": "Codex 供應商拒絕了請求，請檢查 API 基礎網址和模型。",
+      "invalidCatalog": "無法讀取 Codex 供應商傳回的模型列表。",
+      "invalidModel": "請選擇有效的 Codex 供應商模型。",
+      "invalidResponse": "Codex 供應商沒有傳回有效的 Responses API 結果。",
+      "unreachable": "無法存取 Codex 供應商，請檢查 API 基礎網址和網路連線。",
+      "redirected": "Codex 供應商重定向了請求，請使用最終的 API 基礎網址。",
+      "unsafeHome": "Codex 供應商目錄中有意外的憑證或連結資料。",
+      "unsafeConfig": "托管的 Codex 供應商設定無效或包含外部整合。",
+      "configChanged": "啟動期間 Codex 供應商設定發生了變化，請再試一次。",
+      "invalidWorkspace": "Codex 供應商的受信任工作區路徑無效。",
+      "saveUnavailable": "執行主機無法儲存供應商設定。",
+      "stale": "主機上的供應商設定已變更，請重新載入。"
+    },
+    "terminal": {
+      "startFailed": "無法啟動獨立的 Codex 終端機。",
+      "invalidLaunch": "第三方 Codex 的終端機啟動參數無效。",
+      "differentProvider": "當前終端機綁定了其他 Codex 供應商。",
+      "resumeDenied": "無法安全地恢復已儲存的第三方 Codex 工作階段。",
+      "unsupportedHost": "請在支援 Codex 供應商的主機上啟動第三方 Codex。",
+      "pluginOverride": "外掛程式無法更改第三方 Codex 的啟動設定。",
+      "isolationUnavailable": "此終端機主機無法隔離第三方 Codex 的執行環境。",
+      "directLaunchRequired": "請在執行主機的終端機中直接啟動第三方 Codex。",
+      "missingExecutable": "請在執行主機上安裝 Codex 並使用設定的可執行檔案。",
+      "unsupportedExecutable": "請安裝原生 Codex 可執行檔案或受支援的 Node.js 啟動指令碼。",
+      "isolationCheckFailed": "無法在此主機上驗證 Codex 終端機的隔離狀態。",
+      "unsafeCommand": "請使用 Codex 可執行檔案和第三方 Codex 支援的終端機選項。",
+      "sessionMismatch": "Codex 命令與已儲存的工作階段不匹配。",
+      "bindingMismatch": "已儲存的 Codex 供應商與此終端機不匹配。",
+      "missingBinding": "此終端機需要原先綁定的 Codex 供應商。",
+      "unexpectedBinding": "只有第三方 Codex 可以選擇 Codex 供應商。",
+      "invalidServiceTier": "服務層級設定無效。",
+      "invalidBinding": "Codex 供應商綁定無效。"
+    },
+    "desktop": "請透過 OrcaX 桌面應用程式管理此主機上的供應商。",
+    "worker": {
+      "unsupported": "請更新執行主機上的 OrcaX，以啟動第三方 Codex 工作代理程式。",
+      "missing": "請在執行主機上選擇已啟用的 Codex 供應商，或設定預設供應商。",
+      "selector": "請使用 ID 或唯一名稱選擇執行主機上已啟用的 Codex 供應商。",
+      "mismatch": "此工作代理程式需要在同一執行主機上使用原來的 Codex 供應商。",
+      "invalidAgent": "--codex-provider 需搭配 --agent codex-third-party 使用，且不能與 --terminal 同時使用。",
+      "model": "請選擇目前 Codex 供應商提供的模型。",
+      "effort": "請選擇此 Codex 供應商和模型支援的推理強度。",
+      "signIn": "請檢查執行主機上的第三方 Codex 供應商憑證。",
+      "unverified": "執行主機未確認所選的 Codex 供應商。",
+      "sourceChanged": "此工作代理程式的對話與記錄的供應商不再相符。",
+      "listSummary": "列出工作主機上已啟用的第三方 Codex 供應商及其預設模型",
+      "defaultLabel": "預設",
+      "agentHelp": "--agent 接受工作主機上已啟用的 Orca 代理程式 ID，例如 claude、codex、codex-third-party、copilot、cursor、antigravity、dsh、muse、zcode、opencode 或 opencode2。",
+      "providerHelp": "使用 --agent codex-third-party --codex-provider <ID 或唯一名稱> 選擇已設定的供應商。使用相同的 --on 參數執行 orca orchestration codex-providers 查看清單。新增時省略供應商將使用執行主機的預設值。再試一次時必須使用原主機和供應商。使用官方 codex 時請省略 --codex-provider。",
+      "modelHelp": "第三方 Codex 預設使用供應商的模型，也可用 --model 選擇其他已設定的模型。請為 --effort 指定所選模型支援的推理強度。",
+      "missingTerminal": "請在 Codex 的 shell_environment_policy 中保留 ORCA_TERMINAL_HANDLE，然後從 OrcaX 使用原供應商重新啟動同一代理程式。"
+    }
   }
 }

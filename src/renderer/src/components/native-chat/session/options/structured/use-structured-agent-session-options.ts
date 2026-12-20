@@ -1,4 +1,5 @@
 import { useNativeChatPaneLifetimeEffect } from '../../../pane/ownership/native-chat-pane-lifetime'
+import { agentDestinationKey } from '../../../../../../../shared/agent-launch/catalog/agent-destination'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import {
   structuredAgentSteerInterrupts,
@@ -33,16 +34,21 @@ import {
 } from '@/lib/agent-session/launch/structured-agent-session-launch-options'
 
 export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOptionsArgs) {
-  const { agent, fence, launch, providerVisible, sessionId, transportEnabled, turnId } = args
+  const { agent, codexProviderId, fence, providerVisible, sessionId, transportEnabled, turnId } =
+    args
   const environmentId = args.target.kind === 'environment' ? args.target.environmentId : null
   const target = useMemo(() => runtimeTargetForOwnerEnvironment(environmentId), [environmentId])
   const hostAgent = useHostStructuredAgent(target, agent)
   const capturePresentation = args.capturePresentation
   const providerStarting = args.providerStarting ?? false
-  const matchingLaunch =
-    args.launch && (!args.launch.agent || args.launch.agent === agent) ? args.launch : undefined
-  const newLaunch = matchingLaunch?.kind === 'new'
-  const launchSeedOptions = matchingLaunch?.seedOptions
+  const launch =
+    args.launch &&
+    (!args.launch.agent ||
+      (args.launch.agent === agent && args.launch.codexProviderId === codexProviderId))
+      ? args.launch
+      : undefined
+  const newLaunch = launch?.kind === 'new'
+  const launchSeedOptions = launch?.seedOptions
   const optionCatalog = useMemo(() => structuredAgentSessionSeedCatalog(agent), [agent])
   const {
     optionView,
@@ -61,7 +67,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
   } = useStructuredAgentSessionOptionState({
     ...args,
     optionCatalog,
-    identity: `${agent}:${sessionId}`,
+    identity: `${agentDestinationKey(agent, codexProviderId)}:${sessionId}`,
     fence,
     sessionId,
     target,
@@ -101,6 +107,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
   const modelOption = optionSnapshot.find((row) => row.id === 'model')
   const hostCatalog = useHostModelCatalogUpgrade({
     agent,
+    codexProviderId,
     selectedModel: modelOption?.kind.type === 'select' ? modelOption.kind.currentValue : undefined,
     sessionId,
     target,

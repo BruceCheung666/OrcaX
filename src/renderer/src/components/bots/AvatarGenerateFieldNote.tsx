@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // The Generate description field's agent switcher and error note, with Sign in shortcuts.
 import React from 'react'
 import { ChevronDown, CircleAlert } from 'lucide-react'
@@ -6,6 +8,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -15,7 +20,7 @@ import { getUsageProviderAccountsSectionId } from '@/components/status-bar/usage
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { ownBotHost } from '@/lib/bot-hosts'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import type {
   AvatarGenerationFailure,
   AvatarImageAgent,
@@ -23,21 +28,23 @@ import type {
 } from '../../../../shared/avatar-generation/avatar-generation-contract'
 
 export function openAvatarAgentSignInSettings(agent: AvatarImageAgent): void {
+  if (agent === THIRD_PARTY_CODEX) {
+    return
+  }
   const host = ownBotHost().target
   if (agent === 'antigravity') {
     openAntigravitySignInSettings(host)
     return
   }
   const sectionId = getUsageProviderAccountsSectionId(agent)
-  const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
-  openSettingsTarget({
+  appStoreActions.openSettingsTarget({
     pane: 'accounts',
     repoId: null,
     hostScope: host,
     intent: 'native-accounts',
     ...(sectionId ? { sectionId } : {})
   })
-  openSettingsPage()
+  appStoreActions.openSettingsPage()
 }
 
 function useFailureMessage(): (failure: AvatarGenerationFailure, agent: string) => string {
@@ -119,6 +126,7 @@ function SignedOutAgentRow({
 export function AvatarGenerateAgentMenu({
   agent,
   agents,
+  codexProviderId,
   disabled,
   onSelectAgent,
   onSignIn
@@ -126,15 +134,24 @@ export function AvatarGenerateAgentMenu({
   agent: AvatarImageAgent | null
   agents: readonly AvatarImageAgentStatus[]
   disabled: boolean
-  onSelectAgent: (agent: AvatarImageAgent) => void
+  codexProviderId?: string
+  onSelectAgent: (agent: AvatarImageAgent, codexProviderId?: string) => void
   onSignIn: (agent: AvatarImageAgent) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const providers =
+    useAppStoreKey('settings', (settings) => settings?.codexProviders)?.filter(
+      (row) => row.enabled
+    ) ?? []
   if (agents.length === 0) {
     return <span />
   }
   // One ready agent needs no choice; one signed-out agent gets a direct regular Sign in button.
-  if (agents.length < 2) {
+  if (
+    agents.length < 2 &&
+    agents[0].agent !== THIRD_PARTY_CODEX &&
+    (agent || agents[0].status === 'signed-out')
+  ) {
     if (agent) {
       return <span />
     }
@@ -156,7 +173,11 @@ export function AvatarGenerateAgentMenu({
       </Button>
     )
   }
-  const label = agent ? getAgentLabel(agent) : null
+  const label = agent
+    ? [getAgentLabel(agent), providers.find((row) => row.id === codexProviderId)?.name]
+        .filter(Boolean)
+        .join(' · ')
+    : null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -188,7 +209,11 @@ export function AvatarGenerateAgentMenu({
             disabled={disabled}
             className="ml-1 min-w-0 shrink"
           >
-            <span className="truncate">{t('bots.avatar.generate.signIn', 'Sign in')}</span>
+            <span className="truncate">
+              {agents.some((row) => row.status === 'ready')
+                ? t('bots.avatar.generate.chooseAgent', 'Choose agent')
+                : t('bots.avatar.generate.signIn', 'Sign in')}
+            </span>
             <ChevronDown className="size-3 shrink-0 opacity-70" />
           </Button>
         )}
@@ -196,6 +221,30 @@ export function AvatarGenerateAgentMenu({
       <DropdownMenuContent align="start" className="min-w-44">
         {agents.map((entry) => {
           const entryLabel = getAgentLabel(entry.agent)
+          if (entry.agent === THIRD_PARTY_CODEX) {
+            return (
+              <DropdownMenuSub key={entry.agent}>
+                <DropdownMenuSubTrigger>
+                  <AgentIconLabel
+                    icon={<AgentIcon agent={entry.agent} size={14} />}
+                    label={entryLabel}
+                  />
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {providers.map((row) => (
+                    <DropdownMenuItem
+                      key={row.id}
+                      data-current={row.id === codexProviderId ? 'true' : undefined}
+                      aria-current={row.id === codexProviderId ? 'true' : undefined}
+                      onSelect={() => onSelectAgent(THIRD_PARTY_CODEX, row.id)}
+                    >
+                      {row.name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )
+          }
           if (entry.status === 'signed-out') {
             return (
               <SignedOutAgentRow

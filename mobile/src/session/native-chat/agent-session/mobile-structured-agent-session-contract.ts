@@ -1,3 +1,4 @@
+import type { CodexProvidersSettings } from '../../../../../src/shared/agent-accounts/codex/codex-providers'
 import type { MobileComposerWriter } from '../composer/drafts/mobile-native-chat-draft-store'
 import type { MobileSessionItemLink } from '../../mobile-session-item-target'
 import type { AgentSessionSlashCommand } from '../../../../../src/shared/agent-session/agent-session-wire'
@@ -46,8 +47,12 @@ import type { MobileStructuredAsyncQuestionSkip } from './use-mobile-structured-
 type HarnessSwitchOptions = Readonly<Record<string, string>>
 export type MobileStructuredHarnessSwitch = {
   activeAgent: string | null
+  activeCodexProviderId?: string
+  selectedCodexProviderId?: string
+  queuedCodexProviderId?: string
   pendingSwitch: {
     agent: string
+    codexProviderId?: string
     model?: string
     effort?: string
     fastMode?: string
@@ -61,7 +66,13 @@ export type MobileStructuredHarnessSwitch = {
   pickedTargetSelection?: StructuredAgentSessionTargetSelection
   targetModelLabel?: string
   unavailableReason: MobileHarnessSwitchUnavailableReason | null
-  switchTo: (a: string, o?: HarnessSwitchOptions, m?: string, p?: string) => Promise<boolean>
+  switchTo: (
+    a: string,
+    o?: HarnessSwitchOptions,
+    m?: string,
+    p?: string,
+    codexProviderId?: string
+  ) => Promise<boolean>
   cancelSwitch: () => Promise<boolean>
 }
 
@@ -127,6 +138,7 @@ export type StructuredMobileSession = Omit<
   }
 
 export type MobileStructuredAgentSessionArgs = {
+  providerSettings?: CodexProvidersSettings
   botChat?: boolean
   itemLink?: MobileSessionItemLink
   client: RpcClient | null
@@ -145,6 +157,7 @@ export type MobileStructuredAgentSessionArgs = {
   hostAppVersion?: string | null
   clientAppVersion?: string | null
   agent: string | null
+  codexProviderId?: string
   /** What the session reported for its `/` menu; undefined until read or on an older host. */
   onCommandsChanged?: () => void
   sessionCommands?: readonly AgentSessionSlashCommand[]

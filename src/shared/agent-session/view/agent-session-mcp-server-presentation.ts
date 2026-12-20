@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../agent-launch/catalog/agent-destination'
 import type {
   AgentSessionMcpServer,
   AgentSessionMcpSignIn
@@ -112,7 +113,7 @@ export function withOrcaMcpProblems(
   return servers.map((server) => {
     const problem = server.orca && server.status === 'not-started' && problems[server.orca.id]
     // Orca's own sign-in state is the truth for a server it signs in to, as in its settings.
-    const notTheirs = server.orca?.signsIn || (agent !== 'claude' && agent !== 'codex')
+    const notTheirs = server.orca?.signsIn || (agent !== 'claude' && !isCodexAgent(agent))
     return !problem || problem.kind === 'unconfirmed' || (problem.kind === 'sign-in' && notTheirs)
       ? server
       : { ...server, status: problem.kind === 'sign-in' ? 'needs-auth' : 'failed' }

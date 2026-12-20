@@ -1,4 +1,13 @@
+import { pendingCreationChatAgent } from './pending-worktree-chat-destination'
+export {
+  pendingCreationChatAgent,
+  pendingCreationChatOptions,
+  pendingCreationChatTarget,
+  pendingCreationCodexProviderId
+} from './pending-worktree-chat-destination'
 import type { WorkspacePlan } from '../../../../../shared/workspace/workspace'
+import type { StructuredAgentSessionTargetSelection } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+
 import type { LaunchAgentStartupPromptPlan } from '@/lib/agent-session/launch/prompt/launch-agent-startup-prompt-plan'
 import type { agentPickerLaunchInputs } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -93,6 +102,7 @@ export type WorktreeCreationRequest = {
   linkedPR?: number
   pushTarget?: GitPushTarget
   agent: TuiAgent | null
+  codexProviderId?: string
   /** Renderer-owned route decision captured at submit time and reused on retry. */
   agentLaunchRoute?: AgentLaunchRoute
   launchInputs?: ReturnType<typeof agentPickerLaunchInputs>
@@ -162,12 +172,14 @@ export type PendingVmEnvironmentCheck = {
 export type PendingQueuedChatMessage = {
   id: string
   text: string
+  targetSelection?: StructuredAgentSessionTargetSelection
   attachments?: readonly NativeChatComposerDraftImage[]
   skills?: readonly AgentJournalSkillRef[]
 }
 
 export type PendingCreationChatLaunchPick = {
   agent: TuiAgent
+  codexProviderId?: string
   options?: Readonly<Record<string, string>>
 }
 
@@ -242,23 +254,6 @@ export function withPendingChatInput(
   // The draft prompt was seeded into the pending composer, whose draft the launch moves over.
   const { launchDraftPrompt: _seeded, ...rest } = request
   return { ...rest, quickPrompt: held ?? '', promptDelivery: 'auto-submit' }
-}
-
-/** Effective agent for a pending native chat creation, following any pre-launch harness pick. */
-export function pendingCreationChatAgent(
-  entry: Pick<PendingWorktreeCreation, 'chatLaunchPick' | 'request'> | undefined
-): TuiAgent | null {
-  return entry?.chatLaunchPick?.agent ?? entry?.request.agent ?? null
-}
-
-/** Effective chat session options for a pending native chat creation. */
-export function pendingCreationChatOptions(
-  entry: Pick<PendingWorktreeCreation, 'chatLaunchPick' | 'request'> | undefined
-): Readonly<Record<string, string>> | undefined {
-  return entry?.chatLaunchPick
-    ? entry.chatLaunchPick.options
-    : (entry?.request.launchInputs?.chatSessionOptions ??
-        entry?.request.launchInputs?.sessionOptions)
 }
 
 /** True when this creation ends in a native chat, so its pending surface is the chat itself. */

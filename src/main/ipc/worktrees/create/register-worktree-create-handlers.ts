@@ -20,6 +20,11 @@ import { notifyWorktreesChanged } from '../worktree-change-notifications'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
 import { adoptProvisionedRootSshCheckout } from '../../../workspaces/catalog/provisioned-root-ssh-adoption'
 import { normalizeLinkedWorkItemFields } from '../ipc-context-schemas'
+import { runDesktopCodexSetup } from './codex-workspace-setup'
+import {
+  CODEX_SETUP_FAILED,
+  needsCodexSetup
+} from '../../../runtime/workspaces/startup/codex-workspace-setup'
 import { createFolderWorkspace } from './folder-workspace-creation'
 import { findExactRepoOwner, isCapturedRepoCurrent } from '../listing/worktree-host-ownership'
 import { requireWorktreeCreateRoute } from '../../../workspaces/creation/worktree-create-execution-host-route'
@@ -132,6 +137,16 @@ export function registerWorktreeCreateHandlers(
             if (isFolderRepo(repo) || plan) {
               // Folder creation registers metadata; its setup prep checks ownership itself.
               result = await createFolderWorkspace(createArgs, repo, store, plan)
+              if (result.setup && needsCodexSetup(createArgs.createdWithAgent, result.setup)) {
+                const started = await runDesktopCodexSetup(runtime, result.worktree, result.setup, {
+                  wslUserAct: true
+                })
+                delete result.setup
+                if (!started) {
+                  result.startupTerminal = { spawned: false }
+                  result.warning = [result.warning, CODEX_SETUP_FAILED].filter(Boolean).join(' ')
+                }
+              }
             } else {
               // Resolve executionHostId-only SSH ownership before any local Git operation.
               const createRoute = requireWorktreeCreateRoute(repo)

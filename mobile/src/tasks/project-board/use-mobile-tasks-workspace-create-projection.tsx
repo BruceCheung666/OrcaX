@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { useMobileTasksWorkspaceAgentPolicy } from '../workspace-creation/use-mobile-tasks-workspace-agent-policy'
 import type { ProjectMetadataLoadingModel } from './use-mobile-tasks-project-metadata-loading'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { BaseRefSearchResult } from '../../../../src/shared/repository/repo-types'
@@ -140,20 +142,28 @@ export function useMobileTasksWorkspaceCreateProjection(model: ProjectMetadataLo
     !workspaceSparseDraftError &&
     workspaceSparseDraftParsed !== null
 
+  const workspaceAgentPolicy = useMobileTasksWorkspaceAgentPolicy(
+    model.client,
+    workspaceCreateTargetRepo,
+    runtimeTaskSettings,
+    model.hostCapabilities
+  )
   const workspaceAgentOptions = useMemo<PickerOption<WorkspaceAgentChoice>[]>(() => {
     const kept = workspaceAgent && workspaceAgent !== 'blank' ? workspaceAgent : null
     const agents = listedAgentIds({
       detected: workspaceDetectedAgentIds,
-      disabled: runtimeTaskSettings.disabledTuiAgents,
+      disabled: workspaceAgentPolicy.settings.disabledTuiAgents,
       kept
     })
     return [
-      ...agents.map((agent) => ({
-        value: agent,
-        label: workspaceAgentLabel(t, agent),
-        subtitle: agent,
-        renderIcon: () => <MobileAgentIcon agentId={workspaceAgentIconId(agent)} size={18} />
-      })),
+      ...agents
+        .filter((agent) => agent !== THIRD_PARTY_CODEX || workspaceAgentPolicy.supportsProviders)
+        .map((agent) => ({
+          value: agent,
+          label: workspaceAgentLabel(t, agent),
+          subtitle: agent,
+          renderIcon: () => <MobileAgentIcon agentId={workspaceAgentIconId(agent)} size={18} />
+        })),
       {
         value: 'blank' as const,
         label: workspaceAgentLabel(t, 'blank'),
@@ -161,7 +171,13 @@ export function useMobileTasksWorkspaceCreateProjection(model: ProjectMetadataLo
         renderIcon: () => <MobileAgentIcon agentId="__blank__" size={18} />
       }
     ]
-  }, [runtimeTaskSettings.disabledTuiAgents, t, workspaceAgent, workspaceDetectedAgentIds])
+  }, [
+    workspaceAgentPolicy.settings.disabledTuiAgents,
+    workspaceAgentPolicy.supportsProviders,
+    t,
+    workspaceAgent,
+    workspaceDetectedAgentIds
+  ])
   const openWorkspaceCreate = useCallback((item: ActionableTaskItem, repoIdOverride?: string) => {
     const suggestedName = taskWorkspaceSuggestedName(item)
     setWorkspaceCreateDraft({ item, ...(repoIdOverride ? { repoIdOverride } : {}) })
@@ -255,6 +271,7 @@ export function useMobileTasksWorkspaceCreateProjection(model: ProjectMetadataLo
     workspaceSparseDraftName,
     workspaceSparseDraftError,
     canSaveWorkspaceSparseDraft,
+    workspaceAgentPolicy,
     workspaceAgentOptions,
     openWorkspaceCreate,
     handleWorkspaceNameDraftChange,

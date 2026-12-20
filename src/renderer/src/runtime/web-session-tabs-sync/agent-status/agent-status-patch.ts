@@ -106,8 +106,10 @@ export function buildMirroredAgentStatusPatch(
     if (!hostEntry) {
       continue
     }
-    const existing =
+    const previous =
       nextByPaneKey.get(hostEntry.paneKey) ?? state.agentStatusByPaneKey.get(hostEntry.paneKey)
+    // A fresher client row cannot supply a different provider's conversation.
+    const existing = previous?.codexProviderId === hostEntry.codexProviderId ? previous : undefined
     const entry = withMirroredEvidenceReceipt(
       hostEntry.connectionId === undefined
         ? { ...hostEntry, connectionId: environmentId }

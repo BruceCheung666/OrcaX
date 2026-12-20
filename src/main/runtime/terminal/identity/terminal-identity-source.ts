@@ -125,6 +125,14 @@ export class TerminalIdentitySource {
   }
 
   setPtyIncarnationId(record: RuntimePtyWorktreeRecord, value: string | null): void {
+    if (record.codexProviderId && record.incarnationId && value && record.incarnationId !== value) {
+      record.codexProviderId = undefined
+      record.launchAgent = null
+      record.launchCommandAgent = null
+      record.foregroundAgent = null
+      record.launchConfig = null
+      this.setPtyLaunchIdentity(record, null, null)
+    }
     retireReplacedLaunch(record, value)
     this.setPtyField(record, 'incarnationId', value, record.ptyId)
   }

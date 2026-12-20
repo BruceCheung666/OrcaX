@@ -141,6 +141,7 @@ async function launchWorkerAgent(
   startupPrompt: string | undefined
 ): Promise<WorkerAgentPlacement> {
   const agent = requireAgent(args.agent)
+  const codexProviderId = args.launch.receipt.effective?.codexProviderId
   let created: Awaited<ReturnType<typeof createWorkerWorktree>> | undefined
   let structuredSession: WorkerStructuredSession | null = null
   let terminalCreation: RuntimeTerminalCreate | undefined
@@ -154,6 +155,7 @@ async function launchWorkerAgent(
       runtime: args.runtime,
       intent: {
         agent,
+        ...(codexProviderId ? { codexProviderId } : {}),
         // The worker's own factory builds the create from the dispatch, so the target carries none.
         target: existing
           ? { kind: 'existing', worktree: existing.id }
@@ -178,7 +180,12 @@ async function launchWorkerAgent(
             tabId: shell.tabId
           })
         },
-        createWorktree: async ({ startupAgent, promisedAgentChat, onWorkspaceCreated }) => {
+        createWorktree: async ({
+          startupAgent,
+          codexProviderId: startupProviderId,
+          promisedAgentChat,
+          onWorkspaceCreated
+        }) => {
           created = await createWorkerWorktree({
             runtime: args.runtime,
             db: args.db,
@@ -191,6 +198,7 @@ async function launchWorkerAgent(
             },
             params: args.params,
             agent,
+            ...(startupProviderId ? { codexProviderId: startupProviderId } : {}),
             // The executor withholds the startup agent exactly when the worker is to be a session.
             withAgentTerminal: startupAgent !== undefined,
             promisedAgentChat,

@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { MobileCodexProviderPicker } from '../../agents/MobileCodexProviderPicker'
+import { mobileDestinationLabel } from '../../agents/mobile-codex-providers'
 import { branchRefLabel } from '../../../../src/shared/git/refs/branch-ref-label'
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
@@ -42,6 +45,8 @@ export function renderMobileTasksWorkspaceCreateDrawer(
     t,
     taskUiReady,
     workspaceAgentDetectionPending,
+    workspaceAgentPolicy,
+    workspaceProvider,
     workspaceBaseBranch,
     workspaceBranchAutoName,
     workspaceBranchNameOverride,
@@ -64,7 +69,12 @@ export function renderMobileTasksWorkspaceCreateDrawer(
     ? t('tasks.workspaceCreateDrawer.connectFirst', 'Connect repository first')
     : workspaceAgentDetectionPending
       ? t('tasks.workspaceCreateDrawer.detectingAgents', 'Detecting agents...')
-      : workspaceAgentLabel(t, resolvedWorkspaceAgent)
+      : mobileDestinationLabel(
+          resolvedWorkspaceAgent,
+          workspaceAgentLabel(t, resolvedWorkspaceAgent),
+          workspaceProvider.codexProviderId,
+          workspaceAgentPolicy.settings
+        )
   const creating = workspaceCreateDraft != null && creatingKey === workspaceCreateDraft.item.key
   return (
     <BottomDrawer
@@ -118,6 +128,16 @@ export function renderMobileTasksWorkspaceCreateDrawer(
               accessibilityLabel={`${agentTitle}, ${agentValue}`}
             />
           </ListGroup>
+          {resolvedWorkspaceAgent === THIRD_PARTY_CODEX &&
+          !workspaceAgentDetectionPending &&
+          !workspaceCreateRequiresSshConnection ? (
+            <MobileCodexProviderPicker
+              settings={workspaceAgentPolicy.supportsProviders ? workspaceAgentPolicy.settings : {}}
+              selected={workspaceProvider.codexProviderId}
+              onSelect={workspaceProvider.select}
+              disabled={creating}
+            />
+          ) : null}
 
           {workspaceCreateTargetConnectionId ? (
             <NewWorkspaceSshConnectionField
@@ -194,7 +214,11 @@ export function renderMobileTasksWorkspaceCreateDrawer(
               disabled={
                 !workspaceCreateTargetRepo ||
                 workspaceCreateRequiresSshConnection ||
-                workspaceAgentDetectionPending
+                workspaceAgentDetectionPending ||
+                (resolvedWorkspaceAgent === THIRD_PARTY_CODEX &&
+                  (!workspaceProvider.available ||
+                    !workspaceAgentPolicy.supportsProviders ||
+                    !model.workspaceDetectedAgentIds?.has(THIRD_PARTY_CODEX)))
               }
               onPress={() => {
                 void createWorkspace(
@@ -209,7 +233,10 @@ export function renderMobileTasksWorkspaceCreateDrawer(
                     workspaceNameDraft.trim() === workspaceBranchAutoName
                     ? workspaceBranchNameOverride
                     : undefined,
-                  undefined
+                  undefined,
+                  undefined,
+                  workspaceProvider.codexProviderId,
+                  model.providerHostKey ?? undefined
                 )
               }}
             />

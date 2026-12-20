@@ -5564,7 +5564,13 @@
       "agentCannotGenerateDictationCleanup": "智能体“{{agent}}”不支持听写整理，支持的智能体：{{agents}}，或选择“自定义命令”",
       "agentAccountPrepareFailed": "无法为提交信息生成准备所选的智能体账号。",
       "branchNameEmptyAfterSanitization": "生成的分支名称在清理后为空。",
-      "dictationReturnedNoText": "{{agent}} 未返回任何文本。"
+      "dictationReturnedNoText": "{{agent}} 未返回任何文本。",
+      "codexProviderUnavailable": "请在执行主机上选择已启用的第三方 Codex 供应商。",
+      "codexProviderWrongHost": "此 Codex 供应商属于其他主机，请为当前仓库重新选择。",
+      "codexProviderArguments": "第三方 Codex 仅可指定模型、推理强度和服务层级。",
+      "codexProviderDirectLaunch": "请在支持第三方 Codex 的主机上直接启动。",
+      "codexProviderLaunchFailed": "无法启动第三方 Codex。请检查执行主机上的供应商设置和 API 密钥。",
+      "codexProviderOptions": "此 Codex 供应商不支持所选模型或选项。"
     },
     "useMobileCommitFailureRecovery": {
       "launchFailed": "启动智能体失败"
@@ -6782,7 +6788,8 @@
       "agentCommandMissing": "自动化智能体未能启动；此主机无法运行其命令（{{missingCommandLine}}）。",
       "agentNoResultWithin6h": "{{agent}} 在 6 小时内未报告结果。请先打开聊天再重新运行。",
       "agentUnconfirmedAfterRestart": "Orca 重启后，{{agent}} 无法确认本次运行。请先打开其工作区再重新运行。",
-      "agentStoppedReporting": "{{agent}} 已停止报告本次运行的结果。请先打开聊天再重新运行。"
+      "agentStoppedReporting": "{{agent}} 已停止报告本次运行的结果。请先打开聊天再重新运行。",
+      "codexProviderUnavailable": "执行主机上原先保存的 Codex 供应商已删除、已停用，或与此自动化任务不匹配。"
     },
     "botTarget": {
       "fieldLabel": "Bot 或项目",
@@ -9083,6 +9090,20 @@
       "allComputers": "所有电脑",
       "show": "显示",
       "workers": "工作者"
+    },
+    "codexProvider": {
+      "agent": "第三方 Codex",
+      "back": "返回智能体列表",
+      "choose": "选择供应商",
+      "default": "主机默认",
+      "disabled": "已停用",
+      "manage": "请在此主机桌面端的“设置 → 智能体”中管理 Codex 供应商。",
+      "missing": "在此主机上不可用",
+      "none": "没有已启用的供应商",
+      "settings": "请在各主机桌面端的“设置 → 智能体”中配置第三方 Codex，并选择默认供应商。",
+      "title": "Codex 供应商",
+      "unavailable": "请在此主机上选择已启用的 Codex 供应商。",
+      "update": "请更新此主机上的 OrcaX 以使用第三方 Codex。"
     }
   },
   "sidebar": {

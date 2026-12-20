@@ -1,4 +1,5 @@
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
+import { isCodexAgent } from '../../../../../../../../shared/agent-launch/catalog/agent-destination'
 import type { AgentLaunchModeReceipt } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import { executionRuntimePlatform } from '../../../../../../../../shared/agent-launch/startup/agent-launch-runtime'
 import { agentPromptRidesLaunchCommand } from '../../../../../../../../shared/agent-launch/startup/tui-agent-startup'
@@ -63,7 +64,7 @@ export async function resolveWindowsWorkerStartupPrompt(args: {
     !args.agent ||
     !agentPromptRidesLaunchCommand(args.agent) ||
     // Why: Windows Codex reads a late reply to its startup color query as Esc, interrupting an argv-started turn.
-    args.agent === 'codex'
+    isCodexAgent(args.agent)
   ) {
     return undefined
   }

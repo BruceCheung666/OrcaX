@@ -68,7 +68,11 @@ async function readAdoptedTranscript(
   if (!adopt) {
     return null
   }
-  if (!adopt.transcriptPath) {
+  if (
+    !adopt.transcriptPath ||
+    adopt.providerHandle.codexProviderId !== params.codexProviderId ||
+    adopt.source?.codexProviderId !== params.codexProviderId
+  ) {
     throw agentSessionRefusalError('agent_session_identity_required', {
       reason: 'transcriptNotFound'
     })

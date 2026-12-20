@@ -82,6 +82,7 @@ function formatBotAgent(target: NonNullable<Automation['bot']>): string {
     return "agent: the bot's"
   }
   const choices = [
+    setup.codexProviderId,
     setup.launch?.model,
     ...Object.entries(setup.launch?.options ?? {}).map(([key, value]) => `${key} ${value}`)
   ].filter(Boolean)
@@ -157,7 +158,7 @@ export function formatAutomationList(result: AutomationListPayload): string {
       const host = item ? `\nhost: ${formatListItemSelector(item)}` : ''
       const wontFire = ruleWarnings(result, automation).join('\n')
       const inChat = formatRunsInChat(automation)
-      return `${automation.id}  ${columnField(automation.name)}  ${automation.agentId}  ${status}\n${formatWhen(automation)}${inChat ? `\n${inChat}` : ''}${wontFire ? `\n${wontFire}` : ''}${host}`
+      return `${automation.id}  ${columnField(automation.name)}  ${[automation.agentId, automation.codexProviderId].filter(Boolean).join(' · ')}  ${status}\n${formatWhen(automation)}${inChat ? `\n${inChat}` : ''}${wontFire ? `\n${wontFire}` : ''}${host}`
     })
     .join('\n\n')
 }
@@ -179,6 +180,7 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
     `id: ${automation.id}`,
     `name: ${automation.name}`,
     `provider: ${automation.agentId}`,
+    ...(automation.codexProviderId ? [`Codex provider: ${automation.codexProviderId}`] : []),
     ...(automation.bot ? [formatBotAgent(automation.bot)] : []),
     ...(automation.extraAgentArgs ? [`extraAgentArgs: ${automation.extraAgentArgs}`] : []),
     `enabled: ${automation.enabled}`,

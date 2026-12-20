@@ -1,3 +1,6 @@
+import { mobileDestinationLabel } from '../../../agents/mobile-codex-providers'
+import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
+import type { CodexProvidersSettings } from '../../../../../src/shared/agent-accounts/codex/codex-providers'
 import { useCallback, useRef, useSyncExternalStore } from 'react'
 import type { AgentSessionStatusSummary } from '../../../../../src/shared/agent-session/agent-session-wire'
 import { structuredTargetSelectionsEqual } from '../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
@@ -51,6 +54,9 @@ export function useMobileStructuredSessionLaunchDirectory(
 export const useMobileStructuredSessionHostAgent = (args: HostExecutionArgs): string | null =>
   useHostSummaryValue(args, (s) => s?.agent ?? null)
 
+export const useMobileStructuredSessionHostDestination = (args: HostExecutionArgs) =>
+  useHostSummaryValue(args, (summary) => summary)
+
 export function useMobileStructuredSessionStagedTargetSelection(
   args: HostExecutionArgs
 ): StructuredAgentSessionTargetSelection | null | undefined {
@@ -66,9 +72,27 @@ export function useMobileStructuredSessionStagedTargetSelection(
 }
 
 export const useMobileStructuredSessionHostContext = (
-  args: HostExecutionArgs & { fallbackAgent: string | null }
-) => ({
-  effectiveAgent: useMobileStructuredSessionHostAgent(args) ?? args.fallbackAgent,
-  stagedTargetSelection: useMobileStructuredSessionStagedTargetSelection(args),
-  hostStopping: useMobileStructuredSessionHostStopping(args)
-})
+  args: HostExecutionArgs & {
+    fallbackAgent: string | null
+    codexProviderId?: string
+    providerSettings?: CodexProvidersSettings
+  }
+) => {
+  const live = useMobileStructuredSessionHostDestination(args)
+  const effectiveAgent = live?.agent ?? args.fallbackAgent
+  const effectiveCodexProviderId = live ? live.codexProviderId : args.codexProviderId
+  const agentName = effectiveAgent
+    ? mobileDestinationLabel(
+        effectiveAgent,
+        tuiAgentDisplayName(effectiveAgent) ?? effectiveAgent,
+        effectiveCodexProviderId,
+        args.providerSettings
+      )
+    : undefined
+  return {
+    destination: { agent: effectiveAgent, codexProviderId: effectiveCodexProviderId },
+    agentName,
+    stagedTargetSelection: useMobileStructuredSessionStagedTargetSelection(args),
+    hostStopping: useMobileStructuredSessionHostStopping(args)
+  }
+}

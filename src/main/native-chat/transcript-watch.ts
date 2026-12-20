@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../shared/agent-launch/catalog/agent-destination'
 import { UNFLUSHED_SETTLE_MS } from './transcript-watching/transcript-watch-contract'
 import { subscribeOpenCodeNativeChatTranscript } from './transcript-history/opencode/transcript-opencode-subscribe'
 import { resolveNativeChatTranscriptAgent } from '../../shared/native-chat/native-chat-agent-support'
@@ -33,8 +34,7 @@ async function attemptInstall(
   signal?: AbortSignal
 ): Promise<NativeChatTranscriptSubscription | null> {
   const opts = { ...args, includeCompressedCodex: args.includeCompressedCodex ?? true }
-  const filePath =
-    args.filePath ?? (await resolveSessionFilePath(args.agent, args.sessionId, opts, signal))
+  const filePath = await resolveSessionFilePath(args.agent, args.sessionId, opts, signal)
   signal?.throwIfAborted()
   if (!filePath) {
     return null
@@ -62,6 +62,9 @@ const allowCompressed = (args: SubscribeNativeChatTranscriptArgs) =>
   resolveNativeChatTranscriptAgent(args.agent) === 'codex' && args.includeCompressedCodex !== false
 
 function exactTranscriptPath(args: SubscribeNativeChatTranscriptArgs): string | null {
+  if (args.agent === THIRD_PARTY_CODEX) {
+    return null
+  }
   const path = args.transcriptPath?.trim()
   return path && isAcceptedHookTranscriptPath(path, allowCompressed(args)) ? path : null
 }

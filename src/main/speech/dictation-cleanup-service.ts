@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import {
   DICTATION_CLEANUP_TIMEOUT_MS,
   isDictationCleanupOn,
+  resolveDictationCleanupDestination,
   type DictationCleanupResult
 } from '../../shared/speech/dictation/dictation-cleanup'
 import type { DictationTerm } from '../../shared/speech/dictation/dictation-dictionary'
@@ -16,7 +17,10 @@ import {
 } from '../text-generation/execution/commit-message-agent-environment'
 import { resolveCommitMessageSettings as resolveTextGenerationParams } from '../text-generation/commit-message-text-generation'
 import { generateDictationCleanup } from '../text-generation/requests/dictation-cleanup-generation-request'
-import { textGenerationFailureCodeFields } from '../../shared/text-generation/text-generation-failure-copy'
+import {
+  textGenerationFailure,
+  textGenerationFailureCodeFields
+} from '../../shared/text-generation/text-generation-failure-copy'
 import { cancelLocalGeneration } from '../text-generation/execution/source-control-generation-lanes'
 
 export type DictationCleanupDeps = {
@@ -77,12 +81,26 @@ export async function cleanUpDictatedText(
       }
     }
     await mkdir(cwd, { recursive: true })
+    const getProviderSettings = () => {
+      const latest = deps.getSettings()
+      return !stopped &&
+        latest.voice?.aiCleanupConsentAgent === settings.voice?.aiCleanupConsentAgent &&
+        isDictationCleanupOn(latest)
+        ? latest
+        : {}
+    }
     const generation = generateDictationCleanup({
       text: input.text,
       voice: settings.voice,
       terms: input.terms,
       params,
-      target: { kind: 'local', cwd, laneId, ...(prepared.env ? { env: prepared.env } : {}) }
+      target: {
+        kind: 'local',
+        cwd,
+        laneId,
+        getProviderSettings,
+        ...(prepared.env ? { env: prepared.env } : {})
+      }
     })
     const outcome = await Promise.race([generation, stop.promise])
     if (typeof outcome === 'string') {
@@ -105,6 +123,14 @@ export async function cleanUpDictatedText(
       elapsedMs: Date.now() - startedAt
     }
   } catch (error) {
+    if (resolveDictationCleanupDestination(settings)?.codexProviderId) {
+      const failure = textGenerationFailure('codexProviderLaunchFailed')
+      return {
+        status: 'failed',
+        reason: failure.error,
+        ...textGenerationFailureCodeFields(failure)
+      }
+    }
     return { status: 'failed', reason: error instanceof Error ? error.message : String(error) }
   } finally {
     clearTimeout(timer)

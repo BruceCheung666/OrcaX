@@ -14,6 +14,7 @@ import {
   readOpenCodeDatabase
 } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
 import {
+  journalProviderBinding,
   resolveOrcaJournalRecordCwd,
   type OrcaJournalDiscoveryRow,
   type OrcaJournalDiscoverValue,
@@ -58,6 +59,10 @@ export function readOrcaJournalDiscoveryRows(args: {
             r.session_id AS session_id,
             r.adopted_native_id AS native_id,
             json_extract(r.record_json, '$.provider') AS provider,
+            json_extract(r.record_json, '$.codexProviderId') AS provider_id,
+            json_extract(r.record_json, '$.accountHome.kind') AS account_kind,
+            json_extract(r.record_json, '$.accountHome.codexProviderId') AS account_provider_id,
+            json_extract(r.record_json, '$.providerHandleChain[#-1].handle.codexProviderId') AS handle_provider_id,
             json_extract(r.record_json, '$.location.executionHostId') AS execution_host_id,
             json_extract(r.record_json, '$.location.workspaceId') AS workspace_id,
             json_extract(r.record_json, '$.location.workspaceKind') AS workspace_kind,
@@ -119,6 +124,17 @@ export function readOrcaJournalDiscoveryRows(args: {
             ) {
               continue
             }
+            const binding = journalProviderBinding(
+              provider,
+              row.provider_id,
+              row.account_kind,
+              row.account_provider_id,
+              row.native_id,
+              row.handle_provider_id
+            )
+            if (!binding) {
+              continue
+            }
             const cwd = resolveOrcaJournalRecordCwd(
               extractString(row.launch_directory),
               extractString(row.workspace_id),
@@ -137,6 +153,7 @@ export function readOrcaJournalDiscoveryRows(args: {
               sessionId,
               nativeId: extractString(row.native_id),
               agent: provider,
+              ...binding,
               cwd,
               mtimeMs,
               lastSequence: Math.max(0, Number(row.last_sequence ?? 0))

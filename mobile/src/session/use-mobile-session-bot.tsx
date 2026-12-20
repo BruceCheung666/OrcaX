@@ -1,3 +1,7 @@
+import {
+  THIRD_PARTY_CODEX,
+  agentDestinationKey
+} from '../../../src/shared/agent-launch/catalog/agent-destination'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useHostUpdateToast } from '../host-update-notice/HostUpdateNotice'
 import {
@@ -277,7 +281,7 @@ export function useMobileSessionBot(scope: MobileSessionPanelRouteActionsModel) 
   const routeBotAgent = routeBot?.bot.agent
   const sideChatsKey =
     routeBotId && routeBotsKey && routeBotAgent
-      ? `${routeBotsKey}\n${routeBotId}\n${routeBotAgent}`
+      ? `${routeBotsKey}\n${routeBotId}\n${routeBotAgent}\n${routeBot?.bot.codexProviderId ?? ''}`
       : null
   const [agentChoices, setAgentChoices] = useState<{
     client: RpcClient
@@ -327,12 +331,16 @@ export function useMobileSessionBot(scope: MobileSessionPanelRouteActionsModel) 
     }
   }
 
-  const startSideChat = (botId: string, agent: BotAgent | undefined) => {
+  const startSideChat = (botId: string, agent: BotAgent | undefined, codexProviderId?: string) => {
     if (client) {
       void openBotChat(
         async () =>
           botSessionStart.interpret(
-            await botSessionStart.request(client, { botId, ...(agent ? { agent } : {}) })
+            await botSessionStart.request(client, {
+              botId,
+              ...(agent ? { agent } : {}),
+              ...(codexProviderId && { codexProviderId })
+            })
           ).sessionId
       )
     }
@@ -374,17 +382,20 @@ export function useMobileSessionBot(scope: MobileSessionPanelRouteActionsModel) 
       sideChats: hostBotSideChatAgents(
         routeBot.bot,
         hostAgents?.filter(({ agent }) => isBotAgent(agent) || agent === routeBot.bot.agent) ?? null
-      ).map(({ agent, unavailable }) => {
-        const agentName = botAgentLabel(agent)
+      ).map(({ agent, unavailable, codexProviderId, codexProviderName }) => {
+        const agentName = [botAgentLabel(agent), codexProviderName ?? codexProviderId]
+          .filter(Boolean)
+          .join(' · ')
         const unavailableLabel =
-          unavailable && agent !== routeBot.bot.agent
+          unavailable && (agent !== routeBot.bot.agent || agent === THIRD_PARTY_CODEX)
             ? t('bots.newAgentChatUnavailable', 'Unavailable')
             : undefined
         const chatAccessibilityLabel = t('bots.newAgentChat', 'New {{agent}} Chat', {
           agent: agentName
         })
         return {
-          id: agent,
+          id: agentDestinationKey(agent, codexProviderId),
+          codexProviderId,
           label: agentName,
           accessibilityLabel: unavailableLabel
             ? `${chatAccessibilityLabel}, ${unavailableLabel}`
@@ -394,7 +405,10 @@ export function useMobileSessionBot(scope: MobileSessionPanelRouteActionsModel) 
           onPress: () =>
             startSideChat(
               routeBot.bot.id,
-              agent !== routeBot.bot.agent && isBotAgent(agent) ? agent : undefined
+              (agent !== routeBot.bot.agent || agent === THIRD_PARTY_CODEX) && isBotAgent(agent)
+                ? agent
+                : undefined,
+              codexProviderId
             )
         }
       })

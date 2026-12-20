@@ -1,3 +1,7 @@
+import {
+  assertCodexProviderReceipt,
+  pinnedCodexProviderId
+} from '../../../../shared/agent-launch/startup/codex-provider-destination'
 import { applyRemoteViewerLaunchEnv } from './remote-viewer-launch-env'
 import type { TerminalCreateOptions } from './terminal-create-options'
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
@@ -23,6 +27,11 @@ export async function createDesktopTerminal(
     )
   }
   opts = applyRemoteViewerLaunchEnv(opts, opts.terminalImageViewerSupported)
+  const codexProviderId = pinnedCodexProviderId(
+    opts.launchAgent,
+    opts.codexProviderId,
+    opts.launchConfig?.codexProviderId
+  )
   runtime.assertGraphReady()
   const windowId = runtime.getAuthoritativeWindowId(NO_WORKSPACE_OR_WINDOW_MESSAGE)
   const response = await getRuntimeDesktopSurface().requestRenderer<{
@@ -39,9 +48,12 @@ export async function createDesktopTerminal(
       command: opts.command,
       cwd: opts.cwd,
       ...(opts.env ? { env: opts.env } : {}),
+      ...(opts.envToDelete ? { envToDelete: opts.envToDelete } : {}),
+      ...(opts.resumeOrigin ? { resumeOrigin: opts.resumeOrigin } : {}),
       ...(opts.launchConfig ? { launchConfig: opts.launchConfig } : {}),
       ...(opts.resumeProviderSession ? { resumeProviderSession: opts.resumeProviderSession } : {}),
       ...(opts.launchToken ? { launchToken: opts.launchToken } : {}),
+      ...(codexProviderId ? { codexProviderId } : {}),
       ...(opts.launchAgent ? { launchAgent: opts.launchAgent } : {}),
       ...(opts.trustWorktreeId ? { trustWorktreeId: opts.trustWorktreeId } : {}),
       ...(opts.viewMode ? { viewMode: opts.viewMode } : {}),
@@ -57,12 +69,18 @@ export async function createDesktopTerminal(
   }
   const reply = { tabId: response.tabId!, title: response.title ?? opts.title ?? '' }
   const handle = await runtime.waitForTerminalHandle(reply.tabId)
+  const ptyId = runtime.handles.get(handle)?.ptyId ?? null
+  const facts = ptyId && codexProviderId ? runtime.getTerminalLaunchResult(ptyId) : undefined
+  assertCodexProviderReceipt(codexProviderId, facts ?? {})
   return {
     handle,
     tabId: reply.tabId,
     worktreeId: '',
     title: reply.title,
-    ...runtime.getPtyExecutionHostMetadata(runtime.handles.get(handle)?.ptyId ?? null),
+    ...(facts?.codexProviderId
+      ? { launchAgent: facts.launchAgent, codexProviderId: facts.codexProviderId }
+      : {}),
+    ...runtime.getPtyExecutionHostMetadata(ptyId),
     surface: 'visible'
   }
 }

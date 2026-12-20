@@ -11,6 +11,7 @@ export async function withCliAgentLaunchRecovery<T>(
   recovery: {
     operationId?: string
     replayed?: boolean
+    codexProviderId?: string
     rawArgs?: readonly string[]
     params: unknown
   }
@@ -42,7 +43,11 @@ export async function withCliAgentLaunchRecovery<T>(
     const retryArgs: string[] = []
     for (let index = 0; index < (args?.length ?? 0); index++) {
       const arg = args?.[index]
-      if (arg === '--retry-launch') {
+      if (recovery.codexProviderId && arg === '--codex-provider') {
+        index++
+      } else if (recovery.codexProviderId && arg?.startsWith('--codex-provider=')) {
+        continue
+      } else if (arg === '--retry-launch') {
         index++
       } else if (arg && !arg.startsWith('--retry-launch=')) {
         retryArgs.push(arg)
@@ -53,6 +58,7 @@ export async function withCliAgentLaunchRecovery<T>(
         ? [
             resolveOrchestrationCliExecutable(),
             ...retryArgs,
+            ...(recovery.codexProviderId ? ['--codex-provider', recovery.codexProviderId] : []),
             '--retry-launch',
             recovery.operationId
           ]

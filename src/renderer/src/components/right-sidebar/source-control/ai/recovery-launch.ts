@@ -26,6 +26,7 @@ import {
 } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import {
   pickSourceControlLaunchAgent,
+  bindSourceControlLaunchRecipe,
   readSourceControlLaunchRecipeAgentId
 } from '../../../../../../shared/source-control/ai/source-control-launch-agent-selection'
 import { isTuiAgentEnabled } from '../../../../../../shared/agent-launch/catalog/tui-agent-selection'
@@ -202,14 +203,15 @@ export async function launchSourceControlRecoveryAgentWithDefault({
     toast.error(copy.noEnabledAgent)
     return false
   }
-  const { commandInput, ...projection } = projectSelectedSourceControlActionLaunch(
-    savedRecipe,
-    agent,
-    {
-      renderedPrompt: prompt,
-      settings: store.settings
-    }
-  )
+  const bound = bindSourceControlLaunchRecipe(savedRecipe, agent, preferences, executionHostId)
+  if (!bound) {
+    toast.error(copy.savedAgentUnavailable)
+    return false
+  }
+  const { commandInput, ...projection } = projectSelectedSourceControlActionLaunch(bound, agent, {
+    renderedPrompt: prompt,
+    settings: store.settings
+  })
   const result = launchAgentInNewTabWithOutcome({
     requestId: createNonSecureContextUuid(),
     ...(placementWorkspaceId && !inPlace ? { activate: false } : {}),

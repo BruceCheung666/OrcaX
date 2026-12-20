@@ -1,3 +1,5 @@
+import { runCodexProviderTextGeneration } from './execution/codex-provider-text-generation'
+import { THIRD_PARTY_CODEX } from '../../shared/agent-launch/catalog/agent-destination'
 import {
   generationArgumentText,
   type GenerationArgument
@@ -63,6 +65,9 @@ export async function runGenerationRequest(input: {
   const planned = planCommitMessageGeneration(params, prompt)
   if (!planned.ok) {
     return { success: false, error: planned.error, ...textGenerationFailureCodeFields(planned) }
+  }
+  if (input.params.agentId === THIRD_PARTY_CODEX) {
+    return runCodexProviderTextGeneration({ ...input, plan: planned.plan })
   }
   // Chats already run Orca's copy of an agent the user hasn't installed; its text tasks must too.
   // The lookup awaits before the agent registers its cancel token, so the lane token covers it.

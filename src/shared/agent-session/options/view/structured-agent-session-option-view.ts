@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
 import { structuredLaunchRequestedOptions } from '../../../native-chat/input/session-options/native-chat-session-option-defaults'
 import {
   commitStructuredAgentSessionOption,
@@ -139,7 +140,7 @@ export function structuredAgentSessionShownSnapshot(
   const fallback =
     declaration !== undefined
       ? declaration
-      : view.record.agent === 'codex' &&
+      : isCodexAgent(view.record.agent) &&
           view.verifiedModelIds?.includes(model) &&
           effort?.type === 'select' &&
           effort.defaultIsCliDefault
@@ -190,7 +191,7 @@ function modelOptionView(
   }
   if (unconfirmedSeed) {
     let initial = seed
-    if (state.record.agent === 'codex' && seed.model && held.model && held.model !== seed.model) {
+    if (isCodexAgent(state.record.agent) && seed.model && held.model && held.model !== seed.model) {
       const { effort: _effort, ...rest } = seed
       initial = rest
     }

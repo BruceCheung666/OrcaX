@@ -32,7 +32,7 @@ import { structuredStatusLegacyEvent } from './server-structured-status-row'
 
 type SleepingAgentSighting = Pick<
   SleepingAgentSessionRecord,
-  'agent' | 'providerSession' | 'connectionId'
+  'agent' | 'codexProviderId' | 'providerSession' | 'connectionId'
 >
 
 /** One terminal agent conversation's own transcript, as the payload naming it reported it. */
@@ -357,6 +357,7 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerStat
     return {
       sighting: {
         agent: sleeping.agent,
+        codexProviderId: sleeping.codexProviderId,
         providerSession: sleeping.providerSession,
         connectionId: sleeping.connectionId ?? null
       }

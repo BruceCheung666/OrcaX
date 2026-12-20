@@ -11,7 +11,11 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import type { QueuedMessageRow } from '../../agent-session-journal/queued-messages/queued-message-table'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { contextStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-current-work'
-import { queuedCardTurnOptions } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import {
+  providerBoundPick,
+  queuedCardTurnOptions,
+  sessionMatchesTarget
+} from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { canSteerStructuredQueuedMessage } from './structured-agent-session-queued-gate'
 import {
   filterSupportedSwitchOptions,
@@ -35,7 +39,10 @@ export function queuedCardPicksOtherAgent(
   picksApply: boolean
 ): boolean {
   return Boolean(
-    picksApply && row.targetSelection && record && row.targetSelection.agent !== record.provider
+    picksApply &&
+    row.targetSelection &&
+    record &&
+    !sessionMatchesTarget(record, row.targetSelection)
   )
 }
 
@@ -198,14 +205,31 @@ export async function prepareQueuedSendDispatch(args: {
     }
 > {
   const { context, caller, sessionId, record, row, work, journal } = args
-  const picksApply =
+  const released =
     context.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased()
+  const picksApply = released || providerBoundPick(record?.provider, row.targetSelection)
   const returned = row.state === 'returned'
   const retargeted =
-    picksApply && returned && record?.stagedTargetSelection
+    released &&
+    returned &&
+    record?.stagedTargetSelection &&
+    !(
+      row.targetSelection &&
+      providerBoundPick(row.targetSelection.agent, record.stagedTargetSelection)
+    )
       ? { ...row, targetSelection: record.stagedTargetSelection }
       : row
   const picksOtherAgent = queuedCardPicksOtherAgent(record, retargeted, picksApply)
+  if (picksOtherAgent && !released) {
+    return {
+      kind: 'refused',
+      refusal: refuse(
+        'structured_agent_session_unsupported',
+        { reason: 'hostDisabled' },
+        'In-chat agent switching is not enabled.'
+      )
+    }
+  }
   const refusal = picksOtherAgent
     ? await queuedSendPickRefusal(context, caller, sessionId, retargeted, work)
     : null

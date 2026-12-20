@@ -13,6 +13,7 @@ export type SyntheticAgentTitleProfile = {
 
 export const SYNTHETIC_AGENT_TITLE_AGENTS = [
   'codex',
+  'codex-third-party',
   'cursor',
   'opencode',
   'pi',
@@ -24,6 +25,12 @@ export const SYNTHETIC_AGENT_TITLE_AGENTS = [
 ] as const satisfies readonly TuiAgent[]
 
 export const SYNTHETIC_AGENT_TITLE_PROFILES: Record<string, SyntheticAgentTitleProfile> = {
+  'codex-third-party': {
+    workingLabel: 'Third-party Codex',
+    permissionLabel: 'Third-party Codex - action required',
+    idleLabel: 'Third-party Codex ready',
+    synthesizeWorkingTitle: false
+  },
   codex: {
     workingLabel: 'Codex',
     permissionLabel: 'Codex - action required',

@@ -1,8 +1,11 @@
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../../shared/agent-accounts/codex/codex-providers'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 
 export type NativeChatLaunchPrompt = {
   tabId: string
   agent: TuiAgent
+  codexProviderId?: string
   text: string
   createdAt: number
   failed?: boolean
@@ -12,6 +15,7 @@ export type NativeChatLaunchPrompt = {
 export type NativeChatLaunchDraft = {
   tabId: string
   agent: TuiAgent
+  codexProviderId?: string
   text: string
   createdAt: number
   /** Set once a composer copied the text into its draft; blocks re-adoption after the user clears it. */
@@ -22,4 +26,18 @@ export type NativeChatLaunchDraft = {
   fromTerminal?: boolean
   /** Text of the adopted seed this one replaces; a composer still holding it takes the new text. */
   replacesText?: string
+}
+
+export function ownsNativeChatLaunch(
+  seed: Pick<NativeChatLaunchPrompt, 'agent' | 'codexProviderId'>,
+  agent: string,
+  codexProviderId?: string
+): boolean {
+  return (
+    seed.agent === agent &&
+    seed.codexProviderId === codexProviderId &&
+    (agent === THIRD_PARTY_CODEX
+      ? isCodexProviderId(codexProviderId)
+      : codexProviderId === undefined)
+  )
 }

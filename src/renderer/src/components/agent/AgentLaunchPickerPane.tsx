@@ -1,3 +1,8 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import {
+  agentPickerDestinationReady,
+  agentPickerDraftMatches
+} from '../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { useRef, type ReactNode } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentLaunchSetupPanel } from './AgentLaunchSetupPanel'
@@ -27,6 +32,7 @@ export function AgentLaunchPickerPane(
     focusSearch?: boolean
     /** Shows another agent's pane, for a search pick that keeps the dropdown open. */
     onShowAgent: (agent: Agent, picked?: AgentPickerDraft) => void
+    onProviderChange: (id: string) => void
     onSearchQueryChange: (query: string) => void
     onSearchMatches: (agents: readonly string[]) => void
     frame: (search: ReactNode) => ReactNode
@@ -36,9 +42,14 @@ export function AgentLaunchPickerPane(
 ) {
   const { entry, entries, agent, value, draftForEntry, onPick, onClose, onShowAgent } = props
   const t = useTranslate()
-  const selected = value?.agent === entry.agent ? value : undefined
-  const source = draftForEntry?.(entry)
-  const current = agent === entry.agent
+  const selected = agentPickerDraftMatches(entry, value) ? value : undefined
+  const fromEntry = (row: AgentPickerEntry) => {
+    const draft = draftForEntry?.(row)
+    return agentPickerDraftMatches(row, draft) ? draft : undefined
+  }
+  const source = fromEntry(entry)
+  const current = agent === entry.agent && (!value || Boolean(selected))
+  const ready = agentPickerDestinationReady(entry)
   const browsing = Boolean(props.browseOnTab) && !current
   const setup = useAgentPickerSetup({
     entry,
@@ -76,7 +87,7 @@ export function AgentLaunchPickerPane(
     const draft = submitted ?? setup.getDraft()
     const accepted = draft && acceptAgentPickerArguments(entry, draft)
     const picked = accepted && (surface ? { ...accepted, surface } : accepted)
-    if (!picked || !setup.accept(picked, !close)) {
+    if (!ready || !picked || !setup.accept(picked, !close)) {
       return
     }
     onPick(entry.agent, picked, entry, surface, permissionPicked.current, modelPicked)
@@ -102,8 +113,8 @@ export function AgentLaunchPickerPane(
     }
     const other = result.entry
     const base =
-      (value?.agent === other.agent ? value : undefined) ??
-      draftForEntry?.(other) ??
+      (agentPickerDraftMatches(other, value) ? value : undefined) ??
+      fromEntry(other) ??
       agentPickerDraft(other)
     const edited = applyAgentPickerEdit(other, base, edit)
     const modelPicked = true
@@ -118,10 +129,10 @@ export function AgentLaunchPickerPane(
   }
   // As the agent rows did: the form's setup for the agent in use, else only the agent and how it opens.
   const pickAgent = (picked: AgentPickerEntry, close: boolean) => {
-    if (props.browseOnTab) {
+    if (props.browseOnTab || picked.agent === THIRD_PARTY_CODEX) {
       return onShowAgent(picked.agent)
     }
-    const held = value?.agent === picked.agent ? value : undefined
+    const held = agentPickerDraftMatches(picked, value) ? value : undefined
     if (held) {
       onPick(picked.agent, held, picked)
     } else {
@@ -155,6 +166,7 @@ export function AgentLaunchPickerPane(
       mode="select"
       draft={settled ?? setup.draft}
       getDraft={getEditDraft}
+      onProviderChange={props.onProviderChange}
       disabled={props.disabled}
       optionWriteInFlight={props.optionWriteInFlight}
       autoFocus={Boolean(props.focusSearch)}
@@ -202,7 +214,7 @@ export function AgentLaunchPickerPane(
         <AgentLaunchOpenIn
           entry={entry}
           surface={openSurface}
-          disabled={props.disabled}
+          disabled={props.disabled || !ready}
           onChoose={(surface) => commit(true, surface)}
         />
       )}

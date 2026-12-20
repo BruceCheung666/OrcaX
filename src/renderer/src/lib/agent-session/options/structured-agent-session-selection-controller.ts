@@ -77,11 +77,17 @@ function deleteIndexKey(index: Map<string, Set<string>>, bucket: string, key: st
   }
 }
 
-function selectionKey(target: RuntimeClientTarget, sessionId: string, agent: AgentType): string {
+function selectionKey(
+  target: RuntimeClientTarget,
+  sessionId: string,
+  agent: AgentType,
+  codexProviderId?: string
+): string {
   return JSON.stringify([
     target.kind === 'local' ? 'local' : target.environmentId,
     sessionId,
-    agent
+    agent,
+    codexProviderId
   ])
 }
 
@@ -89,10 +95,11 @@ function selectionKey(target: RuntimeClientTarget, sessionId: string, agent: Age
 export function structuredSessionSelectionController(
   target: RuntimeClientTarget,
   sessionId: string,
-  agent: AgentType
+  agent: AgentType,
+  codexProviderId?: string
 ) {
   const host = target.kind === 'local' ? 'local' : target.environmentId
-  const key = selectionKey(target, sessionId, agent)
+  const key = selectionKey(target, sessionId, agent, codexProviderId)
   const existing = controllers.get(key)
   if (existing) {
     return existing.controller

@@ -85,6 +85,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   /** Main-internal launch registration before catalog notification or activation. */
   onWorkspaceCreated?: (worktreeId: string) => void
   startupAgent?: TuiAgent
+  codexProviderId?: string
   terminalImageViewerSupported?: boolean
   startupSessionOptions?: Readonly<Record<string, SessionOptionValue>>
   startupLaunchPreferences?: AgentLaunchPreferences

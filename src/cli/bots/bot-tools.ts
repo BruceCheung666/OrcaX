@@ -25,6 +25,7 @@ import { assertHostCapability, driveHostSignInAs } from '../accounts/host-sign-i
 const INHERITED_CONFIG_AGENTS: ReadonlySet<string> = new Set([
   'claude',
   'codex',
+  'codex-third-party',
   'opencode',
   'opencode2',
   'gemini',

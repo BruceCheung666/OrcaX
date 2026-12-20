@@ -217,6 +217,7 @@ export function useBotOfferCard({
   const agent = offer.proposal.agent ?? (explicit ? proposer.agent : undefined)
   const createTarget = explicit ? destination : undefined
   const createAgent = offer.proposal.agent ?? proposer.agent
+  const unbound = createAgent === 'codex-third-party' && !offer.proposal.codexProviderId
   const templateHost = createTarget?.hostId ?? proposer.hostId
   const options = { templatePackages: botHostHas(templateHost, BOTS_TEMPLATES_RUNTIME_CAPABILITY) }
   const toastError = (error: unknown) => toast.error(botErrorMessage(error))
@@ -253,7 +254,7 @@ export function useBotOfferCard({
     },
     accept: () => submit(createTarget, proposalCreateParams(offer.proposal, createAgent, options)),
     createBlocked:
-      teammate || Boolean(explicit && (!destination || blockedHint || remote !== null)),
+      teammate || unbound || Boolean(explicit && (!destination || blockedHint || remote !== null)),
     checkCreation:
       !teammate &&
       (pending || (readReceipt && acceptance.failed && remote === undefined && !blockedHint))

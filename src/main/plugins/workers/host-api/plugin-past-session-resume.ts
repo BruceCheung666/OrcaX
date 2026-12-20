@@ -1,3 +1,5 @@
+import { codexTerminalErrorMessages } from '../../../../shared/agent-launch/startup/codex-provider-terminal-errors'
+import { validAiVaultProviderBinding } from '../../../../shared/ai-vault/contracts/ai-vault-provider-binding'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
@@ -57,9 +59,16 @@ export function preparedResumeTranscript(
   return rollout ? join(prepared.codexHome, 'sessions', rollout) : session.filePath
 }
 
+type PluginPastSessionMatch = {
+  agent: string
+  codexProviderId?: string
+  sessionId: string
+  workspacePath: string | null
+}
+
 async function findPastSession(
   ctx: PluginHostMethodContext,
-  match: { agent: string; sessionId: string; workspacePath: string | null }
+  match: PluginPastSessionMatch
 ): Promise<PluginHistorySession | null> {
   if (!isAiVaultAgent(match.agent)) {
     return null
@@ -67,6 +76,7 @@ async function findPastSession(
   try {
     return await findPluginPastSession(ctx, {
       agents: aiVaultHistoryAgents(match.agent),
+      codexProviderId: match.codexProviderId,
       sessionId: match.sessionId,
       workspacePath: match.workspacePath
     })
@@ -86,18 +96,25 @@ async function findPastSession(
  * readies it (the same request and answer handling): an older Codex home's transcript moved
  * where `codex resume` finds it, a session repinned to the selected account, a session an Orca
  * chat owns refused. Answers the transcript to resume from, or undefined when this computer's
- * history does not list the session: the agent then resumes it by id.
+ * history does not list the session. Provider-bound Codex requires an exact match.
  */
 export async function preparePluginPastSession(
   ctx: PluginHostMethodContext,
-  match: { agent: string; sessionId: string; workspacePath: string | null }
+  match: PluginPastSessionMatch
 ): Promise<string | undefined> {
+  if (!validAiVaultProviderBinding(match.agent, match.codexProviderId)) {
+    throw new PluginHostCallError('action_failed', codexTerminalErrorMessages.missingBinding)
+  }
   const session = await findPastSession(ctx, match)
   if (!session || !isAiVaultAgent(session.agent)) {
+    if (match.agent === 'codex-third-party') {
+      throw new PluginHostCallError('action_failed', codexTerminalErrorMessages.resumeDenied)
+    }
     return undefined
   }
   const args: AiVaultPrepareSessionResumeArgs = {
     agent: session.agent,
+    ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
     sessionId: session.sessionId,
     filePath: session.filePath,
     codexHome: session.codexHome,

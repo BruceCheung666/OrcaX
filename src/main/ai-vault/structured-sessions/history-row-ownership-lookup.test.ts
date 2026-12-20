@@ -294,7 +294,14 @@ describe('parseResumeInvocations through sandbox wrappers', () => {
     ],
     ['bwrap --overlay-src /a --tmp-overlay /repo codex resume sess-1', 'codex', 'sess-1']
   ] as const)('matches %s to provider %s', (command, provider, target) => {
-    expect(targets(command)).toEqual([{ provider, target }])
+    expect(targets(command)).toEqual(
+      provider === 'codex'
+        ? [
+            { provider, target },
+            { provider: 'codex-third-party', target }
+          ]
+        : [{ provider, target }]
+    )
   })
 
   it('does not skip past the wrapped program', () => {

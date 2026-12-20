@@ -1,3 +1,4 @@
+import { getRepoCommitMessageModelDiscoveryHostKey } from '../../../../../../shared/source-control/ai/generation/commit-message-host-key'
 import { useShallow } from '@/store/shallow'
 import { useMemo } from 'react'
 import type React from 'react'
@@ -29,7 +30,12 @@ type RepositorySourceControlAiSectionProps = {
 }
 
 /** Persist simple controls immediately; draft CLI args/templates until per-action Save, matching global recipes. */
-export function RepositorySourceControlAiSection({
+export function RepositorySourceControlAiSection(props: RepositorySourceControlAiSectionProps) {
+  const owner = getRepoCommitMessageModelDiscoveryHostKey(props.repo)
+  return <RepositoryAiSettings key={JSON.stringify([owner, props.repo.id])} {...props} />
+}
+
+function RepositoryAiSettings({
   repo,
   updateRepo,
   writeSourceControlAiSettings
@@ -76,6 +82,7 @@ export function RepositorySourceControlAiSection({
     commitCustomCommand
   } = useRepositorySourceControlAiGlobalUx({
     repoId: repo.id,
+    hostKey: getRepoCommitMessageModelDiscoveryHostKey(repo),
     persistedRepoAi,
     settings,
     source,
@@ -113,11 +120,10 @@ export function RepositorySourceControlAiSection({
           onCommit={commitCustomCommand}
         />
         <RepositorySourceControlAiActionRows
-          repoId={repo.id}
+          repo={repo}
           repoAi={displayRepoAi}
           actionTextDrafts={actionTextDrafts}
           source={source}
-          defaultTuiAgent={settings?.defaultTuiAgent}
           savingActionIds={savingActionIds}
           actionDirtyById={actionDirtyById}
           onActionModeChange={updateActionMode}

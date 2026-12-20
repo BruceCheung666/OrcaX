@@ -1,4 +1,5 @@
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
+import { validSessionDestination } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import { resolveNativeChatTranscriptAgent } from '../../../../../shared/native-chat/native-chat-agent-support'
 import type { OrchestrationWorkerReadFallbackReason } from '../../../../../shared/orchestration/workers/orchestration-worker-output'
@@ -51,6 +52,7 @@ export { canReadWorkerTranscript } from './worker-transcript-capability'
 
 export async function readWorkerTranscript(args: {
   agent: AgentType
+  codexProviderId?: string
   sessionId: string
   transcriptPath?: string
   /** Attested local WSL distro. Keeps host path translation on the selected guest. */
@@ -63,7 +65,7 @@ export async function readWorkerTranscript(args: {
   expectedBoundaryCheckpoint?: string
 }): Promise<WorkerTranscriptReadResult> {
   const transcriptAgent = resolveNativeChatTranscriptAgent(args.agent)
-  if (!transcriptAgent) {
+  if (!transcriptAgent || !validSessionDestination(args.agent, args.codexProviderId)) {
     return { ok: false, reason: 'provider_unsupported', warnings: [] }
   }
   // Workers read text; the chat's wordless turn markers have none to give.
@@ -79,6 +81,7 @@ export async function readWorkerTranscript(args: {
   let filePath: string | null
   try {
     filePath = await resolveSessionFilePath(args.agent, args.sessionId, {
+      codexProviderId: args.codexProviderId,
       transcriptPath: args.transcriptPath,
       wslDistro: args.wslDistro,
       includeCompressedCodex: true

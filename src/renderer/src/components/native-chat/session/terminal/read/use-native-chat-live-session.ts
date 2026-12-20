@@ -24,7 +24,7 @@ import { getNativeChatSessionTransport } from './native-chat-session-transport'
 import { useNativeChatTranscriptLifecycle } from './use-native-chat-transcript-lifecycle'
 import { useNativeChatHookStatus } from '../../status/use-native-chat-hook-status'
 import { useNativeChatAssembledMessages } from '../assembly/use-native-chat-assembled-messages'
-import { createNativeChatReadRetryTimer } from './native-chat-read-retry-timer'
+import { startNativeChatRead } from './native-chat-read-retry-timer'
 import { openNativeChatTranscriptStream } from './native-chat-stream-teardown'
 import { takeNativeChatOpenWake } from '../../../pane/routing/native-chat-open-wake'
 import {
@@ -37,14 +37,21 @@ import {
   trimReadWindow
 } from './native-chat-row-updates'
 
-// New transcripts may take minutes to flush (#8401); explicit host-pending frames override this guessed retry window.
-export const NOTFOUND_RETRY_WINDOW_MS = 60_000
+export { NOTFOUND_RETRY_WINDOW_MS } from './native-chat-read-retry-timer'
 
 /** Read/tail the owning host’s transcript; pagination replaces the base while separate live appends survive rereads. */
 export function useNativeChatLiveSession(
   args: UseNativeChatLiveSessionArgs
 ): NativeChatLiveSession {
-  const { paneKey, agent, sessionId, transcriptPath, runtimeEnvironmentId, enabled = true } = args
+  const {
+    paneKey,
+    agent,
+    codexProviderId,
+    sessionId,
+    transcriptPath,
+    runtimeEnvironmentId,
+    enabled = true
+  } = args
   const transport = useMemo(
     () => getNativeChatSessionTransport(runtimeEnvironmentId ?? null),
     [runtimeEnvironmentId]
@@ -115,47 +122,31 @@ export function useNativeChatLiveSession(
     let frameArrived = false
     // Host-confirmed missing transcripts are expected until flushed, not errors.
     let transcriptPending = false
-    const retryTimer = createNativeChatReadRetryTimer()
-    const retryStartedAt = Date.now()
     const activeSessionId = sessionId
-    const wake = { wakeWslDistro: takeNativeChatOpenWake(latestPaneKey.current, sourceKey) }
-
-    // Seed independently for silent streams, but never overwrite an authoritative frame.
-    function loadSession(attempt: number): void {
-      if (!latestEnabled.current || frameArrived || transcriptPending) {
-        return
-      }
-      void transport
-        .readSession(agent, activeSessionId, limitRef.current, transcriptPath ?? undefined, wake)
-        .then((result) => {
-          if (cancelled || !latestEnabled.current || frameArrived) {
-            return
-          }
-          if (result && 'error' in result) {
-            // The live stream owns confirmed missing-file recovery; older hosts need bounded seed retries.
-            if (result.notFound && transcriptPending) {
-              return
-            }
-            if (result.notFound && Date.now() - retryStartedAt < NOTFOUND_RETRY_WINDOW_MS) {
-              retryTimer.schedule(attempt, () => loadSession(attempt + 1))
-              return
-            }
-            setRead({ phase: 'error', error: result.error })
-            return
-          }
-          const messages = boundNativeChatWindow(result?.messages ?? [], limitRef.current)
-          transcriptLifecycleControl.replace(result?.lifecycle)
-          setRead({ phase: 'ready', messages })
-          setHasMore(hasMoreNativeChatHistory(messages.length, limitRef.current))
-        })
-        .catch((err: unknown) => {
-          if (!cancelled && latestEnabled.current && !frameArrived) {
-            setRead({ phase: 'error', error: err instanceof Error ? err.message : String(err) })
-          }
-        })
+    const readOptions = {
+      wakeWslDistro: takeNativeChatOpenWake(latestPaneKey.current, sourceKey),
+      ...(codexProviderId ? { codexProviderId } : {})
     }
 
-    loadSession(0)
+    const retryTimer = startNativeChatRead({
+      read: () =>
+        transport.readSession(
+          agent,
+          activeSessionId,
+          limitRef.current,
+          transcriptPath ?? undefined,
+          readOptions
+        ),
+      active: () => !cancelled && latestEnabled.current && !frameArrived,
+      pending: () => transcriptPending,
+      onError: (error) => setRead({ phase: 'error', error }),
+      onReady: (result) => {
+        const messages = boundNativeChatWindow(result?.messages ?? [], limitRef.current)
+        transcriptLifecycleControl.replace(result?.lifecycle)
+        setRead({ phase: 'ready', messages })
+        setHasMore(hasMoreNativeChatHistory(messages.length, limitRef.current))
+      }
+    })
 
     const subscriptionId = nextSubscriptionId()
     const closeStream = openNativeChatTranscriptStream(
@@ -166,7 +157,7 @@ export function useNativeChatLiveSession(
         sessionId,
         transcriptPath: transcriptPath ?? undefined,
         limit: limitRef.current,
-        wakeWslDistro: wake.wakeWslDistro
+        ...readOptions
       },
       (frame) => {
         if (cancelled || !latestEnabled.current) {
@@ -218,10 +209,20 @@ export function useNativeChatLiveSession(
       retryTimer.cancel()
       closeStream()
     }
-  }, [agent, enabled, sessionId, sourceKey, transcriptPath, transport, transcriptLifecycleControl])
+  }, [
+    agent,
+    codexProviderId,
+    enabled,
+    sessionId,
+    sourceKey,
+    transcriptPath,
+    transport,
+    transcriptLifecycleControl
+  ])
 
   const loadEarlier = useNativeChatOlderHistory({
     agent,
+    codexProviderId,
     sessionId,
     transcriptPath,
     transport,

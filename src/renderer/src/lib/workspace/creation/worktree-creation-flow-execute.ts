@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import { prepareWorktreeCreationHooks, setupCreateArgs } from './worktree-creation-hook-preparation'
 import { useAppStore } from '@/store/index'
 import {
@@ -168,6 +169,26 @@ export async function executeWorktreeCreation(
       workspaceKey: worktree.id,
       instanceId: worktree.instanceId
     })
+  }
+
+  if (preparedRequest.agent === 'codex-third-party' && result.startupTerminal?.spawned === false) {
+    if (structuredLaunch) {
+      // Keep the unsent chat on the completed workspace. Retry must never create another checkout.
+      useAppStore.getState().updatePendingWorktreeCreation(creationId, {
+        worktreeId: worktree.id,
+        status: 'error',
+        chatInputHandedOff: true,
+        chatHandedOffAt: Date.now(),
+        error:
+          result.warning ??
+          translate(
+            'components.native-chat.creationChatNotOpened',
+            'Your worktree is ready, but the chat could not open. Retry to open it with your message.'
+          )
+      })
+      return
+    }
+    result = { ...result, hostPlannedStartup: true }
   }
 
   const otherOwner = claimedIntoThisWorkspaceWindow

@@ -1,3 +1,7 @@
+import {
+  assertMobileDestination,
+  providerUnavailableMessage
+} from '../../agents/mobile-codex-providers'
 // Send launch intent to the host, which selects terminal versus structured execution and prompt delivery.
 
 import {
@@ -64,6 +68,7 @@ export async function launchAgentInExistingWorkspace(args: {
   hostCapabilities: readonly string[] | null | undefined
   worktreeId: string
   agent: TuiAgent
+  codexProviderId?: string
   agentArgs?: string
   surface?: 'chat' | 'terminal'
   /** The phone user's chat preference; the host still opens a chat only where one can run. */
@@ -82,8 +87,17 @@ export async function launchAgentInExistingWorkspace(args: {
   if (!supportsMobileExistingAgentLaunch(args.hostCapabilities)) {
     return { kind: 'unsupported' }
   }
+  try {
+    assertMobileDestination(args.agent, args.codexProviderId, args.hostCapabilities)
+  } catch (error) {
+    return {
+      kind: 'failed',
+      message: error instanceof Error ? error.message : providerUnavailableMessage()
+    }
+  }
   const params = agentLaunchExistingParams({
     agent: args.agent,
+    codexProviderId: args.codexProviderId,
     agentArgs: args.agentArgs,
     ...(args.surface && args.hostCapabilities?.includes(AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY)
       ? { surface: args.surface }
@@ -127,6 +141,9 @@ export async function launchAgentInExistingWorkspace(args: {
   let result: AgentLaunchResult
   try {
     result = agentLaunchReplayRun.interpret(response)
+    if (args.codexProviderId && result.codexProviderId !== args.codexProviderId) {
+      return { kind: 'unknown', message: agentLaunchUnconfirmedMessage() }
+    }
   } catch {
     return { kind: 'unknown', message: agentLaunchUnconfirmedMessage() }
   }

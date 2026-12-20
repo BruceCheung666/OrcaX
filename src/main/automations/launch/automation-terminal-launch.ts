@@ -1,3 +1,5 @@
+import { assertAutomationProvider } from '../automation-agent-destination'
+import { assertTerminalDestination } from '../../runtime/rpc/methods/agent-launch/agent-launch-intent-resolution'
 import { automationTerminalLaunchInputs } from '../../../shared/automations/launch/automation-launch-setup'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 // Automations observe PTYs, so launch terminal agents regardless of the chat default.
@@ -40,6 +42,7 @@ export async function launchAutomationTerminalAgent(
   }
 ): Promise<AutomationTerminalAgentLaunch> {
   const { automation, run, target, gate } = request
+  assertAutomationProvider(runtime, automation)
   const agent = automation.agentId
   const selectedTarget =
     automation.workspaceMode === 'existing'
@@ -64,6 +67,7 @@ export async function launchAutomationTerminalAgent(
     signal: gate.signal,
     intent: {
       agent,
+      ...(automation.codexProviderId ? { codexProviderId: automation.codexProviderId } : {}),
       // The workspace factory supplies create arguments from the automation.
       target:
         automation.workspaceMode === 'new_per_run'
@@ -143,6 +147,7 @@ export async function launchAutomationTerminalAgent(
           `id:${worktreeId}`,
           {
             agent,
+            ...(automation.codexProviderId ? { codexProviderId: automation.codexProviderId } : {}),
             prompt: startupPrompt ?? '',
             title: run.title,
             suppressStartupUpdatePrompt: true,
@@ -174,7 +179,22 @@ export async function launchAutomationTerminalAgent(
         return runtime.deliverStartupFollowup(
           handle,
           { agent, prompt: prompt.text },
-          { terminalCreation, signal: gate.signal }
+          {
+            terminalCreation,
+            signal: gate.signal,
+            ...(automation.codexProviderId
+              ? {
+                  assertBeforePromptWrite: () => {
+                    assertAutomationProvider(runtime, automation)
+                    assertTerminalDestination(
+                      runtime,
+                      runtime.getTerminalPtyIdForHandle(handle),
+                      automation.codexProviderId
+                    )
+                  }
+                }
+              : {})
+          }
         )
       }
     }

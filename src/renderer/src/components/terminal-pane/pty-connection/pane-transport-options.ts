@@ -174,6 +174,9 @@ export function buildPaneTransportOptions(session: ConnectPanePtySession): IpcPt
     ...(session.terminalColorQueryReplies
       ? { terminalColorQueryReplies: session.terminalColorQueryReplies }
       : {}),
+    ...(session.paneStartup?.codexProviderId !== undefined
+      ? { codexProviderId: session.paneStartup.codexProviderId }
+      : {}),
     ...(session.paneStartup?.launchConfig
       ? { launchConfig: session.paneStartup.launchConfig }
       : {}),

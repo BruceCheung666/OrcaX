@@ -15,7 +15,7 @@ import {
   extractCodexLockIds,
   type CodexWriterLockSession
 } from './codex-rollout-writer-lock'
-import { codexPhysicalRolloutId } from '../../../native-chat/transcript-history/codex/codex-rollout-history-source'
+import { codexPhysicalRolloutId } from '../rollouts/codex-rollout-thread-id'
 import type { RolloutHistoryMode } from './codex-rollout-history-base-header'
 import {
   createCodexRolloutHistoryReferences,

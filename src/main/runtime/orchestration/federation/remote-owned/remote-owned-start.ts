@@ -22,7 +22,11 @@ import { resolveFederatedWorkerStartBudgets } from '../../../rpc/methods/orchest
 import { OrchestrationError } from '../../orchestration-error'
 import { nameRefusingComputer } from '../../../rpc/methods/orchestration/worker/start/launch/worker-agent-host-preflight'
 import { prepareWorkerStartCard } from '../../workers/launch/worker-start-card'
-import { workerLaunchAgent } from '../../workers/launch/worker-launch-observation'
+import {
+  workerLaunchAgent,
+  verifiedWorkerProviderReceipt
+} from '../../workers/launch/worker-launch-observation'
+import { pinRemoteWorkerProvider } from '../../workers/launch/worker-provider-host'
 import type { OrchestrationWorkerServer } from '../environment-transport'
 import {
   recordRemoteStart,
@@ -118,9 +122,17 @@ export async function startRemoteOwnedWorker(
   }
   const db = runtime.getOrchestrationDb()
   const attemptHere = attemptHereRetriedOnServer(db, startParams.retryOf)
-  const { params, coordinator, bindRun, helperCreator, taskDeps, existingTask, withRun } =
-    await prepareWorkerStart(startParams, ctx)
-  const server = await runtime.resolveOrchestrationWorkerServer(params.on!)
+  const {
+    params: prepared,
+    coordinator,
+    bindRun,
+    helperCreator,
+    taskDeps,
+    existingTask,
+    withRun
+  } = await prepareWorkerStart(startParams, ctx)
+  const server = await runtime.resolveOrchestrationWorkerServer(prepared.on!)
+  const params = await pinRemoteWorkerProvider(runtime, server, prepared)
   const launch = await prepareRemoteOwnedRetryLaunch(params, server.name, () =>
     serverSupports(runtime, server, ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY)
   )
@@ -190,7 +202,7 @@ export async function startRemoteOwnedWorker(
   let receipt: unknown
   try {
     const called = await callRemoteStartWithRetryLaunchFallback({
-      inherited: params.inheritedLaunchPreferences,
+      inherited: !params.codexProviderId && params.inheritedLaunchPreferences,
       retryWorktree: params,
       model: options.model,
       effort: options.effort,
@@ -214,14 +226,20 @@ export async function startRemoteOwnedWorker(
       error,
       !existingTask,
       nothingSent,
-      sendAttempt
+      sendAttempt,
+      params.codexProviderId ? { agent: params.agent, codexProviderId: params.codexProviderId } : {}
     )
     throw nameRefusingComputer(inServerTerms(error, { server: server.name, forward }), server.name)
+  }
+  if (params.codexProviderId) {
+    receipt = verifiedWorkerProviderReceipt(params.codexProviderId, receipt)
   }
   const started = StartedOnServer.safeParse(receipt)
   if (started.success) {
     // The server's receipt names the agent in its launch, as a local start's does.
-    const agent = started.data.agent ?? workerLaunchAgent(started.data.launch)
+    const agent = params.codexProviderId
+      ? params.agent
+      : (started.data.agent ?? workerLaunchAgent(started.data.launch))
     const recorded = recordRemoteStart(db, {
       conversationId: link.conversation_id,
       taskId,
@@ -230,6 +248,7 @@ export async function startRemoteOwnedWorker(
       peerRunId: started.data.run?.id,
       answeredTaskId: started.data.taskId,
       agent,
+      codexProviderId: params.codexProviderId,
       worktreeId: answeredWorktreeId(receipt),
       ...failedStartOutcome(receipt)
     })
@@ -279,7 +298,8 @@ function settleUnansweredStart(
   error: unknown,
   createdByStart: boolean,
   nothingSent: boolean,
-  sendAttempt: number
+  sendAttempt: number,
+  destination: { agent?: string; codexProviderId?: string }
 ): void {
   const db = runtime.getOrchestrationDb()
   const data = errorData(error)
@@ -288,7 +308,13 @@ function settleUnansweredStart(
     (error instanceof OrchestrationError && error.code === 'operation_unknown') ||
     (serverNeverAnswered(error) && data?.effectsApplied !== false)
   if (named) {
-    recordRemoteStart(db, { conversationId, taskId, dispatchId: named, requestKey: key })
+    recordRemoteStart(db, {
+      conversationId,
+      taskId,
+      dispatchId: named,
+      requestKey: key,
+      ...destination
+    })
   } else if (!outcomeUnknown) {
     releaseRemotePlacement(db, taskId, key, { createdByStart })
   } else if (nothingSent && failedBeforeSending(error)) {

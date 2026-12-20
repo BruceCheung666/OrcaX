@@ -18,10 +18,13 @@ import type { TerminalQuickCommandBodySize } from '../../../../shared/terminal/q
 import { formatFileSize } from '../../../../shared/text/format-bytes'
 import { Label } from '@/components/ui/label'
 import { AgentLaunchPicker } from '@/components/agent/AgentLaunchPicker'
-import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
+import { useAgentMenuObservation } from '@/components/agent/launch-menu/use-new-tab-agent-menu-rows'
+import { withCodexProvider } from '../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { agentDetectionTargetForHost } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import type {
+  AgentPickerDraft,
+  AgentPickerEntry
+} from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { NewTabAgentMenuModel } from '../agent/launch-menu/new-tab-agent-menu-model'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { cn } from '@/lib/class-names'
@@ -38,6 +41,7 @@ const BODY_LENGTH_COUNTER_THRESHOLD = 0.8
 type TerminalQuickCommandContentSectionProps = {
   open: boolean
   hostId?: ExecutionHostId
+  commandHostId: ExecutionHostId
   disabled: boolean
   draft: TerminalQuickCommand
   isAgentAction: boolean
@@ -86,6 +90,7 @@ function getBodyRefusalLabel(belowCurrentPromptCap: boolean, t: Translate = tran
 export function TerminalQuickCommandContentSection({
   open,
   hostId,
+  commandHostId,
   disabled,
   draft,
   isAgentAction,
@@ -99,7 +104,6 @@ export function TerminalQuickCommandContentSection({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   useUiLanguageRevision()
-  const disabledTuiAgents = useAppStoreKey('settings', (settings) => settings?.disabledTuiAgents)
   const detectionTarget = useMemo(
     () =>
       !open || !isAgentAction
@@ -107,7 +111,17 @@ export function TerminalQuickCommandContentSection({
         : (agentDetectionTargetForHost(hostId) ?? { kind: 'local' as const }),
     [open, isAgentAction, hostId]
   )
-  const detection = useDetectedAgents(detectionTarget, 'enabled')
+  const { detection, preferences, preferencesPending } = useAgentMenuObservation(
+    { workspace: { kind: 'floating', executionHostId: hostId } },
+    open && isAgentAction,
+    detectionTarget
+  )
+  const { disabledTuiAgents, codexProviders, defaultCodexProviderId } = preferences
+  const relativeHostId: ExecutionHostId = commandHostId === 'local' ? (hostId ?? 'local') : 'local'
+  const codexProviderId =
+    isTerminalAgentQuickCommand(draft) && draft.executionHostId === relativeHostId
+      ? draft.codexProviderId
+      : undefined
   const readyAgentIds = useMemo(
     () => new Set(listedAgentIds({ detected: detection.detectedIds, disabled: disabledTuiAgents })),
     [detection.detectedIds, disabledTuiAgents]
@@ -121,32 +135,44 @@ export function TerminalQuickCommandContentSection({
     const built = QUICK_COMMAND_AGENT_OPTIONS.map(({ id, label }): AgentPickerEntry => {
       const supported = supportsTerminalAgentQuickCommand(id)
       const ready = supported && readyAgentIds.has(id)
-      return {
-        agent: id,
-        label,
-        description: supported ? undefined : unsupportedLabel,
-        rows: [
-          ready
-            ? { agent: id, kind: 'cli', executionHostId: hostId }
-            : {
-                agent: id,
-                kind: 'chat-unavailable',
-                reason: unreadyReason,
-                executionHostId: hostId
-              }
-        ],
-        surfaces: supported ? ['terminal'] : [],
-        defaultSurface: 'terminal',
-        terminal: {},
-        structured: {},
-        catalog: { origin: 'unknown' }
-      }
+      return withCodexProvider(
+        {
+          agent: id,
+          label,
+          description: supported ? undefined : unsupportedLabel,
+          rows: [
+            ready
+              ? { agent: id, kind: 'cli', executionHostId: hostId }
+              : {
+                  agent: id,
+                  kind: 'chat-unavailable',
+                  reason: unreadyReason,
+                  executionHostId: hostId
+                }
+          ],
+          surfaces: supported ? ['terminal'] : [],
+          defaultSurface: 'terminal',
+          terminal: {},
+          structured: {},
+          catalog: { origin: 'unknown' }
+        },
+        { codexProviders, defaultCodexProviderId },
+        codexProviderId
+      )
     })
     return [
       ...built.filter((entry) => readyAgentIds.has(entry.agent) && entry.surfaces.length > 0),
       ...built.filter((entry) => !readyAgentIds.has(entry.agent) || entry.surfaces.length === 0)
     ]
-  }, [readyAgentIds, unsupportedLabel, hostId, unreadyReason])
+  }, [
+    readyAgentIds,
+    unsupportedLabel,
+    hostId,
+    unreadyReason,
+    codexProviders,
+    defaultCodexProviderId,
+    codexProviderId
+  ])
   const detectionLoading =
     detectionTarget !== undefined &&
     detection.detectedIds === null &&
@@ -154,23 +180,28 @@ export function TerminalQuickCommandContentSection({
     !detection.needsServerUpdate
   const pickerModel = useMemo<NewTabAgentMenuModel>(
     () =>
-      detectionLoading
+      detectionLoading || preferencesPending
         ? { state: 'loading', placeholderCount: 2 }
         : {
             state: 'settled',
             rows: entries.flatMap((entry) => entry.rows),
             detection
           },
-    [detectionLoading, entries, detection]
+    [detectionLoading, preferencesPending, entries, detection]
   )
   const selectAgent = useCallback(
-    (nextAgent: TuiAgent) => {
-      draftMemoryRef.current = { ...draftMemoryRef.current, agent: nextAgent }
+    (nextAgent: TuiAgent, picked?: AgentPickerDraft) => {
+      const selection = {
+        agent: nextAgent,
+        codexProviderId: picked?.codexProviderId,
+        executionHostId: picked?.codexProviderId ? relativeHostId : undefined
+      }
+      draftMemoryRef.current = { ...draftMemoryRef.current, ...selection }
       setDraft((current) =>
-        isTerminalAgentQuickCommand(current) ? { ...current, agent: nextAgent } : current
+        isTerminalAgentQuickCommand(current) ? { ...current, ...selection } : current
       )
     },
-    [draftMemoryRef, setDraft]
+    [draftMemoryRef, setDraft, relativeHostId]
   )
   const commandText = isTerminalAgentQuickCommand(draft) ? draft.prompt : draft.command
   const empty = attempted && !commandText.trim()

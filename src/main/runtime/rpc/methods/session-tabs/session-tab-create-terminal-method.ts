@@ -19,8 +19,10 @@ export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
     const { runtime, signal, clientKind, clientCapabilities } = context
     const tabTarget = await resolveSessionTabTarget(params, context)
     if (params.command) {
-      await assertLegacyAiVaultResumeCommandAllowed(params.command, () =>
-        runtime.ensureStructuredAgentSessionHost()
+      await assertLegacyAiVaultResumeCommandAllowed(
+        params.command,
+        () => runtime.ensureStructuredAgentSessionHost(),
+        params.codexProviderId
       )
     }
     return runtime.createMobileSessionTerminal(params.worktree, {
@@ -41,6 +43,7 @@ export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
       ...(params.resumeProviderSession
         ? { resumeProviderSession: params.resumeProviderSession }
         : {}),
+      ...(params.codexProviderId !== undefined ? { codexProviderId: params.codexProviderId } : {}),
       ...(params.launchAgent ? { launchAgent: params.launchAgent } : {}),
       ...(params.trustWorktreeId ? { trustWorktreeId: params.trustWorktreeId } : {}),
       ...(params.viewMode ? { viewMode: params.viewMode } : {}),

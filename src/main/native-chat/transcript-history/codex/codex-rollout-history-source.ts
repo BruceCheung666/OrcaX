@@ -1,28 +1,40 @@
 import { basename, dirname, join } from 'node:path'
+import { codexPhysicalRolloutId } from '../../../codex/history/rollouts/codex-rollout-thread-id'
+import {
+  admitCodexProviderTranscript,
+  codexProviderHistoryStores
+} from '../../transcript-discovery/codex-provider-transcript'
 import { forEachSessionFile } from '../../../ai-vault/discovery/session-scanner-discovery'
 import { admitTranscriptPath } from '../../transcript-discovery/transcript-path-admission'
 
-export function codexPhysicalRolloutId(path: string): string | null {
-  const match = basename(path).match(
-    /^rollout-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))?\.jsonl(?:\.zst)?$/i
-  )
-  return (match?.[2] ?? match?.[1])?.toLowerCase() ?? null
-}
-
-export async function codexHistorySources(filePath: string, roots?: readonly string[]) {
+export async function codexHistorySources(
+  filePath: string,
+  roots?: readonly string[],
+  codexProviderId?: string
+) {
+  const providerStores =
+    codexProviderId === undefined ? undefined : await codexProviderHistoryStores(codexProviderId)
+  async function admittedPath(store: string, path: string) {
+    return providerStores
+      ? admitCodexProviderTranscript(store, path)
+      : (await admitTranscriptPath(store, path))?.path
+  }
   let stores: string[] | undefined
   let selected = filePath
-  for (const root of roots ?? []) {
-    const name = basename(root)
-    const candidates =
-      name === 'sessions' || name === 'archived_sessions'
-        ? [join(dirname(root), 'sessions'), join(dirname(root), 'archived_sessions')]
-        : [root]
+  const groups = providerStores
+    ? [providerStores]
+    : (roots ?? []).map((root) => {
+        const name = basename(root)
+        return name === 'sessions' || name === 'archived_sessions'
+          ? [join(dirname(root), 'sessions'), join(dirname(root), 'archived_sessions')]
+          : [root]
+      })
+  for (const candidates of groups) {
     for (const store of candidates) {
-      const admitted = await admitTranscriptPath(store, filePath)
+      const admitted = await admittedPath(store, filePath)
       if (admitted) {
         stores = candidates
-        selected = admitted.path
+        selected = admitted
         break
       }
     }
@@ -30,7 +42,7 @@ export async function codexHistorySources(filePath: string, roots?: readonly str
       break
     }
   }
-  if (roots?.length && !stores) {
+  if ((providerStores || roots?.length) && !stores) {
     throw new Error('The conversation is outside its account storage.')
   }
   const paths = new Map<string, string>()
@@ -71,9 +83,9 @@ export async function codexHistorySources(filePath: string, roots?: readonly str
     const found = paths.get(key)
     if (found) {
       for (const store of stores) {
-        const admitted = await admitTranscriptPath(store, found)
+        const admitted = await admittedPath(store, found)
         if (admitted) {
-          return admitted.path
+          return admitted
         }
       }
     }

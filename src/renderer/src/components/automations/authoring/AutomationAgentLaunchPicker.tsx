@@ -11,6 +11,10 @@ import {
   resolveHostCapabilities,
   type ProspectiveWorkspace
 } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
+import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
+import { agentPickerDestinationReady } from '../../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { automationCreateHostStableKey } from './automation-create-destination'
 import type { AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY } from '../../../../../shared/automations/automation-runtime-capabilities'
@@ -68,6 +72,7 @@ export function AutomationAgentLaunchPicker({
   const [catalogAgent, setCatalogAgent] = useState<AgentPickerEntry['agent']>()
   const route = buildAgentLaunchRouteInput(state, { agent: draft.agentId, workspace })
   const host = parseExecutionHostId(route.executionHostId)
+  const hostKey = automationCreateHostStableKey(route.executionHostId) ?? undefined
   const detectionTarget = useMemo(
     () => agentDetectionTargetForHost(route.executionHostId, workspace.worktreeId),
     [route.executionHostId, workspace.worktreeId]
@@ -98,7 +103,15 @@ export function AutomationAgentLaunchPicker({
     if (observation.model.state === 'loading') {
       return observation.model
     }
-    const visibleIds = new Set(visibleAgents.map((agent) => agent.id))
+    const visibleIds = new Set(
+      listedAgentIds({
+        detected: visibleAgents.map((agent) => agent.id),
+        disabled:
+          observation.preferences.disabledTuiAgents ??
+          (host?.kind === 'local' ? settings?.disabledTuiAgents : undefined),
+        kept: draft.agentId
+      })
+    )
     const observedRows = observation.model.rows.filter((row) => visibleIds.has(row.agent))
     const observedAgents = new Set(observedRows.map((row) => row.agent))
     const unreadyReason =
@@ -106,7 +119,7 @@ export function AutomationAgentLaunchPicker({
         ? ('check-failed' as const)
         : ('not-installed' as const)
     const unreadyRows = visibleAgents
-      .filter(({ id }) => !observedAgents.has(id))
+      .filter(({ id }) => visibleIds.has(id) && !observedAgents.has(id))
       .map(({ id }) => ({
         kind: 'chat-unavailable' as const,
         agent: id,
@@ -117,7 +130,15 @@ export function AutomationAgentLaunchPicker({
       ...observation.model,
       rows: [...observedRows, ...unreadyRows]
     }
-  }, [observation.model, visibleAgents, host?.id])
+  }, [
+    observation.model,
+    observation.preferences.disabledTuiAgents,
+    visibleAgents,
+    host?.id,
+    host?.kind,
+    settings?.disabledTuiAgents,
+    draft.agentId
+  ])
 
   const observed = useAgentLaunchPickerInventory(
     workspace.worktreeId,
@@ -131,15 +152,32 @@ export function AutomationAgentLaunchPicker({
     draft,
     workspace,
     visibleAgents,
-    surface
+    surface,
+    hostKey
   )
-  const scope = useAgentPickerDraftScope(JSON.stringify([workspace, authority, draft.agentId]))
+  const selected = entries.find((entry) => entry.agent === draft.agentId)
+  const scope = useAgentPickerDraftScope(
+    JSON.stringify([workspace, authority, draft.agentId, draft.codexProviderId])
+  )
   const onPick = useCallback<ComponentProps<typeof AgentLaunchPicker>['onPick']>(
-    (agentId, accepted, _entry, pickedSurface) =>
+    (agentId, accepted, entry, pickedSurface) => {
+      if (agentId === THIRD_PARTY_CODEX && !(accepted?.codexProviderId ?? entry?.codexProviderId)) {
+        return
+      }
       onDraftChange((current) =>
-        pickAutomationLaunch(current, agentId, accepted, pickedSurface, modern, surface)
-      ),
-    [onDraftChange, modern, surface]
+        pickAutomationLaunch(
+          current,
+          agentId,
+          accepted,
+          pickedSurface,
+          modern,
+          surface,
+          entry?.codexProviderId,
+          hostKey
+        )
+      )
+    },
+    [onDraftChange, modern, surface, hostKey]
   )
   return (
     <>
@@ -147,6 +185,7 @@ export function AutomationAgentLaunchPicker({
         model={model}
         entries={entries}
         agent={draft.agentId}
+        value={selected && draftForEntry(selected)}
         draftScope={scope}
         triggerLabel={
           visibleAgents.find((agent) => agent.id === draft.agentId)?.label ?? draft.agentId
@@ -158,6 +197,16 @@ export function AutomationAgentLaunchPicker({
         onCatalogOpen={setCatalogAgent}
         onPick={onPick}
       />
+      {draft.agentId === THIRD_PARTY_CODEX &&
+      model.state === 'settled' &&
+      (!selected || !agentPickerDestinationReady(selected)) ? (
+        <p role="alert" className="mt-1 text-xs text-destructive">
+          {t(
+            'automations.codexProvider.chooseOnHost',
+            'Choose an enabled Codex provider on the execution host.'
+          )}
+        </p>
+      ) : null}
       {!modern ? (
         <AutomationSurfaceField
           draft={draft}

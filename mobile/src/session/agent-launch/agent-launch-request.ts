@@ -10,6 +10,7 @@ import {
   type AgentLaunchResult
 } from '../../../../src/shared/agent-launch/contracts/agent-launch-intent'
 import {
+  AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
   AGENT_LAUNCH_DRAFT_PROMPT_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_REPLAY_REQUIRED_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_RUNTIME_CAPABILITY,
@@ -21,6 +22,7 @@ import type { WorkspaceCreateParams } from '../../new-workspace/creation/workspa
 
 // False identifies older hosts without agent.launch.
 export type AgentLaunchSupport = {
+  supportsCodexProviders?: boolean
   replay: boolean
   /** Its receipt reports setup the host skipped; without it a pinned setup must create through worktree.create. */
   reportsSetupTrustMismatch?: boolean
@@ -35,6 +37,9 @@ export function readAgentLaunchSupport(
     return false
   }
   return {
+    ...(capabilities.includes(AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY)
+      ? { supportsCodexProviders: true }
+      : {}),
     replay: capabilities.includes(AGENT_LAUNCH_REPLAY_REQUIRED_RUNTIME_CAPABILITY),
     reportsSetupTrustMismatch: capabilities.includes(
       AGENT_LAUNCH_SETUP_TRUST_MISMATCH_RUNTIME_CAPABILITY
@@ -45,6 +50,7 @@ export function readAgentLaunchSupport(
 
 export type WorktreeCreateAgentLaunch = {
   agent: TuiAgent
+  codexProviderId?: string
   supported: AgentLaunchSupport | false | Promise<AgentLaunchSupport | false>
   prompt?: AgentLaunchPrompt
 }
@@ -63,6 +69,7 @@ export function agentLaunchCreateParams(
 ): RpcSendParams<'agent.launch'> {
   return {
     agent,
+    ...(create.codexProviderId ? { codexProviderId: create.codexProviderId } : {}),
     ...(operationId ? { operationId } : {}),
     ...(prompt ? { prompt } : {}),
     target: { kind: 'create-worktree', create: withoutReservedAgentCreateFields(create) }
@@ -72,6 +79,7 @@ export function agentLaunchCreateParams(
 // Use the separate replay method: older hosts would strip operationId from agent.launch and run an unprotected duplicate.
 export function agentLaunchExistingParams(args: {
   agent: TuiAgent
+  codexProviderId?: string
   worktreeId: string
   operationId: string
   prompt?: AgentLaunchPrompt
@@ -88,6 +96,7 @@ export function agentLaunchExistingParams(args: {
 }): RpcSendParams<'agent.launchReplay'> {
   return {
     agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     ...(args.agentArgs !== undefined ? { agentArgs: args.agentArgs } : {}),
     ...(args.surface ? { surface: args.surface } : {}),
     ...(args.nativeChatDefault !== undefined ? { nativeChatDefault: args.nativeChatDefault } : {}),

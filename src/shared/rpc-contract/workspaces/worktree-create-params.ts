@@ -6,6 +6,7 @@ import { TaskSourceContextSchema } from '../../work-items/task-source-context-sc
 import { workspaceSourceSchema } from '../../telemetry/schemas/telemetry-property-schemas'
 import { RUNTIME_NAVIGATION_TARGETS } from '../../remote-runtime/session-graph/runtime-navigation'
 import { sleepingAgentLaunchConfigSchema } from '../../workspace-session/workspace-session-sleeping-agents'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { AgentArgs, LaunchPreferences } from '../terminal/agent-session-params'
 import { LaunchSourceParam } from '../agent-launch/launch-source-param'
@@ -163,6 +164,7 @@ export const WorktreeCreate = lazyZodSchema(() =>
       startupCommandDelivery: z.enum(['fast', 'shell-ready']).optional(),
       // Quote agent launches on the execution host because SSH shells can differ from the client’s.
       startupAgent: OptionalTuiAgent,
+      codexProviderId: z.string().refine(isCodexProviderId).optional(),
       startupPrompt: OptionalString,
       startupAgentArgs: AgentArgs.optional(),
       startupSessionOptions: z.record(z.string(), z.string()).optional(),

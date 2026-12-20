@@ -31,6 +31,7 @@ const NO_NOTICES: ReadonlyMap<string, NativeChatDeliveryNotice> = new Map()
 export function useNativeChatPendingDelivery(args: {
   paneKey: string
   agent: AgentType
+  codexProviderId?: string
   composerRef?: { current: NativeChatComposerHandle | null }
   workingEpoch?: number | null
   /** `readPhase` 'ready' with a `sessionId` means an empty `messages` was a real read. */
@@ -42,13 +43,16 @@ export function useNativeChatPendingDelivery(args: {
 }) {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
-  const { paneKey, agent, composerRef, workingEpoch } = args
+  const { paneKey, agent, codexProviderId, composerRef, workingEpoch } = args
   const { messages } = args.session
   const sessionId = args.session.sessionId ?? null
   // Without a sessionId, ready is an unread placeholder.
   const readEmptySessionId =
     args.session.readPhase === 'ready' && messages.length === 0 ? sessionId : null
-  const scope = useMemo(() => ({ paneKey, agent }), [paneKey, agent])
+  const scope = useMemo(
+    () => ({ paneKey, agent, codexProviderId }),
+    [paneKey, agent, codexProviderId]
+  )
   const [cachedPending, setPending] = useState(() => readPendingSendCache(scope))
   const pending = useMemo(
     () => releaseEmptyTranscriptClaims(cachedPending, sessionId),

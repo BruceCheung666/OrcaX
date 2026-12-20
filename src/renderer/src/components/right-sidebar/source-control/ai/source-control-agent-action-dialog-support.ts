@@ -151,20 +151,33 @@ export function buildSourceControlAgentStatusCopy(
 }
 
 /** Names the agent this action will really use when the repo overrides the global default. */
-export function buildSourceControlAgentScopeNote(launchAgentScope: {
-  overridesGlobalAgent: boolean
-  effectiveAgentId: TuiAgent | null
-  globalAgentId: TuiAgent | null
-}): SourceControlAgentScopeNote | null {
+export function buildSourceControlAgentScopeNote(
+  launchAgentScope: {
+    overridesGlobalAgent: boolean
+    effectiveAgentId: TuiAgent | null
+    globalAgentId: TuiAgent | null
+    effectiveCodexProviderId?: string
+    globalCodexProviderId?: string
+  },
+  providers?: readonly { id: string; name: string }[]
+): SourceControlAgentScopeNote | null {
   if (!launchAgentScope.overridesGlobalAgent) {
     return null
   }
   const catalog = getAgentCatalog()
-  const labelFor = (agentId: TuiAgent | null): string =>
-    catalog.find((entry) => entry.id === agentId)?.label ?? agentId ?? ''
+  const labelFor = (agentId: TuiAgent | null, id?: string): string => {
+    const label = catalog.find((entry) => entry.id === agentId)?.label ?? agentId ?? ''
+    return id ? [label, providers?.find((p) => p.id === id)?.name ?? id].join(' · ') : label
+  }
   return {
-    effectiveAgentLabel: labelFor(launchAgentScope.effectiveAgentId),
-    globalAgentLabel: labelFor(launchAgentScope.globalAgentId)
+    effectiveAgentLabel: labelFor(
+      launchAgentScope.effectiveAgentId,
+      launchAgentScope.effectiveCodexProviderId
+    ),
+    globalAgentLabel: labelFor(
+      launchAgentScope.globalAgentId,
+      launchAgentScope.globalCodexProviderId
+    )
   }
 }
 

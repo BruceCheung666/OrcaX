@@ -1,3 +1,4 @@
+import { pinnedCodexProviderId } from '../../../../shared/agent-launch/startup/codex-provider-destination'
 import { OrcaRuntimeWithRunCreateMobileSessionTerminal } from './mobile-terminal-renderer-create'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
@@ -36,11 +37,13 @@ export type MobileTerminalCommandOptions = {
   agentPrompt?: string
   launchConfig?: SleepingAgentLaunchConfig
   launchAgent?: TuiAgent
+  codexProviderId?: string
 }
 
 /** What a resume reads from a recorded session; a SleepingAgentSessionRecord is one. */
 export type ResumableAgentSessionSource = {
   agent: TuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   /** The capture's connection; undefined when the caller compared hosts itself. */
   connectionId?: string | null
@@ -56,6 +59,7 @@ export type MobileTerminalCommand = {
   startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
   launchConfig?: SleepingAgentLaunchConfig
   launchAgent?: TuiAgent
+  codexProviderId?: string
   /** Options `command` applies, shown on paired phones until the agent is typed into. */
   sessionOptions?: Record<string, SessionOptionValue>
   /** What the command was quoted for; the create spawns with it. */
@@ -102,6 +106,11 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
       providerSession,
       cmdOverrides: settings.agentCmdOverrides ?? {},
       ...resolveResumeLaunchRecipe(launchConfig, record.agent, providerSession),
+      codexProviderId: pinnedCodexProviderId(
+        record.agent,
+        record.codexProviderId,
+        launchConfig?.codexProviderId
+      ),
       ...(sessionOptions
         ? {
             sessionOptions,
@@ -130,6 +139,7 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
     }
     return {
       command: startupPlan.launchCommand,
+      ...(startupPlan.codexProviderId ? { codexProviderId: startupPlan.codexProviderId } : {}),
       env: startupPlan.env,
       launchConfig: startupPlan.launchConfig,
       launchAgent: record.agent,
@@ -143,13 +153,29 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
     workspace: TerminalWorkspaceLaunchScope,
     opts: MobileTerminalCommandOptions
   ): Promise<MobileTerminalCommand> {
+    if (
+      opts.agent &&
+      opts.launchAgent &&
+      opts.agent !== opts.launchAgent &&
+      (opts.agent === 'codex-third-party' || opts.launchAgent === 'codex-third-party')
+    ) {
+      throw new Error('terminal_create_identity_conflict')
+    }
     if (opts.command || !opts.agent) {
+      const launchAgent =
+        opts.launchAgent ?? (opts.agent === 'codex-third-party' ? opts.agent : undefined)
+      const codexProviderId = pinnedCodexProviderId(
+        launchAgent,
+        opts.codexProviderId,
+        opts.launchConfig?.codexProviderId
+      )
       return {
         command: opts.command,
         env: opts.env,
         envToDelete: opts.envToDelete,
         launchConfig: opts.launchConfig,
-        launchAgent: opts.launchAgent,
+        launchAgent,
+        ...(codexProviderId ? { codexProviderId } : {}),
         startupCommandDelivery: opts.startupCommandDelivery
       }
     }
@@ -160,11 +186,18 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
     if (!isTuiAgentEnabled(opts.agent, settings.disabledTuiAgents)) {
       throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
     }
+    if (
+      opts.launchConfig?.codexProviderId !== undefined &&
+      opts.launchConfig.codexProviderId !== opts.codexProviderId
+    ) {
+      throw new Error('terminal_create_identity_conflict')
+    }
     const launchRuntime = this.resolveAgentLaunchRuntime(workspace, opts.agent)
     const startupPlan = buildAgentStartupPlan({
       ...resolveWslHostAgentLaunchInputs(
         resolveAgentStartupPlanInputs({
           agent: opts.agent,
+          codexProviderId: opts.codexProviderId,
           settings,
           // Quote for the execution host, even when the mobile client runs another OS.
           platform: launchRuntime.platform,
@@ -184,6 +217,7 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
     }
     return {
       command: startupPlan.launchCommand,
+      ...(startupPlan.codexProviderId ? { codexProviderId: startupPlan.codexProviderId } : {}),
       env: startupPlan.env,
       // Codex real-home resumes need envToDelete to strip inherited CODEX_HOME.
       envToDelete: opts.envToDelete,

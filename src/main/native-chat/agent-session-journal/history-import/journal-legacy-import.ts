@@ -1,3 +1,8 @@
+import { join } from 'node:path'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { codexProviderHome } from '../../../codex/providers/codex-provider-paths'
+import { CodexProviderError } from '../../../../shared/agent-accounts/codex/codex-provider-errors'
+import { admitCodexProviderTranscript } from '../../transcript-discovery/codex-provider-transcript'
 import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   validateAdoptedOpenCodeSource,
@@ -110,6 +115,24 @@ export async function prepareLegacyTranscriptImport(input: {
   }
   if (input.agent === 'dsh') {
     return prepareDshImport(input.sessionId, options, limits, MAX_LEGACY_IMPORT_RETAINED_BYTES)
+  }
+  // Share the JSONL decoder only after checking the host-bound store. Never search official homes.
+  if (input.agent === THIRD_PARTY_CODEX) {
+    const source = options.source
+    if (
+      !source?.codexProviderId ||
+      source.providerSessionId !== input.sessionId ||
+      !options.filePath
+    ) {
+      return { ok: false, error: new CodexProviderError('unavailable').message }
+    }
+    const store = join(codexProviderHome(source.codexProviderId), 'sessions')
+    if (
+      source.conversationStore !== store ||
+      !(await admitCodexProviderTranscript(store, options.filePath))
+    ) {
+      return { ok: false, error: 'The conversation path is outside its account storage.' }
+    }
   }
   const transcriptAgent =
     input.agent === 'pi' ? 'omp' : resolveNativeChatTranscriptAgent(input.agent)

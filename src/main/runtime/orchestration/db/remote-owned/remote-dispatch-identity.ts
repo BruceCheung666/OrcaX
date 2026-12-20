@@ -1,4 +1,7 @@
 // The one place a paired server's Dispatch is recorded here, with who started it.
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../../shared/agent-accounts/codex/codex-providers'
+import { workerCodexMessages } from '../../../../../shared/orchestration/workers/worker-codex-providers'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { RemoteRunLinkRow } from './remote-run-links'
 import { getRemoteDispatch, type RemoteDispatchRow } from './remote-dispatch-records'
@@ -15,6 +18,7 @@ export type RemoteDispatchIdentity = {
   dispatchId: string
   taskId: string
   agent?: string | null
+  codexProviderId?: string | null
   worktreeId?: string | null
   earlierDispatchId?: string | null
 }
@@ -45,6 +49,19 @@ export function ensureRemoteDispatchRecord(
       `Dispatch ${identity.dispatchId} is recorded here for another server, Run or Task, so a paired server cannot change it.`
     )
   }
+  if (
+    (identity.codexProviderId != null &&
+      (identity.agent !== THIRD_PARTY_CODEX || !isCodexProviderId(identity.codexProviderId))) ||
+    (known?.codex_provider_id &&
+      identity.codexProviderId &&
+      known.codex_provider_id !== identity.codexProviderId) ||
+    (known?.agent &&
+      identity.agent &&
+      identity.agent !== known.agent &&
+      (identity.agent === THIRD_PARTY_CODEX || known.agent === THIRD_PARTY_CODEX))
+  ) {
+    throw new OrchestrationError('invalid_argument', workerCodexMessages.mismatch)
+  }
   db.db
     .prepare(
       `WITH creator AS (
@@ -63,14 +80,15 @@ export function ensureRemoteDispatchRecord(
          FROM remote_placements WHERE task_id = ?5 AND conversation_id = ?2
        )
        INSERT INTO remote_dispatches (
-         dispatch_id, conversation_id, run_id, environment_id, task_id, agent,
+         dispatch_id, conversation_id, run_id, environment_id, task_id, agent, codex_provider_id,
          creator_orca_session_id, creator_pane_key, creator_handle, creator_turn_source, worktree_id
        )
-       SELECT ?1, ?2, ?3, ?4, ?5, ?6, (SELECT session FROM chosen), (SELECT pane FROM chosen),
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?9, (SELECT session FROM chosen), (SELECT pane FROM chosen),
          (SELECT handle FROM asker), (SELECT turn FROM asker), ?7
        WHERE true
        ON CONFLICT(dispatch_id) DO UPDATE SET
          agent = COALESCE(remote_dispatches.agent, excluded.agent),
+         codex_provider_id = COALESCE(remote_dispatches.codex_provider_id, excluded.codex_provider_id),
          worktree_id = COALESCE(remote_dispatches.worktree_id, excluded.worktree_id),
          creator_orca_session_id = CASE
            WHEN remote_dispatches.creator_orca_session_id IS NULL
@@ -93,7 +111,8 @@ export function ensureRemoteDispatchRecord(
       identity.taskId,
       identity.agent ?? null,
       identity.worktreeId ?? null,
-      identity.earlierDispatchId ?? null
+      identity.earlierDispatchId ?? null,
+      identity.codexProviderId ?? null
     )
   return writtenRow(getRemoteDispatch(db, identity.dispatchId), `Dispatch ${identity.dispatchId}`)
 }

@@ -18,6 +18,10 @@ function resolveRunUsageSource(
   run: AutomationRun,
   automation: Automation
 ): { agent: string; providerSessionId: string | null } {
+  if (run.codexProviderId) {
+    // The official Codex usage index cannot attribute a provider-owned session.
+    return { agent: 'codex-third-party', providerSessionId: null }
+  }
   const record =
     run.sessionKind === 'chat' && run.chatSessionId
       ? readAgentSessionRecordStore()?.getRecord(run.chatSessionId)

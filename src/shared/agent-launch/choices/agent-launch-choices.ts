@@ -63,9 +63,16 @@ export function normalizeAgentModelOptionChoices(
   if (
     !isAgentSessionOptions(options) ||
     Object.keys(options).some((key) =>
-      ['', '__proto__', 'constructor', 'prototype', 'agentId', 'model', 'permissionMode'].includes(
-        key
-      )
+      [
+        '',
+        '__proto__',
+        'constructor',
+        'prototype',
+        'agentId',
+        'codexProviderId',
+        'model',
+        'permissionMode'
+      ].includes(key)
     ) ||
     (model && !isAgentSessionOptions({ model }))
   ) {
@@ -99,6 +106,7 @@ export function normalizeAgentLaunchChoices(value: unknown): AgentLaunchChoices 
 }
 
 export type AgentLaunchInputViews = {
+  codexProviderId?: string
   agentArgs?: string | null
   sessionOptions?: Readonly<Record<string, string>>
   chatSessionOptions?: Readonly<Record<string, string>>

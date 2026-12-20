@@ -116,8 +116,8 @@ function NativeChatQuickCommandsMenuItems({
         onAdd({ hostId, command: createTerminalQuickCommandDraft({ type: 'repo', repoId }) })
       }
       onClose={onClose}
-      onRun={(command, historyId) =>
-        runQuickCommandInNewTab({ command, historyId, worktreeId, groupId })
+      onRun={(command, historyId, commandHostId) =>
+        runQuickCommandInNewTab({ command, historyId, commandHostId, worktreeId, groupId })
       }
     />
   )

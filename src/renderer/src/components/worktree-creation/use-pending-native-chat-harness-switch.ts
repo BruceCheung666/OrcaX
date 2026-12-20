@@ -1,9 +1,11 @@
 import { useCallback, useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
+import { validSessionDestination } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   pendingCreationChatAgent,
+  pendingCreationCodexProviderId,
   pendingCreationOpensNativeChat,
   type PendingWorktreeCreation
 } from '@/lib/workspace/creation/pending-worktree-creation'
@@ -16,10 +18,16 @@ export function usePendingNativeChatHarnessSwitch(
   worktreeId: string | undefined
 ): NativeChatHarnessSwitchControl | null {
   const agent = pendingCreationChatAgent(entry)
+  const codexProviderId = pendingCreationCodexProviderId(entry)
   const creationId = entry?.creationId
   const { released, supported, unavailable } = useHarnessSwitchAvailability(target)
   const switchTo = useCallback(
-    async (nextAgent: string, nextOptions?: Readonly<Record<string, string>>): Promise<boolean> => {
+    async (
+      nextAgent: string,
+      nextOptions?: Readonly<Record<string, string>>,
+      _modelLabel?: string,
+      nextProviderId?: string
+    ): Promise<boolean> => {
       const store = useAppStore.getState()
       const current = creationId ? store.pendingWorktreeCreations[creationId] : undefined
       if (
@@ -28,29 +36,33 @@ export function usePendingNativeChatHarnessSwitch(
         current.chatInputHandedOff ||
         !pendingCreationOpensNativeChat(current) ||
         !released ||
-        !isTuiAgent(nextAgent)
+        !isTuiAgent(nextAgent) ||
+        !validSessionDestination(nextAgent, nextProviderId) ||
+        pendingCreationChatAgent(current) !== agent ||
+        pendingCreationCodexProviderId(current) !== codexProviderId
       ) {
         return false
       }
-      const currentAgent = pendingCreationChatAgent(current)
+      const same = nextAgent === agent && nextProviderId === codexProviderId
       if (unavailable) {
-        return nextAgent === currentAgent
+        return same
       }
       if (!supported) {
         return false
       }
-      if (nextAgent === currentAgent) {
+      if (same) {
         return true
       }
       store.updatePendingWorktreeCreation(current.creationId, {
         chatLaunchPick: {
           agent: nextAgent,
+          ...(nextProviderId ? { codexProviderId: nextProviderId } : {}),
           options: nextOptions ? { ...nextOptions } : {}
         }
       })
       return true
     },
-    [creationId, released, supported, unavailable]
+    [agent, codexProviderId, creationId, released, supported, unavailable]
   )
   const canSwitch =
     entry !== undefined &&
@@ -64,23 +76,14 @@ export function usePendingNativeChatHarnessSwitch(
     if (!canSwitch || !agent || !target) {
       return null
     }
-    if (unavailable) {
-      return {
-        activeAgent: agent,
-        pendingSwitch: null,
-        selectedAgent: agent,
-        switching: false,
-        target,
-        ...(worktreeId ? { worktreeId } : {}),
-        unavailable,
-        switchTo
-      }
-    }
-    if (!supported) {
+    if (!supported && !unavailable) {
       return null
     }
     return {
       activeAgent: agent,
+      activeCodexProviderId: codexProviderId,
+      selectedCodexProviderId: codexProviderId,
+      ...(unavailable ? { unavailable } : {}),
       pendingSwitch: null,
       selectedAgent: agent,
       switching: false,
@@ -88,5 +91,5 @@ export function usePendingNativeChatHarnessSwitch(
       ...(worktreeId ? { worktreeId } : {}),
       switchTo
     }
-  }, [agent, canSwitch, supported, switchTo, target, unavailable, worktreeId])
+  }, [agent, codexProviderId, canSwitch, supported, switchTo, target, unavailable, worktreeId])
 }

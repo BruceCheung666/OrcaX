@@ -1,3 +1,4 @@
+import { validAiVaultProviderBinding } from '../../../../shared/ai-vault/contracts/ai-vault-provider-binding'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import {
@@ -19,6 +20,7 @@ import type { PluginRuntimeRpc } from './plugin-host-runtime-call'
 const historyRow = lazyZodSchema(() =>
   z.object({
     agent: z.string(),
+    codexProviderId: z.string().optional(),
     sessionId: z.string(),
     title: z.string(),
     cwd: z.string().nullable(),
@@ -46,6 +48,7 @@ const historyAnswer = lazyZodSchema(() =>
 
 export type PluginHistorySession = {
   agent: string
+  codexProviderId?: string
   sessionId: string
   title: string
   cwd: string | null
@@ -79,12 +82,18 @@ function count(value: number): number {
 function toHistorySession(raw: unknown): PluginHistorySession | null {
   const parsed = historyRow.safeParse(raw)
   // Subagent transcripts belong to their parent session, which is the one a plugin resumes.
-  if (!parsed.success || parsed.data.subagent) {
+  if (
+    !parsed.success ||
+    parsed.data.subagent ||
+    !validAiVaultProviderBinding(parsed.data.agent, parsed.data.codexProviderId) ||
+    (parsed.data.agent === 'codex-third-party' && parsed.data.codexHome !== null)
+  ) {
     return null
   }
   const row = parsed.data
   return {
     agent: row.agent,
+    ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
     sessionId: row.sessionId,
     title: row.title,
     cwd: row.cwd,

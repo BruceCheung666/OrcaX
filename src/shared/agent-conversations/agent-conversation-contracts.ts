@@ -10,6 +10,7 @@ export type AgentConversationRow = {
   orcaSessionId: string | null
   kind: AgentConversationKind
   agent: string | null
+  codexProviderId?: string
   state: AgentStatusState
   worktreeId: string
   workspace: string
@@ -52,6 +53,7 @@ export type AgentReadResult = {
   orcaSessionId: string
   kind: AgentConversationKind
   agent: string | null
+  codexProviderId?: string
   /** `chat`: the chat's own history; `transcript`: the terminal agent's transcript file. */
   source: 'chat' | 'transcript'
   /** The latest turn as this read's own history records it: `working`, an unfinished turn;

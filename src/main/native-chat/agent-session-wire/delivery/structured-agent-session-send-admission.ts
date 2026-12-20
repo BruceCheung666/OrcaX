@@ -1,3 +1,5 @@
+import { agentSessionExecutionOptionsRecord } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
+import { codexProviderChoiceRefusal } from '../options/structured-agent-session-option-intent'
 import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionSendResult } from '../../../../shared/agent-session/agent-session-wire'
@@ -29,9 +31,8 @@ import { filterSupportedSwitchOptions } from '../operations/structured-agent-ses
 import { sessionProviderSwitchOwedWorkBlock } from '../operations/structured-agent-session-provider-switch-commit'
 import {
   refuseUnsupportedTargetPick,
-  resolveAdmittedTargetSelection
+  resolveSendDestination
 } from '../operations/structured-agent-session-target-selection'
-import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import {
   compactionAdmissionBlocked,
   type ConversationCommandAdmissionContext
@@ -102,28 +103,28 @@ export async function admitStructuredAgentSessionSend(
   queueOnly = false
 ): Promise<TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
-  let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(params, record)
-  if (
-    targetSelection &&
-    !(context.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased())
-  ) {
-    ctx.logger.warn('dropping send target selection while provider switching is disabled', {
-      scope: 'send-target-selection',
-      sessionId: ctx.sessionId,
-      agent: targetSelection.agent
-    })
-    targetSelection = undefined
+  const destination = resolveSendDestination(params, record, context.deps, ctx)
+  if (destination.refusal) {
+    return { ok: false, refusal: destination.refusal }
   }
+  let { targetSelection, inheritedFromStaged } = destination
   // Refused now, with a reason the composer words, rather than as a card that can never send.
   // Staged targets inherited by non-composer wakes defer refusal to handover so failSwitch
   // records the typed agentSwitchFailed card and clears the stale staged pick.
   const switchesAgent = structuredAgentSessionSendSwitchesAgent(
     targetSelection?.agent,
-    record?.provider
+    record?.provider,
+    targetSelection?.codexProviderId,
+    record?.codexProviderId
   )
   const pickRefusal =
     switchesAgent && !inheritedFromStaged && record && targetSelection
-      ? refuseUnsupportedTargetPick(context.deps, record, targetSelection.agent)
+      ? refuseUnsupportedTargetPick(
+          context.deps,
+          record,
+          targetSelection.agent,
+          targetSelection.codexProviderId
+        )
       : null
   if (pickRefusal) {
     return { ok: false as const, refusal: pickRefusal }
@@ -139,7 +140,7 @@ export async function admitStructuredAgentSessionSend(
   )
   // The card keeps the options it was composed with, as before picks, so turning switching off
   // runs it unchanged. A pick carries its own, kept for its agent; empty means none of the outgoing.
-  if (targetSelection && (targetSelection.options || targetSelection.agent !== record?.provider)) {
+  if (targetSelection && (targetSelection.options || switchesAgent)) {
     targetSelection = {
       ...targetSelection,
       options:
@@ -154,6 +155,29 @@ export async function admitStructuredAgentSessionSend(
       : captureStructuredExecutionOptions(ctx, params.options, params.selection)
   if ('refusal' in captured) {
     return { ok: false as const, refusal: captured.refusal }
+  }
+  // Keep a waiting card's original options if another card switches away before it runs.
+  if (
+    !switchesAgent &&
+    targetSelection?.codexProviderId &&
+    !targetSelection.options &&
+    captured.options
+  ) {
+    targetSelection = {
+      ...targetSelection,
+      options: agentSessionExecutionOptionsRecord(captured.options)
+    }
+  }
+  if (targetSelection && !inheritedFromStaged) {
+    const refusal = codexProviderChoiceRefusal(
+      context.deps.codexProviderSettings,
+      targetSelection.agent,
+      targetSelection.codexProviderId,
+      targetSelection.options?.model ?? (switchesAgent ? undefined : captured.options?.model)
+    )
+    if (refusal) {
+      return { ok: false, refusal }
+    }
   }
   const fromPerson = params.userSend === true || params.personsMessage === true
   const source = fromPerson
@@ -199,7 +223,9 @@ export async function admitStructuredAgentSessionSend(
         deliveryMode: structuredAgentSessionSendDelivery({
           requested: params.delivery,
           targetAgent: targetSelection?.agent,
-          currentAgent: record?.provider
+          currentAgent: record?.provider,
+          targetCodexProviderId: targetSelection?.codexProviderId,
+          currentCodexProviderId: record?.codexProviderId
         }),
         ...(params.steerIntoTurnItemId ? { steerIntoTurnItemId: params.steerIntoTurnItemId } : {}),
         ...(switchOwesWork ? { owesWork: true as const } : {}),

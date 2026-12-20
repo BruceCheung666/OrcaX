@@ -1,5 +1,10 @@
+import {
+  isCodexAgent,
+  THIRD_PARTY_CODEX
+} from '../../shared/agent-launch/catalog/agent-destination'
+import { accountCodexProviderId } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { TEXT_GENERATION_FAILURE_COPY } from '../../shared/text-generation/text-generation-failure-copy'
-import { codexForkHistory } from './codex-fork-history'
+import { codexForkHistory, codexForkTurns, unverifiableCodexFork } from './codex-fork-history'
 import { codexForkModelOverrides } from './codex-fork-model-overrides'
 import {
   AgentConversationCopyError,
@@ -8,70 +13,18 @@ import {
 } from '../native-chat/conversation-adoption/agent-conversation-copy-error'
 import { isAgentSessionRefusalError } from '../../shared/agent-session/failures/agent-session-wire-refusals'
 import { join } from 'node:path'
-import { requireLegacyAgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { structuredCodexHome } from './structured/launch/codex-structured-launch-account'
 import { parseAgentJournalItemKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
 import { asRecord } from '../ai-vault/parsing/session-record-fields'
 import type { StructuredAgentSessionAdapter } from '../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { resolveSessionFilePath } from '../native-chat/session-file-resolver'
-import {
-  isCodexAppServerUnsupportedError,
-  type CodexAppServerRpc
-} from './app-server/codex-app-server-session'
+import { isCodexAppServerUnsupportedError } from './app-server/codex-app-server-session'
 import {
   runCodexProviderAppServer,
   type CodexProviderInvocationDeps
 } from './structured/session-lifecycle/codex-provider-session-rename'
 
 type CopyInput = Parameters<NonNullable<StructuredAgentSessionAdapter['copyConversation']>>[0]
-
-function unavailable(): never {
-  throw new AgentConversationCopyError('Codex could not verify the copied chat.')
-}
-
-async function turns(
-  rpc: CodexAppServerRpc,
-  threadId: string,
-  through: number | string
-): Promise<{ id: string; status?: unknown }[]> {
-  const all: { id: string; status?: unknown }[] = []
-  let cursor: string | null = null
-  const seen = new Set<string>()
-  do {
-    const page = asRecord(
-      await rpc.request('thread/turns/list', {
-        threadId,
-        cursor,
-        sortDirection: 'asc',
-        limit: 100,
-        itemsView: 'summary'
-      })
-    )
-    if (!Array.isArray(page?.data)) {
-      return unavailable()
-    }
-    for (const raw of page.data) {
-      const turn = asRecord(raw)
-      if (typeof turn?.id !== 'string') {
-        return unavailable()
-      }
-      all.push({ id: turn.id, status: turn.status })
-      if (turn.id === through) {
-        return all
-      }
-    }
-    if (page.nextCursor != null && (typeof page.nextCursor !== 'string' || !page.nextCursor)) {
-      return unavailable()
-    }
-    cursor = typeof page.nextCursor === 'string' ? page.nextCursor : null
-    if (cursor && seen.has(cursor)) {
-      return unavailable()
-    }
-    if (cursor) {
-      seen.add(cursor)
-    }
-  } while (cursor && (typeof through === 'string' || all.length < through))
-  return all
-}
 
 export async function copyCodexConversation(
   input: CopyInput,
@@ -81,28 +34,34 @@ export async function copyCodexConversation(
   let dispatched = false
   try {
     if (!input.record || !input.checkpoint || !invocation) {
-      return unavailable()
+      return unverifiableCodexFork()
     }
     const { record, checkpoint } = input
     const signal = AbortSignal.any([
       AbortSignal.timeout(60_000),
       ...(input.signal ? [input.signal] : [])
     ])
-    const home = requireLegacyAgentSessionAccountHome(record.accountHome).path
+    const agent = record.provider
+    const codexProviderId = accountCodexProviderId(record.accountHome)
+    if (!isCodexAgent(agent) || (agent === THIRD_PARTY_CODEX) !== (codexProviderId !== undefined)) {
+      return unverifiableCodexFork()
+    }
+    const home = structuredCodexHome(record.accountHome)
     const stores = [join(home, 'sessions'), join(home, 'archived_sessions')]
     const legacy = parseAgentJournalItemKey(checkpoint.selectedItemId)?.provider === 'legacy'
     const find = async (id: string) =>
       (await resolveSessionFilePath(
-        'codex',
+        agent,
         id,
-        { codexSessionsDirs: stores, strictErrors: true },
+        { codexProviderId, codexSessionsDirs: stores, strictErrors: true },
         signal
-      )) ?? unavailable()
+      )) ?? unverifiableCodexFork()
     const physicalHistory = async (turnId: string | undefined) => {
       const path = await find(input.providerSessionId)
       return codexForkHistory({
         path,
         roots: stores,
+        codexProviderId,
         selectedItemId: checkpoint.selectedItemId,
         turnId,
         sessionId: input.providerSessionId,
@@ -153,7 +112,7 @@ export async function copyCodexConversation(
         let native = metadata?.historyMode === 'paginated'
         let sourceTurns =
           native && checkpoint.turnId
-            ? await turns(rpc, input.providerSessionId, checkpoint.turnId)
+            ? await codexForkTurns(rpc, input.providerSessionId, checkpoint.turnId)
             : undefined
         if (!native || !sourceTurns || sourceTurns.at(-1)?.id !== checkpoint.turnId) {
           if (native && !legacy) {
@@ -161,7 +120,7 @@ export async function copyCodexConversation(
           }
           history ??= await physicalHistory(native && legacy ? undefined : checkpoint.turnId)
           if (native && history.selected.id) {
-            sourceTurns = await turns(rpc, input.providerSessionId, history.selected.id)
+            sourceTurns = await codexForkTurns(rpc, input.providerSessionId, history.selected.id)
             if (sourceTurns.at(-1)?.id !== history.selected.id) {
               return missing()
             }
@@ -186,7 +145,7 @@ export async function copyCodexConversation(
           ? sourceTurns!
           : prefix.every((root) => root.id)
             ? prefix.map((root) => ({ id: root.id! }))
-            : await turns(rpc, input.providerSessionId, history!.roots.length)
+            : await codexForkTurns(rpc, input.providerSessionId, history!.roots.length)
         if (
           sourceTurns.length < prefix.length ||
           prefix.some((root, index) => root.id && root.id !== sourceTurns![index]?.id)
@@ -208,27 +167,31 @@ export async function copyCodexConversation(
             cwd,
             // A copy is a user thread too, so its Full Access turns show a server's form.
             threadSource: 'user',
-            ...codexForkModelOverrides(record.options?.model, metadata)
+            ...codexForkModelOverrides(
+              record.options?.model,
+              agent === THIRD_PARTY_CODEX ? { model: metadata?.model } : metadata
+            )
           })
         )
         const thread = asRecord(fork?.thread)
         const id = thread?.id
         if (typeof id !== 'string' || !id.trim() || id === input.providerSessionId) {
-          return unavailable()
+          return unverifiableCodexFork()
         }
         if (native) {
-          const captured = await turns(rpc, id, lastTurnId!)
+          const captured = await codexForkTurns(rpc, id, lastTurnId!)
           if (
             captured.length !== coverage.ids.length ||
             captured.some((turn, index) => turn.id !== coverage.ids[index])
           ) {
-            return unavailable()
+            return unverifiableCodexFork()
           }
           return { sessionId: id, coverage }
         }
         const captured = await codexForkHistory({
           path: await find(id),
           roots: stores,
+          codexProviderId,
           selectedItemId: checkpoint.selectedItemId,
           turnId: checkpoint.turnId,
           sessionId: id,
@@ -242,35 +205,35 @@ export async function copyCodexConversation(
             .slice(0, prefix.length)
             .some((root, index) => root.id && root.id !== coverage.ids[index])
         ) {
-          return unavailable()
+          return unverifiableCodexFork()
         }
         if (lastTurnId || beforeTurnId) {
           if (captured.roots.length !== prefix.length) {
-            return unavailable()
+            return unverifiableCodexFork()
           }
         } else {
           // Trim the actual capture; coverage identities were frozen on the source before fork.
           if (thread?.historyMode !== 'paginated') {
-            return unavailable()
+            return unverifiableCodexFork()
           }
-          const childTurns = await turns(rpc, id, captured.roots.length + 1)
+          const childTurns = await codexForkTurns(rpc, id, captured.roots.length + 1)
           if (childTurns.length !== captured.roots.length) {
-            return unavailable()
+            return unverifiableCodexFork()
           }
           for (const [index, root] of captured.roots.entries()) {
             if (root.id && root.id !== childTurns[index]?.id) {
-              return unavailable()
+              return unverifiableCodexFork()
             }
           }
           const firstRemoved = childTurns[captured.index + 1]
           if (firstRemoved) {
             await rpc.request('thread/revert', { threadId: id, beforeTurnId: firstRemoved.id })
-            const kept = await turns(rpc, id, captured.index + 2)
+            const kept = await codexForkTurns(rpc, id, captured.index + 2)
             if (
               kept.length !== captured.index + 1 ||
               kept.at(-1)?.id !== childTurns[captured.index]?.id
             ) {
-              return unavailable()
+              return unverifiableCodexFork()
             }
           }
         }

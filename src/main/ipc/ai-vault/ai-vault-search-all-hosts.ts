@@ -1,3 +1,4 @@
+import { withLegTimeout } from './ai-vault-all-host-timeouts'
 import { createHash } from 'node:crypto'
 import { sessionSearchPageKey } from '../../ai-vault-search/query/session-search-page-cursor'
 import { resolveSessionSearchLimit } from '../../../shared/ai-vault/search/ai-vault-search-limit'
@@ -83,7 +84,7 @@ export async function searchAllExecutionHosts(
   // Finished or newly joined hosts contribute nothing to resumed walks; host ID fixes ties.
   const walks = legs
     .filter((leg) => !resumed || resumed.hosts[leg.executionHostId] !== undefined)
-    .map((leg) => newHostWalk(leg, legRequest(request, sort)))
+    .map((leg) => newHostWalk(leg, legRequest(request, sort, leg.executionHostId)))
     .sort((left, right) => left.executionHostId.localeCompare(right.executionHostId))
   await Promise.all(
     walks.map((walk) => fetchHostPage(walk, resumed?.hosts[walk.executionHostId] ?? null))
@@ -95,9 +96,21 @@ export async function searchAllExecutionHosts(
 }
 
 /** Every leg answers in the merged order; the cursor and debug are this merge's own. */
-function legRequest(request: AiVaultSearchRequest, sort: MergedSort): AiVaultSearchRequest {
-  const { cursor: _cursor, debug: _debug, ...rest } = request
-  return { ...rest, filters: { ...request.filters, sort } }
+function legRequest(
+  request: AiVaultSearchRequest,
+  sort: MergedSort,
+  host: ExecutionHostId
+): AiVaultSearchRequest {
+  const { cursor: _cursor, debug: _debug, namedSessions, ...rest } = request
+  // Do not send another host's saved names or provider IDs to this execution host.
+  const names = namedSessions?.flatMap(({ executionHostId, ...entry }) =>
+    !executionHostId || executionHostId === host ? [entry] : []
+  )
+  return {
+    ...rest,
+    filters: { ...request.filters, sort },
+    ...(names?.length ? { namedSessions: names } : {})
+  }
 }
 
 function newHostWalk(leg: SessionSearchHostLeg, request: AiVaultSearchRequest): HostWalk {
@@ -318,21 +331,4 @@ function byRecencyDescending(left: AiVaultSearchHit, right: AiVaultSearchHit): n
 function updatedAtMs(hit: AiVaultSearchHit): number | null {
   const parsed = hit.updatedAt === null ? Number.NaN : Date.parse(hit.updatedAt)
   return Number.isNaN(parsed) ? null : parsed
-}
-
-async function withLegTimeout<T>(pending: Promise<T>, timeoutMs: number | undefined): Promise<T> {
-  if (timeoutMs === undefined) {
-    return pending
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([
-      pending,
-      new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(() => reject(new Error('Session search host timed out.')), timeoutMs)
-      })
-    ])
-  } finally {
-    clearTimeout(timer)
-  }
 }

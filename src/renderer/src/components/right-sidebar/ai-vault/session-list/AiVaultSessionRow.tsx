@@ -153,6 +153,7 @@ export function VaultSessionRow({
       }
       writeAiVaultSessionDragData(event.dataTransfer, {
         agent: session.agent,
+        ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
         sessionId: session.sessionId,
         ...(session.structuredSession ? { structuredSession: session.structuredSession } : {}),
         title,

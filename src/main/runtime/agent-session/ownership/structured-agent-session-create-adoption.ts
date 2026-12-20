@@ -1,3 +1,4 @@
+import { accountCodexProviderFields } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
   agentSessionRefusalError,
   isAgentSessionRefusalError
@@ -35,6 +36,7 @@ export type StructuredAgentSessionCreateIntentInput = {
   envelope: { sessionId: string; clientOperationId: string }
   worktree: string
   agent: StructuredAgentId
+  codexProviderId?: string
   callerKey?: string
   forkFrom?: { sessionId: string; throughItemId: string }
   resumeFrom?: StructuredAgentSessionResumeSource
@@ -45,6 +47,7 @@ export function resolveCommittedStructuredAgentSessionAdoptionIntent(input: {
   host: StructuredAgentSessionHost | null
   envelope: { sessionId: string; clientOperationId: string }
   agent: StructuredAgentId
+  codexProviderId?: string
   callerKey?: string
   forkFrom?: { sessionId: string; throughItemId: string }
   resumeFrom?: { providerSessionId: string }
@@ -56,6 +59,7 @@ export function resolveCommittedStructuredAgentSessionAdoptionIntent(input: {
     (input.resumeFrom || input.forkFrom) && input.callerKey && input.host && history
       ? findCommittedStructuredAgentSessionAdoptionReplay({
           agent: input.agent,
+          codexProviderId: input.codexProviderId,
           providerSessionId: input.resumeFrom?.providerSessionId,
           rowSessionId: history.rowSessionId,
           selfSessionId: input.envelope.sessionId,
@@ -78,6 +82,7 @@ export function resolveCommittedStructuredAgentSessionAdoptionIntent(input: {
     location: input.location,
     provider: input.agent,
     agent: input.agent,
+    ...accountCodexProviderFields(replay.record.accountHome),
     accountHome: replay.record.accountHome,
     ...(input.forkFrom
       ? {
@@ -100,6 +105,7 @@ export function resolveCommittedStructuredAgentSessionAdoptionIntent(input: {
 export function requireUnownedStructuredAgentSessionAdoption(input: {
   host: StructuredAgentSessionHost | null
   agent: StructuredAgentId
+  codexProviderId?: string
   providerSessionId: string
   selfSessionId: string
 }): void {
@@ -132,6 +138,7 @@ export async function resolveStructuredAgentSessionAdoptionForCreate(
       input.conversationName ??
         resolveAdoptedConversationName({
           agent: input.agent,
+          ...accountCodexProviderFields(adoption.accountHome),
           providerSessionId: input.providerSessionId,
           transcriptPath: adoption.transcriptPath
         }),
@@ -160,6 +167,7 @@ const ADOPTED_CONVERSATION_NAME_TIMEOUT_MS = 2_000
 /** The title Session History shows for the adopted conversation, so the chat opens under it. */
 async function resolveAdoptedConversationName(input: {
   agent: StructuredAgentId
+  codexProviderId?: string
   providerSessionId: string
   transcriptPath: string
 }): Promise<string | undefined> {
@@ -171,6 +179,7 @@ async function resolveAdoptedConversationName(input: {
     [
       {
         agent: input.agent,
+        ...(input.codexProviderId ? { codexProviderId: input.codexProviderId } : {}),
         sessionId: input.providerSessionId,
         transcriptPath: input.transcriptPath
       }
@@ -186,6 +195,7 @@ export function structuredAgentSessionAdoptAttach(input: {
     handleTransport: AgentSessionProviderHandle['transport']
     agent: AgentSessionProviderHandle['agent']
   }
+  codexProviderId?: string
   handleNamesTranscript: boolean | undefined
   conversationStore?: string
   transcriptPath: string
@@ -197,11 +207,13 @@ export function structuredAgentSessionAdoptAttach(input: {
     providerHandle: {
       transport: input.definition.handleTransport,
       agent: input.definition.agent,
+      ...(input.codexProviderId ? { codexProviderId: input.codexProviderId } : {}),
       nativeId: input.handleNamesTranscript ? input.transcriptPath : input.providerSessionId
     },
     transcriptPath: input.transcriptPath,
     source: {
       providerSessionId: input.providerSessionId,
+      ...(input.codexProviderId ? { codexProviderId: input.codexProviderId } : {}),
       workspaceCwd: input.workspaceCwd,
       ...(input.conversationStore !== undefined
         ? { conversationStore: input.conversationStore }

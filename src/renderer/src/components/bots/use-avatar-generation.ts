@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../shared/agent-accounts/codex/codex-providers'
+import { appStoreActions } from '@/store/actions'
 // Generating an avatar with a local image-capable agent. The run lives in the request store: unmounting
 // the hook releases it, which ends a run for a bot not yet made and lets one for a bot that exists land.
 import { useEffect, useRef, useState } from 'react'
@@ -5,6 +8,7 @@ import type { Bot } from '../../../../shared/bot-types'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type {
+  AvatarAgentChoice,
   AvatarGenerationFailure,
   AvatarImageAgent,
   AvatarImageAgentStatus
@@ -32,10 +36,10 @@ export type AvatarGenerationRun =
   | { kind: 'running'; agent: AvatarImageAgent }
   | { kind: 'error'; failure: AvatarGenerationFailure; agent?: AvatarImageAgent }
 
-function rememberAgent(agent: AvatarImageAgent): void {
-  const { settings, updateSettings } = useAppStore.getState()
-  if (settings && settings.avatarGenerationAgent !== agent) {
-    void updateSettings({ avatarGenerationAgent: agent })
+function rememberAgent(choice: AvatarAgentChoice): void {
+  const { settings } = useAppStore.getState()
+  if (settings && settings.avatarGenerationAgent !== choice) {
+    void appStoreActions.updateSettings({ avatarGenerationAgent: choice })
   }
 }
 
@@ -63,7 +67,8 @@ export function useAvatarGeneration(
   agents: readonly AvatarImageAgentStatus[]
   /** null while no ready capable agent was found. */
   agent: AvatarImageAgent | null
-  selectAgent: (agent: AvatarImageAgent) => void
+  codexProviderId?: string
+  selectAgent: (agent: AvatarImageAgent, codexProviderId?: string) => void
   run: AvatarGenerationRun
   /** Kept while the hook is mounted, through later runs that fail or are canceled. */
   result: GeneratedAvatar | null
@@ -79,10 +84,27 @@ export function useAvatarGeneration(
   /** Names this host's picture choices for a bot not yet made, for `noteBotPictureChoice`. */
   choiceKey: string
 } {
-  const agents = useAvatarCapability() ?? NO_AGENTS
+  const disabled = useAppStoreKey('settings', (settings) => settings?.disabledTuiAgents)
+  const providers = useAppStoreKey('settings', (settings) => settings?.codexProviders)
+  const agents = (useAvatarCapability() ?? NO_AGENTS).filter(
+    (entry) =>
+      !disabled?.includes(entry.agent) &&
+      (entry.agent !== THIRD_PARTY_CODEX || providers?.some((row) => row.enabled))
+  )
   const remembered = useAppStoreKey('settings', (settings) => settings?.avatarGenerationAgent)
-  const [chosen, setChosen] = useState<AvatarImageAgent | null>(null)
-  const agent = pickAvatarAgent(agents, chosen, remembered)
+  const [chosen, setChosen] = useState<AvatarAgentChoice | null>(null)
+  const selection = chosen ?? remembered
+  const provider =
+    selection && typeof selection === 'object' && selection.codexProviderId
+      ? resolveCodexProvider({ codexProviders: providers }, selection.codexProviderId)
+      : null
+  const selected = pickAvatarAgent(
+    agents,
+    typeof chosen === 'string' ? chosen : chosen?.agent,
+    typeof remembered === 'string' ? remembered : remembered?.agent
+  )
+  const agent = selected === THIRD_PARTY_CODEX && !provider ? null : selected
+  const codexProviderId = agent === THIRD_PARTY_CODEX ? provider?.id : undefined
   const [run, setRun] = useState<AvatarGenerationRun>({ kind: 'idle' })
   const [result, setResult] = useState<GeneratedAvatar | null>(null)
   const current = useRef<string | null>(null)
@@ -106,12 +128,20 @@ export function useAvatarGeneration(
     }
   }, [])
 
-  const selectAgent = (next: AvatarImageAgent): void => {
+  const selectAgent = (next: AvatarImageAgent, id?: string): void => {
     if (!agents.some((entry) => entry.agent === next && entry.status === 'ready')) {
       return
     }
-    setChosen(next)
-    rememberAgent(next)
+    const choice: AvatarAgentChoice =
+      next === THIRD_PARTY_CODEX && id ? { agent: next, codexProviderId: id } : next
+    if (
+      next === THIRD_PARTY_CODEX &&
+      (!id || !resolveCodexProvider({ codexProviders: providers }, id))
+    ) {
+      return
+    }
+    setChosen(choice)
+    rememberAgent(choice)
     if (run.kind === 'error') {
       setRun({ kind: 'idle' })
     }
@@ -173,6 +203,7 @@ export function useAvatarGeneration(
     id = startAvatarRequest({
       description: text,
       agent,
+      codexProviderId,
       owner,
       host
     })
@@ -195,6 +226,7 @@ export function useAvatarGeneration(
   return {
     agents,
     agent,
+    codexProviderId,
     selectAgent,
     run,
     result,

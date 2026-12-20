@@ -7,6 +7,7 @@ import type { NativeChatViewProps } from './native-chat-view-types'
 import { NativeChatPaneFileDropSurface } from './attachments/intake/NativeChatPaneFileDropSurface'
 import { NativeChatTabTranscriptScope } from './native-chat-transcript-scope'
 import { NativeChatWorkersProvider } from './native-chat-workers-context'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 
 export type { NativeChatViewProps } from './native-chat-view-types'
 
@@ -50,14 +51,15 @@ function NativeChatBridgeView({
   readTerminalDraft,
   contextMenuActions
 }: Exclude<NativeChatViewProps, { mode: 'structured' }>): React.JSX.Element {
-  const { entry: agentStatusEntry, paneKey } = useNativeChatStatusEntry(
-    terminalTabId,
-    preferredPaneKey
-  )
+  const {
+    entry: agentStatusEntry,
+    paneKey,
+    boundCodex
+  } = useNativeChatStatusEntry(terminalTabId, preferredPaneKey)
   return (
     <NativeChatSessionGate
       paneKey={paneKey}
-      launchAgent={launchAgent}
+      launchAgent={boundCodex ? THIRD_PARTY_CODEX : launchAgent}
       resolvedAgent={resolvedAgent}
       agentStatusEntry={agentStatusEntry}
       ptyId={targetPtyId}
@@ -71,6 +73,7 @@ function NativeChatBridgeView({
           <NativeChatResolvedView
             paneKey={resolution.paneKey}
             agent={resolution.agent}
+            codexProviderId={resolution.codexProviderId}
             sessionId={resolution.sessionId}
             transcriptPath={resolution.transcriptPath}
             isVisible={isVisible}

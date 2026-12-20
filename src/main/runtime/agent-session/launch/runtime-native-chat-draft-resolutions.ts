@@ -9,13 +9,15 @@ import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 type DraftResolutionTombstone = RuntimeNativeChatLaunchDraftResolution & { worktreeId: string }
 
 type RuntimeNativeChatDraftResolutionsDeps = {
-  resolveOwner: (handle: string) => { tabId: string; worktreeId: string } | null
+  resolveOwner: (
+    handle: string
+  ) => { tabId: string; worktreeId: string; codexProviderId?: string } | null
   listMobileSnapshots: () => Iterable<[string, RuntimeMobileSessionTabsSnapshot]>
   setMobileSnapshot: (worktreeId: string, snapshot: RuntimeMobileSessionTabsSnapshot) => void
   scheduleMobileSnapshot: (worktreeId: string) => void
   notifyResolved: (
     owner: { tabId: string; worktreeId: string },
-    resolution: { text: string; createdAt: number },
+    resolution: { text: string; createdAt: number; codexProviderId?: string },
     event: RuntimeClientEvent
   ) => void
 }
@@ -30,7 +32,8 @@ export class RuntimeNativeChatDraftResolutions {
   snapshot(): Extract<RuntimeClientEvent, { type: 'nativeChatLaunchDraftResolved' }>[] {
     return [...this.byTabId.values()]
       .sort((a, b) => a.tabId.localeCompare(b.tabId))
-      .map(({ tabId, text, createdAt }) => ({
+      .map(({ tabId, text, createdAt, codexProviderId }) => ({
+        ...(codexProviderId ? { codexProviderId } : {}),
         type: 'nativeChatLaunchDraftResolved',
         tabId,
         text,
@@ -43,7 +46,12 @@ export class RuntimeNativeChatDraftResolutions {
     if (!owner) {
       return
     }
-    const tombstone = { ...owner, ...resolution }
+    const draft = {
+      text: resolution.text,
+      createdAt: resolution.createdAt,
+      ...(owner.codexProviderId ? { codexProviderId: owner.codexProviderId } : {})
+    }
+    const tombstone = { ...owner, ...draft }
     this.byTabId.delete(owner.tabId)
     this.byTabId.set(owner.tabId, tombstone)
     while (this.byTabId.size > MAX_TOMBSTONES) {
@@ -54,10 +62,10 @@ export class RuntimeNativeChatDraftResolutions {
       this.byTabId.delete(oldestTabId)
     }
     this.retireFromMobileSnapshot(tombstone)
-    this.deps.notifyResolved(owner, resolution, {
+    this.deps.notifyResolved(owner, draft, {
       type: 'nativeChatLaunchDraftResolved',
       tabId: owner.tabId,
-      ...resolution
+      ...draft
     })
   }
 
@@ -71,6 +79,7 @@ export class RuntimeNativeChatDraftResolutions {
       if (
         !resolution ||
         !worktreeIdsEqual(snapshot.worktree, resolution.worktreeId) ||
+        tab.codexProviderId !== resolution.codexProviderId ||
         tab.launchDraft !== resolution.text ||
         tab.launchDraftCreatedAt !== resolution.createdAt
       ) {
@@ -98,7 +107,9 @@ export class RuntimeNativeChatDraftResolutions {
         surfaces.length === 0 ||
         !surfaces.some(
           (tab) =>
-            tab.launchDraft === resolution.text && tab.launchDraftCreatedAt === resolution.createdAt
+            tab.codexProviderId === resolution.codexProviderId &&
+            tab.launchDraft === resolution.text &&
+            tab.launchDraftCreatedAt === resolution.createdAt
         )
       ) {
         this.byTabId.delete(tabId)

@@ -1,3 +1,4 @@
+import { readSourceControlHostSettings } from '@/lib/source-control/ai/source-control-host-preferences'
 import { getRuntimeGitRepoDiscoveryHostKey } from '@/runtime/source-control/git/runtime-git-client-context'
 import { resolveSourceControlAiForOperation } from '../../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import { useCallback } from 'react'
@@ -31,7 +32,7 @@ export function useSourceControlCreatePrIntentCommitMessage({
       reason?: 'settings' | 'failed' | 'canceled'
     }> => {
       const target = getCreatePrIntentOperationTarget(token)
-      const settings = useAppStore.getState().settings
+      const settings = readSourceControlHostSettings(useAppStore.getState(), activeRepo)
       const resolvedCommitMessageAi = settings
         ? resolveSourceControlAiForOperation({
             settings,

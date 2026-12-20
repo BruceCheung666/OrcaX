@@ -64,14 +64,22 @@ export type WorkspaceCreateParams = RpcSendParams<'worktree.create'>
 export type RepoChoices = Pick<WorkspaceCreateParams, 'selectedGitMemberIds' | 'memberBaseBranches'>
 
 // Send agent ids so the host applies launch flags and quoting; legacy create retains them while agent.launch strips them to choose a surface.
-export function startupAgentCreateFields(agentId: TuiAgent | undefined): {
+export function startupAgentCreateFields(
+  agentId: TuiAgent | undefined,
+  codexProviderId?: string
+): {
+  codexProviderId?: string
   startupAgent?: TuiAgent
   createdWithAgent?: TuiAgent
 } {
   if (!agentId) {
     return {}
   }
-  return { startupAgent: agentId, createdWithAgent: agentId }
+  return {
+    startupAgent: agentId,
+    createdWithAgent: agentId,
+    ...(codexProviderId ? { codexProviderId } : {})
+  }
 }
 
 export function buildTaskWorkspaceCreateParams(args: {
@@ -79,6 +87,7 @@ export function buildTaskWorkspaceCreateParams(args: {
   targetRepoId: string
   setupDecision: WorkspaceCreateSetupDecision
   agent?: WorkspaceAgentChoice
+  codexProviderId?: string
   workspaceName?: string
   note?: string
   baseBranch?: string
@@ -129,6 +138,7 @@ export function buildTaskWorkspaceCreateParams(args: {
     activate: true,
     ...(shouldLaunchAgent ? { startupDraft: item.source.url } : {}),
     ...(createdWithAgent ? { createdWithAgent } : {}),
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     ...(baseBranch ? { baseBranch } : {}),
     ...(compareBaseRef ? { compareBaseRef } : {}),
     ...(branchNameOverride ? { branchNameOverride } : {}),

@@ -204,6 +204,8 @@ export const ORCHESTRATION_WORKER_TERMINAL_HANDLERS: Record<string, CommandHandl
                 const provider = projection?.provider
                   ? `${projection.provider.id}${projection.provider.model ? `/${projection.provider.model}` : ''}`
                   : 'unknown'
+                const codexProviderId = projection?.codexProviderId ?? worker.codexProviderId
+                const codexProvider = codexProviderId ? ` codexProviderId=${codexProviderId}` : ''
                 const workspace = projection?.workspace?.id ?? 'unknown'
                 // A turn its own background tasks hold open reads as that wait, not as work.
                 const stage = projection?.stage.backgroundWait
@@ -227,7 +229,7 @@ export const ORCHESTRATION_WORKER_TERMINAL_HANDLERS: Record<string, CommandHandl
                 const coordinatedFrom = worker.coordinatedFrom
                   ? ` coordinated from ${worker.coordinatedFrom}`
                   : ''
-                return `${worker.dispatchId} task=${worker.taskId} [${worker.workerState}${details} terminal=${worker.terminalState ?? 'none'}${autoRelease}${next}${coordinatedFrom}`
+                return `${worker.dispatchId} task=${worker.taskId} [${worker.workerState}${details}${codexProvider} terminal=${worker.terminalState ?? 'none'}${autoRelease}${next}${coordinatedFrom}`
               })
               .join('\n')
       const counts = Object.entries(value.counts)

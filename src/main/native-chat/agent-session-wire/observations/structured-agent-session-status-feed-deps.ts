@@ -17,14 +17,58 @@ import type {
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 import type { StructuredAgentSessionChildWorkProducer } from './structured-agent-session-subagent-rows'
 import type { StructuredAgentSessionStatusObserverOptions } from './structured-agent-session-status-observation'
-import type { StructuredAgentSessionStatusSink } from './structured-agent-session-status-ownership'
+import type { AgentStatusStructuredSessionSubject } from '../../../../shared/agent-status/contracts/agent-status-subject'
+import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentChildWorkEvidence } from '../../../../shared/agent-status/child-work/agent-status-child-work-evidence'
+import type { AgentChildWorkRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work'
+import type { AgentChildWorkReconcileOutcome } from '../../../../shared/agent-status/child-work/agent-status-child-work-evidence-admission'
+import type { AgentChildWorkView } from '../../../../shared/agent-status/child-work/agent-status-child-work-view'
+import type {
+  StructuredChildWorkAuthority,
+  StructuredCommandDetailSlot
+} from '../command-details/structured-command-detail-slots'
 import { structuredSummaryConversationNaming } from './structured-agent-session-status-summary'
+
+export type StructuredCommandDetailRecord = {
+  record: AgentChildWorkRecord
+  slot: StructuredCommandDetailSlot | undefined
+}
+
+export type StructuredAgentSessionStatusPublisher = {
+  publish: (
+    summary: AgentSessionStatusSummary,
+    subject: AgentStatusStructuredSessionSubject
+  ) => void
+  forget: (subject: AgentStatusStructuredSessionSubject) => void
+}
+
+export type StructuredAgentSessionStatusSink = StructuredAgentSessionStatusPublisher & {
+  withSavedStatusGroup?: (visit: (sink: StructuredAgentSessionStatusPublisher) => void) => void
+  /** Address evidence by the parent row’s landed subject. */
+  /** `authority`: only a current bound Codex producer at the conversation's owner fence. */
+  publishChildWork?: (
+    subject: AgentStatusStructuredSessionSubject,
+    evidence: AgentChildWorkEvidence[],
+    provider: AgentSessionRecord['provider'],
+    authority?: StructuredChildWorkAuthority
+  ) => AgentChildWorkReconcileOutcome | null | void
+  readChildWork?: (subject: AgentStatusStructuredSessionSubject) => AgentChildWorkView[]
+  /** Includes host-only facts omitted from views. */
+  readChildWorkRecords?: (subject: AgentStatusStructuredSessionSubject) => AgentChildWorkRecord[]
+  readChildWorkHandles?: (subject: AgentStatusStructuredSessionSubject) => ReadonlySet<string>
+  /** One child of this exact parent by its indexed ID, with its private exact command if any. */
+  readCommandDetail?: (
+    subject: AgentStatusStructuredSessionSubject,
+    childWorkId: string
+  ) => StructuredCommandDetailRecord | null
+}
 
 export type StatusFeedSession = {
   journal: AgentSessionJournal | SqlAgentSessionJournal
   params: {
     location: AgentSessionConversationView['location']
     provider: AgentSessionConversationView['provider']
+    codexProviderId?: string
   }
   child?: Pick<
     StructuredAgentSessionProviderChild,

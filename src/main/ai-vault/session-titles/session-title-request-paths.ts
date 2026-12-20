@@ -8,7 +8,7 @@ export function resolveHostReadableAiVaultTitleRequests(
 ): Promise<AiVaultSessionTitleRequest[]> {
   return Promise.all(
     requests.map(async (request): Promise<AiVaultSessionTitleRequest> => {
-      if (!request.transcriptPath || signal?.aborted) {
+      if (!request.transcriptPath || request.agent === 'codex-third-party' || signal?.aborted) {
         return request
       }
       let transcriptPath: string | null

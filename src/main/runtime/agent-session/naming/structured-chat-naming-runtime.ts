@@ -1,3 +1,5 @@
+import { accountCodexProviderId } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { Bot } from '../../../../shared/bot-types'
 import { botHomeOfSession } from '../../../../shared/bots/bot-home-of'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
@@ -90,6 +92,14 @@ export function structuredChatNamingDeps(
       })
       const useChatAgent = usesChatAgentForNaming(recipe)
       const log = { scope: 'conversation-name', sessionId: record.sessionId }
+      if (
+        useChatAgent &&
+        record.provider === THIRD_PARTY_CODEX &&
+        (!record.codexProviderId ||
+          accountCodexProviderId(record.accountHome) !== record.codexProviderId)
+      ) {
+        return chatNamingFailure('noAgentAvailable')
+      }
       if (useChatAgent && !canChatAgentGenerateName(record.provider, current)) {
         return null
       }
@@ -142,7 +152,8 @@ export function structuredChatNamingDeps(
                   ...source.actions,
                   conversationName: normalizeSourceControlActionRecipe({
                     ...recipe,
-                    agentId: record.provider
+                    agentId: record.provider,
+                    codexProviderId: record.codexProviderId
                   })
                 }
               }
@@ -154,24 +165,26 @@ export function structuredChatNamingDeps(
       )
       if (!settings.ok) {
         logger.warn(settings.error, log)
-        return { error: settings.error }
+        return { error: settings.error, errorCode: settings.errorCode }
       }
-      const target = useChatAgent
-        ? await chatNamingAgentTarget(
-            record,
-            workspace.path,
-            runtime.resolveNamingEnvironment,
-            current
-          )
-        : await resolveGenerationTarget(
-            { worktreeId: record.location.workspaceId, cwd: workspace.path },
-            settings.params.agentId,
-            // WSL sessions returned above; a host session names on the host, with the host account.
-            {
-              getAgentEnvResolvers: runtime.getAgentEnvResolvers,
-              getGenerationRuntime: () => ({ kind: 'host' })
-            }
-          )
+      const target =
+        useChatAgent && record.provider !== THIRD_PARTY_CODEX
+          ? await chatNamingAgentTarget(
+              record,
+              workspace.path,
+              runtime.resolveNamingEnvironment,
+              current
+            )
+          : await resolveGenerationTarget(
+              { worktreeId: record.location.workspaceId, cwd: workspace.path },
+              settings.params.agentId,
+              // WSL sessions returned above; a host session names on the host, with the host account.
+              {
+                getAgentEnvResolvers: runtime.getAgentEnvResolvers,
+                getSettings: () => getStore().getSettings(),
+                getGenerationRuntime: () => ({ kind: 'host' })
+              }
+            )
       if (!target) {
         const failure = chatNamingFailure('noAgentAvailable')
         logger.warn(failure.error, log)

@@ -12,7 +12,7 @@ export function acpLaunchAccountProof(
   const moved = movedHome ? { movedAccountHome: movedHome } : {}
   return kept
     ? { kind: 'kept' }
-    : launchHome && !isLegacyAgentSessionAccountHome(launchHome)
+    : launchHome && !isLegacyAgentSessionAccountHome(launchHome) && launchHome.kind === 'opencode'
       ? {
           kind: 'fresh',
           route: launchHome.locator.kind === 'managed' ? 'managed' : 'system',

@@ -1,5 +1,5 @@
+import { assertMobileDestination } from '../../../agents/mobile-codex-providers'
 import type { RpcSuccess } from '../../../transport/rpc/rpc-wire-types'
-import { sessionTabCreateTerminal } from '../../../session/tabs/mobile-session-tab-write-operations'
 import { triggerError, triggerSelection } from '../../../platform/haptics/haptics'
 import { terminalCreateCopy } from './mobile-session-terminal-create-copy'
 import { useHostUpdateToast } from '../../../host-update-notice/HostUpdateNotice'
@@ -13,7 +13,6 @@ import {
   mobileChatForkCreateReplyMessage,
   mobileChatForkRequestFailureMessage
 } from './mobile-chat-fork-create-feedback'
-import type { MobileSessionTab } from '../../../session/tabs/mobile-session-tabs'
 import type { TerminalRecord as Terminal } from '../inventory/mobile-terminal-records'
 import type { MobileSessionAttachmentsModel } from '../../../files/attachments/use-mobile-session-attachments'
 import { useMobileTerminalCreateRouteOwner } from './use-mobile-terminal-create-route-owner'
@@ -21,6 +20,7 @@ import { launchMobileSessionQuickCommand } from '../../quick-commands/mobile-ses
 import type { TerminalQuickCommand } from '../../../../../src/shared/terminal/quick-commands/terminal-quick-command-types'
 import {
   requestMobileSessionTerminalCreate,
+  readCreatedMobileTerminal,
   type MobileSessionTerminalCreateOptions
 } from './mobile-session-terminal-create-request'
 import { isAgentSessionHandleProvider } from '../../../../../src/shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
@@ -71,7 +71,8 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
   async function handleCreateTerminal(
     agent?: MobileNewTabAgentOption['agent'],
     options?: MobileSessionTerminalCreateOptions,
-    nativeChatDefault?: boolean
+    nativeChatDefault?: boolean,
+    codexProviderId?: string
   ): Promise<CreateOutcome | undefined> {
     const sourceFork = options?.sourceChatFork
     const sourceOutcome = (value: CreateOutcome): CreateOutcome | undefined =>
@@ -109,6 +110,7 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
     triggerSelection()
 
     try {
+      assertMobileDestination(sourceFork?.agent ?? agent, codexProviderId, hostCapabilities)
       if (
         agent &&
         launchesThroughHost(options) &&
@@ -117,6 +119,7 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
           hostCapabilities,
           worktreeId,
           agent,
+          codexProviderId,
           options,
           nativeChatDefault,
           lock: clientMutationId,
@@ -163,6 +166,8 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
         afterTabId,
         clientMutationId,
         agent,
+        // A sourceChatFork is bound on the host by its session. The reply must attest that ID.
+        codexProviderId: sourceFork ? undefined : codexProviderId,
         options,
         shell: options?.shell,
         ...(sourceFork ? { sourceChatFork: { sessionId: sourceFork.sessionId } } : {}),
@@ -177,12 +182,7 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionAttach
         reportFork(forkMessage)
         return sourceOutcome('reported-failure')
       }
-      // A refused ordinary create throws the host's message into the existing catch.
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
-      const created = sessionTabCreateTerminal.interpret(response) as Extract<
-        MobileSessionTab,
-        { type: 'terminal' }
-      >
+      const created = readCreatedMobileTerminal(response, codexProviderId)
       if (forkMessage) {
         reportFork(forkMessage)
       }

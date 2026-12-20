@@ -681,7 +681,7 @@ it('sends one 2-hour silence follow-up per running root turn through real runtim
     type: 'escalation',
     priority: 'high',
     subject: 'Worker has shown no new activity for 2 hours',
-    body: `Worker ${handle} has shown no new activity for 2 hours. Check its latest output with orca orchestration worker-read --dispatch ${dispatchId} and decide whether to intervene. The worker is still running. This is the last reminder for this turn.`
+    body: `Worker ${handle} has shown no new activity for 2 hours. Check its latest output with orcax orchestration worker-read --dispatch ${dispatchId} and decide whether to intervene. The worker is still running. This is the last reminder for this turn.`
   })
   expect(firstFollowup?.id).not.toBe(mail()[0]?.id)
   expect(notifySpy).toHaveBeenLastCalledWith(`run:${runId}`, 'escalation', expectedFollowupId)

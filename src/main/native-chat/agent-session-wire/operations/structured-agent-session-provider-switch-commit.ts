@@ -1,3 +1,10 @@
+import {
+  agentDestinationKey,
+  THIRD_PARTY_CODEX
+} from '../../../../shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../shared/agent-accounts/codex/codex-providers'
+import { accountCodexProviderId } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { validSessionDestination } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 // Commit an in-chat harness switch once the outgoing harness owes no work.
 
 import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
@@ -55,11 +62,15 @@ export type ProviderSwitchHostContext = Pick<
 }
 
 export function hostSupportsTargetAgent(
-  deps: Pick<StructuredAgentSessionHostDeps, 'agents' | 'adapter'>,
+  deps: Pick<StructuredAgentSessionHostDeps, 'agents' | 'adapter' | 'codexProviderSettings'>,
   record: AgentSessionRecord,
-  agent: StructuredAgentId
+  agent: StructuredAgentId,
+  codexProviderId?: string
 ): boolean {
   return (
+    validSessionDestination(agent, codexProviderId) &&
+    (agent !== THIRD_PARTY_CODEX ||
+      resolveCodexProvider(deps.codexProviderSettings?.() ?? {}, codexProviderId) !== null) &&
     deps.agents.definition(agent) !== null &&
     adapterSupportsCreateIfDeclared(deps.adapter, record.location, agent)
   )
@@ -181,7 +192,8 @@ export async function commitProviderSwitchOnRecord(
     target.provider,
     target.accountHome
   )
-  const switchBoundaryOperationId = `switch:${now}:${target.provider}`
+  const targetId = accountCodexProviderId(target.accountHome)
+  const switchBoundaryOperationId = `switch:${now}:${agentDestinationKey(target.provider, targetId)}`
   const handoff =
     hasHistory && !restorePrevious
       ? buildProviderSwitchHandoff({
@@ -189,6 +201,7 @@ export async function commitProviderSwitchOnRecord(
           previousHandoff,
           fromProvider: previousHandoff?.fromProvider ?? record.provider,
           targetProvider: target.provider,
+          targetCodexProviderId: targetId,
           switchBoundaryOperationId,
           now
         })
@@ -208,6 +221,8 @@ export async function commitProviderSwitchOnRecord(
             divider: {
               fromAgent: record.provider,
               toAgent: target.provider,
+              ...(record.codexProviderId ? { fromCodexProviderId: record.codexProviderId } : {}),
+              ...(targetId ? { toCodexProviderId: targetId } : {}),
               ...(model ? { toModel: model } : {})
             }
           }
@@ -216,7 +231,7 @@ export async function commitProviderSwitchOnRecord(
       now
     }
   })
-  const providerChanged = record.provider !== target.provider
+  const providerChanged = record.provider !== target.provider || record.codexProviderId !== targetId
   if (providerChanged) {
     context.clearPromptSuggestion?.(sessionId)
   }

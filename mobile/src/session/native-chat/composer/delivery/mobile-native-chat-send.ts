@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { validSessionDestination } from '../../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import type { CatalogCommandDelivery } from '../../../../../../src/shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import type { PendingNativeChatImage } from '../attachments/mobile-native-chat-image-attachment'
 import type { PendingNativeChatFile } from '../attachments/mobile-native-chat-file-attachment'
@@ -234,4 +237,41 @@ export async function clearMobileNativeChatInput(args: {
     // A failed clear must not send the body on top of an uncleared line.
     return false
   }
+}
+
+export type MobileNativeChatMessageSend = {
+  send: (text: string, images?: string[]) => Promise<boolean>
+  // Preserve unknown for callers healing pre-pasted input; spend their existing action deadline across paste and text.
+  sendWithOutcome: (
+    text: string,
+    images?: string[],
+    deadline?: number,
+    // Only a structured send carries them; a terminal chat's images were pasted before this.
+    _attachments?: readonly unknown[],
+    sentAt?: number,
+    intent?: MobileNativeChatSendIntent
+  ) => Promise<MobileNativeChatSendOutcome>
+  dispatchCommand: (
+    text: string,
+    options?: { delivery?: CatalogCommandDelivery }
+  ) => Promise<MobileNativeChatSendOutcome>
+}
+
+/** A terminal cannot change the account of its running process to deliver a queued draft. */
+export function terminalSendIntent(
+  agent: string | null | undefined,
+  codexProviderId: string | undefined,
+  intent?: MobileNativeChatSendIntent
+): MobileNativeChatSendIntent | undefined | null {
+  const target = intent?.targetSelection ?? intent?.queued?.targetSelection
+  if (
+    !validSessionDestination(agent, codexProviderId) ||
+    (target && (target.agent !== agent || target.codexProviderId !== codexProviderId)) ||
+    (agent === THIRD_PARTY_CODEX && intent?.queued && !target)
+  ) {
+    return null
+  }
+  return agent === THIRD_PARTY_CODEX && !target
+    ? { ...intent, targetSelection: { agent, codexProviderId } }
+    : intent
 }

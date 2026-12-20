@@ -14,18 +14,23 @@ export function withRepoAiActionAgent(
   _settings: Pick<GlobalSettings, 'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent'> | null,
   actionId: SourceControlActionId,
   agentId: RepoActionRecipe['agentId'],
-  choice?: Pick<SourceControlActionRecipe, 'surface'>
+  choice?: Pick<SourceControlActionRecipe, 'surface' | 'codexProviderId'>
 ): RepoSourceControlAiOverrides {
   const currentRecipe = base.actionOverrides?.[actionId] ?? {}
   // A model, permission mode and chat-or-CLI pick are one agent's choices; none survives a change.
-  const sameAgent = currentRecipe.agentId === agentId
-  const { launchPreferences, surface, ...rest } =
-    sameAgent || !currentRecipe.argumentChoices
-      ? currentRecipe
-      : demoteActionArgumentChoices({
-          ...currentRecipe,
-          agentArgs: currentRecipe.agentArgs ?? undefined
-        })
+  const sameAgent =
+    currentRecipe.agentId === agentId && currentRecipe.codexProviderId === choice?.codexProviderId
+  const {
+    launchPreferences,
+    surface,
+    codexProviderId: _oldProvider,
+    ...rest
+  } = sameAgent || !currentRecipe.argumentChoices
+    ? currentRecipe
+    : demoteActionArgumentChoices({
+        ...currentRecipe,
+        agentArgs: currentRecipe.agentArgs ?? undefined
+      })
   return normalizeRepoAiDraft(
     setActionOverride(base, actionId, {
       ...rest,
@@ -37,7 +42,8 @@ export function withRepoAiActionAgent(
         : surface && sameAgent
           ? { surface }
           : {}),
-      agentId
+      agentId,
+      ...(choice?.codexProviderId ? { codexProviderId: choice.codexProviderId } : {})
     })
   )
 }

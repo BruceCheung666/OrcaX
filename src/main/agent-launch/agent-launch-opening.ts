@@ -1,3 +1,5 @@
+import type { AgentLaunchExecution } from './agent-launch-execution'
+import { warnStructuredLaunchDowngrade } from './agent-launch-mode'
 import type { AgentLaunchResult } from '../../shared/agent-launch/contracts/agent-launch-intent'
 import type { RuntimeTerminalCreate } from '../../shared/terminal/runtime/runtime-terminal-create-contract'
 
@@ -23,4 +25,17 @@ export function opening(
       (reason: unknown) => ({ status: 'rejected', reason })
     )
   }
+}
+
+export function publishAgentLaunch(
+  execution: AgentLaunchExecution,
+  surface: AgentLaunchResult
+): AgentLaunchResult {
+  const { codexProviderId } = execution.intent
+  if (codexProviderId) {
+    surface = { ...surface, codexProviderId }
+  }
+  warnStructuredLaunchDowngrade(execution.intent.agent, surface.receipt)
+  execution.onSurfacePublished?.(surface)
+  return surface
 }

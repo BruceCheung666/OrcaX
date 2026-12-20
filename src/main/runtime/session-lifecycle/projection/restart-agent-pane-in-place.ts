@@ -1,3 +1,7 @@
+import {
+  resolvePaneRestartDestination,
+  type AgentPaneRestartSession
+} from './restart-agent-pane-session'
 import { OrcaRuntimeWithResumeAgentSessionInWorkspace } from './resume-agent-session-in-workspace'
 import { retireReplacedPaneBinding } from '../../../ipc/pty/pane/pane-owner-replacement'
 import { stopAgentPaneWithOptionalCodexAccountPrep } from '../../../ipc/pty/host-env/codex-restart-runtime'
@@ -5,14 +9,11 @@ import { makePaneKey, parsePaneKey } from '../../../../shared/workspace-layout/s
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { replacedPaneBindingState } from '../../../persistence/loading-store/terminal-bindings/replaced-pane-binding'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeSleepResumeRecorder } from '../../terminal/stop/worktree-sleep-resume-records'
-import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type { AgentSessionResumeClaim } from './agent-session-resume-claims'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { personWorkspacePartition } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
-import type { ClaudeResumeFolder } from '../../../../shared/agent-launch/startup/claude-resume-folder'
 import type { PtyHistorySeed } from '../../../providers/pty/provider-contract'
 import type { AgentPaneRestartRefusal, AgentPaneRestartResult } from './restart-agent-pane-types'
 
@@ -32,17 +33,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
    *  move. A null `providerSession` starts the agent afresh. */
   async restartAgentPaneInPlace(
     ptyId: string,
-    session: {
-      agent: TuiAgent
-      providerSession: AgentProviderSessionMetadata | null
-      followupPrompt?: string
-      followupBeforePaste?: (ptyId: string) => Promise<string | undefined>
-      assertBeforeCreate?: () => void
-      assertBeforeFollowup?: () => void
-      alreadyAtRest?: boolean
-      useSelectedAccount?: true
-      claudeResumeFolder?: ClaudeResumeFolder
-    },
+    session: AgentPaneRestartSession,
     stillCurrent: () => boolean | Promise<boolean> = () => true,
     beforeStop: (current: RuntimePtyWorktreeRecord) => boolean = () => true
   ): Promise<AgentPaneRestartResult> {
@@ -72,6 +63,11 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
     try {
       // Resolved before the stop, so nothing after it can leave the pane without its agent.
       const { providerSession } = session
+      const destination = resolvePaneRestartDestination(pty, session)
+      if (!destination) {
+        return { ok: false, reason: 'no_resume_command' }
+      }
+      const { codexProviderId } = destination
       const resume = await this.resolveTerminalWorkspaceLaunchScope(
         `id:${physicalWorkspaceOf(pty.worktreeId)}`
       )
@@ -79,17 +75,18 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
           providerSession
             ? this.resolveMobileSessionResumeCommand(workspace, {
                 ...session,
+                codexProviderId,
                 providerSession,
                 launchConfig: pty.launchConfig ?? undefined
               })
-            : this.resolveMobileSessionTerminalCommand(workspace, { agent: session.agent })
+            : this.resolveMobileSessionTerminalCommand(workspace, destination)
         )
         .catch(() => null)
       if (!resume) {
         return { ok: false, reason: 'no_resume_command' }
       }
       const ownPaneKey = makePaneKey(tabId, pane.leafId)
-      const resumed = providerSession ? { agent: session.agent, providerSession } : null
+      const resumed = providerSession ? { ...destination, providerSession } : null
       // Held from before the live-pane check, so no other resume can start this conversation
       // while it runs or in the gap after the stop. A fresh start has no conversation to hold.
       const claim = resumed
@@ -219,6 +216,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
                   onSettled: followup.resolve
                 }
               }),
+            codexProviderId,
             launchConfig: resume.launchConfig,
             launchAgent: resume.launchAgent,
             launchRuntime: resume.launchRuntime,

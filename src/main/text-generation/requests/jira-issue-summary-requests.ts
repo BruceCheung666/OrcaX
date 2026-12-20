@@ -125,6 +125,7 @@ export async function generateJiraIssueSummaryRequest(
     const result = await generateJiraIssueSummaryFromContext(args, resolved.params, {
       kind: 'local',
       cwd,
+      getProviderSettings: host.getSettings,
       ...(localEnv.env ? { env: localEnv.env } : {})
     })
     return activeRequest === request

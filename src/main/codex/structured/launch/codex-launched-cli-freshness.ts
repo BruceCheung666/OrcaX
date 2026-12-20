@@ -1,7 +1,7 @@
 import { BoundedMap } from '../../../../shared/collections/bounded-map'
 import { onAgentCliUpdateFinished } from '../../../agent-cli-update/agent-cli-update-events'
 import { onManagedRuntimeReleasesChanged } from '../../../node-runtime/managed-runtime-installation'
-import { resolveProviderChildEnv } from '../../../provider-process/provider-process-launch'
+import { codexCliProbeEnvironment } from './codex-cli-installation-error'
 import { readRecord } from '../../app-server/codex-item-field-readers'
 import { readCodexErrorInfo } from '../../app-server/codex-structured-thread-facts'
 import {
@@ -85,8 +85,14 @@ export class CodexCliFreshnessTracker {
   async captureLaunched(
     launch: Pick<
       CodexStructuredLaunch,
-      'prefixArgs' | 'cwd' | 'env' | 'envToDelete' | 'codexVersion' | 'customCommand'
-    > & { command?: string },
+      | 'prefixArgs'
+      | 'cwd'
+      | 'env'
+      | 'envToDelete'
+      | 'codexVersion'
+      | 'customCommand'
+      | 'codexProviderId'
+    > & { command?: string; codexHome?: string | null },
     initializeResult: unknown,
     options: {
       sessionId?: string
@@ -103,7 +109,7 @@ export class CodexCliFreshnessTracker {
       command,
       prefixArgs,
       cwd: launch.cwd,
-      env: resolveProviderChildEnv(launch, process.env),
+      env: codexCliProbeEnvironment(launch),
       ...(launch.customCommand ? { customCommand: true } : {})
     }
     const { managedVersion, ...managedMeta } = classifyCodexManagedLaunch(target)

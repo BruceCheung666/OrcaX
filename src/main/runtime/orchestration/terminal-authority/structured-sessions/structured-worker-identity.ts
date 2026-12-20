@@ -45,6 +45,7 @@ export type StructuredWorkerIdentity = {
   sessionId: string
   /** Null when the entry was rehydrated from the durable row, which does not carry the provider. */
   agent: TuiAgent | null
+  codexProviderId?: string
   paneKey: string
   processIncarnation: string
   worktreeId: string
@@ -217,3 +218,21 @@ export class StructuredWorkerIdentityRegistry {
 }
 
 export const structuredWorkerIdentities = new StructuredWorkerIdentityRegistry()
+
+export function registerStructuredWorker(
+  sessionId: string,
+  args: { worktreeId: string; agent: TuiAgent; codexProviderId?: string }
+): StructuredWorkerIdentity {
+  // Register before attach builds child env or missing ORCA_TERMINAL_HANDLE can misroute orchestration to the coordinator.
+  // Assert the provisional local scope against the created record; discard non-local sessions.
+  return structuredWorkerIdentities.register({
+    handle: mintStructuredWorkerHandle(),
+    sessionId,
+    agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
+    paneKey: mintStructuredWorkerPaneKey(sessionId),
+    processIncarnation: structuredWorkerProcessIncarnation(sessionId),
+    worktreeId: args.worktreeId,
+    hostScope: { kind: 'local', hostId: 'local' }
+  })
+}

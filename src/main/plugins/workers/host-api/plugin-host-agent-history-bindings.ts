@@ -1,3 +1,4 @@
+import { agentDestinationKey } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { PLUGIN_HOST_API } from '../../../../shared/plugins/workers/plugin-host-api'
@@ -74,7 +75,10 @@ function runningSessions(rows: readonly PluginAgentStatusRow[]): Set<string> {
   return new Set(
     rows
       .filter((row) => row.providerSessionOnly !== true && !row.connectionId && row.providerSession)
-      .map((row) => `${row.agentType ?? ''}\0${row.providerSession?.id ?? ''}`)
+      .map(
+        (row) =>
+          `${agentDestinationKey(row.agentType ?? '', row.codexProviderId)}\0${row.providerSession?.id ?? ''}`
+      )
   )
 }
 
@@ -83,7 +87,9 @@ function isRunning(session: PluginHistorySession, running: ReadonlySet<string>):
   const agents = isAiVaultAgent(session.agent)
     ? aiVaultHistoryAgents(session.agent)
     : [session.agent]
-  return agents.some((agent) => running.has(`${agent}\0${session.sessionId}`))
+  return agents.some((agent) =>
+    running.has(`${agentDestinationKey(agent, session.codexProviderId)}\0${session.sessionId}`)
+  )
 }
 
 function publicSession(
@@ -93,6 +99,7 @@ function publicSession(
 ) {
   return {
     sessionId: session.sessionId,
+    ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
     agent: sliceAtCodeUnitLimit(session.agent, 128),
     title: sessionTitle(session.title),
     workspaceId,
@@ -143,7 +150,12 @@ export const PLUGIN_AGENT_HISTORY_HANDLERS = {
  */
 export async function findPluginPastSession(
   ctx: PluginHostMethodContext,
-  match: { agents: readonly string[]; sessionId: string; workspacePath: string | null }
+  match: {
+    agents: readonly string[]
+    codexProviderId?: string
+    sessionId: string
+    workspacePath: string | null
+  }
 ): Promise<PluginHistorySession | null> {
   const call = rpc(ctx.services)
   const owner = ctx.services.runtimeRpc ?? call
@@ -153,6 +165,7 @@ export async function findPluginPastSession(
       (session) =>
         session.hostId === LOCAL_EXECUTION_HOST_ID &&
         session.sessionId === match.sessionId &&
+        session.codexProviderId === match.codexProviderId &&
         match.agents.includes(session.agent)
     )
     if (found) {

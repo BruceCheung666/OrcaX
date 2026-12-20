@@ -1,9 +1,14 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { withCodexProvider } from '../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { getAgentSessionOptionLaunchCatalog } from '../../../../shared/agent-session/options/agent-session-option-catalog'
 import { fingerprintString } from '../../../../shared/text/string-fingerprint'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
 import {
   createAgentPickerInventorySource,
+  pickerInventorySettings,
+  needsChatSupport,
+  pendingPickerEntry,
   useAgentPickerInventoryEntries,
   type AgentPickerInventorySource
 } from './agent-picker-inventory-source'
@@ -187,14 +192,7 @@ export function useAgentLaunchPickerInventorySource(
           model.state === 'settled' ? model.rows : [],
           model.state === 'settled' ? model.detection.detectedIds : [],
           model.state === 'settled' ? model.defaultTuiAgent : undefined,
-          settings && {
-            agentDefaultArgs: settings.agentDefaultArgs,
-            agentLaunchChoices: settings.agentLaunchChoices,
-            agentPermissionDefault: settings.agentPermissionDefault,
-            agentPermissionOverrides: settings.agentPermissionOverrides,
-            chat: seedSource === 'chat' && settings.nativeChatSessionOptions?.codex?.interactive,
-            nativeChatPermissionMode: settings.nativeChatPermissionMode
-          }
+          pickerInventorySettings(settings, seedSource)
         ])
       ),
     [
@@ -219,36 +217,31 @@ export function useAgentLaunchPickerInventorySource(
           (agent) => agentPickerChoiceSeeds(agent, defaults, seedSource),
           getAgentLabel,
           model.defaultTuiAgent
-        ).map((entry) => ({
-          ...entry,
-          coherentCatalog,
-          ...((!target && !(cliDiscoveryRuntime && agentPickerListsCliModels(entry))) ||
-          !entry.surfaces.length ||
-          (registeredAgents &&
-            !registeredAgents.some(({ agent }) => agent === entry.agent) &&
-            !getAgentSessionOptionLaunchCatalog(entry.agent))
-            ? { catalogRead: 'unsupported' as const }
-            : {})
-        }))
+        ).map((entry) =>
+          entry.agent === THIRD_PARTY_CODEX
+            ? withCodexProvider({ ...entry, coherentCatalog: true }, defaults ?? {})
+            : {
+                ...entry,
+                coherentCatalog,
+                ...((!target && !(cliDiscoveryRuntime && agentPickerListsCliModels(entry))) ||
+                !entry.surfaces.length ||
+                (registeredAgents &&
+                  !registeredAgents.some(({ agent }) => agent === entry.agent) &&
+                  !getAgentSessionOptionLaunchCatalog(entry.agent))
+                  ? { catalogRead: 'unsupported' as const }
+                  : {})
+              }
+        )
       : []
-  // Remote createSupport returns the interactive chat seed, even in a settings picker.
-  const needsChatSupport = (entry: AgentPickerEntry) =>
-    entry.surfaces.includes('chat') && (entry.agent !== 'codex' || seedSource === 'chat')
   const fallback = useMemo(
     () =>
-      target?.kind === 'environment'
-        ? build({}).map((entry) => ({
-            ...entry,
-            terminal: {},
-            structured: {},
-            arguments: undefined,
-            defaultsPending: true,
-            structuredDefaultsPending: needsChatSupport(entry),
-            ownerKey: key,
-            draftTarget,
-            worktreeId
-          }))
-        : build(settings).map((entry) => ({ ...entry, ownerKey: key, draftTarget, worktreeId })),
+      build(settings).map((entry) =>
+        pendingPickerEntry(
+          { ...entry, ownerKey: key, draftTarget, worktreeId },
+          target?.kind === 'environment',
+          seedSource
+        )
+      ),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- The semantic key covers rows, detection, target and defaults without restarting for object identity.
     [key]
   )
@@ -287,7 +280,7 @@ export function useAgentLaunchPickerInventorySource(
                       defaultsPending: false,
                       // Without a workspace there are no workspace chat seeds to wait for.
                       structuredDefaultsPending:
-                        needsChatSupport(entry) &&
+                        needsChatSupport(entry, seedSource) &&
                         !defaults.structuredKnown &&
                         selector !== undefined,
                       ownerKey: key,
@@ -298,7 +291,8 @@ export function useAgentLaunchPickerInventorySource(
               },
         ...reads,
         subscribeInvalidation: observesHostCatalog ? reads.subscribeInvalidation : undefined,
-        support: (entry) => readAgentPickerLaunchSupport(target, selector, entry.agent)
+        support: (entry) =>
+          readAgentPickerLaunchSupport(target, selector, entry.agent, entry.codexProviderId)
       },
       { selected: () => selectedRef.current, publish: source.publish }
     )

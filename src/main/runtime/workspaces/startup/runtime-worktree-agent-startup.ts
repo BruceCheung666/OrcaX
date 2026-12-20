@@ -1,3 +1,4 @@
+import { bindAgentDestination } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { prepareWorktreeModelStartupInputs } from './runtime-worktree-model-startup'
 import { isWslShellName } from '../../../../shared/shell/launch/local-windows-terminal-runtime'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
@@ -7,12 +8,6 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
 import { repoIsRemote } from '../../../../shared/agent-launch/startup/agent-launch-remote'
-import { getRepoSshConnectionId } from '../../../../shared/execution-host/execution-host'
-import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import {
-  isTuiAgentEnabled,
-  pickTuiAgent
-} from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { resolveAgentStartupPlanInputs } from '../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
 import type { AgentLaunchRuntime } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
 import type { resolveStartupAgentLaunchRuntime } from '../../terminal/launch/agent-launch-scope-runtime'
@@ -25,7 +20,8 @@ import {
   launchHostProvesAgentInFront,
   nameLocalTypedLineShell
 } from '../../terminal/launch/agent-launch-typed-line-shell'
-import { agentCommandOverrideDetectionOptions } from '../../../preflight/installed-agent-detection'
+import { resolveWorktreeStartupDraftAgent } from './worktree-startup-draft-agent'
+import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { RuntimeManagedWorktreeCreateArgs } from '../creation/runtime-managed-worktree-create-types'
 
@@ -46,7 +42,8 @@ type StartupEnvironment = {
   settings: ReturnType<RuntimeStore['getSettings']>
   /** Resolve the execution host's quoting/spawn fact, or the repair error that refuses startup. */
   getLaunchRuntime: (agent: TuiAgent) => ReturnType<typeof resolveStartupAgentLaunchRuntime>
-  /** Replaces the configured arguments for this launch; `null` means none. */
+  codexProviderId?: string
+  /** Replaces the configured arguments for this launch. */
   agentArgs?: string | null
   /** An automation's saved extras, merged over the launch's arguments. */
   sessionOptions?: Readonly<Record<string, SessionOptionValue>>
@@ -55,39 +52,6 @@ type StartupEnvironment = {
   suppressStartupUpdatePrompt?: boolean
   /** Caller-supplied telemetry attribution, validated leniently at the host boundary. */
   launchSource?: string
-}
-
-/** Choose requested, default or execution-host-detected agent; null means no agent. */
-export async function resolveWorktreeStartupDraftAgent(
-  environment: Pick<StartupEnvironment, 'repo' | 'settings'> & { requestedAgent?: TuiAgent }
-): Promise<TuiAgent | null> {
-  const { repo, settings } = environment
-  const preferredAgent = environment.requestedAgent ?? settings.defaultTuiAgent
-  // Blank explicitly requests a shell; linked drafts must not auto-pick an agent.
-  if (preferredAgent === 'blank') {
-    return null
-  }
-  if (isTuiAgent(preferredAgent) && isTuiAgentEnabled(preferredAgent, settings.disabledTuiAgents)) {
-    return preferredAgent
-  }
-  let detected: string[] = []
-  // Detect on the execution host; raw connectionId misses executionHostId-only SSH repos.
-  const sshConnectionId = getRepoSshConnectionId(repo)
-  try {
-    // Sparse launch environments may lack host detection dependencies.
-    // Disabled agents cannot be picked here, so background detection never probes them (#34635).
-    const { detectAgentsOnHost } = await import('../../../preflight/workspace-agent-detection')
-    detected = await detectAgentsOnHost(
-      sshConnectionId ? { kind: 'ssh', connectionId: sshConnectionId } : { kind: 'local' },
-      {
-        disabledTuiAgents: settings.disabledTuiAgents,
-        ...agentCommandOverrideDetectionOptions(settings.agentCmdOverrides)
-      }
-    )
-  } catch {
-    detected = []
-  }
-  return pickTuiAgent(null, detected.filter(isTuiAgent), settings.disabledTuiAgents)
 }
 
 export async function buildWorktreeStartupForDraft(
@@ -114,7 +78,7 @@ export async function buildWorktreeStartupForDraft(
 
   const { platform, shell, launchRuntime } = environment.getLaunchRuntime(agent)
   const resolvedInputs = resolveAgentStartupPlanInputs({
-    agent,
+    ...bindAgentDestination(settings, agent, environment.codexProviderId),
     settings,
     platform,
     shell,
@@ -141,6 +105,7 @@ export async function buildWorktreeStartupForDraft(
       agent,
       startup: {
         command: draftPlan.launchCommand,
+        ...(draftPlan.codexProviderId ? { codexProviderId: draftPlan.codexProviderId } : {}),
         launchConfig: draftPlan.launchConfig,
         ...(draftPlan.startupCommandDelivery
           ? { startupCommandDelivery: draftPlan.startupCommandDelivery }
@@ -164,6 +129,7 @@ export async function buildWorktreeStartupForDraft(
     agent,
     startup: {
       command: startupPlan.launchCommand,
+      ...(startupPlan.codexProviderId ? { codexProviderId: startupPlan.codexProviderId } : {}),
       launchConfig: prepared.launchConfig ?? startupPlan.launchConfig,
       ...(startupPlan.startupCommandDelivery
         ? { startupCommandDelivery: startupPlan.startupCommandDelivery }
@@ -202,7 +168,7 @@ export async function buildWorktreeStartupForAgent(
   }
   const { platform, shell, launchRuntime } = environment.getLaunchRuntime(agent)
   const resolvedInputs = resolveAgentStartupPlanInputs({
-    agent,
+    ...bindAgentDestination(settings, agent, environment.codexProviderId),
     settings,
     platform,
     shell,
@@ -251,6 +217,7 @@ export async function buildWorktreeStartupForAgent(
     agent,
     startup: {
       command: startupPlan.launchCommand,
+      ...(startupPlan.codexProviderId ? { codexProviderId: startupPlan.codexProviderId } : {}),
       launchConfig: prepared.launchConfig ?? startupPlan.launchConfig,
       ...(startupPlan.startupCommandDelivery
         ? { startupCommandDelivery: startupPlan.startupCommandDelivery }
@@ -276,6 +243,7 @@ export async function resolveWorktreeCreateAgentStartup(
     prompt: string | undefined,
     preferences: AgentLaunchPreferences | undefined,
     inputs: {
+      codexProviderId?: string
       agentArgs?: string | null
       sessionOptions?: Readonly<Record<string, SessionOptionValue>>
       extraAgentArgs?: string
@@ -302,6 +270,7 @@ export async function resolveWorktreeCreateAgentStartup(
     return null
   }
   const built = await build(args.startupAgent, args.startupPrompt, args.startupLaunchPreferences, {
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     ...(args.startupAgentArgs !== undefined ? { agentArgs: args.startupAgentArgs } : {}),
     ...(args.startupSessionOptions ? { sessionOptions: args.startupSessionOptions } : {}),
     ...(args.startupExtraAgentArgs ? { extraAgentArgs: args.startupExtraAgentArgs } : {}),

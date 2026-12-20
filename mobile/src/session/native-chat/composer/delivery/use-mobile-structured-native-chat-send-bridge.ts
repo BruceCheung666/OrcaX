@@ -26,6 +26,7 @@ import { unconfirmedSendRestoredMessage } from './use-mobile-native-chat-unconfi
 
 export function useMobileStructuredNativeChatSendBridge(args: {
   agent: StructuredAgentId | undefined
+  targetSelection?: MobileNativeChatSendIntent['targetSelection']
   sessionCommands?: readonly AgentSessionSlashCommand[]
   sendStructured: (
     text: string,
@@ -57,6 +58,7 @@ export function useMobileStructuredNativeChatSendBridge(args: {
 } {
   const {
     agent,
+    targetSelection,
     captureSendOrigin,
     clearDraftForSend,
     holdUnconfirmed,
@@ -87,6 +89,15 @@ export function useMobileStructuredNativeChatSendBridge(args: {
             }
             // A queued message never sat in the composer, so its send leaves the composer alone.
             const queued = intent?.queued
+            if (
+              targetSelection &&
+              !queued &&
+              !intent?.targetSelection &&
+              !intent?.message &&
+              !intent?.usageLimitContinuationOfTurnItemId
+            ) {
+              intent = { ...intent, targetSelection }
+            }
             const skills = queued
               ? [...queued.skills]
               : readMobileNativeChatPickedSkills(origin.draftKey)
@@ -145,6 +156,7 @@ export function useMobileStructuredNativeChatSendBridge(args: {
       ),
     [
       agent,
+      targetSelection,
       captureSendOrigin,
       clearDraftForSend,
       holdUnconfirmed,

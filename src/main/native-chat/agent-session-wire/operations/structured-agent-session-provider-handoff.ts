@@ -8,13 +8,9 @@ import {
 } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION,
-  providerSwitchDividerItemId,
-  type AgentSessionProviderHandoff
+  providerSwitchDividerItemId
 } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
-import {
-  encodePersistedAgentSessionProviderHandleChain,
-  type StructuredAgentId
-} from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { isAgentSessionInteractionMode } from '../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
@@ -52,39 +48,7 @@ export function providerDisplayName(provider: StructuredAgentId): string {
   return defaultAgentChatLabel(provider)
 }
 
-export function buildProviderSwitchHandoff(args: {
-  record: AgentSessionRecord
-  previousHandoff: AgentSessionProviderHandoff | undefined
-  fromProvider: StructuredAgentId
-  targetProvider: StructuredAgentId
-  switchBoundaryOperationId: string
-  now: number
-}): AgentSessionProviderHandoff {
-  const { record, previousHandoff, fromProvider, targetProvider, now } = args
-  const preservedHandleChain =
-    previousHandoff?.previousHandleChain ??
-    (record.providerHandleChain.length > 0
-      ? encodePersistedAgentSessionProviderHandleChain(record.providerHandleChain)
-      : undefined)
-  const preservedContextBoundary =
-    previousHandoff?.previousHandleChain !== undefined
-      ? previousHandoff.previousContextBoundary
-      : record.providerContextBoundary
-  const preservedAccountHome =
-    previousHandoff?.previousHandleChain !== undefined
-      ? previousHandoff.previousAccountHome
-      : record.accountHome
-  return {
-    fromProvider,
-    toProvider: targetProvider,
-    switchedAt: now,
-    ...(preservedHandleChain ? { previousHandleChain: preservedHandleChain } : {}),
-    ...(preservedContextBoundary ? { previousContextBoundary: preservedContextBoundary } : {}),
-    ...(preservedHandleChain ? { previousAccountHome: preservedAccountHome } : {}),
-    switchBoundaryOperationId: args.switchBoundaryOperationId,
-    contextRequired: true
-  }
-}
+export { buildProviderSwitchHandoff } from '../../../runtime/agent-session/records/agent-session-record-provider-switch'
 
 export function filterSupportedSwitchOptions(
   agents: Pick<StructuredAgentRegistry, 'definition'>,
@@ -184,6 +148,8 @@ export async function appendHarnessSwitchDivider(
     dividerItemId: string
     fromProvider: StructuredAgentId
     toProvider: StructuredAgentId
+    fromCodexProviderId?: string
+    toCodexProviderId?: string
     toModel?: string
     fence: number
   }
@@ -197,6 +163,8 @@ export async function appendHarnessSwitchDivider(
       harnessSwitch: {
         fromAgent: args.fromProvider,
         toAgent: args.toProvider,
+        ...(args.fromCodexProviderId ? { fromCodexProviderId: args.fromCodexProviderId } : {}),
+        ...(args.toCodexProviderId ? { toCodexProviderId: args.toCodexProviderId } : {}),
         ...(args.toModel ? { toModel: args.toModel } : {})
       }
     },
@@ -224,6 +192,8 @@ export async function writeOwedProviderSwitchDivider(
     dividerItemId: identity.clientMessageId,
     fromProvider: divider.fromAgent,
     toProvider: divider.toAgent,
+    fromCodexProviderId: divider.fromCodexProviderId,
+    toCodexProviderId: divider.toCodexProviderId,
     toModel: divider.toModel,
     fence: record.lease.runtimeFence
   })

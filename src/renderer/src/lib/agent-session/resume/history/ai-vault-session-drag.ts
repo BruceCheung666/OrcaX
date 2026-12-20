@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../../../../../shared/agent-accounts/codex/codex-providers'
 import {
   isAiVaultAgent,
   type AiVaultAgent
@@ -16,6 +17,7 @@ export const AI_VAULT_SESSION_DRAG_PAYLOAD_MAX_BYTES = 16 * 1024
 
 export type AiVaultSessionDragPayload = {
   agent: AiVaultAgent
+  codexProviderId?: string
   sessionId: string
   structuredSession?: { sessionId: string; workspaceId: string }
   title: string
@@ -96,6 +98,13 @@ function isSerializedPayload(value: unknown): value is SerializedAiVaultSessionD
     payload.kind === 'ai-vault-session' &&
     payload.version === 1 &&
     isAiVaultAgent(payload.agent) &&
+    (payload.agent === 'codex-third-party'
+      ? isCodexProviderId(payload.codexProviderId) &&
+        payload.codexHome == null &&
+        (payload.structuredSession !== undefined ||
+          payload.launchConfig?.codexProviderId === payload.codexProviderId)
+      : payload.codexProviderId === undefined &&
+        payload.launchConfig?.codexProviderId === undefined) &&
     isNonEmptyString(payload.sessionId) &&
     (payload.structuredSession === undefined || isStructuredSession(payload.structuredSession)) &&
     isNonEmptyString(payload.title) &&
@@ -176,6 +185,7 @@ export function readAiVaultSessionDragData(
     }
     const {
       agent,
+      codexProviderId,
       sessionId,
       structuredSession,
       title,
@@ -191,6 +201,7 @@ export function readAiVaultSessionDragData(
     } = parsed
     return {
       agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       sessionId,
       ...(structuredSession ? { structuredSession } : {}),
       title,

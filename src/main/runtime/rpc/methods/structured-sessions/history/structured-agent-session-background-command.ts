@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 // The exact command behind one listed Worker Dock command row, for desktop chat readers only.
 // One bounded read per dialog opening; anything not proven current answers `{ command: null }`.
 
@@ -24,7 +25,7 @@ export const STRUCTURED_AGENT_SESSION_BACKGROUND_COMMAND_METHODS = [
       // The default membership gate and this session's agent audience, like history reads, but
       // never installing: a host built now has landed no command, so cold answers null.
       const host = installedStructuredSessionHost(ctx, params.sessionId)
-      if (!host || host.sessionAgent(params.sessionId) !== 'codex') {
+      if (!host || !isCodexAgent(host.sessionAgent(params.sessionId))) {
         return { command: null }
       }
       return {

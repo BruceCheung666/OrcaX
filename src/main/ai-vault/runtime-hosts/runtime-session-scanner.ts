@@ -1,3 +1,4 @@
+import { agentDestinationKey } from '../../../shared/agent-launch/catalog/agent-destination'
 import { aiVaultScanIssueText } from '../../../shared/ai-vault/scanning/ai-vault-scan-issue-copy'
 import { AiVaultChatForkSourceSchema } from '../../../shared/ai-vault/contracts/ai-vault-chat-fork-contract'
 import { z } from 'zod'
@@ -267,7 +268,7 @@ function retagRuntimeSession(
   return {
     ...rest,
     executionHostId,
-    id: `${executionHostId}:${session.agent}:${session.sessionId}:${session.filePath}`,
+    id: `${executionHostId}:${agentDestinationKey(session.agent, session.codexProviderId)}:${session.sessionId}:${session.filePath}`,
     ...(pairingRevision !== undefined ? { hostPairingRevision: pairingRevision } : {})
   }
 }

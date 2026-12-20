@@ -1,8 +1,10 @@
 // The workers a restart resume holds: each reopens or binds once, and ends bound or given up.
 
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import { redactValue } from '../../../../../shared/observability/redactor'
 import type { RuntimeTerminalPromptSubmitHold } from '../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
 import { continueResumedWorker } from './resumed-worker-continue'
+import type { PaneConversation } from './pane-runs-conversation'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
   isWorkerRestartResumeOpen,
@@ -30,7 +32,11 @@ export type TerminalWorkerRestartResumeDeps = {
   ) => { paneKey: string; processIncarnation: string; hostScope?: string } | null
   handleForPane: (paneKey: string) => string | null
   /** What this pane's live agent runs, as far as its hooks have said. */
-  paneConversation: (paneKey: string, sessionId: string) => 'own' | 'other' | 'unknown'
+  paneConversation: (
+    paneKey: string,
+    sessionId: string,
+    codexProviderId?: string
+  ) => PaneConversation
   /** The conversations this pane's live agent reported. */
   paneSessions: (paneKey: string) => readonly string[]
   /** Resolves once the resumed agent's composer takes input; false when it never does. */
@@ -217,7 +223,7 @@ export abstract class RestartResumeHolds {
         timer.cancel()
         console.warn('[orchestration] resuming a terminal worker after a restart failed', {
           dispatchId,
-          error
+          error: redactValue(error instanceof Error ? error.message : error)
         })
         this.giveUp(dispatchId)
         return false
@@ -242,6 +248,17 @@ export abstract class RestartResumeHolds {
     const authority = this.deps.terminalAuthority(handle)
     if (!db || !authority) {
       throw new Error('restart_resume_unbound')
+    }
+    const { codexProviderId, providerSession } = worker.claim.session
+    if (codexProviderId) {
+      const observed = this.deps.paneConversation(
+        authority.paneKey,
+        providerSession.id,
+        codexProviderId
+      )
+      if (observed !== 'own' && (worker.inPlace || observed !== 'unknown')) {
+        throw new Error('restart_resume_wrong_provider')
+      }
     }
     // A Dispatch its coordinator settled meanwhile keeps that outcome.
     if (rebind && !rebindRestartedWorkerTerminal(db, { dispatchId, handle, ...authority })) {
@@ -278,6 +295,8 @@ export abstract class RestartResumeHolds {
       handle,
       paneKey: authority.paneKey,
       agent: worker.claim.session.agent,
+      codexProviderId,
+      sessionId: providerSession.id,
       agentReady
     })
     return true

@@ -1,3 +1,11 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../src/shared/agent-accounts/codex/codex-providers'
+import { BotOfferProviders } from '../../../src/shared/bots/bot-offer-providers'
+import { supportsCodexProviders } from '../agents/mobile-codex-providers'
+import {
+  hostStatusProbe,
+  readProbedHostCapabilities
+} from '../transport/connection/host-status-probe-operations'
 import * as z from 'zod'
 import {
   forgetSettledBotOfferRead,
@@ -15,6 +23,7 @@ import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
 
+const legacyAgents = BOT_AGENTS.filter((agent) => agent !== THIRD_PARTY_CODEX)
 const botAgentChoicesRead = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'bots.agent-choices',
@@ -28,46 +37,65 @@ const botAgentChoicesRead = bindDeferredRpcOperation(
           agents: z.array(z.string()).optional(),
           defaultAgent: z.unknown().optional(),
           unavailable: z.record(z.string(), z.string()).optional().catch(undefined),
+          codexProviderChoices: BotOfferProviders.optional().catch(undefined),
           newChatAgents: z
-            .array(z.looseObject({ agent: z.string(), unavailable: z.string().optional() }))
+            .array(
+              z.object({
+                agent: z.string(),
+                codexProviderId: z.string().refine(isCodexProviderId).optional(),
+                codexProviderName: z.string().min(1).max(64).optional(),
+                unavailable: z.string().optional()
+              })
+            )
             .optional()
             .catch(undefined)
         })
-        .transform(({ agents, defaultAgent, unavailable, newChatAgents }): NewBotAgentChoices => {
-          const newChat = newChatAgents
-            ? {
-                newChatAgents: newChatAgents.map(({ agent, unavailable: reason }) => ({
-                  agent,
-                  ...(reason ? { unavailable: reason } : {})
-                }))
-              }
-            : {}
-          if (!agents) {
-            return { agents: [...BOT_AGENTS], failed: true, ...newChat }
+        .transform(
+          ({
+            agents,
+            defaultAgent,
+            unavailable,
+            newChatAgents,
+            codexProviderChoices
+          }): NewBotAgentChoices => {
+            const newChat = newChatAgents
+              ? {
+                  newChatAgents: newChatAgents.filter((row) =>
+                    row.agent === THIRD_PARTY_CODEX
+                      ? row.unavailable || (row.codexProviderId && row.codexProviderName)
+                      : row.codexProviderId === undefined
+                  )
+                }
+              : {}
+            if (!agents) {
+              return { agents: [...legacyAgents], failed: true, ...newChat }
+            }
+            // A newer host's agent this build can't name or draw is left out.
+            const known = BOT_AGENTS.filter((agent) => agents.includes(agent))
+            // An older host sends no default: pick as the host's New bot does, not by display order.
+            const picked =
+              known.find((agent) => agent === defaultAgent) ??
+              BOT_NEW_AGENT_PRIORITY.find((agent) => known.includes(agent))
+            return {
+              agents: known,
+              ...(codexProviderChoices && { codexProviderChoices }),
+              defaultAgent: picked,
+              unavailable: Object.fromEntries(
+                BOT_AGENTS.flatMap((agent) =>
+                  unavailable?.[agent] === undefined ? [] : [[agent, unavailable[agent]]]
+                )
+              ),
+              ...newChat
+            }
           }
-          // A newer host's agent this build can't name or draw is left out.
-          const known = BOT_AGENTS.filter((agent) => agents.includes(agent))
-          // An older host sends no default: pick as the host's New bot does, not by display order.
-          const picked =
-            known.find((agent) => agent === defaultAgent) ??
-            BOT_NEW_AGENT_PRIORITY.find((agent) => known.includes(agent))
-          return {
-            agents: known,
-            defaultAgent: picked,
-            unavailable: Object.fromEntries(
-              BOT_AGENTS.flatMap((agent) =>
-                unavailable?.[agent] === undefined ? [] : [[agent, unavailable[agent]]]
-              )
-            ),
-            ...newChat
-          }
-        })
+        )
     )
   })
 )
 
 export type NewBotAgentChoices = {
   agents: BotAgent[]
+  codexProviderChoices?: BotOfferProviders
   /** The agent the host's own New bot picks first; an older host's is inferred the same way. */
   defaultAgent?: BotAgent
   /** The host couldn't say what New bot offers; `agents` is then every agent. */
@@ -85,9 +113,30 @@ export type NewBotAgentChoices = {
  *  read) keeps every agent, as the desktop keeps a failed check choosable. */
 export async function readNewBotAgentChoices(client: RpcClient): Promise<NewBotAgentChoices> {
   try {
-    return botAgentChoicesRead.interpret(await botAgentChoicesRead.request(client))
+    const choices = botAgentChoicesRead.interpret(await botAgentChoicesRead.request(client))
+    if (
+      !choices.agents.includes(THIRD_PARTY_CODEX) &&
+      !choices.newChatAgents?.some((row) => row.agent === THIRD_PARTY_CODEX)
+    ) {
+      return choices
+    }
+    const supported = await hostStatusProbe
+      .request(client)
+      .then(readProbedHostCapabilities)
+      .then(supportsCodexProviders)
+      .catch(() => false)
+    if (!supported) {
+      return {
+        ...choices,
+        agents: choices.agents.filter((agent) => agent !== THIRD_PARTY_CODEX),
+        defaultAgent: choices.defaultAgent === THIRD_PARTY_CODEX ? undefined : choices.defaultAgent,
+        newChatAgents: choices.newChatAgents?.filter((row) => row.agent !== THIRD_PARTY_CODEX),
+        codexProviderChoices: undefined
+      }
+    }
+    return choices
   } catch {
-    return { agents: [...BOT_AGENTS], failed: true }
+    return { agents: [...legacyAgents], failed: true }
   }
 }
 
@@ -108,10 +157,6 @@ export function forgetOfferAgentChoices(client: RpcClient, stale: NewBotAgentCho
   forgetSettledBotOfferRead(offerChoiceReads, client, stale)
 }
 
-export async function readBotAgentChoices(client: RpcClient): Promise<BotAgent[]> {
-  return (await readNewBotAgentChoices(client)).agents
-}
-
 /** The agents the host's + menu offers a side chat with a bot on `ownAgent`; null when the host
  *  can't say. A host older than that list gives those New bot can start there as they are, leaving
  *  out one turned off or one that would install first, but not the bot's own unless it is turned
@@ -128,10 +173,12 @@ export async function readHostNewChatAgents(
     return null
   }
   const startable = choices.agents.flatMap((agent) =>
-    choices.unavailable?.[agent] === undefined ? [{ agent }] : []
+    agent !== THIRD_PARTY_CODEX && choices.unavailable?.[agent] === undefined ? [{ agent }] : []
   )
   const ownOff = isBotAgent(ownAgent) && choices.unavailable?.[ownAgent] === 'off'
-  return ownOff || startable.some(({ agent }) => agent === ownAgent)
+  return ownOff ||
+    ownAgent === THIRD_PARTY_CODEX ||
+    startable.some(({ agent }) => agent === ownAgent)
     ? startable
     : [{ agent: ownAgent }, ...startable]
 }

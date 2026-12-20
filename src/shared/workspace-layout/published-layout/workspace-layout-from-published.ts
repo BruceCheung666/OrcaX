@@ -44,7 +44,8 @@ function layoutTab(tab: PublishedTab): LayoutTab {
       'shellOverride',
       'forceHostRuntime',
       'startupCwd',
-      'launchAgent'
+      'launchAgent',
+      'codexProviderId'
     ]),
     panes: {
       root: terminal.root ?? null,

@@ -67,6 +67,10 @@ Keep manual upgrades local by default. When explicitly asked to publish an upgra
 
 # Repo Rules
 
+## Commit Messages
+
+- Commit subjects must be bilingual, with Chinese first and English second, separated by a slash with a space on each side, following `<type>(<scope>): 中文 / English` when applicable. / 提交标题必须先中文后英文，并以两侧各有一个空格的斜杠分隔；适用时遵循 `<type>(<scope>): 中文 / English` 格式。
+
 - **Tests are the exception.** Prove a change by running it (app via CDP screenshot, CLI, script), not by committing a test. Commit one only for logic where a silent regression is costly: parsers/codecs/round-trips, security boundaries (escaping, path traversal, auth, crypto), persistence/migrations/data loss, concurrency or state-machine invariants, cross-platform paths. It must call real code with minimal mocks, hardcode its expectations, and fail if the fix is reverted; prefer one invariant over many examples. Never test UI behavior ("button does X"), wiring/IPC glue, mock calls, copy, constants, or timing. Critical user flows belong in the golden E2E journeys (`tests/e2e/golden-journeys`), not unit tests. Delete low-value tests you touch instead of updating them. Perf contracts: `*.performance.test.*` only ([rules](./docs/agents-md-refs/test-antipatterns.md#perf-contracts)); more in [anti-patterns](./docs/agents-md-refs/test-antipatterns.md).
 
 # Renderer store

@@ -1,12 +1,19 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { selectedCodexProviderEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { terminalPendingLabel } from './launch-menu/new-tab-agent-menu-model'
 import { memo, useId } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
   useDropdownMenuClose
 } from '@/components/ui/dropdown-menu'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { AgentDefaultContextMenu } from './agent-combobox-items'
 import { AgentLaunchSetupButton, type AgentPickerSetupIdentity } from './AgentLaunchSetupButton'
@@ -27,6 +34,7 @@ import { useTranslate } from '@/i18n/use-translate'
 function pickerLaunchRow(entry: AgentPickerEntry, surface: AgentPickerSurface): NewTabAgentMenuRow {
   return {
     agent: entry.agent,
+    ...(entry.codexProviderId ? { codexProviderId: entry.codexProviderId } : {}),
     kind: surface === 'chat' ? 'chat' : 'cli',
     executionHostId: entry.rows[0]?.executionHostId
   }
@@ -115,6 +123,54 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
   // Why: a launch chord never opens a chat that installs the agent first, so it can't sit beside that row.
   const shortcutFor = (shown: AgentPickerSurface): string | undefined =>
     shortcut && agentPickerSurfaceReady(entry, shown) ? shortcut : undefined
+  if (setupDisabled && entry.agent === THIRD_PARTY_CODEX) {
+    const providers = entry.codexProviders?.filter((row) => row.enabled) ?? []
+    return (
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger
+          disabled={disabled || !entry.surfaces.length}
+          data-search-default={searchDefault || undefined}
+        >
+          <AgentVariantIcon agent={entry.agent} size={14} />
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuRadioGroup value={entry.codexProviderId ?? ''}>
+            {providers.map((provider) => (
+              <DropdownMenuRadioItem
+                key={provider.id}
+                value={provider.id}
+                indicator="check"
+                onSelect={(event) => {
+                  onSelectAgent?.(entry.agent)
+                  const bound = selectedCodexProviderEntry(entry, provider.id)
+                  if (
+                    runLaunch(
+                      pickerLaunchRow(bound, surface),
+                      agentPickerDraft(bound, surface),
+                      bound
+                    ) === false
+                  ) {
+                    event.preventDefault()
+                  }
+                }}
+              >
+                {provider.name}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          {!providers.length && (
+            <DropdownMenuItem disabled>
+              {t(
+                'agentPicker.noCodexProviders',
+                'Set up a provider in Agents settings on this host.'
+              )}
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+    )
+  }
   if (setupDisabled) {
     const shownSurface = selected?.surface ?? entry.defaultSurface
     const shownShortcut = shortcutFor(shownSurface)
@@ -134,7 +190,7 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
             }
           }}
         >
-          <AgentIcon agent={entry.agent} size={14} />
+          <AgentVariantIcon agent={entry.agent} size={14} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate">{label}</span>
             {entry.description ? (
@@ -169,8 +225,8 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
           onSelectAgent?.(entry.agent)
         }
       }}
-      onUse={(draft) => {
-        const result = runLaunch(pickerLaunchRow(entry, draft.surface), draft, entry)
+      onUse={(draft, bound) => {
+        const result = runLaunch(pickerLaunchRow(bound, draft.surface), draft, bound)
         if (result !== false) {
           closeMenu()
         }
@@ -183,6 +239,11 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
           onClick={(event) => {
             event.preventDefault()
             if (disabled || launchBlocked || !entry.surfaces.length) {
+              return
+            }
+            if (entry.agent === THIRD_PARTY_CODEX && !initial) {
+              onSelectAgent?.(entry.agent)
+              onSetupOpenChange({ id: setupId, agent: entry.agent, label })
               return
             }
             const draft = initial
@@ -218,7 +279,7 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
               aria-disabled={launchBlocked || undefined}
               aria-describedby={launchBlocked ? reasonId : undefined}
             >
-              <AgentIcon agent={entry.agent} size={14} />
+              <AgentVariantIcon agent={entry.agent} size={14} />
               <span className="min-w-0 flex-1 truncate text-left">{label}</span>
               {anchorShortcut ? (
                 <DropdownMenuShortcut>{anchorShortcut}</DropdownMenuShortcut>

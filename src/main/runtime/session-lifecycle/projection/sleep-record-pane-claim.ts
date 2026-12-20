@@ -10,7 +10,11 @@ import type { WorkspaceSessionState } from '../../../../shared/workspace-session
 export function isSavedResumeRefused(
   result: RuntimeTerminalCreate,
   expected:
-    | { launchAgent?: string; resumeProviderSession?: AgentProviderSessionMetadata }
+    | {
+        launchAgent?: string
+        codexProviderId?: string
+        resumeProviderSession?: AgentProviderSessionMetadata
+      }
     | undefined
 ): boolean {
   const decision = result.savedResumeDecision
@@ -19,6 +23,7 @@ export function isSavedResumeRefused(
     result.agentSessionDisposition !== 'adopted' &&
     decision !== undefined &&
     decision.agent === expected?.launchAgent &&
+    decision.codexProviderId === expected?.codexProviderId &&
     decision.verdict !== 'admitted' &&
     decision.verdict === result.agentResumeRefused &&
     agentProviderSessionsEqual(
@@ -45,6 +50,7 @@ function sameRecord(a: SleepingAgentSessionRecord, b: SleepingAgentSessionRecord
     a.state === b.state &&
     a.capturedAt === b.capturedAt &&
     a.agent === b.agent &&
+    a.codexProviderId === b.codexProviderId &&
     agentProviderSessionsEqual(a.agent, a.providerSession, b.providerSession)
   )
 }

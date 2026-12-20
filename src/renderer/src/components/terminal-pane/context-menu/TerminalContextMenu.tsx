@@ -81,7 +81,11 @@ type TerminalContextMenuProps = {
   quickCommandHostLoadFailed: boolean
   quickCommandHostOwnershipPending: boolean
   quickCommandRepoLabel: string | null
-  onQuickCommand: (command: TerminalQuickCommand, historyId: string) => void
+  onQuickCommand: (
+    command: TerminalQuickCommand,
+    historyId: string,
+    commandHostId: ExecutionHostId
+  ) => void
   onAddQuickCommand: (hostId: ExecutionHostId) => void
   onToggleExpand: () => void
   onSetTitle: () => void

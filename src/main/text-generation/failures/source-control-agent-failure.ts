@@ -1,3 +1,5 @@
+import { WindowsCmdLineBreakError } from '@orca/process-host/windows-command-line'
+import { WindowsCommandLineBudgetError } from '../../../shared/shell/launch/windows-command-line-budget'
 import {
   cleanGeneratedText,
   excerptAgentFailureOutput,
@@ -236,4 +238,21 @@ function captureFailureOutput(
   stderr: string
 ): AgentGenerationFailureOutput | undefined {
   return captureAgentGenerationFailureOutput(label, code, stdout, stderr) ?? undefined
+}
+
+export function localAgentSpawnFailure(
+  error: unknown,
+  label: string,
+  privateRun: boolean
+): InternalTextGenerationResult {
+  if (error instanceof WindowsCommandLineBudgetError) {
+    return { success: false, ...textGenerationFailure('promptTooLargeForWindows', { label }) }
+  }
+  if (error instanceof WindowsCmdLineBreakError) {
+    return { success: false, ...userFacingUnsafeWindowsBatchArgs(label) }
+  }
+  if (!privateRun) {
+    console.error('[commit-message] Failed to spawn local generator:', error)
+  }
+  return { success: false, ...textGenerationFailure('agentCouldNotStart', { label }) }
 }

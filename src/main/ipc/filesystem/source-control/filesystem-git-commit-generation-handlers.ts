@@ -123,11 +123,11 @@ export function registerFilesystemGitCommitGenerationHandlers(
           if (isCanceled()) {
             return CANCELED_GENERATION_RESULT
           }
-          return generateCommitMessageFromContext(
-            context,
-            resolvedSettings.params,
-            getLocalTextGenerationTarget(worktreePath, gitOptions, localEnv.env)
-          )
+          return generateCommitMessageFromContext(context, resolvedSettings.params, {
+            ...getLocalTextGenerationTarget(worktreePath, gitOptions, localEnv.env),
+            getProviderSettings: () => store.getSettings(),
+            discoveryHostKey
+          })
         }
       )
     }

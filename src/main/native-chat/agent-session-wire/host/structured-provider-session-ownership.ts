@@ -1,3 +1,4 @@
+import { accountCodexProviderFields } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type {
   AgentSessionOwnerObservation,
   AgentSessionConversationView
@@ -16,6 +17,7 @@ export type StructuredProviderSessionOwnership = {
   sessionId: string
   workspaceId: string
   provider: StructuredAgentId
+  codexProviderId?: string
   providerSessionId: string
   conversationName?: string
   leaseNeverAcquired: boolean
@@ -43,6 +45,7 @@ export function listStructuredProviderSessionOwnership(
                   wslDistro: record.location.wslDistro,
                   workspaceId: record.location.workspaceId,
                   provider: record.provider,
+                  ...accountCodexProviderFields(record.accountHome),
                   providerSessionId: history.rowSessionId(link),
                   conversationName: record.conversationName,
                   leaseNeverAcquired: record.leaseNeverAcquired,

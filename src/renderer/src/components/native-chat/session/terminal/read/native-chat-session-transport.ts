@@ -13,6 +13,7 @@ import {
   runtimeNativeChatReadError
 } from './native-chat-runtime-contract'
 import { translate } from '@/i18n/i18n'
+import { validSessionDestination } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 
 /** Match local IPC so session consumers can read local or runtime-owned transcripts. */
 export type NativeChatSessionTransport = Pick<NativeChatApi, 'readSession' | 'subscribe'> & {
@@ -40,12 +41,38 @@ export function toRuntimeNativeChatErrorMessage(err: unknown): string {
   return runtimeNativeChatReadError()
 }
 
+function missingProviderError(): string {
+  return translate(
+    'components.native-chat.codexProviderMissing',
+    'This chat has no valid Codex provider binding. Its history cannot be read.'
+  )
+}
+
+function requireSessionDestination(
+  transport: NativeChatSessionTransport
+): NativeChatSessionTransport {
+  return {
+    ...transport,
+    readSession: (agent, sessionId, limit, transcriptPath, options) =>
+      validSessionDestination(agent, options?.codexProviderId)
+        ? transport.readSession(agent, sessionId, limit, transcriptPath, options)
+        : Promise.resolve({ error: missingProviderError() }),
+    subscribe: (args, onFrame) => {
+      if (!validSessionDestination(args.agent, args.codexProviderId)) {
+        onFrame({ type: 'snapshot', messages: [], hasMore: false, error: missingProviderError() })
+        return () => {}
+      }
+      return transport.subscribe(args, onFrame)
+    }
+  }
+}
+
 /** Web IPC already targets its paired runtime; preserve sync desktop and deferred web teardown forms. */
-const localNativeChatTransport: NativeChatSessionTransport = {
+const localNativeChatTransport = requireSessionDestination({
   readSession: (agent, sessionId, limit, transcriptPath, options) =>
     window.api.nativeChat.readSession(agent, sessionId, limit, transcriptPath, options),
   subscribe: (args, onFrame) => window.api.nativeChat.subscribe(args, onFrame)
-}
+})
 
 const desktopNativeChatTransport: NativeChatSessionTransport = {
   ...localNativeChatTransport,
@@ -56,12 +83,19 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
   const target: RuntimeClientTarget = { kind: 'environment', environmentId }
 
   return {
-    readSession: async (agent, sessionId, limit, transcriptPath) => {
+    readSession: async (agent, sessionId, limit, transcriptPath, options) => {
       try {
         const result = await callRuntimeRpc<unknown>(
           target,
           'nativeChat.readSession',
-          { agent, sessionId, limit, transcriptPath, capabilities: { transcriptSourceOrder: 1 } },
+          {
+            agent,
+            ...(options?.codexProviderId ? { codexProviderId: options.codexProviderId } : {}),
+            sessionId,
+            limit,
+            transcriptPath,
+            capabilities: { transcriptSourceOrder: 1 }
+          },
           { timeoutMs: 15_000 }
         )
         return parseRuntimeNativeChatReadSessionResult(result)
@@ -70,7 +104,7 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
       }
     },
     subscribe: (args, onFrame) => {
-      const { subscriptionId, agent, sessionId, transcriptPath, limit } = args
+      const { subscriptionId, agent, codexProviderId, sessionId, transcriptPath, limit } = args
       let cancelled = false
       let receivedInitial = false
       let handleUnsubscribe: (() => void) | null = null
@@ -107,6 +141,7 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
               params: {
                 subscriptionId,
                 agent,
+                ...(codexProviderId ? { codexProviderId } : {}),
                 sessionId,
                 transcriptPath,
                 limit,
@@ -254,7 +289,7 @@ export function getNativeChatSessionTransport(
   runtimeEnvironmentId: string | null
 ): NativeChatSessionTransport {
   if (runtimeEnvironmentId && !isWebClientLocation()) {
-    return createRuntimeNativeChatTransport(runtimeEnvironmentId)
+    return requireSessionDestination(createRuntimeNativeChatTransport(runtimeEnvironmentId))
   }
   // The web client's IPC is its paired runtime's RPC, which keeps that route's reread depth.
   return isWebClientLocation() ? localNativeChatTransport : desktopNativeChatTransport

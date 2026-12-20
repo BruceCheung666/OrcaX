@@ -1,3 +1,4 @@
+import { validAiVaultProviderBinding } from '../contracts/ai-vault-provider-binding'
 import {
   AI_VAULT_AGENTS,
   AI_VAULT_SCOPE_PATHS_MAX_COUNT,
@@ -140,20 +141,35 @@ function parseNamedSessions(raw: unknown): AiVaultSearchNamedSession[] {
       typeof entry.agent !== 'string' ||
       entry.agent.length < 1 ||
       entry.agent.length > 64 ||
+      !validAiVaultProviderBinding(entry.agent, entry.codexProviderId) ||
+      (entry.executionHostId !== undefined &&
+        (typeof entry.executionHostId !== 'string' ||
+          !entry.executionHostId ||
+          entry.executionHostId.length > 512)) ||
       typeof entry.sessionId !== 'string' ||
       entry.sessionId.length < 1 ||
       entry.sessionId.length > 512
     ) {
       throw new Error('Invalid search namedSessions.')
     }
+    const session = {
+      agent: entry.agent,
+      sessionId: entry.sessionId,
+      ...(typeof entry.codexProviderId === 'string'
+        ? { codexProviderId: entry.codexProviderId }
+        : {}),
+      ...(typeof entry.executionHostId === 'string'
+        ? { executionHostId: entry.executionHostId }
+        : {})
+    }
     if (entry.fit === undefined) {
-      return { agent: entry.agent, sessionId: entry.sessionId }
+      return session
     }
     const fit = TITLE_FITS.find((value) => value === entry.fit)
     if (fit === undefined) {
       throw new Error('Invalid search namedSessions.')
     }
-    return { agent: entry.agent, sessionId: entry.sessionId, fit }
+    return { ...session, fit }
   })
 }
 

@@ -36,13 +36,20 @@ const ensureSessionAnswer = lazyZodSchema(() =>
  *  a same-id session elsewhere is another agent's. */
 function liveRow(
   rows: readonly PluginAgentStatusRow[],
-  match: { agent: string; sessionId: string; worktreeId: string; hostId: string }
+  match: {
+    agent: string
+    codexProviderId?: string
+    sessionId: string
+    worktreeId: string
+    hostId: string
+  }
 ): PluginAgentStatusRow | undefined {
   return rows.find(
     (candidate) =>
       // A session-only row is no live pane: the session is past, and is prepared as one.
       candidate.providerSessionOnly !== true &&
       candidate.agentType === match.agent &&
+      candidate.codexProviderId === match.codexProviderId &&
       candidate.providerSession?.id === match.sessionId &&
       candidate.worktreeId === match.worktreeId &&
       getConnectionExecutionHostId(candidate.connectionId) === match.hostId
@@ -52,7 +59,7 @@ function liveRow(
 export const PLUGIN_AGENT_RESUME_HANDLERS = {
   'agent.resume': bind(
     PLUGIN_HOST_API['agent.resume'],
-    async ({ workspaceId, agent, sessionId }, ctx) => {
+    async ({ workspaceId, agent, codexProviderId, sessionId }, ctx) => {
       const worktree = workspaceSelector(workspaceId)
       const shown = worktreeShowAnswer.parse(
         await rpc(ctx.services)('worktree.show', { worktree })
@@ -60,6 +67,7 @@ export const PLUGIN_AGENT_RESUME_HANDLERS = {
       const hostId = shown.hostId ?? LOCAL_EXECUTION_HOST_ID
       const live = liveRow(ctx.services.listAgentStatuses(), {
         agent,
+        codexProviderId,
         sessionId,
         worktreeId: shown.id,
         hostId
@@ -70,6 +78,7 @@ export const PLUGIN_AGENT_RESUME_HANDLERS = {
           hostId === LOCAL_EXECUTION_HOST_ID
           ? await preparePluginPastSession(ctx, {
               agent,
+              codexProviderId,
               sessionId,
               workspacePath: shown.path ?? null
             })
@@ -79,6 +88,7 @@ export const PLUGIN_AGENT_RESUME_HANDLERS = {
           kind: 'explicit',
           worktree,
           agent,
+          ...(codexProviderId ? { codexProviderId } : {}),
           providerSession: {
             // The params schema admits only agents that resume by session id.
             key: pluginResumeKey(agent) ?? 'session_id',

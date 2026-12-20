@@ -35,11 +35,7 @@ import { withSessionTabStatusReceipts } from './mobile-session-tab-status-clock'
 import { withRememberedNativeChatIdentity } from '../native-chat/conversation/mobile-native-chat-eligibility'
 import type { MobileSessionTab, SessionTabsResult } from './mobile-session-tabs'
 import type { MobileSessionTerminalListModel } from '../../terminal/session/inventory/use-mobile-session-terminal-list'
-import { pruneMobileNativeChatTabDrafts } from '../native-chat/composer/drafts/mobile-native-chat-draft-store'
-import {
-  trackPhoneOwnedDraftTabs,
-  type DraftTabOwnership
-} from '../native-chat/composer/drafts/mobile-native-chat-draft-tab-ownership'
+import { useMobileSessionDraftRetention } from '../native-chat/composer/drafts/use-mobile-session-draft-retention'
 import { useMobileSessionSenderSync } from './use-mobile-session-sender-sync'
 import { useAuthoritativeBrowserSnapshot } from './authoritative-browser-snapshot-store'
 import { hostSnapshotAffirmsWorktreeContents } from '../../../../src/shared/remote-runtime/session-graph/host-session-snapshot-authority'
@@ -84,7 +80,7 @@ export function useMobileSessionTabApplication(scope: MobileSessionTerminalListM
   } = scope
   const { applySenderResult, ...senderSync } = useMobileSessionSenderSync(hostId, worktreeId)
   const { record, ...browserAuthority } = useAuthoritativeBrowserSnapshot(hostId, worktreeId)
-  const draftOwnershipRef = useRef<DraftTabOwnership | null>(null)
+  const retainDrafts = useMobileSessionDraftRetention(hostId, worktreeId)
   const acceptSessionSnapshot = useSessionSnapshotGate()
   // Stabilize scope ref so clientId/client hydration does not recreate applySessionTabs or double-subscribe session.tabs.
   const scopeRef = useRef(scope)
@@ -123,28 +119,10 @@ export function useMobileSessionTabApplication(scope: MobileSessionTerminalListM
       if (orphanedDraftTabs.length > 0) {
         nextTabs = [...orphanedDraftTabs, ...nextTabs]
       }
-      const phoneOwnedTabIds = trackPhoneOwnedDraftTabs(
-        draftOwnershipRef,
-        `${hostId}\0${worktreeId}`,
-        result.tabs,
-        currentSessionTabs
-      )
-      const selectionClaims = [
+      retainDrafts(result, currentSessionTabs, nextTabs, [
         activeSessionTabIdRef.current,
         pendingSelectionTabId(pendingSelectionRef.current)
-      ].filter((id): id is string => id !== null)
-      if (
-        result.tabs.length > 0 &&
-        confirmsMirroredTabSelection(result.publicationEpoch) &&
-        !result.clientHostedPagesUnreconciled &&
-        !result.agentSessionsUnverifiable
-      ) {
-        pruneMobileNativeChatTabDrafts(hostId, worktreeId, [
-          ...[...result.tabs, ...nextTabs].map((tab) => tab.id),
-          ...phoneOwnedTabIds,
-          ...selectionClaims
-        ])
-      }
+      ])
       const previousTabsById = new Map(currentSessionTabs.map((tab) => [tab.id, tab]))
       const changedFileTabIds: string[] = []
       for (const tab of nextTabs) {
@@ -301,7 +279,7 @@ export function useMobileSessionTabApplication(scope: MobileSessionTerminalListM
       }
       return outcome
     },
-    [hostId, applySenderResult, record, worktreeId, unsubscribeTerminal, setSplitTerminalHandles]
+    [applySenderResult, record, retainDrafts, unsubscribeTerminal, setSplitTerminalHandles]
   )
   return { applySessionTabs, ...browserAuthority, ...senderSync }
 }

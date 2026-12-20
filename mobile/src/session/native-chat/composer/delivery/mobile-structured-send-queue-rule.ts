@@ -1,3 +1,11 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { validSessionDestination } from '../../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import {
+  providerUnavailableMessage,
+  providerUpdateMessage
+} from '../../../../agents/mobile-codex-providers'
+import type { MobileNativeChatSendIntent } from './mobile-native-chat-send'
+import { translate } from '../../../../i18n/mobile-i18n'
 import { selectAgentSessionCurrentRequests } from '../../../../../../src/shared/agent-session/requests/agent-session-current-requests'
 import { isStructuredAgentId } from '../../../../../../src/shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import {
@@ -36,6 +44,7 @@ export function mobileStructuredSendQueues(
 
 export function resolveMobileStructuredSendControl(args: {
   agent: string | null
+  codexProviderId?: string
   switchCapable: boolean
   preserveHostStagedTarget?: boolean
   queueCapable: boolean
@@ -52,18 +61,23 @@ export function resolveMobileStructuredSendControl(args: {
 }) {
   const { agent, queueCapable, queueFollowUps, state } = args
   const validAgent = agent && isStructuredAgentId(agent) ? agent : undefined
-  const fallback = args.preserveHostStagedTarget || !validAgent ? undefined : { agent: validAgent }
+  const active = validAgent
+    ? { agent: validAgent, ...(args.codexProviderId && { codexProviderId: args.codexProviderId }) }
+    : undefined
+  const fallback = args.preserveHostStagedTarget ? undefined : active
   const targetSelection = args.switchCapable
     ? (args.explicitTarget ??
       (args.pinActiveAgent && validAgent
-        ? { agent: validAgent }
+        ? active
         : args.isOrdinaryComposerSend
           ? (args.stagedTarget ?? fallback)
           : undefined))
     : undefined
   const switches = structuredAgentSessionSendSwitchesAgent(
     targetSelection?.agent,
-    agent ?? undefined
+    agent ?? undefined,
+    targetSelection?.codexProviderId,
+    args.codexProviderId
   )
   const requested = mobileStructuredSendQueues(queueCapable, queueFollowUps, state, args)
     ? ('queue-if-active' as const)
@@ -73,9 +87,62 @@ export function resolveMobileStructuredSendControl(args: {
       requested,
       queueSupported: queueCapable,
       targetSelection,
-      currentAgent: agent ?? ''
+      currentAgent: agent ?? '',
+      currentCodexProviderId: args.codexProviderId
     }),
     ...(switches ? {} : args.captureSelection()),
     ...(args.switchCapable && !switches && validAgent && { optionsAgent: validAgent })
   }
+}
+
+export function mobileStructuredDestinationRefusal(
+  a: {
+    agent: string | null
+    codexProviderId?: string
+    targetSelection?: StructuredAgentSessionTargetSelection
+    preserveHostStagedTarget?: boolean
+    hostSupport?: { codexProviders?: boolean; switchProvider?: boolean } | null
+  },
+  intent?: MobileNativeChatSendIntent
+): string | null {
+  const { agent, hostSupport } = a
+  const switchCapable = hostSupport?.switchProvider === true
+  const explicitTarget = intent?.targetSelection ?? intent?.queued?.targetSelection
+  const target = explicitTarget ?? a.targetSelection
+  if (
+    !validSessionDestination(agent, a.codexProviderId) ||
+    (target && !validSessionDestination(target.agent, target.codexProviderId)) ||
+    ((agent === THIRD_PARTY_CODEX || target?.agent === THIRD_PARTY_CODEX) &&
+      intent?.queued &&
+      !explicitTarget) ||
+    (agent === THIRD_PARTY_CODEX &&
+      a.preserveHostStagedTarget &&
+      !explicitTarget &&
+      !intent?.message &&
+      !intent?.usageLimitContinuationOfTurnItemId)
+  ) {
+    return providerUnavailableMessage()
+  }
+  if (
+    (agent === THIRD_PARTY_CODEX || target?.agent === THIRD_PARTY_CODEX) &&
+    (!hostSupport?.codexProviders || !switchCapable)
+  ) {
+    return providerUpdateMessage()
+  }
+  if (
+    !switchCapable &&
+    explicitTarget &&
+    structuredAgentSessionSendSwitchesAgent(
+      explicitTarget.agent,
+      agent ?? undefined,
+      explicitTarget.codexProviderId,
+      a.codexProviderId
+    )
+  ) {
+    return translate(
+      'session.writeNotice.unsupported',
+      'This needs a newer Orca on the computer running this chat. Update Orca there, then try again.'
+    )
+  }
+  return null
 }

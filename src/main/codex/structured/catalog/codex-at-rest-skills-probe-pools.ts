@@ -3,7 +3,14 @@ import type { AtRestCommandScan } from '../../../native-chat/agent-session-wire/
 import type * as Source from './codex-at-rest-skills-probe'
 import type { AtRestCommandDemand } from '../../../native-chat/agent-session-wire/options/at-rest-command-demand'
 import type { CodexAppServerRpc } from '../../app-server/codex-app-server-session'
-import { CODEX_SKILLS_CHANGED_METHOD } from './codex-skill-list'
+import {
+  CODEX_SKILLS_CHANGED_METHOD,
+  CODEX_SKILLS_LIST_METHOD,
+  codexFolderSkillReport,
+  codexSkillRows,
+  codexReportCommandRows,
+  isCodexSkillsListUnsupported
+} from './codex-skill-list'
 import {
   isCodexSkillRootsUnsupported,
   setCodexSkillRoots
@@ -27,6 +34,8 @@ export type FolderRequest = {
 
 export type ProbeOwner = {
   accountHomePath: string
+  codexProviderId?: string
+  workspace?: string
   command: string
   args: string[]
   environment: Record<string, string>
@@ -213,4 +222,53 @@ export function createCodexSkillsProbePools(
     pools.clear()
   }
   return { pools, start, expire, dispose }
+}
+
+export const ANSWER_TIMEOUT_MS = 15_000
+export const NO_SCAN: AtRestCommandScan = { commands: undefined, fromAgent: false }
+
+export async function answer(
+  rpc: CodexAppServerRpc,
+  batch: FolderRequest[],
+  signal: AbortSignal
+): Promise<void> {
+  let reply: unknown
+  try {
+    reply = await rpc.request(
+      CODEX_SKILLS_LIST_METHOD,
+      // A probe answers several menus in its lifetime; without this Codex can repeat its cached list.
+      { cwds: batch.map((request) => request.cwd), forceReload: true },
+      { timeoutMs: ANSWER_TIMEOUT_MS }
+    )
+  } catch (error) {
+    if (isCodexSkillsListUnsupported(error)) {
+      // An older Codex has no list to give; the client keeps its folder scan.
+      batch.forEach((request) => settle(request, { commands: undefined, fromAgent: true }))
+      return
+    }
+    // The process still settles: ending it early would interrupt plugin sync, including after a list failure.
+    batch.forEach((request) =>
+      settle(request, error instanceof Error ? error : new Error(String(error)))
+    )
+    return
+  }
+  signal.throwIfAborted()
+  for (const request of batch) {
+    if (!request.isCurrent()) {
+      settle(request, NO_SCAN)
+      continue
+    }
+    const commands =
+      codexFolderSkillReport(reply, request.cwd) ??
+      // Older replies may name a single folder differently.
+      (batch.length === 1
+        ? [...codexReportCommandRows(), ...codexSkillRows(reply, request.cwd)]
+        : undefined)
+    settle(
+      request,
+      commands
+        ? { commands, fromAgent: true }
+        : new Error(`codex listed no skills entry for ${request.cwd}`)
+    )
+  }
 }

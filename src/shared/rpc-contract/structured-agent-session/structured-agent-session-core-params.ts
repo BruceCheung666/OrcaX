@@ -1,3 +1,6 @@
+import { CodexProviderError } from '../../agent-accounts/codex/codex-provider-errors'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
+import { validSessionDestination } from '../../agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import * as z from 'zod'
 import { AgentSessionSelectionSchema } from '../../agent-session/options/protocol/agent-session-execution-options'
 import {
@@ -79,23 +82,50 @@ export const AttachParams = lazyZodSchema(() =>
     .strict()
 )
 
+export const CodexProviderId = lazyZodSchema(() =>
+  z.string().refine(isCodexProviderId, new CodexProviderError('invalidId').message)
+)
+
+export function validOptionalCodexDestination(input: {
+  agent: string
+  codexProviderId?: string
+  resumeFrom?: unknown
+}) {
+  return (
+    (input.codexProviderId === undefined && !input.resumeFrom) ||
+    validSessionDestination(input.agent, input.codexProviderId)
+  )
+}
+
 export const CreateSupportParams = lazyZodSchema(() =>
   z
     .object({
       worktree: Identifier('Invalid worktree selector'),
       agent: StructuredAgent,
+      codexProviderId: CodexProviderId.optional(),
       resumeFrom: ResumeWriterAdmission.optional()
+    })
+    .strict()
+    .refine(validOptionalCodexDestination)
+)
+
+const PickedAgentFields = lazyZodSchema(() =>
+  z
+    .object({
+      agent: StructuredAgent,
+      codexProviderId: CodexProviderId.optional(),
+      permissionMode: z.enum(['own', 'ask', 'accept-edits', 'auto', 'full-access']).optional()
     })
     .strict()
 )
 
-export const PickedAgent = lazyZodSchema(() =>
-  z
-    .object({
-      agent: StructuredAgent,
-      permissionMode: z.enum(['own', 'ask', 'accept-edits', 'auto', 'full-access']).optional()
-    })
-    .strict()
+function validPick(pick: { agent: string; codexProviderId?: string }) {
+  return validSessionDestination(pick.agent, pick.codexProviderId)
+}
+
+export const PickedAgent = lazyZodSchema(() => PickedAgentFields.refine(validPick))
+const TargetSelection = lazyZodSchema(() =>
+  PickedAgentFields.extend({ options: AgentSessionOptions.optional() }).refine(validPick)
 )
 
 export const SendParams = lazyZodSchema(() =>
@@ -111,7 +141,7 @@ export const SendParams = lazyZodSchema(() =>
       selection: AgentSessionSelectionSchema.optional(),
       /** Harness the client's options/selection were composed for; gate strict payloads on agent-session.switch-provider.v2. */
       optionsAgent: StructuredAgent.optional(),
-      targetSelection: PickedAgent.extend({ options: AgentSessionOptions.optional() }).optional(),
+      targetSelection: TargetSelection.optional(),
       // Strict payload: only hosts advertising the bound usage-limit send capability accept this.
       usageLimitContinuationOfTurnItemId: Identifier('Invalid source turn item id').optional(),
       usageLimitContinuation: z
@@ -131,12 +161,13 @@ export const SendParams = lazyZodSchema(() =>
     )
 )
 
-export const CreateIntentParams = lazyZodSchema(() =>
+export const CreateIntentFields = lazyZodSchema(() =>
   z
     .object({
       envelope: MutationEnvelope,
       worktree: Identifier('Invalid worktree selector'),
       agent: StructuredAgent,
+      codexProviderId: CodexProviderId.optional(),
       ...SOURCE_FIELDS,
       ...CREATE_TAB_FIELDS,
       /** Both fields require `agentSession.create.message.v1` on the executing host. */
@@ -152,6 +183,10 @@ export const CreateIntentParams = lazyZodSchema(() =>
       optionsMode: z.literal('replace-model-selection').optional()
     })
     .strict()
+)
+
+export const CreateIntentParams = lazyZodSchema(() =>
+  CreateIntentFields.refine(validOptionalCodexDestination)
 )
 
 export const CreateParams = lazyZodSchema(() => z.union([AttachParams, CreateIntentParams]))
@@ -242,7 +277,7 @@ export const SetOptionParams = lazyZodSchema(() =>
 export const SetTargetSelectionParams = lazyZodSchema(() =>
   z.strictObject({
     envelope: MutationEnvelope,
-    targetSelection: PickedAgent.extend({ options: AgentSessionOptions.optional() }).nullable()
+    targetSelection: TargetSelection.nullable()
   })
 )
 

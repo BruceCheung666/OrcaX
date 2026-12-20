@@ -1,11 +1,11 @@
-import { restoreJournalSqlFailure } from '../../agent-session-journal/journal-sql-failure'
+import type { QueueSendGate } from './structured-agent-session-queued-gate'
+export { structuredQueueSendGate } from './structured-agent-session-queued-gate'
 import {
   QUEUED_MESSAGE_PAUSED_SEND_FAILED,
   type AgentSessionQueueBatchBlock,
   type AgentSessionQueuedMessage,
   type AgentSessionQueuePause
 } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
-import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import type { SqlAgentSessionJournal as AgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
 import {
   journalDomainAdmittedPersonal,
@@ -19,12 +19,7 @@ import {
   type DerivedQueuePause
 } from '../../agent-session-journal/queued-messages/queued-message-pause'
 import { structuredQueuePauses } from './structured-agent-session-queued-pause'
-import type { StructuredQueueGateInput } from './structured-agent-session-queued-gate'
-import type { StructuredAgentSessionCurrentWorkHost } from '../observations/structured-agent-session-host-current-work'
-import { captureHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
-import { StructuredAgentSessionObservedWork } from '../observations/structured-agent-session-observed-work'
 import { journalSubmissionIsPersonal } from '../../agent-session-journal/submissions/journal-submission-fold'
-import { readJournalSqlWorkAnswerOnce } from '../../agent-session-journal/journal-sql-work-answer'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { queueBatchCompatibility } from '../../../../shared/agent-session/view/structured-agent-session-queue-batch'
 import { queuedMessageShowsAsCard } from '../../../../shared/agent-session/view/structured-agent-session-queued-cards'
@@ -37,57 +32,6 @@ export type QueuePublication = {
   queuePause: AgentSessionQueuePause | null
   /** Bridge the turn-end/handoff gap with the drain’s next card. */
   nextQueuedMessageId: string | null
-}
-
-/** Null: live authority no longer matches the work the gate was asked to read at. */
-type QueueSendGate = (
-  journal: AgentSessionJournal,
-  cards: readonly QueuedMessageRow[]
-) => Promise<
-  | (StructuredQueueGateInput & {
-      state: ReturnType<StructuredAgentSessionObservedWork['queueState']>
-      selected: QueuedMessageRow | null
-    })
-  | null
->
-
-export function structuredQueueSendGate(
-  host: StructuredAgentSessionCurrentWorkHost & {
-    store: Pick<AgentSessionRecordStore, 'getRecord'>
-  },
-  sessionId: string,
-  now: () => number,
-  resolved?: StructuredAgentSessionObservedWork
-): QueueSendGate {
-  return async (journal, cards) => {
-    // One attempt, at the resolved frame's own authority when there is one.
-    const answer = await readJournalSqlWorkAnswerOnce(
-      journal,
-      () => captureHostStructuredAgentSessionWork(host, sessionId, journal),
-      {
-        kind: 'input',
-        resolved: resolved?.readSource,
-        allowSteer: false,
-        now: now(),
-        facts: journal.queuedMessages.facts(journal.queuedMessages.answerMail(cards))
-      },
-      resolved?.readSource?.authority
-    )
-    if (!answer) {
-      return null
-    }
-    const work = new StructuredAgentSessionObservedWork(journal, answer.state, journal.cursor())
-    if ('failure' in answer.queue) {
-      throw restoreJournalSqlFailure(answer.queue.failure)
-    }
-    return {
-      record: host.store.getRecord(sessionId),
-      authority: captureHostStructuredAgentSessionWork(host, sessionId, journal),
-      work,
-      state: work.queueState(),
-      selected: answer.queue.card
-    }
-  }
 }
 
 /** Conversion holds are separate from queue pauses, which may cover only older cards. */
@@ -131,8 +75,13 @@ function computePublishedQueuedMessages(
       ...(row.state === 'returned' ? { returnedReason: row.returnedReason } : {}),
       ...(returnedRejection ? { returnedRejection } : {}),
       ...(steers ? { steers: true as const } : {}),
-      ...(publishTargetAgent && row.targetSelection
-        ? { targetAgent: row.targetSelection.agent }
+      ...(row.targetSelection && (publishTargetAgent || row.targetSelection.codexProviderId)
+        ? {
+            targetAgent: row.targetSelection.agent,
+            ...(row.targetSelection.codexProviderId
+              ? { codexProviderId: row.targetSelection.codexProviderId }
+              : {})
+          }
         : {})
     })
   }
@@ -169,7 +118,10 @@ const batchMemos = new WeakMap<
 function publishBatchBlock(
   { list, rows }: ListMemo,
   paused: boolean,
-  record: Pick<AgentSessionRecord, 'provider' | 'providerSwitchedAtFence'> | null,
+  record: Pick<
+    AgentSessionRecord,
+    'provider' | 'codexProviderId' | 'providerSwitchedAtFence'
+  > | null,
   currentBlock: AgentSessionQueueBatchBlock | undefined
 ): AgentSessionQueuedMessage[] {
   const first = list[0]
@@ -179,7 +131,7 @@ function publishBatchBlock(
   const currentAgent = record?.provider
   const picksApply = isAgentSessionProviderSwitchReleased()
   const switchedAtFence = record?.providerSwitchedAtFence
-  const key = `${Number(paused)}:${currentAgent ?? ''}:${Number(picksApply)}:${switchedAtFence ?? ''}`
+  const key = `${Number(paused)}:${currentAgent ?? ''}:${record?.codexProviderId ?? ''}:${Number(picksApply)}:${switchedAtFence ?? ''}`
   const prior = batchMemos.get(list)
   const same = prior?.key === key
   let compatibility = prior?.compatibility
@@ -195,7 +147,8 @@ function publishBatchBlock(
       rows.filter((row) => shown.has(row.messageId)),
       currentAgent,
       picksApply,
-      switchedAtFence
+      switchedAtFence,
+      record?.codexProviderId
     ).block
   }
   const block = currentBlock ?? compatibility

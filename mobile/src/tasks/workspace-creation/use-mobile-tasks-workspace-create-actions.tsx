@@ -1,3 +1,10 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import { hasMobileProvider, providerUnavailableMessage } from '../../agents/mobile-codex-providers'
+import {
+  readTaskServerPolicy,
+  taskProviderHostKey
+} from './use-mobile-tasks-workspace-agent-policy'
 import { translate } from '../../i18n/mobile-i18n'
 import { triggerError, triggerSuccess } from '../../platform/haptics/haptics'
 import {
@@ -76,7 +83,9 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
       baseBranchOverride?: string,
       branchNameOverride?: string,
       sparseCheckoutOverride?: { directories: string[]; presetId?: string },
-      approved?: { setup?: CreateSetupApproval; hostedStartPoint?: ComposerHostedBase }
+      approved?: { setup?: CreateSetupApproval; hostedStartPoint?: ComposerHostedBase },
+      pickedProviderId?: string,
+      providerHostKey?: string
     ): Promise<void> => {
       if (!client || !tasksSupported || !taskStateHydrated) {
         return
@@ -96,18 +105,29 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
           )
         }
         await ensureWorkspaceSshReady(targetRepo)
+        const targetClient = taskRepoClient(client, targetRepo)
+        const targetServer = taskRepoServer(targetRepo)
         let latestRuntimeTaskSettings = runtimeTaskSettings
-        try {
-          const settingsReply = await settingsRead.request(client)
-          const settingsResult = settingsRead.interpret(settingsReply)
-          if (settingsResult.accepted) {
-            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
-            latestRuntimeTaskSettings = (settingsResult.value ?? {}) as RuntimeTaskSettings
-            setRuntimeTaskSettings(latestRuntimeTaskSettings)
+        if (targetServer) {
+          // An explicit ordinary agent is validated by the server even on hosts without the policy read.
+          latestRuntimeTaskSettings =
+            agentOverride && agentOverride !== THIRD_PARTY_CODEX
+              ? {}
+              : await readTaskServerPolicy(targetClient)
+        } else {
+          try {
+            const settingsReply = await settingsRead.request(client)
+            const settingsResult = settingsRead.interpret(settingsReply)
+            if (settingsResult.accepted) {
+              // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
+              latestRuntimeTaskSettings = (settingsResult.value ?? {}) as RuntimeTaskSettings
+              setRuntimeTaskSettings(latestRuntimeTaskSettings)
+            }
+          } catch {
+            // Detection refresh is best-effort; the runtime validates again before spawning.
           }
-        } catch {
-          // Detection refresh is best-effort; the runtime validates again before spawning.
         }
+        const targetHostKey = taskProviderHostKey(hostId, targetRepo)
         const selectedAgent =
           agentOverride &&
           (agentOverride === 'blank' ||
@@ -119,9 +139,29 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
           agentOverride !== 'blank' &&
           !isWorkspaceAgentEnabled(agentOverride, latestRuntimeTaskSettings.disabledTuiAgents)
         ) {
-          setWorkspaceAgent(selectedAgent)
-          setWorkspaceAgentOverridden(false)
+          if (agentOverride !== THIRD_PARTY_CODEX) {
+            setWorkspaceAgent(selectedAgent)
+            setWorkspaceAgentOverridden(false)
+          }
           throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+        }
+        const codexProviderId =
+          selectedAgent === THIRD_PARTY_CODEX
+            ? agentOverride
+              ? pickedProviderId
+              : resolveCodexProvider(latestRuntimeTaskSettings)?.id
+            : undefined
+        if (
+          selectedAgent === THIRD_PARTY_CODEX &&
+          ((agentOverride && providerHostKey !== targetHostKey) ||
+            !hasMobileProvider(latestRuntimeTaskSettings, codexProviderId) ||
+            !isWorkspaceAgentEnabled(selectedAgent, latestRuntimeTaskSettings.disabledTuiAgents))
+        ) {
+          throw new Error(providerUnavailableMessage())
+        }
+        const destination = {
+          agentOverride: selectedAgent,
+          ...(codexProviderId ? { codexProviderId, providerHostKey: targetHostKey } : {})
         }
         const setupResolution = await resolveCreateSetupDecision(targetRepo, setupOverride)
         const comment = noteOverride?.trim()
@@ -130,7 +170,7 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
           setSetupPrompt({
             item,
             ...(repoIdOverride ? { repoIdOverride } : {}),
-            ...(agentOverride ? { agentOverride } : {}),
+            ...destination,
             ...(workspaceNameOverride ? { workspaceNameOverride } : {}),
             ...(comment ? { noteOverride: comment } : {}),
             ...(baseBranchOverride ? { baseBranchOverride } : {}),
@@ -170,6 +210,7 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
           targetRepoId: targetRepo.id,
           setupDecision,
           agent: selectedAgent,
+          codexProviderId,
           workspaceName: workspaceNameOverride,
           note: comment,
           baseBranch: baseBranchOverride || hostedStartPoint?.baseBranch,
@@ -200,7 +241,7 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
               item,
               ...(repoIdOverride ? { repoIdOverride } : {}),
               setupOverride: 'run',
-              ...(agentOverride ? { agentOverride } : {}),
+              ...destination,
               ...(workspaceNameOverride ? { workspaceNameOverride } : {}),
               ...(comment ? { noteOverride: comment } : {}),
               ...(baseBranchOverride ? { baseBranchOverride } : {}),
@@ -213,8 +254,6 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
           }
           approvedSetup = resolved.approved
         }
-        const targetClient = taskRepoClient(client, targetRepo)
-        const targetServer = taskRepoServer(targetRepo)
         const serverCapabilities = targetServer
           ? readNewWorktreeRuntimeCapabilities(targetClient)
           : null
@@ -235,6 +274,7 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
           selectedAgent !== 'blank'
             ? {
                 agent: selectedAgent,
+                codexProviderId,
                 supported: agentLaunchSupported,
                 ...(draftUrl ? { prompt: { text: draftUrl, delivery: 'draft' as const } } : {})
               }
@@ -256,7 +296,8 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
             hostId,
             created.worktreeId,
             created.structuredTabId,
-            draftUrl
+            draftUrl,
+            targetServer
           )
         }
         triggerSuccess()

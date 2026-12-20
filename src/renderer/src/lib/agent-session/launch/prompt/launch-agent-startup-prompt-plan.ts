@@ -57,6 +57,9 @@ export function planLaunchAgentStartupPrompt(args: {
     return {
       startupPlan: {
         agent: draftLaunchPlan.agent,
+        ...(draftLaunchPlan.codexProviderId
+          ? { codexProviderId: draftLaunchPlan.codexProviderId }
+          : {}),
         launchCommand: draftLaunchPlan.launchCommand,
         expectedProcess: draftLaunchPlan.expectedProcess,
         followupPrompt: null,
@@ -93,7 +96,12 @@ export function planHostedAgentPrompt(
   agent: TuiAgent,
   prompt: string,
   promptDelivery: 'auto-submit' | 'draft' | 'submit-after-ready',
-  facts: { platform?: NodeJS.Platform; shell?: AgentStartupShell; submitFollowup?: boolean } = {}
+  facts: {
+    codexProviderId?: string
+    platform?: NodeJS.Platform
+    shell?: AgentStartupShell
+    submitFollowup?: boolean
+  } = {}
 ) {
   if (
     prompt &&
@@ -105,6 +113,7 @@ export function planHostedAgentPrompt(
   return planLaunchAgentStartupPrompt({
     base: {
       agent,
+      codexProviderId: facts.codexProviderId,
       cmdOverrides: {},
       agentArgs: null,
       platform: facts.platform ?? 'linux',

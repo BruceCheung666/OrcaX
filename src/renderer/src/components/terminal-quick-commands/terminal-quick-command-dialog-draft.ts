@@ -7,6 +7,7 @@ import type {
   TerminalQuickCommandScope
 } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 
 export function createTerminalQuickCommandDraft(
@@ -27,6 +28,8 @@ export type TerminalQuickCommandDialogDraftMemory = {
   terminalCommand: string
   terminalAppendEnter: boolean
   agent: TuiAgent
+  codexProviderId?: string
+  executionHostId?: ExecutionHostId
   agentPrompt: string
 }
 
@@ -39,6 +42,9 @@ export function createTerminalQuickCommandDialogDraftMemory(
       terminalCommand: '',
       terminalAppendEnter: true,
       agent: command.agent,
+      ...(command.codexProviderId
+        ? { codexProviderId: command.codexProviderId, executionHostId: command.executionHostId }
+        : {}),
       agentPrompt: command.prompt
     }
   }
@@ -58,6 +64,8 @@ export function rememberTerminalQuickCommandDialogDraft(
     return {
       ...memory,
       agent: draft.agent,
+      codexProviderId: draft.codexProviderId,
+      executionHostId: draft.executionHostId,
       agentPrompt: draft.prompt
     }
   }
@@ -91,6 +99,12 @@ export function switchTerminalQuickCommandDialogAction(
         ...base,
         action: 'agent-prompt',
         agent: nextMemory.agent,
+        ...(nextMemory.codexProviderId
+          ? {
+              codexProviderId: nextMemory.codexProviderId,
+              executionHostId: nextMemory.executionHostId
+            }
+          : {}),
         prompt: nextMemory.agentPrompt
       }
     }

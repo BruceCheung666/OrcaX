@@ -1,8 +1,13 @@
+import type { WorkerStartInput } from '../start/worker-start-input'
 import { resolveResumeLaunchRecipe } from '../../../../../../../shared/agent-launch/choices/resume-launch-recipe'
 import type { AgentLaunchPreferences } from '../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
+import {
+  assertWorkerContinuation,
+  assertWorkerProviderAvailable
+} from '../../../../../orchestration/workers/launch/worker-codex-provider'
 import type { OrchestrationPartyIdentity as OrchestrationParty } from '../../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import { CHAT_WORKER_AUTHORITY } from '../../chat-assignee-admission'
 import type { WorkerResumeSession } from '../../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
@@ -24,6 +29,7 @@ import type { RunningStructuredSession } from '../../../../../orchestration/addr
 export type WorkerFollowUp = {
   /** The settled Dispatch whose worker this one continues. */
   of: string
+  codexProviderId?: string
   /** The Dispatch the sender named, which a refusal reports. */
   addressed: string
   /** The Dispatch that last took custody of the worker's agent, whose creator owns it; absent when none ever got one, and the first request's creator owns it. */
@@ -46,6 +52,37 @@ export type WorkerFollowUp = {
   earlierWork?: string
 }
 
+export function workerFollowUpLaunch(
+  params: WorkerStartInput,
+  followUp: WorkerFollowUp,
+  placement: WorkerFollowUpPlacement
+) {
+  const {
+    delivery,
+    worktreeId,
+    reopen,
+    reopensTerminal,
+    retainedChat,
+    earlierWork,
+    codexProviderId,
+    ...launchPlacement
+  } = placement
+  const spec = [params.spec, delivery === 'started_fresh' ? earlierWork : undefined]
+    .filter(Boolean)
+    .join('\n\n')
+  const next = {
+    ...params,
+    worktree: `id:${worktreeId}`,
+    ...launchPlacement,
+    spec,
+    ...(!launchPlacement.terminal && codexProviderId ? { codexProviderId } : {})
+  }
+  return {
+    params: next,
+    followUp: { ...followUp, reopen, reopensTerminal, retainedChat, earlierWork, codexProviderId }
+  }
+}
+
 /** `userOpened`: the user's own tab, which stays theirs and is never closed by Orca. */
 export type ReopenedWorker = {
   handle: string
@@ -59,20 +96,23 @@ export type ReopenedWorker = {
 
 /** Resume a closed terminal worker's conversation in a new background tab; never a shell. Null: start a fresh agent. */
 export async function reopenWorkerTerminal(
-  runtime: Pick<OrcaRuntimeService, 'resumeAgentSessionInWorkspace'>,
+  runtime: Pick<
+    OrcaRuntimeService,
+    'resumeAgentSessionInWorkspace' | 'validateOrchestrationAgentLauncher' | 'requireStore'
+  >,
   worktreeId: string,
   session: WorkerResumeSession,
   dispatchId: string,
   launchPreferences?: AgentLaunchPreferences
 ): Promise<ReopenedWorker | null> {
+  assertWorkerProviderAvailable(runtime, session.agent, session.codexProviderId)
   const resumed = await runtime.resumeAgentSessionInWorkspace(worktreeId, {
     ...session,
     // Why always a recipe: without its own note the worker resumes unrecorded, never with another pane's.
-    launchConfig: resolveResumeLaunchRecipe(
-      session.launchConfig,
-      session.agent,
-      session.providerSession
-    ),
+    launchConfig: {
+      ...resolveResumeLaunchRecipe(session.launchConfig, session.agent, session.providerSession),
+      ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {})
+    },
     ...(launchPreferences ? { launchPreferences } : {}),
     // A retry of this follow-up reconciles the pane it may have started.
     mutationId: dispatchId
@@ -139,7 +179,8 @@ export async function reopenWorkerChat(
   >,
   db: OrchestrationDb,
   handle: string,
-  externalCustody = false
+  externalCustody = false,
+  codexProviderId?: string
 ): Promise<ReopenedWorker> {
   const identity = resolveStructuredWorkerIdentity(handle, db)
   await runtime.ensureStructuredAgentSessionHost()
@@ -153,6 +194,8 @@ export async function reopenWorkerChat(
   // A `/clear` moved the conversation on; reopen the session that runs it now.
   const running = structuredWorkerSession(identity)
   const sessionId = running.kind === 'here' ? running.sessionId : identity.sessionId
+  const record = host.deps.store.getRecord(sessionId)
+  assertWorkerContinuation(codexProviderId, record?.provider, record?.codexProviderId)
   // A chat Orca's release left asleep stays Orca's; an external chat or a tab the user brought back stays theirs.
   const userOpened =
     externalCustody ||
@@ -178,7 +221,8 @@ export function prepareRetainedWorkerChat(
   db: OrchestrationDb,
   selected: RetainedWorkerTerminal,
   worktreeId: string | undefined,
-  open: boolean
+  open: boolean,
+  codexProviderId?: string
 ): {
   authority: RetainedWorkerAuthority
   worktreeId: string
@@ -195,6 +239,7 @@ export function prepareRetainedWorkerChat(
     )
   }
   const running = requireRunningStructuredWorker(identity)
+  assertWorkerContinuation(codexProviderId, running.record.provider, running.record.codexProviderId)
   if (
     running.record.location.workspaceId !== worktreeId ||
     workerChatTabVisible(host, running) !== open

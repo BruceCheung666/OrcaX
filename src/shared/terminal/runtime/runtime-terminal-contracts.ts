@@ -9,7 +9,6 @@ import type { TabGroupLayoutNode } from '../../workspace-layout/tab-groups/tab-t
 import type { TerminalExitCause } from '../pty/lifecycle/terminal-exit-cause'
 import type { TerminalPaneLayoutNode } from '../../workspace-layout/terminal-tab-types'
 import type { TerminalAgent } from '../../agent-status/identity/terminal-agent'
-import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
 export type RuntimeTerminalSummary = {
   handle: string
@@ -261,7 +260,10 @@ export type RuntimeTerminalAgentStatus = {
 
 export type RuntimeTerminalPresentation = 'background' | 'focused'
 
-type RuntimeTerminalCreateBaseRequestPayload = {
+type RuntimeTerminalCreateBaseRequestPayload = Pick<
+  AgentSessionResume.TerminalLaunchResult,
+  'launchConfig' | 'launchToken' | 'launchAgent' | 'codexProviderId'
+> & {
   requestId: string
   worktreeId?: string
   afterTabId?: string
@@ -270,10 +272,8 @@ type RuntimeTerminalCreateBaseRequestPayload = {
   cwd?: string
   env?: Record<string, string>
   envToDelete?: string[]
-  launchConfig?: AgentSessionResume.SleepingAgentLaunchConfig
   resumeProviderSession?: AgentSessionResume.AgentProviderSessionMetadata
-  launchToken?: string
-  launchAgent?: TuiAgent
+  resumeOrigin?: 'saved'
   /** Options `command` applies; the window spawns with them so paired phones can show them. */
   sessionOptions?: Record<string, string | boolean>
   trustWorktreeId?: string

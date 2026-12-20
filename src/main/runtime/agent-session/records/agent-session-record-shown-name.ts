@@ -37,15 +37,22 @@ export function agentSessionRecordShownNameIn(
   record: (NamedRecord & Pick<AgentSessionRecord, 'location'>) | null | undefined,
   workspaceId: string
 ): string | null {
+  return store && record && agentSessionListedIn(record.location, workspaceId)
+    ? agentSessionRecordShownName(store, record)
+    : null
+}
+
+export function agentSessionListedIn(
+  location: AgentSessionRecord['location'],
+  workspaceId: string
+): boolean {
   const listed = isPersonWorkspaceKey(workspaceId)
     ? homeOfPersonWorkspace(workspaceId)
     : workspaceId
-  return store &&
-    record &&
+  return (
     listed !== null &&
-    (record.location.workspaceId === listed ||
-      (record.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
-        namesSameLocalWorktreePath(record.location.workspaceId, listed, process.platform)))
-    ? agentSessionRecordShownName(store, record)
-    : null
+    (location.workspaceId === listed ||
+      (location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
+        namesSameLocalWorktreePath(location.workspaceId, listed, process.platform)))
+  )
 }

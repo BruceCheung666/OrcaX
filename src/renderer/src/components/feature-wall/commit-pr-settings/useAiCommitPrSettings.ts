@@ -1,3 +1,10 @@
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { codexTextPickerEntry } from '@/lib/source-control/ai/codex-text-picker-entry'
+import {
+  legacyCodexTextCapability,
+  legacyCodexTextConfig,
+  legacyCodexTextSelection
+} from './codex-commit-pr-settings'
 import { useCallback, useMemo, useState } from 'react'
 import type { CommitMessageAiSettings } from '../../../../../shared/source-control/ai/generation/commit-message-ai-types'
 import {
@@ -77,17 +84,21 @@ export function useAiCommitPrSettings(): AiCommitPrSettingsViewModel {
       discoveredModelsByAgentByHost: { [LOCAL_COMMIT_MESSAGE_HOST_KEY]: legacyHostModels }
     }
     // This legacy agent choice runs both commit messages and PR details.
-    return listCommitMessageAgentCapabilities('commitMessage').map((capability) => ({
-      ...capability,
-      models: getTextGenerationModels(
-        capability.models,
-        source,
-        legacy,
-        LOCAL_COMMIT_MESSAGE_HOST_KEY,
-        capability.id
-      )
-    }))
-  }, [sourceModels, sourceHostModels, legacyModels, legacyHostModels])
+    return listCommitMessageAgentCapabilities('commitMessage').map((capability) =>
+      capability.id === THIRD_PARTY_CODEX
+        ? (legacyCodexTextCapability(settings, config) ?? capability)
+        : {
+            ...capability,
+            models: getTextGenerationModels(
+              capability.models,
+              source,
+              legacy,
+              LOCAL_COMMIT_MESSAGE_HOST_KEY,
+              capability.id
+            )
+          }
+    )
+  }, [sourceModels, sourceHostModels, legacyModels, legacyHostModels, settings, config])
   const resolvedAgentId = resolveCommitMessageAgentChoice(
     config.agentId,
     settings?.defaultTuiAgent,
@@ -109,11 +120,18 @@ export function useAiCommitPrSettings(): AiCommitPrSettingsViewModel {
     : isCustom
       ? CUSTOM_AGENT_ID
       : undefined
-  const activeModel = activeCapability
-    ? resolveCommitMessageSelectedModel(config, activeCapability)
+  const selection =
+    activeCapability?.id === THIRD_PARTY_CODEX
+      ? legacyCodexTextSelection(
+          config,
+          config.codexProviderId ?? settings?.defaultCodexProviderId ?? undefined
+        )
+      : config
+  const activeModel = activeCapability?.models.length
+    ? resolveCommitMessageSelectedModel(selection, activeCapability)
     : null
   const activeThinking = activeModel
-    ? resolveCommitMessageSelectedThinking(config, activeModel)
+    ? resolveCommitMessageSelectedThinking(selection, activeModel)
     : undefined
   const unsupportedDefaultAgent =
     resolvedAgentId === null &&
@@ -147,6 +165,10 @@ export function useAiCommitPrSettings(): AiCommitPrSettingsViewModel {
       settings?.defaultTuiAgent,
       settings?.disabledTuiAgents
     )
+    if (config.agentId === THIRD_PARTY_CODEX || seedAgentId === THIRD_PARTY_CODEX) {
+      writeConfig({ enabled: true })
+      return
+    }
     if (!seedAgentId || isNamingOnlyTextAgent(seedAgentId)) {
       writeConfig({ enabled: true, agentId: null })
       return
@@ -158,13 +180,22 @@ export function useAiCommitPrSettings(): AiCommitPrSettingsViewModel {
   const pickerEntries = useMemo(
     () =>
       capabilities.map((capability) =>
-        aiCommitPrPickerEntry(capability, {
-          ...EMPTY_COMMIT_MESSAGE_AI_SETTINGS,
-          selectedModelByAgent,
-          selectedThinkingByModel
-        })
+        capability.id === THIRD_PARTY_CODEX
+          ? codexTextPickerEntry({
+              label:
+                getAgentCatalog().find((row) => row.id === capability.id)?.label ??
+                capability.label,
+              settings: settings ?? {},
+              global: config,
+              inherited: [config]
+            })
+          : aiCommitPrPickerEntry(capability, {
+              ...EMPTY_COMMIT_MESSAGE_AI_SETTINGS,
+              selectedModelByAgent,
+              selectedThinkingByModel
+            })
       ),
-    [capabilities, selectedModelByAgent, selectedThinkingByModel]
+    [capabilities, selectedModelByAgent, selectedThinkingByModel, settings, config]
   )
 
   const onPick = (agent: TuiAgent, draft?: AgentPickerDraft): void => {
@@ -173,6 +204,13 @@ export function useAiCommitPrSettings(): AiCommitPrSettingsViewModel {
       return
     }
     const latest = readCommitMessageAiSettings(latestSettings)
+    if (agent === THIRD_PARTY_CODEX) {
+      const commitMessageAi = legacyCodexTextConfig(latestSettings, latest, draft)
+      if (commitMessageAi) {
+        updateSettings({ commitMessageAi })
+      }
+      return
+    }
     const capability = getCommitMessageAgentCapability(agent)
     if (!capability) {
       return
@@ -222,7 +260,9 @@ export function useAiCommitPrSettings(): AiCommitPrSettingsViewModel {
     updateSettings({
       commitMessageAi: {
         ...latest,
-        ...(agentChanged ? { agentId: agent } : {}),
+        ...(agentChanged
+          ? { agentId: agent, codexProviderId: undefined, codexProviderHostKey: undefined }
+          : {}),
         selectedModelByAgent,
         selectedThinkingByModel
       }
@@ -231,7 +271,11 @@ export function useAiCommitPrSettings(): AiCommitPrSettingsViewModel {
 
   const onAgentChange = (agentId: string): void => {
     if (isCustomAgentId(agentId)) {
-      writeConfig({ agentId: CUSTOM_AGENT_ID })
+      writeConfig({
+        agentId: CUSTOM_AGENT_ID,
+        codexProviderId: undefined,
+        codexProviderHostKey: undefined
+      })
     } else if (isTuiAgent(agentId)) {
       onPick(agentId)
     }

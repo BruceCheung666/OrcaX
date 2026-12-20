@@ -246,7 +246,7 @@ export function buildPtyHostEnv(
   }
 
   // Keep managed Codex home selection PTY-scoped across dev/prod instances.
-  if (opts.skipCodexHomeEnv) {
+  if (opts.skipCodexHomeEnv || opts.launchAgent === 'codex-third-party') {
     delete baseEnv.CODEX_HOME
     delete baseEnv.ORCA_CODEX_HOME
     delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
@@ -274,7 +274,7 @@ export function buildPtyHostEnv(
     delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
   }
 
-  if (!opts.isWsl) {
+  if (!opts.isWsl && opts.launchAgent !== 'codex-third-party') {
     // Native panes may run Codex later by typing it; recheck hooks against any updated Codex install.
     scheduleCodexHookReconcile()
   }

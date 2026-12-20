@@ -1,3 +1,5 @@
+import { accountCodexProviderFields } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { agentDestinationKey } from '../../../shared/agent-launch/catalog/agent-destination'
 import {
   AI_VAULT_TITLE_FIT,
   aiVaultTitleFit,
@@ -24,20 +26,26 @@ export function historyRowsOfChatsNamed(query: string): AiVaultSearchNamedSessio
   const rows = [
     ...listStructuredProviderSessionOwnership(named).map((ownership) => ({
       provider: ownership.provider,
+      codexProviderId: ownership.codexProviderId,
       sessionId: ownership.providerSessionId,
       conversationName: ownership.conversationName
     })),
-    ...named
+    ...named.map((chat) => ({ ...chat, ...accountCodexProviderFields(chat.accountHome) }))
   ]
   // A chat resumed many times repeats one provider id; each row is named once, by its closest name.
   const sessions = new Map<string, AiVaultSearchNamedSession>()
-  for (const { provider, sessionId, conversationName } of rows) {
+  for (const { provider, codexProviderId, sessionId, conversationName } of rows) {
     const fit = aiVaultTitleFit(conversationName ?? '', titleQuery)
     for (const agent of structuredAgentRuntimeMetadata(provider)?.sessionHistory.rowAgents ?? []) {
       if (sessionId) {
-        const key = `${agent}\0${sessionId}`
+        const key = `${agentDestinationKey(agent, codexProviderId)}\0${sessionId}`
         const known = sessions.get(key)?.fit ?? AI_VAULT_TITLE_FIT.none
-        sessions.set(key, { agent, sessionId, fit: closerAiVaultTitleFit(fit, known) })
+        sessions.set(key, {
+          agent,
+          ...(codexProviderId ? { codexProviderId } : {}),
+          sessionId,
+          fit: closerAiVaultTitleFit(fit, known)
+        })
       }
     }
   }

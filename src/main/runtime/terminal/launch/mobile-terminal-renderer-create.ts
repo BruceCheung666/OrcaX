@@ -139,7 +139,8 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
       )
     }
     const windowId = windowOwns(list) ? this.getAvailableAuthoritativeWindowId() : null
-    if (windowId === null) {
+    // Provider credentials may only be bound by the host's PTY creation path.
+    if (windowId === null || startupCommand.launchAgent === 'codex-third-party') {
       return await this.createRuntimeOwnedMobileSessionTerminal(
         list,
         opts.activate !== false,
@@ -153,6 +154,13 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
           envToDelete: startupCommand.envToDelete,
           startupCommandDelivery: startupCommand.startupCommandDelivery,
           launchAgent: startupCommand.launchAgent,
+          codexProviderId: startupCommand.codexProviderId,
+          ...(startupCommand.codexProviderId
+            ? {
+                resumeProviderSession: opts.resumeProviderSession,
+                launchToken: opts.launchToken
+              }
+            : {}),
           ...(opts.trustWorktreeId ? { trustWorktreeId: opts.trustWorktreeId } : {}),
           viewMode: opts.viewMode,
           targetGroupId: opts.targetGroupId,
@@ -199,6 +207,9 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
           ...(startupCommand.env ? { env: startupCommand.env } : {}),
           ...(startupCommand.envToDelete ? { envToDelete: startupCommand.envToDelete } : {}),
           ...(startupCommand.launchConfig ? { launchConfig: startupCommand.launchConfig } : {}),
+          ...(startupCommand.codexProviderId
+            ? { codexProviderId: startupCommand.codexProviderId }
+            : {}),
           ...(startupCommand.launchAgent ? { launchAgent: startupCommand.launchAgent } : {}),
           ...(startupCommand.sessionOptions
             ? { sessionOptions: startupCommand.sessionOptions }
@@ -274,6 +285,7 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
             startupCommandDelivery: startupCommand.startupCommandDelivery,
             identity: { tabId: pendingSurface.tab.parentTabId, leafId: pendingSurface.tab.leafId },
             launchAgent: startupCommand.launchAgent,
+            codexProviderId: startupCommand.codexProviderId,
             ...(opts.trustWorktreeId ? { trustWorktreeId: opts.trustWorktreeId } : {}),
             viewMode: opts.viewMode,
             targetGroupId: opts.targetGroupId,

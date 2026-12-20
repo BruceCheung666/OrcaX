@@ -14,6 +14,7 @@ export const RESUMABLE_TUI_AGENTS = [
   'claude',
   'codebuddy',
   'codex',
+  'codex-third-party',
   'qoder',
   'qoder-cn',
   'qwen-code',
@@ -63,6 +64,7 @@ export type SleepingAgentSessionRecord = {
   tabId?: string
   worktreeId: string
   agent: ResumableTuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   prompt: string
   state: AgentStatusState
@@ -294,6 +296,7 @@ export function extractAgentProviderSession(
 /** A host home check for this exact saved continuation, not a terminal writer claim. */
 export type SavedResumeDecision = {
   agent: string
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   verdict: 'admitted' | 'chat-home' | 'chat-writing' | 'unverifiable'
 }
@@ -313,6 +316,7 @@ export type TerminalLaunchResult = {
   refusedResume?: RefusedPaneResume
   launchConfig?: SleepingAgentLaunchConfig
   launchAgent?: TuiAgent
+  codexProviderId?: string
   launchToken?: string
   resumeProviderSession?: AgentProviderSessionMetadata
   antigravityAccountNotice?: AntigravityTerminalAccountNotice
@@ -335,6 +339,7 @@ export function terminalLaunchFacts(result: TerminalLaunchResult): TerminalLaunc
     ...(result.agentResumeRefused ? { agentResumeRefused: result.agentResumeRefused } : {}),
     ...(result.refusedResume ? { refusedResume: result.refusedResume } : {}),
     ...(result.launchConfig ? { launchConfig: result.launchConfig } : {}),
+    ...(result.codexProviderId ? { codexProviderId: result.codexProviderId } : {}),
     ...(result.launchAgent ? { launchAgent: result.launchAgent } : {}),
     ...(result.launchToken ? { launchToken: result.launchToken } : {}),
     ...(result.resumeProviderSession

@@ -1,4 +1,5 @@
 import { useAgentStatus } from '@/runtime/agent-status/use-agent-status'
+import { THIRD_PARTY_CODEX } from '../../../../../../../shared/agent-launch/catalog/agent-destination'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
 import { getAgentSessionOptionCatalog } from '../../../../../../../shared/agent-session/options/agent-session-option-catalog'
@@ -47,6 +48,7 @@ export function useNativeChatSessionOptions(args: {
 } {
   const { agent, terminalTabId, targetPtyId, dispatchCommand, onAgentPicker, paneKey } = args
   const status = useAgentStatus(targetPtyId ? paneKey : null)
+  const codexProviderId = agent === THIRD_PARTY_CODEX ? status?.codexProviderId : undefined
   const reportedModel = status?.model
   const reportingSessionId = status?.providerSession?.id
   const reportedEffort = status?.providerSession?.effort
@@ -54,11 +56,15 @@ export function useNativeChatSessionOptions(args: {
   // Host discovery can resolve a reported id the seed families only matched by family.
   const [discoveredModelsRevision, setDiscoveredModelsRevision] = useState(0)
   const discoveryContext = useMemo(
-    () => resolveNativeChatModelDiscoveryContext(terminalTabId),
-    [terminalTabId]
+    () =>
+      agent === THIRD_PARTY_CODEX && !codexProviderId
+        ? null
+        : resolveNativeChatModelDiscoveryContext(terminalTabId, codexProviderId),
+    [agent, terminalTabId, codexProviderId]
   )
   const usesHostCatalog = discoveryContext
-    ? usesLocalHostModelCatalog(agent, discoveryContext.runtime, discoveryContext.hostKey)
+    ? agent === THIRD_PARTY_CODEX ||
+      usesLocalHostModelCatalog(agent, discoveryContext.runtime, discoveryContext.hostKey)
     : false
   const requestEnrichment = useCallback(
     (refreshOnDemand: boolean) => {
@@ -75,11 +81,12 @@ export function useNativeChatSessionOptions(args: {
             agent,
             discoveryContext.runtime,
             discoveryContext.hostKey,
-            callbacks
+            callbacks,
+            codexProviderId
           )
       })
     },
-    [agent, discoveryContext, usesHostCatalog]
+    [agent, codexProviderId, discoveryContext, usesHostCatalog]
   )
   const surface = useMemo(() => {
     // Chat attaches after startup is queued, so a draft picker could no longer change its command.

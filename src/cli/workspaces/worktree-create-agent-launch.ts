@@ -1,3 +1,5 @@
+import { getPresentStringFlag } from '../arguments/flags'
+import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { requireWorkspaceResources } from './workspace-plan'
 // Use agent.launch for surface/model/effort; older hosts fall back to the create startup terminal.
 
@@ -15,6 +17,7 @@ import type {
   RuntimeWorktreeRecord
 } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import {
+  parseCliAgent,
   callAgentLaunch,
   formatAgentLaunch,
   hasLaunchModelFlags,
@@ -30,6 +33,27 @@ import { printLineageSummary } from './worktree-lineage-summary'
 import { printHookWarning } from './worktree-removal-warnings'
 import { withSetupDecisionRecovery } from './worktree-setup-decision-recovery'
 import { withCliAgentLaunchRecovery } from '../agents/agent-launch-recovery'
+
+export function getOptionalStartupAgent(
+  flags: Map<string, string | boolean>
+): TuiAgent | undefined {
+  const agent = getPresentStringFlag(flags, 'agent')
+  if (agent === undefined) {
+    const needsAgent = [
+      'codex-provider',
+      'prompt',
+      'model',
+      'effort',
+      'surface',
+      'retry-launch'
+    ].find((name) => flags.has(name))
+    if (needsAgent) {
+      throw new RuntimeClientError('invalid_argument', `--${needsAgent} requires --agent`)
+    }
+    return undefined
+  }
+  return parseCliAgent(agent)
+}
 
 type WorktreeAgentLaunchResult = Pick<
   RuntimeWorktreeCreateResult,
@@ -61,6 +85,12 @@ export async function createWorktreeWithAgent(args: {
       throw new RuntimeClientError(
         'agent_session_operation_unknown',
         'This host cannot replay the earlier launch. Return to the original execution host; do not retry without --retry-launch.'
+      )
+    }
+    if (launch.agent === 'codex-third-party') {
+      throw new RuntimeClientError(
+        'incompatible_runtime',
+        'Update OrcaX on the execution host to launch Third-party Codex.'
       )
     }
     if (hasLaunchModelFlags(flags)) {

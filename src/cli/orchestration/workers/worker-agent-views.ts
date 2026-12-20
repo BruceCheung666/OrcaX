@@ -111,6 +111,7 @@ type WorkerListRow = {
   /** Set only for a working worker whose model has gone silent. */
   stalled?: string
   agent?: string
+  codexProviderId?: string
   terminal?: string
   terminalState?: string
   workspace?: string
@@ -147,7 +148,8 @@ export const WORKER_LIST_VIEW: OrchestrationAgentView<ScopedWorkerList, WorkerLi
         stalled: modelWaitText(projection),
         agent: projection?.provider
           ? `${projection.provider.id}${projection.provider.model ? `/${projection.provider.model}` : ''}`
-          : undefined,
+          : worker.agent,
+        codexProviderId: projection?.codexProviderId ?? worker.codexProviderId,
         terminal: worker.agentTerminalHandle ?? undefined,
         terminalState: worker.terminalState ?? undefined,
         // Older runtimes send no projection; the terminal resource row still names both.

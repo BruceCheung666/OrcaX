@@ -1,12 +1,8 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import { AgentHookServerStatusRowMutation } from './server-status-row-mutation'
 
 import { retainHookRootContext } from '../../../shared/agent-hook-listener/pane-provider-session'
 import { deriveCliWriterTopology } from './cli-writer-observation'
-import { previewHookPresence } from '../../../shared/agent-hook-listener/presence/agent-hook-presence-transition'
-import {
-  needsHookRootEvidence,
-  readHookProcessVerdict
-} from '../../../shared/agent-hook-listener/presence/agent-hook-owner-presence'
 import { markCodexLeadTurnInterrupted } from '../../../shared/agent-hook-listener/providers/codex/codex-state'
 import { reconcileCodexStatusEvent } from '../../../shared/agent-hook-listener/providers/codex/codex-session-start'
 import {
@@ -40,24 +36,18 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
     replacesEndedAgent = false
   ): EnrichedAgentHookEventPayload | undefined {
     const { restated, settlesClaudePermission } = this.takeRestatement()
+    const bound = this.bindCodexProvider(incoming, origin)
+    if (!bound) {
+      return undefined
+    }
+    incoming = bound
     const rows = replacesEndedAgent ? undefined : this.state.lastStatusByPaneKey
     const recordedRow = rows?.get(incoming.paneKey)
-    const sender = incoming.agentPresence?.process
-    const rootContext = previewHookPresence(
+    const rootContext = this.previewStatusPresence(
       incoming,
       recordedRow,
       (origin === 'hook' || origin === 'launch') && !restated,
-      retireBinding,
-      // A relay's owner is root proof only with the binding this link issued for the pane; its
-      // PID is never probed here. Without it the baseline never displaces a record.
-      incoming.connectionId
-        ? incoming.rooted && needsHookRootEvidence(recordedRow, sender)
-          ? 'root'
-          : undefined
-        : readHookProcessVerdict(this.state, recordedRow, {
-            paneKey: incoming.paneKey,
-            process: sender
-          })
+      retireBinding
     )
     const { event: rootIdentityIncoming, statusAdmissionSession } = rootContext
     const transitioned = rootContext.transitioned
@@ -95,7 +85,8 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
       !rootContext.acquired &&
       !newRun &&
       this.sameTerminalOwner(previous, payload) &&
-      previous.payload.agentType === payload.payload.agentType
+      previous.payload.agentType === payload.payload.agentType &&
+      previous.payload.codexProviderId === payload.payload.codexProviderId
     ) {
       return previous
     }
@@ -132,7 +123,10 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
     )
     const identity = resolveAgentStatusIdentity({
       existing:
-        previous && !rootContext.acquired && this.sameTerminalOwner(previous, terminalOwnedPayload)
+        previous &&
+        previous.payload.codexProviderId === terminalOwnedPayload.payload.codexProviderId &&
+        !rootContext.acquired &&
+        this.sameTerminalOwner(previous, terminalOwnedPayload)
           ? {
               agentType: previous.payload.agentType,
               state: previous.payload.state,
@@ -232,7 +226,7 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
         setClaudeMainAgentTurnState(this.state, attachedPayload.paneKey, previous.payload.mainAgent)
       }
       if (
-        attachedPayload.payload.agentType === 'codex' &&
+        isCodexAgent(attachedPayload.payload.agentType) &&
         attachedPayload.payload.state === 'working'
       ) {
         markCodexLeadTurnInterrupted(this.state, attachedPayload.paneKey)

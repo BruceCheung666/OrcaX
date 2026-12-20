@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
+import { workerCodexMessages } from '../../orchestration/workers/worker-codex-providers'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import {
@@ -13,6 +16,13 @@ export const OptionalWorkerLaunchPreference = lazyZodSchema(() =>
     .max(512)
     .refine((value) => value === value.trim(), 'Surrounding whitespace is invalid')
     .optional()
+)
+
+export const WorkerCodexProvidersParams = lazyZodSchema(() =>
+  z.object({
+    on: z.string().trim().min(1).optional(),
+    selector: z.string().trim().min(1).max(64).optional()
+  })
 )
 
 export const WorkerStartParams = lazyZodSchema(() =>
@@ -35,6 +45,7 @@ export const WorkerStartParams = lazyZodSchema(() =>
       setup: z.enum(['run', 'skip', 'inherit']).optional(),
       terminal: OptionalString,
       agent: OptionalString,
+      codexProviderId: z.string().refine(isCodexProviderId).optional(),
       model: OptionalWorkerLaunchPreference,
       effort: OptionalWorkerLaunchPreference,
       retryOf: OptionalString,
@@ -57,6 +68,13 @@ export const WorkerStartParams = lazyZodSchema(() =>
       chatLineage: z.literal(true).optional()
     })
     .superRefine((params, ctx) => {
+      if (params.codexProviderId && (params.agent !== THIRD_PARTY_CODEX || params.terminal)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['codexProviderId'],
+          message: workerCodexMessages.invalidAgent
+        })
+      }
       if (!params.task && !params.spec) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

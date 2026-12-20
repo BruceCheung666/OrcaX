@@ -1,5 +1,6 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+import { isCodexAgent } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import {
   emitNativeChatMessageSent,
   emitNativeChatPickerItemAccepted
@@ -81,10 +82,9 @@ export function useNativeChatPickerCommandDispatch(args: {
         setActiveSuggestion(0)
         return
       }
-      const delivery =
-        agent === 'codex'
-          ? sendNativeChatTypedCommand(target.ptyId, text)
-          : sendNativeChatMessage(target.ptyId, text)
+      const delivery = isCodexAgent(agent)
+        ? sendNativeChatTypedCommand(target.ptyId, text)
+        : sendNativeChatMessage(target.ptyId, text)
       trackPendingSend(delivery)
       emitNativeChatPickerItemAccepted({ agent, itemKind: 'command' })
       // Match typed-command composer cleanup; stale attachments must not ride the next prompt.

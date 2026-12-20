@@ -21,6 +21,7 @@ export function buildWorktreeCreationStartupOpt(
   const freshAgentLaunch = !request.ephemeralVmRecipe
     ? {
         ...request.launchInputs,
+        ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
         prompt: request.launchDraftPrompt ?? request.quickPrompt,
         promptDelivery: request.launchDraftPrompt ? ('draft' as const) : ('auto-submit' as const),
         recovery: true as const,
@@ -40,6 +41,7 @@ export function buildWorktreeCreationStartupOpt(
     launchConfig: plan?.launchConfig,
     ...(launchToken ? { launchToken } : {}),
     ...(request.agent ? { launchAgent: request.agent } : {}),
+    ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
     ...(plan?.draftPrompt ? { draftPrompt: plan?.draftPrompt } : {}),
     // This view-only marker identifies unsent TUI context even for argv-prefill plans without draftPrompt.
     ...(plan?.startupCommandDelivery

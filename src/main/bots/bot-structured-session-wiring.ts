@@ -53,7 +53,7 @@ import {
 } from './bot-project-session-context'
 
 /** The agents that reload a watched skills folder mid-chat (checked on Claude 2.1.319, Codex 0.163). */
-const LIVE_SKILLS_PROVIDERS = new Set(['claude', 'codex'])
+const LIVE_SKILLS_PROVIDERS = new Set(['claude', 'codex', 'codex-third-party'])
 
 /** A bot as the session host's wiring sees it. */
 export type WiredBot = Bot

@@ -1,4 +1,3 @@
-import { extractCodexDatedPlainRolloutSuffix } from '../threads/codex-gone-run-rollout'
 import { DEFAULT_CODEX_REQUEST_TIMEOUT_MS } from '../../app-server/codex-app-server-connection'
 import { restateKeptCodexBackgroundWork } from '../threads/codex-kept-turn-ordinals'
 import type { KeptCodexSnapshot } from '../threads/codex-kept-snapshot'
@@ -23,7 +22,7 @@ import { resolveCodexSubagentEfforts } from '../background-work/codex-subagent-e
 import type { CodexSubagentExecutions } from '../background-work/codex-subagent-executions'
 import type { CodexDispatchEchoes } from '../turns/codex-structured-dispatch-echo'
 import type { CodexJournalTranslator } from '../journal/codex-structured-journal-contracts'
-import { codexProviderHandleLink } from '../acquisition/codex-structured-owner-identity'
+import { openedCodexProviderHandleLink } from '../acquisition/codex-structured-owner-identity'
 import { codexOpenCatchUps } from '../threads/codex-structured-thread-catch-up'
 import * as codexBotTools from '../launch/codex-bot-tools-fit'
 import { prepareCodexThreadLaunch } from '../launch/codex-background-compaction'
@@ -214,6 +213,7 @@ export async function openCodexStructuredSession(
       : {}),
     events: input.events,
     account: start.account,
+    codexProviderId: launch.codexProviderId,
     codexHome: launch.codexHome,
     launchedCli,
     connection,
@@ -290,18 +290,8 @@ export async function openCodexStructuredSession(
     ...(deps.logger ? { logger: deps.logger } : {})
   })
   session.skillReport.refresh()
-  const suffix = extractCodexDatedPlainRolloutSuffix(opened.thread?.path, opened.threadId)
   return {
-    link: codexProviderHandleLink({
-      threadId: opened.threadId,
-      ...(suffix ? { codexRolloutSuffix: suffix } : {}),
-      ...(opened.supersededThreadId
-        ? { resumed: false, supersedesThreadId: opened.supersededThreadId }
-        : { resumed: launch.resumeThreadId !== null }),
-      fence: input.fence,
-      linkId: deps.mintLinkId?.(),
-      observedAt: deps.now?.() ?? Date.now()
-    }),
+    link: openedCodexProviderHandleLink(opened, launch, input.fence, deps),
     reportedOptions: reportedCodexSessionOptions(session)
   }
 }

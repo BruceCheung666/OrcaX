@@ -8,7 +8,7 @@ export type AiVaultConversationCopy = {
 
 export type AiVaultPrepareSessionResumeArgs = Pick<
   AiVaultSession,
-  'agent' | 'filePath' | 'codexHome' | 'executionHostId'
+  'agent' | 'filePath' | 'codexHome' | 'codexProviderId' | 'executionHostId'
 > &
   Partial<Pick<AiVaultSession, 'sessionId'>> & {
     /** A fork only reads the conversation, so a native chat that owns it does not refuse it.
@@ -20,7 +20,7 @@ export const AI_VAULT_CHAT_FORK_SOURCE_CAPABILITY = 'ai-vault.chat-fork-source.v
 
 export type AiVaultChatForkSource = Pick<
   AiVaultSession,
-  'agent' | 'sessionId' | 'filePath' | 'cwd' | 'codexHome'
+  'agent' | 'sessionId' | 'filePath' | 'cwd' | 'codexHome' | 'codexProviderId'
 > & { executionHostPlatform: NodeJS.Platform; sourceAgent: AiVaultAgent }
 
 export type AiVaultPrepareChatForkArgs = {
@@ -79,6 +79,9 @@ export function isPerAccountManagedCodexHome(codexHome: string | null): boolean 
 export function aiVaultSessionNeedsResumePreparation(
   session: Pick<AiVaultSession, 'agent' | 'codexHome' | 'executionHostId'>
 ): boolean {
+  if (session.agent === 'codex-third-party') {
+    return true
+  }
   if (session.agent !== 'codex') {
     return false
   }
@@ -107,6 +110,8 @@ export function aiVaultTerminalResumeResult(
 ): AiVaultPrepareSessionResumeResult {
   if (
     typeof result?.useRealCodexHome !== 'boolean' ||
+    (args.agent === 'codex-third-party' &&
+      (result.useRealCodexHome || result.substituteCodexHome !== undefined)) ||
     (result.substituteCodexHome !== undefined && typeof result.substituteCodexHome !== 'string')
   ) {
     throw new Error('Invalid aiVault.prepareSessionResume response')

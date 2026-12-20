@@ -1,3 +1,4 @@
+import { mobileProviderSettings, supportsCodexProviders } from '../../agents/mobile-codex-providers'
 import { useMemo } from 'react'
 import { useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query'
 import {
@@ -114,6 +115,19 @@ const newTabSettingsQuery = defineHostQuery({
     return { settings: withServerAgentPolicy(readSettings(), readServerPolicy()) }
   }
 })
+
+/** Reuse the execution host's new-tab read so labels, queued sends and CLI choices agree. */
+export function useMobileProviderSettings(
+  hostId: string,
+  client: RpcClient | null,
+  enabled: boolean
+) {
+  const exec = useWorkspaceExecutionHost() ?? 'local'
+  const { data } = useHostQuery(newTabSettingsQuery, { hostId, client }, { exec }, NO_INPUT, {
+    enabled
+  })
+  return useMemo(() => mobileProviderSettings(data?.settings), [data])
+}
 
 // A host without settingsChanged gets a reread on every sheet open; the cached ones paint meanwhile.
 export function reloadNewTabSettings(
@@ -240,4 +254,27 @@ export function nativeChatDefaultsOf(
       'nativeChatProviders' in defaults ? defaults.nativeChatProviders : undefined
     )
   }
+}
+
+export function useMobileChatProviders(
+  {
+    hostId,
+    client,
+    hostCapabilities,
+    connState
+  }: {
+    hostId: string
+    client: RpcClient | null
+    hostCapabilities?: readonly string[] | null
+    connState: string
+  },
+  active: boolean
+) {
+  const providerSupport = supportsCodexProviders(hostCapabilities)
+  const providerSettings = useMobileProviderSettings(
+    hostId,
+    client,
+    providerSupport && connState === 'connected' && active
+  )
+  return { providerSettings, providerSupport }
 }

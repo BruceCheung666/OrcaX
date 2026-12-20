@@ -60,6 +60,7 @@ export function installSavedResumeStartupCancellation(session: ConnectPanePtySes
         )
         if (
           tab?.launchAgent === ('agent' in startup ? startup.agent : startup.launchAgent) &&
+          tab?.codexProviderId === startup.codexProviderId &&
           (tab?.generation ?? 0) === session.tabGeneration
         ) {
           state.clearTabLaunchAgent(session.deps.tabId)
@@ -89,6 +90,7 @@ export function installSavedResumeStartupCancellation(session: ConnectPanePtySes
       forgetRefusedPaneResume(state, source.expectedStatus.paneKey, {
         agent: 'agent' in startup ? startup.agent : (startup.launchAgent ?? ''),
         providerSession: startup.resumeProviderSession,
+        ...(startup.codexProviderId ? { codexProviderId: startup.codexProviderId } : {}),
         expectedStatus: source.expectedStatus
       })
     }

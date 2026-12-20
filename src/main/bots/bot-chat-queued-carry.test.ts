@@ -192,6 +192,20 @@ describe('replacing a chat carries its unsent queued messages', () => {
     expect((await queuedTexts(HOST_TEST_SESSION)).map(textOf)).toEqual(['mail', 'editing'])
   })
 
+  it('leaves a queued provider switch intact when a new Home uses official Codex', async () => {
+    const { chats } = await setup()
+    const { queuedMessages } = (await rig!.host.conversation(HOST_TEST_SESSION)).journal
+    const targetSelection = { agent: 'codex-third-party', codexProviderId: 'private' } as const
+    await queuedMessages.insert({
+      messageId: 'private',
+      body: hostTestMessage('provider-specific prompt'),
+      targetSelection
+    })
+    const next = await chats.reset('bot-1', 'owner')
+    expect((await received(next)).map(textOf)).not.toContain('provider-specific prompt')
+    expect((await queuedMessages.get('private'))?.targetSelection).toEqual(targetSelection)
+  })
+
   it('tells a queued direct message it stopped instead of moving it', async () => {
     const { chats } = await setup()
     const next = await chats.reset('bot-1', 'owner')

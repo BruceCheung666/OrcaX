@@ -1,3 +1,12 @@
+import {
+  getRepoExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../src/shared/execution-host/execution-host'
+import { THIRD_PARTY_CODEX } from '../../../../../src/shared/agent-launch/catalog/agent-destination'
+import {
+  mobileProviderSettings,
+  supportsCodexProviders
+} from '../../../agents/mobile-codex-providers'
 import type { GlobalSettings } from '../../../../../src/shared/settings/global-settings-types'
 import type { Repo } from '../../../../../src/shared/repository/repo-types'
 import type {
@@ -6,6 +15,7 @@ import type {
 } from '../../../../../src/shared/source-control/ai/recipes/source-control-ai-actions'
 import { resolveSourceControlActionRecipe } from '../../../../../src/shared/source-control/ai/source-control-ai-operation-policy'
 import {
+  bindSourceControlLaunchRecipe,
   pickSourceControlLaunchAgent,
   readSourceControlLaunchRecipeAgentId
 } from '../../../../../src/shared/source-control/ai/source-control-launch-agent-selection'
@@ -34,6 +44,7 @@ export type MobileSourceControlLaunchAgent =
   | {
       kind: 'agent'
       agent: TuiAgent
+      codexProviderId?: string
       recipe: SourceControlActionRecipe | null
       /** No CLI was detected, so only an explicit chat can start it. */
       chatOnly: boolean
@@ -57,6 +68,7 @@ export function hostOpensChatsWithoutCli(hostCapabilities: readonly string[]): b
 
 /** What the host says about running agents as chats; absent facts open nothing as a chat. */
 export type MobileLaunchChatHost = {
+  executionHostId?: ExecutionHostId
   hostCapabilities: readonly string[]
   registeredAgents: readonly AgentSessionRegisteredAgent[] | null | undefined
 }
@@ -69,7 +81,13 @@ export function resolveMobileSourceControlLaunchAgent(
 ): MobileSourceControlLaunchAgent {
   const settings = readLaunchAgentSettings(context.settings)
   const detectedAgents = context.detectedAgents.filter(isMobileTuiAgent)
-  const recipe = actionId ? readSavedRecipe(settings, context.repo, actionId) : null
+  const executionHostId = getRepoExecutionHostId({
+    ...context.repo,
+    executionHostId: chatHost?.executionHostId ?? context.repo?.executionHostId
+  })
+  const recipe = actionId
+    ? readSavedRecipe(settings, context.repo, actionId, executionHostId)
+    : null
   const savedAgent = readSourceControlLaunchRecipeAgentId(recipe)
   // As desktop: an agent without a CLI is usable when the host opens it as a chat it installs itself.
   const opensAsChat = (agent: TuiAgent): boolean =>
@@ -106,6 +124,54 @@ export function resolveMobileSourceControlLaunchAgent(
     disabledAgents: settings?.disabledTuiAgents,
     chosenOpensAsChat: opensAsChat
   })
+  if (
+    agent === THIRD_PARTY_CODEX ||
+    (!savedAgent && settings?.defaultTuiAgent === THIRD_PARTY_CODEX)
+  ) {
+    if (!supportsCodexProviders(chatHost?.hostCapabilities)) {
+      return {
+        kind: 'unavailable',
+        message: t(
+          'agents.codexProvider.update',
+          'Update OrcaX on this host to use Third-party Codex.'
+        )
+      }
+    }
+    if (agent !== THIRD_PARTY_CODEX) {
+      return {
+        kind: 'unavailable',
+        message: t(
+          'agents.codexProvider.unavailable',
+          'Choose an enabled Codex provider on this host.'
+        )
+      }
+    }
+    const bound = bindSourceControlLaunchRecipe<SourceControlActionRecipe>(
+      recipe ?? {},
+      agent,
+      {
+        ...mobileProviderSettings(context.settings),
+        disabledTuiAgents: settings?.disabledTuiAgents
+      },
+      executionHostId
+    )
+    if (!bound?.codexProviderId) {
+      return {
+        kind: 'unavailable',
+        message: t(
+          'agents.codexProvider.unavailable',
+          'Choose an enabled Codex provider on this host.'
+        )
+      }
+    }
+    return {
+      kind: 'agent',
+      agent,
+      codexProviderId: bound.codexProviderId,
+      recipe: bound,
+      chatOnly: !enabledDetected.includes(agent)
+    }
+  }
   return agent
     ? { kind: 'agent', agent, recipe, chatOnly: !enabledDetected.includes(agent) }
     : {
@@ -128,10 +194,15 @@ function readLaunchAgentSettings(settings: unknown): LaunchAgentSettings | null 
 function readSavedRecipe(
   settings: LaunchAgentSettings | null,
   repo: unknown,
-  actionId: SourceControlLaunchActionId
+  actionId: SourceControlLaunchActionId,
+  executionHostId: ExecutionHostId
 ): SourceControlActionRecipe | null {
   try {
-    return resolveSourceControlActionRecipe({ settings, repo: readRepoOverrides(repo), actionId })
+    return resolveSourceControlActionRecipe({
+      settings,
+      repo: { ...readRepoOverrides(repo), executionHostId },
+      actionId
+    })
   } catch {
     // A recipe the phone cannot read must not block the button; the default agent still applies.
     return null

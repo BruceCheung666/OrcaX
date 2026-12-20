@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../agent-accounts/codex/codex-providers'
 import { TIDY_UP_EVERY_CHOICES, TidyUpTimeSchema } from '../bots/bot-tidy-up'
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
@@ -52,6 +53,7 @@ export const BotCreate = lazyZodSchema(() =>
   z.object({
     name: NewBotNameSchema,
     agent: z.enum(BOT_AGENTS).optional(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     /** The model and options picked for `agent`; absent, its chats start on the native chat defaults. */
     launch: BotLaunchSchema.optional(),
     /** Absent, its chats follow the native chat permission default. */
@@ -110,6 +112,7 @@ export const BotCreateOfferRequest = lazyZodSchema(() =>
   BotProposalSchema.omit({ mascot: true, destination: true })
     .extend({
       callerSessionId: requiredString("Run this from a bot's chat."),
+      providerInstallationId: z.string().min(1).optional(),
       on: z
         .string()
         .refine((value) => value.trim().length > 0, 'Missing saved OrcaX server for --on.')
@@ -121,7 +124,7 @@ export const BotCreateOfferRequest = lazyZodSchema(() =>
 )
 
 export const BotAgentChoices = lazyZodSchema(() =>
-  z.object({ proposedName: BotNameSchema.optional() })
+  z.object({ proposedName: BotNameSchema.optional(), on: z.string().trim().min(1).optional() })
 )
 
 /** Sent to each paired server when a bot is deleted, so its links there go too. */
@@ -150,6 +153,7 @@ export const BotUpdate = lazyZodSchema(() =>
       .object({
         name: BotNameSchema.optional(),
         agent: z.enum(BOT_AGENTS).optional(),
+        codexProviderId: z.string().refine(isCodexProviderId).optional(),
         avatar: SettableBotAvatar.optional(),
         /** The mascot revision visible when its color or outfit was picked. */
         lookAtEpoch: z.uuid().optional(),

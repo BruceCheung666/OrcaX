@@ -18,8 +18,12 @@ import { advanceBotToolsEpoch } from '../../../bots/bot-tools-revision'
 import { botToolRelay } from '../../../bots/tool-relay/bot-tool-relay'
 import { syncBotLaunchOptions } from '../../../bots/bot-launch-sync'
 import { normalizeBotProjectUpdate } from '../../../../shared/bots/bot-project-context'
-import { sameBotAgentSetup } from '../../../../shared/bots/bot-agent-setup'
-import type { Bot } from '../../../../shared/bot-types'
+import {
+  sameBotAgentSetup,
+  botAgentSetup,
+  sameBotDestination,
+  type BotAgentSetup
+} from '../../../../shared/bots/bot-agent-setup'
 import { BOT_TELEGRAM_OFF } from '../../../../shared/connector-bot-telegram-contract'
 import { telegramConnectorOn } from '../../../telegram/telegram-switch'
 
@@ -62,9 +66,9 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
     )
   }
   let projectChanged = false
-  const prior: { setup: Pick<Bot, 'agent' | 'launch'> | null } = { setup: null }
+  const prior: { setup: BotAgentSetup | null } = { setup: null }
   const bot = await context.runtime.bots.update(params.botId, (current) => {
-    prior.setup = { agent: current.agent, ...(current.launch ? { launch: current.launch } : {}) }
+    prior.setup = botAgentSetup(current)
     const normalized = normalizeBotProjectUpdate(current.projectId, params.updates)
     projectChanged =
       params.updates.projectId !== undefined && current.projectId !== normalized.projectId
@@ -73,14 +77,11 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
   const launchChanged =
     params.updates.launch !== undefined &&
     prior.setup !== null &&
-    (prior.setup.agent === bot.agent
-      ? !sameBotAgentSetup(prior.setup, {
-          agent: bot.agent,
-          ...(bot.launch ? { launch: bot.launch } : {})
-        })
+    (sameBotDestination(prior.setup, bot)
+      ? !sameBotAgentSetup(prior.setup, bot)
       : bot.launch !== undefined)
   if (launchChanged && prior.setup) {
-    await syncBotLaunchOptions(context.runtime, bot.id, bot.agent, prior.setup)
+    await syncBotLaunchOptions(context.runtime, bot.id, bot.agent, prior.setup, bot.codexProviderId)
   }
   if (params.updates.permissionMode !== undefined) {
     await syncBotHomePermission(context.runtime, bot.id)

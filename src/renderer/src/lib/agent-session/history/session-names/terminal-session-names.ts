@@ -1,9 +1,19 @@
+import { validAiVaultProviderBinding } from '../../../../../../shared/ai-vault/contracts/ai-vault-provider-binding'
 import {
   aiVaultHistoryAgents,
-  isAiVaultAgent,
   type AiVaultAgent
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
-import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-safe-text-slice'
+import {
+  normalizeTerminalSessionName,
+  terminalSessionNameKey,
+  parseTerminalSessionNames,
+  type TerminalSessionNameEntry
+} from './terminal-session-name-entry'
+export {
+  normalizeTerminalSessionName,
+  terminalSessionNameKey,
+  type TerminalSessionNameEntry
+} from './terminal-session-name-entry'
 
 /**
  * Names the user gave terminal tabs, remembered per agent session so Session History keeps them
@@ -11,72 +21,16 @@ import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-sa
  */
 export const TERMINAL_SESSION_NAMES_STORAGE_KEY = 'orca.aiVault.terminalSessionNames.v1'
 export const TERMINAL_SESSION_NAMES_MAX_ENTRIES = 500
-const TITLE_MAX_LENGTH = 200
-
-export type TerminalSessionNameEntry = {
-  title: string
-  agent: AiVaultAgent
-  /** The tab whose name this is; only that tab's clear forgets it. */
-  tabId: string
-  savedAt: number
-  /** Last time a tab took this name; eviction keeps recently used names. Older entries omit it. */
-  usedAt?: number
-}
-
 type Entries = Map<string, TerminalSessionNameEntry>
 
 let entries: Entries | null = null
 const listeners = new Set<() => void>()
-
-export function terminalSessionNameKey(executionHostId: string, sessionId: string): string {
-  return `${executionHostId}\0${sessionId}`
-}
-
-// eslint-disable-next-line no-control-regex -- strip control characters from stored names
-const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]+/g
-
-/** One spelling for stored and compared names, so an unchanged name never rewrites storage. */
-export function normalizeTerminalSessionName(title: string | null | undefined): string {
-  const name = (title ?? '').replace(CONTROL_CHARACTERS, ' ').trim()
-  return sliceAtCodeUnitLimit(name, TITLE_MAX_LENGTH).trim()
-}
 
 function storage(): Storage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage
   } catch {
     return null
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function validEntry(key: string, record: unknown): TerminalSessionNameEntry | null {
-  const separator = key.indexOf('\0')
-  if (separator <= 0 || separator === key.length - 1 || !isRecord(record)) {
-    return null
-  }
-  const title = typeof record.title === 'string' ? normalizeTerminalSessionName(record.title) : ''
-  if (
-    !title ||
-    !isAiVaultAgent(record.agent) ||
-    typeof record.tabId !== 'string' ||
-    !record.tabId ||
-    typeof record.savedAt !== 'number' ||
-    !Number.isFinite(record.savedAt)
-  ) {
-    return null
-  }
-  return {
-    title,
-    agent: record.agent,
-    tabId: record.tabId,
-    savedAt: record.savedAt,
-    ...(typeof record.usedAt === 'number' && Number.isFinite(record.usedAt)
-      ? { usedAt: record.usedAt }
-      : {})
   }
 }
 
@@ -89,25 +43,7 @@ function readStored(): Entries {
   } catch {
     return next
   }
-  if (!raw) {
-    return next
-  }
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(raw)
-  } catch {
-    return next
-  }
-  if (!isRecord(parsed)) {
-    return next
-  }
-  for (const [key, value] of Object.entries(parsed)) {
-    const entry = validEntry(key, value)
-    if (entry) {
-      next.set(key, entry)
-    }
-  }
-  return next
+  return parseTerminalSessionNames(raw)
 }
 
 type Mutation =
@@ -261,18 +197,20 @@ export function batchTerminalSessionNameWrites<T>(run: () => T): T {
 
 export function getTerminalSessionNameEntry(
   executionHostId: string,
-  sessionId: string
+  sessionId: string,
+  codexProviderId?: string
 ): TerminalSessionNameEntry | undefined {
-  return loaded().get(terminalSessionNameKey(executionHostId, sessionId))
+  return loaded().get(terminalSessionNameKey(executionHostId, sessionId, codexProviderId))
 }
 
 /** The saved name for a Session History row; agent-checked since OpenCode rows list as `opencode2`. */
 export function getSavedTerminalSessionName(
   executionHostId: string,
   agent: AiVaultAgent,
-  sessionId: string
+  sessionId: string,
+  codexProviderId?: string
 ): string | null {
-  const entry = getTerminalSessionNameEntry(executionHostId, sessionId)
+  const entry = getTerminalSessionNameEntry(executionHostId, sessionId, codexProviderId)
   return entry && aiVaultHistoryAgents(entry.agent).includes(agent) ? entry.title : null
 }
 
@@ -285,14 +223,21 @@ export function saveTerminalSessionName(args: {
   executionHostId: string
   sessionId: string
   agent: AiVaultAgent
+  codexProviderId?: string
   tabId: string
   title: string
 }): void {
   const title = normalizeTerminalSessionName(args.title)
-  if (!title || !args.executionHostId || !args.sessionId || !args.tabId) {
+  if (
+    !title ||
+    !args.executionHostId ||
+    !args.sessionId ||
+    !args.tabId ||
+    !validAiVaultProviderBinding(args.agent, args.codexProviderId)
+  ) {
     return
   }
-  const key = terminalSessionNameKey(args.executionHostId, args.sessionId)
+  const key = terminalSessionNameKey(args.executionHostId, args.sessionId, args.codexProviderId)
   const existing = loaded().get(key)
   if (existing?.title === title && existing.tabId === args.tabId && existing.agent === args.agent) {
     return
@@ -302,7 +247,14 @@ export function saveTerminalSessionName(args: {
   record([
     {
       key,
-      entry: { title, agent: args.agent, tabId: args.tabId, savedAt: now, usedAt: now },
+      entry: {
+        title,
+        agent: args.agent,
+        ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
+        tabId: args.tabId,
+        savedAt: now,
+        usedAt: now
+      },
       keepNamedAt: true
     }
   ])

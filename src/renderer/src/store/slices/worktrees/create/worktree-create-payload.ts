@@ -60,6 +60,7 @@ export type CreateWorktreeCallOptions = {
 }
 
 export type HostAgentLaunch = {
+  codexProviderId?: string
   agent: TuiAgent
   prompt?: string
   launchSource?: string
@@ -199,7 +200,13 @@ export function buildRuntimeWorktreeCreateParams(
       ? {
           ...(creationAgentLaunch.draft
             ? {
-                startupDraft: creationAgentLaunch.draft
+                startupDraft: creationAgentLaunch.draft,
+                ...(creationAgentLaunch.codexProviderId
+                  ? {
+                      startupAgent: creationAgentLaunch.agent,
+                      codexProviderId: creationAgentLaunch.codexProviderId
+                    }
+                  : {})
               }
             : buildHostAgentLaunchParams(creationAgentLaunch)),
           ...(creationAgentLaunch.inputs?.agentArgs !== undefined
@@ -225,6 +232,7 @@ export function buildRuntimeWorktreeCreateParams(
         : startup
           ? {
               startupCommand: startup.command,
+              ...(startup.codexProviderId ? { codexProviderId: startup.codexProviderId } : {}),
               ...(startup.env ? { startupEnv: startup.env } : {}),
               ...(startup.launchConfig ? { startupLaunchConfig: startup.launchConfig } : {}),
               ...(startup.startupCommandDelivery
@@ -241,6 +249,7 @@ export function buildRuntimeWorktreeCreateParams(
 function buildHostAgentLaunchParams(launch: HostAgentLaunch): Record<string, unknown> {
   return {
     startupAgent: launch.agent,
+    ...(launch.codexProviderId ? { codexProviderId: launch.codexProviderId } : {}),
     ...(launch.prompt ? { startupPrompt: launch.prompt } : {}),
     ...(launch.launchSource ? { launchSource: launch.launchSource } : {}),
     activate: true

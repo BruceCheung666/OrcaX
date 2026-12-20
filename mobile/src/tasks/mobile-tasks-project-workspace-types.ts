@@ -95,6 +95,8 @@ export type SetupPrompt = {
   item: ActionableTaskItem
   repoIdOverride?: string
   agentOverride?: WorkspaceAgentChoice
+  codexProviderId?: string
+  providerHostKey?: string
   workspaceNameOverride?: string
   noteOverride?: string
   baseBranchOverride?: string
@@ -110,6 +112,8 @@ export type WorkspaceCreateArgs = {
   repoIdOverride?: string
   setupOverride?: Exclude<SetupDecision, 'inherit'>
   agentOverride?: WorkspaceAgentChoice
+  codexProviderId?: string
+  providerHostKey?: string
   workspaceNameOverride?: string
   noteOverride?: string
   baseBranchOverride?: string

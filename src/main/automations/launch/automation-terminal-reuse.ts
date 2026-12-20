@@ -1,3 +1,6 @@
+import { assertAutomationProvider } from '../automation-agent-destination'
+import { THIRD_PARTY_CODEX } from '../../../shared/agent-launch/catalog/agent-destination'
+import { codexProviderRecordingMatches } from '../../../shared/agent-launch/startup/codex-provider-destination'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { isFreshNonDoneAgentStatus } from '../../../shared/agent-status/contracts/agent-status-freshness'
 import { getTuiAgentRestSignal } from '../../../shared/agent-status/title/tui-agent-rest-signal'
@@ -79,9 +82,21 @@ export async function sendToReusableSession(
   const { automation, text } = request
   request.gate.check()
   const worktreeId = requireWorkspaceId(automation)
+  const matchesDestination = (terminalPtyId: string): boolean => {
+    const launch = runtime.getTerminalLaunchResult?.(terminalPtyId)
+    return (
+      codexProviderRecordingMatches(
+        automation.agentId,
+        automation.codexProviderId,
+        launch?.codexProviderId
+      ) &&
+      (launch?.launchAgent === THIRD_PARTY_CODEX) === (automation.agentId === THIRD_PARTY_CODEX)
+    )
+  }
   const candidate = findReusableAutomationRun({
     automationId: automation.id,
     agentId: automation.agentId,
+    codexProviderId: automation.codexProviderId,
     worktreeId,
     target: {
       hostId: getRepoExecutionHostId(request.target.repo),
@@ -114,6 +129,9 @@ export async function sendToReusableSession(
     },
     liveSession: (previous) => {
       const handle = runOwnHandle(runtime, previous)
+      if (handle && !matchesDestination(previous.terminalPtyId)) {
+        return null
+      }
       const liveWorktreeId = handle ? runtime.getTerminalWorktreeIdForHandle(handle) : null
       const liveHostId = handle
         ? runtime.getPtyExecutionHostMetadata(runtime.getTerminalPtyIdForHandle(handle))
@@ -188,6 +206,15 @@ export async function sendToReusableSession(
     handle: session.handle,
     agent: automation.agentId,
     freshLaunch: false,
+    assertBeforePromptWrite: () => {
+      assertAutomationProvider(runtime, automation)
+      if (
+        runtime.getTerminalPtyIdForHandle(session.handle) !== ptyId ||
+        !matchesDestination(ptyId)
+      ) {
+        throw new AutomationDispatchRefusedError(automationRunFailure('codexProviderUnavailable'))
+      }
+    },
     text,
     // Windows cannot prove which agent is foreground; refuse only a proven shell.
     unprovableHost: 'write-unless-shell'

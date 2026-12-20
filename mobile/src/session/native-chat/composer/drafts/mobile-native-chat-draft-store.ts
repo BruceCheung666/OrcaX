@@ -24,13 +24,7 @@ import {
   savedMobileNativeChatFiles,
   settleMobileNativeChatInFlightSend
 } from '../delivery/mobile-native-chat-in-flight-sends'
-import {
-  dropMobileNativeChatOfflineSends,
-  mobileNativeChatOfflineSendScopes,
-  restoreMobileNativeChatOfflineSends,
-  returnMobileNativeChatInFlightToOfflineQueue,
-  savedMobileNativeChatOfflineSends
-} from '../delivery/mobile-native-chat-offline-sends'
+import * as offline from '../delivery/mobile-native-chat-offline-sends'
 import {
   closeSavedMobileNativeChatDraft,
   retainSavedMobileNativeChatDrafts,
@@ -190,7 +184,7 @@ function retireTabText(scope: string): boolean {
   const changed = drafts.delete(scope)
   mobileNativeChatLaunchDraftSeeds.delete(scope)
   retireMobileNativeChatInFlightSends(scope)
-  dropMobileNativeChatOfflineSends(scope)
+  offline.dropMobileNativeChatOfflineSends(scope)
   return changed
 }
 
@@ -202,7 +196,7 @@ export function returnMobileNativeChatInFlightSend(id: string): void {
   }
   const destination = mobileNativeChatDraftDestination(entry.scope)
   const { send } = entry
-  if (returnMobileNativeChatInFlightToOfflineQueue(entry.scope, destination.active, send)) {
+  if (offline.returnMobileNativeChatInFlightToOfflineQueue(entry.scope, destination.active, send)) {
     return settleMobileNativeChatInFlightSend(id)
   }
   setMobileNativeChatDraftText(destination, (current) =>
@@ -234,13 +228,14 @@ export function closeMobileNativeChatTabDraft(scope: string): void {
 export function pruneMobileNativeChatTabDrafts(
   hostId: string,
   worktreeId: string,
-  tabIds: readonly string[]
+  tabIds: readonly string[],
+  executionHost?: string
 ): void {
   let changed = false
-  for (const scope of pruneMobileNativeChatTabInputs(hostId, worktreeId, tabIds)) {
+  for (const scope of pruneMobileNativeChatTabInputs(hostId, worktreeId, tabIds, executionHost)) {
     changed = retireTabText(scope) || changed
   }
-  retainSavedMobileNativeChatDrafts(hostId, worktreeId, tabIds)
+  retainSavedMobileNativeChatDrafts(hostId, worktreeId, tabIds, executionHost)
   if (changed) {
     notifyDrafts()
   }
@@ -260,7 +255,7 @@ setMobileNativeChatDraftSource({
       ...drafts.keys(),
       ...mobileNativeChatDraftInputScopes(),
       ...inFlightByScope.keys(),
-      ...mobileNativeChatOfflineSendScopes()
+      ...offline.mobileNativeChatOfflineSendScopes()
     ]
     for (const scope of new Set(scopes)) {
       const inFlight = inFlightByScope.get(scope) ?? []
@@ -278,7 +273,7 @@ setMobileNativeChatDraftSource({
         images: inputs.images.flatMap(({ path }) => (!path || sending.has(path) ? [] : [{ path }])),
         files: savedMobileNativeChatFiles(inputs.files).filter((file) => !sending.has(file.path)),
         inFlight,
-        queued: savedMobileNativeChatOfflineSends(scope, inFlight),
+        queued: offline.savedMobileNativeChatOfflineSends(scope, inFlight),
         ...(inputs.targetSelection ? { targetSelection: inputs.targetSelection } : {})
       }
       if (isSavedDraftKept(draft)) {
@@ -289,7 +284,7 @@ setMobileNativeChatDraftSource({
   },
   restore: (scope, saved) => {
     registerSavedMobileNativeChatInFlightSends(scope, saved.inFlight)
-    restoreMobileNativeChatOfflineSends(scope, saved.queued ?? [])
+    offline.restoreMobileNativeChatOfflineSends(scope, saved.queued ?? [])
     const current = drafts.get(scope)
     const inputs = readMobileNativeChatDraftInputs(scope)
     if (saved.targetSelection && !inputs.targetSelection && !inputs.targetSelectionTouched) {

@@ -107,9 +107,9 @@ export function bindHandleReattachResult(sessionBag: ConnectPanePtySession): voi
       session.remotePtyIncarnationId = null
     }
 
-    if (connectResult) {
+    const rejected =
+      connectResult &&
       applyTerminalLaunchResult(sessionBag, connectResult, launchContext, 'creator')
-    }
     if (connectResult?.exitedBeforeAttach) {
       // Why: the transport already delivered the dead session's final frame + exit; treat as terminal state, not a failed reattach.
       return true
@@ -117,6 +117,8 @@ export function bindHandleReattachResult(sessionBag: ConnectPanePtySession): voi
 
     // Why: main started a plain shell instead, so nothing of the plan may be registered over it.
     const startup =
+      rejected ||
+      (!connectResult && coldRestoreStartup?.codexProviderId) ||
       connectResult?.agentResumeRefused ||
       connectResult?.agentResumeUnavailable ||
       connectResult?.isReattach

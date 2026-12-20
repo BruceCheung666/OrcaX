@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
 import {
   claudeBackgroundArgs,
   claudeTextGenerationToolArgs
@@ -32,6 +33,36 @@ export function buildPrimaryCommitMessageAgentSpecs({
   parsePiModels,
   withOpenAiThinking
 }: PrimaryAgentSpecDeps): Partial<Record<TuiAgent, CommitMessageAgentSpec>> {
+  const codex: Pick<
+    CommitMessageAgentSpec,
+    | 'modelFlag'
+    | 'effortFlag'
+    | 'binary'
+    | 'promptDelivery'
+    | 'buildArgs'
+    | 'singletonOptions'
+    | 'modelSource'
+  > = {
+    modelFlag: [
+      { aliases: ['--model', '-m'] },
+      { aliases: ['-c', '--config'], configKey: 'model' }
+    ],
+    effortFlag: [{ aliases: ['-c', '--config'], configKey: 'model_reasoning_effort' }],
+    binary: 'codex',
+    promptDelivery: 'stdin',
+    buildArgs: ({ model, thinkingLevel }) => [
+      'exec',
+      '--ephemeral',
+      '--skip-git-repo-check',
+      '-s',
+      'read-only',
+      '--model',
+      model,
+      ...(thinkingLevel ? ['-c', `model_reasoning_effort=${thinkingLevel}`] : [])
+    ],
+    singletonOptions: [['--model', '-m']],
+    modelSource: 'dynamic'
+  }
   return {
     claude: {
       id: 'claude',
@@ -91,30 +122,9 @@ export function buildPrimaryCommitMessageAgentSpecs({
       defaultModelId: 'sonnet'
     },
     codex: {
+      ...codex,
       id: 'codex',
-      modelFlag: [
-        { aliases: ['--model', '-m'] },
-        { aliases: ['-c', '--config'], configKey: 'model' }
-      ],
-      effortFlag: [{ aliases: ['-c', '--config'], configKey: 'model_reasoning_effort' }],
       label: 'Codex',
-      binary: 'codex',
-      // codex exec reads stdin without prompt argv, avoiding Windows/SSH/POSIX size limits for staged diffs.
-      promptDelivery: 'stdin',
-      buildArgs: ({ model, thinkingLevel }) => [
-        'exec',
-        // Text generation needs no persisted session or workspace writes; use ephemeral read-only mode.
-        '--ephemeral',
-        '--skip-git-repo-check',
-        '-s',
-        'read-only',
-        '--model',
-        model,
-        ...(thinkingLevel ? ['-c', `model_reasoning_effort=${thinkingLevel}`] : [])
-      ],
-      // `-c` is intentionally absent: Codex accepts repeated overrides.
-      singletonOptions: [['--model', '-m']],
-      modelSource: 'dynamic',
       modelDiscovery: { binary: 'codex', listing: 'codex-app-server' },
       // Match the official picker’s descending version order.
       models: [
@@ -163,6 +173,13 @@ export function buildPrimaryCommitMessageAgentSpecs({
         }
       ],
       defaultModelId: 'gpt-5.6-terra'
+    },
+    [THIRD_PARTY_CODEX]: {
+      ...codex,
+      id: THIRD_PARTY_CODEX,
+      label: 'Third-party Codex',
+      models: [],
+      defaultModelId: ''
     },
     opencode: {
       id: 'opencode',

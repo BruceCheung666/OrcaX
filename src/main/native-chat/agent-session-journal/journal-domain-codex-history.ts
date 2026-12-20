@@ -1,3 +1,7 @@
+import {
+  isCodexAgent,
+  THIRD_PARTY_CODEX
+} from '../../../shared/agent-launch/catalog/agent-destination'
 import { nativeCopyIds, usableJournalHistoryOrigin } from './context-epochs/journal-history-origin'
 import {
   agentJournalSubmissionKey,
@@ -131,7 +135,7 @@ export function readJournalDomainCodexHistory(
       const id = parseAgentJournalItemKey(itemId)
       if (
         id?.provider === 'legacy' &&
-        id.agent === 'codex' &&
+        isCodexAgent(id.agent) &&
         id.recordId.startsWith('turn-lifecycle:')
       ) {
         turnId = String(row.turn_id)
@@ -223,18 +227,28 @@ export function readJournalDomainCodexHistory(
     }
   }
   const origin = usableJournalHistoryOrigin(rawOrigin)
-  const importedAt =
-    origin?.kind === 'legacy_import' &&
-    origin.providerHandle.kind === 'codex' &&
-    origin.providerHandle.threadId === threadId
-      ? origin.importedAt
-      : null
+  // A switch can leave an earlier import in this epoch. Match both the thread and its host-bound provider.
+  const providerId = origin
+    ? db
+        .prepare(
+          "SELECT json_extract(record_json,'$.codexProviderId') AS id FROM agent_session_records WHERE session_id=?"
+        )
+        .get(scope.sessionId)?.id
+    : null
+  const handle = origin?.providerHandle
+  const matches =
+    providerId == null
+      ? handle?.kind === 'codex' && handle.threadId === threadId
+      : handle?.kind === 'opaque' &&
+        handle.agent === THIRD_PARTY_CODEX &&
+        handle.codexProviderId === providerId &&
+        handle.value === threadId
+  const importedAt = matches && origin?.kind === 'legacy_import' ? origin.importedAt : null
   const copy =
+    matches &&
     origin?.kind === 'native_copy' &&
     origin.unit === 'codex-turn' &&
-    origin.agent === 'codex' &&
-    origin.providerHandle.kind === 'codex' &&
-    origin.providerHandle.threadId === threadId
+    origin.agent === (providerId == null ? 'codex' : THIRD_PARTY_CODEX)
       ? origin
       : null
   return {

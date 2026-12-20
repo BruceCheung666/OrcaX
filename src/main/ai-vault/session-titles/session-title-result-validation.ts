@@ -1,3 +1,4 @@
+import { validAiVaultProviderBinding } from '../../../shared/ai-vault/contracts/ai-vault-provider-binding'
 import {
   AI_VAULT_SESSION_TITLE_REQUEST_MAX_COUNT,
   isAiVaultTitleAgent,
@@ -24,6 +25,7 @@ function parseTitle(value: unknown): AiVaultSessionTitle {
   if (
     typeof record.agent !== 'string' ||
     !isAiVaultTitleAgent(record.agent) ||
+    !validAiVaultProviderBinding(record.agent, record.codexProviderId) ||
     typeof record.sessionId !== 'string' ||
     !record.sessionId.trim() ||
     record.sessionId.length > 512 ||
@@ -35,6 +37,9 @@ function parseTitle(value: unknown): AiVaultSessionTitle {
   }
   return {
     agent: record.agent,
+    ...(typeof record.codexProviderId === 'string'
+      ? { codexProviderId: record.codexProviderId }
+      : {}),
     sessionId: record.sessionId,
     title: record.title.trim(),
     // Unknown kinds from a newer host stay unclassified rather than failing the whole result.

@@ -1,8 +1,60 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { RuntimeClient } from '../runtime/client'
-import { applyBotAgentSetupEdit, getBotTargetFlags } from './automation-bot-create'
+import { applyBotAgentSetupEdit, editedBotTarget, getBotTargetFlags } from './automation-bot-create'
 
 describe('applyBotAgentSetupEdit', () => {
+  it('keeps the saved Codex provider on a model edit and drops its launch choices on a provider switch', () => {
+    const base = {
+      agent: 'codex-third-party',
+      codexProviderId: 'alpha',
+      launch: { model: 'model-a', options: { effort: 'high' } }
+    } as const
+    expect(applyBotAgentSetupEdit(base, { kind: 'set', model: 'model-b' })).toEqual({
+      agent: 'codex-third-party',
+      codexProviderId: 'alpha',
+      launch: { model: 'model-b', options: { effort: 'high' } }
+    })
+    expect(
+      applyBotAgentSetupEdit(base, {
+        kind: 'set',
+        agent: 'codex-third-party',
+        codexProviderId: 'beta'
+      })
+    ).toEqual({ agent: 'codex-third-party', codexProviderId: 'beta' })
+    expect(applyBotAgentSetupEdit(base, { kind: 'set', agent: 'codex' })).toEqual({
+      agent: 'codex'
+    })
+  })
+
+  it('removes the provider of new runs only when explicitly retargeting to a chat', () => {
+    const bot = {
+      botId: 'docs',
+      runsIn: 'new',
+      resultsTo: 'chat',
+      agentSetup: { agent: 'codex-third-party', codexProviderId: 'alpha' }
+    } as const
+    expect(editedBotTarget({ bot }, { resultsTo: 'none' })?.agentSetup).toEqual({
+      agent: 'codex-third-party',
+      codexProviderId: 'alpha'
+    })
+    expect(editedBotTarget({ bot }, { runsIn: 'chat' })).toEqual({
+      botId: 'docs',
+      runsIn: 'chat',
+      resultsTo: 'chat'
+    })
+    expect(() =>
+      editedBotTarget(
+        { bot },
+        { runsIn: 'chat' },
+        {
+          kind: 'set',
+          agent: 'codex-third-party',
+          codexProviderId: 'beta'
+        }
+      )
+    ).toThrow()
+  })
+
   it('refuses a Pi model without its provider, which Pi chats cannot select', () => {
     for (const [base, edit] of [
       [{ agent: 'pi' }, { kind: 'set', model: 'gpt-6.2-sol' }],

@@ -67,6 +67,7 @@ export function agentPickerModelCatalogReads(
                   ...input,
                   target,
                   agent: entry.agent,
+                  ...(entry.codexProviderId ? { codexProviderId: entry.codexProviderId } : {}),
                   ...(canDiscoverEfforts &&
                   selectedModel &&
                   usesModelSpecificAcpEfforts(entry.agent)
@@ -97,14 +98,19 @@ export function agentPickerModelCatalogReads(
 export async function readAgentPickerLaunchSupport(
   target: RuntimeClientTarget | null,
   selector: string | undefined,
-  agent: AgentPickerEntry['agent']
+  agent: AgentPickerEntry['agent'],
+  codexProviderId?: string
 ): Promise<AgentPickerEntry['structured'] | undefined> {
   if (!selector || !target) {
     return undefined
   }
   const support = await callStructuredAgentSession<
     StructuredAgentCreateSupportReply & { seedOptions?: unknown }
-  >(target, 'agentSession.createSupport', { worktree: selector, agent })
+  >(target, 'agentSession.createSupport', {
+    worktree: selector,
+    agent,
+    ...(codexProviderId ? { codexProviderId } : {})
+  })
   if (!support.supported) {
     return undefined
   }

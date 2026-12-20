@@ -1,3 +1,4 @@
+import { chatTabBelongsTo, scopedChatTabId } from '../../conversation/mobile-native-chat-scope-key'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createNonSecureContextUuid as createUuidV4 } from '../../../../../../src/shared/identifiers/non-secure-context-uuid'
 import { pickedSkillsInText } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
@@ -163,13 +164,18 @@ export function closeMobileNativeChatEditInputs(
 export function pruneMobileNativeChatTabInputs(
   hostId: string,
   worktreeId: string,
-  tabIds: readonly string[]
+  tabIds: readonly string[],
+  executionHost?: string
 ): string[] {
   const prefix = `${hostId}\0${worktreeId}\0`
-  const retained = new Set(tabIds.map((id) => `${prefix}${id}`))
+  const retained = new Set(tabIds.map((id) => `${prefix}${scopedChatTabId(id, executionHost)}`))
   const retired: string[] = []
   for (const scope of destinations.keys()) {
-    if (scope.startsWith(prefix) && !retained.has(scope)) {
+    if (
+      scope.startsWith(prefix) &&
+      chatTabBelongsTo(scope.slice(prefix.length), executionHost) &&
+      !retained.has(scope)
+    ) {
       closeMobileNativeChatEditInputs(scope)
       retired.push(scope)
     }

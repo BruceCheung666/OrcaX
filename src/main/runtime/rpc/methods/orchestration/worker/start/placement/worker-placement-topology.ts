@@ -1,4 +1,5 @@
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
+import { assertCodexProviderReceipt } from '../../../../../../../../shared/agent-launch/startup/codex-provider-destination'
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import {
   homeTabListOf,
@@ -84,6 +85,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   runtime: OrcaRuntimeService
   worktreeId: string
   agent: TuiAgent
+  codexProviderId?: string
   launchPreferences?: AgentLaunchPreferences
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
@@ -105,6 +107,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     ...(list !== 'host' ? { holder: list } : {}),
     // Resolve ids through agent config; cursor alone opens the desktop app, its CLI is cursor-agent.
     startupAgent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     launchSource: 'orchestration',
     suppressStartupUpdatePrompt: true,
     ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
@@ -122,6 +125,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     surface: terminal.surface,
     warning: terminal.warning
   })
+  assertCodexProviderReceipt(args.codexProviderId, terminal)
   return terminal
 }
 
@@ -130,6 +134,7 @@ export async function createStructuredWorkerSessionForWorktree(args: {
   runtime: OrcaRuntimeService
   worktreeId: string
   agent: TuiAgent
+  codexProviderId?: string
   dispatchId: string
   parentPermission: CoordinatorChatPermission | undefined
   /** `--model`/`--effort`, matching a new chat picked onto that model; without `--model`, overlays the new-chat seed. */
@@ -139,17 +144,23 @@ export async function createStructuredWorkerSessionForWorktree(args: {
 }): Promise<Awaited<ReturnType<typeof createStructuredWorkerSession>>> {
   const settings = args.runtime.requireStore().getSettings()
   const requested = narrowStructuredLaunchSeedOptions(args.launchPreferences)
-  const selection = requested?.model
-    ? supportedStructuredSeedOptions(
-        args.agent,
-        structuredLaunchModelSeedOptions(settings, args.agent, {
-          ...requested,
-          model: requested.model
-        })
-      )
-    : requested
+  const selection =
+    requested?.model && !args.codexProviderId
+      ? supportedStructuredSeedOptions(
+          args.agent,
+          structuredLaunchModelSeedOptions(settings, args.agent, {
+            ...requested,
+            model: requested.model
+          })
+        )
+      : requested
   const support = agentChatPermissionModes(args.agent)
-  const inheritedMode = workerChatPermissionMode(args.parentPermission, args.agent, settings)
+  const inheritedMode = workerChatPermissionMode(
+    args.parentPermission,
+    args.agent,
+    settings,
+    args.codexProviderId
+  )
   // Auto its agent turns out not to offer on this account becomes Ask at first start.
   const options =
     support && inheritedMode !== undefined
@@ -162,6 +173,7 @@ export async function createStructuredWorkerSessionForWorktree(args: {
     runtime: args.runtime,
     worktreeId: args.worktreeId,
     agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     dispatchId: args.dispatchId,
     person: args.person,
     ...(options ? { options } : {})

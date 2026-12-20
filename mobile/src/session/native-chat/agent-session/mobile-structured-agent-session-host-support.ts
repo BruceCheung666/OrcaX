@@ -1,3 +1,4 @@
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../../src/shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../../../src/shared/mcp-servers/mcp-servers'
 import {
   AGENT_SESSION_COMMANDS_ON_REQUEST_CAPABILITY,
@@ -124,6 +125,7 @@ export type StructuredAgentSessionHostSupport = {
   switchProvider?: boolean
   stagedTargetSelection?: boolean
   pickedAgentCommands?: boolean
+  codexProviders?: boolean
 }
 
 export type MobileHarnessSwitchUnavailableReason =
@@ -225,6 +227,9 @@ export function structuredAgentSessionHostSupport(
       AGENT_SESSION_SUBSCRIBE_INSTALLS_HOST_RUNTIME_CAPABILITY
     ),
     switchProvider,
+    ...(capabilities.includes(AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY)
+      ? { codexProviders: true }
+      : {}),
     stagedTargetSelection:
       switchProvider && capabilities.includes(AGENT_SESSION_STAGED_TARGET_SELECTION_CAPABILITY),
     pickedAgentCommands:

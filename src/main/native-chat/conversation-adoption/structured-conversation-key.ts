@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../shared/agent-launch/catalog/agent-destination'
 import {
   chatAgentsShareConversations,
   CLI_CONVERSATION_ADOPTING_AGENTS
@@ -41,8 +42,19 @@ export function recordConversationKey(
 }
 
 /** A terminal names a conversation by the id its hooks or command carry; its home is unknown. */
-export function terminalConversationKey(agent: string, id: string | null): ConversationKey {
-  return { family: conversationFamily(agent), id: id?.trim() || null, home: null }
+export function terminalConversationKey(
+  agent: string,
+  id: string | null,
+  codexProviderId?: string
+): ConversationKey {
+  return {
+    family: conversationFamily(agent),
+    id: id?.trim() || null,
+    home:
+      agent === THIRD_PARTY_CODEX && codexProviderId
+        ? { kind: THIRD_PARTY_CODEX, codexProviderId }
+        : null
+  }
 }
 
 export function keysMayMatch(left: ConversationKey, right: ConversationKey): boolean {

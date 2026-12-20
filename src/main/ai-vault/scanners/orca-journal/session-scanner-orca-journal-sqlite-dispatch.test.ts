@@ -1,3 +1,4 @@
+import { orcaJournalDiscoveries } from './session-scanner-orca-journal-sources'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -137,4 +138,41 @@ describe('readOrcaJournalDiscoveryRows keyset paging', () => {
       db.close()
     }
   })
+})
+
+it('keeps a journal-only thread when a different provider has the native rollout', async () => {
+  const rootDir = mkdtempSync(join(tmpdir(), 'orca-journal-providers-'))
+  tempDirs.push(rootDir)
+  const dbPath = join(rootDir, 'agent-session-domain.db')
+  seedMultiPageJournal(dbPath, 5)
+  const db = new Database(dbPath)
+  try {
+    const statement = db.prepare(`UPDATE agent_session_records SET
+      record_json = json_set(record_json, '$.provider', 'codex-third-party',
+        '$.providerHandleChain', json_array(json_object('handle',
+          json_object('nativeId', 'thread', 'agent', 'codex-third-party', 'codexProviderId', ?))),
+        '$.codexProviderId', ?, '$.accountHome', json_object('kind','codex-third-party','codexProviderId',?))
+      WHERE session_id = ?`)
+    statement.run('alpha', 'alpha', 'alpha', 'session-0001')
+    statement.run('beta', 'beta', 'beta', 'session-0002')
+    statement.run('alpha', 'alpha', 'beta', 'session-0003')
+    statement.run('beta', 'alpha', 'alpha', 'session-0004')
+  } finally {
+    db.close()
+  }
+  const { rows, issues } = readOrcaJournalDiscoveryRows({ dbPath })
+  expect(rows.map((row) => [row.sessionId, row.codexProviderId])).toEqual([
+    ['session-0001', 'alpha'],
+    ['session-0002', 'beta']
+  ])
+  const path = join(rootDir, 'codex-providers', 'alpha', 'sessions', 'rollout-thread.jsonl')
+  const discoveries = await orcaJournalDiscoveries(
+    {},
+    Infinity,
+    [],
+    [],
+    new Map([['codex-third-party', [path]]]),
+    { status: 'ready', dbPath, rootDir, rows, dbIssues: issues }
+  )
+  expect(discoveries.map((row) => [row.codexProviderId, row.files.length])).toEqual([['beta', 1]])
 })

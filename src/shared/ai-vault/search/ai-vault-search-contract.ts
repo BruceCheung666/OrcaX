@@ -1,3 +1,4 @@
+import { validAiVaultProviderBinding } from '../contracts/ai-vault-provider-binding'
 import { resolveSessionSearchLimit, SESSION_SEARCH_LIMIT_MAX } from './ai-vault-search-limit'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -48,12 +49,16 @@ export const AiVaultSearchRequestSchema = lazyZodSchema(() =>
       /** Sessions the caller knows by a matching name the index cannot see; older hosts ignore it. */
       namedSessions: z
         .array(
-          z.object({
-            agent: z.string().min(1).max(64),
-            sessionId: z.string().min(1).max(512),
-            /** How closely the name fits the query; older hosts drop it and grade the name as words anywhere. */
-            fit: z.literal(Object.values(AI_VAULT_TITLE_FIT)).optional()
-          })
+          z
+            .object({
+              agent: z.string().min(1).max(64),
+              executionHostId: z.string().min(1).max(512).optional(),
+              codexProviderId: z.string().min(1).max(64).optional(),
+              sessionId: z.string().min(1).max(512),
+              /** How closely the name fits the query; older hosts drop it and grade the name as words anywhere. */
+              fit: z.literal(Object.values(AI_VAULT_TITLE_FIT)).optional()
+            })
+            .refine((entry) => validAiVaultProviderBinding(entry.agent, entry.codexProviderId))
         )
         .max(AI_VAULT_SEARCH_NAMED_SESSIONS_MAX)
         .optional(),
@@ -89,6 +94,8 @@ export const AiVaultSearchHitSchema = lazyZodSchema(() =>
   z
     .object({
       accountHome: AiVaultSessionAccountHomeSchema,
+      codexProviderId: z.string().min(1).max(64).optional(),
+      codexProviderName: z.string().optional(),
       accountWslDistro: z.string().nullable().optional().catch(undefined),
       agent: z.enum(AI_VAULT_AGENTS),
       executionHostId: executionHostIdSchema.optional(),
@@ -107,6 +114,12 @@ export const AiVaultSearchHitSchema = lazyZodSchema(() =>
         .object({ sessionId: z.string().min(1).max(512), workspaceId: z.string().min(1).max(512) })
         .optional()
     })
+    .refine(
+      (hit) =>
+        validAiVaultProviderBinding(hit.agent, hit.codexProviderId, hit.accountHome) &&
+        (hit.agent !== 'codex-third-party' ||
+          (hit.source.codexHome === undefined && !hit.resumeCommand))
+    )
     .refine((hit) => hit.source.presence === 'present' || hit.resumeCommand === undefined, {
       message: 'Only present sources may have a resume command'
     })

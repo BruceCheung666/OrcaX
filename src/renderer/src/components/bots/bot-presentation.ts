@@ -6,6 +6,7 @@ import {
 } from '../../../../shared/bots/bot-failure-copy'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { translate } from '@/i18n/i18n'
+import type { BotDestination } from '../../../../shared/bots/bot-agent-setup'
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import { BOT_AVATAR_TOO_BUSY } from '../../../../shared/bots/bot-avatar-square'
 import { refusedForOlderHostPurposeLimit } from '../../../../shared/bots/bot-proposal'
@@ -28,6 +29,10 @@ export function botAgentLabel(agent: TerminalAgent): string {
   return agent === 'claude'
     ? translate('bots.new.agentClaude', 'Claude Code')
     : getAgentLabel(agent)
+}
+
+export function botDestinationLabel({ agent, codexProviderId }: BotDestination): string {
+  return [botAgentLabel(agent), codexProviderId].filter(Boolean).join(' · ')
 }
 
 const IS_WINDOWS = navigator.userAgent.includes('Windows')

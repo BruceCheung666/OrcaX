@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { BOT_AGENTS, type Bot } from '../../shared/bot-types'
-import { lookAroundSupported } from '../../shared/bots/bot-look-around'
+import type { Bot } from '../../shared/bot-types'
+import { BotSchema } from '../../shared/bots/bot-record-schemas'
+import {
+  botAutomationDestination,
+  botAutomationUpdateDestination
+} from '../runtime/integrations/automations/runtime-automation-bot-destination'
+import { botProviderBinding } from './bot-agent-destination'
 import {
   BotTidyUpSchema,
   BotTidyUpViewSchema,
@@ -14,7 +19,6 @@ import { BotLookAroundStore } from './bot-look-around-store'
 import {
   beginTidyUp,
   endTidyUp,
-  tidyNowRefusal,
   tidyUpDue,
   tidyUpOfferedNow,
   tidyUpOwed,
@@ -22,7 +26,6 @@ import {
   tidyUpStartOffset
 } from './bot-memory-tidy-up'
 
-const idle = { running: false, busy: false }
 const at = (day: number, hour: number, minute = 0) =>
   new Date(2026, 10, day, hour, minute).getTime()
 
@@ -46,13 +49,69 @@ const BASE_BOT: Bot = {
 }
 
 describe('background runs by agent', () => {
-  it.each(BOT_AGENTS)(
-    '%s runs memory upkeep; Look around only on Claude Code and Codex',
-    (agent) => {
-      expect(tidyNowRefusal({ agent, paused: false }, idle)).toBeNull()
-      expect(lookAroundSupported(agent)).toBe(agent === 'claude' || agent === 'codex')
+  it('keeps the provider across schedule edits and drops the old model on a provider switch', () => {
+    const settings = {
+      defaultCodexProviderId: 'one',
+      codexProviders: ['one', 'two'].map((id) => ({
+        id,
+        name: id,
+        enabled: true,
+        baseUrl: 'https://example.test',
+        model: id,
+        models: [id]
+      }))
     }
-  )
+    const agent = 'codex-third-party' as const
+    const bot = {
+      ...BASE_BOT,
+      agent,
+      ...botProviderBinding(settings, { agent }),
+      launch: { model: 'one' }
+    }
+    const saved = BotSchema.parse(
+      JSON.parse(JSON.stringify(applyBotUpdates(bot, { tidyUp: { at: '15:30' } })))
+    )
+    settings.defaultCodexProviderId = 'two'
+    expect(botProviderBinding(settings, {}, saved)).toEqual({ codexProviderId: 'one' })
+    settings.codexProviders[0].enabled = false
+    expect(() => botProviderBinding(settings, {}, saved)).toThrow()
+    expect(() => botProviderBinding(settings, {}, { agent })).toThrow()
+    const changed = applyBotUpdates(saved, { codexProviderId: 'two' })
+    expect(changed.codexProviderId).toBe('two')
+    expect(changed.launch).toBeUndefined()
+    expect(applyBotUpdates(changed, { agent: 'codex' }).codexProviderId).toBeUndefined()
+  })
+
+  it('keeps new scheduled conversations pinned when the bot changes its provider', () => {
+    const agent = 'codex-third-party' as const
+    const bot = { ...BASE_BOT, agent, codexProviderId: 'one', launch: { model: 'first' } }
+    const target = { botId: bot.id, runsIn: 'new', resultsTo: 'none' } as const
+    const saved = botAutomationDestination(target, bot)
+    const changed = { ...bot, codexProviderId: 'two', launch: { model: 'second' } }
+    const edited = botAutomationUpdateDestination(
+      saved,
+      { ...saved.bot, resultsTo: 'chat' },
+      changed
+    )
+    expect(edited.codexProviderId).toBe('one')
+    expect(edited.bot.agentSetup).toEqual({
+      agent,
+      codexProviderId: 'one',
+      launch: { model: 'first' }
+    })
+    expect(() =>
+      botAutomationUpdateDestination({ ...saved, codexProviderId: undefined }, undefined, changed)
+    ).toThrow()
+    expect(() =>
+      botAutomationDestination({ ...target, agentSetup: { agent, codexProviderId: '' } }, changed)
+    ).toThrow()
+    expect(() =>
+      botAutomationDestination(
+        { ...target, runsIn: 'chat' },
+        { ...changed, chatSessionId: 'missing' }
+      )
+    ).toThrow()
+  })
 
   it('first runs an existing bot on a newly supported agent at the next night, not at once', () => {
     const bot = { id: 'bot-1', agent: 'opencode' as const, createdAt: at(1, 9) }

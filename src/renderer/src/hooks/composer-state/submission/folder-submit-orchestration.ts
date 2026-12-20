@@ -195,9 +195,9 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
             createFolderWorkspace(input, {
               runtimeEnvironmentId: folderTargetRuntimeEnvironmentId
             }),
-          onOpenChange: (open) => {
+          onOpenChange: (open, result) => {
             if (!open) {
-              if (persistDraft) {
+              if (persistDraft && !result?.preserveDraft) {
                 clearNewWorkspaceDraft()
               }
               onCreated?.()

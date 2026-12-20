@@ -1,5 +1,6 @@
 // A chat permission mode's name and what it does, in the phone's language. The keys and English match
 // the desktop composer's (native-chat-permission-mode-labels.ts), so both catalogs share translations.
+import { isCodexAgent } from '../../../src/shared/agent-launch/catalog/agent-destination'
 import type { AgentChatPermissionMode } from '../../../src/shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { Translate } from '../i18n/mobile-i18n'
 
@@ -48,7 +49,7 @@ export function mobilePermissionModeDescription(
         'Reviews approval requests for you'
       )
     case 'full-access':
-      return agent === 'codex'
+      return isCodexAgent(agent)
         ? t(
             'components.native-chat.composer.permissionFullAccessCodexDescription',
             'Never asks; can edit any file and use the network'

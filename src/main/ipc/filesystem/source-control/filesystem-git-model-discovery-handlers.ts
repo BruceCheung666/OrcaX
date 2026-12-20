@@ -2,7 +2,10 @@ import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { CommitMessageAgentRuntimeTarget } from '../../../text-generation/execution/commit-message-agent-environment'
-import { discoverCommitMessageModelsLocal } from '../../../text-generation/commit-message-text-generation'
+import {
+  discoverCodexProviderTextModels,
+  discoverCommitMessageModelsLocal
+} from '../../../text-generation/commit-message-text-generation'
 import type { DiscoverCommitMessageModelsResult } from '../../../text-generation/source-control-text-generation-types'
 import { prepareLocalCommitMessageAgentEnv } from '../../../text-generation/execution/commit-message-agent-environment'
 import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
@@ -23,7 +26,12 @@ export function registerFilesystemGitModelDiscoveryHandlers(
     'git:discoverCommitMessageModels',
     async (
       _event,
-      args: { agentId: string; worktreePath?: string; connectionId?: string }
+      args: {
+        agentId: string
+        codexProviderId?: string
+        worktreePath?: string
+        connectionId?: string
+      }
     ): Promise<DiscoverCommitMessageModelsResult> => {
       const agentId = args.agentId
       const agentCommandOverride = store.getSettings().agentCmdOverrides?.[agentId as TuiAgent]
@@ -35,6 +43,14 @@ export function registerFilesystemGitModelDiscoveryHandlers(
           success: false,
           error: `No git provider for connection "${args.connectionId}"`
         }
+      }
+      const catalog = discoverCodexProviderTextModels(
+        store.getSettings(),
+        agentId,
+        args.codexProviderId
+      )
+      if (catalog) {
+        return catalog
       }
       let localRuntimeTarget: CommitMessageAgentRuntimeTarget = { runtime: 'host' }
       let localDiscoveryOptions: Parameters<typeof discoverCommitMessageModelsLocal>[3]

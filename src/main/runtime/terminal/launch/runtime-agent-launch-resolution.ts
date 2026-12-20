@@ -1,3 +1,5 @@
+import type { TerminalCreateOptions } from './terminal-create-options'
+import { pinnedCodexProviderId } from '../../../../shared/agent-launch/startup/codex-provider-destination'
 import { getRepoRoutingConnectionId } from '../../../../shared/execution-host/execution-host'
 import { createHash } from 'node:crypto'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -42,11 +44,27 @@ export function deterministicAgentSessionUuid(seed: string): string {
   return `${value.slice(0, 8)}-${value.slice(8, 12)}-${value.slice(12, 16)}-${value.slice(16, 20)}-${value.slice(20)}`
 }
 
+export function pinTerminalProvider(
+  opts: TerminalCreateOptions,
+  agent?: TuiAgent
+): TerminalCreateOptions {
+  if (opts.startupAgent) {
+    return opts
+  }
+  const codexProviderId = pinnedCodexProviderId(
+    agent,
+    opts.codexProviderId,
+    opts.launchConfig?.codexProviderId
+  )
+  return codexProviderId ? { ...opts, codexProviderId } : opts
+}
+
 export function copySleepingAgentLaunchConfig(
   config: SleepingAgentLaunchConfig
 ): SleepingAgentLaunchConfig {
   return {
     ...(config.agentCommand ? { agentCommand: config.agentCommand } : {}),
+    ...(config.codexProviderId ? { codexProviderId: config.codexProviderId } : {}),
     agentArgs: config.agentArgs,
     agentEnv: { ...config.agentEnv },
     ...(config.ompResumeFilePath ? { ompResumeFilePath: config.ompResumeFilePath } : {}),
@@ -74,7 +92,10 @@ export function resolveBareAgentLaunchCommand(args: {
 
   const cmdOverrides = args.settings.agentCmdOverrides ?? {}
   for (const agent of Object.keys(TUI_AGENT_CONFIG) as TuiAgent[]) {
-    if (!isTuiAgentEnabled(agent, args.settings.disabledTuiAgents)) {
+    if (
+      agent === 'codex-third-party' ||
+      !isTuiAgentEnabled(agent, args.settings.disabledTuiAgents)
+    ) {
       continue
     }
     const override = cmdOverrides[agent]?.trim()
@@ -107,6 +128,10 @@ export function resolveLaunchedAgent(
     return null
   }
   const recognized = resolveLaunchCommandPaneAgent(command)
+  // Only the host's binding distinguishes the two agents using the codex executable.
+  if (plannedAgent === 'codex-third-party' && recognized === 'codex') {
+    return plannedAgent
+  }
   // A known agent run headless (`claude --print`) has no composer; only an unrecognized override keeps the plan.
   if (recognized || recognizeAgentLaunchCommand(command, { includeHeadlessOneShot: true })) {
     return recognized

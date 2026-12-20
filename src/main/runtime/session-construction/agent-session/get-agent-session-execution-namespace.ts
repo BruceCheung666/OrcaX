@@ -1,3 +1,8 @@
+import {
+  agentDestinationKey,
+  bindAgentDestination
+} from '../../../../shared/agent-launch/catalog/agent-destination'
+import { pinnedCodexProviderId } from '../../../../shared/agent-launch/startup/codex-provider-destination'
 import { OrcaRuntimeWithResolveWorktreeRemovalTarget } from '../../workspaces/workspace-removal-target'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
@@ -34,7 +39,8 @@ import {
 export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends OrcaRuntimeWithResolveWorktreeRemovalTarget {
   protected getAgentSessionExecutionNamespace(
     workspace: TerminalWorkspaceLaunchScope,
-    agent: TuiAgent
+    agent: TuiAgent,
+    codexProviderId?: string
   ): ProviderExecutionNamespace | null {
     if (workspace.connectionId) {
       // SSH target ids are not execution-namespace proof; keep legacy launches until attested routes can join claims.
@@ -50,7 +56,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
       principal,
       container: wsl ? `wsl:${wsl.distro.toLocaleLowerCase('en-US')}` : 'native',
       // Merging account roots may conflict conservatively but cannot admit two TUIs owning one provider session.
-      providerRoot: `profile-default:${agent}`
+      providerRoot: `profile-default:${agentDestinationKey(agent, codexProviderId)}`
     }
   }
 
@@ -89,6 +95,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
     const options = {
       ...(preferences.model ? { model: preferences.model } : {}),
       ...(preferences.effort ? { effort: preferences.effort } : {}),
+      ...(preferences.serviceTier ? { serviceTier: preferences.serviceTier } : {}),
       ...(preferences.mode ? { mode: preferences.mode } : {})
     }
     return Object.keys(options).length > 0 ? options : undefined
@@ -114,6 +121,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
       : undefined
     return resolveSavedRestoreLaunchRecipe({
       agent: request.agent,
+      codexProviderId: request.codexProviderId,
       providerSession: request.providerSession,
       record: record && worktreeIdsEqual(record.worktreeId, worktreeId) ? record : undefined,
       liveRow: sourcePaneKey
@@ -145,7 +153,12 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
     const workspace = await this.resolveTerminalWorkspaceLaunchScope(request.worktree, undefined, {
       wslUserAct: true
     })
-    const namespace = this.getAgentSessionExecutionNamespace(workspace, request.agent)
+    const codexProviderId = pinnedCodexProviderId(request.agent, request.codexProviderId)
+    const namespace = this.getAgentSessionExecutionNamespace(
+      workspace,
+      request.agent,
+      codexProviderId
+    )
     if (
       !namespace ||
       !(await this.executionOwnerSupportsAgentSessionOperation(workspace, 'resume', _caller.signal))
@@ -164,6 +177,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
     if (!isTuiAgentEnabled(request.agent, settings.disabledTuiAgents)) {
       throw new Error('Selected agent is disabled. Choose an enabled agent before resuming.')
     }
+    bindAgentDestination(settings, request.agent, codexProviderId)
     const launchRuntime = this.resolveAgentLaunchRuntime(workspace, request.agent)
     const { platform } = launchRuntime
     const shell = agentLaunchQuotingShell(launchRuntime)
@@ -183,6 +197,7 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
               : resolveTuiAgentLaunchRawArgs(request.agent, settings, undefined, shell),
           agentEnv: resolveTuiAgentLaunchEnv(request.agent, settings)
         }),
+        ...(codexProviderId ? { codexProviderId, launchCwd: workspace.path } : {}),
         ompResumeFilePath: restored?.ompResumeFilePath ?? request.ompResumeFilePath,
         sessionOptions: this.toAgentSessionOptions(request.launchPreferences),
         sessionOptionsOverrideAgentArgs: Boolean(request.launchPreferences),
@@ -205,7 +220,10 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
       // Only the agent-session RPC reaches here: the caller's own act.
       wslUserAct: true,
       command: startup.launchCommand,
-      env: withAgentSessionAccountEnv(startup.env, request.accountEnv),
+      env: codexProviderId
+        ? startup.env
+        : withAgentSessionAccountEnv(startup.env, request.accountEnv),
+      ...(codexProviderId ? { codexProviderId } : {}),
       launchConfig: startup.launchConfig,
       startupCommandDelivery: startup.startupCommandDelivery,
       launchAgent: request.agent,

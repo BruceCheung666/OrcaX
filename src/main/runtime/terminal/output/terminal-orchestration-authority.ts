@@ -196,6 +196,7 @@ export abstract class OrcaRuntimeWithGetOrchestrationDispatchAuthority extends O
     this.restoredOrchestrationAuthorityByPtyId.delete(ptyId)
     this.terminalIdentity.setPtyLaunchIdentity(pty, null, null)
     pty.launchAgent = null
+    pty.codexProviderId = undefined
     pty.launchCommandAgent = null
     for (const paneKey of paneKeys) {
       this.retireAgentHookCompatibilityAuthorityFn?.(paneKey, { confirmedExit: exited })

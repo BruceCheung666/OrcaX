@@ -17,7 +17,8 @@ const Launch = lazyZodSchema(() =>
   z.object({
     name: z.string().nullable().optional(),
     launch: z.unknown().optional(),
-    agent: z.string().nullable().optional()
+    agent: z.string().nullable().optional(),
+    codexProviderId: z.unknown().optional()
   })
 )
 export function launchOptions(value: unknown): z.infer<typeof Launch> {

@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { PLUGIN_EVENT_NAMES } from '../contributions/plugin-event-contribution'
 import { ALL_SURFACES, FRAMES_ONLY, spec } from './plugin-host-method-spec'
-import { pluginWorkspaceIdSchema } from './plugin-host-api-workspace-methods'
+import {
+  pluginCodexProviderIdSchema,
+  pluginWorkspaceIdSchema
+} from './plugin-host-api-workspace-methods'
 import { AGENT_STATUS_STATES } from '../../agent-status/contracts/agent-status-types'
 import { hasUnsafeProviderSessionIdChars } from '../../agent-session/lifecycle/agent-session-resume'
 import {
@@ -60,6 +63,8 @@ const agentsListResult = lazyZodSchema(() =>
           /** The agent's own session id, which `agent.resume` takes; null when Orca has none.
            *  Absent before host API 1.8. */
           sessionId: pluginAgentSessionIdSchema.nullable().optional(),
+          /** Pass this ID with sessionId when resuming third-party Codex. */
+          codexProviderId: pluginCodexProviderIdSchema.optional(),
           /** The orchestration task Orca dispatched to this agent and that is still open, with its
            *  title (`''` when the task has none); null when it runs none, including once its task
            *  completed or failed. Absent before host API 1.9. */

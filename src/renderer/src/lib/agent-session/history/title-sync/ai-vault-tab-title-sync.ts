@@ -24,7 +24,7 @@ import {
 } from './ai-vault-tab-title-freshness'
 
 function requestIdentity(request: AiVaultTitleRequest): string {
-  return `${request.executionHostId}\0${request.agent}\0${request.providerSession.id}`
+  return `${request.executionHostId}\0${request.agent}\0${request.codexProviderId ?? ''}\0${request.providerSession.id}`
 }
 
 function isClaudeHarnessTitle(title: Pick<AiVaultSessionTitle, 'agent' | 'title'>): boolean {
@@ -90,6 +90,7 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
         title
           ? {
               agent: request.agent,
+              ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
               sessionId: request.providerSession.id,
               title: title.title,
               ...(title.kind ? { kind: title.kind } : {})
@@ -107,6 +108,7 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
       executionHostScope: first.executionHostId,
       requests: requests.map((request) => ({
         agent: request.agent,
+        ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
         sessionId: request.providerSession.id,
         ...(request.providerSession.transcriptPath
           ? { transcriptPath: request.providerSession.transcriptPath }
@@ -120,10 +122,13 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
     for (const title of result.titles) {
       // Older hosts still name Claude sessions with harness markup such as /clear's command caveat.
       if (title.title.trim() && !isClaudeHarnessTitle(title)) {
-        titleByIdentity.set(`${first.executionHostId}\0${title.agent}\0${title.sessionId}`, {
-          title: title.title.trim(),
-          kind: title.kind
-        })
+        titleByIdentity.set(
+          `${first.executionHostId}\0${title.agent}\0${title.codexProviderId ?? ''}\0${title.sessionId}`,
+          {
+            title: title.title.trim(),
+            kind: title.kind
+          }
+        )
       }
     }
     const currentByTabId = currentRequests().byTabId
@@ -171,7 +176,9 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
       }
       const stored = storedTitles(request)
       const identityMatches =
-        stored?.agent === request.agent && stored.sessionId === request.providerSession.id
+        stored?.agent === request.agent &&
+        stored.codexProviderId === request.codexProviderId &&
+        stored.sessionId === request.providerSession.id
       const last = lastSettledAttemptAt.get(aiVaultTitleRequestKey(request))
       // Drop a harness-markup title saved from an older host once, and re-ask.
       const savedHarnessTitle =

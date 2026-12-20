@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import { bindAgentDestination } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import { installedAgentRefusal } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { PreflightAgentModels } from '../../../../../shared/rpc-contract/preflight/preflight-params'
 import { getPreflightWslTarget } from '../../../../ipc/preflight/preflight-runtime-target'
@@ -16,7 +17,7 @@ export function readWorkspaceAgentModels(
   return readOnWorkspaceAgentHost(
     ctx.runtime,
     params,
-    { method: 'preflight.agentModels', agent },
+    { method: 'preflight.agentModels', agent, codexProviderId: params.codexProviderId },
     async (host, path) => {
       if (host.kind !== 'local' || getPreflightWslTarget(host.context)) {
         throw new OrchestrationError(
@@ -39,9 +40,18 @@ export function readWorkspaceAgentModels(
       if (refusal) {
         throw new OrchestrationError(refusal.code, refusal.message, refusal.data)
       }
+      const destination = bindAgentDestination(settings, agent, params.codexProviderId)
       const catalog = await ctx.runtime.structuredAgentModelCatalog()
       return catalog
-        ? catalog.read({ agent, workspacePath, waitForListing: true, progress: false })
+        ? catalog.read({
+            agent,
+            ...(destination.codexProviderId
+              ? { codexProviderId: destination.codexProviderId }
+              : {}),
+            workspacePath,
+            waitForListing: true,
+            progress: false
+          })
         : { origin: 'unknown' }
     }
   )

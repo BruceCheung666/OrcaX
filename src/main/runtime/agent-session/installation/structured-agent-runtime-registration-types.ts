@@ -1,3 +1,4 @@
+import type { CodexProvidersSettings } from '../../../../shared/agent-accounts/codex/codex-providers'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { StructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
@@ -45,6 +46,7 @@ export type StructuredAgentRuntimeAdapter = StructuredAgentSessionAdapter & {
 
 /** Which account home a chat of an agent pins, asked on the host that runs it. */
 export type StructuredAgentAccountHomeRequest = {
+  codexProviderId?: string
   launchEnv: NodeJS.ProcessEnv
   /** Where the chat runs; null for a read with no workspace (the model catalog). */
   location: AgentSessionExecutionLocation | null
@@ -71,7 +73,7 @@ export type StructuredAgentAccountHomeServices = {
   /** The Arguments a chat start of `agent` on this host would launch with. */
   launchArgs: (agent: string) => readonly string[]
   /** This host's saved settings, read per launch. */
-  hostSettings: () => AcpHostBackendSettings
+  hostSettings: () => AcpHostBackendSettings & CodexProvidersSettings
 } & StructuredChatWorkspaceTrust
 
 /** What a catalog probe is built from: the same runtime resolvers its sessions launch through. */
@@ -84,6 +86,7 @@ export type StructuredAgentModelCatalogDeps = Pick<
   | 'resolveClaudeAuthPolicy'
   | 'resolveClaudeCommand'
   | 'resolveCodexCommand'
+  | 'codexProviderSettings'
   | 'resolveCodexAccountKind'
   | 'runCodexCatalogSession'
   | 'prepareCodexCatalogProbeHome'

@@ -12,6 +12,7 @@ import { structuredAgentSessionTargetForTab } from '@/runtime/native-chat/sessio
 import { structuredAgentSessionHostSupports } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
 import { AGENT_SESSION_QUEUED_MESSAGES_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { isAgentSessionHandleProvider } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
 import { readHostStructuredAgents } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { useAppStore } from '@/store/index'
@@ -22,12 +23,15 @@ import {
 } from '@/components/native-chat/drafts/native-chat-composer-draft-memory'
 import { getStructuredAgentSessionLaunchOwner } from '@/lib/agent-session/launch/structured-agent-session-launch-registry'
 import type { PendingQueuedChatMessage, PendingWorktreeCreation } from './pending-worktree-creation'
+import { structuredAgentSessionSendSwitchesAgent } from '../../../../../shared/agent-session/requests/structured-agent-session-send-delivery'
 
 const SLOT_POLL_MS = 200
 
 type QueuedInput = {
   id: string
   text: string
+  targetSelection?: PendingQueuedChatMessage['targetSelection']
+  afterSwitch: boolean
   attachments: StructuredAgentSessionAttachment[]
   skills: PendingQueuedChatMessage['skills']
   files: ReturnType<typeof captureNativeChatStagedInput>
@@ -76,6 +80,9 @@ export function agentJoinsTurn(
   agent: string | null | undefined,
   registered?: { capabilities: { steering: string } }
 ): boolean {
+  if (agent === THIRD_PARTY_CODEX) {
+    return registered?.capabilities.steering === 'inject'
+  }
   return (
     isAgentSessionHandleProvider(agent) &&
     (registered === undefined || registered.capabilities.steering === 'inject')
@@ -87,16 +94,27 @@ export function capturePendingCreationQueuedChatMessages(
   sourceScope: string,
   pending:
     | (Pick<PendingWorktreeCreation, 'heldChatAttachments' | 'queuedChatMessages'> & {
-        request?: Pick<PendingWorktreeCreation['request'], 'agent'>
+        request?: Pick<PendingWorktreeCreation['request'], 'agent' | 'codexProviderId'>
       })
     | undefined
 ): PendingCreationQueuedChatDelivery {
   const messages = pending?.queuedChatMessages ?? []
+  // Once a queued message changes destination, the next can switch back to the opening agent.
+  let switched = false
   const inputs = messages.map((message): QueuedInput => {
     const attachments = sendAttachments(message.attachments ?? [])
+    const target = message.targetSelection
+    switched ||= structuredAgentSessionSendSwitchesAgent(
+      target?.agent,
+      pending?.request?.agent ?? undefined,
+      target?.codexProviderId,
+      pending?.request?.codexProviderId
+    )
     return {
       id: message.id,
       text: message.text,
+      ...(target && (switched || target.codexProviderId) ? { targetSelection: target } : {}),
+      afterSwitch: switched,
       attachments,
       skills: message.skills,
       files: captureNativeChatStagedInput(sourceScope, { text: message.text, attachments })
@@ -258,7 +276,8 @@ async function sendWhenSlotFree(
       text: input.text,
       attachments: input.attachments,
       ...(input.skills?.length ? { skills: input.skills } : {}),
-      ...(chat.queues ? { delivery: 'queue-if-active' as const } : {}),
+      ...(input.targetSelection ? { targetSelection: input.targetSelection } : {}),
+      ...(chat.queues || input.afterSwitch ? { delivery: 'queue-if-active' as const } : {}),
       // Files dropped before the chat existed upload to its host first.
       ...(runtimeEnvironmentId
         ? {

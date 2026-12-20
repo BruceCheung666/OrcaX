@@ -30,6 +30,8 @@ function sameWake(a: SleepingAgentSessionRecord, b: SleepingAgentSessionRecord):
       a.worktreeId === b.worktreeId &&
       (a.connectionId ?? null) === (b.connectionId ?? null) &&
       a.agent === b.agent &&
+      a.codexProviderId === b.codexProviderId &&
+      la?.codexProviderId === lb?.codexProviderId &&
       a.capturedAt === b.capturedAt &&
       a.tabId === b.tabId &&
       a.state === b.state &&

@@ -54,7 +54,7 @@ import { MobileNativeChatQueueAbovePromptContext } from './lower-region/mobile-n
 import { MobileNativeChatPromptStrip } from './input/prompts/MobileNativeChatPromptStrip'
 import { useMobileNativeChatPromptSlot } from './input/prompts/use-mobile-native-chat-prompt-slot'
 import { MobileNativeChatOfflineQueue } from './input/queued-messages/MobileNativeChatOfflineQueue'
-import { useMobileNativeChatOfflineQueue } from './composer/delivery/use-mobile-native-chat-offline-sends'
+import { useMobileNativeChatComposerQueue } from './composer/delivery/use-mobile-native-chat-offline-sends'
 import { useThemedStyles } from '../../theme/themed-styles'
 
 export type { MobileNativeChatInputLockReason } from './mobile-native-chat-view-props'
@@ -70,6 +70,8 @@ export function MobileNativeChatView({
   readFailedFinally = false,
   clearing = false,
   agent,
+  codexProviderId,
+  providerSettings,
   sessionLive,
   agentWorking,
   canStop = agentWorking,
@@ -183,28 +185,19 @@ export function MobileNativeChatView({
   )
   // Lock only terminal-backed Send (shown or deferred): it can answer an agent prompt, while drafting is harmless and structured sends queue.
   const expandedPromptOwnsSend = !structuredActivityUi && (promptShown || promptDeferred)
-  const offlineQueue = useMobileNativeChatOfflineQueue({
+  const { offlineQueue, handleSend } = useMobileNativeChatComposerQueue({
     scope: draftKey,
     inputLockReason: inputLockReason ?? null,
     held: structuredActivityUi
       ? status !== 'ready'
       : (ask ?? permission ?? question ?? collapsedPrompt ?? awaitingInput) != null,
     send: onSend,
-    readTargetSelection: useCallback(() => pickedTargetSelection, [pickedTargetSelection])
+    agent,
+    codexProviderId,
+    pickedTargetSelection,
+    onClearSendError,
+    jumpToTail
   })
-  const handleSend = useCallback(
-    async (...send: Parameters<typeof onSend>): Promise<boolean> => {
-      // Retire the previous notice before this action can report a new one.
-      onClearSendError?.()
-      const accepted = await offlineQueue.send(...send)
-      if (!accepted) {
-        return false
-      }
-      jumpToTail()
-      return true
-    },
-    [offlineQueue.send, onClearSendError, jumpToTail]
-  )
 
   // A bot card's answer: a card answer on hosts that take one, else typed.
   const sendFromCard = useMemo(() => ({ typed: handleSend, sessionId }), [handleSend, sessionId])
@@ -321,7 +314,13 @@ export function MobileNativeChatView({
       <MobileNativeChatSendErrorBanner message={banner} onDismiss={onDismissSendError} />
       <MobileNativeChatQueueAbovePromptContext value={promptShown}>
         {trayContent}
-        <MobileNativeChatOfflineQueue queue={offlineQueue} agent={agent} sessionId={sessionId} />
+        <MobileNativeChatOfflineQueue
+          queue={offlineQueue}
+          agent={agent}
+          codexProviderId={codexProviderId}
+          providerSettings={providerSettings}
+          sessionId={sessionId}
+        />
       </MobileNativeChatQueueAbovePromptContext>
       {workerApproval.card}
       <MobileNativeChatPromptCard

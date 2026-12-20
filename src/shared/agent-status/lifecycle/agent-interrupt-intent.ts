@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../agent-launch/catalog/agent-destination'
 import type { AgentType } from '../contracts/agent-status-types'
 
 export type AgentInterruptInputIntent = 'plain-escape' | 'ctrl-c'
@@ -26,7 +27,7 @@ export function shouldIgnoreInterruptIntent(
 ): boolean {
   return (
     agentType === 'grok' ||
-    (intent === 'ctrl-c' && (agentType === 'codex' || agentType === 'droid'))
+    (intent === 'ctrl-c' && (isCodexAgent(agentType) || agentType === 'droid'))
   )
 }
 

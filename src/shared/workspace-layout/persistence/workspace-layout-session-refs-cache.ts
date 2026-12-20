@@ -199,6 +199,9 @@ export function cachedSessionRefs(
     keys.length <= MAX_SLICED_WORKSPACES
   ) {
     const local = buildFreshSessionRefs(session, keys, refsOf)
+    if (local) {
+      consumeLatestDeltaSession(session)
+    }
     return local ? { refs: local, keys: () => keys } : null
   }
   if (existing !== null || evictedSlotKeys.has(slotKey)) {

@@ -10,7 +10,10 @@ import { callStructuredAgentSession } from '@/runtime/native-chat/requests/struc
 type PickedScope = {
   target: RuntimeClientTarget
   sessionId: string
-  pickedAgent: Pick<StructuredAgentSessionTargetSelection, 'agent' | 'permissionMode'>
+  pickedAgent: Pick<
+    StructuredAgentSessionTargetSelection,
+    'agent' | 'codexProviderId' | 'permissionMode'
+  >
 }
 
 /** The pending pick has no session subscription. Its menu reads the execution host directly. */
@@ -22,6 +25,7 @@ export function useNativeChatPickedAgentCommands(
 ) {
   const [open, setOpen] = useState(false)
   const agent = pick?.agent
+  const codexProviderId = pick?.codexProviderId
   const permissionMode = pick?.permissionMode
   const capability = useStructuredAgentSessionHostCapabilityState(
     agent && target?.kind === 'environment' ? target : null,
@@ -31,9 +35,13 @@ export function useNativeChatPickedAgentCommands(
   const scope = useMemo(
     (): PickedScope | undefined =>
       agent && sessionId && target && (target.kind === 'local' || capability === 'supported')
-        ? { target, sessionId, pickedAgent: { agent, permissionMode } }
+        ? {
+            target,
+            sessionId,
+            pickedAgent: { agent, permissionMode, ...(codexProviderId ? { codexProviderId } : {}) }
+          }
         : undefined,
-    [agent, capability, permissionMode, sessionId, target]
+    [agent, codexProviderId, capability, permissionMode, sessionId, target]
   )
   // Kept while the menu is closed: Send classifies the draft against the pick's last answer.
   const [reply, setReply] = useState<{

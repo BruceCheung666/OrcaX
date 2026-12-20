@@ -1,3 +1,4 @@
+import { assertCodexProviderReceipt } from '../../../../../shared/agent-launch/startup/codex-provider-destination'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import type { CreatedAgentTerminalIdentity } from './terminal-create-contracts'
 
@@ -7,7 +8,10 @@ export function createdTerminalLeafId(terminal: CreatedAgentTerminalIdentity): s
 }
 
 /** Decode only the host terminal coordinates consumed by the paired renderer. */
-export function readCreatedAgentTerminalIdentity(value: unknown): {
+export function readCreatedAgentTerminalIdentity(
+  value: unknown,
+  codexProviderId?: string
+): {
   terminal: CreatedAgentTerminalIdentity
 } {
   if (typeof value !== 'object' || value === null || !('terminal' in value)) {
@@ -17,6 +21,7 @@ export function readCreatedAgentTerminalIdentity(value: unknown): {
   if (typeof terminal !== 'object' || terminal === null) {
     throw new Error('Host returned an invalid agent terminal identity')
   }
+  assertCodexProviderReceipt(codexProviderId, terminal)
   const tabId = 'tabId' in terminal ? terminal.tabId : undefined
   const paneKey = 'paneKey' in terminal ? terminal.paneKey : undefined
   if (

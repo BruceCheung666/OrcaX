@@ -142,6 +142,7 @@ export type GitInspectionApi = {
   }) => Promise<GitDiffResult>
   discoverCommitMessageModels: (args: {
     agentId: string
+    codexProviderId?: string
     worktreePath?: string
     connectionId?: string
   }) => Promise<

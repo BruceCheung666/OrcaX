@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../shared/agent-launch/catalog/agent-destination'
 import type { RpcCallerIdentity } from '../runtime/rpc/callers/rpc-caller-identity'
 // Signing a bot's own tool in: the agent's CLI names the page to open and waits on its own localhost
 // callback, which a browser on another computer can't reach, so the address it ended on can be pasted back.
@@ -159,7 +160,7 @@ async function startLogin(
   if (!hasBotToolsCli(cli)) {
     throw new BotFailureError('toolSignInAgentUnsupported', { name })
   }
-  if (cli.agent === 'codex') {
+  if (isCodexAgent(cli.agent)) {
     return codexLogin(cli, servers, server)
   }
   refuseHostBrowserSignIn(caller)

@@ -59,9 +59,12 @@ export async function wakeNativeChatTranscriptDistro(distro: string | null): Pro
 export function openNativeChatTranscript(
   sessionId: string,
   requestedPath: string | undefined,
-  wake: boolean
+  wake: boolean,
+  codexProviderId?: string
 ): { transcriptPath: string | undefined; waking: Promise<void> | null } {
-  const statusRows = agentHookServer.getProviderSessionSourceRowsForSessionId(sessionId)
+  const statusRows = agentHookServer
+    .getProviderSessionSourceRowsForSessionId(sessionId)
+    .filter((row) => row.codexProviderId === codexProviderId)
   const transcriptPath = nativeChatTranscriptPathOnExecutionHost(
     statusRows,
     sessionId,

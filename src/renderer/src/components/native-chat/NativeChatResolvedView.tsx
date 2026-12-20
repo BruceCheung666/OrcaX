@@ -1,3 +1,4 @@
+import { ownsNativeChatLaunch } from './drafts/native-chat-launch-prompt'
 import { useAgentStatus } from '@/runtime/agent-status/use-agent-status'
 import { useNativeChatDeliveryProjection } from './session/terminal/delivery/use-native-chat-delivery-projection'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -57,6 +58,7 @@ import { appStoreActions } from '@/store/actions'
 export function NativeChatResolvedView({
   paneKey,
   agent,
+  codexProviderId,
   sessionId,
   transcriptPath,
   isVisible,
@@ -75,6 +77,7 @@ export function NativeChatResolvedView({
   const session = useNativeChatRetainedSession({
     paneKey,
     agent,
+    codexProviderId,
     sessionId,
     transcriptPath,
     runtimeEnvironmentId,
@@ -86,18 +89,26 @@ export function NativeChatResolvedView({
     (entry) => entry ?? null
   )
   const clearNativeChatLaunchPrompt = appStoreActions.clearNativeChatLaunchPrompt
-  const paneLaunchPrompt = launchPrompt?.agent === agent ? launchPrompt : null
+  const paneLaunchPrompt =
+    launchPrompt && ownsNativeChatLaunch(launchPrompt, agent, codexProviderId) ? launchPrompt : null
   // Adopt the TUI’s unsent launch context into the GUI composer.
-  const launchDraftSignal = useNativeChatLaunchDraftSignal({ terminalTabId, agent, session })
+  const launchDraftSignal = useNativeChatLaunchDraftSignal({
+    terminalTabId,
+    agent,
+    codexProviderId,
+    session
+  })
   // Use the live session’s reconciled lifecycle for every working-state consumer.
   const liveWorking = session.status === 'working'
   // Preview the in-progress hook reply before its completed transcript turn arrives.
-  const hookPreview = useAgentStatus(paneKey)?.lastAssistantMessage
+  const hook = useAgentStatus(paneKey)
+  const matchingHook = hook?.codexProviderId === codexProviderId ? hook : undefined
+  const hookPreview = matchingHook?.lastAssistantMessage
   // Tool stdout/errors ride the same field for status-card previews; they are not the reply.
-  const hookPreviewIsToolOutput = useAgentStatus(paneKey)?.lastAssistantMessageIsToolOutput === true
+  const hookPreviewIsToolOutput = matchingHook?.lastAssistantMessageIsToolOutput === true
   // A coalesced interrupt/restart can stay working; the newer epoch must still clear Stop suppression.
-  const workingEpoch = useAgentStatus(paneKey)?.stateStartedAt ?? null
-  const turnEpoch = useAgentStatus(paneKey)?.turnStartedAt ?? null
+  const workingEpoch = matchingHook?.stateStartedAt ?? null
+  const turnEpoch = matchingHook?.turnStartedAt ?? null
   const sendWorkingEpoch =
     (session.hookWorking ?? liveWorking) || session.hookAwaitingInput ? turnEpoch : undefined
   const canSend = useNativeChatCanSend(targetPtyId)
@@ -114,12 +125,13 @@ export function NativeChatResolvedView({
 
   // Keep optimistic echoes until their transcript turns land so sent messages never disappear during catch-up.
   const commandMarkerScope = useMemo(
-    () => ({ paneKey, agent, sessionId }),
-    [paneKey, agent, sessionId]
+    () => ({ paneKey, agent, codexProviderId, sessionId }),
+    [paneKey, agent, codexProviderId, sessionId]
   )
   const delivery = useNativeChatPendingDelivery({
     paneKey,
     agent,
+    codexProviderId,
     session,
     composerRef,
     workingEpoch: sendWorkingEpoch
@@ -139,7 +151,7 @@ export function NativeChatResolvedView({
     if (!paneLaunchPrompt || !shouldPruneLaunchPrompt(paneLaunchPrompt, session.messages)) {
       return
     }
-    clearNativeChatLaunchPrompt(terminalTabId)
+    clearNativeChatLaunchPrompt(terminalTabId, paneLaunchPrompt.codexProviderId)
   }, [clearNativeChatLaunchPrompt, paneLaunchPrompt, session.messages, terminalTabId])
   const onOptimisticSend = useNativeChatOptimisticSend(record, setWorkingInterrupted)
   const onSlashCommand = useCallback(
@@ -289,7 +301,10 @@ export function NativeChatResolvedView({
   return (
     // Relative: a subagent sheet slides up over this pane.
     <NativeChatSurface surface={surface} working={isWorking} className="relative">
-      <NativeChatSubagentSheetLayer paneKey={paneKey} sessionKey={`${agent}:${sessionId ?? ''}`}>
+      <NativeChatSubagentSheetLayer
+        paneKey={paneKey}
+        sessionKey={JSON.stringify([agent, codexProviderId, sessionId])}
+      >
         <NativeChatDockTranscript>
           <NativeChatSurfaceFindBar surface={surface} isVisible={isVisible} />
           {viewState.kind === 'loading' ? (
@@ -368,7 +383,12 @@ export function NativeChatResolvedView({
               onSubmitted={revealLatest}
               answerCommandLocally={answerLocally}
               onSwitchToTerminal={onSwitchToTerminal}
-              launchSeed={{ ...launchDraftSignal, ownsTabWideLaunchDraft, readTerminalDraft }}
+              launchSeed={{
+                ...launchDraftSignal,
+                codexProviderId,
+                ownsTabWideLaunchDraft,
+                readTerminalDraft
+              }}
               recallSource={{ messages: sessionWithPending.messages, commands: commandMarkers }}
             />
           </div>

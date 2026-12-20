@@ -93,7 +93,14 @@ async function agentDiscoveries(
   unlimitedIndex?: UnlimitedSessionIndex
 ): Promise<SessionFileDiscovery[]> {
   const declaredRootDirs = source.rootDirs(options, wslHomeDirs)
-  const aliases = source.dedupeRealRootDirs ? await realDirAliases(declaredRootDirs) : null
+  // A user-set CODEX_HOME may point at a managed provider, including through a junction.
+  const managed = agent === 'codex' ? (options.codexProviderSessionsDirs ?? []) : []
+  const aliases = source.dedupeRealRootDirs
+    ? await realDirAliases([...managed, ...declaredRootDirs])
+    : null
+  for (const root of managed) {
+    aliases?.delete(root)
+  }
   const rootDirs = aliases ? [...aliases.keys()] : declaredRootDirs
   // Scope-only reads cwd buckets through the scope pass; Pi stays listed because OMP's dedupe needs its listing.
   if (

@@ -1,3 +1,9 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { CodexProviderError } from '../../../../shared/agent-accounts/codex/codex-provider-errors'
+import {
+  resolveCodexProvider,
+  type CodexProvidersSettings
+} from '../../../../shared/agent-accounts/codex/codex-providers'
 import {
   IN_PROCESS_OPTIONS_READER,
   type StructuredAgentSessionOptionsReader
@@ -40,6 +46,32 @@ function acceptsOptionPick(
         (key !== 'interactionMode' || isAgentSessionInteractionMode(value))
 }
 
+export function codexProviderChoiceRefusal(
+  settings: (() => CodexProvidersSettings) | undefined,
+  agent: string,
+  id: string | undefined,
+  model?: string
+) {
+  if (agent !== THIRD_PARTY_CODEX) {
+    return null
+  }
+  const provider = id ? resolveCodexProvider(settings?.() ?? {}, id) : null
+  if (!provider) {
+    return refuse(
+      'structured_agent_session_unsupported',
+      { reason: 'hostUnsupported' },
+      new CodexProviderError('unavailable').message
+    )
+  }
+  return model && model !== provider.model && !provider.models.includes(model)
+    ? refuse(
+        'agent_session_operation_invalid',
+        { reason: 'optionRejected' },
+        new CodexProviderError('modelUnavailable').message
+      )
+    : null
+}
+
 export function structuredAgentSessionOptionOverridesRefusal(
   agents: Pick<StructuredAgentRegistry, 'definition'>,
   provider: string,
@@ -60,6 +92,7 @@ export function structuredAgentSessionOptionOverridesRefusal(
 /** Records literal picks for registered keys; the native control owns value acceptance. */
 export async function recordStructuredAgentSessionOptionIntent(
   deps: {
+    codexProviderSettings?: () => CodexProvidersSettings
     store: Pick<AgentSessionRecordStore, 'getRecord' | 'replaceSessionOptions' | 'updateRecord'>
     agents: Pick<StructuredAgentRegistry, 'definition'>
     adapter?: Pick<StructuredAgentSessionAdapter, 'projectOptions' | 'permissionModePickRefused'>
@@ -102,6 +135,15 @@ export async function recordStructuredAgentSessionOptionIntent(
   if (!reader.readsWithoutModel && input.key === 'model' && input.value === '') {
     return { ok: true, value: { key: input.key, value: input.value, options: {} } }
   }
+  const refusal = codexProviderChoiceRefusal(
+    deps.codexProviderSettings,
+    record.provider,
+    record.codexProviderId,
+    input.key === 'model' ? input.value : undefined
+  )
+  if (refusal) {
+    return { ok: false, refusal }
+  }
   let options: Readonly<Record<string, string>>
   if (input.key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
     if (
@@ -138,6 +180,7 @@ export async function recordStructuredAgentSessionOptionIntent(
         kind: 'staged-target-selection',
         targetSelection: null,
         onlyIfAgent: record.stagedTargetSelection.agent,
+        onlyIfCodexProviderId: record.stagedTargetSelection.codexProviderId,
         now: ctx.now()
       })
     }

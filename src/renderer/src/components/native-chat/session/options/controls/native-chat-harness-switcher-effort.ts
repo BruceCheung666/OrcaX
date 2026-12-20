@@ -1,4 +1,5 @@
 import type { AgentPickerEntry } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker'
+import { isCodexAgent } from '../../../../../../../shared/agent-launch/catalog/agent-destination'
 import { agentSessionEffortLevels } from '../../../../../../../shared/agent-session/options/model-catalog/agent-session-effort-levels'
 import {
   isReadOnlySessionOptionValue,
@@ -13,7 +14,8 @@ export function codexPickerOffersEffort(
   row: SessionOptionDescriptor
 ): boolean {
   if (
-    entry?.agent !== 'codex' ||
+    !entry ||
+    !isCodexAgent(entry.agent) ||
     entry.catalog.origin === 'unknown' ||
     !picked?.model ||
     !picked.effort ||

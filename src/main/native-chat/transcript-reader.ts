@@ -29,7 +29,6 @@ export type ReadTranscriptResult =
   | { error: string; notFound?: true }
 
 export type ReadTranscriptOptions = ResolveSessionFileOptions & {
-  filePath?: string
   sourceOrder?: boolean
   onDecodedBytes?: (bytes: number) => void
 }
@@ -51,7 +50,7 @@ export async function readNativeChatTranscript(
   let filePath: string | null
   try {
     const opts = { ...options, includeCompressedCodex: options.includeCompressedCodex ?? true }
-    filePath = options.filePath ?? (await resolveSessionFilePath(agent, sessionId, opts))
+    filePath = await resolveSessionFilePath(agent, sessionId, opts)
   } catch (err) {
     // Gate refusal is unavailable, never evidence that the transcript is missing.
     return { error: wslTranscriptFsRefusal(err).message }

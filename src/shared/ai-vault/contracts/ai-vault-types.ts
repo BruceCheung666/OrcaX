@@ -8,6 +8,7 @@ export const AI_VAULT_AGENTS = [
   'codebuddy',
   'qoder',
   'codex',
+  'codex-third-party',
   'hermes',
   'pi',
   'omp',
@@ -72,6 +73,7 @@ export const AI_VAULT_AGENT_LABELS = {
   codebuddy: 'CodeBuddy',
   qoder: 'Qoder',
   codex: 'Codex',
+  'codex-third-party': 'Third-party Codex',
   hermes: 'Hermes',
   pi: 'Pi',
   omp: 'OMP',
@@ -116,6 +118,8 @@ export type AiVaultSessionSubagentInfo = {
 export type AiVaultSessionTitleKind = 'named' | 'fallback'
 
 export type AiVaultSession = {
+  codexProviderId?: string
+  codexProviderName?: string
   /** Recorded account home; null proves System default, absent means unknown. */
   accountHome?: AgentSessionAccountHome | null
   accountWslDistro?: string | null
@@ -180,6 +184,7 @@ export type AiVaultSubagentListResult = {
 
 /** On-demand full first-prompt read for Agent Session History copy/reuse. */
 export type AiVaultFirstUserPromptArgs = {
+  codexProviderId?: string
   agent: AiVaultAgent
   filePath: string
   // Required for OpenCode SQLite rows (filePath is the db; session is a row id).

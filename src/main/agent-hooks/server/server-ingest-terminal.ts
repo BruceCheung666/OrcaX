@@ -170,16 +170,15 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
     const recorded = this.state.lastStatusByPaneKey.get(paneKey) as
       | EnrichedAgentHookEventPayload
       | undefined
-    const replacesEndedAgent = programSpeaks && this.takesOverEndedAgentRow(paneKey, hearsProgram)
+    const binding = this.bindTerminalStatus(paneKey, connectionId, event, recorded)
+    if (!binding) {
+      return
+    }
+    const { payload, changedProvider } = binding
+    const replacesEndedAgent =
+      changedProvider || (programSpeaks && this.takesOverEndedAgentRow(paneKey, hearsProgram))
     const previous = replacesEndedAgent ? undefined : recorded
     mutationBefore ??= replacesEndedAgent ? recorded : undefined
-    // OSC 7501 names OpenCode 2 `opencode`; the row its hook or launch named keeps the generation.
-    const payload: ParsedAgentStatusPayload =
-      event.fromProgramStatus === true &&
-      event.payload.agentType === 'opencode' &&
-      recorded?.payload.agentType === 'opencode2'
-        ? { ...event.payload, agentType: 'opencode2' }
-        : event.payload
     // OpenCode 1 run loads hooks in-process; a hook during the command owns its status.
     const hookOwnsCommand =
       event.yieldsToHookSince !== undefined &&
@@ -229,11 +228,11 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
         paneKey,
         yieldedTo: previous?.receivedAt,
         delayMs,
-        event,
+        event: binding.event,
         reoffer: (retried) => this.ingestTerminalStatus(retried)
       })
     }
-    if (hookOwnsAgent && previous && programStatusLeaseRenewsHookRow(previous, event)) {
+    if (hookOwnsAgent && previous && programStatusLeaseRenewsHookRow(previous, binding.event)) {
       this.refreshTerminalStatusEvidence(previous, mutationBefore, { restatesHookRow: true })
       return
     }

@@ -25,6 +25,7 @@ export function createWebNativeChatApi(): NativeChatApi {
           sessionId,
           limit,
           transcriptPath,
+          codexProviderId: options?.codexProviderId,
           beforeOffset: options?.beforeOffset,
           capabilities: { transcriptSourceOrder: 1 }
         })
@@ -52,6 +53,7 @@ export function createWebNativeChatApi(): NativeChatApi {
           'nativeChat.subscribe',
           {
             agent: args.agent,
+            codexProviderId: args.codexProviderId,
             sessionId: args.sessionId,
             subscriptionId: args.subscriptionId,
             transcriptPath: args.transcriptPath,

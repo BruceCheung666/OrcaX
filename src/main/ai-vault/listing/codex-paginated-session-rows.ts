@@ -1,3 +1,7 @@
+import {
+  agentDestinationKey,
+  isCodexAgent
+} from '../../../shared/agent-launch/catalog/agent-destination'
 import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { buildAiVaultResumeCommand } from '../../../shared/ai-vault/resume/ai-vault-resume-command'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
@@ -140,7 +144,7 @@ function mergeThreadPages(pages: readonly ContestedPage[]): {
       : location.session.codexHome === anchor.session.codexHome
         ? location.session.resumeCommand
         : buildAiVaultResumeCommand({
-            agent: 'codex',
+            agent: anchor.session.agent,
             sessionId: anchor.session.sessionId,
             cwd: location.session.cwd,
             platform: resumePlatformForSession(anchor, location),
@@ -190,7 +194,7 @@ export function mergeCodexPaginatedSessionRows(sessions: AiVaultSession[]): AiVa
   const firstBySessionId = new Map<string, AiVaultSession>()
   let contestedBySessionId: Map<string, AiVaultSession[]> | undefined
   for (const session of sessions) {
-    if (session.agent !== 'codex' || session.subagent !== null || !session.sessionId) {
+    if (!isCodexAgent(session.agent) || session.subagent !== null || !session.sessionId) {
       continue
     }
     const existing = firstBySessionId.get(session.sessionId)
@@ -230,7 +234,7 @@ export function mergeCodexPaginatedSessionRows(sessions: AiVaultSession[]): AiVa
         isRoot: parsed.isRoot
       }
       // Native and WSL homes share executionHostId 'local', so the namespace keeps them apart.
-      const scope = `${session.executionHostId}\0${parsed.namespace}`
+      const scope = `${session.executionHostId}\0${agentDestinationKey(session.agent, session.codexProviderId)}\0${parsed.namespace}`
       const pages = pagesByScope.get(scope)
       if (pages) {
         pages.push(page)

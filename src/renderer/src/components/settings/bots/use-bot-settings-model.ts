@@ -7,12 +7,17 @@ import type { Bot } from '../../../../../shared/bot-types'
 import { botSettingsModelLabel } from './bot-settings-model-label'
 
 export function useBotSettingsModel(
-  { agent, hostId, launch }: Pick<Bot, 'agent' | 'hostId' | 'launch'>,
+  {
+    agent,
+    codexProviderId,
+    hostId,
+    launch
+  }: Pick<Bot, 'agent' | 'codexProviderId' | 'hostId' | 'launch'>,
   worktreeId: string
 ) {
   const target = botHostTarget(hostId)
-  const scope = JSON.stringify([hostId, worktreeId, agent])
-  const inherited = !launch?.model
+  const scope = JSON.stringify([hostId, worktreeId, agent, codexProviderId])
+  const inherited = !launch?.model && (agent !== 'codex-third-party' || Boolean(codexProviderId))
   const [answer, setAnswer] = useState<{
     scope: string
     context: string
@@ -40,10 +45,12 @@ export function useBotSettingsModel(
     const context = modelMenuRequestContext(target)
     const worktree = `id:${worktreeId}`
     void Promise.all([
-      readModelMenuCatalog({ target, agent, worktree }, true, controller.signal).catch(
-        () => undefined
-      ),
-      readAgentPickerLaunchSupport(target, worktree, agent)
+      readModelMenuCatalog(
+        { target, agent, codexProviderId, worktree },
+        true,
+        controller.signal
+      ).catch(() => undefined),
+      readAgentPickerLaunchSupport(target, worktree, agent, codexProviderId)
     ])
       .then(([catalog, seed]) => {
         if (!controller.signal.aborted && context === modelMenuRequestContext(target)) {
@@ -61,7 +68,7 @@ export function useBotSettingsModel(
       controller.abort()
       request.current = null
     }
-  }, [agent, inherited, scope, target, worktreeId])
+  }, [agent, codexProviderId, inherited, scope, target, worktreeId])
   const model =
     answer?.scope === scope && answer.context === modelMenuRequestContext(target)
       ? answer.model

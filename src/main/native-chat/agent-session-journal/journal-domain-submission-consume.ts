@@ -1,3 +1,4 @@
+import { providerBoundPick } from '../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { JournalReopenFloor } from './queued-messages/queued-message-pause-marks'
 import { QUEUE_CARD_SENDER_KIND_SQL } from './database/journal-submission-window-indexes'
 import type { SqliteRow } from '../../sqlite/sqlite-statement'
@@ -48,7 +49,12 @@ type JournalDomainQueueSelection = {
   picks?: JournalQueuePicks
 }
 
-export type JournalQueuePicks = { owner: string; owes?: boolean }
+export type JournalQueuePicks = {
+  owner: string
+  codexProviderId?: string
+  boundOnly?: true
+  owes?: boolean
+}
 
 // Read only while picks wait. Guarded like the journal's other payload filters, and the same terms
 // as the journal_queue_agent_cards index, so later pages visit only agent cards: a malformed
@@ -138,7 +144,11 @@ export function nextJournalDomainQueueCard(
       }
       const picks = selection.picks
       const pick =
-        picks && card.targetSelection && card.targetSelection.agent !== picks.owner
+        picks &&
+        card.targetSelection &&
+        (!picks.boundOnly || providerBoundPick(picks.owner, card.targetSelection)) &&
+        (card.targetSelection.agent !== picks.owner ||
+          card.targetSelection.codexProviderId !== picks.codexProviderId)
           ? picks
           : undefined
       // A failed turn holds only its own agent's work, and a held card keeps every pick behind it.
@@ -151,7 +161,7 @@ export function nextJournalDomainQueueCard(
         if (pick.owes === undefined) {
           return { kind: 'needs-owed-work' }
         }
-        if (pick.owes) {
+        if (pick.owes || steer) {
           pastWaitingPick = true
           continue
         }

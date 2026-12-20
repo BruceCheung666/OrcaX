@@ -1,3 +1,5 @@
+import { validSessionFileBinding } from '../parsing/session-scanner-agent-parser'
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
 import {
   throwIfAiVaultScanCancelled,
@@ -125,6 +127,9 @@ async function parseCachedInLane(
 ): Promise<{ key: string; session: AiVaultSession | null }> {
   const { file } = candidate
   const key = sessionParseCacheKey(candidate.agent, file.path)
+  if (!validSessionFileBinding(candidate)) {
+    return { key, session: null }
+  }
   if (listed) {
     noteSessionParseCacheListed(key)
   }
@@ -289,7 +294,7 @@ async function reuseCachedSession(
     }
   }
   // Index titles can change independently of the transcript signature.
-  if (session && candidate.agent === 'codex' && !isJournal) {
+  if (session && isCodexAgent(candidate.agent) && !isJournal) {
     session = await waitForAiVaultScan(refreshCachedCodexTitle(candidate, session), signal)
   }
   throwIfAiVaultScanCancelled(signal)

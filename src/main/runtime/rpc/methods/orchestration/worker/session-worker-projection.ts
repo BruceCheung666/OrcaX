@@ -30,6 +30,12 @@ import {
 } from '../../../../orchestration/db/dispatch-context/dispatch-worker-result'
 import { sessionWorkerBackgroundWait } from './session-worker-background-wait'
 import { sessionWorkerState } from './session-worker-state'
+import {
+  workerStartOptions,
+  workerStartOptionsAgentValue
+} from '../../../../orchestration/workers/launch/worker-launch-observation'
+import { isCodexProviderId } from '../../../../../../shared/agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 
 export { workerResultSummary }
 
@@ -38,21 +44,6 @@ export function hasPendingQuestion(worker: OrchestrationFleetWorker): boolean {
   return worker.attention.categories.some(
     (category) => category === 'input' || category === 'approval'
   )
-}
-
-/** The agent the start asked for; a failed or restored start never published a provider. */
-function requestedAgent(startOptions: string | null | undefined): string | null {
-  try {
-    const parsed: unknown = startOptions ? JSON.parse(startOptions) : null
-    return typeof parsed === 'object' &&
-      parsed !== null &&
-      'agent' in parsed &&
-      typeof parsed.agent === 'string'
-      ? parsed.agent
-      : null
-  } catch {
-    return null
-  }
 }
 
 export function projectSessionWorker(
@@ -74,6 +65,16 @@ export function projectSessionWorker(
       : null
   const running = structured ? structuredWorkerSession(structured) : null
   const provider = running?.kind === 'here' ? running.record.provider : structured?.agent
+  const options = workerDispatch?.start_options
+    ? workerStartOptions(workerDispatch.start_options)
+    : undefined
+  const codexProviderId =
+    options?.codexProviderId ??
+    (running?.kind === 'here' ? running.record.codexProviderId : structured?.codexProviderId) ??
+    worker.codexProviderId
+  const agent = isCodexProviderId(codexProviderId)
+    ? THIRD_PARTY_CODEX
+    : (worker.provider?.id ?? provider ?? workerStartOptionsAgentValue(options))
   const state = sessionWorkerState(worker, durable)
   const summary = batch.taskSummaries
     ? batch.taskSummaries.has(worker.taskId)
@@ -95,7 +96,8 @@ export function projectSessionWorker(
     taskId: worker.taskId,
     runId: worker.runId,
     title: batch.taskTitles?.get(worker.taskId) ?? workerTaskTitle(task) ?? worker.taskId,
-    agent: worker.provider?.id ?? provider ?? requestedAgent(workerDispatch?.start_options),
+    agent,
+    ...(isCodexProviderId(codexProviderId) ? { codexProviderId } : {}),
     state,
     activity: sessionWorkerActivity(worker, chatSessionId, chatStatusRows),
     ...sessionWorkerBackgroundWait(worker, state, chatSessionId, chatStatusRows),

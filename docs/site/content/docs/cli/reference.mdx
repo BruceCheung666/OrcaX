@@ -280,6 +280,14 @@ Lists the agent CLIs Orca detects on the host that can start: agents turned off 
 
 Run `orcax agent models` to list models by installed agent. Limit the result with `--agent <id>` or select an execution host with `--worktree <selector>`.
 
+For [Third-party Codex](/docs/agents/codex#third-party-codex-in-orcax), `orcax agent installed` lists enabled providers on the execution host. Pass a provider ID or unique name to `--codex-provider`. Omit it to use that host's configured default on a new launch. Use the ID for scripts that must survive a rename.
+
+```bash
+orcax agent installed --worktree current --json
+orcax agent models --worktree current --agent codex-third-party --codex-provider Studio
+orcax agent launch --worktree current --agent codex-third-party --codex-provider Studio --surface chat
+```
+
 ## Launch an agent in an existing workspace
 
 ```bash

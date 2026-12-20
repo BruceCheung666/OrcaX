@@ -4,7 +4,10 @@ import type {
 } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentSessionAdapter } from './structured-agent-session-adapter'
 import type { StructuredAgentRegistry } from './structured-agent-registry'
-import { agentPinsAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import {
+  accountCodexProviderId,
+  agentPinsAccountHome
+} from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 
 export function adapterSupportsCreate(
   adapter: StructuredAgentSessionAdapter,
@@ -33,15 +36,21 @@ export function adapterSupportsCreateIfDeclared(
 /** Admit registered agents with compatible pinned accounts/handle transports; unsupported chats stay readable. */
 export function agentDrivesSession(
   agents: Pick<StructuredAgentRegistry, 'definition'>,
-  session: Pick<AgentSessionRecord, 'provider' | 'accountHome' | 'providerHandleChain'>
+  session: Pick<
+    AgentSessionRecord,
+    'provider' | 'accountHome' | 'providerHandleChain' | 'codexProviderId'
+  >
 ): boolean {
   const definition = agents.definition(session.provider)
   return (
     definition !== null &&
     agentPinsAccountHome(definition, session.accountHome) &&
+    session.codexProviderId === accountCodexProviderId(session.accountHome) &&
     session.providerHandleChain.every(
       ({ handle }) =>
-        handle.transport === definition.handleTransport && handle.agent === definition.agent
+        handle.transport === definition.handleTransport &&
+        handle.agent === definition.agent &&
+        handle.codexProviderId === accountCodexProviderId(session.accountHome)
     )
   )
 }

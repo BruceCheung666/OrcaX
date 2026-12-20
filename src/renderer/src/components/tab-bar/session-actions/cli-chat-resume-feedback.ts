@@ -114,7 +114,10 @@ export async function reportCliChatResumeFailure(
     return
   }
   const row = useAppStore.getState().agentStatusByPaneKey.get(source.paneKey)
-  const inThisTerminal = !!row && row.providerSession?.id === source.providerSessionId
+  const inThisTerminal =
+    !!row &&
+    row.providerSession?.id === source.providerSessionId &&
+    row.codexProviderId === source.codexProviderId
   if (
     refusal?.code === 'agent_session_conflict' ||
     refusal?.code === 'agent_session_ownership_unknown'

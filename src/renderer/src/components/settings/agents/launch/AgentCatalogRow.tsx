@@ -70,6 +70,7 @@ export type AgentCatalogRowProps = {
   opensAs?: AgentOpensAs
   /** Leaves room for the Chat | CLI choice on rows without it, so columns line up. */
   reserveOpensAsSlot?: boolean
+  providerSettings?: React.ReactNode
   /** The downloaded chat program's install and sign-in, shown in the row's details. */
   chatRuntime?: React.ReactNode
   /** Update for the user's own CLI, shown while a newer release is out. */
@@ -107,6 +108,7 @@ export function AgentCatalogRow({
   launchArgs = argsOverride,
   opensAs,
   reserveOpensAsSlot = false,
+  providerSettings,
   chatRuntime,
   cliUpdate,
   expanded: cmdOpen,
@@ -297,6 +299,7 @@ export function AgentCatalogRow({
       </div>
       {cmdOpen && (
         <div id={panelId} ref={panelRef} className="mt-3 space-y-3 @sm/agent-row:pl-10">
+          {providerSettings}
           {chatRuntime}
           {!launchChoiceEditor && permissionChoice && (
             <div ref={permissionRef}>

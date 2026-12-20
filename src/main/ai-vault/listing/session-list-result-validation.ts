@@ -1,3 +1,4 @@
+import { validAiVaultProviderBinding } from '../../../shared/ai-vault/contracts/ai-vault-provider-binding'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { AiVaultSessionAccountHomeSchema } from '../../../shared/ai-vault/contracts/ai-vault-session-account-home'
@@ -75,6 +76,8 @@ const aiVaultSessionSchema = lazyZodSchema(() =>
     model: z.string().nullable(),
     filePath: z.string(),
     codexHome: z.string().nullable(),
+    codexProviderId: z.string().min(1).max(64).optional(),
+    codexProviderName: z.string().optional(),
     createdAt: z.string().nullable(),
     updatedAt: z.string().nullable(),
     modifiedAt: z.string(),
@@ -157,7 +160,16 @@ export function parseAiVaultListResult(value: unknown): AiVaultListResult {
   let wellFormedSessionCount = 0
   for (const session of envelope.data.sessions) {
     const parsed = aiVaultSessionSchema.safeParse(session)
-    if (!parsed.success) {
+    if (
+      !parsed.success ||
+      !validAiVaultProviderBinding(
+        parsed.data.agent,
+        parsed.data.codexProviderId,
+        parsed.data.accountHome
+      ) ||
+      (parsed.data.agent === 'codex-third-party' &&
+        (parsed.data.codexHome !== null || parsed.data.resumeCommand))
+    ) {
       malformedSessionCount += 1
       continue
     }

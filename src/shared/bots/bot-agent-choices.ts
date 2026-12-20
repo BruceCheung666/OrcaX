@@ -1,5 +1,7 @@
 // Which agents a bot can run on a host, and whether each can start; the desktop's New bot and the
 // host's own answer to a phone read it the same way.
+import type { CodexProvidersSettings } from '../agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../agent-launch/catalog/agent-destination'
 import {
   agentMenuRowReady,
   agentMenuRowSupportsChat,
@@ -22,10 +24,13 @@ export type BotAgentMenuModel =
       state: 'settled'
       rows: readonly NewTabAgentMenuRow[]
       detection: { detectedIds: readonly string[] | null }
+      pickerContext?: { settings: CodexProvidersSettings | null }
     }
 
 export type BotNewChatAgent<Reason = ChatUnavailableReason, Agent extends string = BotAgent> = {
   agent: Agent
+  codexProviderId?: string
+  codexProviderName?: string
   /** Absent while it can start, or while the menu has not settled what this host offers. */
   unavailable?: Reason
 }
@@ -88,7 +93,16 @@ function chatAgentsIn(
   model: Extract<BotAgentMenuModel, { state: 'settled' }>
 ): BotNewChatAgent[] {
   return BOT_AGENTS.filter((agent) => rows.some((row) => row.agent === agent))
-    .map((agent) => botAgentOnHost(agent, model))
+    .flatMap((agent): BotNewChatAgent[] => {
+      const choice = botAgentOnHost(agent, model)
+      if (agent !== THIRD_PARTY_CODEX || choice.unavailable) {
+        return [choice]
+      }
+      const providers = model.pickerContext?.settings?.codexProviders?.filter((p) => p.enabled)
+      return providers?.length
+        ? providers.map(({ id, name }) => ({ agent, codexProviderId: id, codexProviderName: name }))
+        : [{ agent, unavailable: 'not-on-host' }]
+    })
     .filter((entry) => entry.unavailable !== 'not-installed')
 }
 
@@ -181,7 +195,7 @@ export function hostBotSideChatAgents<Reason, Agent extends string>(
   hostAgents: readonly BotNewChatAgent<Reason, Agent>[] | null
 ): BotNewChatAgent<Reason, Agent>[] {
   const listed = ownAgentFirst(bot.agent, hostAgents ?? [])
-  return listed.length > 0 ? listed : [{ agent: bot.agent }]
+  return listed.length > 0 || bot.agent === THIRD_PARTY_CODEX ? listed : [{ agent: bot.agent }]
 }
 
 /** The agents a bot can be set to here: the installed ones, and `current` always; empty while the

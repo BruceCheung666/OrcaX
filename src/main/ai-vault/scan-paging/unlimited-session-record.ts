@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import {
   isAiVaultSessionRecoverableEmpty,
   isAiVaultSessionResumableContent,
@@ -61,7 +62,7 @@ export function losingMembers(members: readonly [number, AiVaultSession | null][
   const codexCopies = new Map<string, AiVaultSession[]>()
   const contenders: AiVaultSession[] = []
   for (const session of sessions.keys()) {
-    const alias = session.agent === 'codex' ? sessionAliasKey(session) : null
+    const alias = isCodexAgent(session.agent) ? sessionAliasKey(session) : null
     const copies = alias ? codexCopies.get(alias) : undefined
     if (copies) {
       copies.push(session)

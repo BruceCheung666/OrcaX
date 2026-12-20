@@ -200,6 +200,7 @@ export type CliWorkspaceProvenance = {
   /** Calling Orca terminal, if any, distinguishes agent-issued creates from external-shell creates. */
   callerTerminalHandle?: string
   /** Agent requested via `--agent`, when one was passed. */
+  codexProviderId?: string
   startupAgent?: TuiAgent
 }
 

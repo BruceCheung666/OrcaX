@@ -16,6 +16,8 @@ import {
   type AgentPickerDraft,
   type AgentPickerEntry
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { withCodexProvider } from '../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { agentChatPermissionModes } from '../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import {
   isAgentChatPermissionMode,
@@ -28,7 +30,8 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { keptSetupCatalog } from '../../../../shared/agent-launch/picker/agent-launch-kept-setup-catalog'
-import { botLaunchFromChoices, type BotLaunch } from '../../../../shared/bots/bot-launch'
+import type { BotAgentSetup as BotLaunchSetup } from '../../../../shared/bots/bot-agent-setup'
+import { botLaunchFromChoices } from '../../../../shared/bots/bot-launch'
 import {
   botDefaultPermissionBadgeLabel,
   botKeptDefaultPermission
@@ -40,11 +43,7 @@ import {
 } from './use-bot-new-chat-permission'
 import type { BotPermissionIntent } from './use-bot-agent-setup'
 
-export type BotAgentSetup = {
-  agent: BotAgent
-  launch?: BotLaunch
-  permissionMode?: AgentChatPermissionMode
-}
+export type BotAgentSetup = BotLaunchSetup & { permissionMode?: AgentChatPermissionMode }
 
 type Projection = { signature: string; entry: AgentPickerEntry; draft: AgentPickerDraft }
 
@@ -62,6 +61,7 @@ export function botAgentSetupFromDraft(agent: BotAgent, draft: AgentPickerDraft)
   const { permissionMode } = draft.choices
   return {
     agent,
+    ...(draft.codexProviderId ? { codexProviderId: draft.codexProviderId } : {}),
     ...(launch ? { launch } : {}),
     ...(isAgentChatPermissionMode(permissionMode) ? { permissionMode } : {})
   }
@@ -78,6 +78,7 @@ function botAgentSetupOnDefaults(
   }
   return {
     agent: value.agent,
+    ...(value.codexProviderId ? { codexProviderId: value.codexProviderId } : {}),
     ...(!withPermission && value.permissionMode ? { permissionMode: value.permissionMode } : {})
   }
 }
@@ -136,6 +137,7 @@ function useBotAgentPickerEntries(
           : undefined
       const signature = JSON.stringify([
         own && setup.launch,
+        own && setup.codexProviderId,
         permissionMode,
         withPermission,
         defaultPermission
@@ -144,9 +146,17 @@ function useBotAgentPickerEntries(
       if (previous && previous.signature === signature) {
         return previous.entry
       }
+      const bound =
+        own && setup.agent === THIRD_PARTY_CODEX
+          ? withCodexProvider(
+              entry,
+              setup.codexProviderId ? entry : { ...entry, defaultCodexProviderId: null },
+              setup.codexProviderId ?? null
+            )
+          : entry
       const projected: AgentPickerEntry = {
-        ...entry,
-        catalog: keptSetupCatalog(entry.agent, entry.catalog),
+        ...bound,
+        catalog: keptSetupCatalog(bound.agent, bound.catalog),
         surfaces: ['chat'],
         defaultSurface: 'chat',
         // A bot's chats take no terminal Arguments, so none may set or hide a choice here.
@@ -163,6 +173,7 @@ function useBotAgentPickerEntries(
         entry: projected,
         draft: {
           agent: entry.agent,
+          ...(bound.codexProviderId ? { codexProviderId: bound.codexProviderId } : {}),
           surface: 'chat',
           choices: {
             ...(own && setup.launch?.model ? { model: setup.launch.model } : {}),
@@ -329,19 +340,24 @@ function BotAgentLaunchPickerInner({
   // A kept setup reseeds the panel's drafts from what the bot now has.
   const scope = useAgentPickerDraftScope(JSON.stringify(value))
   const onPick = useCallback<ComponentProps<typeof AgentLaunchPicker>['onPick']>(
-    (agent, draft, _entry, _surface, permissionPicked) => {
-      if (!isBotAgent(agent)) {
+    (agent, draft, entry, _surface, permissionPicked) => {
+      const codexProviderId = draft?.codexProviderId ?? entry?.codexProviderId
+      if (!isBotAgent(agent) || (agent === THIRD_PARTY_CODEX && !codexProviderId)) {
         return
       }
       if (draft) {
-        onChange(botAgentSetupFromDraft(agent, draft), permissionPicked)
-      } else if (agent !== value.agent) {
+        onChange(botAgentSetupFromDraft(agent, { ...draft, codexProviderId }), permissionPicked)
+      } else if (agent !== value.agent || codexProviderId !== value.codexProviderId) {
         // Another agent's row: its own defaults, and the bot's permission where it offers it.
         const permissionMode = permissionOn(agent, carried)
-        onChange({ agent, ...(permissionMode ? { permissionMode } : {}) })
+        onChange({
+          agent,
+          ...(codexProviderId ? { codexProviderId } : {}),
+          ...(permissionMode ? { permissionMode } : {})
+        })
       }
     },
-    [onChange, value.agent, carried]
+    [onChange, value.agent, value.codexProviderId, carried]
   )
   const resetLabel = t('bots.new.useChatDefaults', 'Use chat defaults')
   const defaults =
@@ -396,7 +412,10 @@ function BotAgentLaunchPickerInner({
             : undefined
         }
       />
-      {showChatDefaultHint && !inherit && !value.launch?.model ? (
+      {showChatDefaultHint &&
+      !inherit &&
+      value.agent !== THIRD_PARTY_CODEX &&
+      !value.launch?.model ? (
         // Without its own model the picker shows the owner's chat default, which the bot didn't choose.
         <p className="text-xs text-muted-foreground">
           {t(

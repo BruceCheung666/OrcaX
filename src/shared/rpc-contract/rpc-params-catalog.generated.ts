@@ -142,6 +142,7 @@ import {
 } from './agent-conversation-params'
 import { AgentLaunch, AgentLaunchReplay } from './agent-launch/agent-launch-params'
 import { AgentLaunchSettingsMutation } from './agent-launch/agent-launch-settings-params'
+import { CodexProviderRequest } from './agent-launch/codex-provider-params'
 import {
   AiVaultDeleteSessionParams,
   AiVaultListSessionsParams,
@@ -780,7 +781,10 @@ import {
   WorkerListParams,
   WorkerRetainParams
 } from './orchestration/orchestration-worker-release-schemas-params'
-import { WorkerStartParams } from './orchestration/orchestration-worker-start-params'
+import {
+  WorkerCodexProvidersParams,
+  WorkerStartParams
+} from './orchestration/orchestration-worker-start-params'
 import { WorkerDispatchParams as WorkerDispatchParamsOfOrchestrationWorkerStopParams } from './orchestration/orchestration-worker-stop-params'
 import {
   PairedServerAskDecideParams,
@@ -2168,6 +2172,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerApprovalsUnsubscribe': WorkerApprovalsUnsubscribeParams,
   'orchestration.workerAutoClose': OrchestrationWorkerSubjectParams,
   'orchestration.workerChatTouch': OrchestrationWorkerSubjectParams,
+  'orchestration.workerCodexProviders': WorkerCodexProvidersParams,
   'orchestration.workerDockAcknowledge': WorkerDockAcknowledge,
   'orchestration.workerDockRead': WorkerDockRead,
   'orchestration.workerDockResult': WorkerDockResultRead,
@@ -2313,6 +2318,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'session.tabs.unsubscribe': SessionTabsUnsubscribe,
   'session.tabs.unsubscribeAll': SessionTabsUnsubscribeAllParams,
   'session.tabs.updatePaneLayout': UpdatePaneLayout,
+  'settings.codexProviders': CodexProviderRequest,
   'settings.get': null,
   'settings.getAgentLaunch': null,
   'settings.getTerminalQuickCommands': null,

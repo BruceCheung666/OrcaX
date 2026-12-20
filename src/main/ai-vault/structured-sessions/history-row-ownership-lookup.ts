@@ -1,4 +1,9 @@
 import {
+  accountCodexProviderFields,
+  accountCodexProviderId
+} from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { agentDestinationKey } from '../../../shared/agent-launch/catalog/agent-destination'
+import {
   sessionHistoryBinaryNames,
   type StructuredAgentResumeInvocation,
   type StructuredAgentSessionHistory
@@ -34,6 +39,7 @@ import {
 export function historyRowOwnershipLookup():
   | ((row: {
       agent: string
+      codexProviderId?: string
       sessionId: string
       filePath?: string
     }) => StructuredProviderSessionOwnership | null)
@@ -54,17 +60,26 @@ export function historyRowOwnershipLookup():
     return byKey
   }
   return (row) => {
+    if (row.agent === 'codex-third-party' && !row.codexProviderId) {
+      return null
+    }
     const journal = row.filePath ? splitOrcaJournalSessionPath(row.filePath) : null
     if (journal) {
       const view = store.getConversation(journal.orcaSessionId)
-      return view && view.location.executionHostId === LOCAL_EXECUTION_HOST_ID
+      return view &&
+        view.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
+        accountCodexProviderId(view.accountHome) === row.codexProviderId
         ? journalConversationOwnership(view, row.sessionId)
         : null
     }
     // Per provider the first head link, else the first link, in listing order.
     const owners = historyRowOwners(row.agent)
     const found = owners.flatMap((owner) => {
-      const key = ownershipKey({ provider: owner, providerSessionId: row.sessionId })
+      const key = ownershipKey({
+        provider: owner,
+        providerSessionId: row.sessionId,
+        codexProviderId: row.codexProviderId
+      })
       const owned = store
         .conversationsKeyedBy(ownershipKeys, key)
         .flatMap((view) => ownedBy(view).get(key) ?? [])
@@ -78,6 +93,7 @@ export function historyRowOwnershipLookup():
     const direct = store.getConversation(row.sessionId)
     return direct &&
       direct.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
+      accountCodexProviderId(direct.accountHome) === row.codexProviderId &&
       owners.includes(direct.provider)
       ? journalConversationOwnership(direct, row.sessionId)
       : null
@@ -137,6 +153,7 @@ function journalConversationOwnership(
     wslDistro: view.location.wslDistro,
     workspaceId: view.location.workspaceId,
     provider: view.provider,
+    ...accountCodexProviderFields(view.accountHome),
     providerSessionId,
     conversationName: view.conversationName,
     leaseNeverAcquired: view.leaseNeverAcquired,
@@ -152,7 +169,7 @@ function journalConversationOwnership(
 
 /** Whether a deleted chat held the row's conversation: Orca never lists or resumes it again. */
 export function historyRowOfDeletedChat():
-  | ((row: { agent: string; sessionId: string }) => boolean)
+  | ((row: { agent: string; sessionId: string; codexProviderId?: string }) => boolean)
   | null {
   // Absent on a store opened before any delete could be read.
   const deleted = getStructuredAgentSessionHost()?.deps.store.deletedChats
@@ -161,19 +178,35 @@ export function historyRowOfDeletedChat():
   }
   return (row) =>
     historyRowOwners(row.agent).some((provider) =>
-      deleted.hasConversation({ provider, providerSessionId: row.sessionId })
+      deleted.hasConversation({
+        provider,
+        providerSessionId: row.sessionId,
+        codexProviderId: row.codexProviderId
+      })
     )
 }
 
-const ownershipKey = (ownership: { provider: string; providerSessionId: string }): string =>
-  `${ownership.provider}\0${ownership.providerSessionId}`
+const ownershipKey = (ownership: {
+  provider: string
+  providerSessionId: string
+  codexProviderId?: string
+}): string =>
+  `${agentDestinationKey(ownership.provider, ownership.codexProviderId)}\0${ownership.providerSessionId}`
 
 // Every link of a chat whose agent lists history, as `listStructuredProviderSessionOwnership` keys it.
-const ownershipKeys: AgentSessionConversationKeys = ({ provider, providerHandleChain }) => {
+const ownershipKeys: AgentSessionConversationKeys = ({
+  provider,
+  providerHandleChain,
+  accountHome
+}) => {
   const history = structuredAgentRuntimeMetadata(provider)?.sessionHistory
   return history
     ? providerHandleChain.map((link) =>
-        ownershipKey({ provider, providerSessionId: history.rowSessionId(link) })
+        ownershipKey({
+          provider,
+          providerSessionId: history.rowSessionId(link),
+          ...accountCodexProviderFields(accountHome)
+        })
       )
     : []
 }

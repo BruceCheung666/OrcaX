@@ -3,7 +3,7 @@ import {
   type AgentSessionMcpResult,
   type AgentSessionMcpServer
 } from '../../../../shared/agent-session/options/protocol/agent-session-mcp'
-import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { structuredCodexHome } from '../launch/codex-structured-launch-account'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
   resolveCodexHomeProcessLockKey,
@@ -83,7 +83,7 @@ export function manageCodexSessionMcp(
   const cold = <T>(
     record: AgentSessionRecord,
     body: (request: CodexMcpRequest, cwd: string) => Promise<T>,
-    codexHome = requireLegacyAgentSessionAccountHome(record.accountHome).path
+    codexHome = structuredCodexHome(record.accountHome)
   ): Promise<T> =>
     withCodexHomeProcessLock(resolveCodexHomeProcessLockKey(codexHome), () =>
       runCodexProviderAppServer(
@@ -110,9 +110,8 @@ export function manageCodexSessionMcp(
     server: string,
     enabled: boolean
   ): Promise<AgentSessionMcpServer[]> => {
-    const codexHome =
-      live?.codexHome ?? requireLegacyAgentSessionAccountHome(record.accountHome).path
-    const source = codexMirrorSourceDeclaring(codexHome, server)
+    const codexHome = live?.codexHome ?? structuredCodexHome(record.accountHome)
+    const source = record.codexProviderId ? null : codexMirrorSourceDeclaring(codexHome, server)
     if (source) {
       await cold(record, (request) => writeCodexMcpEnabled(request, server, enabled), source)
     }

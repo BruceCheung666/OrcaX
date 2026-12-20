@@ -23,6 +23,7 @@ export function resumedAcceptedTurn(
     previous.providerSessionOnly !== true &&
     previous.providerSession !== undefined &&
     previous.payload.agentType === incoming.payload.agentType &&
+    previous.payload.codexProviderId === incoming.payload.codexProviderId &&
     sameAgentStatusTerminalOwner(previous, incoming) &&
     agentProviderSessionsEqual(
       incoming.payload.agentType,

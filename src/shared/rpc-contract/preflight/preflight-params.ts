@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../workspace/identity/floating-workspace-id'
@@ -60,6 +61,7 @@ export const PreflightAgentRefresh = PreflightAgentDetection.safeExtend({
 export const PreflightAgentModels = lazyZodSchema(() =>
   z.strictObject({
     agent: z.enum(NATIVE_CHAT_AGENTS),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     worktreeId: z
       .string()
       .min(1)

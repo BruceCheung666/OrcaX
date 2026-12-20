@@ -1,4 +1,5 @@
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import { validSessionDestination } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { ExactWorkerProviderSession } from '../../../../../shared/orchestration/workers/orchestration-worker-output'
 import {
   isWslHookRelayConnectionId,
@@ -26,7 +27,11 @@ export function selectExactWorkerProviderSession(args: {
         entry.receivedAt >= args.observedAfter
     )
     .sort((left, right) => right.receivedAt - left.receivedAt)[0]
-  if (!status?.providerSession || !status.agentType) {
+  if (
+    !status?.providerSession ||
+    !status.agentType ||
+    !validSessionDestination(status.agentType, status.codexProviderId)
+  ) {
     return null
   }
   const wslDistro = attestedWslDistro(status.connectionId, args.wslDistro)
@@ -36,6 +41,7 @@ export function selectExactWorkerProviderSession(args: {
     connectionId: status.connectionId,
     ...(wslDistro ? { wslDistro } : {}),
     agent: status.agentType,
+    ...(status.codexProviderId ? { codexProviderId: status.codexProviderId } : {}),
     providerSession: { ...status.providerSession },
     observedAt: status.receivedAt
   }

@@ -1,6 +1,7 @@
 import type { OrchestrationCompatibilityEvidence } from '../../../../../../shared/orchestration/orchestration-compatibility-evidence'
 import { readWorkerResumeSession } from '../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
 import { paneConversation } from '../../../../orchestration/workers/restart-resume/pane-runs-conversation'
+import { recordedWorkerProviderMatches } from '../../../../orchestration/workers/launch/recorded-worker-launch'
 import { isTerminalHandle } from '../../../../../../shared/terminal/terminal-handle-prefix'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import {
@@ -38,7 +39,9 @@ export function restartResumedCallerHandle(
     return null
   }
   const dispatch = db.getActiveDispatchForIdentity(handle, paneKey)
-  const stage = dispatch?.assignee_handle === handle && db.getWorkerDispatch(dispatch.id)?.stage
+  const worker =
+    dispatch?.assignee_handle === handle ? db.getWorkerDispatch(dispatch.id) : undefined
+  const stage = worker?.stage
   const rebound =
     dispatch?.assignee_handle === handle &&
     (dispatch.consumer_generation > 1 ||
@@ -47,9 +50,14 @@ export function restartResumedCallerHandle(
   const session =
     dispatch && readWorkerResumeSession(db.getWorkerTerminalResourceByOwner(dispatch.id))
   // Only the worker's own conversation in that pane speaks for it, never another agent started there.
-  return rebound &&
-    session &&
-    paneConversation(runtime, paneKey, session.providerSession.id) !== 'other'
-    ? handle
-    : null
+  if (!rebound || !session || !recordedWorkerProviderMatches(worker?.start_options, session)) {
+    return null
+  }
+  const live = paneConversation(
+    runtime,
+    paneKey,
+    session.providerSession.id,
+    session.codexProviderId
+  )
+  return live === 'own' || (live === 'unknown' && !session.codexProviderId) ? handle : null
 }

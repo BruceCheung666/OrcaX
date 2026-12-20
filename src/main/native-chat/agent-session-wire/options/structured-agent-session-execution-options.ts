@@ -1,3 +1,10 @@
+import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { StructuredAgentSessionFirstMessage } from '../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { agentSessionSendBodyFingerprint } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import {
+  isCodexAgent,
+  THIRD_PARTY_CODEX
+} from '../../../../shared/agent-launch/catalog/agent-destination'
 import {
   readAgentSessionExecutionOptions,
   type AgentSessionExecutionOptions
@@ -21,6 +28,7 @@ export function captureStructuredExecutionOptions(
     selection === undefined
       ? { ...saved, ...supplied }
       : {
+          ...(ctx.agent === THIRD_PARTY_CODEX && saved.model ? { model: saved.model } : {}),
           ...(saved.personality ? { personality: saved.personality } : {}),
           ...(saved.interactionMode ? { interactionMode: saved.interactionMode } : {}),
           ...selection
@@ -47,7 +55,7 @@ export function captureStructuredExecutionOptions(
     ctx.agents,
     ctx.agent,
     Object.fromEntries(
-      Object.entries(options).filter(([key]) => !(ctx.agent === 'codex' && key === 'fastMode'))
+      Object.entries(options).filter(([key]) => !(isCodexAgent(ctx.agent) && key === 'fastMode'))
     )
   )
   return refusal ? { refusal } : { options }
@@ -65,4 +73,21 @@ export function openingMessageOptions(options: Readonly<Record<string, string>> 
     ...(interactionMode ? { interactionMode } : {})
   })
   return captured && Object.keys(captured).length > 0 ? { options: captured } : {}
+}
+
+export function openingMessageInput(
+  first: StructuredAgentSessionFirstMessage,
+  record: Pick<AgentSessionRecord, 'provider' | 'codexProviderId' | 'options' | 'sessionId'>,
+  callerKey: string
+) {
+  const { sessionId, provider: agent, codexProviderId } = record
+  return {
+    ...first,
+    ...(codexProviderId ? { targetSelection: { agent, codexProviderId } } : {}),
+    payloadFingerprint: agentSessionSendBodyFingerprint(sessionId, first.body),
+    ...(callerKey.startsWith('bot:')
+      ? { origin: 'host' as const }
+      : { origin: 'client' as const, source: { kind: 'user' as const } }),
+    ...(first.selection === undefined ? openingMessageOptions(record.options) : {})
+  }
 }

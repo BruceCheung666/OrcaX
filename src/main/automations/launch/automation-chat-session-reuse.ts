@@ -1,3 +1,5 @@
+import { assertAutomationProvider } from '../automation-agent-destination'
+import { CodexProviderError } from '../../../shared/agent-accounts/codex/codex-provider-errors'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRunCompletionObservation } from '../observation/run-completion-watcher'
@@ -44,6 +46,9 @@ export async function reuseAutomationChat(
       continue
     }
     seen.add(id)
+    if (previous.codexProviderId !== automation.codexProviderId) {
+      continue
+    }
     const target: AutomationChatAgentLaunch = {
       // The caller only attempts Chat reuse for a stable workspace.
       workspaceId: automation.workspaceId!,
@@ -72,6 +77,7 @@ export async function reuseAutomationChat(
       }
       if (
         current.provider !== automation.agentId ||
+        current.codexProviderId !== automation.codexProviderId ||
         // Either drive-separator spelling names the same workspace.
         !automation.workspaceId ||
         windowsDriveSeparatorKey(current.location.workspaceId) !==
@@ -84,7 +90,18 @@ export async function reuseAutomationChat(
       }
       const operationId = automationRunOperationId(run, 'reuse-send')
       const callerKey = rpcCallerOperationKey(AUTOMATION_AGENT_CALLER)
-      gate.check()
+      const check = () => {
+        gate.check()
+        assertAutomationProvider(runtime, automation)
+        const latest = store.getConversation(id)
+        if (
+          latest?.provider !== automation.agentId ||
+          latest.codexProviderId !== automation.codexProviderId
+        ) {
+          throw new CodexProviderError('unavailable')
+        }
+      }
+      check()
       const sent = await host.send(
         { callerKey },
         {
@@ -96,8 +113,8 @@ export async function reuseAutomationChat(
             body: structuredAgentSessionSendBody(automation.prompt, [])
           }),
           // Asked again once a mutation queued ahead of it lets the send run, and as it commits.
-          beforeRun: gate.check,
-          admitting: gate.check,
+          beforeRun: check,
+          admitting: check,
           admitted: () => gate.accept({ ...target })
         }
       )

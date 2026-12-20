@@ -1,3 +1,4 @@
+import { validAiVaultProviderBinding } from '../../../../../shared/ai-vault/contracts/ai-vault-provider-binding'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { describeClipboardWriteFailure } from '@/lib/clipboard/clipboard-write-failure'
@@ -50,14 +51,25 @@ export function launchSessionForkInWindow(args: {
   readonly worktreeId: string
   readonly executionHostId?: ExecutionHostId
   readonly agent: TuiAgent
+  readonly codexProviderId?: string
   readonly prompt: string
   readonly launchPlatform?: NodeJS.Platform
   readonly activate: boolean
   readonly focusSource?: () => void
 }): { readonly accepted: boolean; readonly completion: Promise<boolean> } {
+  if (!validAiVaultProviderBinding(args.agent, args.codexProviderId)) {
+    toast.error(
+      translate(
+        'aiVault.codexProviderUnavailable',
+        'The original Codex provider is unavailable on this host.'
+      )
+    )
+    return { accepted: false, completion: Promise.resolve(false) }
+  }
   const agentSessionLaunchPlan = planAgentSessionLaunch(useAppStore.getState(), {
     requestId: args.requestId,
     agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     workspace: { kind: 'git-worktree', worktreeId: args.worktreeId },
     ...(args.executionHostId ? { executionHostId: args.executionHostId } : {}),
     prompt: args.prompt,
@@ -65,6 +77,7 @@ export function launchSessionForkInWindow(args: {
   })
   const result = launchAgentInNewTabWithOutcome({
     agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     worktreeId: args.worktreeId,
     prompt: args.prompt,
     promptDelivery: 'draft',

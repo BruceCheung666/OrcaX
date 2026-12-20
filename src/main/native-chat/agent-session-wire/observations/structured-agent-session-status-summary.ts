@@ -47,6 +47,7 @@ export function structuredAgentSessionStatusSummary({
     params: {
       location: AgentSessionConversationView['location']
       provider: AgentSessionConversationView['provider']
+      codexProviderId?: string
     }
     child?: StructuredAgentSessionProviderChild | null
     restartResume?: AgentSessionStatusSummary['restartResume']
@@ -63,6 +64,7 @@ export function structuredAgentSessionStatusSummary({
   now: () => number
 }): AgentSessionStatusSummary {
   const { openAsyncQuestion, ...projected } = state.summary
+  const codexProviderId = record ? record.codexProviderId : session.params.codexProviderId
   const skippedThrough = record?.asyncQuestionsSkippedThrough
   const providerSession = structuredAgentSessionProviderSessionMetadata(record)
   // Acknowledged record options remain authoritative across model switches.
@@ -83,6 +85,7 @@ export function structuredAgentSessionStatusSummary({
     ...(usageLimitContinue ? { usageLimitContinue } : {}),
     workspaceId: session.params.location.workspaceId,
     agent: session.params.provider,
+    ...(codexProviderId ? { codexProviderId } : {}),
     ...(session.child || starting
       ? {
           hostExecutionOwned: true as const,

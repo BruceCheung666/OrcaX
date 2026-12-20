@@ -184,6 +184,8 @@ export abstract class OrcaRuntimeWithPruneMobileSessionTabGroupLayout extends Or
     const mainWrites = this.captureMainOwnership()
     const engineTabs = createLazyRuntimeBrowserEngineSessionTabsReader()
     return {
+      getStructuredConversation: (id) =>
+        getStructuredAgentSessionHost()?.deps?.store?.getConversation(id),
       getRendererStatus: (paneKey) => this.mobileRendererStatus(paneKey),
       tabs: this.tabs,
       leaves: this.leaves,

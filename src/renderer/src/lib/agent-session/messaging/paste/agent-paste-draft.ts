@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { TerminalInputKind } from '../../../../../../shared/terminal/input/terminal-input-kind'
 import { TUI_AGENT_CONFIG } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -81,7 +82,7 @@ export async function pasteDraftWhenAgentReady(args: {
   if (!readiness.ready) {
     // Early readiness bytes may precede this observer; process/title ownership allows best-effort fallback, but Codex may still own a startup dialog or discard provisional input.
     const fallbackReady =
-      agent && agent !== 'codex'
+      agent && !isCodexAgent(agent)
         ? await waitForAgentReady(tabId, agent, { timeoutMs: 1000 })
         : { ready: false }
     if (!fallbackReady.ready || readiness.owner?.isCurrent() === false) {
@@ -139,7 +140,7 @@ export async function pasteDraftToAgentPtyWhenReady(args: {
   }
   if (!readiness.ready) {
     const fallbackReady =
-      agent && agent !== 'codex' ? await waitForAgentOnPty(ptyId, agent, 1000) : false
+      agent && !isCodexAgent(agent) ? await waitForAgentOnPty(ptyId, agent, 1000) : false
     if (!fallbackReady || readiness.owner?.isCurrent() === false) {
       onTimeout?.()
       return false

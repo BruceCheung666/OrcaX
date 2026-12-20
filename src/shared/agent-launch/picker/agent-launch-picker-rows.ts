@@ -59,7 +59,7 @@ export type NewTabAgentMenuRow =
     | { kind: 'chat-unavailable'; agent: TuiAgent; reason: ChatUnavailableReason }
     | { kind: 'cli'; agent: TuiAgent; chat?: true }
     | { kind: 'terminal'; agent: TuiAgent }
-  ) & { executionHostId?: ExecutionHostId }
+  ) & { executionHostId?: ExecutionHostId; codexProviderId?: string }
 
 export function agentMenuRowSupportsChat(row: NewTabAgentMenuRow): boolean {
   return row.kind === 'chat' || (row.kind === 'cli' && row.chat === true)
@@ -79,7 +79,12 @@ export function agentPickerSurfaceReady(
 }
 
 export type NewTabAgentMenuSettings = NativeChatDefaultSettings &
-  Partial<Pick<GlobalSettings, 'defaultTuiAgent' | 'disabledTuiAgents'>>
+  Partial<
+    Pick<
+      GlobalSettings,
+      'defaultTuiAgent' | 'disabledTuiAgents' | 'codexProviders' | 'defaultCodexProviderId'
+    >
+  >
 
 export function buildNewTabAgentMenuRows(args: {
   settings: NewTabAgentMenuSettings | null | undefined

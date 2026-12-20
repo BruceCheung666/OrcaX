@@ -25,6 +25,7 @@ export type AgentLaunchTabPublishRequest = {
   tabId: string
   leafId: string
   launchAgent: TuiAgent
+  codexProviderId?: string
   viewMode: 'terminal' | 'chat'
   placement?: AgentLaunchPlacement
   viewer: AgentLaunchTabViewerRule

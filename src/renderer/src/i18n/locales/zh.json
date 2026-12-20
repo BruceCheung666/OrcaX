@@ -1551,7 +1551,8 @@
       "queueFollowUps": "bot 工作时将后续消息排队",
       "queueFollowUpsDescription": "等待 bot 完成任务。关闭后，它会在下一步读取后续消息。Slack 不受影响。",
       "askAgentSwitch": "切换 bot 的智能体前询问",
-      "askAgentSwitchDescription": "在主聊天中切换智能体也会更改 bot 的默认智能体。"
+      "askAgentSwitchDescription": "在主聊天中切换智能体也会更改 bot 的默认智能体。",
+      "providerModelDescription": "新聊天将使用此供应商。已有聊天和自动化将继续使用各自保存的供应商。"
     },
     "automaticUpdates": {
       "title": "更新方式",
@@ -23248,7 +23249,8 @@
         "hoursMinutesSeconds": "{{hours}} 小时 {{minutes}} 分 {{seconds}} 秒",
         "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒",
         "seconds": "{{seconds}} 秒"
-      }
+      },
+      "codexProviderMissing": "此聊天未绑定有效的 Codex 供应商，无法读取历史记录。"
     },
     "tab": {
       "bar": {
@@ -26450,7 +26452,13 @@
         "agentCannotGenerateDictationCleanup": "智能体“{{agent}}”不支持听写整理，支持的智能体：{{agents}}，或选择“自定义命令”",
         "agentAccountPrepareFailed": "无法为提交信息生成准备所选智能体账户。",
         "branchNameEmptyAfterSanitization": "生成的分支名称在清理后为空。",
-        "dictationReturnedNoText": "{{agent}} 未返回任何文本。"
+        "dictationReturnedNoText": "{{agent}} 未返回任何文本。",
+        "codexProviderUnavailable": "请在执行主机上选择已启用的第三方 Codex 供应商。",
+        "codexProviderWrongHost": "此 Codex 供应商属于其他主机，请为当前仓库重新选择。",
+        "codexProviderArguments": "第三方 Codex 仅可指定模型、推理强度和服务层级。",
+        "codexProviderDirectLaunch": "请在支持第三方 Codex 的主机上直接启动。",
+        "codexProviderLaunchFailed": "无法启动第三方 Codex。请检查执行主机上的供应商设置和 API 密钥。",
+        "codexProviderOptions": "此 Codex 供应商不支持所选模型或选项。"
       },
       "enableSourceControlAi": "请在设置 -> Git 中启用源代码控制 AI",
       "chooseBaseBranch": "请先选择基础分支，再生成",
@@ -26744,7 +26752,8 @@
     "antigravityChatToCli": "聊天 → CLI",
     "errors": {
       "runtimeHostsUnavailable": "运行时主机不可用。"
-    }
+    },
+    "codexProviderUnavailable": "此主机上的原 Codex 供应商不可用。"
   },
   "common": {
     "new": "新建",
@@ -28884,7 +28893,13 @@
     "fewerModels": "收起更多模型",
     "openIn": "打开方式",
     "surfaceChat": "聊天",
-    "surfaceTerminal": "终端"
+    "surfaceTerminal": "终端",
+    "codexProvider": "供应商",
+    "chooseCodexProvider": "选择供应商",
+    "noCodexProviders": "请在此主机的“智能体”设置中添加供应商。",
+    "codexProviderUnavailable": "此供应商不可用，请选择其他供应商。",
+    "codexProviderDefaultRequired": "请在此主机的“智能体”设置中选择默认 Codex 供应商。",
+    "codexProviderHostUpdate": "请更新工作区主机上的 OrcaX 以使用第三方 Codex。"
   },
   "wslMove": {
     "entry": {
@@ -29221,7 +29236,8 @@
       "agentCommandMissing": "自动化智能体未启动；此主机无法运行其命令（{{missingCommandLine}}）。",
       "agentNoResultWithin6h": "{{agent}} 在 6 小时内未返回结果。请先打开聊天，再重新运行。",
       "agentUnconfirmedAfterRestart": "Orca 重启后，{{agent}} 无法确认此次运行。请先打开其工作区，再重新运行。",
-      "agentStoppedReporting": "{{agent}} 已停止上报此次运行的结果。请先打开聊天，再重新运行。"
+      "agentStoppedReporting": "{{agent}} 已停止上报此次运行的结果。请先打开聊天，再重新运行。",
+      "codexProviderUnavailable": "执行主机上原先保存的 Codex 供应商已删除、已停用，或与此自动化任务不匹配。"
     },
     "extraAgentArgs": {
       "errors": {
@@ -29337,6 +29353,10 @@
     "externalManagers": {
       "onThisComputer": "此电脑上的 {{providerLabel}}",
       "cliNotOnPath": "找到了 {{providerLabel}} 任务，但 PATH 中未找到 {{provider}} CLI。"
+    },
+    "codexProvider": {
+      "chooseOnHost": "请在执行主机上选择已启用的 Codex 供应商。",
+      "hostUpdate": "请更新执行主机上的 OrcaX，以使用第三方 Codex。"
     }
   },
   "codeHost": {
@@ -30377,7 +30397,8 @@
         "noAgents": "无智能体",
         "noAgentsAvailable": "没有可用的智能体",
         "pictureLoading": "正在加载图片…",
-        "updateOrca": "更新 Orca"
+        "updateOrca": "更新 Orca",
+        "codexProvider": "请在此主机上选择已启用的 Codex 供应商。"
       },
       "parts": {
         "olderHost": "{{host}} 需要更新 Orca 才能添加技能和计划",
@@ -32051,7 +32072,8 @@
         "agent": "使用 {{agent}} 生成",
         "closeAnytime": "可随时关闭",
         "failedFor": "无法为 {{name}} 生成头像",
-        "needsAgent": "需要登录 Codex 或 Grok。"
+        "needsAgent": "需要登录 Codex 或 Grok。",
+        "chooseAgent": "选择智能体"
       }
     },
     "section": {
@@ -32074,7 +32096,8 @@
       "description": "{{name}} 的主聊天将在 {{agent}} 上重新开始。当前对话会保留在历史记录中",
       "kept": "保留：灵魂、记忆、自动化、连接器",
       "notKept": "不保留：当前对话",
-      "action": "切换到 {{agent}}"
+      "action": "切换到 {{agent}}",
+      "providerDescription": "与 {{name}} 的新聊天将使用 {{agent}}。已有聊天和自动化将继续使用各自保存的供应商。"
     },
     "paused": {
       "banner": "已暂停。在你重新开启之前，不会为你运行任何内容",
@@ -32778,7 +32801,8 @@
     "homeAgentSwitch": {
       "title": "将 {{name}} 切换到 {{agent}}？",
       "action": "切换到 {{agent}}",
-      "body": "此聊天、新聊天和自动化将使用 {{agent}}。其他聊天不会改变。"
+      "body": "此聊天、新聊天和自动化将使用 {{agent}}。其他聊天不会改变。",
+      "providerBody": "当前聊天和新聊天将使用 {{agent}}。其他聊天和已有自动化将继续使用各自保存的供应商。"
     },
     "followUpsChangeNotice": {
       "title": "新变化：机器人会更早读取消息",
@@ -33785,5 +33809,142 @@
   "forms": {
     "required": "此项为必填项。",
     "port": "请输入 1 到 65535 之间的端口号。"
+  },
+  "agents": {
+    "thirdPartyCodex": "第三方 Codex"
+  },
+  "codexProviders": {
+    "envExample": "PROVIDER_API_KEY",
+    "urlExample": "https://api.example.com/v1",
+    "title": "Codex 供应商",
+    "add": "添加供应商",
+    "edit": "编辑",
+    "remove": "移除",
+    "local": "本机",
+    "default": "默认",
+    "makeDefault": "设为默认",
+    "enabled": "启用 {{name}}",
+    "editTitle": "编辑 Codex 供应商",
+    "confirm": "移除 {{name}}？",
+    "removeInfo": "移除后会删除已保存的凭据并停止新的运行。此主机将保留供应商目录和只读历史记录，现有任务仍绑定原供应商。",
+    "empty": "添加支持 Responses API 的供应商，即可使用第三方 Codex。每个供应商在此主机上都有独立的凭据和历史记录。",
+    "host": "凭据和会话保存在 {{host}} 上。请只填写你信任的 Responses API 地址。",
+    "disabled": "请先启用此供应商，再测试连接或导入模型。",
+    "name": "供应商名称",
+    "url": "API 基础地址",
+    "fixed": "如需更换地址，请添加新的供应商，以保护现有会话和凭据。",
+    "byEnv": "从主机环境变量读取 API 密钥",
+    "variable": "环境变量名",
+    "key": "API 密钥",
+    "replace": "已保存密钥，留空可保留原密钥",
+    "secure": "API 密钥，在主机上加密保存",
+    "defaultModel": "默认模型 ID",
+    "models": "模型 ID，每行一个",
+    "import": "导入模型",
+    "sharing": "个人指令和技能",
+    "instructions": "共享我的个人 AGENTS.md",
+    "skills": "共享我的个人技能",
+    "shareWarning": "共享的指令和技能可能会发送给此供应商。会话和凭据仍保持独立。",
+    "providerId": "供应商 ID",
+    "directory": "查看供应商目录",
+    "wait": "正在等待主机响应…",
+    "test": "测试连接",
+    "imported": "已获取 {{count}} 个模型。请核对列表后保存。",
+    "connected": "此模型已成功响应 Responses API 请求。",
+    "keyRequired": "请输入 API 密钥或选择主机环境变量。",
+    "failed": "无法更新 Codex 供应商。",
+    "updateHost": "请重新连接或更新执行主机以管理 Codex 供应商。",
+    "ssh": "请通过 OrcaX Server 连接此主机，以安全地管理供应商。",
+    "capabilities": "推理强度和服务层级",
+    "model": "模型",
+    "effort": "支持的推理强度",
+    "defaultEffort": "默认推理强度",
+    "autoEffort": "使用模型默认值",
+    "tiers": "支持的服务层级",
+    "errors": {
+      "invalidUrl": "请使用 HTTPS 地址或本机回环 HTTP 地址，移除凭据、查询参数和片段。",
+      "invalidId": "Codex 供应商 ID 无效。",
+      "invalidKeyEnv": "请为此供应商的 API 密钥使用专用环境变量。",
+      "invalidSettings": "Codex 供应商设置无效。",
+      "invalidName": "请输入不超过 64 个字符的 Codex 供应商名称。",
+      "invalidModels": "请输入有效且不重复的 Codex 模型 ID。",
+      "invalidCapabilities": "Codex 模型能力设置无效。",
+      "invalidList": "Codex 供应商列表无效。",
+      "duplicate": "Codex 供应商的 ID 和名称必须唯一。",
+      "addressChanged": "如需使用其他 API 基础地址，请添加新的 Codex 供应商。",
+      "invalidDefault": "请选择已启用的 Codex 供应商作为默认值。",
+      "unavailable": "绑定的 Codex 供应商在此主机上不可用或已禁用。",
+      "modelUnavailable": "此 Codex 供应商不支持所选模型。",
+      "invalidKey": "请在执行主机上提供有效的供应商 API 密钥。",
+      "keyConflict": "保存密钥前，请先取消使用 API 密钥环境变量。",
+      "storeUnavailable": "此主机无法使用安全存储，请通过环境变量提供 API 密钥。",
+      "encryptFailed": "无法加密 Codex 供应商的 API 密钥。",
+      "keyMissing": "请在执行主机上为此 Codex 供应商保存 API 密钥。",
+      "decryptFailed": "无法读取已保存的 Codex 供应商密钥，请在此主机上重新保存。",
+      "unsafeResponse": "Codex 供应商的响应存在安全风险。",
+      "relayUnavailable": "无法在此主机上连接 Codex 供应商。",
+      "relayFailed": "向 Codex 供应商发送请求失败。",
+      "invalidRoot": "OrcaX 数据目录无效。",
+      "unsafeDirectory": "Codex 供应商目录存在安全风险。",
+      "unsafeFile": "Codex 供应商文件存在安全风险。",
+      "fileChanged": "读取期间 Codex 供应商文件发生了变化。",
+      "instructionsConflict": "此供应商已有独立的 AGENTS.md。更改共享设置前请先备份。",
+      "instructionsChanged": "启动期间 Codex 供应商指令发生了变化，请重试。",
+      "unexpectedSkills": "此供应商的共享技能目录包含意外文件。",
+      "unsafeSkills": "此供应商的共享技能目录包含意外链接。",
+      "noModels": "Codex 供应商未返回可用的模型 ID。",
+      "keyRejected": "Codex 供应商拒绝了此 API 密钥。",
+      "requestRejected": "Codex 供应商拒绝了请求，请检查 API 基础地址和模型。",
+      "invalidCatalog": "无法读取 Codex 供应商返回的模型列表。",
+      "invalidModel": "请选择有效的 Codex 供应商模型。",
+      "invalidResponse": "Codex 供应商没有返回有效的 Responses API 结果。",
+      "unreachable": "无法访问 Codex 供应商，请检查 API 基础地址和网络连接。",
+      "redirected": "Codex 供应商重定向了请求，请使用最终的 API 基础地址。",
+      "unsafeHome": "Codex 供应商目录中有意外的凭据或链接数据。",
+      "unsafeConfig": "托管的 Codex 供应商配置无效或包含外部集成。",
+      "configChanged": "启动期间 Codex 供应商配置发生了变化，请重试。",
+      "invalidWorkspace": "Codex 供应商的受信任工作区路径无效。",
+      "saveUnavailable": "执行主机无法保存供应商设置。",
+      "stale": "主机上的供应商设置已更改，请重新加载。"
+    },
+    "terminal": {
+      "startFailed": "无法启动独立的 Codex 终端。",
+      "invalidLaunch": "第三方 Codex 的终端启动参数无效。",
+      "differentProvider": "当前终端绑定了其他 Codex 供应商。",
+      "resumeDenied": "无法安全地恢复已保存的第三方 Codex 会话。",
+      "unsupportedHost": "请在支持 Codex 供应商的主机上启动第三方 Codex。",
+      "pluginOverride": "插件无法更改第三方 Codex 的启动设置。",
+      "isolationUnavailable": "此终端主机无法隔离第三方 Codex 的运行环境。",
+      "directLaunchRequired": "请在执行主机的终端中直接启动第三方 Codex。",
+      "missingExecutable": "请在执行主机上安装 Codex 并使用配置的可执行文件。",
+      "unsupportedExecutable": "请安装原生 Codex 可执行文件或受支持的 Node.js 启动脚本。",
+      "isolationCheckFailed": "无法在此主机上验证 Codex 终端的隔离状态。",
+      "unsafeCommand": "请使用 Codex 可执行文件和第三方 Codex 支持的终端选项。",
+      "sessionMismatch": "Codex 命令与已保存的会话不匹配。",
+      "bindingMismatch": "已保存的 Codex 供应商与此终端不匹配。",
+      "missingBinding": "此终端需要原先绑定的 Codex 供应商。",
+      "unexpectedBinding": "只有第三方 Codex 可以选择 Codex 供应商。",
+      "invalidServiceTier": "服务层级设置无效。",
+      "invalidBinding": "Codex 供应商绑定无效。"
+    },
+    "desktop": "请通过 OrcaX 桌面应用管理此主机上的供应商。",
+    "worker": {
+      "unsupported": "请更新执行主机上的 OrcaX，以启动第三方 Codex 工作智能体。",
+      "missing": "请在执行主机上选择已启用的 Codex 供应商，或设置默认供应商。",
+      "selector": "请使用 ID 或唯一名称选择执行主机上已启用的 Codex 供应商。",
+      "mismatch": "此工作智能体需要在同一执行主机上使用原来的 Codex 供应商。",
+      "invalidAgent": "--codex-provider 需配合 --agent codex-third-party 使用，且不能与 --terminal 同时使用。",
+      "model": "请选择当前 Codex 供应商提供的模型。",
+      "effort": "请选择此 Codex 供应商和模型支持的推理强度。",
+      "signIn": "请检查执行主机上的第三方 Codex 供应商凭据。",
+      "unverified": "执行主机未确认所选的 Codex 供应商。",
+      "sourceChanged": "此工作智能体的对话与记录的供应商不再匹配。",
+      "listSummary": "列出工作主机上已启用的第三方 Codex 供应商及其默认模型",
+      "defaultLabel": "默认",
+      "agentHelp": "--agent 接受工作主机上已启用的 Orca 智能体 ID，例如 claude、codex、codex-third-party、copilot、cursor、antigravity、dsh、muse、zcode、opencode 或 opencode2。",
+      "providerHelp": "使用 --agent codex-third-party --codex-provider <ID 或唯一名称> 选择已配置的供应商。使用相同的 --on 参数运行 orca orchestration codex-providers 查看列表。新建时省略供应商将使用执行主机的默认值。重试时必须使用原主机和供应商。使用官方 codex 时请省略 --codex-provider。",
+      "modelHelp": "第三方 Codex 默认使用供应商的模型，也可用 --model 选择其他已配置的模型。请为 --effort 指定所选模型支持的推理强度。",
+      "missingTerminal": "请在 Codex 的 shell_environment_policy 中保留 ORCA_TERMINAL_HANDLE，然后从 OrcaX 使用原供应商重新启动同一智能体。"
+    }
   }
 }

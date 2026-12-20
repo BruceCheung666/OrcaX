@@ -42,11 +42,19 @@ export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGet
       workspace,
       settings: store.getSettings(),
       ports: this.localWorktreeTerminalPorts(
-        { ...activation, terminalImageViewerSupported: input.terminalImageViewerSupported },
+        {
+          ...activation,
+          terminalImageViewerSupported: input.terminalImageViewerSupported,
+          signal: input.signal
+        },
         () => {},
         worktree
       ),
-      wait: (handle, signal) => this.waitForSetupTerminalCompletion(handle, signal),
+      wait: (handle, signal) =>
+        this.waitForSetupTerminalCompletion(
+          handle,
+          input.signal ? AbortSignal.any([input.signal, signal]) : signal
+        ),
       startupBuilders: {
         agent: (agent, prompt, launchPreferences, inputs) =>
           buildWorktreeStartupForAgent({
@@ -74,6 +82,7 @@ export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGet
             draft,
             requestedAgent,
             originalAgent: inputs?.createdWithAgent ?? requestedAgent,
+            codexProviderId: inputs?.codexProviderId,
             agentArgs: inputs?.startupAgentArgs,
             sessionOptions:
               inputs?.startupSessionOptions ??
@@ -101,6 +110,11 @@ export abstract class OrcaRuntimeWithGroupFolderSetup extends OrcaRuntimeWithGet
     }
     return {
       canSpawn: Boolean(this.ptyController?.spawn),
+      waitForSetup: (handle, timeout) =>
+        this.waitForSetupTerminalCompletion(
+          handle,
+          signal ? AbortSignal.any([signal, timeout]) : timeout
+        ),
       provisionInBackground: () => this.shouldProvisionWorktreeInBackground(args.navigation),
       createTerminal: (selector, options) =>
         worktree

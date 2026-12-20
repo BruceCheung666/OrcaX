@@ -1,3 +1,4 @@
+import { automationProviderAvailable } from '../automation-agent-destination'
 import { findAutomationRepo } from '../../../shared/automations/ownership/automation-repo-target'
 import { findProjectHostSetup } from '../../../shared/project/host-setup/project-host-setup-target'
 import type { Store } from '../../persistence/loading-store/store'
@@ -170,8 +171,16 @@ export function resolveAutomationRunTarget(
   automation: Automation,
   options: AutomationRunTargetOptions = {}
 ): AutomationRunTargetResult {
+  if (
+    !automationProviderAvailable(
+      automation.agentId === 'codex-third-party' ? store.getSettings() : {},
+      automation
+    )
+  ) {
+    return { ok: false, ...automationRunFailure('codexProviderUnavailable') }
+  }
   if (automation.bot) {
-    return resolveBotAutomationRunTarget(store, automation.bot)
+    return resolveBotAutomationRunTarget(store, automation.bot, automation)
   }
   const managedHost = managedOrcadHostOf(store, automation)
   if (managedHost) {

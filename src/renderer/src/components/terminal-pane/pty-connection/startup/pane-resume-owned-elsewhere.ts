@@ -21,6 +21,7 @@ function providerSessionLiveInAnotherPane(resume: SleepingAgentSessionRecord): b
     return (
       pane !== null &&
       entry.agentType === resume.agent &&
+      entry.codexProviderId === resume.codexProviderId &&
       agentProviderSessionsEqual(resume.agent, entry.providerSession, resume.providerSession) &&
       stablePaneHasLivePty(
         pane.tabId,
@@ -39,18 +40,22 @@ function providerSessionQueuedInAnotherTab(
   const state = useAppStore.getState()
   const sameSession = (
     agent: string | undefined,
+    codexProviderId: string | undefined,
     providerSession: AgentProviderSessionMetadata | undefined
   ): boolean =>
     agent === resume.agent &&
+    codexProviderId === resume.codexProviderId &&
     agentProviderSessionsEqual(resume.agent, providerSession, resume.providerSession)
   return (
     Object.entries(state.pendingStartupByTabId).some(
       ([tabId, startup]) =>
-        tabId !== ownTabId && sameSession(startup.launchAgent, startup.resumeProviderSession)
+        tabId !== ownTabId &&
+        sameSession(startup.launchAgent, startup.codexProviderId, startup.resumeProviderSession)
     ) ||
     Object.entries(state.automaticAgentResumeClaimsByTabId).some(
       ([tabId, claim]) =>
-        tabId !== ownTabId && sameSession(claim.launchAgent, claim.providerSession)
+        tabId !== ownTabId &&
+        sameSession(claim.launchAgent, claim.codexProviderId, claim.providerSession)
     )
   )
 }

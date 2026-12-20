@@ -86,6 +86,8 @@ const COPY: Record<
   AutomationRunFailureCode,
   (params: MobileAutomationRun['errorParams'], t: Translate) => string | null
 > = {
+  codexProviderUnavailable: (_params, t) =>
+    t('automations.runFailures.codexProviderUnavailable', EN.codexProviderUnavailable),
   noDispatchHost: (_params, t) => t('automations.runFailures.noDispatchHost', EN.noDispatchHost),
   unevaluableSchedule: (_params, t) =>
     t('automations.runFailures.unevaluableSchedule', EN.unevaluableSchedule),

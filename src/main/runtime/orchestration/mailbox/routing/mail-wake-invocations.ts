@@ -1,6 +1,5 @@
-import { agentProviderSessionsEqual } from '../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import { confirmsMailWake, type SleptMailRecord } from './mail-wake-obligation'
+import { confirmsMailWake, sameMailWake, type SleptMailRecord } from './mail-wake-obligation'
 import {
   failOnLaunchedAgentExit,
   LaunchedAgentExitedError,
@@ -60,7 +59,7 @@ export class MailWakeInvocations {
   confirm(record: SleptMailRecord): void {
     const invocation = this.invocations.get(record.mailWake?.attempt?.launchToken ?? '')
     for (const waiter of this.waiters) {
-      if (this.sameObligation(waiter.record, record)) {
+      if (sameMailWake(waiter.record, record)) {
         waiter.finish(true)
       }
     }
@@ -69,18 +68,6 @@ export class MailWakeInvocations {
 
   ended(record: SleptMailRecord): boolean {
     return this.invocations.get(record.mailWake?.attempt?.launchToken ?? '')?.ended === true
-  }
-
-  private sameObligation(a: SleptMailRecord, b: SleptMailRecord): boolean {
-    return (
-      a.paneKey === b.paneKey &&
-      a.worktreeId === b.worktreeId &&
-      a.agent === b.agent &&
-      (a.connectionId ?? null) === (b.connectionId ?? null) &&
-      agentProviderSessionsEqual(a.agent, a.providerSession, b.providerSession) &&
-      a.capturedAt === b.capturedAt &&
-      (!a.mailWake || a.mailWake.id === b.mailWake?.id)
-    )
   }
 
   wait(record: SleptMailRecord, signal: AbortSignal): Promise<boolean> {

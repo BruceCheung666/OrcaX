@@ -16,6 +16,7 @@ const DISPATCH_FIELDS = [
   'worker_state',
   'last_failure',
   'agent',
+  'codex_provider_id',
   'last_report',
   'progress_note',
   'progress_updated_at',

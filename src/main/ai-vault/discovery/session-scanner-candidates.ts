@@ -1,3 +1,9 @@
+import { basename, dirname } from 'node:path'
+import { isCodexProviderId } from '../../../shared/agent-accounts/codex/codex-providers'
+import {
+  agentDestinationKey,
+  isCodexAgent
+} from '../../../shared/agent-launch/catalog/agent-destination'
 import { pairAntigravityTranscriptCandidates } from '../scanners/antigravity/antigravity-transcript-candidates'
 import { readCodexRolloutSessionMetaId } from '../../codex/history/rollouts/codex-rollout-session-meta'
 import {
@@ -27,6 +33,18 @@ export function discoveryFileCandidates(
   files: readonly FileWithMtime[],
   options: AiVaultScanOptions
 ): SessionFileCandidate[] {
+  let codexProviderId: string | undefined
+  if (discovery.agent === 'codex-third-party') {
+    codexProviderId = discovery.orcaJournal
+      ? discovery.codexProviderId
+      : basename(dirname(discovery.rootDir))
+    if (
+      !isCodexProviderId(codexProviderId) ||
+      (!discovery.orcaJournal && !options.codexProviderSessionsDirs?.includes(discovery.rootDir))
+    ) {
+      return []
+    }
+  }
   const codexHome =
     discovery.agent === 'codex' && !discovery.orcaJournal
       ? codexHomeForSessionsDir(
@@ -40,6 +58,7 @@ export function discoveryFileCandidates(
       : undefined
   return files.map((file) => ({
     agent: discovery.agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     file,
     codexHome,
     antigravityHistoryPath:
@@ -91,10 +110,13 @@ export async function sessionCandidatesFromDiscoveries(
   const canonical = new Map<string, SessionFileCandidate[]>()
   const legacy: SessionFileCandidate[] = []
   for (const candidate of physical) {
-    const key = candidate.agent === 'codex' ? canonicalCodexRolloutKey(candidate.file.path) : null
-    if (key === null) {
+    const rollout = isCodexAgent(candidate.agent)
+      ? canonicalCodexRolloutKey(candidate.file.path)
+      : null
+    if (rollout === null) {
       legacy.push(candidate)
     } else {
+      const key = `${agentDestinationKey(candidate.agent, candidate.codexProviderId)}\0${rollout}`
       const group = canonical.get(key)
       if (group) {
         group.push(candidate)

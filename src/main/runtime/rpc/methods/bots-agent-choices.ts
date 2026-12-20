@@ -15,6 +15,11 @@ import {
   readyBotDefaultAgent,
   type BotNewChatAgent
 } from '../../../../shared/bots/bot-agent-choices'
+import {
+  botOfferProviders,
+  type BotOfferProviders
+} from '../../../../shared/bots/bot-offer-providers'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { BotAgent } from '../../../../shared/bot-types'
 import { SHARE_SCOPED } from '../../../../shared/bots/bot-share-rpc-methods'
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
@@ -26,7 +31,7 @@ import {
   detectAgentsOnHost,
   HOST_DEFAULT_AGENT_DETECTION
 } from '../../../preflight/workspace-agent-detection'
-import { defineMethod } from '../core'
+import { defineMethod, InvalidArgumentError } from '../core'
 import { hostDetectionOptions } from './preflight/preflight'
 
 // The first health snapshot probes every agent; past this the answer goes out without it.
@@ -62,6 +67,7 @@ export type HostBotAgentChoices = {
   agents: BotAgent[]
   defaultAgent: BotAgent | undefined
   newChatAgents: BotNewChatAgent[]
+  codexProviderChoices?: BotOfferProviders
   unavailable: ReturnType<typeof botAgentsNotRunnable>
 }
 
@@ -94,6 +100,7 @@ export async function hostBotAgentChoices(
     ...new Set([
       'claude',
       'codex',
+      THIRD_PARTY_CODEX,
       ...(roster?.keys() ?? []),
       ...Object.keys(settings.nativeChatProviders ?? {}).filter((agent) =>
         nativeChatPreferenceFor(settings, agent)
@@ -110,12 +117,21 @@ export async function hostBotAgentChoices(
     includeChatOnlyInstalled: true,
     hostPlatform: process.platform
   })
-  const model = { state: 'settled' as const, rows, detection: { detectedIds } }
+  const model = {
+    state: 'settled' as const,
+    rows,
+    detection: { detectedIds },
+    pickerContext: { settings }
+  }
   const agents = botAgentChoices(model)
+  const newChatAgents = hostNewChatAgents(model)
   return {
     agents,
     defaultAgent: newBotAgent(agents, readyBotDefaultAgent(model, settings.defaultTuiAgent)),
-    newChatAgents: hostNewChatAgents(model),
+    newChatAgents,
+    ...(agents.includes(THIRD_PARTY_CODEX)
+      ? { codexProviderChoices: botOfferProviders(newChatAgents, settings.defaultCodexProviderId) }
+      : {}),
     // Why each bot agent a card asks for can't run here as it is now, for that card; one New bot
     // only offers to install first counts as not installed. Older hosts omit it.
     unavailable: botAgentsNotRunnable(model)
@@ -126,10 +142,14 @@ export async function hostBotAgentChoices(
  *  pick is held to. */
 export async function hostOffersNewChatAgent(
   runtime: OrcaRuntimeService,
-  agent: BotAgent
+  agent: BotAgent,
+  codexProviderId?: string
 ): Promise<boolean> {
   const { newChatAgents } = await hostBotAgentChoices(runtime)
-  return newChatAgents.some((entry) => entry.agent === agent && !entry.unavailable)
+  return newChatAgents.some(
+    (entry) =>
+      entry.agent === agent && entry.codexProviderId === codexProviderId && !entry.unavailable
+  )
 }
 
 export const BOT_AGENT_CHOICES_METHOD = defineMethod({
@@ -137,12 +157,24 @@ export const BOT_AGENT_CHOICES_METHOD = defineMethod({
   permission: 'workspace',
   share: SHARE_SCOPED,
   params: BotAgentChoices,
-  handler: async ({ proposedName }, context) => {
+  handler: async ({ proposedName, on }, context) => {
     const share = botShareScopedView(context)?.['bots.agentChoices']
     if (share) {
       return share(await hostBotAgentChoices(context.runtime))
     }
     const { runtime } = context
+    if (on !== undefined) {
+      if (!proposedName || context.pairedDeviceId !== undefined || context.plugin) {
+        throw new InvalidArgumentError('Remote provider choices require a bot offer on this host.')
+      }
+      const { checkBotOfferDestination } = await import('./bots-create-offer-destination')
+      const remote = await checkBotOfferDestination(runtime, on, proposedName, THIRD_PARTY_CODEX)
+      return {
+        agents: [],
+        providerInstallationId: remote.destination.installationId,
+        codexProviderChoices: remote.codexProviderChoices
+      }
+    }
     if (proposedName === undefined) {
       return hostBotAgentChoices(runtime)
     }

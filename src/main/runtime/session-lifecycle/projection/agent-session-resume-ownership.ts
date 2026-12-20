@@ -114,6 +114,9 @@ export abstract class OrcaRuntimeWithAgentSessionResumeOwnership extends OrcaRun
     if (!record) {
       return undefined
     }
+    if (tab.codexProviderId !== undefined && tab.codexProviderId !== record.codexProviderId) {
+      return {}
+    }
     const vetoed = stored ? {} : undefined
     // Records are unspent here; exclude aliases to prevent duplicate transcript writers.
     const records = this.getWorkspaceSessionForWorktree(worktreeId)?.sleepingAgentSessionsByPaneKey
@@ -123,6 +126,7 @@ export abstract class OrcaRuntimeWithAgentSessionResumeOwnership extends OrcaRun
         other !== record &&
         !aliasSet.has(paneKey) &&
         other.agent === record.agent &&
+        other.codexProviderId === record.codexProviderId &&
         agentProviderSessionsEqual(record.agent, other.providerSession, record.providerSession)
     )
     // Claim before awaits so holder checks decide for this request.
@@ -186,6 +190,7 @@ export abstract class OrcaRuntimeWithAgentSessionResumeOwnership extends OrcaRun
     return (this.getAgentProviderSessionRowsForPaneFn?.(hold.paneKey) ?? []).some(
       (row) =>
         row.paneKey === hold.paneKey &&
+        row.codexProviderId === hold.codexProviderId &&
         agentProviderSessionsEqual(hold.agent, row.providerSession, hold.providerSession) &&
         (row.evidenceObservedAt ?? row.receivedAt) >= hold.claimedAt
     )
@@ -202,6 +207,7 @@ export abstract class OrcaRuntimeWithAgentSessionResumeOwnership extends OrcaRun
         .filter(
           (row) =>
             !row.paneSleep &&
+            row.codexProviderId === session.codexProviderId &&
             row.paneKey !== ownPaneKey &&
             row.paneKey !== legacyOwnPaneKey &&
             agentProviderSessionsEqual(session.agent, row.providerSession, session.providerSession)
@@ -257,7 +263,8 @@ export abstract class OrcaRuntimeWithAgentSessionResumeOwnership extends OrcaRun
           row.providerSession !== undefined &&
           // Judge a hook-read record by the rows it was read from.
           (!fromHookRows || isPaneLocalHookRow(row, record.worktreeId)) &&
-          !agentProviderSessionsEqual(record.agent, row.providerSession, record.providerSession)
+          (row.codexProviderId !== record.codexProviderId ||
+            !agentProviderSessionsEqual(record.agent, row.providerSession, record.providerSession))
       )
     return (
       rowNamesAnother(stablePaneKey) ||

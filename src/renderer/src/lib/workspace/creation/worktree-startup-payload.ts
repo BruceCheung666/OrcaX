@@ -13,6 +13,7 @@ import type { SessionOptionValue } from '../../../../../shared/native-chat/input
 export type AgentStartedTelemetry = EventProps<'agent_started'>
 
 export type FreshWorkspaceAgentLaunch = {
+  codexProviderId?: string
   agentArgs?: string | null
   actionAgentArgs?: string
   sessionOptions?: Readonly<Record<string, SessionOptionValue>>
@@ -32,6 +33,7 @@ export type WorktreeStartupPayload = {
   resumeProviderSession?: AgentProviderSessionMetadata
   launchToken?: string
   launchAgent?: TuiAgent
+  codexProviderId?: string
   draftPrompt?: string
   startupCommandDelivery?: StartupCommandDelivery
   initialAgentStatus?: { agent: TuiAgent; prompt: string }

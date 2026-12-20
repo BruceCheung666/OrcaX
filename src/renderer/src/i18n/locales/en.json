@@ -2376,7 +2376,8 @@
       "askAgentSwitch": "Ask before switching a bot’s agent",
       "askAgentSwitchDescription": "Switching agents in Home Chat also changes the bot’s default agent.",
       "queueFollowUps": "Queue follow-ups while a bot works",
-      "queueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected."
+      "queueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.",
+      "providerModelDescription": "New chats use this provider. Existing chats and automations keep their saved providers."
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
@@ -24465,7 +24466,8 @@
         "seconds": "{{seconds}}s",
         "minutesSeconds": "{{minutes}}m {{seconds}}s",
         "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s"
-      }
+      },
+      "codexProviderMissing": "This chat has no valid Codex provider binding. Its history cannot be read."
     },
     "tab": {
       "bar": {
@@ -26492,7 +26494,13 @@
         "agentCannotGenerateDictationCleanup": "Agent \"{{agent}}\" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command.",
         "agentAccountPrepareFailed": "Failed to prepare the selected agent account for commit message generation.",
         "branchNameEmptyAfterSanitization": "Generated branch name was empty after sanitization.",
-        "dictationReturnedNoText": "{{agent}} returned no text."
+        "dictationReturnedNoText": "{{agent}} returned no text.",
+        "codexProviderUnavailable": "Choose an enabled Third-party Codex provider on the execution host.",
+        "codexProviderWrongHost": "This Codex provider belongs to another host. Choose a provider for this repository.",
+        "codexProviderArguments": "For Third-party Codex, use only the model, reasoning effort and service tier options.",
+        "codexProviderDirectLaunch": "Third-party Codex requires a direct launch on a host with provider support.",
+        "codexProviderLaunchFailed": "Third-party Codex could not start. Check the provider and its API key on the execution host.",
+        "codexProviderOptions": "The selected model or options are unavailable for this Codex provider."
       },
       "enableSourceControlAi": "Enable Source Control AI in Settings -> Git.",
       "chooseBaseBranch": "Choose a base branch before generating.",
@@ -26893,7 +26901,8 @@
     },
     "errors": {
       "runtimeHostsUnavailable": "Runtime hosts are unavailable."
-    }
+    },
+    "codexProviderUnavailable": "The original Codex provider is unavailable on this host."
   },
   "common": {
     "new": "New",
@@ -29329,7 +29338,13 @@
     "openAsTerminal": "Open as terminal",
     "openIn": "Open in",
     "surfaceChat": "Chat",
-    "surfaceTerminal": "Terminal"
+    "surfaceTerminal": "Terminal",
+    "codexProvider": "Provider",
+    "chooseCodexProvider": "Choose a provider",
+    "noCodexProviders": "Set up a provider in Agents settings on this host.",
+    "codexProviderUnavailable": "This provider is unavailable. Choose another provider.",
+    "codexProviderDefaultRequired": "Choose a default Codex provider in Agents settings on this host.",
+    "codexProviderHostUpdate": "Update OrcaX on the workspace host to use Third-party Codex."
   },
   "automations": {
     "externalManagers": {
@@ -29405,7 +29420,8 @@
       "agentCommandMissing": "Automation agent did not start; this host could not run its command ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} did not report a result within 6 hours. Open the chat before running again.",
       "agentUnconfirmedAfterRestart": "{{agent}} could not confirm this run after Orca restarted. Open its workspace before running again.",
-      "agentStoppedReporting": "{{agent}} stopped reporting this run's result. Open the chat before running again."
+      "agentStoppedReporting": "{{agent}} stopped reporting this run's result. Open the chat before running again.",
+      "codexProviderUnavailable": "The saved Codex provider is missing, disabled or no longer matches this automation on the execution host."
     },
     "extraAgentArgs": {
       "errors": {
@@ -29517,7 +29533,11 @@
     "webhooksOff": "Hosted events are unavailable.",
     "webhooksOffScheduled": "Runs only on its schedule. Hosted events are unavailable.",
     "openConnectors": "Open connectors",
-    "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back."
+    "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back.",
+    "codexProvider": {
+      "chooseOnHost": "Choose an enabled Codex provider on the execution host.",
+      "hostUpdate": "Update OrcaX on the execution host to use Third-party Codex."
+    }
   },
   "codeHost": {
     "errors": {
@@ -29997,7 +30017,8 @@
         "noAgents": "No agents",
         "noAgentsAvailable": "No agents available",
         "pictureLoading": "Picture loading…",
-        "updateOrca": "Update Orca"
+        "updateOrca": "Update Orca",
+        "codexProvider": "Choose an enabled Codex provider on this host."
       },
       "parts": {
         "olderHost": "{{host}} needs an Orca update to add skills and schedules",
@@ -30217,7 +30238,8 @@
       "description": "{{name}}'s Home Chat starts fresh on {{agent}}. The current conversation stays in history.",
       "kept": "Kept: soul, memory, automations, connectors",
       "notKept": "Not kept: the current conversation",
-      "action": "Switch to {{agent}}"
+      "action": "Switch to {{agent}}",
+      "providerDescription": "New chats with {{name}} will use {{agent}}. Existing chats and automations keep their saved providers."
     },
     "avatar": {
       "intake": {
@@ -30249,7 +30271,8 @@
         "failed": "{{agent}} couldn't make an image. Try again.",
         "face": "Generate a picture",
         "agent": "Generate with {{agent}}",
-        "needsAgent": "Needs Codex or Grok signed in."
+        "needsAgent": "Needs Codex or Grok signed in.",
+        "chooseAgent": "Choose agent"
       }
     },
     "linear": {
@@ -32877,7 +32900,8 @@
     "homeAgentSwitch": {
       "title": "Switch {{name}} to {{agent}}?",
       "action": "Switch to {{agent}}",
-      "body": "This chat, new chats, and automations will use {{agent}}. Other chats won't change."
+      "body": "This chat, new chats, and automations will use {{agent}}. Other chats won't change.",
+      "providerBody": "This chat and new chats will use {{agent}}. Other chats and existing automations keep their saved providers."
     },
     "chatAgentSwitch": {
       "thisChatOnly": "This chat only",
@@ -33819,5 +33843,142 @@
   "forms": {
     "required": "This field is required.",
     "port": "Enter a port from 1 to 65535."
+  },
+  "agents": {
+    "thirdPartyCodex": "Third-party Codex"
+  },
+  "codexProviders": {
+    "envExample": "PROVIDER_API_KEY",
+    "urlExample": "https://api.example.com/v1",
+    "ssh": "Connect this host through OrcaX Server to manage providers securely.",
+    "capabilities": "Reasoning and service tiers",
+    "model": "Model",
+    "effort": "Supported reasoning levels",
+    "defaultEffort": "Default reasoning level",
+    "autoEffort": "Use model default",
+    "tiers": "Supported service tiers",
+    "keyRequired": "Enter an API key or select a host environment variable.",
+    "imported": "Retrieved {{count}} models. Review the list before saving.",
+    "connected": "This model answered a Responses API request.",
+    "failed": "Could not update Codex providers.",
+    "editTitle": "Edit Codex provider",
+    "add": "Add provider",
+    "host": "Credentials and sessions belong to {{host}}. Only use a Responses API endpoint you trust.",
+    "disabled": "Enable this provider to test the connection or import models.",
+    "name": "Provider name",
+    "url": "API base URL",
+    "fixed": "Add another provider to change the endpoint. This protects existing sessions and credentials.",
+    "byEnv": "Read the API key from a host environment variable",
+    "variable": "Environment variable name",
+    "key": "API key",
+    "replace": "Saved API key · enter to replace",
+    "secure": "API key · stored encrypted on the host",
+    "defaultModel": "Default model ID",
+    "models": "Model IDs, one per line",
+    "import": "Import models",
+    "sharing": "Personal instructions and skills",
+    "instructions": "Share my personal AGENTS.md",
+    "skills": "Share my personal skills",
+    "shareWarning": "Shared instructions and skills may be sent to this provider. Sessions and credentials remain separate.",
+    "providerId": "Provider ID",
+    "directory": "Show provider directory",
+    "wait": "Waiting for the host…",
+    "test": "Test connection",
+    "updateHost": "Reconnect or update the execution host to manage Codex providers.",
+    "title": "Codex providers",
+    "empty": "Add a Responses API provider to use Third-party Codex. Each provider has its own credentials and history on this host.",
+    "enabled": "Enable {{name}}",
+    "default": "Default",
+    "makeDefault": "Set default",
+    "edit": "Edit",
+    "remove": "Remove",
+    "local": "This device",
+    "confirm": "Remove {{name}}?",
+    "removeInfo": "This removes the saved credential and stops new runs. The provider directory and read-only history stay on this host. Existing tasks keep their original binding.",
+    "errors": {
+      "invalidUrl": "Use an HTTPS API base URL or an HTTP loopback URL without credentials, query parameters or fragments.",
+      "invalidId": "Invalid Codex provider ID.",
+      "invalidKeyEnv": "Use a dedicated environment variable for this provider’s API key.",
+      "invalidSettings": "Invalid Codex provider settings.",
+      "invalidName": "Enter a Codex provider name of up to 64 characters.",
+      "invalidModels": "Enter valid, unique Codex model IDs.",
+      "invalidCapabilities": "Invalid Codex model capabilities.",
+      "invalidList": "Invalid Codex provider list.",
+      "duplicate": "Codex provider IDs and names must be unique.",
+      "addressChanged": "Create a new Codex provider to use a different API base URL.",
+      "invalidDefault": "Choose an enabled Codex provider as the default.",
+      "unavailable": "The bound Codex provider is unavailable or disabled on this host.",
+      "modelUnavailable": "The selected model is unavailable for this Codex provider.",
+      "invalidKey": "Provide a valid API key on the Codex provider’s execution host.",
+      "keyConflict": "Remove the API key environment variable before saving a key.",
+      "storeUnavailable": "Secure storage is unavailable on this host. Use an API key environment variable instead.",
+      "encryptFailed": "The Codex provider API key could not be encrypted.",
+      "keyMissing": "Save an API key for this Codex provider on its execution host.",
+      "decryptFailed": "The saved Codex provider key could not be opened. Save it again on this host.",
+      "unsafeResponse": "Unsafe Codex provider response.",
+      "relayUnavailable": "Could not start the Codex provider connection on this host.",
+      "relayFailed": "Codex provider request failed.",
+      "invalidRoot": "Invalid OrcaX data directory.",
+      "unsafeDirectory": "Unsafe Codex provider directory.",
+      "unsafeFile": "Unsafe Codex provider file.",
+      "fileChanged": "The Codex provider file changed while it was being read.",
+      "instructionsConflict": "The Codex provider has its own AGENTS.md. Keep a copy before changing instruction sharing.",
+      "instructionsChanged": "The Codex provider instructions changed during launch. Try again.",
+      "unexpectedSkills": "Unexpected files in the Codex provider’s shared skills directory.",
+      "unsafeSkills": "Unexpected link in the Codex provider’s shared skills directory.",
+      "noModels": "The Codex provider returned no usable model IDs.",
+      "keyRejected": "The Codex provider rejected this API key.",
+      "requestRejected": "The Codex provider refused the request. Check its API base URL and model.",
+      "invalidCatalog": "The Codex provider returned an unreadable model list.",
+      "invalidModel": "Choose a valid Codex provider model.",
+      "invalidResponse": "The Codex provider did not return a valid Responses API result.",
+      "unreachable": "Could not reach the Codex provider. Check its API base URL and connection.",
+      "redirected": "The Codex provider redirected the request. Use the final API base URL.",
+      "unsafeHome": "Unexpected credentials or linked data in the Codex provider directory.",
+      "unsafeConfig": "The managed Codex provider configuration is invalid or contains external integrations.",
+      "configChanged": "The Codex provider configuration changed during launch. Try again.",
+      "invalidWorkspace": "Invalid workspace path for Codex provider trust.",
+      "saveUnavailable": "The execution host cannot save provider settings.",
+      "stale": "This provider changed on the execution host. Reload its settings."
+    },
+    "terminal": {
+      "startFailed": "Unable to start the isolated Codex terminal.",
+      "invalidLaunch": "Invalid Third-party Codex terminal launch.",
+      "differentProvider": "The running terminal belongs to a different Codex provider.",
+      "resumeDenied": "The saved Third-party Codex session cannot be safely resumed.",
+      "unsupportedHost": "Launch Third-party Codex on a host with Codex provider support.",
+      "pluginOverride": "Plugins cannot change a Third-party Codex launch.",
+      "isolationUnavailable": "This terminal host cannot isolate a Third-party Codex launch.",
+      "directLaunchRequired": "Third-party Codex needs a direct terminal launch on its execution host.",
+      "missingExecutable": "Install Codex on the execution host and use its configured executable.",
+      "unsupportedExecutable": "Install a native Codex executable or a supported Node.js shim.",
+      "isolationCheckFailed": "Unable to verify Codex terminal isolation on this host.",
+      "unsafeCommand": "Use the Codex executable and supported terminal options for Third-party Codex.",
+      "sessionMismatch": "The Codex command does not match the saved session.",
+      "bindingMismatch": "The saved Codex provider does not match this terminal.",
+      "missingBinding": "This terminal requires its original Codex provider.",
+      "unexpectedBinding": "Only Third-party Codex accepts a Codex provider.",
+      "invalidServiceTier": "Invalid service tier preference",
+      "invalidBinding": "Invalid Codex provider binding"
+    },
+    "desktop": "Manage providers on this host from the OrcaX desktop app.",
+    "worker": {
+      "unsupported": "Update OrcaX on the execution host to start a Third-party Codex worker.",
+      "missing": "Choose an enabled Codex provider or set a default on the execution host.",
+      "selector": "Select an enabled Codex provider by ID or unique name on the execution host.",
+      "mismatch": "This worker requires its original Codex provider on the same execution host.",
+      "invalidAgent": "--codex-provider requires --agent codex-third-party and cannot be used with --terminal.",
+      "model": "Choose a model offered by the selected Codex provider.",
+      "effort": "Choose a reasoning effort supported by this Codex provider and model.",
+      "signIn": "Check the Third-party Codex provider credentials on the execution host.",
+      "unverified": "The execution host did not confirm the requested Codex provider.",
+      "sourceChanged": "The worker conversation no longer matches its recorded provider.",
+      "listSummary": "List enabled Third-party Codex providers and their default models on the worker host",
+      "defaultLabel": "default",
+      "agentHelp": "--agent takes an Orca agent id enabled on the worker server, such as claude, codex, codex-third-party, copilot, cursor, antigravity, dsh, muse, zcode, opencode, or opencode2.",
+      "providerHelp": "Use --agent codex-third-party --codex-provider <id-or-unique-name> for a configured provider. Run orca orchestration codex-providers with the same --on to list providers. A new worker with no selector uses the execution host’s default. A retry requires its original host and provider. Omit --codex-provider for official codex.",
+      "modelHelp": "Third-party Codex uses the provider’s model unless --model selects another configured model. --effort must be supported by that model.",
+      "missingTerminal": "Keep ORCA_TERMINAL_HANDLE in the Codex shell_environment_policy and relaunch the same agent and provider from OrcaX."
+    }
   }
 }

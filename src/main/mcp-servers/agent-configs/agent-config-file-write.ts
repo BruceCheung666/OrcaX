@@ -73,7 +73,7 @@ async function assertHardLinks(target: string): Promise<void> {
 
 // One read or publish of a config at a time in this process, so none sees it while it's held.
 const configQueues = new Map<string, Promise<void>>()
-const oneAtATime = <T>(target: string, run: () => Promise<T>): Promise<T> =>
+export const serializeConfigAccess = <T>(target: string, run: () => Promise<T>): Promise<T> =>
   runKeyedSerializedOperation(configQueues, target, run)
 
 /** The file's text (BOM kept), or null when it is definitely absent. */
@@ -82,7 +82,7 @@ export async function readAgentConfigText(
   { recoverHeld = true }: { recoverHeld?: boolean } = {}
 ): Promise<string | null> {
   const target = await publishedPath(path)
-  return oneAtATime(target, async () => {
+  return serializeConfigAccess(target, async () => {
     for (let attempt = 0; ; attempt++) {
       try {
         return await readFile(path, 'utf8')
@@ -130,9 +130,9 @@ export async function readAgentConfigBackupText(path: string): Promise<string | 
 /**
  * Runs `publish` with the config at `target` held aside, once its bytes are still `computedFrom`;
  * false when they aren't (put back) or when a newer file took the name meanwhile (it stays).
- * Caller must hold `oneAtATime(target)`.
+ * Caller must hold `serializeConfigAccess(target)`.
  */
-async function withConfigHeldUnlocked(
+export async function withConfigHeldUnlocked(
   target: string,
   computedFrom: string,
   publish: () => Promise<boolean>
@@ -161,7 +161,7 @@ async function withConfigHeldUnlocked(
   }
 }
 
-/** Caller must hold `oneAtATime(target)`. */
+/** Caller must hold `serializeConfigAccess(target)`. */
 async function writeAgentConfigIfUnchangedUnlocked(
   target: string,
   contents: string,
@@ -226,7 +226,7 @@ export async function writeAgentConfigIfUnchanged(
   computedFrom: string
 ): Promise<boolean> {
   const target = await publishedPath(path)
-  return oneAtATime(target, () =>
+  return serializeConfigAccess(target, () =>
     writeAgentConfigIfUnchangedUnlocked(target, contents, computedFrom)
   )
 }
@@ -262,7 +262,7 @@ async function createAgentConfigWithoutLink(target: string, contents: string): P
  */
 export async function createAgentConfig(path: string, contents: string): Promise<boolean> {
   const target = await publishedPath(path)
-  return oneAtATime(target, async () => {
+  return serializeConfigAccess(target, async () => {
     const temp = `${target}.${randomUUID()}.tmp`
     try {
       // Agent configs can hold tokens.
@@ -303,7 +303,7 @@ export async function removeAgentConfigIfUnchanged(
 ): Promise<boolean> {
   const target = await publishedPath(path)
   const targetHeld = heldPathForTarget(held, path, target)
-  return oneAtATime(target, async () => {
+  return serializeConfigAccess(target, async () => {
     await recoverStaleHeldConfigs(target)
     await restoreHeldAgentConfigAt(targetHeld, target)
     const probe = `${target}.${randomUUID()}.link-probe`
@@ -356,7 +356,7 @@ export async function removeAgentConfigIfUnchanged(
 export async function restoreHeldAgentConfig(held: string, path: string): Promise<void> {
   const target = await publishedPath(path)
   const targetHeld = heldPathForTarget(held, path, target)
-  await oneAtATime(target, async () => {
+  await serializeConfigAccess(target, async () => {
     await restoreHeldAgentConfigAt(targetHeld, target)
     if (targetHeld !== held) {
       await restoreHeldAgentConfigAt(held, target)

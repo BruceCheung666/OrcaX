@@ -1,3 +1,6 @@
+import { codexProviderPlanEnv } from './codex-provider-plan-env'
+import { isCodexAgent } from '../catalog/agent-destination'
+import { pinnedCodexProviderId } from './codex-provider-destination'
 import { withFreshOmpLaunch, isFreshOmpLaunchCommand } from './omp-fresh-launch'
 import { withOmpDraftCleanup } from './omp-draft-launch'
 import '../../agent-status/process/shell-process-detection'
@@ -24,6 +27,7 @@ import { appliedSessionOptionProps, buildFlagPromptStartupPlan } from './flag-pr
 
 export type AgentStartupPlan = {
   agent: TuiAgent
+  codexProviderId?: string
   launchCommand: string
   expectedProcess: string
   followupPrompt: string | null
@@ -38,6 +42,7 @@ export type AgentStartupPlan = {
 
 type AgentStartupPlanArgs = {
   agent: TuiAgent
+  codexProviderId?: string
   prompt: string
   cmdOverrides: Partial<Record<TuiAgent, string>>
   platform: NodeJS.Platform
@@ -54,7 +59,12 @@ type AgentStartupPlanArgs = {
 }
 
 export function buildAgentStartupPlan(args: AgentStartupPlanArgs): AgentStartupPlan | null {
-  return withPlanPowerShellCallOperator(planAgentStartup(args), args.shell)
+  const codexProviderId = pinnedCodexProviderId(args.agent, args.codexProviderId)
+  if (codexProviderId && args.agentEnv) {
+    args = { ...args, agentEnv: codexProviderPlanEnv(args.agentEnv) }
+  }
+  const plan = withPlanPowerShellCallOperator(planAgentStartup(args), args.shell)
+  return plan && codexProviderId ? { ...plan, codexProviderId } : plan
 }
 
 function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
@@ -133,7 +143,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
       followupPrompt: null,
       launchConfig,
       ...appliedSessionOptionProps(baseCommand.appliedSessionOptions),
-      ...(agent === 'codex' ? { startupCommandDelivery: 'shell-ready' as const } : {}),
+      ...(isCodexAgent(agent) ? { startupCommandDelivery: 'shell-ready' as const } : {}),
       ...(agentEnv ? { env: { ...agentEnv } } : {})
     }
   }
@@ -218,6 +228,7 @@ export function agentPromptRidesLaunchCommand(agent: TuiAgent): boolean {
 
 export type AgentDraftLaunchPlan = {
   agent: TuiAgent
+  codexProviderId?: string
   launchCommand: string
   expectedProcess: string
   launchConfig: SleepingAgentLaunchConfig
@@ -228,6 +239,7 @@ export type AgentDraftLaunchPlan = {
 
 export function buildAgentDraftLaunchPlan(args: {
   agent: TuiAgent
+  codexProviderId?: string
   draft: string
   cmdOverrides: Partial<Record<TuiAgent, string>>
   platform: NodeJS.Platform
@@ -239,6 +251,10 @@ export function buildAgentDraftLaunchPlan(args: {
   isRemote?: boolean
 }): AgentDraftLaunchPlan | null {
   const { agent, draft, cmdOverrides, platform } = args
+  const codexProviderId = pinnedCodexProviderId(agent, args.codexProviderId)
+  if (codexProviderId && args.agentEnv) {
+    args = { ...args, agentEnv: codexProviderPlanEnv(args.agentEnv) }
+  }
   const shell = resolveStartupShell(platform, args.shell)
   const config = TUI_AGENT_CONFIG[agent]
   const trimmed = draft.trim()
@@ -278,7 +294,7 @@ export function buildAgentDraftLaunchPlan(args: {
       launchConfig,
       ...appliedSessionOptionProps(baseCommand.appliedSessionOptions),
       // Why: native draft flags carry user text on argv and must survive rc-file startup.
-      ...(agent === 'codex' ? { startupCommandDelivery: 'shell-ready' as const } : {}),
+      ...(isCodexAgent(agent) ? { startupCommandDelivery: 'shell-ready' as const } : {}),
       ...(args.agentEnv ? { env: { ...args.agentEnv } } : {})
     }
   } else if (config.draftPromptEnvVar) {
@@ -306,5 +322,5 @@ export function buildAgentDraftLaunchPlan(args: {
   ) {
     return null
   }
-  return launchPlan
+  return codexProviderId ? { ...launchPlan, codexProviderId } : launchPlan
 }

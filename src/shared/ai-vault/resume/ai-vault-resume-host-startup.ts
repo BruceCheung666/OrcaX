@@ -58,6 +58,7 @@ export function buildAiVaultRemoteResumeStartup(
     !session.resumeCommand ||
     isAntigravityReferenceSession(session) ||
     session.agent === 'omp' ||
+    session.agent === 'codex-third-party' ||
     (session.agent === 'codex' && session.codexHome === null) ||
     commandOverride?.trim()
   ) {

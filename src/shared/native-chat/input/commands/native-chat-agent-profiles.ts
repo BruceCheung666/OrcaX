@@ -44,6 +44,13 @@ const OPENCODE_PROFILE: NativeChatAgentProfile = {
 // because the agent reports its own skills at rest or cannot invoke them from the chat.
 const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile | null> &
   Partial<Record<AgentType, NativeChatAgentProfile | null>> = {
+  'codex-third-party': {
+    skillPrefix: '$',
+    skillSourceOwner: 'codex-third-party',
+    skipsSharedSkillFolders: true,
+    readsProjectSkillFoldersOf: ['codex'],
+    textDrivenCommands: ['goal']
+  },
   codex: {
     skillPrefix: '$',
     skillSourceOwner: 'codex',
@@ -181,7 +188,10 @@ export function readsSkillSource(
   skill: Pick<DiscoveredSkill, 'sourceKind'>
 ): boolean {
   if (source.owner === null) {
-    return profile.skipsSharedSkillFolders !== true
+    return (
+      profile.skipsSharedSkillFolders !== true ||
+      (profile.skillSourceOwner === 'codex-third-party' && source.sourceKind === 'repo')
+    )
   }
   if (source.owner === profile.skillSourceOwner) {
     return source.readers !== 'borrowers'

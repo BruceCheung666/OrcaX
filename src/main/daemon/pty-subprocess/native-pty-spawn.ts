@@ -51,6 +51,7 @@ export async function spawnNativeDaemonPty(args: {
   shellArgs: string[]
   spawnCwd: string
   env: Record<string, string>
+  directProgram?: boolean
   cols: number
   rows: number
   cell?: PtyCellSize
@@ -71,14 +72,18 @@ export async function spawnNativeDaemonPty(args: {
     args.signal?.throwIfAborted()
     args.assertCreateAllowed?.()
     assertWslDistroAllowed(shellPath, shellArgs)
-    const tcc = wrapShellSpawnForMacosTccAttribution(shellPath, shellArgs, args.env)
+    const tcc = args.directProgram
+      ? { file: shellPath, args: shellArgs }
+      : wrapShellSpawnForMacosTccAttribution(shellPath, shellArgs, args.env)
     // Establish the host job before any host launch so Windows hosts inherit kill-on-close membership.
     if (process.platform === 'win32') {
       assignHostProcessToKillOnCloseJob()
     }
     // Connect/launch the terminal host before wrapping so Linux terminal scopes bind to its slice.
     const preparedRustHost = await prepareUnifiedPtyHost(args.signal)
-    const wrapped = wrapPtySpawnInTerminalScope(tcc.file, tcc.args, args.env)
+    const wrapped = args.directProgram
+      ? { ...tcc, env: args.env }
+      : wrapPtySpawnInTerminalScope(tcc.file, tcc.args, args.env)
     args.signal?.throwIfAborted()
     args.assertCreateAllowed?.()
     const attempt = Promise.withResolvers<PtyCreationDisposition>()
@@ -160,7 +165,7 @@ export async function spawnNativeDaemonPty(args: {
     // A returned predecessor stays owned until exit, including failed observer/startup setup.
     await unpublishedOwner?.recover()
     args.signal?.throwIfAborted()
-    if (process.platform !== 'win32') {
+    if (args.directProgram || process.platform !== 'win32') {
       throw primaryErr
     }
     for (const attempt of args.windowsFallbackAttempts.slice(1)) {

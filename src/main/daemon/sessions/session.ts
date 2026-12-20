@@ -37,6 +37,7 @@ export class Session extends SessionProcessInspection {
   readonly incarnationId: string
   readonly terminalHandle: string | null
   readonly launchAgent: TuiAgent | null
+  readonly codexProviderId?: string
   readonly wslDistro: string | null
   readonly ownerBackend?: SessionOptions['ownerBackend']
   private _state: SessionState = 'running'
@@ -61,6 +62,7 @@ export class Session extends SessionProcessInspection {
     this.incarnationId = opts.incarnationId ?? randomUUID()
     this.terminalHandle = opts.terminalHandle ?? null
     this.launchAgent = opts.launchAgent ?? null
+    this.codexProviderId = opts.codexProviderId
     this.wslDistro = opts.wslDistro ?? null
     this.wslShellExit = this.wslDistro ? new WslShellExitMarkerScanner() : null
     this.ownerBackend = opts.ownerBackend

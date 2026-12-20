@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { structuredLaunchSeedOptions } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
@@ -55,7 +56,8 @@ export abstract class OrcaRuntimeWithStructuredResumeFolderCheck extends Structu
   async assertStructuredAdoptionFolder(
     worktreeSelector: string,
     agent: StructuredAgentId,
-    providerSessionId: string
+    providerSessionId: string,
+    codexProviderId?: string
   ): Promise<void> {
     if (!adoptionChecksFolder(agent)) {
       return
@@ -63,7 +65,8 @@ export abstract class OrcaRuntimeWithStructuredResumeFolderCheck extends Structu
     const found = await this.findStructuredResumeTranscript(
       worktreeSelector,
       agent,
-      providerSessionId
+      providerSessionId,
+      codexProviderId
     ).catch(() => null)
     if (found) {
       await resolveAdoptedTranscriptFolder({
@@ -77,18 +80,23 @@ export abstract class OrcaRuntimeWithStructuredResumeFolderCheck extends Structu
   private async findStructuredResumeTranscript(
     worktreeSelector: string,
     agent: StructuredAgentId,
-    providerSessionId: string
+    providerSessionId: string,
+    codexProviderId?: string
   ): Promise<{ transcriptPath: string; workspaceCwd: string } | null> {
     const transcriptImport = structuredAgentRuntimeMetadata(agent)?.transcriptImport
     const resolveAccountHome = this.structuredAgentAccountHomeResolver(
       agent,
       worktreeSelector,
-      'launch'
+      'launch',
+      undefined,
+      codexProviderId
     )
     if (!transcriptImport || !resolveAccountHome) {
       return null
     }
-    await this.accounts.prepareHostAgentLaunch(agent)
+    if (agent !== THIRD_PARTY_CODEX) {
+      await this.accounts.prepareHostAgentLaunch(agent)
+    }
     const settings = this.requireStore().getSettings()
     const launchEnv = this.structuredAgentLaunchEnv(agent, settings)
     const location = await this.resolveStructuredAgentSessionLocation(worktreeSelector)

@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
 // Agent and model: the agents this bot's computer can run; switching asks first
 // because it changes the bot's Home Chat and default agent for new work.
 import { useState, type ReactNode } from 'react'
@@ -40,15 +41,24 @@ export function MobileBotAgentPage(props: {
   banner: ReactNode
   onBack: { label: string; onPress: () => void }
   /** Saves the new agent; its old launch belongs to the old agent, so it goes too. */
-  onSwitch: (agent: BotAgent) => Promise<void>
+  onSwitch: (agent: BotAgent, codexProviderId?: string) => Promise<void>
   /** Saves its model and options; null goes back to the chat defaults. */
   onLaunch: (launch: BotLaunch | null) => void
 }) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const { bot } = props
-  const choices = useNewBotAgentChoices(props.client)?.agents ?? null
-  const [switching, setSwitching] = useState<BotAgent | null>(null)
+  const answer = useNewBotAgentChoices(props.client)
+  const choices = answer?.agents ?? null
+  const providers = answer?.codexProviderChoices?.providers ?? []
+  const label = (agent: string, id?: string) =>
+    [botAgentLabel(agent), providers.find((row) => row.id === id)?.name ?? id]
+      .filter(Boolean)
+      .join(' · ')
+  const [switching, setSwitching] = useState<{ agent: BotAgent; codexProviderId?: string } | null>(
+    null
+  )
+  const [pickingProvider, setPickingProvider] = useState(false)
   const [picking, setPicking] = useState<'model' | 'effort' | null>(null)
   const [legacyToggled, setLegacyToggled] = useState<boolean | null>(null)
   const modelChoices = useBotModelChoices(props.client, props.online, bot)
@@ -57,9 +67,10 @@ export function MobileBotAgentPage(props: {
     setLegacyToggled(null)
   }
   useBackClaim(
-    picking || switching
+    picking || switching || pickingProvider
       ? () => {
           closePicking()
+          setPickingProvider(false)
           setSwitching(null)
           return true
         }
@@ -150,18 +161,59 @@ export function MobileBotAgentPage(props: {
       )
     }
     if (switching) {
-      const agent = botAgentLabel(switching)
+      const agent = label(switching.agent, switching.codexProviderId)
       return (
         <ConfirmContent
           title={t('bots.agentSwitch.title', 'Switch {{name}} to {{agent}}?', {
             name: bot.name,
             agent
           })}
-          details={<AgentSwitchDetails agent={switching} />}
+          details={<AgentSwitchDetails agent={switching.agent} />}
           confirmLabel={t('bots.agentSwitch.action', 'Switch to {{agent}}', { agent })}
           onCancel={() => setSwitching(null)}
-          onConfirm={() => void props.onSwitch(switching)}
+          onConfirm={() => void props.onSwitch(switching.agent, switching.codexProviderId)}
         />
+      )
+    }
+    if (pickingProvider) {
+      return (
+        <>
+          <SheetHeader
+            title={t('agents.codexProvider.title', 'Codex provider')}
+            onBack={{
+              label: t('agents.codexProvider.back', 'Back to agents'),
+              onPress: () => setPickingProvider(false)
+            }}
+          />
+          <SettingsSection
+            first
+            radioGroup
+            footer={
+              providers.length
+                ? undefined
+                : t(
+                    'agents.codexProvider.manage',
+                    'Manage Codex providers in Settings → Agents on this host’s desktop.'
+                  )
+            }
+          >
+            {providers.map(({ id, name }) => (
+              <CheckRow
+                key={id}
+                label={name}
+                radio
+                checked={bot.codexProviderId === id}
+                disabled={props.disabled}
+                onPress={() => {
+                  setPickingProvider(false)
+                  if (id !== bot.codexProviderId) {
+                    setSwitching({ agent: THIRD_PARTY_CODEX, codexProviderId: id })
+                  }
+                }}
+              />
+            ))}
+          </SettingsSection>
+        </>
       )
     }
     // The current agent stays listed while the computer answers, and if it no longer offers it.
@@ -181,13 +233,15 @@ export function MobileBotAgentPage(props: {
           {agents.map((agent) => (
             <CheckRow
               key={agent}
-              label={botAgentLabel(agent)}
+              label={label(agent, agent === bot.agent ? bot.codexProviderId : undefined)}
               radio
               checked={agent === bot.agent}
               disabled={props.disabled}
               onPress={() => {
-                if (agent !== bot.agent) {
-                  setSwitching(agent)
+                if (agent === THIRD_PARTY_CODEX) {
+                  setPickingProvider(true)
+                } else if (agent !== bot.agent) {
+                  setSwitching({ agent })
                 }
               }}
             />
@@ -195,7 +249,7 @@ export function MobileBotAgentPage(props: {
         </SettingsSection>
         {modelChoices && modelChoices.models.length > 0 ? (
           <SettingsSection
-            title={botAgentLabel(bot.agent)}
+            title={label(bot.agent, bot.codexProviderId)}
             footer={
               bot.launch
                 ? undefined
@@ -236,8 +290,8 @@ export function MobileBotAgentPage(props: {
   }
   return (
     <PushLevels
-      level={picking && modelChoices ? picking : 'agent'}
-      depth={picking && modelChoices ? 1 : 0}
+      level={pickingProvider ? 'provider' : picking && modelChoices ? picking : 'agent'}
+      depth={pickingProvider || (picking && modelChoices) ? 1 : 0}
     >
       {levelNode()}
     </PushLevels>

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import * as files from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -206,7 +206,7 @@ posixIt('checks FIFO, nonlocal and missing local config targets', async () => {
   symlinkSync('//wsl.localhost/Ubuntu/config.toml', join(home, 'indirect'))
   symlinkSync('indirect', config)
   expect((await lookup()).status).toBe('unsupported')
-  rmSync(config)
+  unlinkSync(config)
   symlinkSync('missing-config', config)
   createDb(temp, `/sessions/${hint}`).close()
   expect((await lookup(temp)).status).toBe('found')
@@ -374,7 +374,7 @@ posixIt('follows lower indexed homes for dangling links inside sessions', async 
   symlinkSync(join(temp, 'missing'), candidate)
   await catchUpCodexGoneRun(input)
   expect(await journal.reads.usageLimitCut()).toBeNull()
-  rmSync(candidate)
+  unlinkSync(candidate)
   symlinkSync('missing', candidate)
   await catchUpCodexGoneRun(input)
   expect(await journal.reads.usageLimitCut()).toMatchObject({ turnEndedAt: failedAt })

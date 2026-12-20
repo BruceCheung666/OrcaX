@@ -24,6 +24,7 @@ export async function openMobileAgentHistoryChat(args: {
   }
   const result = await openMobileStructuredSession({
     client: args.client,
+    codexProviderId: session.codexProviderId,
     source: { kind: 'history', structuredSession: session.structuredSession, agent: session.agent },
     current: () => {
       try {

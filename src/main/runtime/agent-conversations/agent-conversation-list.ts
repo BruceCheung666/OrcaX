@@ -40,6 +40,7 @@ export function projectAgentConversationList(
         // A chat's pane key leads with its tab id.
         kind: structuredAgentSessionIdFromTabId(row.paneKey) === null ? 'terminal' : 'chat',
         agent: row.agentType,
+        ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
         state: row.state,
         worktreeId: worktree.worktreeId,
         workspace: worktree.displayName,
@@ -109,6 +110,7 @@ export async function agentConversationPlaces(
             ? (runtime.getTerminalPtyIdForHandle(status.terminalHandle) ?? undefined)
             : undefined,
           agentType: status.agentType ?? null,
+          codexProviderId: status.codexProviderId,
           providerSessionId: status.providerSession?.id
         },
         orchestration,
@@ -120,6 +122,7 @@ export async function agentConversationPlaces(
       orcaSessionId,
       kind: resolved.kind,
       agent: status.agentType ?? null,
+      ...(status.codexProviderId ? { codexProviderId: status.codexProviderId } : {}),
       state: status.state,
       worktreeId,
       ...(runtime.getWorkspaceLabel(worktreeId, hostId) ?? { workspace: worktreeId }),

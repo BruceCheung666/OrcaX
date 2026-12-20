@@ -52,6 +52,7 @@ export function listLiveTerminalHostSessions(
       shellState: session.shellState,
       isAlive: true,
       ...(session.terminalHandle ? { terminalHandle: session.terminalHandle } : {}),
+      ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
       ...(paneKey ? { paneKey } : {}),
       wslDistro: session.wslDistro,
       ...(wslGuestRoot ? { wslGuestRoot } : {}),

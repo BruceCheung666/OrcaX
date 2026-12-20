@@ -91,6 +91,7 @@ export abstract class OrcaRuntimeWithWorktreeSleepResumeRecording extends OrcaRu
             saved.connectionId !== source.connectionId ||
             !sleepingRecordsEquivalentIgnoringCaptureTime(saved, source) ||
             saved.agent !== refused.agent ||
+            saved.codexProviderId !== refused.codexProviderId ||
             !agentProviderSessionsEqual(
               refused.agent,
               saved.providerSession,
@@ -111,6 +112,7 @@ export abstract class OrcaRuntimeWithWorktreeSleepResumeRecording extends OrcaRu
       previous.updatedAt <= refused.expectedStatus.receivedAt &&
       previous.stateStartedAt === refused.expectedStatus.stateStartedAt &&
       previous.agentType === refused.agent &&
+      previous.codexProviderId === refused.codexProviderId &&
       agentProviderSessionsEqual(refused.agent, previous.providerSession, refused.providerSession)
     ) {
       this.previousHookStatusByPaneKey.delete(paneKey)
@@ -169,6 +171,14 @@ export abstract class OrcaRuntimeWithWorktreeSleepResumeRecording extends OrcaRu
   /** Main's word on the Orca launch running in this pane now; the one check every saved note passes. */
   getLaunchStatementForPaneKey: PaneLaunchConfigOf = (paneKey, agent) =>
     launchStatement(this.getPtyRecordForPaneKey(paneKey), agent)
+
+  // The daemon knows a direct Codex PTY's provider even before its launch note is reattached.
+  getCodexProviderIdForPaneKey(paneKey: string): string | undefined {
+    const pty = this.getPtyRecordForPaneKey(paneKey)
+    return pty?.connected && pty.launchAgent === 'codex-third-party'
+      ? pty.codexProviderId
+      : undefined
+  }
 
   /** The same word for a pane whose PTY the caller already resolved. */
   getLaunchStatementForPty(ptyId: string, agent: string | null | undefined) {

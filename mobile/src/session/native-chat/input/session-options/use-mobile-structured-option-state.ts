@@ -32,11 +32,13 @@ export function useMobileStructuredOptionState(args: {
   worktree?: string
   coherentCatalog?: boolean
   agent: string | null
+  codexProviderId?: string
   enabled: boolean
   statusFeed: boolean
   fence: number | null
   optionCatalog: AgentSessionOptionCatalog | null
   sessionId: string | null
+  sessionKey?: string
   turnId: string | null
   unloadedTurnRevisions: number | undefined
 }) {
@@ -85,7 +87,7 @@ export function useMobileStructuredOptionState(args: {
         maxEntries: MAX_RETAINED_CHAT_READERS
       })
   )
-  const chatKey = JSON.stringify([agent, sessionId])
+  const chatKey = JSON.stringify([agent, args.codexProviderId, args.sessionKey ?? sessionId])
   const reader = useMemo(
     () =>
       recomputeOn([agent, optionCatalog], () => {
@@ -139,9 +141,10 @@ export function useMobileStructuredOptionState(args: {
     agent,
     client,
     sessionId,
+    chatKey,
     onRevalidate: reread
   })
-  const contextKey = JSON.stringify([agent, sessionId, newLaunch, worktree, fence, connected])
+  const contextKey = JSON.stringify([chatKey, newLaunch, worktree, fence, connected])
   const contextRef = useRef({ key: contextKey, client })
   useEffect(() => {
     contextRef.current = { key: contextKey, client }
@@ -208,7 +211,7 @@ export function useMobileStructuredOptionState(args: {
   useEffect(
     () =>
       reader.attach({
-        owner: [agent, sessionId, client],
+        owner: [chatKey, client],
         reset: [contextKey, clientGeneration, enabled, optionCatalog],
         sessionId,
         fence,
@@ -235,7 +238,7 @@ export function useMobileStructuredOptionState(args: {
       }),
     [
       reader,
-      agent,
+      chatKey,
       sessionId,
       client,
       controller,

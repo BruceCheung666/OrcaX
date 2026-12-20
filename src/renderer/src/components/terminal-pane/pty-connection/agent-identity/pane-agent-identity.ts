@@ -21,6 +21,7 @@ import {
 
 import {
   paneShouldAnswerOscColorQueries,
+  paneForegroundAgentBinding,
   resolvePaneLaunchAgentCandidate,
   type PaneLaunchAgentPaneSlice
 } from './pane-launch-agent-candidate'
@@ -157,6 +158,7 @@ export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
       session.isForegroundTrackingAllowed(ptyId)
     )
   }
+  const bindForegroundAgent = paneForegroundAgentBinding(session, useAppStore.getState)
   session.paneForegroundAgentTracker = createPaneForegroundAgentTracker({
     getPtyId: () => session.transport.getPtyId(),
     isTrackablePtyId: session.isForegroundTrackingAllowed,
@@ -170,11 +172,14 @@ export function installPaneAgentIdentity(session: ConnectPanePtySession): void {
         : window.api.pty.confirmForegroundProcess(id),
     isRemotePtyId: isRemoteExecutionHostPtyId,
     getExpectedIncarnationId: () => session.remotePtyIncarnationId ?? null,
-    publish: (entry) => useAppStore.getState().setPaneForegroundAgent(session.cacheKey, entry),
+    publish: (entry) =>
+      useAppStore.getState().setPaneForegroundAgent(session.cacheKey, bindForegroundAgent(entry)),
     getPublishedEntry: () => useAppStore.getState().paneForegroundAgentByPaneKey[session.cacheKey],
     // Why lazy: the completion coordinator is installed after this tracker.
     onAgentProcessRead: (process) =>
-      session.agentCompletionCoordinator?.observeForegroundAgentProcess(process),
+      session.agentCompletionCoordinator?.observeForegroundAgentProcess(
+        bindForegroundAgent(process)
+      ),
     onForegroundProcessObserved: (processName) =>
       session.predictiveEcho?.setForegroundProgram(processName),
     hasKnownAgentIdentity: session.paneHasKnownAgentIdentity,

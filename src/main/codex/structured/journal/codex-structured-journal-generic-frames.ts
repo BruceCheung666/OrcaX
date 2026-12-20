@@ -58,7 +58,14 @@ export class CodexJournalGenericFrames {
   constructor(
     private readonly deps: Pick<
       CodexJournalTranslatorDeps,
-      'sink' | 'schedule' | 'coalesceMs' | 'acquisitionId' | 'account' | 'localClock' | 'now'
+      | 'sink'
+      | 'schedule'
+      | 'coalesceMs'
+      | 'acquisitionId'
+      | 'account'
+      | 'thirdParty'
+      | 'localClock'
+      | 'now'
     > & {
       attributionFor: CodexRowAttribution
       stopTurnId?: (threadId: string, providerTurnId: string) => string
@@ -67,6 +74,7 @@ export class CodexJournalGenericFrames {
   ) {
     this.failures = new CodexTurnFailures({
       account: deps.account,
+      thirdParty: deps.thirdParty,
       localClock: deps.localClock === true,
       activeTurn,
       receivedAt: () => this.receiptTime(),

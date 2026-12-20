@@ -89,7 +89,7 @@ export async function saveOrcaAutomation(
     }
   }
 
-  const { edited, scheduleEdited } = draftEdits(draft, draftAtOpen)
+  const { edited, scheduleEdited, agentEdited } = draftEdits(draft, draftAtOpen)
   const targetEdited = !currentAutomation || local.targetEdited
   const timezone = currentAutomation?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
   const { rrule, missedRunGraceMinutes } = buildDraftSchedule(draft, time)
@@ -189,7 +189,7 @@ export async function saveOrcaAutomation(
     ...(edited('name') ? { name: draft.name } : {}),
     ...(edited('prompt') ? { prompt: draft.prompt } : {}),
     ...(edited('precheckCommand') || edited('precheckTimeoutSeconds') ? { precheck } : {}),
-    ...(edited('agentId') ? { agentId: draft.agentId } : {}),
+    ...(agentEdited ? { agentId: draft.agentId, codexProviderId: draft.codexProviderId } : {}),
     ...(!currentAutomation ||
     draft.launchSetupPatch ||
     edited('surface') ||
@@ -222,7 +222,8 @@ export async function saveOrcaAutomation(
     name: currentAutomation ? currentAutomation.name : draft.name,
     prompt: currentAutomation ? currentAutomation.prompt : draft.prompt,
     precheck: currentAutomation ? currentAutomation.precheck : precheck,
-    agentId: currentAutomation ? currentAutomation.agentId : draft.agentId,
+    agentId: currentAutomation?.agentId ?? draft.agentId,
+    codexProviderId: currentAutomation ? currentAutomation.codexProviderId : draft.codexProviderId,
     ...launchSetup,
     runContext: currentAutomation ? currentAutomation.runContext : runContext,
     projectId: currentAutomation ? currentAutomation.projectId : draft.projectId,

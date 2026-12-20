@@ -28,6 +28,7 @@ const worktreeCreateAnswer = lazyZodSchema(() => z.object({ worktree: worktreeRe
 const worktreeShowAnswer = lazyZodSchema(() => z.object({ worktree: worktreeRecord }))
 const agentLaunchAnswer = lazyZodSchema(() =>
   z.object({
+    codexProviderId: z.string().optional(),
     worktreeId: z.string(),
     outcome: z.object({ handle: z.string() })
   })
@@ -119,6 +120,7 @@ export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
       await effect(ctx, 'agent.launch', {
         target: { kind: 'create-worktree', create },
         agent: params.agent,
+        ...(params.codexProviderId ? { codexProviderId: params.codexProviderId } : {}),
         surface: 'terminal',
         presentation: open ? 'focused' : 'background',
         launchSource: 'plugin',
@@ -136,7 +138,11 @@ export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
     const { worktree } = worktreeShowAnswer.parse(
       await call('worktree.show', { worktree: `id:${launched.worktreeId}` })
     )
-    return { workspaceId: listedId(worktree), terminalId: launched.outcome.handle }
+    return {
+      workspaceId: listedId(worktree),
+      terminalId: launched.outcome.handle,
+      ...(launched.codexProviderId ? { codexProviderId: launched.codexProviderId } : {})
+    }
   }),
   ...PLUGIN_AGENT_RESUME_HANDLERS
 } satisfies Record<string, BoundPluginHostMethod>

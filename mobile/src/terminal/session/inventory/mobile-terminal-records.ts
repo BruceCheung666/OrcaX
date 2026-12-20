@@ -33,6 +33,8 @@ export type MobileTerminalSessionTab = Partial<
   leafId?: string
   status?: 'pending-handle' | 'ready'
   terminal: string | null
+  launchAgent?: string | null
+  codexProviderId?: string
   agentStatus?: AgentStatusEntry | null
   nativeChatIdentity?: unknown
   /** Host-provided launch context still parked as an unsent TUI-input draft. */
@@ -75,6 +77,7 @@ type MobileSessionTabLike =
       title?: string
       sessionId?: string
       agent?: string
+      codexProviderId?: string
       forked?: true
       chatStatus?: unknown
       unread?: true
@@ -116,16 +119,11 @@ export function mobileSessionTabsEqual(
   return a.length === b.length && a.every((tab, index) => mobileSessionTabEqual(tab, b[index]))
 }
 
-export function mobileFileTabsReadSameDocument(
-  a: Pick<
-    Extract<MobileSessionTabLike, { type: 'file' }>,
-    'relativePath' | 'diffSource' | 'oldPath'
-  >,
-  b: Pick<
-    Extract<MobileSessionTabLike, { type: 'file' }>,
-    'relativePath' | 'diffSource' | 'oldPath'
-  >
-): boolean {
+type FileTabDocument = Pick<
+  Extract<MobileSessionTabLike, { type: 'file' }>,
+  'relativePath' | 'diffSource' | 'oldPath'
+>
+export function mobileFileTabsReadSameDocument(a: FileTabDocument, b: FileTabDocument): boolean {
   return (
     a.relativePath === b.relativePath && a.diffSource === b.diffSource && a.oldPath === b.oldPath
   )
@@ -152,6 +150,8 @@ function mobileSessionTabEqual(
         a.leafId === b.leafId &&
         a.status === b.status &&
         a.terminal === b.terminal &&
+        a.launchAgent === b.launchAgent &&
+        a.codexProviderId === b.codexProviderId &&
         a.launchDraft === b.launchDraft &&
         a.launchDraftCreatedAt === b.launchDraftCreatedAt &&
         // Names decide whether the title is agent evidence, so a name-only change must re-render.
@@ -202,6 +202,7 @@ function mobileSessionTabEqual(
         b.type === 'agent-session' &&
         a.sessionId === b.sessionId &&
         a.agent === b.agent &&
+        a.codexProviderId === b.codexProviderId &&
         a.forked === b.forked &&
         a.unread === b.unread &&
         JSON.stringify(a.chatStatus ?? null) === JSON.stringify(b.chatStatus ?? null)

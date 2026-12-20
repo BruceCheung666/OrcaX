@@ -1,4 +1,5 @@
 import type { NativeChatMessage } from '../../../../../../../shared/native-chat/native-chat-types'
+import { encodeNativeChatTranscriptIdentity } from '../../../../../../../shared/native-chat/transcript/messages/native-chat-transcript-retention'
 import { boundNativeChatWindow } from '../../../../../../../shared/native-chat/transcript/streaming/native-chat-merge'
 import type { ReadState } from './native-chat-live-session-contract'
 
@@ -16,13 +17,15 @@ export function formatNativeChatSourceKey(args: {
   paneKey: string
   runtimeEnvironmentId?: string | null
   agent: string
+  codexProviderId?: string
   sessionId: string | null
   transcriptPath?: string | null
 }): string {
-  return JSON.stringify([
+  return encodeNativeChatTranscriptIdentity([
     args.paneKey,
     args.runtimeEnvironmentId ?? null,
     args.agent,
+    args.codexProviderId ?? null,
     args.sessionId,
     args.transcriptPath ?? null
   ])

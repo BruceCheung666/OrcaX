@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../shared/agent-launch/catalog/agent-destination'
 // A bot's tools on the host that runs it: kept in its home folder, checked and signed in through its
 // agent's own CLI, under the account its next turn uses.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
@@ -45,32 +46,58 @@ export {
 
 const CLI_TIMEOUT_MS = 60_000
 
-const cliEnv = (cli: BotToolsCli): Record<string, string> =>
-  cli.agent === 'codex' && cli.accountHome ? { ...cli.env, CODEX_HOME: cli.accountHome } : cli.env
+/** Prepare the provider environment only at the point of spawning Codex. */
+async function cliLaunch(cli: BotToolsCli, cwd: string) {
+  if (cli.agent === THIRD_PARTY_CODEX) {
+    const { prepareCodexProviderLaunch } = await import('../codex/providers/codex-provider-runtime')
+    const prepared = await prepareCodexProviderLaunch(
+      cli.providerSettings(),
+      cli.codexProviderId,
+      cli.env,
+      undefined,
+      cwd
+    )
+    return {
+      env: prepared.env,
+      envToDelete: prepared.envToDelete,
+      prefixArgs: [...cli.prefixArgs, ...prepared.args, '-m', prepared.provider.model]
+    }
+  }
+  return {
+    env:
+      cli.agent === 'codex' && cli.accountHome
+        ? { ...cli.env, CODEX_HOME: cli.accountHome }
+        : cli.env,
+    prefixArgs: cli.prefixArgs
+  }
+}
 
-export function runBotToolsCli(cli: BotToolsCli, args: readonly string[], cwd = cli.folder) {
+export async function runBotToolsCli(cli: BotToolsCli, args: readonly string[], cwd = cli.folder) {
+  const { env, prefixArgs } = await cliLaunch(cli, cwd)
   return runProcess({
     program: cli.command,
-    args: [...cli.prefixArgs, ...args],
+    args: [...prefixArgs, ...args],
     cwd,
-    env: cliEnv(cli),
+    env,
     timeoutMs: CLI_TIMEOUT_MS
   })
 }
 
-export function codexSession<T>(
+export async function codexSession<T>(
   cli: BotToolsCli,
   timeoutMs: number,
   body: Parameters<typeof runCodexAppServerSession<T>>[1],
   signal?: AbortSignal
 ): Promise<T> {
+  const { env, envToDelete, prefixArgs } = await cliLaunch(cli, cli.folder)
   return runCodexAppServerSession(
     {
       command: cli.command,
-      args: [...cli.prefixArgs, 'app-server'],
+      args: [...prefixArgs, 'app-server'],
       cwd: cli.folder,
       cliPath: cli.command,
-      env: cliEnv(cli),
+      env,
+      envToDelete,
       timeoutMs,
       treeKillOnFinish: true,
       signal
@@ -120,7 +147,10 @@ export async function botToolProblems(
   }
   const scoped = own.filter((server) => !remote || 'url' in server)
   // Codex runs the owner's stdio server of a taken name instead, even for a tool Orca signs in to.
-  const ownerStdioNames = cli.agent === 'codex' ? await codexStdioToolNames(cli) : new Set<string>()
+  const ownerStdioNames =
+    cli.agent === 'codex' || cli.agent === THIRD_PARTY_CODEX
+      ? await codexStdioToolNames(cli)
+      : new Set<string>()
   // A tool Orca signs in to has its state from Orca's own store; checking it would start it. One
   // whose saved login is lost is known without a check, which would only meet the relay's refusal.
   signal?.throwIfAborted()

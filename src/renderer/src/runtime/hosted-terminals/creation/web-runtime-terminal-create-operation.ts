@@ -1,3 +1,4 @@
+import { assertCodexProviderReceipt } from '../../../../../shared/agent-launch/startup/codex-provider-destination'
 import { buildLegacyAgentCreateTerminalParams } from './web-runtime-legacy-agent-create-params'
 import { buildDefaultTerminalOptions } from '@/lib/pane-manager/pane-terminal-options'
 import { createAgentSessionTerminalOptions } from './agent-launch/agent-session-terminal-options'
@@ -52,7 +53,8 @@ import {
 import { buildPlainCreateTerminalParams } from './web-runtime-plain-terminal-create-params'
 import {
   createAgentSessionTrustWorktreeOptions,
-  agentSessionCreateRequest
+  agentSessionCreateRequest,
+  webTerminalLaunchInputs
 } from './agent-launch/agent-session-create-request'
 
 export async function createWebRuntimeSessionTerminalResult(
@@ -83,13 +85,7 @@ export async function createWebRuntimeSessionTerminalResult(
   let createdTabId: string | undefined
   let createdLeafId: string | undefined
   try {
-    const agent = args.launchAgent ?? args.agent
-    const agentArgsOverride =
-      args.agentArgs !== undefined
-        ? args.agentArgs
-        : args.agentSessionKind === 'resume'
-          ? args.launchConfig?.agentArgs
-          : undefined
+    const { agent, codexProviderId, agentArgsOverride } = webTerminalLaunchInputs(args)
     if (agent) {
       // Paired panes retain the default keyboard advertisement, including on Windows clients.
       const keyboardProtocol = buildDefaultTerminalOptions().vtExtensions?.kittyKeyboard
@@ -117,6 +113,7 @@ export async function createWebRuntimeSessionTerminalResult(
                         kind: 'explicit',
                         worktree: toRuntimeWorktreeSelector(args.worktreeId),
                         agent,
+                        ...(codexProviderId ? { codexProviderId } : {}),
                         providerSession: await agentProviderSessionForHostEnsure(
                           environmentId,
                           args.providerSession!
@@ -134,7 +131,8 @@ export async function createWebRuntimeSessionTerminalResult(
                       },
                       timeoutMs: 15_000
                     })
-                  )
+                  ),
+                  codexProviderId
                 )
             : undefined
           : async () =>
@@ -150,6 +148,7 @@ export async function createWebRuntimeSessionTerminalResult(
                           ...agentSessionCreateRequest({
                             ...args,
                             agent,
+                            codexProviderId,
                             agentArgs: args.agentArgs
                           }),
                           ...(args.cwd ? { startupCwd: args.cwd } : {}),
@@ -159,7 +158,8 @@ export async function createWebRuntimeSessionTerminalResult(
                       ),
                       timeoutMs: 15_000
                     })
-                  )
+                  ),
+                  codexProviderId
                 )
               )
       const resumeHostAuthorityCapability =
@@ -168,6 +168,7 @@ export async function createWebRuntimeSessionTerminalResult(
         terminal: CreatedAgentTerminalIdentity
       }>({
         environmentId,
+        ...(codexProviderId ? { codexProviderId } : {}),
         ...(hostAuthority ? { hostAuthority } : {}),
         ...((resumeHostAuthorityCapability ?? args.agentSessionCreateCapability)
           ? {
@@ -180,7 +181,7 @@ export async function createWebRuntimeSessionTerminalResult(
           const response = await callEnvironment({
             method: 'session.tabs.createTerminal',
             params: buildLegacyAgentCreateTerminalParams(
-              args,
+              { ...args, codexProviderId },
               legacyAgentLaunch,
               args.trustWorktreeId ? await trustOptions(environmentId) : {}
             ),
@@ -189,6 +190,7 @@ export async function createWebRuntimeSessionTerminalResult(
           const legacyCreated = unwrapRuntimeRpcResult(
             response as RuntimeRpcResponse<RuntimeMobileSessionCreateTerminalResult>
           )
+          assertCodexProviderReceipt(codexProviderId, legacyCreated.tab)
           legacyAlreadyPlacedInGroup = true
           return {
             terminal: {

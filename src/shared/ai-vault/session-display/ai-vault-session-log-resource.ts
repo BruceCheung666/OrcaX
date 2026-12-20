@@ -45,6 +45,7 @@ const logFileResolvers = {
   codebuddy: jsonlLog,
   qoder: jsonlLog,
   codex: jsonlLog,
+  'codex-third-party': jsonlLog,
   hermes: () => null,
   pi: jsonlLog,
   omp: jsonlLog,

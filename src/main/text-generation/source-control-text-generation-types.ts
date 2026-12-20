@@ -1,3 +1,4 @@
+import type { SourceControlAiSettingsInput } from '../../shared/source-control/ai/source-control-ai-operation-resolution'
 import type { GenerationArgument } from '../../shared/source-control/ai/generation/generation-argument'
 import type { ProviderChild } from '../provider-process/provider-child'
 import type { ChildProcess } from 'node:child_process'
@@ -57,7 +58,15 @@ export type TextGenerationOperation =
   | 'dictation-cleanup'
 
 export type CommitMessageGenerationTarget =
-  | { kind: 'local'; cwd: string; env?: NodeJS.ProcessEnv; wslDistro?: string; laneId?: string }
+  | {
+      kind: 'local'
+      cwd: string
+      env?: NodeJS.ProcessEnv
+      wslDistro?: string
+      laneId?: string
+      getProviderSettings?: () => SourceControlAiSettingsInput
+      discoveryHostKey?: string
+    }
   | {
       kind: 'remote'
       cwd: string
@@ -134,6 +143,7 @@ export type SpawnSourceControlAgent = (
 ) => SpawnedSourceControlAgentProcess
 
 export type LocalSourceControlPlanInput = {
+  isProviderOutputSafe?: (text: string) => boolean
   plan: CommitMessagePlan<GenerationArgument>
   cwd: string
   env: NodeJS.ProcessEnv | undefined

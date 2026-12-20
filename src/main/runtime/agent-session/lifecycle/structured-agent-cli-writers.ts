@@ -22,7 +22,8 @@ export async function assertCliConversationWritersExited(
   host: CliWriterHost,
   agent: StructuredAgentId,
   providerSessionId: string,
-  closingPaneKeys: readonly string[] = []
+  closingPaneKeys: readonly string[] = [],
+  codexProviderId?: string
 ): Promise<void> {
   const closing = new Set(closingPaneKeys)
   // Only a closing pane needs resolving: with none, no row can be left out.
@@ -39,7 +40,10 @@ export async function assertCliConversationWritersExited(
     (closingPtyIds.size > 0 && closingPtyIds.has(ptyOf?.(row.paneKey) ?? ''))
   // Chosen in one synchronous pass, so pane identity is read at one instant, before any probe waits.
   const candidates = host.rows().flatMap((row) => {
-    if (row.structuredHost || !namesCliConversation(row, agent, providerSessionId)) {
+    if (
+      row.structuredHost ||
+      !namesCliConversation(row, agent, providerSessionId, codexProviderId)
+    ) {
       return []
     }
     const observation = host.observation(row)

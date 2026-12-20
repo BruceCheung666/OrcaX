@@ -70,7 +70,7 @@ export abstract class OrcaRuntimeWithRecoverTerminalPane extends OrcaRuntimeWith
       parsed.leafId,
       pty.ptyId
     )
-    if (!expiredLease) {
+    if (!expiredLease || pty.codexProviderId || pty.launchAgent === 'codex-third-party') {
       // Only an unsuperseded expired relay lease permits recreation; terminated/recycled/superseded ids must not adopt another process.
       throw new Error('terminal_not_recoverable')
     }

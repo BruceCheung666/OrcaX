@@ -22,6 +22,8 @@ import type { AutomationCreateDestinationControl } from './use-automation-create
 import type { AutomationDraft } from './AutomationEditorDialog'
 import type { Bot } from '../../../../../shared/bot-types'
 import { AutomationBotTargetFields } from './AutomationBotTargetFields'
+import { automationCreateHostStableKey } from './automation-create-destination'
+import { botAutomationSetup } from '../../../../../shared/bots/bot-agent-setup'
 import { AutomationBotAgentField } from './AutomationBotAgentField'
 import { AutomationBotEventsField } from './AutomationBotEventsField'
 import { openBotHomeTab } from '@/lib/bot-catalog'
@@ -89,7 +91,6 @@ export function AutomationEditorSettingsSidebar({
 }: AutomationEditorSettingsSidebarProps): React.JSX.Element {
   const t = useTranslate()
   const botTarget = draft.bot
-  // Edit drafts carry no botHostId, so they match by id alone.
   const targetBot = botTarget
     ? (bots.find(
         (entry) =>
@@ -113,12 +114,37 @@ export function AutomationEditorSettingsSidebar({
       },
       // The bot brings its own agent, folder and session.
       agentId: bot.agent,
+      codexProviderId: bot.codexProviderId,
+      codexProviderHostKey: bot.codexProviderId
+        ? (automationCreateHostStableKey(bot.hostId) ?? undefined)
+        : undefined,
+      launchArgumentsInput: undefined,
+      launchPreferences: undefined,
+      launchSetupPatch: undefined,
+      agentArgs: undefined,
       extraAgentArgs: '',
       projectId: '',
       workspaceMode: 'existing',
       workspaceId: '',
       reuseSession: false
     }))
+  }
+  const changeTarget = (bot: NonNullable<AutomationDraft['bot']>): void => {
+    onDraftChange((current) => {
+      if (!targetBot || (bot.runsIn !== 'new' && current.bot?.runsIn === bot.runsIn)) {
+        return { ...current, bot }
+      }
+      const setup = botAutomationSetup(bot, targetBot)
+      return {
+        ...current,
+        bot,
+        agentId: setup.agent,
+        codexProviderId: bot.runsIn === 'new' ? setup.codexProviderId : undefined,
+        codexProviderHostKey: setup.codexProviderId
+          ? (automationCreateHostStableKey(targetBot.hostId) ?? undefined)
+          : undefined
+      }
+    })
   }
   // A saved automation cannot move between a bot and a project, so an edit offers only its own kind.
   const offeredBots = isEditing && !botTarget ? [] : bots
@@ -137,7 +163,17 @@ export function AutomationEditorSettingsSidebar({
         recordedProject={destination?.recordedProject}
         value={draft.projectId}
         onValueChange={(projectId) => {
-          onDraftChange((current) => ({ ...current, bot: null, botHostId: undefined }))
+          onDraftChange((current) =>
+            current.bot
+              ? {
+                  ...current,
+                  bot: null,
+                  botHostId: undefined,
+                  codexProviderId: undefined,
+                  codexProviderHostKey: undefined
+                }
+              : current
+          )
           onProjectChange(projectId)
         }}
         placeholder={
@@ -217,11 +253,12 @@ export function AutomationEditorSettingsSidebar({
               <AutomationBotAgentField
                 target={botTarget}
                 bot={targetBot}
-                onChange={(bot) => onDraftChange((current) => ({ ...current, bot }))}
+                chatProviderId={draft.codexProviderId}
+                onChange={changeTarget}
               />
             ) : null
           }
-          onChange={(bot) => onDraftChange((current) => ({ ...current, bot }))}
+          onChange={changeTarget}
         />
       </aside>
     )

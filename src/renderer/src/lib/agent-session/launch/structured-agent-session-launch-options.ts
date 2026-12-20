@@ -39,6 +39,7 @@ import type { StructuredAgentSessionLaunchIntent } from './structured-agent-sess
 export type StructuredLaunchSelection = {
   /** Agent this launch seed belongs to; prevents applying an outgoing agent's seed after a harness switch. */
   agent?: string
+  codexProviderId?: string
   /** The immutable create seed, until a queried host answer replaces it. */
   seed?: Readonly<Record<string, string>>
   /** Immutable action input, separate from later picker operations. */
@@ -55,6 +56,7 @@ export function initialStructuredLaunchSelection(
   }
   return {
     agent: intent.params.agent,
+    ...(intent.codexProviderId ? { codexProviderId: intent.codexProviderId } : {}),
     seed: intent.seedOptions,
     ...(intent.explicitLaunchOptions ? { explicit: intent.explicitLaunchOptions } : {}),
     ...(intent.target.kind !== 'local' && !intent.seedOptions ? { seedPending: true } : {})
@@ -71,7 +73,8 @@ export const structuredLaunchSelectionController = (state: StructuredLaunchState
     controller = structuredSessionSelectionController(
       state.intent.target,
       state.intent.sessionId,
-      state.intent.agent
+      state.intent.agent,
+      state.intent.codexProviderId
     )
     launchControllers.set(state, controller)
   }

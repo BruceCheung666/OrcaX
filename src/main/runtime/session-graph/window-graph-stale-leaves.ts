@@ -221,6 +221,7 @@ export function createWindowGraphSyncReplyReader(args: {
   mobileSessionResyncWorktrees: ReadonlySet<string>
   isCurrent: () => boolean
   getNativeChatLaunchDraftResolutions: () => readonly {
+    codexProviderId?: string
     tabId: string
     text: string
     createdAt: number
@@ -254,7 +255,12 @@ export function createWindowGraphSyncReplyReader(args: {
       throw new Error('Runtime graph publisher belongs to a superseded renderer generation')
     }
     const nativeChatLaunchDraftResolutions = getNativeChatLaunchDraftResolutions().map(
-      ({ tabId, text, createdAt }) => ({ tabId, text, createdAt })
+      ({ tabId, text, createdAt, codexProviderId }) => ({
+        tabId,
+        text,
+        createdAt,
+        ...(codexProviderId ? { codexProviderId } : {})
+      })
     )
     return {
       ...getStatus(),

@@ -1,4 +1,5 @@
-/** Durable account binding: existing single-directory records or OpenCode's data context. */
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../agent-accounts/codex/codex-providers'
 
 import type { AgentSessionStoredAgent } from '../records/agent-session-stored-agent'
 import type { AgentSessionRecord } from '../agent-session-record'
@@ -23,15 +24,37 @@ export type OpenCodeAgentSessionAccountHome = {
   locator: OpenCodeAccountLocator
 }
 
+export type ThirdPartyCodexAccountHome = {
+  kind: typeof THIRD_PARTY_CODEX
+  codexProviderId: string
+}
+
 export type AgentSessionAccountHome =
   | LegacyAgentSessionAccountHome
   | OpenCodeAgentSessionAccountHome
+  | ThirdPartyCodexAccountHome
+
+export function accountCodexProviderId(
+  home: AgentSessionAccountHome | null | undefined
+): string | undefined {
+  return home && 'kind' in home && home.kind === THIRD_PARTY_CODEX
+    ? home.codexProviderId
+    : undefined
+}
+
+export function accountCodexProviderFields(home: AgentSessionAccountHome | null | undefined): {
+  codexProviderId?: string
+} {
+  const codexProviderId = accountCodexProviderId(home)
+  return codexProviderId ? { codexProviderId } : {}
+}
 
 /** The account `agent` launches under in a chat's location, for the permission mode it runs with. */
 export type SwitchAccountHomeResolver = (
   agent: StructuredAgentId,
   record: AgentSessionRecord,
-  permissionMode?: string
+  permissionMode?: string,
+  codexProviderId?: string
 ) => Promise<AgentSessionAccountHome>
 
 export function isLegacyAgentSessionAccountHome(
@@ -66,6 +89,13 @@ export function agentSessionAccountHomesEqual(
   }
   if (isLegacyAgentSessionAccountHome(right)) {
     return false
+  }
+  if (left.kind === THIRD_PARTY_CODEX || right.kind === THIRD_PARTY_CODEX) {
+    return (
+      left.kind === THIRD_PARTY_CODEX &&
+      right.kind === THIRD_PARTY_CODEX &&
+      left.codexProviderId === right.codexProviderId
+    )
   }
   if (left.locator.kind === 'managed') {
     return (
@@ -182,6 +212,13 @@ export function isAgentSessionAccountHome(value: unknown): value is AgentSession
       ENVIRONMENT_VARIABLE_NAME.test(value.variable) &&
       'path' in value &&
       isBoundedAccountString(value.path, MAX_PATH_LENGTH)
+    )
+  }
+  if (value.kind === THIRD_PARTY_CODEX) {
+    return (
+      'codexProviderId' in value &&
+      isCodexProviderId(value.codexProviderId) &&
+      Object.keys(value).every((key) => key === 'kind' || key === 'codexProviderId')
     )
   }
   if (

@@ -1,3 +1,6 @@
+import type { DirectWorkItemLaunchResult } from '@/lib/workspace/creation/work-item/direct-work-item-setup'
+import type { AgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
+import type { AgentLaunchChoice } from '@/lib/agent-session/launch/routing/agent-menu-selection'
 import type {
   AgentPickerDraft,
   AgentPickerEntry
@@ -13,6 +16,25 @@ import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui
 import type { AgentLaunchSurface } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import type { AgentComboboxSurfaceRows } from '@/components/agent/agent-combobox-surface-items'
 import type { SourceControlAgentActionDeliveryPlanState } from './SourceControlAgentActionDialogForm'
+
+export type SourceControlAgentActionStart = (args: {
+  signal?: AbortSignal
+  onCreateAccepted?: () => void
+  onFailureNotified?: () => void
+  agentLaunchPreferences?: AgentLaunchPreferences
+  agent: TuiAgent
+  codexProviderId?: string
+  commandInput: string
+  /** Omitted when CLI arguments do not apply, so the launch resolves the global setting. */
+  agentArgs?: string
+  actionAgentArgs?: string
+  /** The action's saved choice, on either route. */
+  sessionOptions?: Readonly<Record<string, string>>
+  chatSessionOptions?: Readonly<Record<string, string>>
+  preferredSurface?: 'chat'
+  launchChoice?: AgentLaunchChoice
+  sessionOptionsYieldToAgentArgs?: true
+}) => DirectWorkItemLaunchResult | Promise<DirectWorkItemLaunchResult>
 
 export type SourceControlAgentScopeNote = {
   effectiveAgentLabel: string

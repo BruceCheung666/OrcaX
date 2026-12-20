@@ -29,8 +29,17 @@ export type BotAutomationTrigger = TriggerFacts<AutomationEventTrigger>
 /** What a client lists of an automation; never its prompt or precheck. */
 export type BotAutomationFacts = Pick<
   Automation,
-  'id' | 'name' | 'enabled' | 'nextRunAt' | 'updatedAt' | 'dtstart' | 'rrule' | 'workspaceId'
+  | 'id'
+  | 'name'
+  | 'enabled'
+  | 'nextRunAt'
+  | 'updatedAt'
+  | 'dtstart'
+  | 'rrule'
+  | 'workspaceId'
+  | 'codexProviderId'
 > & {
+  agentId?: Automation['agentId']
   on?: BotAutomationTrigger[]
   bot?: { botId: string }
   once?: AutomationOnce
@@ -94,10 +103,12 @@ export type BotAutomationFactsSource = Pick<
   | 'dtstart'
   | 'rrule'
   | 'workspaceId'
+  | 'codexProviderId'
   | 'on'
   | 'bot'
   | 'once'
->
+> &
+  Partial<Pick<Automation, 'agentId'>>
 
 export function botAutomationFacts(automation: BotAutomationFactsSource): BotAutomationFacts {
   const { id, name, enabled, nextRunAt, updatedAt, dtstart, rrule, workspaceId } = automation
@@ -110,6 +121,8 @@ export function botAutomationFacts(automation: BotAutomationFactsSource): BotAut
     dtstart,
     rrule,
     workspaceId,
+    ...(automation.agentId === 'codex-third-party' ? { agentId: automation.agentId } : {}),
+    ...(automation.codexProviderId ? { codexProviderId: automation.codexProviderId } : {}),
     ...(automation.on ? { on: automation.on.map(triggerFacts) } : {}),
     ...(automation.bot ? { bot: { botId: automation.bot.botId } } : {}),
     ...(automation.once ? { once: automation.once } : {})

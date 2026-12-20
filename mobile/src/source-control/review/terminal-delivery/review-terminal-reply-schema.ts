@@ -18,6 +18,7 @@ const reviewTerminalTabSchema = z
     title: salvagedOptional('title', z.string()),
     // Which agent runs in it, so a note can go straight to the only one; older hosts send neither.
     launchAgent: salvagedOptional('launchAgent', z.string()),
+    codexProviderId: z.string().optional(),
     agentStatus: salvagedOptional(
       'agentStatus',
       z
@@ -44,6 +45,9 @@ const reviewTerminalTabSchema = z
       ...(tab.parentTabId ? { parentTabId: tab.parentTabId } : {}),
       ...(tab.leafId ? { leafId: tab.leafId } : {}),
       title: tab.title ?? 'Terminal',
+      ...(tab.codexProviderId
+        ? { codexProviderId: tab.codexProviderId, launchAgent: tab.launchAgent }
+        : {}),
       ...(agent ? { agent } : {})
     }
   })

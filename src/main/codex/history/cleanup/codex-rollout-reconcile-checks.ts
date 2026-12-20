@@ -13,7 +13,7 @@ import {
   WINDOWS_ONLY_AGENT_CLI_DIR
 } from '../../../codex-cli/windows-only-agent-cli'
 import type { CodexStateThreadDescendant } from '../../../foreign-sqlite-readers/foreign-sqlite-reader-protocol'
-import { codexPhysicalRolloutId } from '../../../native-chat/transcript-history/codex/codex-rollout-history-source'
+import { codexPhysicalRolloutId } from '../rollouts/codex-rollout-thread-id'
 import {
   hasCodexSqliteHomeConfig,
   readCodexConfiguredSqliteHome

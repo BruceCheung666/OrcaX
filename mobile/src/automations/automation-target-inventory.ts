@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { supportsCodexProviders } from '../agents/mobile-codex-providers'
 import * as z from 'zod'
 import {
   AUTOMATION_AGENT_VERIFICATION_UNAVAILABLE,
@@ -205,7 +207,9 @@ export async function loadAutomationAgents(
     const detected = refresh
       ? preflightRefreshAgentsRead.interpret(detectedReply)
       : preflightDetectAgentsRead.interpret(detectedReply)
-    return buildMobileNewTabAgentOptions(settings, detected)
+    return buildMobileNewTabAgentOptions(settings, detected).filter(
+      (option) => option.agent !== THIRD_PARTY_CODEX || supportsCodexProviders(capabilities)
+    )
   } finally {
     if (pending.get(key) === token) {
       pending.delete(key)

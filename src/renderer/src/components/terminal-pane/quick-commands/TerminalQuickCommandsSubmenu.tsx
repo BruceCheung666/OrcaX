@@ -28,7 +28,7 @@ type TerminalQuickCommandsSubmenuProps = {
   showInsertHint?: boolean
   onAdd: (hostId: ExecutionHostId) => void
   onClose: () => void
-  onRun: (command: TerminalQuickCommand, historyId: string) => void
+  onRun: (command: TerminalQuickCommand, historyId: string, commandHostId: ExecutionHostId) => void
 }
 
 type TerminalQuickCommandAddMenuItemsProps = {
@@ -115,7 +115,7 @@ export function TerminalQuickCommandsSubmenu({
   const renderCommand = (hostId: ExecutionHostId, command: TerminalQuickCommand) => (
     <DropdownMenuItem
       key={`${hostId}:${command.id}`}
-      onSelect={() => onRun(command, getHostedTerminalQuickCommandKey(hostId, command.id))}
+      onSelect={() => onRun(command, getHostedTerminalQuickCommandKey(hostId, command.id), hostId)}
     >
       {isTerminalAgentQuickCommand(command) ? (
         <span className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">

@@ -45,21 +45,25 @@ export function withRepoTextModelEdits(
   base: RepoSourceControlAiOverrides,
   repoId: string,
   actionId: SourceControlActionId,
-  edits: SourceControlAiModelEdits | undefined
+  edits: SourceControlAiModelEdits | undefined,
+  ownerKey?: string
 ): RepoSourceControlAiOverrides {
   const textAction = SOURCE_CONTROL_TEXT_ACTION_IDS.find((id) => id === actionId)
   if (!textAction || !edits?.length) {
     return base
   }
   const state = useAppStore.getState()
-  const repo = getIndexedReposById(state.repos, repoId)[0]
+  const repos = getIndexedReposById(state.repos, repoId)
+  const hostKey =
+    ownerKey ??
+    (repos.length === 1 ? getRepoCommitMessageModelDiscoveryHostKey(repos[0]) : undefined)
   const modelChoice = replaySourceControlAiModelEdits({
     target: { type: 'repo', repoId },
     settings: state.settings ?? {},
     repo: { sourceControlAi: base },
     actionId: textAction,
     edits,
-    hostKeys: repo ? [getRepoCommitMessageModelDiscoveryHostKey(repo)] : []
+    hostKeys: hostKey ? [hostKey] : []
   })
   return {
     ...base,

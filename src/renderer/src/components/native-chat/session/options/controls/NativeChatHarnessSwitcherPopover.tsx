@@ -16,6 +16,8 @@ import { useAgentPickerDraftScope } from '../../../../agent/agent-launch-picker-
 import { agentLaunchSetupShownChoices } from '../../../../agent/agent-launch-setup-state'
 import { agentPickerOpeningAgent } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { isCodexAgent } from '../../../../../../../shared/agent-launch/catalog/agent-destination'
+import { sessionMatchesTarget } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import {
   codexChatPickDefaults,
   codexLiveSwitchDefaults,
@@ -126,7 +128,14 @@ function HarnessSwitcherBody({
 }): React.JSX.Element {
   const t = useTranslate()
   const draftScope = useAgentPickerDraftScope()
-  const { activeAgent, selectedAgent, pickedTargetSelection, unavailable, target } = harnessSwitch
+  const {
+    activeAgent,
+    activeCodexProviderId,
+    selectedAgent,
+    pickedTargetSelection,
+    unavailable,
+    target
+  } = harnessSwitch
   const [searchQuery, setSearchQuery] = useState('')
   const hostName = useAppStateValue((state) =>
     unavailable
@@ -170,9 +179,15 @@ function HarnessSwitcherBody({
   const agentDisabledReason = useMemo(
     () =>
       lockReason
-        ? (entry: AgentPickerEntry) => (entry.agent === activeAgent ? null : lockReason)
+        ? (entry: AgentPickerEntry) =>
+            sessionMatchesTarget(
+              { provider: activeAgent, codexProviderId: activeCodexProviderId },
+              entry
+            )
+              ? null
+              : lockReason
         : undefined,
-    [activeAgent, lockReason]
+    [activeAgent, activeCodexProviderId, lockReason]
   )
   const live = useMemo(() => [model, ...options], [model, options])
   const effort = options.find((row) => row.id === 'effort')
@@ -188,9 +203,10 @@ function HarnessSwitcherBody({
         selectedAgent,
         effortLevel,
         model,
-        options
+        options,
+        activeCodexProviderId
       ),
-    [entries, activeAgent, selectedAgent, effortLevel, model, options]
+    [entries, activeAgent, activeCodexProviderId, selectedAgent, effortLevel, model, options]
   )
   // The picker closes only once the pick it took is saved, so a refused one stays in view.
   const lastSwitch = useRef(Promise.resolve(true))
@@ -241,8 +257,8 @@ function HarnessSwitcherBody({
     [displayedCliUpdate, listedModelIds, searchQuery]
   )
   const value = useMemo(
-    () => harnessSwitcherValue(pickedTargetSelection, activeAgent, live),
-    [pickedTargetSelection, activeAgent, live]
+    () => harnessSwitcherValue(pickedTargetSelection, activeAgent, live, activeCodexProviderId),
+    [pickedTargetSelection, activeAgent, live, activeCodexProviderId]
   )
   // Every pick goes on the draft the next send carries; the running agent's also applies now.
   // The surface (Enter, Use) is ignored: the composer only closes, it never opens anything.
@@ -262,7 +278,8 @@ function HarnessSwitcherBody({
     }
     onNotePick()
     const chat = draft && { ...draft, surface: 'chat' as const }
-    if (agent !== activeAgent) {
+    const codexProviderId = chat?.codexProviderId ?? entry?.codexProviderId
+    if (agent !== activeAgent || codexProviderId !== activeCodexProviderId) {
       const choices = chat && entry ? agentLaunchSetupShownChoices(entry, chat) : chat?.choices
       const defaults =
         chat && entry
@@ -276,7 +293,8 @@ function HarnessSwitcherBody({
           : {}
       const shownOptions =
         chat &&
-        entry?.agent === 'codex' &&
+        entry &&
+        isCodexAgent(entry.agent) &&
         choices?.options?.serviceTier !== undefined &&
         agentPickerEffectiveChoices(entry, chat).options?.serviceTier === undefined
           ? Object.fromEntries(
@@ -287,7 +305,9 @@ function HarnessSwitcherBody({
         ? switchOptionsFromChoices({ ...choices, options: { ...defaults, ...shownOptions } })
         : undefined
       const label = entry && choices ? switchModelLabel(entry, choices) : undefined
-      lastSwitch.current = harnessSwitch.switchTo(agent, picked, label)
+      lastSwitch.current = codexProviderId
+        ? harnessSwitch.switchTo(agent, picked, label, codexProviderId)
+        : harnessSwitch.switchTo(agent, picked, label)
       return
     }
     const choices = chat && entry ? agentPickerEffectiveChoices(entry, chat) : chat?.choices
@@ -297,7 +317,10 @@ function HarnessSwitcherBody({
       : undefined
     // Applied once the pick is saved, so a refused one changes nothing.
     const writes = liveHarnessPick(picked, live, entry, modelPicked)
-    lastSwitch.current = harnessSwitch.switchTo(agent).then((saved) => {
+    const keep = codexProviderId
+      ? harnessSwitch.switchTo(agent, undefined, undefined, codexProviderId)
+      : harnessSwitch.switchTo(agent)
+    lastSwitch.current = keep.then((saved) => {
       if (saved) {
         writes.forEach(([row, next]) => onSetOption(row, next))
       }

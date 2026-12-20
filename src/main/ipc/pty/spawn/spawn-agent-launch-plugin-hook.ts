@@ -1,3 +1,8 @@
+import type { CodexProvidersSettings } from '../../../../shared/agent-accounts/codex/codex-providers'
+import { codexProviderPlanEnv } from '../../../../shared/agent-launch/startup/codex-provider-plan-env'
+import { CodexProviderTerminalError } from '../../../../shared/agent-launch/startup/codex-provider-terminal-errors'
+import { pinnedCodexProviderId } from '../../../../shared/agent-launch/startup/codex-provider-destination'
+import type { SleepingAgentLaunchConfig } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { PLUGIN_HOOK_SPECS } from '../../../../shared/plugins/events/plugin-hook-payloads'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { isRestoreSpawnIntent } from '../../../../shared/terminal/pty/admission/spawn-admission-contract'
@@ -9,6 +14,9 @@ import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 
 type AgentSpawnArgs = {
   launchAgent?: TuiAgent
+  codexProviderId?: string
+  launchConfig?: SleepingAgentLaunchConfig
+  connectionId?: string | null
   command?: string
   env?: Record<string, string>
   worktreeId?: string
@@ -25,9 +33,32 @@ type AgentSpawnArgs = {
  */
 export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
   args: Args,
-  runtime: { ensureStructuredAgentSessionHost(): Promise<void> } | undefined
+  runtime: { ensureStructuredAgentSessionHost(): Promise<void> } | undefined,
+  getSettings?: () => CodexProvidersSettings | undefined
 ): Promise<Args> {
   const { launchAgent, command } = args
+  const codexProviderId = pinnedCodexProviderId(
+    launchAgent,
+    args.codexProviderId,
+    args.launchConfig?.codexProviderId
+  )
+  if (codexProviderId) {
+    if (args.connectionId) {
+      throw new CodexProviderTerminalError('unsupportedHost')
+    }
+    const settings = getSettings?.()
+    args = {
+      ...args,
+      codexProviderId,
+      ...(args.env ? { env: codexProviderPlanEnv(args.env, settings) } : {}),
+      launchConfig: {
+        agentArgs: '',
+        ...args.launchConfig,
+        agentEnv: codexProviderPlanEnv(args.launchConfig?.agentEnv ?? {}, settings),
+        codexProviderId
+      }
+    }
+  }
   if (
     !launchAgent ||
     !command ||
@@ -54,6 +85,9 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
       env: {}
     }
   )
+  if (codexProviderId && (decided.command !== command || Object.keys(decided.env).length)) {
+    throw new CodexProviderTerminalError('pluginOverride')
+  }
   if (decided.command !== command) {
     // The caller checked its own command; a plugin's must not resume a chat-owned session either.
     await assertLegacyAiVaultResumeCommandAllowed(

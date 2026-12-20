@@ -13,6 +13,36 @@ export const TEXT_GENERATION_ERROR_COPY: Record<
   TextGenerationFailureCode,
   (values: TextGenerationCopyValues) => string
 > = {
+  codexProviderUnavailable: () =>
+    translate(
+      'sourceControl.textGeneration.errors.codexProviderUnavailable',
+      TEXT_GENERATION_FAILURE_COPY.codexProviderUnavailable
+    ),
+  codexProviderWrongHost: () =>
+    translate(
+      'sourceControl.textGeneration.errors.codexProviderWrongHost',
+      TEXT_GENERATION_FAILURE_COPY.codexProviderWrongHost
+    ),
+  codexProviderArguments: () =>
+    translate(
+      'sourceControl.textGeneration.errors.codexProviderArguments',
+      TEXT_GENERATION_FAILURE_COPY.codexProviderArguments
+    ),
+  codexProviderDirectLaunch: () =>
+    translate(
+      'sourceControl.textGeneration.errors.codexProviderDirectLaunch',
+      TEXT_GENERATION_FAILURE_COPY.codexProviderDirectLaunch
+    ),
+  codexProviderLaunchFailed: () =>
+    translate(
+      'sourceControl.textGeneration.errors.codexProviderLaunchFailed',
+      TEXT_GENERATION_FAILURE_COPY.codexProviderLaunchFailed
+    ),
+  codexProviderOptions: () =>
+    translate(
+      'sourceControl.textGeneration.errors.codexProviderOptions',
+      TEXT_GENERATION_FAILURE_COPY.codexProviderOptions
+    ),
   promptTooLargeForWindows: (values) =>
     translate(
       'sourceControl.textGeneration.errors.promptTooLargeForWindows',

@@ -160,6 +160,8 @@ export function hostAgentLaunchSettingsSource(
     // Another build's host can report an agent this one doesn't know as its default.
     defaultTuiAgent: normalizeDefaultTuiAgent(snapshot.defaultTuiAgent),
     disabledTuiAgents: snapshot.disabledTuiAgents,
+    codexProviders: snapshot.codexProviders,
+    defaultCodexProviderId: snapshot.defaultCodexProviderId,
     agentCmdOverrides: snapshot.agentCmdOverrides,
     ...migrateAgentPermissionChoice(
       {
@@ -277,39 +279,33 @@ export async function mutateHostAgentLaunchSettings(
     { expectedEnvironmentPairingRevision: owner.pairingRevision, signal, timeoutMs: 15_000 }
   )
   if (!signal?.aborted) {
-    for (const [key, entry] of inFlightLaunchSettingsReads) {
-      if (entry.environmentId === owner.environmentId) {
-        inFlightLaunchSettingsReads.delete(key)
-      }
-    }
-    settingsListeners.forEach((listener) => listener(owner, mutation))
+    notifyHostAgentLaunchSettingsChanged(owner, mutation)
   }
   return result.settings
 }
 
-export function hostSupportsAutoPermissions(owner: AgentLaunchSettingsOwner): Promise<boolean> {
-  return runtimeEnvironmentSupportsCapability(
-    owner.environmentId,
-    AGENT_LAUNCH_AUTO_PERMISSIONS_CAPABILITY
-  )
+export function notifyHostAgentLaunchSettingsChanged(
+  owner: AgentLaunchSettingsOwner,
+  mutation?: AgentLaunchSettingsMutation
+): void {
+  for (const [key, entry] of inFlightLaunchSettingsReads) {
+    if (entry.environmentId === owner.environmentId) {
+      inFlightLaunchSettingsReads.delete(key)
+    }
+  }
+  settingsListeners.forEach((listener) => listener(owner, mutation))
 }
 
-export function hostSupportsNativeChatPermissions(
-  owner: AgentLaunchSettingsOwner
-): Promise<boolean> {
-  return runtimeEnvironmentSupportsCapability(
-    owner.environmentId,
-    AGENT_LAUNCH_NATIVE_CHAT_PERMISSIONS_CAPABILITY
-  )
+function hostSupports(capability: Parameters<typeof runtimeEnvironmentSupportsCapability>[1]) {
+  return (owner: AgentLaunchSettingsOwner) =>
+    runtimeEnvironmentSupportsCapability(owner.environmentId, capability)
 }
 
-export function hostSupportsOwnChatPermissions(owner: AgentLaunchSettingsOwner): Promise<boolean> {
-  return runtimeEnvironmentSupportsCapability(
-    owner.environmentId,
-    AGENT_SESSION_PERMISSION_OWN_RUNTIME_CAPABILITY
-  )
-}
-
-export function hostSupportsLaunchChoices(owner: AgentLaunchSettingsOwner): Promise<boolean> {
-  return runtimeEnvironmentSupportsCapability(owner.environmentId, AGENT_LAUNCH_CHOICES_CAPABILITY)
-}
+export const hostSupportsAutoPermissions = hostSupports(AGENT_LAUNCH_AUTO_PERMISSIONS_CAPABILITY)
+export const hostSupportsNativeChatPermissions = hostSupports(
+  AGENT_LAUNCH_NATIVE_CHAT_PERMISSIONS_CAPABILITY
+)
+export const hostSupportsOwnChatPermissions = hostSupports(
+  AGENT_SESSION_PERMISSION_OWN_RUNTIME_CAPABILITY
+)
+export const hostSupportsLaunchChoices = hostSupports(AGENT_LAUNCH_CHOICES_CAPABILITY)

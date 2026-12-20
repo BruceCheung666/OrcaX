@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import {
   CODEX_REMOTE_VIEWER_SSH_CONNECTION,
@@ -28,7 +29,7 @@ export function applyRemoteViewerClipboardEnv(
     env[PI_CLIPBOARD_OSC52_ENV] = '1'
   }
   // Why Codex only: a fake SSH session would change bare-shell prompts and tooling.
-  if (options.launchAgent === 'codex' && !isSet('SSH_CONNECTION') && !isSet('SSH_TTY')) {
+  if (isCodexAgent(options.launchAgent) && !isSet('SSH_CONNECTION') && !isSet('SSH_TTY')) {
     env.SSH_CONNECTION = CODEX_REMOTE_VIEWER_SSH_CONNECTION
   }
 }

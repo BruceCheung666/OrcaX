@@ -6,7 +6,10 @@ import {
   InFlightPromiseDedupe,
   stableInFlightKey
 } from '../../../../shared/concurrency/in-flight-promise-dedupe'
-import { wslGatedStat } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
+import {
+  wslGatedLstat,
+  wslGatedStat
+} from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 
 // Thread names may arrive here after the transcript was written.
 
@@ -35,9 +38,12 @@ const inFlightTitleReads = new InFlightPromiseDedupe<Map<string, string>>(
 export async function readCodexSessionIndexTitle(
   sessionFilePath: string,
   codexHome: string | null,
-  sessionId: string
+  sessionId: string,
+  codexProviderId?: string
 ): Promise<string | null> {
-  const resolvedCodexHome = codexHome ?? codexHomeFromSessionFilePath(sessionFilePath)
+  const resolvedCodexHome = codexProviderId
+    ? codexHomeFromSessionFilePath(sessionFilePath, codexProviderId)
+    : (codexHome ?? codexHomeFromSessionFilePath(sessionFilePath))
   if (!resolvedCodexHome) {
     return null
   }
@@ -45,11 +51,20 @@ export async function readCodexSessionIndexTitle(
   return titleBySessionId.get(sessionId) ?? null
 }
 
-export function codexHomeFromSessionFilePath(sessionFilePath: string): string | null {
+export function codexHomeFromSessionFilePath(
+  sessionFilePath: string,
+  codexProviderId?: string
+): string | null {
   let currentDir = dirname(sessionFilePath)
   while (currentDir && dirname(currentDir) !== currentDir) {
     if (basename(currentDir) === 'sessions') {
-      return dirname(currentDir)
+      const home = dirname(currentDir)
+      if (
+        !codexProviderId ||
+        (basename(home) === codexProviderId && basename(dirname(home)) === 'codex-providers')
+      ) {
+        return home
+      }
     }
     currentDir = dirname(currentDir)
   }
@@ -72,7 +87,11 @@ async function readCodexSessionIndexTitlesForHome(codexHome: string): Promise<Ma
   let signature: string
   let indexStat: Stats
   try {
-    indexStat = await wslGatedStat(indexPath, 'scan')
+    const managed = basename(dirname(codexHome)) === 'codex-providers'
+    indexStat = await (managed ? wslGatedLstat : wslGatedStat)(indexPath, 'scan')
+    if (managed && (!indexStat.isFile() || indexStat.nlink !== 1)) {
+      return new Map()
+    }
     signature = `${indexStat.dev}:${indexStat.ino}:${indexStat.size}:${indexStat.mtimeMs}:${indexStat.ctimeMs}`
   } catch {
     return new Map()

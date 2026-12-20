@@ -1,3 +1,4 @@
+import { applyReattachedLaunchIdentity } from '../pane/launch-authority'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import { noteTerminalRuntimeReleaseUser } from '../../../node-runtime/managed-runtime-release-users'
 import { ptyIncarnationById } from '../provider/ownership-state'
@@ -218,7 +219,8 @@ export async function executePtySpawn(
     if (ctx.result.isReattach || ctx.result.agentSessionEnsure?.disposition === 'adopted') {
       ctx.result.isReattach = true
       ctx.resumeAdmission = null
-      Object.assign(ctx.result, ctx.deps.runtime?.getTerminalLaunchResult?.(ctx.result.id))
+      const live = ctx.deps.runtime?.getTerminalLaunchResult?.(ctx.result.id)
+      applyReattachedLaunchIdentity(args, ctx.result, live)
     }
     // Hosts that record their own shells say so; a daemon kept from an older build doesn't.
     if (!ctx.result.isReattach && !ctx.result.releaseUsersRecorded) {

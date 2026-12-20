@@ -29,6 +29,9 @@ import { TUI_AGENT_CONFIG } from '../../../../../../shared/agent-launch/catalog/
 import type { LaunchAgentStartupPromptPlan } from '../prompt/launch-agent-startup-prompt-plan'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { pinnedCodexProviderId } from '../../../../../../shared/agent-launch/startup/codex-provider-destination'
+import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import { translate } from '@/i18n/i18n'
 import type { AgentTerminalLaunchCompletion } from '@/lib/agent-session/launch/structured-agent-session-launch-admission'
@@ -36,6 +39,7 @@ import type { AgentTerminalLaunchCompletion } from '@/lib/agent-session/launch/s
 /** Paired web tabs are host-owned; never create a local tab, and return tabId:null. */
 export async function launchAgentInWebHostTab(args: {
   agent: TuiAgent
+  codexProviderId?: string
   worktreeId: string
   workspaceExecutionHostId?: LaunchAgentInNewTabArgs['workspaceExecutionHostId']
   environmentId: string | null
@@ -94,6 +98,18 @@ export async function launchAgentInWebHostTab(args: {
           return { capable: false, complete: false }
         })
       : { capable: false, complete: false }
+    const codexProviderId = pinnedCodexProviderId(agent, args.codexProviderId)
+    if (
+      codexProviderId &&
+      environmentId &&
+      (!complete ||
+        !(await runtimeEnvironmentSupportsCapability(
+          environmentId,
+          AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY
+        )))
+    ) {
+      throw new Error(failureMessage)
+    }
     const inputs = environmentId
       ? await pairedAgentLaunchInputs({ ...args, environmentId, complete, capable })
       : { preparedAgentCommand: true }
@@ -107,6 +123,7 @@ export async function launchAgentInWebHostTab(args: {
       : undefined
     const platform = args.launchPlatform ?? hostStatus?.hostPlatform
     startup = planHostedAgentPrompt(agent, prompt, promptDelivery, {
+      codexProviderId,
       ...hostedAgentPromptHostFacts(platform, hostStatus?.terminalWindowsShell),
       ...(args.launchShell ? { shell: args.launchShell } : {}),
       submitFollowup: args.submitFollowup
@@ -123,6 +140,7 @@ export async function launchAgentInWebHostTab(args: {
       ...(viewMode ? { viewMode } : {}),
       agentSessionKind: 'fresh',
       launchAgent: agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       agent,
       ...inputs,
       ...(complete
@@ -130,6 +148,9 @@ export async function launchAgentInWebHostTab(args: {
         : {}),
       ...hostedAgentPromptRequest(startup, prompt, promptDelivery),
       legacyAgentLaunch: async () => {
+        if (codexProviderId) {
+          throw new Error(failureMessage)
+        }
         if (
           !Object.keys(args.sessionOptions ?? {}).length &&
           args.actionAgentArgs === undefined &&
@@ -249,6 +270,7 @@ export async function launchAgentInWebHostTab(args: {
     !args.isCancelled?.() &&
     (await deliverCreatedWebRuntimeAgentSessionPrompt(created, {
       agent,
+      codexProviderId: args.codexProviderId,
       beforePaste: () => !args.isCancelled?.(),
       ...hostedAgentPromptDelivery(startup, prompt, promptDelivery)
     }))

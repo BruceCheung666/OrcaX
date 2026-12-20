@@ -157,8 +157,10 @@ export function buildMirroredTerminalTabs(
         }
       }
     }
-    const launchAgent =
-      activeSurface.launchAgent ?? surfaces.find((surface) => surface.launchAgent)?.launchAgent
+    const launchSurface = activeSurface.launchAgent
+      ? activeSurface
+      : surfaces.find((surface) => surface.launchAgent)
+    const launchAgent = launchSurface?.launchAgent
     const ownerRecord = resolvePaneAgentOwnerRecord({
       launchAgent,
       hookAgent: activeSurface.agentStatus?.agentType,
@@ -236,6 +238,9 @@ export function buildMirroredTerminalTabs(
         sortOrder: sortOffset + index,
         createdAt: existing?.createdAt ?? now + index,
         // Why: launchAgent is host-owned lifecycle metadata; once the host omits it, don't resurrect stale startup intent.
+        ...(launchSurface?.codexProviderId
+          ? { codexProviderId: launchSurface.codexProviderId }
+          : {}),
         ...(launchAgent ? { launchAgent } : {})
       },
       hostTabId: parentTabId,

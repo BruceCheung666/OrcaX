@@ -66,7 +66,7 @@ type SourceControlActionRecipeRowProps<ActionId extends AiActionId> = {
   onAgentChange: (
     actionId: ActionId,
     value: string,
-    choice?: Pick<SourceControlActionRecipe, 'surface'>
+    choice?: Pick<SourceControlActionRecipe, 'surface' | 'codexProviderId'>
   ) => void
   surface?: SourceControlActionRecipe['surface']
   /** Launch actions only, for chats and terminals alike; text actions run headless through CLI arguments. */
@@ -166,6 +166,8 @@ export function SourceControlActionRecipeRow<ActionId extends AiActionId>({
               selection={canonicalSourceControlActionSelection({
                 ...draftValue,
                 agentId: selectedAgent,
+                codexProviderId: source?.actions?.[actionId]?.codexProviderId,
+                codexProviderHostKey: source?.actions?.[actionId]?.codexProviderHostKey,
                 surface,
                 launchPreferences
               })}
@@ -194,7 +196,9 @@ export function SourceControlActionRecipeRow<ActionId extends AiActionId>({
               draftScope={draftScope}
               disabled={isSavingTemplate}
               defaultAgentLabel={defaultAgentLabel}
-              onAgentChange={(value) => onAgentChange(actionId, value)}
+              onAgentChange={(value, codexProviderId) =>
+                onAgentChange(actionId, value, codexProviderId ? { codexProviderId } : undefined)
+              }
               onChange={(choice, agentArgs, edits) =>
                 onTextModelChoiceChange?.(actionId, choice, agentArgs, edits)
               }

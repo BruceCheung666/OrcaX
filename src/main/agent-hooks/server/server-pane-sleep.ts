@@ -38,7 +38,7 @@ export abstract class AgentHookServerPaneSleep extends AgentHookServerAuthorityF
 
   retireSleepingPaneOnSpawn(
     paneKey: string,
-    resumed?: Pick<LaunchResumeIdentityEvent, 'agentType' | 'providerSession'>
+    resumed?: Pick<LaunchResumeIdentityEvent, 'agentType' | 'codexProviderId' | 'providerSession'>
   ): void {
     const resolved = this.resolvePaneKeyAlias(paneKey)
     const row = this.state.lastStatusByPaneKey.get(resolved) as
@@ -57,6 +57,7 @@ export abstract class AgentHookServerPaneSleep extends AgentHookServerAuthorityF
     if (
       resumed &&
       row.payload.agentType === resumed.agentType &&
+      row.payload.codexProviderId === resumed.codexProviderId &&
       agentProviderSessionsEqual(resumed.agentType, row.providerSession, resumed.providerSession)
     ) {
       const {

@@ -1,3 +1,4 @@
+import { useWorkspaceExecutionHost } from '../../../navigation/workspace-execution-host'
 import { useCallback, type Dispatch, type SetStateAction } from 'react'
 import { translate } from '../../../i18n/mobile-i18n'
 import type {
@@ -47,6 +48,7 @@ type SendActionsInput = {
 export function useMobileDiffReviewSendActions(input: SendActionsInput) {
   // The review's computer: one too old to start an agent from a phone says so as the shared line.
   const hostUpdateLine = useHostUpdateToast().message
+  const executionHostId = useWorkspaceExecutionHost()
   // Use the clipboard seam: iOS custom-scheme pages lack the secure context their own clipboard needs.
   const clipboard = useClipboardWriter()
   const {
@@ -180,6 +182,7 @@ export function useMobileDiffReviewSendActions(input: SendActionsInput) {
       try {
         // Without an agent picker, use desktop’s default resolution with no saved recipe.
         const result = await launchAgentWithPrompt({
+          executionHostId,
           client,
           hostCapabilities,
           worktreeId,
@@ -204,6 +207,7 @@ export function useMobileDiffReviewSendActions(input: SendActionsInput) {
       closeSheet,
       connState,
       hostCapabilities,
+      executionHostId,
       hostUpdateLine,
       markNotesSent,
       releaseNotes,

@@ -32,7 +32,9 @@ export function buildFolderWorkspaceStartupPayload({
         launchConfig: startupPlan.launchConfig,
         ...(startupPlan.launchToken ? { launchToken: startupPlan.launchToken } : {}),
         launchAgent: quickAgent,
+        ...(startupPlan.codexProviderId ? { codexProviderId: startupPlan.codexProviderId } : {}),
         freshAgentLaunch: {
+          ...(startupPlan.codexProviderId ? { codexProviderId: startupPlan.codexProviderId } : {}),
           agentArgs: launchInputs ? launchInputs.agentArgs : requestedAgentArgs,
           sessionOptions,
           prompt: launchDraftPrompt ?? note,
@@ -58,6 +60,7 @@ export function buildFolderWorkspaceStartupPayload({
 
 export function buildFolderWorkspaceHostStartupPayload({
   quickAgent,
+  codexProviderId,
   agentArgs,
   sessionOptions,
   launchSource,
@@ -68,11 +71,13 @@ export function buildFolderWorkspaceHostStartupPayload({
   'quickAgent' | 'agentArgs' | 'sessionOptions' | 'note'
 > & {
   launchSource: NonNullable<SubmitFolderWorkspaceCreateParams['launchSource']>
+  codexProviderId?: string
   launchDraftPrompt: string | null
 }): Partial<FolderWorkspaceCreateInput> {
   return {
     ...(launchDraftPrompt ? { startupDraft: launchDraftPrompt } : { startupPrompt: note }),
     startupAgent: quickAgent ?? undefined,
+    ...(codexProviderId ? { codexProviderId } : {}),
     startupAgentArgs: agentArgs,
     startupSessionOptions: sessionOptions,
     startupLaunchPreferences: quickAgent

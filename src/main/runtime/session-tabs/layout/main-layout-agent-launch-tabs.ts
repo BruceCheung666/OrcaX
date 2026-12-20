@@ -129,7 +129,10 @@ export abstract class OrcaRuntimeWithMainLayoutAgentLaunchTabs extends OrcaRunti
       viewMode: request.viewMode,
       ...(placement?.groupId ? { groupId: placement.groupId } : {}),
       ...(placement?.afterTabId ? { afterTabId: placement.afterTabId } : {}),
-      creation: { launchAgent: request.launchAgent }
+      creation: {
+        launchAgent: request.launchAgent,
+        ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {})
+      }
     }).then((reply) => {
       if (!reply.ok) {
         throw new Error(reply.code)

@@ -2,7 +2,7 @@
 import { OWNER_VIEW_ACCOUNT } from '../../../../shared/workspace/identity/person-workspace-key'
 import { OWNER_UNMADE_HOME_ID } from '../../../../shared/bots/bot-chat-tree-homes'
 import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
-import { openBotHomeTab, refreshBotHost } from '@/lib/bot-catalog'
+import { assertBotProviderSupported, openBotHomeTab, refreshBotHost } from '@/lib/bot-catalog'
 import { readBots } from '@/lib/bot-catalog-snapshot'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
@@ -78,6 +78,9 @@ export async function startWorkspaceAgentSession(
   workspaceId?: string
 ): Promise<string> {
   const resolved = resolveWorkspaceAction(agent, workspaceId)
+  if (resolved.isOwnWorkspace) {
+    assertBotProviderSupported(resolved.catalogHostId, params)
+  }
   const { sessionId } = await callRuntimeRpc<{ sessionId: string }>(
     requireTarget(resolved),
     'bots.session.start',

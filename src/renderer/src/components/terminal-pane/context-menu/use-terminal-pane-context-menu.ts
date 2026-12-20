@@ -10,6 +10,7 @@ import { createTerminalPaneMenuQuickCommand } from '../quick-commands/create-ter
 import { createTerminalPaneMenuTitleActions } from '../titles/create-terminal-pane-menu-title-actions'
 import { useCallback, useRef } from 'react'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-types'
 import { useTerminalPaneSplitActions } from '../layout/split/use-terminal-pane-split-actions'
 import { useTerminalContextMenuTrigger } from './use-terminal-context-menu-trigger'
@@ -44,7 +45,11 @@ type TerminalMenuState = {
   onForkAgentSession: () => Promise<void>
   onContinueAgentSessionInNewSession: () => void
   onCopyAgentSessionContext: () => Promise<void>
-  onQuickCommand: (command: TerminalQuickCommand, historyId: string) => void
+  onQuickCommand: (
+    command: TerminalQuickCommand,
+    historyId: string,
+    commandHostId: ExecutionHostId
+  ) => void
   onToggleExpand: () => void
   onSetTitle: () => void
   onClearPaneTitle: () => void

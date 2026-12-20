@@ -1,3 +1,4 @@
+import { bindAgentDestination } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import { OrcaRuntimeWithGetAgentSessionExecutionNamespace } from './get-agent-session-execution-namespace'
 import {
@@ -65,12 +66,18 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
         JSON.stringify([
           request.worktree,
           request.agent,
+          ...(request.codexProviderId !== undefined
+            ? [{ codexProviderId: request.codexProviderId }]
+            : []),
           request.prompt ?? null,
           request.promptDelivery ?? null,
           request.agentArgs ?? null,
           request.agentArgs === undefined ? 'host-default' : 'client-override',
           request.launchPreferences?.model ?? null,
           request.launchPreferences?.effort ?? null,
+          ...(request.launchPreferences?.serviceTier
+            ? [{ serviceTier: request.launchPreferences.serviceTier }]
+            : []),
           request.launchPreferences?.mode ?? null,
           request.sessionOptions === undefined
             ? null
@@ -130,18 +137,26 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
         throw new Error('agent_session_legacy_required')
       }
       const startupCwd = this.resolveWorkspaceTerminalStartupCwd(workspace, request.startupCwd)
+      const settings = this.store!.getSettings()
+      const destination = bindAgentDestination(settings, request.agent, request.codexProviderId)
       // Fingerprint resolved authority in fixed order; aliases/property order are only client syntax.
       const resolvedFingerprint = createHash('sha256')
         .update(
           JSON.stringify([
             workspace.id,
             request.agent,
+            ...(destination.codexProviderId
+              ? [{ codexProviderId: destination.codexProviderId }]
+              : []),
             request.prompt ?? null,
             request.promptDelivery ?? null,
             request.agentArgs ?? null,
             request.agentArgs === undefined ? 'host-default' : 'client-override',
             request.launchPreferences?.model ?? null,
             request.launchPreferences?.effort ?? null,
+            ...(request.launchPreferences?.serviceTier
+              ? [{ serviceTier: request.launchPreferences.serviceTier }]
+              : []),
             request.launchPreferences?.mode ?? null,
             request.sessionOptions === undefined
               ? null
@@ -157,7 +172,6 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
           ])
         )
         .digest('base64url')
-      const settings = this.store!.getSettings()
       if (!isTuiAgentEnabled(request.agent, settings.disabledTuiAgents)) {
         throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
       }
@@ -178,7 +192,8 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
       reclaim.identity = {
         worktreeId: workspace.id,
         connectionId: workspace.connectionId ?? null,
-        terminalHandle: operationHandle
+        terminalHandle: operationHandle,
+        codexProviderId: destination.codexProviderId
       }
       try {
         terminal = await this.createTerminal(`id:${workspace.id}`, {
@@ -187,6 +202,7 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
           wslUserAct: true,
           // No requested surface: the host-planned launch uses unknown.
           startupAgent: request.agent,
+          ...(destination.codexProviderId ? { codexProviderId: destination.codexProviderId } : {}),
           ...(request.prompt ? { startupPrompt: request.prompt } : {}),
           startupPromptDelivery: request.promptDelivery,
           suppressStartupUpdatePrompt: request.promptDelivery === 'auto-submit',
@@ -201,7 +217,7 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
             : {}),
           launchPreferences: request.launchPreferences,
           // Account env is re-prepared per attempt; exclude from fingerprints and let first spawn win.
-          accountEnv: request.accountEnv,
+          accountEnv: destination.codexProviderId ? undefined : request.accountEnv,
           terminalImageViewerSupported: caller.terminalImageViewerSupported,
           terminalKittyKeyboardProtocol: request.terminalKittyKeyboardProtocol,
           terminalColorQueryReplies: request.terminalColorQueryReplies,
@@ -270,11 +286,12 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
       return null
     }
     try {
-      return await this.reconcileRemoteTerminalCreate(
+      const recovered = await this.reconcileRemoteTerminalCreate(
         identity.worktreeId,
         identity.terminalHandle,
         identity.connectionId
       )
+      return recovered?.codexProviderId === identity.codexProviderId ? recovered : null
     } catch {
       // Unverifiable or ambiguous inventory is never evidence the PTY exited.
       return null

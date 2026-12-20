@@ -1,3 +1,6 @@
+import { accountCodexProviderId } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { agentModelCatalogResultFromEntry } from './agent-model-catalog-entry'
+import type { AgentSessionModelCatalogResult } from '../../../shared/agent-session/agent-session-wire'
 import { onAgentsRefreshedOnHost } from '../../preflight/agents-refreshed-on-host'
 import { onManagedRuntimeReleasesChanged } from '../../node-runtime/managed-runtime-installation'
 import { onLiveAccount } from './agent-model-catalog-running-account'
@@ -91,6 +94,40 @@ export function createAgentModelCatalogService(
     const operation = params.operation ?? captureRead(params)
     await waitWithinAgentModelCatalogRead(operation, lookup.request(params, operation)?.done)
   }
+  // Configured catalogs are read directly. A missing pin must never consult a new default.
+  const configuredEntry = (params: AgentModelCatalogReadParams) => {
+    const read = deps.configuredCatalogs?.get(params.agent)
+    if (!read || lifetime.signal.aborted || params.operation?.current() === false) {
+      return null
+    }
+    if (params.sessionId === undefined) {
+      return read(params.codexProviderId)
+    }
+    const record = deps.getConversation(params.sessionId)
+    const id = accountCodexProviderId(record?.accountHome)
+    return record &&
+      record.provider === params.agent &&
+      deps.drivesRecord(record) &&
+      id &&
+      (params.codexProviderId === undefined || params.codexProviderId === id)
+      ? read(id)
+      : null
+  }
+  const configured = (
+    params: AgentModelCatalogReadParams
+  ): AgentSessionModelCatalogResult | undefined => {
+    if (!deps.configuredCatalogs?.has(params.agent)) {
+      return undefined
+    }
+    const entry = configuredEntry(params)
+    return entry
+      ? {
+          ...agentModelCatalogResultFromEntry(entry, true, true),
+          defaultHoldsInEveryWorkspace: true
+        }
+      : { origin: 'unknown' }
+  }
+  const peek = agentModelCatalogSessionPeek(deps, memoryBinding)
   const flush = (params: AgentModelCatalogReadParams) => {
     const bound = memoryBinding(params)
     if (!params.savedOnly && bound?.current()) {
@@ -100,15 +137,23 @@ export function createAgentModelCatalogService(
   return {
     captureRead,
     snapshot: (params) => {
+      const listing = configured(params)
+      if (listing) {
+        return listing
+      }
       flush(params)
       return snapshot(params)
     },
     demand: async (params) => {
-      if (!params.savedOnly) {
+      if (!params.savedOnly && !deps.configuredCatalogs?.has(params.agent)) {
         await demand(params)
       }
     },
     async prepareSaved(params) {
+      const listing = configured(params)
+      if (listing) {
+        return listing
+      }
       if (!memoryBinding(params)) {
         await demand({ ...params, savedOnly: true })
       }
@@ -116,12 +161,21 @@ export function createAgentModelCatalogService(
     },
     captureSource: live.captureSource,
     retireContext,
-    peek: agentModelCatalogSessionPeek(deps, memoryBinding),
+    peek: (sessionId, verifiedOnly) => {
+      const agent = deps.getConversation(sessionId)?.provider
+      return agent && deps.configuredCatalogs?.has(agent)
+        ? configuredEntry({ agent, sessionId })
+        : peek(sessionId, verifiedOnly)
+    },
     providerStarted(record, source) {
       expireAgentModelCatalogBoundFailure(deps, bindings, record, source)
       live.providerStarted(record, source)
     },
     async read(params) {
+      const listing = configured(params)
+      if (listing) {
+        return listing
+      }
       const waits = !params.savedOnly && params.waitForListing
       const deadline = params.deadline ?? Date.now() + AGENT_MODEL_CATALOG_PICKER_WAIT_MS
       if (waits) {
@@ -157,6 +211,10 @@ export function createAgentModelCatalogService(
       return { ...answer, waitExpired: true }
     },
     async demandAndRead(params) {
+      const listing = configured(params)
+      if (listing) {
+        return listing
+      }
       const operation = params.operation ?? captureRead(params)
       const refresh = lookup.request(params, operation)
       let inputsChecked = !refresh

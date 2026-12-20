@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 // Avatar generation runs, kept outside React: a run outlives the picker (and the dialog or settings view)
 // that asked for it, and its picture lands on the bot it was asked for, once, unless a newer choice was
 // made since. A picture for a bot that exists is uploaded here behind the host's revision check; a host
@@ -5,7 +6,6 @@
 import { useSyncExternalStore } from 'react'
 import { botRefKey, type BotRef } from '@/lib/bot-hosts'
 import { botHostHas } from '@/lib/bot-host-status'
-import { useAppStore } from '@/store'
 import type { Bot } from '../../../../shared/bot-types'
 import { BOTS_AVATAR_REVISION_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
@@ -15,7 +15,11 @@ import type {
   GeneratedAvatarImage
 } from '../../../../shared/avatar-generation/avatar-generation-contract'
 import { avatarPngFromBlob } from './bot-avatar-intake'
-import { avatarGenerationApi, setAvatarAgentStatus } from './avatar-generation-capability-store'
+import {
+  avatarGenerationApi,
+  setAvatarAgentStatus,
+  trackAvatarPreference
+} from './avatar-generation-capability-store'
 import { rememberGeneratedPicture } from './generated-avatar-descriptions'
 import { subscribeBotPictureEvents, type BotPictureEvent } from './bot-picture-ops'
 import {
@@ -34,7 +38,6 @@ export type { AvatarRequestHost, AvatarRequestOwner, GeneratedAvatar }
 
 const requests = new Map<string, Request>()
 const listeners = new Set<() => void>()
-let signedOutEpoch = 0
 
 function notify(): void {
   for (const listener of listeners) {
@@ -132,16 +135,18 @@ let unsubscribeLedger: (() => void) | null = null
 export function startAvatarRequest({
   description,
   agent,
+  codexProviderId,
   owner,
   host
 }: {
   description: string
   agent: AvatarImageAgent
+  codexProviderId?: string
   owner: AvatarRequestOwner
   host: AvatarRequestHost
 }): string | null {
   const api = avatarGenerationApi()
-  if (!api) {
+  if (!api || (agent === THIRD_PARTY_CODEX && !codexProviderId)) {
     return null
   }
   unsubscribeLedger ??= subscribeBotPictureEvents(onPictureEvent)
@@ -163,52 +168,48 @@ export function startAvatarRequest({
   }
   requests.set(id, request)
   notify()
-  const startedRemembered = useAppStore.getState().settings?.avatarGenerationAgent
-  const startedEpoch = signedOutEpoch
-  void api.generate({ requestId: id, description, agent }).then(
-    async (outcome) => {
-      if (requests.get(id) !== request) {
-        return
-      }
-      if (!outcome.ok) {
-        if (outcome.error === 'canceled') {
-          finish(request)
-          request.host?.ended()
+  const preference = trackAvatarPreference(agent)
+  void api
+    .generate({
+      requestId: id,
+      description,
+      agent,
+      ...(codexProviderId ? { codexProviderId } : {})
+    })
+    .then(
+      async (outcome) => {
+        if (requests.get(id) !== request) {
           return
         }
-        if (outcome.error === 'signed-out') {
-          signedOutEpoch += 1
-          setAvatarAgentStatus(agent, 'signed-out')
-          const store = useAppStore.getState()
-          if (store.settings?.avatarGenerationAgent === agent) {
-            void store.updateSettings({ avatarGenerationAgent: undefined })
+        if (!outcome.ok) {
+          if (outcome.error === 'canceled') {
+            finish(request)
+            request.host?.ended()
+            return
           }
+          if (outcome.error === 'signed-out' && agent !== THIRD_PARTY_CODEX) {
+            preference.signedOut()
+          }
+          fail(request, outcome.error)
+          return
         }
-        fail(request, outcome.error)
-        return
-      }
-      // A run that worked proves the agent ready, whatever an older probe said.
-      setAvatarAgentStatus(outcome.agent, 'ready')
-      // The same square crop an upload gets, so what shows is exactly what saves.
-      const png = await avatarPngFromBlob(imageBlob(outcome.image)).catch(() => null)
-      if (requests.get(id) !== request) {
-        return
-      }
-      if (!png) {
-        fail(request, 'no-image')
-        return
-      }
-      const store = useAppStore.getState()
-      const current = store.settings?.avatarGenerationAgent
-      const unchanged = signedOutEpoch === startedEpoch && current === startedRemembered
-      if (unchanged && store.settings && current !== outcome.agent) {
-        void store.updateSettings({ avatarGenerationAgent: outcome.agent })
-      }
-      rememberGeneratedPicture(png, description)
-      land(request, { png, description })
-    },
-    () => fail(request, 'failed')
-  )
+        // A run that worked proves the agent ready, whatever an older probe said.
+        setAvatarAgentStatus(outcome.agent, 'ready')
+        // The same square crop an upload gets, so what shows is exactly what saves.
+        const png = await avatarPngFromBlob(imageBlob(outcome.image)).catch(() => null)
+        if (requests.get(id) !== request) {
+          return
+        }
+        if (!png) {
+          fail(request, 'no-image')
+          return
+        }
+        preference.remember(outcome.agent)
+        rememberGeneratedPicture(png, description)
+        land(request, { png, description })
+      },
+      () => fail(request, 'failed')
+    )
   return id
 }
 

@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../shared/agent-launch/catalog/agent-destination'
 import {
   buildCommitMessagePrompt,
   splitGeneratedCommitMessage,
@@ -238,11 +239,13 @@ export async function generateBranchName(input: {
         success: false,
         ...textGenerationFailure('branchNameEmptyAfterSanitization'),
         failureOutput:
-          captureAgentGenerationFailureOutput(
-            result.agentLabel ?? params.agentId,
-            0,
-            result.rawOutput,
-            ''
-          ) ?? undefined
+          params.agentId === THIRD_PARTY_CODEX
+            ? undefined
+            : (captureAgentGenerationFailureOutput(
+                result.agentLabel ?? params.agentId,
+                0,
+                result.rawOutput,
+                ''
+              ) ?? undefined)
       }
 }

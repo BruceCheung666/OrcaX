@@ -4,6 +4,7 @@ export type WorkerProjection = {
   runId?: string
   outcome?: string | null
   provider?: { id: string; model: string | null } | null
+  codexProviderId?: string
   host: { id: string }
   workspace?: { id: string } | null
   /** `backgroundWait`: its turn ended while its own background tasks still run (absent from older hosts). */
@@ -66,6 +67,8 @@ export type WorkerListResult = {
     taskId: string
     runId: string
     workerState: string
+    agent?: string
+    codexProviderId?: string
     dispatchStatus: string
     agentTerminalHandle: string | null
     terminalState: string | null

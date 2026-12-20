@@ -1,3 +1,10 @@
+import { codexProviderPlanEnv } from './codex-provider-plan-env'
+import { uniqueSourceArgValue } from '../choices/agent-choice-args'
+import { bindAgentDestination } from '../catalog/agent-destination'
+import {
+  resolveCodexProvider,
+  type CodexProvidersSettings
+} from '../../agent-accounts/codex/codex-providers'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
 import type { TuiAgent } from '../catalog/tui-agent'
@@ -10,22 +17,24 @@ import { terminalSessionOptionInputs } from './tui-agent-launch-command'
 import { resolveLocalWindowsAgentStartupShell } from '../../shell/launch/windows-terminal-shell'
 
 /** The settings slice a launch reads; hosts pass their whole `GlobalSettings` row. */
-export type AgentStartupSettings = Partial<
-  Pick<
-    GlobalSettings,
-    | 'agentCmdOverrides'
-    | 'agentDefaultArgs'
-    | 'agentLaunchChoices'
-    | 'agentDefaultEnv'
-    | 'agentPermissionDefault'
-    | 'agentPermissionOverrides'
-    | 'terminalWindowsShell'
+export type AgentStartupSettings = CodexProvidersSettings &
+  Partial<
+    Pick<
+      GlobalSettings,
+      | 'agentCmdOverrides'
+      | 'agentDefaultArgs'
+      | 'agentLaunchChoices'
+      | 'agentDefaultEnv'
+      | 'agentPermissionDefault'
+      | 'agentPermissionOverrides'
+      | 'terminalWindowsShell'
+    >
   >
->
 
 /** Exactly the `buildAgentStartupPlan` / `buildAgentDraftLaunchPlan` inputs that settings decide. */
 export type AgentStartupPlanInputs = {
   agent: TuiAgent
+  codexProviderId?: string
   cmdOverrides: Partial<Record<TuiAgent, string>>
   agentArgs: string | null
   agentEnv: Record<string, string>
@@ -40,6 +49,7 @@ export type AgentStartupPlanInputs = {
 /** Share settings-to-launch mapping so hosts cannot omit precedence flags and let configured args override explicit model picks. Keep host, actual PTY shell and launch overrides as parameters. */
 export function resolveAgentStartupPlanInputs(args: {
   agent: TuiAgent
+  codexProviderId?: string
   settings: AgentStartupSettings
   platform: NodeJS.Platform
   isRemote: boolean
@@ -55,6 +65,10 @@ export function resolveAgentStartupPlanInputs(args: {
   suppressStartupUpdatePrompt?: boolean
 }): AgentStartupPlanInputs {
   const { agent, platform, isRemote, sessionOptions } = args
+  const destination = bindAgentDestination(args.settings, agent, args.codexProviderId)
+  const provider = destination.codexProviderId
+    ? resolveCodexProvider(args.settings, destination.codexProviderId)
+    : null
   const settings = agentLaunchPermissionSettings(agent, args.settings, sessionOptions)
   const shell =
     args.shell ??
@@ -73,11 +87,20 @@ export function resolveAgentStartupPlanInputs(args: {
     extraAgentArgs: args.extraAgentArgs,
     shell: resolveStartupShell(platform, shell)
   })
+  if (
+    provider &&
+    !options.sessionOptions?.model &&
+    !uniqueSourceArgValue(agent, options.agentArgs ?? '', 'model')
+  ) {
+    options.sessionOptions = { ...options.sessionOptions, model: provider.model }
+    options.sessionOptionsOverrideAgentArgs = true
+  }
+  const agentEnv = resolveTuiAgentLaunchEnv(agent, settings, platform)
   return {
-    agent,
+    ...destination,
     cmdOverrides: settings.agentCmdOverrides ?? {},
     agentArgs: options.agentArgs ?? null,
-    agentEnv: resolveTuiAgentLaunchEnv(agent, settings, platform),
+    agentEnv: provider ? codexProviderPlanEnv(agentEnv, args.settings) : agentEnv,
     platform,
     shell,
     isRemote,

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isCodexProviderId } from '../agent-accounts/codex/codex-providers'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { ORCHESTRATION_PROGRESS_NOTE_MAX } from '../rpc-contract/orchestration/orchestration-params'
 
@@ -67,6 +68,7 @@ export const RemoteOwnedWorkerState = lazyZodSchema(() =>
       workerState: z.string().min(1).nullable(),
       lastFailure: z.string().nullable(),
       agent: z.string().nullable(),
+      codexProviderId: z.string().refine(isCodexProviderId).nullish(),
       // Absent from older servers. The workspace its worker runs in, and the server's Dispatch that
       // started it (a worker's own helper) or that it continues (a follow-up), so home places it.
       worktreeId: z.string().min(1).nullish(),

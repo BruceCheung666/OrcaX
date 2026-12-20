@@ -28,7 +28,7 @@ import {
   rankSessionHits,
   type MessageRow,
   type RankedSession,
-  type SessionRow
+  sessionFields
 } from './session-search-hit-ranking'
 import {
   decodeSessionSearchCursor,
@@ -307,21 +307,4 @@ function operatorPredicate(split: AiVaultSearchQuerySplit): RetrievalScope['matc
   const pathTerms = split.pathTerms.map(toComposedSearchQuery)
   return ({ cwd, file_path: filePath }) =>
     matchesAiVaultQueryOperators({ cwd, filePath }, { repoTerms, pathTerms })
-}
-
-function sessionFields(
-  session: SessionRow
-): Omit<SessionSearchHit, 'score' | 'evidence' | 'source' | 'duplicateCount'> {
-  return {
-    agent: session.agent,
-    sessionId: session.session_id,
-    filePath: session.file_path,
-    codexHome: session.codex_home,
-    title: session.title,
-    cwd: session.cwd,
-    branch: session.branch,
-    updatedAt: session.updated_at,
-    messageCount: session.message_count,
-    resumeCommand: session.resume_command
-  }
 }

@@ -249,6 +249,8 @@ function sessionSearchableText(session: AiVaultSession): SearchableSessionText {
       session.title,
       session.sessionId,
       session.agent,
+      session.codexProviderName,
+      session.codexProviderId,
       session.branch,
       session.model,
       session.cwd,

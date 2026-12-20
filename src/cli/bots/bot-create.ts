@@ -9,6 +9,8 @@ import {
   BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY
 } from '../../shared/bot-runtime-capabilities'
 import type { BotLaunch } from '../../shared/bots/bot-launch'
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { resolveBotOfferProvider } from './bot-offer-provider'
 import { applyBotAgentSetupEdit } from './bot-agent-setup-edit'
 import { BOT_TEMPLATES, botTemplate } from '../../shared/bots/bot-templates'
 import type { HandedWorkspace } from '../../shared/bots/bot-made-for-workspaces'
@@ -103,6 +105,15 @@ function createOffer(
           )
         }
         if (
+          params.codexProviderId !== undefined &&
+          !status.data.capabilities?.includes(AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY)
+        ) {
+          throw new RuntimeClientError(
+            'incompatible_runtime',
+            'Update OrcaX on this host before sending a Codex provider on a bot offer.'
+          )
+        }
+        if (
           params.on !== undefined &&
           !status.data.capabilities?.includes(BOTS_CREATE_OFFER_DESTINATION_RUNTIME_CAPABILITY)
         ) {
@@ -140,7 +151,7 @@ async function offer({ flags, client, json }: Parameters<CommandHandler>[0]): Pr
   if (!callerSessionId) {
     throw new RuntimeClientError('invalid_argument', "Run this from a bot's chat.")
   }
-  const agent = agentFlag(getOptionalStringFlag(flags, 'agent'))
+  const agent = agentFlag(getPresentStringFlag(flags, 'agent'))
   const model = getPresentStringFlag(flags, 'model')
   const effort = getPresentStringFlag(flags, 'effort')
   if (model?.trim() === '' || effort?.trim() === '') {
@@ -176,12 +187,19 @@ async function offer({ flags, client, json }: Parameters<CommandHandler>[0]): Pr
   const watches = field('watches')
   const does = field('does')
   const reports = field('reports')
+  const name =
+    getOptionalStringFlag(flags, 'name') ?? template?.name ?? getRequiredStringFlag(flags, 'name')
+  const provider = await resolveBotOfferProvider(
+    client,
+    agent,
+    getPresentStringFlag(flags, 'codex-provider'),
+    name,
+    on
+  )
   const result = await createOffer(client, {
     callerSessionId,
-    name:
-      getOptionalStringFlag(flags, 'name') ??
-      template?.name ??
-      getRequiredStringFlag(flags, 'name'),
+    name,
+    ...provider,
     purpose,
     ...(watches ? { watches } : {}),
     ...(does ? { does } : {}),

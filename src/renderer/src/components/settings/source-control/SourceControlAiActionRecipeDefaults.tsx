@@ -162,7 +162,7 @@ export function SourceControlAiActionRecipeDefaults({
   const onActionAgentChange = async (
     actionId: SourceControlActionId,
     value: string,
-    choice?: Pick<SourceControlActionRecipe, 'surface'>
+    choice?: Pick<SourceControlActionRecipe, 'surface' | 'codexProviderId'>
   ): Promise<void> => {
     const agentId =
       value === '__default_agent__'
@@ -170,10 +170,20 @@ export function SourceControlAiActionRecipeDefaults({
         : value === CUSTOM_AGENT_ID
           ? CUSTOM_AGENT_ID
           : (value as TuiAgent)
-    const changed = config.actions?.[actionId]?.agentId !== agentId
+    const previous = config.actions?.[actionId]
+    const providerChanged =
+      previous?.codexProviderId !== choice?.codexProviderId ||
+      (previous?.codexProviderHostKey ?? 'local') !== 'local'
+    const changed = previous?.agentId !== agentId || providerChanged
+    const retainedAgent = providerChanged ? undefined : agentId
     const captured = actionRecipeDraftState.values[actionId].launchPreferences
     const saved = await writeActionDefault((actions) => {
-      const next = setSourceControlActionAgentDefault(actions, actionId, agentId)
+      const next = setSourceControlActionAgentDefault(
+        actions,
+        actionId,
+        agentId,
+        choice?.codexProviderId
+      )
       if (choice) {
         const { surface: _previous, ...recipe } = next[actionId] ?? {}
         next[actionId] = { ...recipe, ...(choice.surface ? { surface: choice.surface } : {}) }
@@ -181,11 +191,11 @@ export function SourceControlAiActionRecipeDefaults({
       return next
     })
     if (saved && changed) {
-      retireActionAgentDocument(actionId, agentId)
+      retireActionAgentDocument(actionId, retainedAgent)
     }
     if (saved && changed && captured) {
       onActionLaunchPreferencesChange(actionId, (current) =>
-        retireActionLaunchPreferences(current, captured, agentId)
+        retireActionLaunchPreferences(current, captured, retainedAgent)
       )
     }
   }

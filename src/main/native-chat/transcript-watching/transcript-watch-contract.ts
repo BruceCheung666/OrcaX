@@ -31,7 +31,6 @@ export type SubscribeNativeChatTranscriptArgs = ResolveSessionFileOptions & {
   onUpdate?: (messages: NativeChatMessage[]) => void
   initialLimit?: number
   sourceOrder?: boolean
-  filePath?: string
   debounceMs?: number
   resolvePollIntervalMs?: number
   reconciliationIntervalMs?: number

@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
 // One predicate for the detail read and the published availability, so a read can never succeed
 // where availability for the same session state would already be withdrawn.
 
@@ -39,7 +40,12 @@ export function eligibleStructuredCommandDetail(input: {
   tuple: AgentSessionCommandDetailTuple
 }): string | null {
   const { conversation, detail, tuple } = input
-  if (!conversation || conversation.provider !== 'codex' || !input.membershipCurrent || !detail) {
+  if (
+    !conversation ||
+    !isCodexAgent(conversation.provider) ||
+    !input.membershipCurrent ||
+    !detail
+  ) {
     return null
   }
   const { record, slot } = detail

@@ -1,3 +1,4 @@
+import { pinnedCodexProviderId } from '../../../../shared/agent-launch/startup/codex-provider-destination'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { resolveResumeLaunchRecipe } from '../../../../shared/agent-launch/choices/resume-launch-recipe'
 import {
@@ -12,6 +13,7 @@ import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/cont
 /** The source pane's note on this host, else the unrecorded rule; never current settings or client Arguments. */
 export function resolveSavedRestoreLaunchRecipe(args: {
   agent: TuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   /** The source pane's record and latest status on this host. */
   record: SleepingAgentSessionRecord | undefined
@@ -24,6 +26,26 @@ export function resolveSavedRestoreLaunchRecipe(args: {
     args.record?.agent === agent && sameSession(args.record.providerSession)
       ? args.record
       : undefined
+  if (agent === 'codex-third-party') {
+    const provider = pinnedCodexProviderId(agent, args.codexProviderId)
+    const source =
+      recorded ??
+      (args.liveRow?.agentType === agent &&
+      sameSession(normalizeAgentProviderSession(args.liveRow.providerSession))
+        ? args.liveRow
+        : undefined)
+    if (
+      !source ||
+      pinnedCodexProviderId(agent, source.codexProviderId, source.launchConfig?.codexProviderId) !==
+        provider
+    ) {
+      throw new Error('agent_session_resume_not_authorized')
+    }
+    return {
+      ...resolveResumeLaunchRecipe(source.launchConfig ?? undefined, agent, args.providerSession),
+      codexProviderId: provider
+    }
+  }
   if (recorded?.launchConfig) {
     return resolveResumeLaunchRecipe(recorded.launchConfig, agent, recorded.providerSession)
   }

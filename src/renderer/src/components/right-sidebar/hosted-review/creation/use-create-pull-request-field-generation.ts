@@ -1,3 +1,4 @@
+import { pinnedPullRequestProvider } from './use-pull-request-ai-settings'
 import { hostedReviewBaseForGeneration } from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
 import { textGenerationErrorText } from '@/lib/text-generation/text-generation-error-copy'
 import { translate } from '@/i18n/i18n'
@@ -24,14 +25,10 @@ import type {
   UseCreatePullRequestDialogFieldsOptions
 } from './create-pull-request-dialog-field-model'
 
-type CreatePullRequestFieldGenerationOptions = {
+type CreatePullRequestFieldGenerationOptions = PullRequestDraftFields & {
   open: boolean
   submitting: boolean
   resolvedPullRequestAi: ResolveSourceControlAiResult | null
-  base: string
-  title: string
-  body: string
-  draft: boolean
   worktreeId: string | null
   worktreePath: string
   repo?: Pick<Repo, 'sourceControlAi'> | null
@@ -121,6 +118,7 @@ export function useCreatePullRequestFieldGeneration({
   }
   const generateDisabled = !effectiveGenerating && Boolean(generateDisabledReason)
 
+  const providerParams = pinnedPullRequestProvider(resolvedPullRequestAi)
   const handleGenerate = useCallback(
     async (
       overrides?: RuntimeGeneratePullRequestFieldsOverrides,
@@ -129,11 +127,13 @@ export function useCreatePullRequestFieldGeneration({
       if (!worktreePath || !base.trim() || effectiveGenerating || generateDisabled) {
         return
       }
+      const requestOverrides =
+        !overrides && providerParams ? { sourceControlAiResolvedParams: providerParams } : overrides
       if (generation) {
         return await generation.onGenerate(
           { base, title, body, draft },
           { ...fieldRevisionsRef.current },
-          overrides,
+          requestOverrides,
           options
         )
       }
@@ -178,7 +178,7 @@ export function useCreatePullRequestFieldGeneration({
             provider: eligibility?.provider,
             useTemplate: resolvedPrDefaults.useTemplate
           },
-          overrides
+          requestOverrides
         )
         if (result.branchChangedByPreparation) {
           await onBranchChangedByGeneration?.()
@@ -235,6 +235,7 @@ export function useCreatePullRequestFieldGeneration({
       generationSeedRef,
       onBranchChangedByGeneration,
       repo,
+      providerParams,
       resolvedPrDefaults.useTemplate,
       setGenerateError,
       setGenerating,

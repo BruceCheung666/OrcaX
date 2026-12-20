@@ -177,7 +177,8 @@ function removeInheritedDevAgentHookEndpoint(
 
 /** A persistent daemon's inherited environment cannot supply ownership for a new pane. */
 export function createDaemonPtyEnvironment(opts: PtySubprocessOptions): Record<string, string> {
-  const inheritedEnv = stripInheritedBuildModeEnv(process.env)
+  // The host already resolved the complete provider environment. The daemon's can be stale.
+  const inheritedEnv = stripInheritedBuildModeEnv(opts.codexProviderProgram ? {} : process.env)
   restoreManagedDataAccountEnvironment(inheritedEnv)
   removeChromiumCrashpadPipeName(inheritedEnv)
   const env: Record<string, string> = {

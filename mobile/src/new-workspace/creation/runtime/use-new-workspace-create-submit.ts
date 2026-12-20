@@ -9,14 +9,8 @@ import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import * as createCopy from './new-workspace-create-copy'
 import { triggerError, triggerSuccess } from '../../../platform/haptics/haptics'
 import { createBlankWorkspace } from '../blank-workspace-create'
-import { isMobileTuiAgentEnabled } from '../../../agents/mobile-tui-agents'
 import { createSetupNeedsTrustCheck, resolveCreateSetupApproval } from '../setup-hook-trust'
-import {
-  composerSetupHooksCreateSource,
-  createWorkspaceFromComposerSource,
-  resolveComposerSelectionBase,
-  composerCreateRepoId
-} from '../source-workspace-create'
+import * as source from '../source-workspace-create'
 import { createdSetupReviewPrompt } from '../created-worktree-setup-review'
 import { saveStartupPolicy } from './setup-agent-startup-policy-save'
 import {
@@ -31,7 +25,7 @@ import type { WorkspaceSshGate } from '../workspace-ssh-gate'
 import type { useMobileComposerSource } from '../../source-selection/use-mobile-composer-source'
 import type { WorktreeCreateIdempotencySupport } from '../worktree-create-idempotency-policy'
 import {
-  pickPreferredNewWorktreeAgent,
+  checkNewWorktreeDestination,
   type NewWorktreeAgentOption,
   type NewWorktreeRuntimeSettings
 } from './new-worktree-agent-selection'
@@ -52,6 +46,7 @@ export function useNewWorkspaceCreateSubmit(args: {
   repoChoices?: RepoChoices
   client: RpcClient | null
   hostId?: string
+  executionHost?: string
   repos: readonly MobileWorkspaceRepo[]
   selectedRepo: MobileWorkspaceRepo | null
   workspacePlan?: WorkspacePlan
@@ -135,15 +130,17 @@ export function useNewWorkspaceCreateSubmit(args: {
         return
       }
       const latestRuntimeSettings = await refreshCreateSettings(client, args)
-      if (
-        args.selectedAgent.id !== '__blank__' &&
-        !isMobileTuiAgentEnabled(args.selectedAgent.id, latestRuntimeSettings?.disabledTuiAgents)
-      ) {
-        args.setSelectedAgent(
-          pickPreferredNewWorktreeAgent(latestRuntimeSettings, args.detectedAgentIds)
-        )
-        args.setAgentOverridden(false)
-        args.setError(createCopy.selectedAgentDisabledMessage())
+      const refusal = checkNewWorktreeDestination(
+        args.selectedAgent,
+        latestRuntimeSettings,
+        args.detectedAgentIds
+      )
+      if (refusal) {
+        if (refusal.replacement) {
+          args.setSelectedAgent(refusal.replacement)
+          args.setAgentOverridden(false)
+        }
+        args.setError(refusal.message)
         return
       }
 
@@ -159,8 +156,8 @@ export function useNewWorkspaceCreateSubmit(args: {
       // Resolve a PR/MR start point once, so the create checks out the source whose setup was shown.
       const selection =
         options.selection ??
-        (composed && (await resolveComposerSelectionBase(client, composed, selectedRepo.id)))
-      const createRepoId = composerCreateRepoId(selection, selectedRepo.id)
+        (composed && (await source.resolveComposerSelectionBase(client, composed, selectedRepo.id)))
+      const createRepoId = source.composerCreateRepoId(selection, selectedRepo.id)
       // Setup is checked and shown for the repo the create lands in, which a work item may not share.
       const setupRepo =
         createRepoId === selectedRepo.id
@@ -197,7 +194,9 @@ export function useNewWorkspaceCreateSubmit(args: {
           trust: args.trustedOrcaHooks,
           repos: args.repos,
           repo: setupRepo,
-          createSource: selection ? composerSetupHooksCreateSource(selection) : { kind: 'base' }
+          createSource: selection
+            ? source.composerSetupHooksCreateSource(selection)
+            : { kind: 'base' }
         })
         if ('ask' in resolved) {
           setupTrust.ask({ ...resolved.ask, ...(selection ? { selection } : {}) })
@@ -223,12 +222,16 @@ export function useNewWorkspaceCreateSubmit(args: {
         }
       }
       const result = selection
-        ? await createWorkspaceFromComposerSource({
+        ? await source.createWorkspaceFromComposerSource({
             ...common,
             hostId: args.hostId,
+            executionHost: args.executionHost,
             selection,
             targetRepoId: selectedRepo.id,
-            agent: { choice: normalizeWorkspaceAgent(args.selectedAgent.id) ?? 'blank' },
+            agent: {
+              choice: normalizeWorkspaceAgent(args.selectedAgent.id) ?? 'blank',
+              codexProviderId: args.selectedAgent.codexProviderId
+            },
             workspaceName: trimmedName || undefined,
             note: args.note.trim() || undefined,
             nameIsAutoManaged: args.composer.isNameAutoManaged,
@@ -243,6 +246,7 @@ export function useNewWorkspaceCreateSubmit(args: {
             baseName,
             nameWasGenerated: !trimmedName,
             createdWithAgentId,
+            codexProviderId: args.selectedAgent.codexProviderId,
             comment: args.note.trim() || undefined
           })
       if ('error' in result) {

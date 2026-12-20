@@ -28,6 +28,7 @@ import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtim
 
 export type NativeChatForkRequest = {
   agent: TuiAgent
+  codexProviderId?: string
   worktreeId: string
   target: RuntimeClientTarget
   forkFrom: StructuredAgentSessionForkSource
@@ -81,6 +82,7 @@ export async function launchNativeChatFork(
   let launch: ReturnType<typeof startStructuredAgentLaunch>
   try {
     launch = startStructuredAgentLaunch(request.worktreeId, request.agent, {
+      ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
       requestId: createNonSecureContextUuid(),
       executionHostId: executionHostIdFor(request.target),
       forkFrom: request.forkFrom,

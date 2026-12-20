@@ -3,7 +3,6 @@ import type {
   AiVaultSession,
   AiVaultSubagentListResult
 } from '../../../shared/ai-vault/contracts/ai-vault-types'
-import type { CachedAiVaultSessionTitle } from '../session-titles/session-title-file-reader'
 import type {
   AiVaultSessionTitleRequest,
   AiVaultSessionTitlesResult
@@ -231,21 +230,4 @@ function isAiVaultSearchStatusPayload(value: unknown): boolean {
     Array.isArray(status.degradedRoots) &&
     typeof status.generation === 'number'
   )
-}
-
-export function cacheServiceTitle(
-  titleIndex: Map<string, CachedAiVaultSessionTitle>,
-  title: CachedAiVaultSessionTitle,
-  maxEntries = 1_024
-): void {
-  const key = `${title.agent}\0${title.sessionId}`
-  titleIndex.delete(key)
-  titleIndex.set(key, title)
-  while (titleIndex.size > maxEntries) {
-    const oldest = titleIndex.keys().next().value
-    if (oldest === undefined) {
-      break
-    }
-    titleIndex.delete(oldest)
-  }
 }

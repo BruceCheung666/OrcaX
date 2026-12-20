@@ -101,6 +101,9 @@ export abstract class OrcaRuntimeWithResolveTerminalPane extends OrcaRuntimeWith
       leafId: parsed?.leafId ?? record?.leafId ?? '',
       ptyId: record?.ptyId ?? null,
       connected: pty?.connected === true,
+      ...(pty?.codexProviderId
+        ? { launchAgent: pty.launchAgent ?? undefined, codexProviderId: pty.codexProviderId }
+        : {}),
       ...(worktreeId ? { worktreeId: physicalWorkspaceOf(worktreeId) } : {}),
       ...this.getPtyExecutionHostMetadata(record?.ptyId ?? pty?.ptyId ?? null)
     }

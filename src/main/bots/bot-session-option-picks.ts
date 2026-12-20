@@ -1,3 +1,4 @@
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 // A model or option picked in one of a bot's own conversations belongs to that bot, not to the owner's chats.
 import { botLaunchWithPicks } from '../../shared/bots/bot-launch'
 import type { NativeChatSessionOptionSettingsMutation } from '../../shared/native-chat/input/native-chat-session-options'
@@ -15,7 +16,7 @@ type SessionLookup = Parameters<typeof botOfSession>[2]
 export async function keepSessionPicksOnBot(
   bots: Pick<BotController, 'enabled' | 'list' | 'update'>,
   mutation: NativeChatSessionOptionSettingsMutation,
-  host?: SessionLookup
+  host: SessionLookup = getStructuredAgentSessionHost()
 ): Promise<boolean> {
   if (mutation.type !== 'apply-picks' || !mutation.sessionId || !bots.enabled()) {
     return false
@@ -25,7 +26,8 @@ export async function keepSessionPicksOnBot(
     return false
   }
   // A conversation in the bot's home on another agent still is not the owner's chat to remember.
-  if (bot.agent !== mutation.agent) {
+  const providerId = host?.deps?.store.getConversation(mutation.sessionId)?.codexProviderId
+  if (bot.agent !== mutation.agent || bot.codexProviderId !== providerId) {
     return true
   }
   if (sameLaunch(botLaunchWithPicks(bot.agent, bot.launch, mutation.picks), bot.launch)) {
@@ -33,7 +35,7 @@ export async function keepSessionPicksOnBot(
   }
   await bots
     .update(bot.id, (current) =>
-      current.agent === mutation.agent
+      current.agent === mutation.agent && current.codexProviderId === providerId
         ? { launch: botLaunchWithPicks(current.agent, current.launch, mutation.picks) ?? null }
         : {}
     )

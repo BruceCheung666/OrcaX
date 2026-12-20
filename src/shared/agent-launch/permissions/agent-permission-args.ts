@@ -4,6 +4,7 @@ import type { AgentPermissionChoice } from './tui-agent-permission-choice'
 import { agentRequiredValueOptions } from '../../agent-session/options/launch/agent-session-option-agent-args'
 import { agentPermissionArgs, agentPermissionChoices } from './tui-agent-permission-choice'
 import { tokenizeStartupCommand, type AgentStartupShell } from '../startup/tui-agent-startup-shell'
+import { isCodexAgent } from '../catalog/agent-destination'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { GROK_LAUNCH_SWITCHES, GROK_LAUNCH_VALUE_OPTIONS } from './grok-launch-option-names'
 import {
@@ -68,6 +69,15 @@ const EXTRA_CARRIERS: Partial<Record<TuiAgent, readonly string[]>> = {
   claude: CLAUDE_PERMISSION_OPTIONS,
   'claude-agent-teams': CLAUDE_PERMISSION_OPTIONS,
   codex: ['-a', '--ask-for-approval', '-s', '--sandbox', '--yolo', '--not-so-yolo', '--full-auto'],
+  'codex-third-party': [
+    '-a',
+    '--ask-for-approval',
+    '-s',
+    '--sandbox',
+    '--yolo',
+    '--not-so-yolo',
+    '--full-auto'
+  ],
   grok: ['--permission-mode', '--always-approve', '--yolo', '--dangerously-skip-permissions'],
   gemini: ['--approval-mode', '-y'],
   // Why: Cursor exits when --auto-review meets --force (or its -f, --yolo aliases).
@@ -93,6 +103,7 @@ const CODEX_VALUES = [
 ]
 const EXTRA_VALUES: Partial<Record<TuiAgent, readonly string[]>> = {
   codex: CODEX_VALUES,
+  'codex-third-party': CODEX_VALUES,
   antigravity: ['-mode'],
   grok: GROK_LAUNCH_VALUE_OPTIONS,
   copilot: COPILOT_LAUNCH_VALUE_OPTIONS
@@ -129,7 +140,7 @@ export function optionName(agent: TuiAgent, token: string): string {
   // Why: Go flags like agy's -mode are multi-letter single-dash names, not packed -m<value>.
   if (
     agent !== 'antigravity' &&
-    ((agent === 'codex' && /^-[acs].+/.test(token)) || /^-m.+/.test(token))
+    ((isCodexAgent(agent) && /^-[acs].+/.test(token)) || /^-m.+/.test(token))
   ) {
     return token.slice(0, 2)
   }
@@ -212,20 +223,20 @@ export function analyzeAgentChoiceWords(
       : tokens[index + 1]
     const policy =
       inventory.carriers.has(name) ||
-      (agent === 'codex' && ['-c', '--config'].includes(name) && isPermissionConfig(value))
+      (isCodexAgent(agent) && ['-c', '--config'].includes(name) && isPermissionConfig(value))
     if (policy) {
       carrierIndices.push(index)
     }
     const knownValue =
       inventory.values.has(name) ||
       required.includes(name) ||
-      (['claude', 'claude-agent-teams', 'grok', 'codex'].includes(agent) &&
+      (['claude', 'claude-agent-teams', 'grok', 'codex', 'codex-third-party'].includes(agent) &&
         MODEL_VALUES.includes(name))
     const known =
       knownValue ||
       inventory.carriers.has(name) ||
       inventory.switches.has(name) ||
-      (agent === 'codex' && ['--search', '--oss', '--no-alt-screen'].includes(name))
+      (isCodexAgent(agent) && ['--search', '--oss', '--no-alt-screen'].includes(name))
     roles[index] = uncertain || !known ? 'uncertain' : `option:${name}`
     if (!uncertain && known) {
       optionIndices.add(index)

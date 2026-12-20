@@ -129,6 +129,7 @@ export function useSavedSourceControlActionStart() {
             trimmedCommandInput: projection.commandInput,
             launchChoice: {
               agent,
+              ...(recipe.codexProviderId ? { codexProviderId: recipe.codexProviderId } : {}),
               route: appliesArgs ? 'terminal-tui' : 'structured-native-chat',
               requestedSurface: projection.requestedSurface,
               executionHostId: route ? parseExecutionHostId(route.executionHostId)?.id : undefined

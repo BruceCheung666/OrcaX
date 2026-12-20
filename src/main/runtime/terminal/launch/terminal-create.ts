@@ -1,10 +1,12 @@
+import { applyReattachedLaunchIdentity } from '../../../ipc/pty/pane/launch-authority'
 import { tabListOfPty } from '../../session-tabs/person/person-workspace-target'
 import { heldTerminalCreate } from '../../session-tabs/person/teammate-workspace-surfaces'
 import type { TerminalWorkspaceCreationEvidence } from './terminal-workspace-scope'
 import {
   recordTerminalLaunchMetadata,
   resolveTerminalLaunchResult,
-  terminalLaunchPublicFacts
+  terminalLaunchPublicFacts,
+  terminalRevealOptions
 } from './terminal-launch-result'
 import { revealCreatedTerminal } from './terminal-create-reveal'
 import { inCallerTabGroup } from './caller-pane-placement'
@@ -94,6 +96,8 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
       })
       const releaseStablePaneCreate = createIdempotentCallback(claimedStablePaneCreate)
       const launchToken = agentLaunchTokenFor(launchOpts, randomUUID)
+      const { launchAgent, codexProviderId } = launchOpts
+      const destination = { launchAgent, codexProviderId }
       const teamAllocation = terminalCreateTeamAllocation(this.claudeAgentTeams)
       let effectiveLaunchConfig = launchOpts.launchConfig
       let result!: Awaited<ReturnType<NonNullable<RuntimePtyController['spawn']>>>
@@ -130,7 +134,7 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
         try {
           launchOpts.onPtySpawnDispatched?.({
             launchConfig: effectiveLaunchConfig,
-            launchAgent: launchOpts.launchAgent
+            ...destination
           })
           result = await spawnInAdmittedPane(this.store, ptyController, {
             ...initialSize,
@@ -138,7 +142,7 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
             command: sequencedStartupCommand
               ? launchOpts.command
               : (agentTeamsPlan?.command ?? launchOpts.command),
-            launchAgent: launchOpts.launchAgent,
+            ...destination,
             ...(launchOpts.trustWorktreeId ? { trustWorktreeId: launchOpts.trustWorktreeId } : {}),
             launchConfig: effectiveLaunchConfig,
             ...(launchOpts.appliedSessionOptions
@@ -202,7 +206,7 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
         })
         if (adoptedBeforeLaunch) {
           result = materializedStablePaneReply(adoptedBeforeLaunch, preAllocatedHandle)
-          Object.assign(result, this.getTerminalLaunchResult(result.id))
+          applyReattachedLaunchIdentity(launchOpts, result, this.getTerminalLaunchResult(result.id))
         } else if (!ptyController.adoptStablePane) {
           result = await spawnFresh({ mustExist: false })
           teamAllocation.acceptFresh(result)
@@ -270,12 +274,7 @@ export abstract class OrcaRuntimeWithCreateTerminal extends OrcaRuntimeWithTermi
           ptyId: result.id,
           handle,
           cwd: savedStartupCwd,
-          launchOpts: {
-            ...launchOpts,
-            title: launch.effectiveTitle?.trim() || pty?.title || undefined,
-            launchAgent: pty?.launchAgent ?? undefined,
-            viewMode: launch.effectiveViewMode
-          },
+          launchOpts: terminalRevealOptions(launchOpts, launch, pty),
           effectiveLaunchConfig: pty?.launchConfig ?? undefined,
           launchToken: pty?.launchToken ?? undefined,
           adoptedStablePane: launch.adoptedStablePane,

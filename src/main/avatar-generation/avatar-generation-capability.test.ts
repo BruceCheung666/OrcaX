@@ -27,7 +27,9 @@ describe('probeAvatarGenerationCapability', () => {
     installed.add('codex')
     spawned.length = 0
 
-    const capability = await probeAvatarGenerationCapability(async () => ({}))
+    const capability = await probeAvatarGenerationCapability(async (agent) =>
+      agent === 'codex-third-party' ? null : {}
+    )
 
     expect(capability.agents).toEqual([{ agent: 'codex', status: 'ready' }])
     expect(spawned).toEqual(['/bin/codex', '/bin/codex'])

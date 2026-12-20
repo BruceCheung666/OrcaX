@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import { journalForkRowBytes } from './journal-fork-workspace'
 import type Database from '../../sqlite/sync-database'
 import type { SqliteRow } from '../../sqlite/sqlite-statement'
@@ -112,12 +113,11 @@ export class JournalForkPresentation {
             const noticePrefix = continuedOutsideRecordId('')
             if (identity.provider === 'legacy' && identity.recordId.startsWith(noticePrefix)) {
               const anchor = identity.recordId.slice(noticePrefix.length)
-              const notice =
-                identity.agent === 'codex'
-                  ? scoped('codex', anchor)
-                  : identity.agent === 'claude'
-                    ? scoped('row', anchor)
-                    : scoped(identity.agent, identity.sessionId, providerTimelineKeyPart(anchor))
+              const notice = isCodexAgent(identity.agent)
+                ? scoped('codex', anchor)
+                : identity.agent === 'claude'
+                  ? scoped('row', anchor)
+                  : scoped(identity.agent, identity.sessionId, providerTimelineKeyPart(anchor))
               this.db
                 .prepare('UPDATE temp.fork_bodies SET notice=? WHERE rank=?')
                 .run(notice, row.rank)

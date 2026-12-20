@@ -1,6 +1,9 @@
 import type { AgentStatusEntry } from '../../../agent-status/contracts/agent-status-types'
 
-type AnchorStatus = Pick<AgentStatusEntry, 'state' | 'agentType' | 'providerSession' | 'worktreeId'>
+type AnchorStatus = Pick<
+  AgentStatusEntry,
+  'state' | 'agentType' | 'codexProviderId' | 'providerSession' | 'worktreeId'
+>
 import { isResumableTuiAgent, type SleepingAgentSessionRecord } from '../agent-session-resume'
 import { agentProviderSessionsEqual } from './agent-provider-session-equality'
 import { getAgentResumeArgv } from '../../../agent-launch/startup/agent-resume-argv'
@@ -18,6 +21,7 @@ export function isLiveResumeAnchorForCompletedAgent(
     !isResumableTuiAgent(entry.agentType) ||
     !entry.providerSession ||
     record?.agent !== entry.agentType ||
+    record.codexProviderId !== entry.codexProviderId ||
     record.origin !== 'live'
   ) {
     return false

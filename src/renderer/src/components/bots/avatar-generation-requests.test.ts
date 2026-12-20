@@ -28,7 +28,8 @@ vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }))
 vi.mock('./bot-avatar-intake', () => ({ avatarPngFromBlob: async () => 'CROPPED' }))
 vi.mock('./avatar-generation-capability-store', () => ({
   avatarGenerationApi: () => ({ generate: mocks.generate, cancel: mocks.cancel }),
-  setAvatarAgentStatus: vi.fn()
+  setAvatarAgentStatus: vi.fn(),
+  trackAvatarPreference: () => ({ signedOut: vi.fn(), remember: vi.fn() })
 }))
 vi.mock('./generated-avatar-descriptions', () => ({
   keepSavedPictureDescription: mocks.keepSavedPictureDescription,

@@ -1,4 +1,7 @@
 import { agentProviderSessionsEqual } from '../../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import { getStructuredLaunchStateBySessionId } from '@/lib/agent-session/launch/structured-agent-session-launch-state-store'
+import { readStructuredAgentLaunchRecord } from '@/lib/agent-session/launch/structured-agent-session-launch-persistence'
 import type { AgentSessionStatusSummary } from '../../../../../../shared/agent-session/agent-session-wire'
 import {
   agentChildWorkProjectionCandidateFromBackgroundTask,
@@ -62,12 +65,24 @@ function projectFailedStart(
 ): void {
   const store = transaction.getState()
   const current = store.agentStatusByPaneKey.get(paneKey)
+  const launch =
+    tab.agentSessionAgent === THIRD_PARTY_CODEX
+      ? (getStructuredLaunchStateBySessionId(tab.entityId)?.intent ??
+        readStructuredAgentLaunchRecord(tab.entityId))
+      : undefined
+  const codexProviderId =
+    launch &&
+    (!launch.surfaceAddress || launch.surfaceAddress.worktreeId === tab.worktreeId) &&
+    (!tab.executionHostId || launch.executionHostId === tab.executionHostId)
+      ? launch.codexProviderId
+      : undefined
   if (
     current?.state === 'done' &&
     agentMainAgentVerdict(current) === 'failure' &&
     current.updatedAt === failedAt &&
     current.stateStartedAt === failedAt &&
     current.agentType === tab.agentSessionAgent &&
+    current.codexProviderId === codexProviderId &&
     current.terminalTitle === tab.label &&
     current.tabId === tab.id &&
     current.worktreeId === tab.worktreeId
@@ -86,6 +101,7 @@ function projectFailedStart(
       interrupted: false,
       prompt: '',
       agentType: tab.agentSessionAgent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       sessionBoundary: false
     },
     terminalTitle: tab.label,
@@ -149,6 +165,7 @@ export function projectStructuredSessionSummaryFields(
     interrupted: mainAgentTurnInterrupted(mainAgent),
     prompt: summary.latestPrompt,
     agentType: effectiveAgent,
+    ...(summary.codexProviderId ? { codexProviderId: summary.codexProviderId } : {}),
     // Project host journal model, live tool and settled reply fields as hook rows do.
     ...(summary.model ? { model: summary.model } : {}),
     ...(summary.toolName ? { toolName: summary.toolName } : {}),
@@ -194,6 +211,7 @@ export function projectStatus(
     mainAgentStatusEqual(current.mainAgent, desired.mainAgent) &&
     current.prompt === desired.prompt &&
     current.agentType === desired.agentType &&
+    current.codexProviderId === desired.codexProviderId &&
     // A row keeps the last model it was told about, so only a reported one can differ.
     (summary.model === undefined || current.model === summary.model) &&
     current.toolName === summary.toolName &&

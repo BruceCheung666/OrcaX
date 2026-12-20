@@ -8,8 +8,12 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
+import { agentPickerDraftMatches } from '../../../../shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { recomputeOn } from '@/lib/recompute-on'
-import { sameAgentPickerSetupSource as sameSource } from './agent-launch-picker-setup-source'
+import {
+  agentPickerDraftSlot,
+  sameAgentPickerSetupSource as sameSource
+} from './agent-launch-picker-setup-source'
 import {
   agentPickerDraft,
   type AgentPickerDraft,
@@ -90,11 +94,12 @@ export function useAgentPickerSetup({
 }) {
   const currentSurface = surface ?? initial?.surface
   const [version, publish] = useReducer((value: number) => value + 1, 0)
-  const key = JSON.stringify([entry.draftTarget?.key, entry.agent, draftId])
+  const key = JSON.stringify([entry.draftTarget?.key, entry.agent, entry.codexProviderId, draftId])
   const launchKey = nativeChatLaunchPromptDraftScopeKey(
     entry.worktreeId ?? '',
     entry.agent,
-    entry.rows[0]?.executionHostId ?? 'local'
+    entry.rows[0]?.executionHostId ?? 'local',
+    entry.codexProviderId
   )
   const originalPreset = useMemo(
     () =>
@@ -104,15 +109,7 @@ export function useAgentPickerSetup({
         : undefined),
     [preset, mode, initial?.choices.model, initial?.choices.options?.effort]
   )
-  // Original parsed preset identity is independent of edited choices and changing defaults.
-  const slot = preset
-    ? JSON.stringify({
-        model: preset.model,
-        ...(preset.effort !== undefined ? { options: { effort: preset.effort } } : {})
-      })
-    : initial && mode === 'launch'
-      ? JSON.stringify(initial.choices)
-      : ''
+  const slot = agentPickerDraftSlot(preset, initial, mode)
   const read = useCallback(
     () =>
       mode === 'launch'
@@ -150,6 +147,7 @@ export function useAgentPickerSetup({
   const live = useRef<typeof lifetime | undefined>(undefined)
   const collection = recomputeOn([version], () => sessionDrafts.get(draftScope))
   const retained = recomputeOn([subscribedDraft, version], read)
+  const keptPick = open && agentPickerDraftMatches(entry, picked) ? picked : undefined
   const acquire = useCallback(
     (authored?: AgentPickerDraft) => {
       let record = read()
@@ -159,10 +157,10 @@ export function useAgentPickerSetup({
           agent: entry.agent,
           preset: originalPreset,
           source: initial,
-          draft: authored ?? (open ? picked : undefined) ?? seed ?? agentPickerDraft(entry),
+          draft: authored ?? keptPick ?? seed ?? agentPickerDraft(entry),
           active: open
         }
-        if (open && picked) {
+        if (keptPick) {
           pickedSetups.add(record)
         }
         if (mode === 'launch') {
@@ -183,7 +181,7 @@ export function useAgentPickerSetup({
       initial,
       seed,
       open,
-      picked,
+      keptPick,
       mode,
       launchKey,
       slot,

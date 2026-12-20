@@ -4,7 +4,6 @@ import type {
   AutomationUpdateInput
 } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import type { WorkspaceRunContext } from '../../shared/work-items/task-source-context'
 import type { AutomationDestination } from '../../shared/automations/ownership/automation-owner-precondition'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
@@ -36,8 +35,7 @@ import {
   readAutomationRunsPage
 } from './automation-runs-paging'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { resolveCurrentWorktreeSelector } from '../workspace-selection/workspace-selector'
-import { getExplicitTarget } from './automation-target-flags'
+import { getExplicitTarget, resolveDefaultTarget } from './automation-target-flags'
 import {
   getBaseBranchFlag,
   getEnabledFlag,
@@ -62,6 +60,8 @@ import {
   getBotTargetEditFlags,
   getBotTargetFlags
 } from './automation-bot-create'
+import { projectAgentSelection, resolveBotAgentEdit } from './automation-agent-selection'
+import { sameBotDestination } from '../../shared/bots/bot-agent-setup'
 import { findBot } from '../bots/bot'
 import { writeStdoutLine } from '../output/stdout-line'
 import {
@@ -83,25 +83,6 @@ type AutomationCreateParams = Omit<AutomationCreateInput, 'projectId' | 'timezon
 type AutomationUpdateParams = AutomationUpdateInput & {
   repo?: string
   workspace?: string
-}
-
-async function resolveDefaultTarget(
-  flags: Map<string, string | boolean>,
-  cwd: string,
-  client: Parameters<CommandHandler>[0]['client']
-): Promise<{ repo?: string; workspace?: string; runContext?: WorkspaceRunContext }> {
-  const target = await getExplicitTarget(flags, cwd, client)
-  if (target.repo || target.workspace || client.isRemote) {
-    return target
-  }
-  try {
-    return { workspace: await resolveCurrentWorktreeSelector(cwd, client, 'workspace') }
-  } catch (error) {
-    if (error instanceof RuntimeClientError && error.code === 'selector_ambiguous') {
-      throw error
-    }
-    return {}
-  }
 }
 
 // Read the authoritative owner for fencing; older hosts omit it and impose no precondition.
@@ -173,6 +154,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     // The caller's chat lives on this client's host, so only a local write names it.
     const result = await writer.call<{ automation: Automation }>('automation.create', {
       ...params,
+      ...(await projectAgentSelection(writer, flags, create.agentId)),
       ...(writer === client ? callerChat() : {})
     })
     printAutomationResult(result, json, formatAutomationShow)
@@ -185,7 +167,6 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const on = getEventTriggersFlag(flags)
     const once = getOnceFlags(flags)
     const botEdits = getBotTargetEditFlags(flags)
-    const agentEdit = getBotAgentSetupEdit(flags)
     const sourceContext = getSourceContextFlag(flags)
     const id = getRequiredStringFlag(flags, 'id')
     // Built before the owner read so a contradictory flag still fails without a runtime call.
@@ -193,7 +174,6 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const updates = {
       name: getOptionalStringFlag(flags, 'name'),
       prompt: getOptionalPromptFlag(flags),
-      agentId: getOptionalProviderFlag(flags),
       extraAgentArgs: getExtraAgentArgsFlag(flags),
       ...(setupDecision !== undefined ? { setupDecision } : {}),
       ...(target.runContext ? { runContext: target.runContext } : {}),
@@ -215,6 +195,15 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       client,
       id
     )
+    if (current.bot && flags.has('provider')) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        "Use --agent to edit a bot automation's setup."
+      )
+    }
+    const requested = current.bot ? getBotAgentSetupEdit(flags) : undefined
+    const agentId = current.bot ? undefined : getOptionalProviderFlag(flags)
+    const project = current.bot ? {} : await projectAgentSelection(client, flags, agentId, current)
     const precheck = resolvePrecheck(precheckFlags, current.precheck)
     assertAutomationSetupMode(
       setupDecision,
@@ -222,9 +211,12 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     )
     // The host takes the whole target, so the saved bot and the unchanged field go with the edit.
     const liveBot =
-      current.bot && editNeedsBot(current, agentEdit)
+      current.bot && editNeedsBot(current, requested)
         ? await findBot(client, current.bot.botId)
         : undefined
+    const agentEdit = current.bot
+      ? await resolveBotAgentEdit(client, flags, requested, current.bot.agentSetup ?? liveBot)
+      : undefined
     const bot = editedBotTarget(current, botEdits, agentEdit, liveBot)
     // Owner fencing covers the source host; moves must fence the destination too.
     const destination = await resolveAutomationDestination(client, target)
@@ -236,6 +228,11 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       ...(setupDecision && !updates.workspaceMode ? { expectedWorkspaceMode: 'new_per_run' } : {}),
       updates: {
         ...updates,
+        ...(agentId ? { agentId } : {}),
+        ...project,
+        ...(bot?.agentSetup?.codexProviderId
+          ? { codexProviderId: bot.agentSetup.codexProviderId }
+          : {}),
         ...(precheck !== undefined ? { precheck } : {}),
         ...(bot ? { bot } : {})
       },
@@ -244,9 +241,9 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     printAutomationResult(result, json, formatAutomationShow)
     const pinned = result.result.automation.bot?.agentSetup
     // Only a setup taken from the bot's current agent is a pin; another agent was asked for.
-    if (liveBot && pinned?.agent === liveBot.agent && !json) {
+    if (liveBot && pinned && sameBotDestination(pinned, liveBot) && !json) {
       writeStdoutLine(
-        `Pinned to ${liveBot.name}'s current agent (${pinned.agent}): this automation keeps it when ${liveBot.name} switches agents; --agent bot follows ${liveBot.name} again.`
+        `Pinned to ${liveBot.name}'s current agent (${[pinned.agent, pinned.codexProviderId].filter(Boolean).join(' · ')}). Use --agent bot to take the bot's current setup.`
       )
     }
   },

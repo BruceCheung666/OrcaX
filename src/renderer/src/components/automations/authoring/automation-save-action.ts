@@ -36,6 +36,7 @@ export function createAutomationSaveAction(context: AutomationSaveContext) {
       draft.surface !== draftAtOpen.surface ||
       draft.extraAgentArgs !== draftAtOpen.extraAgentArgs ||
       draft.agentId !== draftAtOpen.agentId ||
+      draft.codexProviderId !== draftAtOpen.codexProviderId ||
       draft.reuseSession !== draftAtOpen.reuseSession ||
       draft.workspaceMode !== draftAtOpen.workspaceMode
     const { hour, minute } = parseDraftTime(draft.time)
@@ -106,8 +107,32 @@ export function createAutomationSaveAction(context: AutomationSaveContext) {
       }
       return
     }
+    const resolution =
+      editingAutomationId !== null
+        ? destinationForm.editHostResolution
+        : destination.createDestination.control.resolution
+    if (
+      draft.agentId === 'codex-third-party' &&
+      ((draft.codexProviderId && !draft.codexProviderHostKey && targetEdited) ||
+        (draft.codexProviderHostKey &&
+          resolution.status === 'ready' &&
+          draft.codexProviderHostKey !== resolution.entry.stableKey) ||
+        (editingAutomationId !== null &&
+          draftAtOpen?.agentId === draft.agentId &&
+          !draft.codexProviderId))
+    ) {
+      toast.error(
+        translate(
+          'automations.codexProvider.chooseOnHost',
+          'Choose an enabled Codex provider on the execution host.'
+        )
+      )
+      return
+    }
     if (
       editingAutomationId === null &&
+      resolution.status === 'ready' &&
+      resolution.authority.kind === 'desktop' &&
       !isTuiAgentEnabled(draft.agentId, settings?.disabledTuiAgents)
     ) {
       toast.error(
@@ -118,10 +143,6 @@ export function createAutomationSaveAction(context: AutomationSaveContext) {
       )
       return
     }
-    const resolution =
-      editingAutomationId !== null
-        ? destinationForm.editHostResolution
-        : destination.createDestination.control.resolution
     const chatSupported = automationChatSupport(
       useAppStore.getState(),
       draft,

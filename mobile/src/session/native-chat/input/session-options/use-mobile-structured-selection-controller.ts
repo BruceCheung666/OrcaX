@@ -9,15 +9,16 @@ export function useMobileStructuredSelectionController(args: {
   agent: string | null
   client: RpcClient | null
   sessionId: string | null
+  chatKey?: string
   onRevalidate: () => void
 }) {
-  const { agent, client, sessionId, onRevalidate } = args
+  const { agent, client, sessionId, chatKey, onRevalidate } = args
   const clientGeneration = useSyncExternalStore(client?.onStateChange ?? (() => () => {}), () =>
     client?.getGeneration?.()
   )
   const scope = useMemo(
     () =>
-      recomputeOn([sessionId], () => {
+      recomputeOn([sessionId, chatKey], () => {
         let attached = true
         const controller = createStructuredSessionSelectionController(
           (picks) => {
@@ -38,7 +39,7 @@ export function useMobileStructuredSelectionController(args: {
           }
         }
       }),
-    [agent, client, sessionId]
+    [agent, client, sessionId, chatKey]
   )
   const { controller } = scope
   useEffect(() => {

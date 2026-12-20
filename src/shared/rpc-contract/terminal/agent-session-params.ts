@@ -1,3 +1,5 @@
+import { codexTerminalErrorMessages } from '../../agent-launch/startup/codex-provider-terminal-errors'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isValidTerminalTabId } from '../../workspace-layout/terminal-surfaces/terminal-tab-id'
@@ -67,6 +69,10 @@ export const LaunchPreferences = lazyZodSchema(() =>
       effort: StrictNonEmptyString(
         MAX_LAUNCH_PREFERENCE_LENGTH,
         'Invalid effort preference'
+      ).optional(),
+      serviceTier: StrictNonEmptyString(
+        MAX_LAUNCH_PREFERENCE_LENGTH,
+        codexTerminalErrorMessages.invalidServiceTier
       ).optional(),
       mode: StrictNonEmptyString(MAX_LAUNCH_PREFERENCE_LENGTH, 'Invalid mode preference').optional()
     })
@@ -155,6 +161,7 @@ export const ExplicitEnsure = lazyZodSchema(() =>
       restoreSourcePaneKey: z.string().min(1).max(300).optional(),
       worktree: WorktreeSelector,
       agent: z.enum(RESUMABLE_TUI_AGENTS),
+      codexProviderId: z.string().refine(isCodexProviderId).optional(),
       providerSession: ProviderSession,
       ompResumeFilePath: OmpResumeFilePath.optional(),
       terminalKittyKeyboardProtocol: z.boolean().optional(),
@@ -171,6 +178,13 @@ export const ExplicitEnsure = lazyZodSchema(() =>
     })
     .strict()
     .superRefine((value, context) => {
+      if ((value.agent === 'codex-third-party') !== (value.codexProviderId !== undefined)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['codexProviderId'],
+          message: codexTerminalErrorMessages.invalidBinding
+        })
+      }
       if (value.ompResumeFilePath !== undefined && value.agent !== 'omp') {
         context.addIssue({
           code: z.ZodIssueCode.custom,
@@ -207,6 +221,7 @@ export const CreateAgentSessionParams: z.ZodType<RuntimeCreateAgentSessionReques
           ),
         worktree: WorktreeSelector,
         agent: z.string().refine(isTuiAgent, 'Unknown agent preset'),
+        codexProviderId: z.string().refine(isCodexProviderId).optional(),
         prompt: z
           .string()
           .refine(
@@ -232,6 +247,13 @@ export const CreateAgentSessionParams: z.ZodType<RuntimeCreateAgentSessionReques
       })
       .strict()
       .superRefine((value, context) => {
+        if (value.codexProviderId !== undefined && value.agent !== 'codex-third-party') {
+          context.addIssue({
+            code: 'custom',
+            path: ['codexProviderId'],
+            message: codexTerminalErrorMessages.invalidBinding
+          })
+        }
         if (value.promptDelivery === 'draft' && !value.prompt?.trim()) {
           context.addIssue({
             code: z.ZodIssueCode.custom,

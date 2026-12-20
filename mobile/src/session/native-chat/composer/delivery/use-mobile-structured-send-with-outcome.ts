@@ -17,7 +17,10 @@ import { translate } from '../../../../i18n/mobile-i18n'
 import type { AgentSessionSlashCommand } from '../../../../../../src/shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionState } from '../../../../../../src/shared/agent-session/view/live-read/structured-agent-session-reducer'
 import { structuredAgentSessionSendSwitchesAgent } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-delivery'
-import { resolveMobileStructuredSendControl } from './mobile-structured-send-queue-rule'
+import {
+  mobileStructuredDestinationRefusal,
+  resolveMobileStructuredSendControl
+} from './mobile-structured-send-queue-rule'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import type {
   MobileNativeChatSendIntent,
@@ -45,6 +48,7 @@ export type { StructuredMobileSendAttachment }
 
 export function useMobileStructuredSendWithOutcome(args: {
   agent: string | null
+  codexProviderId?: string
   client: RpcClient | null
   sessionId: string | null
   enabled: boolean
@@ -82,7 +86,10 @@ export function useMobileStructuredSendWithOutcome(args: {
   sendOptions?: () => Readonly<Record<string, string>> | undefined
   targetSelection?: StructuredAgentSessionTargetSelection
   preserveHostStagedTarget?: boolean
-  hostSupport?: Pick<StructuredAgentSessionHostSupport, 'sendSkills' | 'switchProvider'> | null
+  hostSupport?: Pick<
+    StructuredAgentSessionHostSupport,
+    'sendSkills' | 'switchProvider' | 'codexProviders'
+  > | null
 }): (
   text: string,
   images?: string[],
@@ -121,25 +128,20 @@ export function useMobileStructuredSendWithOutcome(args: {
         return 'rejected'
       }
       const explicitTarget = intent?.targetSelection ?? intent?.queued?.targetSelection
-      if (
-        !switchCapable &&
-        explicitTarget &&
-        structuredAgentSessionSendSwitchesAgent(explicitTarget.agent, agent ?? undefined)
-      ) {
-        onSendError(
-          translate(
-            'session.writeNotice.unsupported',
-            'This needs a newer Orca on the computer running this chat. Update Orca there, then try again.'
-          )
-        )
+      const target = explicitTarget ?? a.targetSelection
+      const refusal = mobileStructuredDestinationRefusal(a, intent)
+      if (refusal) {
+        onSendError(refusal)
         return 'rejected'
       }
       const willSwitchAgent =
         switchCapable &&
         !intent?.message &&
         structuredAgentSessionSendSwitchesAgent(
-          (explicitTarget ?? a.targetSelection)?.agent,
-          agent ?? undefined
+          target?.agent,
+          agent ?? undefined,
+          target?.codexProviderId,
+          a.codexProviderId
         )
       const timeoutMs = timeoutForDeadline(deadline)
       if (timeoutMs === null || (attachments === undefined && (images?.length ?? 0) > 0)) {
@@ -159,7 +161,7 @@ export function useMobileStructuredSendWithOutcome(args: {
         )
         return 'rejected'
       }
-      if (objective !== null && controller.setGoalObjective) {
+      if (objective !== null && controller.setGoalObjective && !willSwitchAgent) {
         const goalOutcome = await controller.setGoalObjective(objective)
         if (goalOutcome === 'goalsDisabled') {
           intent?.onGoalsDisabled?.()

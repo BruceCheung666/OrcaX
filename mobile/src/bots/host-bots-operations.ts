@@ -23,6 +23,7 @@ export const phoneBotSchema = z.looseObject({
   avatarOutfit: BotSchema.shape.avatarOutfit,
   paused: z.boolean(),
   agent: z.string(),
+  codexProviderId: BotSchema.shape.codexProviderId,
   permissionMode: salvagedOptional('permissionMode', z.enum(AGENT_CHAT_PERMISSION_MODES)),
   launch: BotSchema.shape.launch,
   notifications: BotNotificationsSchema,

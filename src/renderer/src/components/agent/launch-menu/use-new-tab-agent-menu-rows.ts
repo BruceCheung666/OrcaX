@@ -10,6 +10,8 @@ import {
   useAppStateViewActive,
   useAppStateValue
 } from '@/store/retained-views/app-state-view'
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../../shared/agent-accounts/codex/codex-providers'
 import { nativeChatPreferenceFor } from '../../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import type { AgentMenuRowsTarget, NewTabAgentMenuModel } from './new-tab-agent-menu-model'
 
@@ -20,7 +22,10 @@ import { STRUCTURED_AGENT_SESSION_AVAILABILITY_RUNTIME_CAPABILITY as AVAILABILIT
 import * as ExecutionHost from '../../../../../shared/execution-host/execution-host'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { useAgentMenuDetection } from './use-agent-menu-detection'
-import { useAgentMenuSettingsSubscription } from './use-agent-menu-settings-subscription'
+import {
+  agentMenuPreferences,
+  useAgentMenuSettingsSubscription
+} from './use-agent-menu-settings-subscription'
 import { workspaceKindForWorktreeId } from '../../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
@@ -143,6 +148,7 @@ export function useAgentMenuObservation(
     ...new Set([
       'claude',
       'codex',
+      THIRD_PARTY_CODEX,
       ...(localCatalog ?? []),
       ...(hostCatalog ?? []),
       ...Object.keys(settings?.nativeChatProviders ?? {})
@@ -217,7 +223,13 @@ export function useAgentMenuObservation(
     offerAgentSetup: options?.offerAgentSetup,
     includeChatOnlyInstalled: options?.includeChatOnlyInstalled,
     hostPlatform: facts.hostPlatform
-  }).map((row) => ({ ...row, executionHostId }))
+  }).map((row) => ({
+    ...row,
+    executionHostId,
+    ...(row.agent === THIRD_PARTY_CODEX && settings
+      ? { codexProviderId: resolveCodexProvider(settings)?.id }
+      : {})
+  }))
   const { acquisitionKey, contextKey } = agentMenuContextKeys(workspace, launchCwd, facts)
   const model: NewTabAgentMenuModel = loading
     ? {
@@ -240,12 +252,11 @@ export function useAgentMenuObservation(
           key: acquisitionKey
         }
       }
-  const { defaultTuiAgent, disabledTuiAgents, agentLaunchChoices } = settings ?? {}
   return {
     model,
     hostCapabilities: input.hostCapabilities,
     hostOnline: facts.hostOnline,
-    preferences: { defaultTuiAgent, disabledTuiAgents, agentLaunchChoices },
+    preferences: agentMenuPreferences(settings),
     preferencesPending,
     preferencesInherited: hostPreferences.inherited,
     detection,
@@ -253,7 +264,8 @@ export function useAgentMenuObservation(
     selectionFor: (
       agent: TuiAgent | null,
       surface?: AgentLaunchSurface,
-      preferredSurface?: 'chat'
+      preferredSurface?: 'chat',
+      codexProviderId?: string
     ) => {
       // A chat row can open through a host-run chat program; a terminal still needs the CLI.
       const chatRow = rows.some((row) => row.kind === 'chat' && row.agent === agent)
@@ -261,6 +273,7 @@ export function useAgentMenuObservation(
         target !== null && !inventoryFailed && !!agent && !detection.detectedIds?.includes(agent)
       const selection = resolveAgentMenuSelection({
         agent,
+        codexProviderId,
         surface,
         preferredSurface,
         settings,

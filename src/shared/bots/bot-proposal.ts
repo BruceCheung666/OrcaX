@@ -1,3 +1,5 @@
+import { isCodexProviderId } from '../agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../agent-launch/catalog/agent-destination'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 // A new bot, proposed before it exists: by a template or by a bot's
 // `orca bot create --offer` card. The prefilled New bot dialog edits one, and bots.create makes it.
@@ -74,6 +76,7 @@ export const BotProposalSchema = lazyZodSchema(() =>
     worktrees: z.array(HandedWorkspaceSchema).max(HANDED_WORKSPACES_MAX).optional(),
     /** The agent a bot's card asks for (`--agent`); absent, the card makes it on its proposer's. */
     agent: z.enum(BOT_AGENTS).optional(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     launch: BotLaunchSchema.optional(),
     destination: BotOfferDestinationSchema.optional()
   })
@@ -141,6 +144,9 @@ export function proposalCreateParams(
   return {
     name: proposal.name.trim(),
     agent,
+    ...(agent === THIRD_PARTY_CODEX && agent === proposal.agent && proposal.codexProviderId
+      ? { codexProviderId: proposal.codexProviderId }
+      : {}),
     ...(agent === proposal.agent && proposal.launch ? { launch: proposal.launch } : {}),
     ...(proposal.mascot && isBotMascotId(proposal.mascot)
       ? { avatar: mascotAvatar(proposal.mascot) }
@@ -243,10 +249,11 @@ export function botCreateOfferLaunchText(launch: BotLaunch | undefined): string 
 
 export function botCreateOfferRunText({
   agent,
+  codexProviderId,
   launch
-}: Pick<BotProposal, 'agent' | 'launch'>): string {
+}: Pick<BotProposal, 'agent' | 'codexProviderId' | 'launch'>): string {
   return agent
-    ? [tuiAgentDisplayName(agent) ?? agent, botCreateOfferLaunchText(launch)]
+    ? [tuiAgentDisplayName(agent) ?? agent, codexProviderId, botCreateOfferLaunchText(launch)]
         .filter(Boolean)
         .join(' · ')
     : ''

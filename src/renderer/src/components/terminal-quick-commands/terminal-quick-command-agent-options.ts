@@ -5,6 +5,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 const QUICK_COMMAND_AGENT_PRESENTATION_ORDER = [
   'claude',
   'codex',
+  'codex-third-party',
   'gemini',
   'copilot',
   'opencode',

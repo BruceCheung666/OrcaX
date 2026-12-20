@@ -25,6 +25,7 @@ function completeRepoActionRecipe(
       : DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES[actionId]
   return {
     agentId: recipe.agentId ?? null,
+    ...(recipe.codexProviderId ? { codexProviderId: recipe.codexProviderId } : {}),
     commandInputTemplate,
     ...(typeof recipe.agentArgs === 'string' ? { agentArgs: recipe.agentArgs } : {}),
     ...(recipe.argumentChoices ? { argumentChoices: recipe.argumentChoices } : {}),
@@ -38,13 +39,19 @@ function completeRepoActionRecipe(
 export function readCompleteRecipeForDraft(
   current: RepoSourceControlAiOverrides,
   settings: Pick<GlobalSettings, 'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent'> | null,
-  actionId: SourceControlActionId
+  actionId: SourceControlActionId,
+  hostKey = 'local'
 ): RepoActionRecipe {
   const recipe = resolveSourceControlActionRecipe({
     settings,
     repo: { sourceControlAi: current },
     actionId
   })
+  if (recipe.codexProviderHostKey && recipe.codexProviderHostKey !== hostKey) {
+    delete recipe.codexProviderId
+    delete recipe.launchPreferences
+    delete recipe.argumentChoices
+  }
   const cleared = current.actionOverrides?.[actionId]?.agentArgs === null
   return { ...completeRepoActionRecipe(recipe, actionId), ...(cleared ? { agentArgs: null } : {}) }
 }

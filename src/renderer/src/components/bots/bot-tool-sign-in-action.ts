@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
 // A tool's sign-in as every surface shows it (the Connectors row, Settings › Tools, the chat's
 // tool-added card): one status, one line and one action, whether Orca signs in or the agent's CLI.
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
@@ -97,7 +98,7 @@ export function botToolSignInBrowserChoices(
   }: { owned: boolean; agent?: BotAgent; windowsDesktop?: boolean; pairedWebClient?: boolean }
 ): ConnectorBrowser[] | undefined {
   // On Windows, `claude mcp login` opens the system browser directly and returns no URL.
-  if (!owned && hostId === LOCAL_EXECUTION_HOST_ID && windowsDesktop && agent !== 'codex') {
+  if (!owned && hostId === LOCAL_EXECUTION_HOST_ID && windowsDesktop && !isCodexAgent(agent)) {
     return undefined
   }
   // The paired web client has no Orca browser and always signs in via the regular browser.

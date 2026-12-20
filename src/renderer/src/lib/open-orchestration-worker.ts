@@ -128,10 +128,14 @@ export async function openWorkerTranscript(
       // An older host has no transcript method; it falls through to noLog.
     }
     const transcript = result?.transcript
-    const log: Pick<AiVaultSession, 'agent' | 'filePath' | 'executionHostId'> | null =
+    const log: Pick<
+      AiVaultSession,
+      'agent' | 'codexProviderId' | 'filePath' | 'executionHostId'
+    > | null =
       transcript && isAiVaultAgent(transcript.agent)
         ? {
             agent: transcript.agent,
+            codexProviderId: transcript.codexProviderId,
             filePath: transcript.path,
             executionHostId: LOCAL_EXECUTION_HOST_ID
           }

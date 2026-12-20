@@ -29,9 +29,11 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host
 import { botOfHomeWorkspace } from '../../../../../../shared/bots/bot-homes'
 import { readHostBots } from '@/lib/bot-catalog-snapshot'
 import { callBotRpc } from '@/lib/bot-hosts'
+import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 
 type LaunchAgentSessionContinuationArgs = {
   agent: TuiAgent
+  codexProviderId?: string
   prompt: string
   worktreeId: string
   groupId?: string | null
@@ -62,7 +64,12 @@ async function ensureAgentAvailable(
 ): Promise<boolean> {
   const state = useAppStore.getState()
   const label = getAgentLabel(agent)
-  if (!isTuiAgentEnabled(agent, state.settings?.disabledTuiAgents)) {
+  if (
+    !isTuiAgentEnabled(
+      agent,
+      readAgentLaunchPreferencesForWorktree(state, worktreeId).disabledTuiAgents
+    )
+  ) {
     toast.error(
       translate(
         'components.agentSessionContinuation.agentDisabled',
@@ -113,6 +120,7 @@ function resolveContinuationPromptDelivery(
 
 export async function launchAgentSessionContinuation({
   agent,
+  codexProviderId,
   prompt,
   worktreeId,
   groupId,
@@ -130,6 +138,7 @@ export async function launchAgentSessionContinuation({
   let deliveryUnconfirmed = false
   const delivery = {
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     worktreeId,
     ...(sessionOptions ? { sessionOptions: { ...sessionOptions } } : {}),
     ...(chatSessionOptions !== undefined ? { chatSessionOptions: { ...chatSessionOptions } } : {}),

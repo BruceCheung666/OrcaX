@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../shared/agent-accounts/codex/codex-providers'
 // The bots on this host's paired servers, as `bot list` and an `@` pick of one read them: each
 // server's own roster, read from it, with the `--on` that reaches it.
 import { z } from 'zod'
@@ -15,6 +16,7 @@ const PairedRosterEntry = lazyZodSchema(() =>
     id: z.string().min(1),
     name: z.string().min(1),
     agent: z.enum(BOT_AGENTS),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     paused: z.boolean(),
     specialty: z.string().nullable(),
     linked: z.array(z.string())

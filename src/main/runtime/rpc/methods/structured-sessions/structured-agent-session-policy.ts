@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../../shared/agent-launch/catalog/agent-destination'
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   AGENT_SESSION_COMMANDS_ON_REQUEST_CAPABILITY,
   PI_STRUCTURED_DIALOGS_RUNTIME_CAPABILITY,
@@ -45,6 +47,12 @@ export function clientRendersStructuredAgent(
   if (agent === 'codex') {
     return true
   }
+  if (
+    agent === THIRD_PARTY_CODEX &&
+    !clientCapabilities.includes(AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY)
+  ) {
+    return false
+  }
   if (agent === 'pi' && !clientCapabilities.includes(PI_STRUCTURED_DIALOGS_RUNTIME_CAPABILITY)) {
     return false
   }
@@ -68,13 +76,13 @@ export function clientOpensStructuredChatFromHistory(
   )
 }
 
-/** Preserve the existing session audience for every agent except Pi. */
+/** Agents with extra dialog or destination fields require compatible clients. */
 export function clientReadsStructuredSessionAgent(
   context: Pick<RpcContext, 'clientCapabilities' | 'clientKind'>,
   agent: string
 ): boolean {
   return (
-    agent !== 'pi' ||
+    (agent !== 'pi' && agent !== THIRD_PARTY_CODEX) ||
     context.clientKind === undefined ||
     clientRendersStructuredAgent(context.clientCapabilities, agent)
   )

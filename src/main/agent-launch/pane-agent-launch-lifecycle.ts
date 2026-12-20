@@ -129,6 +129,7 @@ export async function beginPaneAgentLaunch(args: {
     worktree: intent.target.worktree,
     options: {
       startupAgent: intent.agent,
+      ...(intent.codexProviderId ? { codexProviderId: intent.codexProviderId } : {}),
       ...(intent.agentArgs !== undefined ? { agentArgs: intent.agentArgs } : {}),
       ...(request && 'extraAgentArgs' in request && typeof request.extraAgentArgs === 'string'
         ? { extraAgentArgs: request.extraAgentArgs }

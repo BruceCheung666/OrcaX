@@ -20,6 +20,7 @@ import { createCodexDispatchEchoes } from '../turns/codex-structured-dispatch-ec
 import { createCodexSessionJournalTranslator } from '../session-lifecycle/codex-structured-session-journal'
 import {
   codexConnectionOpener,
+  codexProcessLaunch,
   opensSharedCodexServer,
   prepareCodexConnectionLaunch
 } from './codex-structured-connection-opener'
@@ -76,7 +77,10 @@ export async function acquireCodexStructuredSession(input: {
   const provenHandle = acquireInput.identity.providerHandle
   let primaryThreadId =
     provenHandle &&
-    isAgentSessionProviderHandleInNamespace(provenHandle, CODEX_STRUCTURED_HANDLE_NAMESPACE)
+    isAgentSessionProviderHandleInNamespace(provenHandle, {
+      transport: CODEX_STRUCTURED_HANDLE_NAMESPACE.transport,
+      agent: acquireInput.identity.agent
+    })
       ? provenHandle.nativeId
       : null
   const subagentExecutions = new CodexSubagentExecutions()
@@ -135,96 +139,85 @@ export async function acquireCodexStructuredSession(input: {
     const open = codexConnectionOpener(deps, sessionId, launch, startup)
     // Read at spawn: a Windows shared open can fall back to the chat's own server.
     sharedServer = () => opensSharedCodexServer(open)
-    const connection = await open(
-      {
-        command: launch.command,
-        args: launch.args,
-        cwd: launch.cwd,
-        ...(launch.env ? { env: launch.env } : {}),
-        ...(launch.envToDelete ? { envToDelete: launch.envToDelete } : {})
-      },
-      {
-        onNotification: codexAcquisitionNotificationHandler({
+    const processLaunch = await codexProcessLaunch(launch, deps)
+    acquisitions.assertCurrent(sessionId, attempt)
+    const connection = await open(processLaunch, {
+      onNotification: codexAcquisitionNotificationHandler({
+        acquisition,
+        sessionId,
+        dispatchEchoes,
+        primaryThreadId: () => primaryThreadId,
+        notificationRetries,
+        deliver: input.deliver,
+        now: deps.now ?? Date.now
+      }),
+      onServerRequest: (request) =>
+        input.deliver(
           acquisition,
           sessionId,
-          dispatchEchoes,
-          primaryThreadId: () => primaryThreadId,
-          notificationRetries,
-          deliver: input.deliver,
-          now: deps.now ?? Date.now
-        }),
-        onServerRequest: (request) =>
-          input.deliver(
-            acquisition,
-            sessionId,
-            () => input.handleServerRequest(sessionId, request),
-            Buffer.byteLength(JSON.stringify(request), 'utf8')
-          ),
-        onUnhandledFrame: (kind, payload) =>
-          input.deliver(
-            acquisition,
-            sessionId,
-            () => input.handleUnhandledFrame(sessionId, kind, payload),
-            Buffer.byteLength(JSON.stringify(payload ?? null), 'utf8')
-          ),
-        onSpawned: spawnIdentity.onSpawned,
-        onClose: (error) => attempt.historyCatchUp?.abort(error),
-        onExit: (error, exit) => {
-          attempt.historyCatchUp?.abort()
-          acquisition.appliedSettings.end()
-          try {
-            // Orca's own close or cancel ends no start; Codex ending on its own does, from the
-            // moment its process is seen, before spawn bookkeeping finishes.
-            if (!exit?.expected && !attempt.cancelled) {
-              exitedOnItsOwn ??= error
-              acquireInput.events?.observeRootExit?.()
-              acquisitions.endings.record(
-                sessionId,
-                acquisitionGeneration,
-                codexStartFailure(error)
-              )
-            }
-            if (attempt.acquisitionGeneration && !sessions.has(sessionId)) {
-              attempt.exitProven = true
-              attempt.exitError = error
-              attempt.dispose?.()
-              acquisitions.deleteIfCurrent(sessionId, attempt)
-              deps.onEvent?.({
-                type: 'ended',
-                sessionId,
-                fence: acquireInput.fence,
-                acquisitionGeneration,
-                reason: error.message,
-                cause:
-                  attempt.cancelled && attempt.requestedClose !== false
-                    ? 'requested-close'
-                    : 'unexpected-exit',
-                failure: codexAcquisitionExitFailure(error, attempt.cancelled),
-                ...codexAcquisitionOutcomeLost(error, acquisition.connection),
-                observedAt: deps.now?.() ?? Date.now()
-              })
-            }
-            if (sessions.get(sessionId)?.connection === acquisition.connection) {
-              attempt.exitProven = true
-              attempt.exitError = error
-            }
-            handleCodexSessionExit({
-              sessions,
-              sessionId,
-              connection: acquisition.connection,
-              error,
-              // A previously unproven Orca close still owns this exit.
-              ...(exit?.expected ? { closedByOrca: true as const } : {}),
-              ...(deps.logger ? { logger: deps.logger } : {}),
-              prompts: acquisition.prompts,
-              ...(deps.onEvent ? { onEvent: deps.onEvent } : {})
-            })
-          } finally {
-            notificationRetries.clear(sessionId, acquisition.connection)
+          () => input.handleServerRequest(sessionId, request),
+          Buffer.byteLength(JSON.stringify(request), 'utf8')
+        ),
+      onUnhandledFrame: (kind, payload) =>
+        input.deliver(
+          acquisition,
+          sessionId,
+          () => input.handleUnhandledFrame(sessionId, kind, payload),
+          Buffer.byteLength(JSON.stringify(payload ?? null), 'utf8')
+        ),
+      onSpawned: spawnIdentity.onSpawned,
+      onClose: (error) => attempt.historyCatchUp?.abort(error),
+      onExit: (error, exit) => {
+        attempt.historyCatchUp?.abort()
+        acquisition.appliedSettings.end()
+        try {
+          // Orca's own close or cancel ends no start; Codex ending on its own does, from the
+          // moment its process is seen, before spawn bookkeeping finishes.
+          if (!exit?.expected && !attempt.cancelled) {
+            exitedOnItsOwn ??= error
+            acquireInput.events?.observeRootExit?.()
+            acquisitions.endings.record(sessionId, acquisitionGeneration, codexStartFailure(error))
           }
+          if (attempt.acquisitionGeneration && !sessions.has(sessionId)) {
+            attempt.exitProven = true
+            attempt.exitError = error
+            attempt.dispose?.()
+            acquisitions.deleteIfCurrent(sessionId, attempt)
+            deps.onEvent?.({
+              type: 'ended',
+              sessionId,
+              fence: acquireInput.fence,
+              acquisitionGeneration,
+              reason: error.message,
+              cause:
+                attempt.cancelled && attempt.requestedClose !== false
+                  ? 'requested-close'
+                  : 'unexpected-exit',
+              failure: codexAcquisitionExitFailure(error, attempt.cancelled),
+              ...codexAcquisitionOutcomeLost(error, acquisition.connection),
+              observedAt: deps.now?.() ?? Date.now()
+            })
+          }
+          if (sessions.get(sessionId)?.connection === acquisition.connection) {
+            attempt.exitProven = true
+            attempt.exitError = error
+          }
+          handleCodexSessionExit({
+            sessions,
+            sessionId,
+            connection: acquisition.connection,
+            error,
+            // A previously unproven Orca close still owns this exit.
+            ...(exit?.expected ? { closedByOrca: true as const } : {}),
+            ...(deps.logger ? { logger: deps.logger } : {}),
+            prompts: acquisition.prompts,
+            ...(deps.onEvent ? { onEvent: deps.onEvent } : {})
+          })
+        } finally {
+          notificationRetries.clear(sessionId, acquisition.connection)
         }
       }
-    )
+    })
     acquisition.connection = connection
     if (connection.relay?.relayId) {
       acquisition.prompts.useRelayFence(connection.relay.relayId)

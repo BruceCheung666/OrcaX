@@ -1,3 +1,5 @@
+import { validSessionDestination } from '../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { THIRD_PARTY_CODEX } from '../../../../../src/shared/agent-launch/catalog/agent-destination'
 import { isStructuredAgentId } from '../../../../../src/shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import type { AgentStatusEntry } from '../../../../../src/shared/agent-status/contracts/agent-status-types'
 import type { SessionOptionValue } from '../../../../../src/shared/native-chat/input/native-chat-session-options'
@@ -9,6 +11,7 @@ import { isNativeChatTranscriptLocalReadable } from '../../../../../src/shared/n
 
 export type MobileNativeChatResolution = {
   agent: string
+  codexProviderId?: string
   sessionId: string | null
   // Forward the hook path because recent Claude sessions may not resolve by session id alone.
   transcriptPath: string | null
@@ -21,6 +24,7 @@ export type MobileNativeChatResolution = {
 export type MobileNativeChatIdentity = {
   terminal: string
   agent: string
+  codexProviderId?: string
   sessionId: string | null
   transcriptPath: string | null
 }
@@ -28,6 +32,7 @@ export type MobileNativeChatIdentity = {
 export type MobileNativeChatTab = {
   type: string
   launchAgent?: string | null
+  codexProviderId?: string
   agentStatus?: AgentStatusEntry | null
   nativeChatIdentity?: MobileNativeChatIdentity
   launchDraft?: string
@@ -46,9 +51,12 @@ export function resolveMobileNativeChat(
   }
   if (tab.type === 'agent-session') {
     // Structured tabs use journals, so no per-agent transcript layout is needed.
-    return tab.sessionId && isStructuredAgentId(tab.agent)
+    return tab.sessionId &&
+      isStructuredAgentId(tab.agent) &&
+      validSessionDestination(tab.agent, tab.codexProviderId)
       ? {
           agent: tab.agent,
+          ...(tab.codexProviderId ? { codexProviderId: tab.codexProviderId } : {}),
           sessionId: tab.sessionId,
           transcriptPath: null,
           agentConfirmed: true,
@@ -71,11 +79,25 @@ export function resolveMobileNativeChat(
   if (!agent || !isNativeChatAgentAvailable(agent, nativeChatTranscriptIsLocalReadable)) {
     return null
   }
+  const liveId = tab.agentStatus?.codexProviderId
+  const codexProviderId =
+    tab.codexProviderId ?? liveId ?? (!evidenceAgent ? remembered?.codexProviderId : undefined)
+  if (
+    !validSessionDestination(agent, codexProviderId) ||
+    (liveId && liveId !== codexProviderId) ||
+    (tab.launchAgent === THIRD_PARTY_CODEX && agent !== THIRD_PARTY_CODEX)
+  ) {
+    return null
+  }
   const liveSession = tab.agentStatus?.providerSession
   // A live agent without a session may be a relaunch; only an identity-less frame inherits one.
-  const rememberedSession = !liveAgent && remembered?.agent === agent ? remembered : null
+  const rememberedSession =
+    !liveAgent && remembered?.agent === agent && remembered.codexProviderId === codexProviderId
+      ? remembered
+      : null
   return {
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     sessionId: liveSession?.id ?? rememberedSession?.sessionId ?? null,
     transcriptPath: liveSession
       ? (liveSession.transcriptPath ?? null)
@@ -106,6 +128,7 @@ export function withRememberedNativeChatIdentity<
         ? {
             terminal,
             agent: resolved.agent,
+            ...(resolved.codexProviderId ? { codexProviderId: resolved.codexProviderId } : {}),
             sessionId: resolved.sessionId,
             transcriptPath: resolved.transcriptPath
           }

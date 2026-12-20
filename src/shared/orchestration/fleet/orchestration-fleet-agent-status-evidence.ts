@@ -1,6 +1,8 @@
 // Internal fleet evidence makes missing identity/clock explicit union arms; optional IPC fields previously silently lost binding or freshness.
 // Runtime resolves identity; wire AgentStatusIpcPayload stays unchanged (L-1, W1-14/RR-W-P1A).
 
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
 import type { AgentStatusIpcPayload } from '../../agent-status/contracts/agent-status-ipc-payload'
 import type { AgentStatusState, AgentType } from '../../agent-status/contracts/agent-status-types'
 import {
@@ -45,6 +47,7 @@ export type FleetAgentActivity = {
   connectionId: string | null
   state: AgentStatusState
   agentType: AgentType | null
+  codexProviderId?: string
   model: string | null
   worktreeId: string | null
   restoredUnconfirmed: boolean
@@ -101,6 +104,9 @@ export function mintFleetAgentStatusEvidence(
       connectionId: status.connectionId,
       state: status.state,
       agentType: status.agentType ?? null,
+      ...(status.agentType === THIRD_PARTY_CODEX && isCodexProviderId(status.codexProviderId)
+        ? { codexProviderId: status.codexProviderId }
+        : {}),
       model: status.model ?? null,
       worktreeId: status.worktreeId ?? null,
       restoredUnconfirmed: status.restoredUnconfirmed === true,

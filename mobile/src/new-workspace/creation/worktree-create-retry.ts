@@ -1,6 +1,12 @@
+import { resolveAgentLaunchRoute } from './worktree-agent-launch-route'
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import {
+  providerUpdateMessage,
+  providerUnavailableMessage
+} from '../../agents/mobile-codex-providers'
 import type { SetupTrustMismatch } from '../../../../src/shared/worktree/create-types'
 import { readSetupTrustMismatch } from './created-worktree-setup-review'
-import { EMPTY_ORCA_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/orca-hook-content-hash'
 import { translate } from '../../i18n/mobile-i18n'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchPrompt } from '../../../../src/shared/agent-launch/contracts/agent-launch-intent'
@@ -87,6 +93,9 @@ export async function createWorktreeWithNameRetry(
   const worktreeCreateIdempotency = await args.worktreeCreateIdempotency
   // Fix the launch route before creating so collision retries cannot change methods.
   let launch = await resolveAgentLaunchRoute(args.agentLaunch, args.approvedSetupHash)
+  if (args.agentLaunch?.agent === THIRD_PARTY_CODEX && !launch) {
+    return { error: providerUpdateMessage() }
+  }
   const maxAttempts = args.maxAttempts ?? CLIENT_WORKTREE_CREATE_MAX_ATTEMPTS
   const mintMutationId = args.mintMutationId ?? defaultWorktreeCreateMutationId
   const mintLaunchOperationId = args.mintLaunchOperationId ?? structuredSessionOperationId
@@ -102,6 +111,15 @@ export async function createWorktreeWithNameRetry(
       ...args.repoChoices,
       ...args.parent,
       ...(args.approvedSetupHash ? { approvedSetupHash: args.approvedSetupHash } : {})
+    }
+    if (
+      candidateParams.codexProviderId !== launch?.codexProviderId ||
+      ((launch?.agent === THIRD_PARTY_CODEX ||
+        candidateParams.createdWithAgent === THIRD_PARTY_CODEX ||
+        candidateParams.startupAgent === THIRD_PARTY_CODEX) &&
+        (launch?.agent !== THIRD_PARTY_CODEX || !isCodexProviderId(launch.codexProviderId)))
+    ) {
+      return { error: providerUnavailableMessage() }
     }
     if (attempt === 0 && candidateParams.branchIntent) {
       if ((await args.branchIntentSupported) !== true) {
@@ -129,6 +147,7 @@ export async function createWorktreeWithNameRetry(
       !response.ok &&
       !sent.replayed &&
       launch &&
+      launch.agent !== THIRD_PARTY_CODEX &&
       (launchOperationId
         ? isAgentLaunchReplayUnsupportedRefusal(response.error)
         : isAgentLaunchUnsupportedRefusal(response.error))
@@ -149,6 +168,9 @@ export async function createWorktreeWithNameRetry(
     // Ledger refusal may follow creation; never retry unnamed. Inspect raw refusal messages for legacy collision handling.
     if (response.ok) {
       const created = readCreateResult(response, launch)
+      if (!created && launch?.codexProviderId) {
+        return { error: uncertainCreateMessage(false), outcomeUnknown: true }
+      }
       if (created) {
         const fallbackName =
           typeof candidateParams.displayName === 'string' && candidateParams.displayName.trim()
@@ -196,37 +218,10 @@ export async function createWorktreeWithNameRetry(
   }
 }
 
-async function resolveAgentLaunchRoute(
-  launch: WorktreeCreateAgentLaunch | undefined,
-  approvedSetupHash: string | undefined
-): Promise<{ agent: TuiAgent; replay: boolean; prompt?: AgentLaunchPrompt } | null> {
-  if (!launch) {
-    return null
-  }
-  const support = await launch.supported
-  // A host whose launch receipt can't report skipped setup would drop approved setup silently; worktree.create reports it.
-  // An empty pin can only skip setup nobody saw, so it keeps agent.launch.
-  // Older hosts without draft-prompt support drop unsent drafts on terminal outcomes, so retain worktree.create there.
-  if (
-    !support ||
-    (launch.prompt?.delivery === 'draft' && !support.supportsDraftPrompt) ||
-    (approvedSetupHash &&
-      approvedSetupHash !== EMPTY_ORCA_HOOK_CONTENT_HASH &&
-      !support.reportsSetupTrustMismatch)
-  ) {
-    return null
-  }
-  return {
-    agent: launch.agent,
-    replay: support.replay,
-    ...(launch.prompt ? { prompt: launch.prompt } : {})
-  }
-}
-
 // Launch lacks display name; use the candidate until the host resolves it, preserving warnings from either route.
 function readCreateResult(
   response: RpcResponse,
-  launch: { replay: boolean } | null
+  launch: { replay: boolean; codexProviderId?: string } | null
 ): {
   worktreeId: string
   displayName?: string
@@ -237,6 +232,9 @@ function readCreateResult(
   if (launch) {
     const operation = launch.replay ? agentLaunchReplayRun : agentLaunchRun
     const result = operation.interpret(response)
+    if (launch.codexProviderId && result.codexProviderId !== launch.codexProviderId) {
+      return null
+    }
     const outcome = readAgentLaunchCreateOutcome(result)
     const setupTrustMismatch = readSetupTrustMismatch(result)
     return outcome && setupTrustMismatch ? { ...outcome, setupTrustMismatch } : outcome

@@ -1,3 +1,12 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import {
+  assertCodexProviderReceipt,
+  pinnedCodexProviderId
+} from '../../../src/shared/agent-launch/startup/codex-provider-destination'
+import {
+  assertMobileDestination,
+  providerUnavailableMessage
+} from '../agents/mobile-codex-providers'
 import type {
   AgentProviderSessionMetadata,
   SleepingAgentLaunchConfig
@@ -43,6 +52,8 @@ export type MobileAiVaultResumeLaunch = {
   envToDelete?: string[]
   launchConfig?: SleepingAgentLaunchConfig
   launchAgent?: TuiAgent
+  codexProviderId?: string
+  cwd?: string
   resumeProviderSession?: AgentProviderSessionMetadata
 }
 
@@ -65,7 +76,7 @@ export function buildMobileAiVaultResumeLaunch(args: {
       }),
       settings: args.settings,
       commandOverride,
-      embedCwd: true
+      embedCwd: args.session.agent !== THIRD_PARTY_CODEX
     })
   const { providerSession, ...launch } = startup
   return {
@@ -88,17 +99,36 @@ export async function resumeAiVaultSessionInTerminal(
   assertCurrentOwner?: () => void
 ): Promise<MobileReviewTerminalTab> {
   assertCurrentOwner?.()
+  assertMobileDestination(launch.launchAgent, launch.codexProviderId, launch.hostCapabilities)
+  const pinnedProvider = pinnedCodexProviderId(
+    launch.launchAgent,
+    launch.codexProviderId,
+    launch.launchConfig?.codexProviderId
+  )
+  if (
+    pinnedProvider &&
+    (!launch.clientMutationId ||
+      !launch.launchConfig ||
+      !launch.resumeProviderSession ||
+      !launch.command)
+  ) {
+    throw new Error(providerUnavailableMessage())
+  }
   // Qoder's execution host must select its installed executable before the resume starts.
   const launchAtCreate =
-    launch.launchAgent === 'qoder' &&
-    Boolean(launch.clientMutationId) &&
-    launch.hostCapabilities?.includes(QODER_OWNED_TERMINAL_CREATE_CAPABILITY) === true
+    Boolean(pinnedProvider) ||
+    (launch.launchAgent === 'qoder' &&
+      Boolean(launch.clientMutationId) &&
+      launch.hostCapabilities?.includes(QODER_OWNED_TERMINAL_CREATE_CAPABILITY) === true)
   // Await requests outside refusal handling so transport errors keep their original delivery-unknown identity.
   const created = await reviewTerminalCreateRun.request(
     client,
     {
       worktree: `id:${worktreeId}`,
       ...(launchAtCreate ? { command: launch.command } : {}),
+      ...(pinnedProvider
+        ? { codexProviderId: pinnedProvider, ...(launch.cwd ? { cwd: launch.cwd } : {}) }
+        : {}),
       ...(launch.env ? { env: launch.env } : {}),
       ...(launch.envToDelete ? { envToDelete: launch.envToDelete } : {}),
       ...(launch.launchConfig ? { launchConfig: launch.launchConfig } : {}),
@@ -120,6 +150,7 @@ export async function resumeAiVaultSessionInTerminal(
     () => reviewTerminalCreateRun.interpret(created),
     translate('session.aiVaultResumeLaunch.createFailed', 'Failed to create terminal')
   )
+  assertCodexProviderReceipt(pinnedProvider, terminalTab)
   if (launchAtCreate) {
     return terminalTab
   }

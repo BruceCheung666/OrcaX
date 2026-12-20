@@ -8,7 +8,13 @@ const UNSPACED_SCRIPT =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
 
 /** One session a search names because its name matches the query somewhere the index cannot see; `fit` grades that name, and older callers leave it out. */
-export type AiVaultSearchNamedSession = { agent: string; sessionId: string; fit?: AiVaultTitleFit }
+export type AiVaultSearchNamedSession = {
+  agent: string
+  codexProviderId?: string
+  executionHostId?: string
+  sessionId: string
+  fit?: AiVaultTitleFit
+}
 
 export const AI_VAULT_SEARCH_NAMED_SESSIONS_MAX = 512
 

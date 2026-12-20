@@ -36,8 +36,8 @@ import {
 } from '../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
 // Keep schema/PersistedUIState parity assertions in the typecheck graph so drift fails before reaching paired clients.
 
+import { AGENT_LAUNCH_SETTINGS_METHODS } from './agent-launch-settings'
 import { TerminalQuickCommandsUpdate } from '../../../../../shared/rpc-contract/terminal/terminal-quick-command-params'
-import { AgentLaunchSettingsMutation } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-settings-params'
 import {
   assertTerminalQuickCommandMutationReadableForClient,
   projectTerminalQuickCommandsForClient
@@ -93,22 +93,7 @@ export const CLIENT_UI_METHODS = [
       return state
     }
   }),
-  defineMethod({
-    name: 'settings.getAgentLaunch',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: (_params, { runtime }) => ({ settings: runtime.getClientAgentLaunchSettings() })
-  }),
-  defineMethod({
-    name: 'settings.mutateAgentLaunch',
-    permission: 'settings-write',
-    share: 'not-shared',
-    params: AgentLaunchSettingsMutation,
-    handler: async (params, { runtime }) => ({
-      settings: await runtime.mutateClientAgentLaunchSettings(params)
-    })
-  }),
+  ...AGENT_LAUNCH_SETTINGS_METHODS,
   defineMethod({
     name: 'settings.get',
     permission: 'workspace',

@@ -1,7 +1,7 @@
 // Closing and replacing a bot's Home Chat (`/new` or agent change): active Runs hand over once
 // durable; finished Runs unbind cleanly.
 import type { Bot, BotAgent } from '../../shared/bot-types'
-import { botOnSetup } from '../../shared/bots/bot-agent-setup'
+import { botOnSetup, sameBotDestination } from '../../shared/bots/bot-agent-setup'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -91,6 +91,7 @@ export const closeBotSession = (runtime: OrcaRuntimeService, sessionId: string) 
 
 /** The bot as a chat on `agent` runs it: another agent starts on its own defaults, since the bot's
  *  launch belongs to its agent. */
-export function botOnAgent(bot: Bot, agent: BotAgent | undefined): Bot {
-  return agent && agent !== bot.agent ? botOnSetup(bot, { agent }) : bot
+export function botOnAgent(bot: Bot, agent: BotAgent | undefined, codexProviderId?: string): Bot {
+  const destination = { agent: agent ?? bot.agent, codexProviderId }
+  return sameBotDestination(bot, destination) ? bot : botOnSetup(bot, destination)
 }

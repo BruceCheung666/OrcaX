@@ -1,5 +1,9 @@
+import { orchestrationMigrationData } from '../../../../shared/orchestration/orchestration-rpc-contract'
+import { OrchestrationError } from '../orchestration-error'
 import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
+  ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY,
+  ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_CONTROL_MAIL_PROTOCOL_VERSION,
   ORCHESTRATION_FEDERATION_CONTROL_MAIL_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_LIFECYCLE_SETTLEMENT_PROTOCOL_VERSION,
@@ -37,4 +41,20 @@ export function workerFederationProtocol(capabilities: RuntimeStatus['capabiliti
     : supportsControlMail
       ? ORCHESTRATION_FEDERATION_CONTROL_MAIL_PROTOCOL_VERSION
       : 1
+}
+
+export function assertFederatedWorkerCapability(status: RuntimeStatus, serverName: string): void {
+  if (!status.capabilities?.includes(ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY)) {
+    throw new OrchestrationError(
+      'orchestration_migration_required',
+      `Connected server ${serverName} does not support the current orchestration contract. No effects were applied.`,
+      orchestrationMigrationData('runtime_capability_missing')
+    )
+  }
+  if (!status.capabilities?.includes(ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY)) {
+    throw new OrchestrationError(
+      'capability_unsupported',
+      `Connected server ${serverName} does not support orchestration federation.`
+    )
+  }
 }

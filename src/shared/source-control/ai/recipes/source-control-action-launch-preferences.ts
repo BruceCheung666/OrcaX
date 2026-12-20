@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
 import { projectAgentLaunchInputViews } from '../../../agent-launch/choices/agent-launch-profile'
 import { reconcileAgentChoiceArgsDetailed } from '../../../agent-launch/choices/agent-choice-reconciliation'
 import type {
@@ -33,15 +34,7 @@ import { agentPermissionChoices } from '../../../agent-launch/permissions/tui-ag
 
 /** The selected action group's typed inputs; the host composes them with actual raw Args. */
 export function sourceControlActionLaunchOptions(
-  recipe: Pick<
-    SourceControlActionRecipe,
-    | 'agentId'
-    | 'launchPreferences'
-    | 'launchPreferencesYieldToAgentArgs'
-    | 'argumentChoices'
-    | 'agentArgs'
-    | 'resolvedChoiceSources'
-  >,
+  recipe: SourceControlActionRecipe,
   agent: TuiAgent
 ): {
   sessionOptions?: Readonly<Record<string, string>>
@@ -184,6 +177,9 @@ export function projectSelectedSourceControlActionLaunch(
   const views = selectedActionInputViews(recipe, agent, input.settings, 'settings' in input)
   const { agentArgs, ...optionViews } = views
   return {
+    ...(agent === THIRD_PARTY_CODEX && recipe.codexProviderId
+      ? { codexProviderId: recipe.codexProviderId }
+      : {}),
     commandInput: ('renderedPrompt' in input
       ? input.renderedPrompt
       : renderSourceControlActionCommandTemplate(recipe.commandInputTemplate ?? '{basePrompt}', {

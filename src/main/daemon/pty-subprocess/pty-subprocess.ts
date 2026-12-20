@@ -1,3 +1,4 @@
+import { CodexProviderTerminalError } from '../../../shared/agent-launch/startup/codex-provider-terminal-errors'
 import type { PtyCellSize } from '../../../shared/terminal/pty/pty-cell-size'
 import type { PtyCreationDisposition } from '../../../shared/terminal/pty/lifecycle/pty-creation-disposition'
 import { TerminalCreationWork } from '../terminal-host/terminal-creation-work'
@@ -17,6 +18,7 @@ import { createDaemonPtySubprocessHandle } from './subprocess-handle'
 import { windowsAttemptStartupCommand } from '../../providers/shell-launch/windows/shell-fallback-chain'
 import { noteTerminalRuntimeReleaseUser } from '../../node-runtime/managed-runtime-release-users'
 import type { StartupCommandDelivery } from '../../../shared/agent-launch/startup/codex-startup-delivery'
+import type { CodexProviderPtyProgram } from '../../providers/pty/provider-contract'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 
 const PTY_SPAWN_HEALTH_RETRY_ATTEMPTS = 2
@@ -30,8 +32,10 @@ export type PtySubprocessOptions = {
   env?: Record<string, string>
   envToDelete?: string[]
   command?: string
+  codexProviderProgram?: CodexProviderPtyProgram
   startupCommandDelivery?: StartupCommandDelivery
   launchAgent?: TuiAgent
+  codexProviderId?: string
   shellOverride?: string
   /** Unix interactive profile args are ignored for command and agent launches. */
   terminalShellArgs?: string[]
@@ -70,6 +74,7 @@ export async function checkPtySpawnHealth(): Promise<void> {
 /** Plan first so validation uses the host or WSL cwd that spawn will actually use. */
 export async function createPtySubprocess(opts: PtySubprocessOptions): Promise<SubprocessHandle> {
   const work = new TerminalCreationWork()
+  let pendingRelay: { dispose(): void } | undefined
   try {
     const size = normalizePtySize(opts.cols, opts.rows)
     const env = createDaemonPtyEnvironment(opts)
@@ -85,11 +90,24 @@ export async function createPtySubprocess(opts: PtySubprocessOptions): Promise<S
       throw new TerminalAttachCanceledError(opts.sessionId)
     }
 
+    if (opts.codexProviderProgram && opts.codexProviderId) {
+      const { prepareCodexProviderDaemonRelay } =
+        await import('../../codex/providers/codex-provider-daemon')
+      pendingRelay = await prepareCodexProviderDaemonRelay(
+        opts.codexProviderId,
+        env,
+        launch.shellArgs
+      )
+      if (opts.isCanceled?.() || opts.cancelSignal?.aborted) {
+        throw new TerminalAttachCanceledError(opts.sessionId)
+      }
+    }
     let spawned: SpawnedDaemonPty
     try {
       spawned = await spawnNativeDaemonPty({
         creationWork: work,
         assertCreateAllowed: opts.assertCreateAllowed,
+        directProgram: Boolean(opts.codexProviderProgram),
         shellPath: launch.shellPath,
         shellArgs: launch.shellArgs,
         spawnCwd: launch.spawnCwd,
@@ -108,6 +126,9 @@ export async function createPtySubprocess(opts: PtySubprocessOptions): Promise<S
       // A cancel that lands while ConPTY's startup is awaited is a cancel, not a spawn failure.
       if (opts.cancelSignal?.aborted) {
         throw new TerminalAttachCanceledError(opts.sessionId)
+      }
+      if (opts.codexProviderProgram) {
+        throw new CodexProviderTerminalError('startFailed')
       }
       if (process.platform === 'win32') {
         throw formatPtySpawnError(error, launch.shellPath, launch.spawnCwd)
@@ -136,12 +157,20 @@ export async function createPtySubprocess(opts: PtySubprocessOptions): Promise<S
       // Claimed here, synchronously with the handle's own subscription, so no event falls between.
       ...(spawned.claimStartupEvents ? { startupEvents: spawned.claimStartupEvents() } : {})
     })
+    if (pendingRelay) {
+      const relay = pendingRelay
+      // The physical owner replays exits seen during ConPTY startup.
+      const owner = spawned.physicalOwner ?? spawned.process
+      owner.onExit(() => relay.dispose())
+      pendingRelay = undefined
+    }
     const startupCommand = windowsAttemptStartupCommand(
       launch.windowsFallbackAttempts,
       spawned.shellPath
     )
     return startupCommand === undefined ? handle : { ...handle, startupCommand }
   } finally {
+    pendingRelay?.dispose()
     await work.finish()
     opts.onCreationDisposition?.(await work.completion)
   }

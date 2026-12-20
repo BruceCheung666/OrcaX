@@ -1,3 +1,4 @@
+import { agentDestinationKey } from '../../../shared/agent-launch/catalog/agent-destination'
 import { isTranscriptSourceFailure } from './session-scanner-jsonl-reader'
 import {
   physicalSessionCandidates,
@@ -308,6 +309,6 @@ function withSessionExecutionHost(
   return {
     ...session,
     executionHostId,
-    id: `${executionHostId}:${session.agent}:${session.sessionId}:${session.filePath}`
+    id: `${executionHostId}:${agentDestinationKey(session.agent, session.codexProviderId)}:${session.sessionId}:${session.filePath}`
   }
 }

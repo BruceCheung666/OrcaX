@@ -6,7 +6,10 @@ import { AUTOMATION_DEFAULT_TIME, getDefaultWorktree } from './automation-draft-
 import type { AutomationTemplate } from './automation-templates'
 import { dispatchAutomationReread } from '../hosts/automation-row-action-dispatch'
 import { listAutomationsForTarget } from '../hosts/automation-host-client'
-import { automationCreateHostFor } from './automation-create-destination'
+import {
+  automationCreateHostFor,
+  automationCreateHostStableKey
+} from './automation-create-destination'
 import type { AutomationDraft } from './AutomationEditorDialog'
 import { preloadAutomationsEditorDialog } from '../LazyAutomationsPageEditorDialog'
 import type { AutomationListRow } from '../listing/automation-list-row-identity'
@@ -85,6 +88,15 @@ export function useAutomationEditorActions({
           time: template.time ?? baseDraft.time,
           dayOfWeek: template.dayOfWeek ?? baseDraft.dayOfWeek,
           agentId: template.agentId ?? baseDraft.agentId,
+          ...(template.agentId === 'codex-third-party'
+            ? {
+                codexProviderId: template.codexProviderId,
+                codexProviderHostKey: template.codexProviderId
+                  ? (automationCreateHostStableKey(destination.createDestinationHostId) ??
+                    undefined)
+                  : undefined
+              }
+            : {}),
           missedRunGraceMinutes: template.missedRunGraceMinutes ?? baseDraft.missedRunGraceMinutes
         }
       : baseDraft
@@ -94,7 +106,7 @@ export function useAutomationEditorActions({
     setCreateOpen(true)
   }
 
-  /** Resolves true once the edit session is set; headless keeps the dialog closed for Migrate. */
+  /** A headless migration needs a manual selection for a host-scoped provider. */
   const openEditDialog = async (
     row: AutomationListRow,
     { headless = false }: { headless?: boolean } = {}
@@ -137,11 +149,24 @@ export function useAutomationEditorActions({
       initialDestination?.entry.stableKey ?? (movingToServer ? initialHost.stableKey : null)
     )
     const nextDraft = buildAutomationEditDraft(latest)
+    if (latest.agentId === 'codex-third-party') {
+      nextDraft.codexProviderHostKey = rowHostStableKey ?? initialDestination?.entry.stableKey
+    }
+    if (latest.bot && row.catalogRef) {
+      nextDraft.botHostId =
+        row.catalogRef.authority.kind === 'runtime'
+          ? toRuntimeExecutionHostId(row.catalogRef.authority.environmentId)
+          : 'local'
+    }
     setDraft(nextDraft)
     setDraftAtOpen(nextDraft)
     setTargetEdited(movingToServer)
-    setCreateOpen(!headless)
-    return true
+    const needsSelection = headless && latest.agentId === 'codex-third-party'
+    if (needsSelection) {
+      preloadAutomationsEditorDialog()
+    }
+    setCreateOpen(!headless || needsSelection)
+    return !needsSelection
   }
 
   const handleProjectChange = useCallback(

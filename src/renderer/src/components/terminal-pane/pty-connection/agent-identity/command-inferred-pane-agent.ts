@@ -187,7 +187,9 @@ export function installCommandInferredPaneAgent(session: ConnectPanePtySession):
     ) {
       return false
     }
-    const explicitTitleAgentType = resolveExplicitTerminalTitleAgentType(title)
+    const titleAgent = resolveExplicitTerminalTitleAgentType(title)
+    const explicitTitleAgentType =
+      titleAgent === 'codex' && activeHookStatus?.codexProviderId ? 'codex-third-party' : titleAgent
     const activeHookAgentForTitle = resolveCompatibleAgentTypeForOwner(
       activeHookStatus?.agentType,
       explicitTitleAgentType

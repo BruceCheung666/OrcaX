@@ -1,4 +1,8 @@
-import { z } from 'zod'
+import { THIRD_PARTY_CODEX } from '../../../../../../../../shared/agent-launch/catalog/agent-destination'
+import {
+  assertWorkerProviderAvailable,
+  workerProviderError
+} from '../../../../../../orchestration/workers/launch/worker-codex-provider'
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
   checkAgentLaunchModelPreferences,
@@ -9,13 +13,13 @@ import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../.
 import type { AgentLaunchSurface } from '../../../../../../../../shared/agent-launch/contracts/agent-launch-surface'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { lazyZodSchema } from '../../../../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
 import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 
 export type OrchestrationWorkerLaunchSelection = {
   agent: TuiAgent | null
+  codexProviderId?: string
   model: string | null
   effort: string | null
 }
@@ -27,11 +31,13 @@ export type OrchestrationWorkerLaunchReceipt = {
 
 export function createWorkerLaunchReceipt(args: {
   agent: TuiAgent | null
+  codexProviderId?: string
   model?: string
   effort?: string
 }): OrchestrationWorkerLaunchReceipt {
   const selection = {
     agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     model: args.model ?? null,
     effort: args.effort ?? null
   }
@@ -56,35 +62,38 @@ export function structuredWorkerLaunchReceipt(
 /** A reuse start launches nothing; the agent already running there is its effective agent, so
  *  mail from a start that never binds still names it. */
 export function reusedWorkerLaunchReceipt(
-  runtime: Pick<OrcaRuntimeService, 'orchestrationSenderNames'>,
+  runtime: Pick<
+    OrcaRuntimeService,
+    'orchestrationSenderNames' | 'validateOrchestrationAgentLauncher' | 'requireStore'
+  >,
   receipt: OrchestrationWorkerLaunchReceipt,
   party: AgentMessageSender['party']
 ): OrchestrationWorkerLaunchReceipt {
   if (receipt.effective?.agent) {
     return receipt
   }
-  const running = runtime.orchestrationSenderNames.liveAgentOf(party)
-  return isTuiAgent(running)
-    ? {
-        ...receipt,
-        effective: { ...(receipt.effective ?? receipt.requested), agent: running }
-      }
-    : receipt
+  const { agent, codexProviderId } = runtime.orchestrationSenderNames.liveDestinationOf(party)
+  assertWorkerProviderAvailable(runtime, agent, codexProviderId)
+  if (!isTuiAgent(agent)) {
+    return receipt
+  }
+  return {
+    ...receipt,
+    effective: {
+      ...(receipt.effective ?? receipt.requested),
+      agent,
+      ...(codexProviderId ? { codexProviderId } : {})
+    }
+  }
 }
 
 export function createPendingWorkerLaunchReceipt(args: {
   agent: TuiAgent | null
+  codexProviderId?: string
   model?: string
   effort?: string
 }): OrchestrationWorkerLaunchReceipt {
-  return {
-    requested: {
-      agent: args.agent,
-      model: args.model ?? null,
-      effort: args.effort ?? null
-    },
-    effective: null
-  }
+  return { requested: createWorkerLaunchReceipt(args).requested, effective: null }
 }
 
 export function formatDroppedInheritedLaunchWarning(
@@ -170,9 +179,14 @@ export function resolveWorkerLaunchPreferences(args: {
 
 export function assertWorkerLaunchPreferencesCreateTerminal(args: {
   terminal?: string
+  agent?: string
+  codexProviderId?: string
   model?: string
   effort?: string
 }): void {
+  if (args.codexProviderId !== undefined && (args.agent !== THIRD_PARTY_CODEX || args.terminal)) {
+    throw workerProviderError('invalidAgent', 'invalid_argument')
+  }
   if (args.terminal && (args.model || args.effort)) {
     throw new OrchestrationError(
       'invalid_argument',
@@ -201,6 +215,7 @@ export function assertWorkerLaunchPreferencesRuntimeSupported(args: {
 export function resolveFederatedWorkerLaunchPreferences(args: {
   params: {
     agent?: string
+    codexProviderId?: string
     model?: string
     effort?: string
     inheritedLaunchPreferences?: boolean
@@ -218,7 +233,12 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
   let { model, effort } = params
   let warning: string | undefined
   const tuiAgent = isTuiAgent(params.agent) ? params.agent : null
-  if ((model || effort) && tuiAgent && (tuiAgent !== 'opencode' || createsWorktree)) {
+  if (
+    (model || effort) &&
+    tuiAgent &&
+    tuiAgent !== THIRD_PARTY_CODEX &&
+    (tuiAgent !== 'opencode' || createsWorktree)
+  ) {
     const checked = checkAgentLaunchModelPreferences({
       agent: tuiAgent,
       createsWorktree,
@@ -238,7 +258,7 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
     (model || effort) &&
     !capabilities?.includes(ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY)
   ) {
-    if (!params.inheritedLaunchPreferences) {
+    if (!params.inheritedLaunchPreferences || tuiAgent === THIRD_PARTY_CODEX) {
       assertWorkerLaunchPreferencesRuntimeSupported({ model, effort, capabilities, serverName })
     }
     warning = formatDroppedInheritedLaunchWarning(
@@ -251,7 +271,12 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
   return {
     model,
     effort,
-    requestedLaunch: createPendingWorkerLaunchReceipt({ agent: tuiAgent, model, effort }),
+    requestedLaunch: createPendingWorkerLaunchReceipt({
+      agent: tuiAgent,
+      codexProviderId: params.codexProviderId,
+      model,
+      effort
+    }),
     ...(warning ? { warning } : {})
   }
 }
@@ -267,55 +292,4 @@ export function resolveFederatedWorkerLaunchReceipt(
   return remoteReady
     ? { requested: requested.requested, effective: { ...requested.requested } }
     : requested
-}
-
-const RecordedStartOptions = lazyZodSchema(() =>
-  z.looseObject({
-    agent: z.string().nullish(),
-    resolvedWorktreeId: z.string().nullish(),
-    launch: z
-      .looseObject({
-        requested: z
-          .looseObject({
-            agent: z.string().nullish(),
-            model: z.string().nullish(),
-            effort: z.string().nullish()
-          })
-          .nullish()
-      })
-      .nullish()
-  })
-)
-
-export type RecordedWorkerLaunchOptions = {
-  agent?: string
-  requestedAgent?: string
-  model?: string
-  effort?: string
-  resolvedWorktreeId?: string
-}
-
-const nonEmptyOption = (value: string | null | undefined): string | undefined =>
-  value?.trim() || undefined
-
-export function parseRecordedWorkerLaunchOptions(raw: string): RecordedWorkerLaunchOptions {
-  let decoded: unknown
-  try {
-    decoded = JSON.parse(raw)
-  } catch {
-    return {}
-  }
-  const parsed = RecordedStartOptions.safeParse(decoded)
-  if (!parsed.success) {
-    return {}
-  }
-  const requested = parsed.data.launch?.requested
-  const requestedAgent = nonEmptyOption(requested?.agent)
-  return {
-    agent: nonEmptyOption(parsed.data.agent) ?? requestedAgent,
-    requestedAgent,
-    model: nonEmptyOption(requested?.model),
-    effort: nonEmptyOption(requested?.effort),
-    resolvedWorktreeId: nonEmptyOption(parsed.data.resolvedWorktreeId)
-  }
 }

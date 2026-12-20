@@ -1,9 +1,7 @@
 import { senderDispatchLaunch } from './sender-dispatch-launch'
-import { agentSessionRecordShownName } from '../../../agent-session/records/agent-session-record-shown-name'
 import { readWorkerTerminalHostScope } from '../../../../../shared/orchestration/workers/worker-terminal-host-scope'
 import { crewDisplayName } from '../../crew/crew-rules'
 import type { AgentMessageSender } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import { defaultAgentChatLabel } from '../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import {
   getAgentRowConversationName,
   type ConversationNameTab
@@ -11,10 +9,8 @@ import {
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
-import { structuredChatDisplayName } from '../../../../../shared/agent-session/view/structured-chat-row-name'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { Bot } from '../../../../../shared/bot-types'
-import { homeBotName } from '../../../../bots/bot-session-tabs'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type {
   TerminalLayoutSnapshot,
@@ -24,10 +20,8 @@ import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow } from '../../db/orchestration-records'
 import type { RemoteDispatchRow } from '../../db/remote-owned/remote-dispatch-records'
 import { reportedDispatch, reportedRemoteDispatch } from './sender-reported-dispatch'
-import {
-  resolveLineageRunningSession,
-  type AgentSessionRecordReader
-} from '../../addressing/session-lineage/structured-session-lineage'
+import { structuredChatNaming } from './sender-chat-name'
+import type { AgentSessionRecordReader } from '../../addressing/session-lineage/structured-session-lineage'
 import { logWorkerLaunchObservationFailure } from '../../workers/launch/worker-launch-observation'
 
 export type SenderHookRow = Pick<
@@ -36,6 +30,7 @@ export type SenderHookRow = Pick<
   | 'worktreeId'
   | 'agentType'
   | 'providerSession'
+  | 'codexProviderId'
   | 'receivedAt'
   | 'connectionId'
   | 'launchToken'
@@ -73,6 +68,7 @@ export function terminalNameInputs(tab: MirroredTerminalTab): MirroredTerminalTa
     aiVaultTitle: provider
       ? {
           agent: provider.agent,
+          ...(provider.codexProviderId ? { codexProviderId: provider.codexProviderId } : {}),
           sessionId: provider.sessionId,
           title: provider.title,
           ...(provider.kind ? { kind: provider.kind } : {})
@@ -153,6 +149,7 @@ export type TerminalSenderNaming = {
   /** Its current pane title; undefined lets a single pane use its mirrored tab title. */
   paneTitle?: string | null
   providerSessionId?: string
+  codexProviderId?: string
   agent: AgentType | null
   /** Its pane, which an active dispatch still names after the handle was reissued. */
   paneKey: string | null
@@ -272,7 +269,8 @@ export function liveSenderName(
         terminal.agent,
         sources.generatedTitlesEnabled,
         terminal.paneTitle,
-        terminal.providerSessionId
+        terminal.providerSessionId,
+        terminal.codexProviderId
       )
     : null
   return crewDisplayName(chat?.ownName, terminalName)
@@ -312,23 +310,4 @@ export function orchestrationSenderAgent(
     logWorkerLaunchObservationFailure(error)
     return null
   }
-}
-
-/** A chat's own name (the person's rename, else its saved name) and the label its tab falls back to. */
-export function structuredChatNaming(
-  sessionId: string,
-  sources: Pick<SenderNamingSources, 'records' | 'chatTab' | 'store'>
-): { ownName: string | null; fallback: string; agent: AgentType; bot: boolean } | null {
-  const running = resolveLineageRunningSession(sources.records, sessionId)
-  const record = running.kind === 'here' ? running.record : null
-  if (!record) {
-    return null
-  }
-  const { location, provider, conversationNameSource } = record
-  const tab = sources.chatTab(location.workspaceId, record.sessionId)
-  const fallback = tab?.label.trim() || defaultAgentChatLabel(provider)
-  const shown = sources.records ? agentSessionRecordShownName(sources.records, record) : null
-  const botName = homeBotName(sources.store, location.workspaceId)
-  const name = structuredChatDisplayName(tab?.customLabel, shown, '', conversationNameSource)
-  return { ownName: botName || name || null, fallback, agent: provider, bot: Boolean(botName) }
 }

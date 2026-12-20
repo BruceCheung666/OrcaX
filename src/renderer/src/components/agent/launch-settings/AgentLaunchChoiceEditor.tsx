@@ -18,6 +18,7 @@ import { useAgentSettingsModelCatalog } from './use-agent-settings-model-catalog
 
 export function AgentLaunchChoiceEditor({
   agent,
+  codexProviderId,
   label,
   choices,
   userArgs,
@@ -31,6 +32,7 @@ export function AgentLaunchChoiceEditor({
   /** The host whose models this editor lists; null keeps the release's seed models. */
   catalogTarget: RuntimeClientTarget | null
   agent: TuiAgent
+  codexProviderId?: string
   label: string
   choices: AgentModelOptionChoices | undefined
   userArgs: string
@@ -42,7 +44,8 @@ export function AgentLaunchChoiceEditor({
   const { catalog: liveCatalog, usesSeedModels } = useAgentSettingsModelCatalog(
     agent,
     catalogTarget,
-    choices?.model
+    choices?.model,
+    codexProviderId
   )
   const menu = useRef({ open: false, committed: false })
   const editorRef = useRef<HTMLDivElement>(null)

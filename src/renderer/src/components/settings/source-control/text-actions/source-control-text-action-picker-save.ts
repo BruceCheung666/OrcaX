@@ -80,6 +80,7 @@ export function saveSourceControlTextPickerDraft({
   let nextArgs = agentArgs
   let nextChoice = choice
   const effective = agentPickerEffectiveChoices(entry, draft)
+  const codexProviderId = draft.codexProviderId ?? entry.codexProviderId
   let nextEdits = edits
   for (const field of draft.textChanges ?? []) {
     // The menu shows this Effort as set by Arguments, so an older draft's effort edit is not applied.
@@ -90,13 +91,14 @@ export function saveSourceControlTextPickerDraft({
       field === 'model'
         ? { field, value: draft.choices.model }
         : { field, modelId: effective.model ?? '', value: draft.choices.options?.effort }
-    nextEdits = addSourceControlAiModelEdit(nextEdits, agent, change)
+    nextEdits = addSourceControlAiModelEdit(nextEdits, agent, change, codexProviderId)
     const saved = saveSourceControlAiActionModelChoice({
       target: repoId ? { type: 'repo', repoId: repoId } : { type: 'global' },
       settings: { ...settings, sourceControlAi: currentSource },
       repo: currentRepo,
       actionId: operation,
       agentId: agent,
+      codexProviderId,
       hostKeys,
       change
     })

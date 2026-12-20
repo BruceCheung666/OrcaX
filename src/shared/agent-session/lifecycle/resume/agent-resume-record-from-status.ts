@@ -23,6 +23,7 @@ export type ResumeRecordStatus = Pick<
   AgentStatusEntry,
   | 'paneKey'
   | 'agentType'
+  | 'codexProviderId'
   | 'state'
   | 'prompt'
   | 'updatedAt'
@@ -43,6 +44,7 @@ export type ResumeRecordTab = { id: string; title?: string }
 
 export function copyLaunchConfig(config: SleepingAgentLaunchConfig): SleepingAgentLaunchConfig {
   return {
+    ...(config.codexProviderId ? { codexProviderId: config.codexProviderId } : {}),
     ...(config.agentCommand ? { agentCommand: config.agentCommand } : {}),
     agentArgs: config.agentArgs,
     agentEnv: { ...config.agentEnv },
@@ -70,6 +72,13 @@ export function resumeRecordFromStatus(args: {
   ) {
     return null
   }
+  const codexProviderId = args.launchConfig?.codexProviderId
+  if (
+    (agent === 'codex-third-party') !== !!codexProviderId ||
+    (args.entry.codexProviderId !== undefined && args.entry.codexProviderId !== codexProviderId)
+  ) {
+    return null
+  }
   if (!getAgentResumeArgv(agent, args.entry.providerSession)) {
     return null
   }
@@ -79,6 +88,7 @@ export function resumeRecordFromStatus(args: {
     ...(tab ? { tabId: tab.id } : {}),
     worktreeId: args.worktreeId,
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     providerSession: args.entry.providerSession,
     ...(args.entry.connectionId !== undefined ? { connectionId: args.entry.connectionId } : {}),
     prompt: args.entry.prompt,
@@ -99,19 +109,20 @@ export function resumeRecordFromStatus(args: {
 
 /** A status without a provider session keeps the one its pane's previous status named. */
 export function canReuseStatusProviderSession(
-  previous: Pick<AgentStatusEntry, 'agentType' | 'state'> | undefined,
-  next: Pick<AgentStatusEntry, 'agentType' | 'state'>
-): previous is Pick<AgentStatusEntry, 'agentType' | 'state'> {
+  previous: Pick<AgentStatusEntry, 'agentType' | 'codexProviderId' | 'state'> | undefined,
+  next: Pick<AgentStatusEntry, 'agentType' | 'codexProviderId' | 'state'>
+): previous is Pick<AgentStatusEntry, 'agentType' | 'codexProviderId' | 'state'> {
   return (
     previous !== undefined &&
     previous.agentType === next.agentType &&
+    previous.codexProviderId === next.codexProviderId &&
     (previous.state !== 'done' || next.state === 'done')
   )
 }
 
 /** A finished turn of a resumable agent still names a session its pane can resume. */
 export function statusRetainsResumableIdentity(
-  status: Pick<AgentStatusEntry, 'agentType' | 'state'>,
+  status: Pick<AgentStatusEntry, 'agentType' | 'codexProviderId' | 'state'>,
   providerSession: AgentProviderSessionMetadata | undefined
 ): boolean {
   return (
@@ -125,10 +136,11 @@ export function statusRetainsResumableIdentity(
 /** The recipe a pane's earlier record kept, when it records this status's own session. */
 export function recordLaunchConfigForStatus(
   record: SleepingAgentSessionRecord | undefined,
-  status: Pick<AgentStatusEntry, 'agentType' | 'providerSession'>
+  status: Pick<AgentStatusEntry, 'agentType' | 'codexProviderId' | 'providerSession'>
 ): SleepingAgentLaunchConfig | undefined {
   return record?.launchConfig &&
     record.agent === status.agentType &&
+    record.codexProviderId === status.codexProviderId &&
     status.providerSession &&
     agentProviderSessionsEqual(status.agentType, record.providerSession, status.providerSession)
     ? record.launchConfig

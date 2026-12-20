@@ -9,7 +9,10 @@ import { readTerminalContextText } from '@/lib/agent-session/context/terminal-co
 import { useAppStore } from '@/store/index'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import {
+  isCodexAgent,
+  THIRD_PARTY_CODEX
+} from '../../../../../shared/agent-launch/catalog/agent-destination'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { translate } from '@/i18n/i18n'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
@@ -32,24 +35,6 @@ export function canContinueAgentSessionInNewSession(
   sourceAgent: string | null | undefined
 ): boolean {
   return isTuiAgent(sourceAgent)
-}
-
-function resolveSourceAgent(args: {
-  tabId: string
-  worktreeId: string
-  pane: ManagedPane
-}): TuiAgent | null {
-  const state = useAppStore.getState()
-  const paneAgent = state.agentStatusByPaneKey.get(
-    makePaneKey(args.tabId, args.pane.leafId)
-  )?.agentType
-  if (isTuiAgent(paneAgent)) {
-    return paneAgent
-  }
-  const tabAgent = state.tabsByWorktree[args.worktreeId]?.find(
-    (tab) => tab.id === args.tabId
-  )?.launchAgent
-  return isTuiAgent(tabAgent) ? tabAgent : null
 }
 
 // Orca does not record Grok's hook path, so this machine's Grok store is searched for the session.
@@ -91,7 +76,30 @@ export async function prepareAgentSessionContinuationFromPane({
   const state = useAppStore.getState()
   const paneKey = makePaneKey(tabId, pane.leafId)
   const status = state.agentStatusByPaneKey.get(paneKey)
-  const sourceAgent = resolveSourceAgent({ pane, tabId, worktreeId })
+  const launch = state.agentLaunchConfigByPaneKey[paneKey]
+  const root = state.terminalLayoutsByTabId[tabId]?.root
+  const tab =
+    root?.type === 'leaf' && root.leafId === pane.leafId
+      ? state.tabsByWorktree[worktreeId]?.find((entry) => entry.id === tabId)
+      : undefined
+  const reported = isTuiAgent(status?.agentType) ? status.agentType : undefined
+  const candidate = reported ?? launch?.identity.agentType ?? tab?.launchAgent
+  const boundCodex =
+    status?.launchAttested !== false &&
+    (status?.codexProviderId || launch?.launchConfig.codexProviderId || tab?.codexProviderId)
+  const sourceAgent =
+    isCodexAgent(candidate) && boundCodex
+      ? THIRD_PARTY_CODEX
+      : isTuiAgent(candidate)
+        ? candidate
+        : null
+  const codexProviderId =
+    sourceAgent === THIRD_PARTY_CODEX
+      ? status
+        ? (status.codexProviderId ??
+          state.getAgentLaunchConfigForStatusEntry(status)?.codexProviderId)
+        : (launch?.launchConfig.codexProviderId ?? tab?.codexProviderId)
+      : undefined
   const transcriptPath = resolveAgentSessionContinuationTranscriptPath({
     sourceAgent,
     transcriptPath:
@@ -103,6 +111,7 @@ export async function prepareAgentSessionContinuationFromPane({
     // Why: prefer the same-host transcript so opening the dialog does not read large scrollback.
     capturedText,
     sourceAgent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     sourceLabel: paneKey,
     sourceWorkingDirectory: initialCwd || workspacePath,
     transcriptPath,

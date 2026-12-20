@@ -27,6 +27,7 @@ export type StructuredAgentSessionLaunchView = {
   kind: 'new' | 'resume'
   /** Agent this launch view was created for. */
   agent?: string
+  codexProviderId?: string
   /** The encoded selection the launch seeded, shown until the host names the model. */
   seedOptions?: Readonly<Record<string, string>>
   explicitOptions?: Readonly<Record<string, string>>
@@ -50,6 +51,7 @@ function useLaunchView(
       } else if (snapshot && !snapshot.seedPending) {
         snapshot = {
           ...(snapshot.agent ? { agent: snapshot.agent } : {}),
+          ...(snapshot.codexProviderId ? { codexProviderId: snapshot.codexProviderId } : {}),
           seed: snapshot.seed,
           seedPending: true
         }
@@ -91,13 +93,22 @@ function useLaunchView(
         ? {
             kind: intent.kind,
             ...(selection?.agent ? { agent: selection.agent } : {}),
+            ...(selection?.codexProviderId ? { codexProviderId: selection.codexProviderId } : {}),
             ...(selection?.seed ? { seedOptions: selection.seed } : {}),
             ...(seedPending ? { seedPending: true as const } : {}),
             ...(selection?.explicit ? { explicitOptions: selection.explicit } : {}),
             ...(worktreeId ? { worktree: toRuntimeWorktreeSelector(worktreeId) } : {})
           }
         : undefined,
-    [intent.kind, selection?.agent, selection?.seed, selection?.explicit, seedPending, worktreeId]
+    [
+      intent.kind,
+      selection?.agent,
+      selection?.codexProviderId,
+      selection?.seed,
+      selection?.explicit,
+      seedPending,
+      worktreeId
+    ]
   )
 }
 

@@ -1,3 +1,4 @@
+import { codexProviderHandle } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { afterEach, expect, it } from 'vitest'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
@@ -105,4 +106,51 @@ it('lists a chat that holds a rewound-away conversation once, as its head', () =
   ])
   // Show more still sees a full scan.
   expect(result.hiddenRowCount).toBe(1)
+})
+
+it('assigns a thread and blocks a second writer only on the original Codex provider', async () => {
+  const chat = codexChatHolding('alpha-chat', [PROVIDER_SESSION])
+  installChats([
+    {
+      ...chat,
+      provider: 'codex-third-party',
+      codexProviderId: 'alpha',
+      accountHome: { kind: 'codex-third-party', codexProviderId: 'alpha' },
+      providerHandleChain: chat.providerHandleChain.map((link) => ({
+        ...link,
+        handle: codexProviderHandle(PROVIDER_SESSION, 'alpha')
+      }))
+    }
+  ])
+  const providerRow = (codexProviderId: string) =>
+    historySession({
+      agent: 'codex-third-party',
+      codexProviderId,
+      id: `local:codex-third-party:${codexProviderId}:${PROVIDER_SESSION}`,
+      filePath: `/managed/${codexProviderId}/sessions/rollout-${PROVIDER_SESSION}.jsonl`,
+      resumeCommand: ''
+    })
+  const rows = projectStructuredAiVaultSessions(
+    {
+      ...listResult(),
+      sessions: [historySession(), providerRow('alpha'), providerRow('beta')]
+    },
+    OPENS_EVERY_STRUCTURED_CHAT
+  )
+  expect(
+    rows.sessions.map((row) => [row.codexProviderId, row.structuredSession?.sessionId])
+  ).toEqual([
+    [undefined, undefined],
+    ['alpha', 'alpha-chat'],
+    ['beta', undefined]
+  ])
+  const resume = (id?: string) =>
+    assertLegacyAiVaultResumeCommandAllowed(
+      `codex resume ${PROVIDER_SESSION}`,
+      async () => undefined,
+      id
+    )
+  await expect(resume()).resolves.toBeUndefined()
+  await expect(resume('alpha')).rejects.toThrow('agent_session_conflict')
+  await expect(resume('beta')).resolves.toBeUndefined()
 })

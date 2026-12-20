@@ -1,3 +1,4 @@
+import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import { useEffect, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { firstParam } from '../navigation/route-param-reader'
@@ -30,6 +31,7 @@ export function useMobileSessionStoredChatTab(scope: MobileSessionKeyboardStateM
     nativeChatController: { sessionViewReady, isTabChatView }
   } = scope
   // A notification or agent-row tap names its own pane (use-notification-pane-navigation), which wins.
+  const executionHost = useWorkspaceExecutionHost()
   const client = usePageBridgeClient()
   const ownsShellRequest = useOwnsShellRequest()
   const urlPaneKey = firstParam(useLocalSearchParams<{ paneKey?: string | string[] }>().paneKey)
@@ -49,7 +51,8 @@ export function useMobileSessionStoredChatTab(scope: MobileSessionKeyboardStateM
           hostId,
           worktreeId,
           storedActiveTab,
-          nativeChatTranscriptIsLocalReadable
+          nativeChatTranscriptIsLocalReadable,
+          executionHost
         )
       : null
   const storedChatTabId = storedChat ? storedActiveTab?.id : undefined

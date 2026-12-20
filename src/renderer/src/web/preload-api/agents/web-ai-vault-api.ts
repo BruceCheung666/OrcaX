@@ -117,7 +117,12 @@ export function createWebAiVaultApi(): NonNullable<Partial<PreloadApi>['aiVault'
       }
       const result = await callRuntimeResult<unknown>(
         'aiVault.prepareSessionHandoff',
-        { agent: args.agent, filePath: args.filePath, sessionId: args.sessionId },
+        {
+          agent: args.agent,
+          ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
+          filePath: args.filePath,
+          sessionId: args.sessionId
+        },
         AI_VAULT_SESSION_HANDOFF_TIMEOUT_MS
       ).catch(() => null)
       return readAiVaultSessionHandoffResult(result)

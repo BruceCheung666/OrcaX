@@ -1,4 +1,7 @@
-import type { CommitMessageAiModelCapability } from '../generation/commit-message-ai-types'
+import type {
+  CommitMessageAiModelCapability,
+  TextModelAgentKey
+} from '../generation/commit-message-ai-types'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
 import type { CustomAgentId } from '../generation/commit-message-agent-spec'
 import type {
@@ -16,7 +19,7 @@ export type SourceControlAiOperation = SourceControlTextActionId
 
 export type SourceControlAiModelChoice = {
   selectedModelByAgent?: Partial<Record<TuiAgent, string>>
-  selectedModelByAgentByHost?: Partial<Record<string, Partial<Record<TuiAgent, string>>>>
+  selectedModelByAgentByHost?: Partial<Record<string, Partial<Record<TextModelAgentKey, string>>>>
   selectedThinkingByModel?: Record<string, string>
 }
 
@@ -31,8 +34,10 @@ export type SourceControlAiSettings = {
   enabled: boolean
   actions?: SourceControlAiActionDefaults
   agentId: TuiAgent | 'custom' | null
+  codexProviderId?: string
+  codexProviderHostKey?: string
   selectedModelByAgent: Partial<Record<TuiAgent, string>>
-  selectedModelByAgentByHost?: Partial<Record<string, Partial<Record<TuiAgent, string>>>>
+  selectedModelByAgentByHost?: Partial<Record<string, Partial<Record<TextModelAgentKey, string>>>>
   discoveredModelsByAgent?: Partial<Record<TuiAgent, CommitMessageAiModelCapability[]>>
   discoveredModelsByAgentByHost?: Partial<
     Record<string, Partial<Record<TuiAgent, CommitMessageAiModelCapability[]>>>
@@ -62,6 +67,7 @@ export type RepoSourceControlAiOverrides = {
       SourceControlActionId,
       {
         agentId?: TuiAgent | CustomAgentId | null
+        codexProviderId?: string
         commandInputTemplate?: string | null
         agentArgs?: string | null
         argumentChoices?: SourceControlActionRecipe['argumentChoices']
@@ -80,6 +86,8 @@ export type RepoSourceControlAiOverrides = {
 
 export type CompleteSourceControlActionRecipe = {
   agentId: TuiAgent | CustomAgentId | null
+  codexProviderId?: string
+  codexProviderHostKey?: string
   commandInputTemplate: string
   agentArgs?: string | null
   argumentChoices?: SourceControlActionRecipe['argumentChoices']

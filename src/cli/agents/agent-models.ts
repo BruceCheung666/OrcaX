@@ -1,3 +1,4 @@
+import { modelWorkspace } from './agent-model-workspace'
 import { z } from 'zod'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import type { AgentSessionModelCatalogResult } from '../../shared/agent-session/agent-session-wire'
@@ -8,24 +9,11 @@ import { AGENT_MODEL_CATALOG_REQUEST_TIMEOUT_MS } from '../../shared/agent-sessi
 import { isNativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
 import { finishedListingIds } from '../../shared/agent-session/options/model-catalog/structured-agent-session-listing-verified-ids'
 import { getAgentSessionOptionLaunchCatalog } from '../../shared/agent-session/options/agent-session-option-catalog'
-import {
-  parseRoutableExecutionHostId,
-  toSshExecutionHostId
-} from '../../shared/execution-host/execution-host'
-import { readOrchestrationCompatibilityEvidence } from '../../shared/orchestration/orchestration-compatibility-evidence'
-import { isFloatingWorkspaceId } from '../../shared/workspace/identity/floating-workspace-worktree'
-import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import { getRequiredStringFlag } from '../arguments/flags'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
-import { getWslCallerDistro } from '../hosts/wsl-caller-distro'
 import { printResult } from '../output/command-result-output'
-import { isLaunchedByAnotherRuntime } from '../runtime/connection/runtime-source-fence'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { getCallerWorkspaceIds } from '../workspace-selection/caller-host-worktree-selection'
-import {
-  getRequiredWorktreeSelector,
-  resolveCurrentWorktreeSelector
-} from '../workspace-selection/workspace-selector'
+import { assertCliProviderAgent, cliProviderId } from './codex-provider'
 import { parseCliAgent } from './agent-launch-request'
 import { readInstalledAgents } from './installed-agents'
 
@@ -34,71 +22,35 @@ const CatalogHostStatus = z.object({
   capabilities: z.array(z.string()).optional()
 })
 
-async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
-  let selector: string | undefined
-  let callerHost: string | undefined
-  if (flags.has('worktree')) {
-    selector = await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
-  } else if (!client.isRemote && !isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
-    const host = readOrchestrationCompatibilityEvidence(process.env)?.host
-    if (getWslCallerDistro(cwd) || host?.kind === 'wsl') {
-      throw new RuntimeClientError(
-        'capability_unsupported',
-        'To list models in WSL, query an OrcaX runtime running inside that distro.'
-      )
-    }
-    if (process.env.ORCA_CLI_CWD && !host) {
-      throw new RuntimeClientError(
-        'worktree_execution_host_unresolved',
-        'This forwarded shell did not identify its execution host. Pass --worktree with an exact workspace selector.'
-      )
-    }
-    const id = getCallerWorkspaceIds().find((candidate) => !isFloatingWorkspaceId(candidate))
-    if (host?.kind === 'ssh') {
-      callerHost = toSshExecutionHostId(host.targetId)
-      selector = id ? `id:${id}` : await resolveCurrentWorktreeSelector(cwd, client)
-    } else if (id) {
-      selector = `id:${id}`
-    }
-  }
-  if (!selector) {
-    return undefined
-  }
-  const response = await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', {
-    worktree: selector,
-    matchFolderWorkspaces: true
-  })
-  const { worktree } = response.result
-  if (
-    !parseRoutableExecutionHostId(worktree.hostId) ||
-    (callerHost && worktree.hostId !== callerHost)
-  ) {
-    throw new RuntimeClientError(
-      'worktree_execution_host_unresolved',
-      'OrcaX could not verify the execution host for this workspace. Check its address with orcax worktree show.'
-    )
-  }
-  return response
-}
-
-async function modelCatalogRequest(ctx: HandlerContext, agent: TuiAgent) {
+async function modelCatalogRequest(ctx: HandlerContext, agent: TuiAgent, selector?: string) {
   const workspace = await modelWorkspace(ctx)
+  const installed =
+    !workspace || agent === 'codex-third-party'
+      ? await readInstalledAgents(ctx.client, workspace?.result.worktree)
+      : undefined
+  const provider =
+    agent === 'codex-third-party'
+      ? { codexProviderId: cliProviderId(installed?.result.settings ?? null, selector) }
+      : {}
   if (workspace) {
     const { worktree } = workspace.result
     return {
       method: 'preflight.agentModels',
-      params: { agent, worktreeId: worktree.id, worktreeHostId: worktree.hostId },
+      params: { agent, ...provider, worktreeId: worktree.id, worktreeHostId: worktree.hostId },
       runtimeId: workspace._meta.runtimeId
     }
   }
-  const { result, _meta } = await readInstalledAgents(ctx.client)
+  if (!installed) {
+    throw new RuntimeClientError('runtime_unavailable', 'No agent inventory.')
+  }
+  const { result, _meta } = installed
   const refusal = installedAgentRefusal(agent, result.agents, result.settings?.disabledTuiAgents)
   if (refusal) {
     throw new RuntimeClientError(refusal.code, refusal.message, refusal.data)
   }
   return {
     method: 'agentSession.modelCatalog',
-    params: { agent, waitForListing: true },
+    params: { agent, ...provider, waitForListing: true },
     runtimeId: _meta.runtimeId
   }
 }
@@ -210,7 +162,10 @@ function agentCatalogErrorMessage(agent: string, error: unknown): string {
 }
 
 type ListedAgentCatalog = ReturnType<typeof listedCatalog>
-type AllAgentsModelEntry = ListedAgentCatalog | { agent: TuiAgent; models: []; error: string }
+type AllAgentsModelEntry = (ListedAgentCatalog | { agent: TuiAgent; models: []; error: string }) & {
+  codexProviderId?: string
+  providerName?: string
+}
 
 function formatAllAgentModels(entries: readonly AllAgentsModelEntry[]): string {
   if (entries.length === 0) {
@@ -224,7 +179,7 @@ function formatAllAgentModels(entries: readonly AllAgentsModelEntry[]): string {
           : entry.models.length === 0
             ? '  (no models listed)'
             : entry.models.map((row) => `  ${formatModelRow(row)}`).join('\n')
-      return `${entry.agent}\n${body}`
+      return `${entry.agent}${entry.providerName ? ` · ${entry.providerName}` : ''}\n${body}`
     })
     .join('\n\n')
 }
@@ -239,18 +194,31 @@ async function listAllAgentModels(ctx: HandlerContext): Promise<void> {
   )
   const method = workspace ? 'preflight.agentModels' : 'agentSession.modelCatalog'
   const runtimeId = workspace ? workspace._meta.runtimeId : installed._meta.runtimeId
+  const destinations = eligible.flatMap<{
+    agent: TuiAgent
+    codexProviderId?: string
+    providerName?: string
+  }>((agent) =>
+    agent === 'codex-third-party'
+      ? (installed.result.settings?.codexProviders ?? [])
+          .filter((p) => p.enabled)
+          .map((p) => ({ agent, codexProviderId: p.id, providerName: p.name }))
+      : [{ agent }]
+  )
   const entries = await Promise.all(
-    eligible.map(async (agent): Promise<AllAgentsModelEntry> => {
+    destinations.map(async ({ agent, ...identity }): Promise<AllAgentsModelEntry> => {
+      const provider = identity.codexProviderId ? { codexProviderId: identity.codexProviderId } : {}
       const params = workspace
         ? {
             agent,
+            ...provider,
             worktreeId: workspace.result.worktree.id,
             worktreeHostId: workspace.result.worktree.hostId
           }
-        : { agent, waitForListing: true }
+        : { agent, ...provider, waitForListing: true }
       try {
         const response = await readModelCatalogResponse(client, method, params, runtimeId)
-        return listedCatalog(agent, response.result)
+        return { ...listedCatalog(agent, response.result), ...identity }
       } catch (error) {
         if (
           error instanceof RuntimeClientError &&
@@ -260,7 +228,7 @@ async function listAllAgentModels(ctx: HandlerContext): Promise<void> {
         ) {
           throw error
         }
-        return { agent, models: [], error: agentCatalogErrorMessage(agent, error) }
+        return { agent, ...identity, models: [], error: agentCatalogErrorMessage(agent, error) }
       }
     })
   )
@@ -271,6 +239,13 @@ export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
   'agent models': async (ctx) => {
     const { flags, client, json } = ctx
     try {
+      const selector = flags.has('codex-provider')
+        ? getRequiredStringFlag(flags, 'codex-provider')
+        : undefined
+      assertCliProviderAgent(
+        flags.has('agent') ? getRequiredStringFlag(flags, 'agent') : undefined,
+        selector
+      )
       if (!flags.has('agent')) {
         await listAllAgentModels(ctx)
         return
@@ -288,9 +263,12 @@ export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
           `The host model catalog does not support discovery for ${agent}.`
         )
       }
-      const { method, params, runtimeId } = await modelCatalogRequest(ctx, agent)
+      const { method, params, runtimeId } = await modelCatalogRequest(ctx, agent, selector)
       const response = await readModelCatalogResponse(client, method, params, runtimeId)
-      const result = listedCatalog(agent, response.result)
+      const result = {
+        ...listedCatalog(agent, response.result),
+        ...('codexProviderId' in params ? { codexProviderId: params.codexProviderId } : {})
+      }
       printResult({ ...response, result }, json, ({ models }) =>
         models.map(formatModelRow).join('\n')
       )

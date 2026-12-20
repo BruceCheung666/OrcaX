@@ -242,6 +242,8 @@ export function createBotAutomationDispatcher(
       return launch
     }
     const fields: BotRunFields = {
+      agentId: automation.agentId,
+      ...(automation.codexProviderId ? { codexProviderId: automation.codexProviderId } : {}),
       memorySource: automationRunMemoryLabel(automation.name, run.event),
       ...(run.triggeredBy ? { triggeredBy: run.triggeredBy } : {}),
       ...(automationRun ? { automationRun } : {}),

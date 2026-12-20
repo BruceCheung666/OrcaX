@@ -19,6 +19,7 @@ import type { StructuredAgentSessionHost } from '../../../../native-chat/agent-s
 import { callerTabPerson } from '../../../../bots/team-share/teammate-rules'
 import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { chatAuthorOf } from '../../../../bots/team-share/bot-share-chats'
+import { assertTerminalDestination } from './agent-launch-intent-resolution'
 import type { HostLaunchContext } from './agent-launch-host-context'
 import { STARTUP_CWD_FALLBACK_SENTENCE } from '../../../../../shared/shell/launch/startup-cwd-fallback'
 import { structuredCallerFor } from '../structured-sessions/creation/structured-agent-session-gate'
@@ -60,6 +61,7 @@ export function agentLaunchSurfaceFactory(
     createStructuredSession: async ({
       worktreeId,
       agent,
+      codexProviderId,
       options,
       chatOptions,
       sessionId: requested,
@@ -117,6 +119,7 @@ export function agentLaunchSurfaceFactory(
         },
         worktree: `id:${worktreeId}`,
         agent,
+        ...(codexProviderId ? { codexProviderId } : {}),
         person: callerTabPerson(context.callerScope),
         stampsActsFor: true,
         author: chatAuthorOf(context.callerScope),
@@ -157,6 +160,7 @@ export function agentLaunchSurfaceFactory(
     createTerminalAgent: async ({
       worktreeId,
       agent,
+      codexProviderId,
       startupPrompt,
       startupDraft,
       agentArgs,
@@ -189,6 +193,7 @@ export function agentLaunchSurfaceFactory(
         ...(signal ? { signal } : {}),
         // Let the runtime build the configured launcher: agent ids are not commands (cursor uses cursor-agent).
         startupAgent: agent,
+        ...(codexProviderId ? { codexProviderId } : {}),
         terminalImageViewerSupported: terminalImageViewerSupported(context),
         // The runtime reports typed-line prompt carry; paste only when the command did not carry it.
         ...(commandPrompt
@@ -247,13 +252,25 @@ export function agentLaunchSurfaceFactory(
     deliverTerminalPrompt: async ({
       handle,
       agent,
+      codexProviderId,
       freshLaunch,
       terminalCreation,
       prompt,
       signal
     }) => {
       const { runtime } = context
-      assertActive?.()
+      const assertBeforePromptWrite =
+        !freshLaunch || codexProviderId
+          ? () => {
+              assertActive?.()
+              assertTerminalDestination(
+                runtime,
+                runtime.getTerminalPtyIdForHandle(handle),
+                codexProviderId
+              )
+            }
+          : assertActive
+      assertBeforePromptWrite?.()
       const launchStarting = freshLaunch || runtime.isTerminalLaunchStarting(handle, agent)
       // A stdin-after-start prompt cannot ride a Windows launch line, so it needs the startup path's Windows proof (#10336).
       if (launchStarting && typeof runtime.deliverStartupFollowup === 'function') {
@@ -263,7 +280,7 @@ export function agentLaunchSurfaceFactory(
           {
             agentLaunch: true,
             terminalCreation,
-            ...(assertActive ? { assertBeforePromptWrite: assertActive } : {}),
+            ...(assertBeforePromptWrite ? { assertBeforePromptWrite } : {}),
             ...(signal ? { signal } : {})
           }
         )
@@ -275,7 +292,7 @@ export function agentLaunchSurfaceFactory(
         freshLaunch,
         terminalCreation,
         text: prompt.text,
-        ...(assertActive ? { assertBeforePromptWrite: assertActive } : {}),
+        ...(assertBeforePromptWrite ? { assertBeforePromptWrite } : {}),
         ...(signal ? { signal } : {})
       })
     }

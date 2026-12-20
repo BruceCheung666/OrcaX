@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -81,6 +82,7 @@ export function useTextActionModelDiscovery(
   const discover = useCallback(
     (agent: TuiAgent) => {
       if (
+        agent === THIRD_PARTY_CODEX ||
         !writeSourceControlAiSettings ||
         getCommitMessageAgentCapability(agent)?.modelSource !== 'dynamic'
       ) {

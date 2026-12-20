@@ -1,3 +1,4 @@
+import { codexProviderRecordingMatches } from '../../../../../shared/agent-launch/startup/codex-provider-destination'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { toast } from 'sonner'
@@ -65,16 +66,22 @@ export function launchSleepingAgentSession(
   const state = useAppStore.getState()
   const launchConfig = record.launchConfig
   const resumeTarget = getResumeLaunchTarget(record.worktreeId)
-  const startupPlan = buildAgentResumeStartupPlan({
-    agent: record.agent,
-    providerSession: record.providerSession,
-    cmdOverrides: state.settings?.agentCmdOverrides ?? {},
-    ...resolveResumeLaunchRecipe(launchConfig, record.agent, record.providerSession),
-    platform: resumeTarget.platform,
-    agentHostPlatform: resumeTarget.agentHostPlatform,
-    shell: resumeTarget.shell,
-    launchCwd: state.getKnownWorktreeById(record.worktreeId)?.path
-  })
+  const startupPlan =
+    codexProviderRecordingMatches(
+      record.agent,
+      record.codexProviderId,
+      launchConfig?.codexProviderId
+    ) &&
+    buildAgentResumeStartupPlan({
+      agent: record.agent,
+      providerSession: record.providerSession,
+      cmdOverrides: state.settings?.agentCmdOverrides ?? {},
+      ...resolveResumeLaunchRecipe(launchConfig, record.agent, record.providerSession),
+      platform: resumeTarget.platform,
+      agentHostPlatform: resumeTarget.agentHostPlatform,
+      shell: resumeTarget.shell,
+      launchCwd: state.getKnownWorktreeById(record.worktreeId)?.path
+    })
   if (!startupPlan) {
     toast.error(
       translate(
@@ -88,6 +95,7 @@ export function launchSleepingAgentSession(
   const expectedStatus = state.agentStatusByPaneKey.get(record.paneKey)
   const tab = state.createTab(record.worktreeId, undefined, undefined, {
     launchAgent: record.agent,
+    ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {}),
     pendingStartup: {
       command: startupPlan.launchCommand,
       ...(startupPlan.env ? { env: startupPlan.env } : {}),
@@ -108,6 +116,7 @@ export function launchSleepingAgentSession(
           : {})
       },
       launchAgent: record.agent,
+      ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {}),
       ...(launchConfig ? { agentArgsOverride: startupPlan.launchConfig.agentArgs } : {}),
       ...(startupPlan.startupCommandDelivery
         ? { startupCommandDelivery: startupPlan.startupCommandDelivery }
@@ -122,6 +131,7 @@ export function launchSleepingAgentSession(
     automaticResumeClaim: {
       worktreeId: record.worktreeId,
       launchAgent: record.agent,
+      ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {}),
       providerSession: record.providerSession
     },
     ...(options?.suppressNavigation ? { activate: false, recordInteraction: false } : {})

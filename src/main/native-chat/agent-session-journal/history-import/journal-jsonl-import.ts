@@ -78,7 +78,8 @@ export async function decodeJsonlReplacementItems(input: {
       {
         filePath: input.filePath,
         codex: input.transcriptAgent === 'codex',
-        roots: input.codexSessionsDirs
+        roots: input.codexSessionsDirs,
+        codexProviderId: input.source?.codexProviderId
       },
       (line, fallbackId, recordId, selected = true) => {
         if (selected) {

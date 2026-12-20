@@ -127,7 +127,8 @@ export function agentTurnStopWrite(agentId: string | null | undefined): string |
   if (agentId === 'antigravity') {
     return ESC
   }
-  const agent = resolveNativeChatTranscriptAgent(agentId)
+  const agent =
+    agentId === 'codex-third-party' ? 'codex' : resolveNativeChatTranscriptAgent(agentId)
   const stop =
     agent === 'claude' || agent === 'codex' || agent === 'opencode'
       ? STATE_KEYS[agent].working?.find((key) => key.name === 'stop')
@@ -175,7 +176,8 @@ export function resolveAgentSmartKeys(
   agentId: string | null | undefined,
   row: AgentSmartKeyRow | null | undefined
 ): AgentSmartKeySet | null {
-  const transcriptAgent = resolveNativeChatTranscriptAgent(agentId)
+  const transcriptAgent =
+    agentId === 'codex-third-party' ? 'codex' : resolveNativeChatTranscriptAgent(agentId)
   if (
     !agentId ||
     !row ||

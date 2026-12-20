@@ -1,6 +1,6 @@
 import type { StructuredAgentResolutionOperation } from '../agent-launch/structured-agent-command-resolution'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import type { AgentModelCatalogSuccess } from './agent-model-catalog-entry'
+import type { AgentModelCatalogEntry, AgentModelCatalogSuccess } from './agent-model-catalog-entry'
 
 export type AgentModelCatalogProgress = ((
   success: AgentModelCatalogSuccess,
@@ -52,6 +52,8 @@ export type AgentModelCatalogProbe = ((
   ) => Promise<AgentModelCatalogResolvedProbe>
 }
 
+export type ConfiguredModelCatalog = (codexProviderId?: string) => AgentModelCatalogEntry | null
+
 /** Agents supply probes or opt out; the service owns caching, refresh and publication. */
 export type AgentModelCatalogDiscovery =
   | {
@@ -64,4 +66,5 @@ export type AgentModelCatalogDiscovery =
       /** Too heavy to start speculatively; lists only when asked. */
       listsOnDemand?: true
     }
+  | { kind: 'configured'; read: ConfiguredModelCatalog }
   | { kind: 'unavailable'; reason: string }

@@ -13,6 +13,7 @@ import {
   TerminalSquare
 } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
+import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { PluginContributionIcon } from '../../plugins/PluginContributionIcon'
 import { cn } from '@/lib/class-names'
 import {
@@ -330,7 +331,7 @@ function getActionPresentation(
     return {
       // The bot's name stands in for the list's "<bot> · Side chats" heading, which a search hides.
       detail: option.option.reason ?? bot.name,
-      icon: <AgentIcon agent={agent} size={14} />,
+      icon: <AgentVariantIcon agent={agent} size={14} />,
       label: option.option.label,
       showDetail: true
     }
@@ -344,7 +345,7 @@ function getActionPresentation(
       ]
         .filter(Boolean)
         .join(' · '),
-      icon: <AgentIcon agent={option.option.agent} size={14} />,
+      icon: <AgentVariantIcon agent={option.option.agent} size={14} />,
       label:
         labelOverride ?? t('auto.components.tab.bar.TabBarCreateEntry.b27864279e', 'Launch agent'),
       showDetail: true

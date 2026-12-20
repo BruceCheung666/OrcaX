@@ -33,7 +33,13 @@ export function projectPendingStructuredWorktreeRequest(
   }
   const targetOptions = pick.options ? { ...pick.options } : {}
   const hasTargetOptions = Object.keys(targetOptions).length > 0
-  const targetLegacyInputs = hasTargetOptions ? { sessionOptions: targetOptions } : undefined
+  const targetLegacyInputs =
+    hasTargetOptions || pick.codexProviderId
+      ? {
+          ...(pick.codexProviderId ? { codexProviderId: pick.codexProviderId } : {}),
+          ...(hasTargetOptions ? { sessionOptions: targetOptions } : {})
+        }
+      : undefined
   const originalLegacy = request.creationStartup?.legacy
   const targetLegacy:
     | NonNullable<WorktreeCreationRequest['creationStartup']>['legacy']
@@ -63,6 +69,7 @@ export function projectPendingStructuredWorktreeRequest(
   return withPendingChatInput(pending, {
     ...request,
     agent: pick.agent,
+    codexProviderId: pick.codexProviderId,
     launchInputs: { chatSessionOptions: targetOptions, ...targetLegacyInputs },
     legacyLaunchInputs: undefined,
     startupPlan: rebuilt?.startupPlan ?? null,

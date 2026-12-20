@@ -1,3 +1,4 @@
+import { sameBotDestination, type BotAgentSetup } from '../../shared/bots/bot-agent-setup'
 // Propagate updated bot launch settings to the bot's existing home-workspace chats.
 import type { Bot } from '../../shared/bot-types'
 import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
@@ -47,19 +48,25 @@ export function syncBotLaunchOptions(
   runtime: OrcaRuntimeService,
   botId: string,
   expectedAgent: Bot['agent'],
-  previousSetup?: Pick<Bot, 'agent' | 'launch'>
+  previousSetup?: BotAgentSetup,
+  expectedCodexProviderId?: string
 ): Promise<void> {
   return runKeyedSerializedOperation(launchSyncQueues, botId, async () => {
     try {
       const host = await requireStructuredHost(runtime).catch(() => null)
       const bot = host ? runtime.bots.list().find((entry) => entry.id === botId) : null
-      if (!host || !bot || bot.agent !== expectedAgent) {
+      if (
+        !host ||
+        !bot ||
+        bot.agent !== expectedAgent ||
+        bot.codexProviderId !== expectedCodexProviderId
+      ) {
         return
       }
       const settings = runtime.requireStore().getSettings()
       const options = botEffectiveLaunchOptions(settings, bot)
       const previousOptions =
-        previousSetup?.agent === bot.agent
+        previousSetup && sameBotDestination(previousSetup, bot)
           ? botEffectiveLaunchOptions(settings, previousSetup)
           : undefined
       const rootOf = botHomeRootOf(host)
@@ -77,7 +84,10 @@ export function syncBotLaunchOptions(
           continue
         }
         const record = store.getRecord(sessionId)
-        const root = record?.provider === bot.agent ? rootOf(sessionId) : null
+        const root =
+          record?.provider === bot.agent && record.codexProviderId === bot.codexProviderId
+            ? rootOf(sessionId)
+            : null
         if (!root || isBotGroupMemberSession(root)) {
           continue
         }
@@ -95,6 +105,7 @@ export function syncBotLaunchOptions(
         .map((c) => c.sessionId)
       await host.mutations.applyLaunchOptionsBatch(targetIds, {
         provider: bot.agent,
+        ...(bot.codexProviderId ? { codexProviderId: bot.codexProviderId } : {}),
         options,
         ...(previousOptions ? { previousOptions } : {})
       })

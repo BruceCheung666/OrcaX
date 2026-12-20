@@ -246,6 +246,7 @@ function importWorkerState(
     taskId: dispatch.taskId,
     dispatchId: dispatch.id,
     agent: dispatch.agent,
+    codexProviderId: dispatch.codexProviderId,
     worktreeId: dispatch.worktreeId,
     earlierDispatchId: dispatch.followUpOf ?? dispatch.creatorDispatchId
   })

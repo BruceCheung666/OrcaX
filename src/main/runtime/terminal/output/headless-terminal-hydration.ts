@@ -41,13 +41,21 @@ export abstract class OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer extends Or
       const pty = this.ptysById.get(ptyId)
       return pty ? this.readPtyAgentStatusRow(ptyId, pty) : undefined
     },
-    publish: (ptyId, payload) =>
+    publish: (ptyId, payload) => {
+      const provider = this.ptysById.get(ptyId)?.codexProviderId
+      if (
+        provider &&
+        (payload.agentType === 'codex' || payload.agentType === 'codex-third-party')
+      ) {
+        payload = { ...payload, agentType: 'codex-third-party', codexProviderId: provider }
+      }
       this.emitTerminalAgentStatusEvents(
         ptyId,
         { cleanData: '', payloads: [payload], lastPayloadCleanOffset: null },
         undefined,
         false
       )
+    }
   })
 
   /** Claims a startup-dialog card choice while the screen still reads as that card; a moved highlight, a new dialog or an earlier claim on this screen fails. */
@@ -286,7 +294,8 @@ export abstract class OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer extends Or
               command,
               pty.launchAgent,
               readStatus,
-              outputObservedAt
+              outputObservedAt,
+              pty.codexProviderId
             ) ??
             observeFreebuffTerminalStatus(
               state.emulator,

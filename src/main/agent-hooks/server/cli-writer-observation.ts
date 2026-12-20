@@ -131,6 +131,7 @@ export function deriveCliWriterTopology<T extends AgentHookEventPayload>(
       cliWriterTopology(baseline) === 'shared' &&
       !newRun &&
       row.payload.agentType === baseline.payload.agentType &&
+      row.payload.codexProviderId === baseline.payload.codexProviderId &&
       sameAgentStatusTerminalOwner(baseline, row) &&
       agentProviderSessionsEqual(row.payload.agentType, baseline.providerSession, binding) &&
       (!sender ||
@@ -152,6 +153,7 @@ export function deriveCliWriterTopology<T extends AgentHookEventPayload>(
       (baseline.connectionId === null &&
         baseline.worktreeId === row.worktreeId &&
         baseline.payload.agentType === row.payload.agentType &&
+        baseline.payload.codexProviderId === row.payload.codexProviderId &&
         baseline.providerSession?.key === binding.key &&
         baseline.providerSession.id === binding.id)) &&
     matches?.(row, inherited ? baseline : undefined)

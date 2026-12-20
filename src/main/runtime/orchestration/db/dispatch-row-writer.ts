@@ -115,8 +115,8 @@ const STARTING_DISPATCH_CONTEXT_SQL = `INSERT INTO dispatch_contexts (
  FROM (SELECT ${CREATOR_STAMP_SQL} AS stamp) creator`
 
 const REMOTE_DISPATCH_ATTACHMENT_SQL = `INSERT INTO remote_dispatch_attachments (
-   dispatch_id, home_run_id, task_id, home_peer_fingerprint, protocol_version, runtime_epoch, depth
- ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+   dispatch_id, home_run_id, task_id, home_peer_fingerprint, protocol_version, runtime_epoch, depth, codex_provider_id
+ ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
 
 /** Missing depth would turn a worker into an apparent root. */
 function assertStampedDepth(depth: number): void {
@@ -241,6 +241,7 @@ export function insertRemoteDispatchAttachmentRow(
     dispatchId: string
     runId: string
     taskId: string
+    codexProviderId?: string
     homePeerFingerprint: string
     protocolVersion: number
     runtimeEpoch: string
@@ -256,6 +257,7 @@ export function insertRemoteDispatchAttachmentRow(
     params.homePeerFingerprint,
     params.protocolVersion,
     params.runtimeEpoch,
-    params.depth
+    params.depth,
+    params.codexProviderId ?? null
   )
 }

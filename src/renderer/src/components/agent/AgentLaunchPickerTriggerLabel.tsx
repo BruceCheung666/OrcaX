@@ -1,3 +1,9 @@
+import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { agentLaunchSetupSummary, usePickedAgentModel } from './agent-launch-setup-state'
+import { useMemo } from 'react'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+import { rowLabel } from './launch-menu/agent-menu-row-presentation'
 import type { ReactNode, Ref } from 'react'
 import { ChevronDown, MessageSquare, SquareTerminal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -5,7 +11,11 @@ import { DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { AgentDefaultContextMenu } from './agent-combobox-items'
 import { cn } from '@/lib/class-names'
 import type { Translate } from '@/i18n/use-translate'
-import type { AgentPickerSurface } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import type {
+  AgentPickerSurface,
+  AgentPickerEntry,
+  AgentPickerDraft
+} from '../../../../shared/agent-launch/picker/agent-launch-picker'
 
 /** Where an agent opens, as the field and its accessible name say it. */
 export function agentSurfaceName(surface: AgentPickerSurface, t: Translate): string {
@@ -133,4 +143,65 @@ export function AgentLaunchPickerTrigger({
       </DropdownMenuTrigger>
     </AgentDefaultContextMenu>
   )
+}
+
+export function agentPickerFieldLabel(
+  {
+    agent,
+    entry,
+    draft,
+    surface,
+    triggerLabel,
+    withIcon,
+    empty
+  }: {
+    agent: AgentPickerEntry['agent'] | null
+    entry?: AgentPickerEntry
+    draft?: AgentPickerDraft
+    surface?: AgentPickerSurface
+    triggerLabel?: string
+    withIcon: boolean
+    empty: string
+  },
+  t: Translate
+) {
+  const name = entry?.label ?? (agent ? getAgentLabel(agent) : empty)
+  const label =
+    agent && surface === 'terminal'
+      ? rowLabel({ kind: 'cli', agent }, t)
+      : agent && surface === 'chat'
+        ? `${name} ${t('agentPicker.chatTag', '(Chat)')}`
+        : name
+  const shown = triggerLabel ?? label
+  if (agent !== THIRD_PARTY_CODEX || withIcon) {
+    return shown
+  }
+  const id = draft?.codexProviderId ?? entry?.codexProviderId
+  const provider = entry?.codexProviders?.find((row) => row.id === id)?.name ?? id
+  return [shown, provider ?? t('agentPicker.chooseCodexProvider', 'Choose a provider')].join(' · ')
+}
+
+export function useAgentPickerFieldSummary(
+  entry: AgentPickerEntry | undefined,
+  draft: AgentPickerDraft | undefined,
+  enabled: boolean,
+  defaultModelLabel?: string
+) {
+  const languageRevision = useUiLanguageRevision()
+  // Why keyed on the draft's content and UI language: forms re-derive an equal draft on every
+  // render, the summary rebuilds the agent's model catalog, and its labels are translated.
+  const summaryKey = entry && draft && enabled ? JSON.stringify([languageRevision, draft]) : null
+  const pickedModel = usePickedAgentModel(
+    entry?.agent,
+    entry?.rows[0]?.executionHostId,
+    draft?.choices.model,
+    draft?.codexProviderId
+  )
+  return useMemo(() => {
+    if (!entry || !summaryKey) {
+      return ''
+    }
+    const [, parsed]: [unknown, AgentPickerDraft] = JSON.parse(summaryKey)
+    return agentLaunchSetupSummary(entry, parsed, pickedModel, defaultModelLabel).join(' · ')
+  }, [entry, summaryKey, pickedModel, defaultModelLabel])
 }

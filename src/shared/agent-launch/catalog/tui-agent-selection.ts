@@ -26,6 +26,7 @@ export const TUI_AGENT_AUTO_PICK_ORDER = [
   'claude-agent-teams',
   'openclaude',
   'codex',
+  'codex-third-party',
   'antigravity',
   'grok',
   'copilot',
@@ -94,7 +95,8 @@ export function pickTuiAgent(
     return preferred
   }
   for (const agent of TUI_AGENT_AUTO_PICK_ORDER) {
-    if (detectedSet.has(agent) && !disabledSet.has(agent)) {
+    // Sharing the Codex executable does not authorize sending prompts to an external provider.
+    if (agent !== 'codex-third-party' && detectedSet.has(agent) && !disabledSet.has(agent)) {
       return agent
     }
   }

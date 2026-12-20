@@ -143,6 +143,10 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
         ? { wslDistro: session.wslDistro, isWsl: session.wslDistro !== null }
         : {})
     })
+    if (session.codexProviderId) {
+      pty.codexProviderId = session.codexProviderId
+      pty.launchAgent = 'codex-third-party'
+    }
     const adoptedHandle = this.issuePtyHandle(pty)
     if (adoptedHandle !== terminalHandle) {
       throw new Error('terminal_create_identity_conflict')
@@ -155,6 +159,9 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
       worktreeId,
       title: session.title || null,
       surface: 'background',
+      ...(session.codexProviderId
+        ? { launchAgent: 'codex-third-party' as const, codexProviderId: session.codexProviderId }
+        : {}),
       isReattach: true
     }
   }
@@ -206,6 +213,7 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
     worktreeSelector: string,
     opts: {
       agent: TuiAgent
+      codexProviderId?: string
       prompt: string
       title?: string
       agentArgs?: string | null
@@ -239,6 +247,7 @@ export abstract class OrcaRuntimeWithTerminalCreateDeduplication extends OrcaRun
       `id:${worktree.id}`,
       {
         startupAgent: opts.agent,
+        ...(opts.codexProviderId !== undefined ? { codexProviderId: opts.codexProviderId } : {}),
         ...(opts.agentArgs !== undefined ? { agentArgs: opts.agentArgs } : {}),
         ...(opts.sessionOptions !== undefined ? { sessionOptions: opts.sessionOptions } : {}),
         ...(opts.extraAgentArgs !== undefined ? { extraAgentArgs: opts.extraAgentArgs } : {}),

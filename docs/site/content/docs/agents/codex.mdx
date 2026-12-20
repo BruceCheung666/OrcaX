@@ -15,6 +15,26 @@ Codex is OpenAI's agentic CLI. Orca's Codex integration is one of the deepest in
 
 Pick **Codex** from the agent combobox. Orca launches `codex` with the worktree as `cwd` and routes auth through the currently selected account.
 
+## Third-party Codex in OrcaX
+
+**Third-party Codex** uses the Codex executable with an independent Responses API provider. You can leave the official **Codex** agent turned off.
+
+1. In the desktop app, open **Settings → Agents**, select the host that runs the workspace, and expand **Third-party Codex**. Use OrcaX Server for a remote environment. Update the host if it does not offer provider selection.
+2. Choose **Add provider**. Enter a name and a trusted API base URL such as `https://provider.example/v1`. OrcaX appends `/models` and `/responses`. Plain HTTP is limited to loopback addresses.
+3. Enter a key for encrypted storage on that host or name a dedicated environment variable available to the host process. Keep keys out of the URL, launch arguments and prompts.
+4. Enter a default model ID. Add other model IDs manually or use **Import models**. Review the reasoning and service tier choices for each model. **Test connection** sends a request to the selected model and may use API credits.
+5. Save the provider and set a default if desired. For a new chat or terminal, select **Third-party Codex**, then the provider and model. Check the provider name before sending project data.
+
+### Switching and handing off
+
+Switching providers in a chat starts a new provider thread. Queued messages keep the destination you selected for each one. To send context to another agent, choose **Hand off to another agent** and review the target provider. **Latest status** sends a shorter summary. **Full transcript** can send much more project data and use more credits. A handoff from a usage limit excludes the provider that reached the limit.
+
+### Credentials and history
+
+Each host profile gives every provider its own directory, session database and credentials. Open **Edit → Show provider directory** to see the location. Personal instructions and skills are opt-in per provider. Review them before sharing them with an external service.
+
+Changing the default affects new selections. Existing sessions and saved tasks keep the original provider ID through renames and key changes. After rotating a key, reopen any session still using its previous authorization. To change the API base URL, add a new provider. Disabling or removing a provider blocks new requests and leaves local history readable. A different provider with the same name cannot resume that history.
+
 ## Account hot-swap
 
 Many Codex users run multiple accounts to stretch rate limits. Orca's account switcher swaps the active account without re-login or config edits. See [Hot-swap Codex accounts](/docs/agents/codex-hot-swap).

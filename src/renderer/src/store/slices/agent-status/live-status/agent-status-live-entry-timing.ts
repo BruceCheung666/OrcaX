@@ -16,10 +16,10 @@ function previousLiveTurnContext(
   routing: AgentStatusRouting | undefined,
   metadata: AgentStatusMetadata | undefined
 ): AgentStatusEntry | undefined {
-  if (!existing || agentType !== 'codex') {
+  if (!existing || (agentType !== 'codex' && agentType !== 'codex-third-party')) {
     return existing
   }
-  return existing.agentType !== 'codex' ||
+  return existing.agentType !== agentType ||
     !sameAgentStatusSessionOwner(
       {
         connectionId: existing.connectionId ?? null,
@@ -56,7 +56,12 @@ export function resolveAgentStatusLiveEntryTiming(
   },
   commandCodeNewTurn: boolean
 ) {
-  const previousTurn = previousLiveTurnContext(existing, agentType, routing, metadata)
+  const previousTurn = previousLiveTurnContext(
+    existing?.codexProviderId === payload.codexProviderId ? existing : undefined,
+    agentType,
+    routing,
+    metadata
+  )
   const stateStartedAt =
     timing?.stateStartedAt ??
     (commandCodeNewTurn

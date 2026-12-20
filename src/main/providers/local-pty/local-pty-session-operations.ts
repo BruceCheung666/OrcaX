@@ -18,6 +18,7 @@ import {
   ptyProcesses,
   getPtyShellName,
   ptyTerminalHandle,
+  ptyCodexProviderIds,
   ptyWorktreeId,
   ptyWslDistroById,
   ptyWslGuestRootById,
@@ -143,6 +144,7 @@ export async function listLocalPtyProcesses(ptyIds?: readonly string[]): Promise
     cwd: ptyInitialCwd.get(id) ?? '',
     title: proc.process || getPtyShellName(id) || 'shell',
     ...(ptyWorktreeId.get(id) ? { worktreeId: ptyWorktreeId.get(id) } : {}),
+    ...(ptyCodexProviderIds.has(id) ? { codexProviderId: ptyCodexProviderIds.get(id) } : {}),
     ...(ptyTerminalHandle.get(id) ? { terminalHandle: ptyTerminalHandle.get(id) } : {}),
     ...(ptyWslDistroById.has(id) ? { wslDistro: ptyWslDistroById.get(id) ?? null } : {}),
     ...(ptyWslGuestRootById.has(id) ? { wslGuestRoot: ptyWslGuestRootById.get(id) } : {})

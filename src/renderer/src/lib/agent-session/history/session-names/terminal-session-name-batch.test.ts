@@ -1,5 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { parseAiVaultSearchRequest } from '../../../../../../shared/ai-vault/search/ai-vault-search-request-parse'
+import { terminalSessionsNamed } from './terminal-session-name-search'
+import { parseTerminalSessionNames } from './terminal-session-name-entry'
 import {
   batchTerminalSessionNameWrites,
   getSavedTerminalSessionName,
@@ -172,4 +175,63 @@ describe('batched terminal session name writes', () => {
 
     expect(getSavedTerminalSessionName('local', 'claude', 's')).toBeNull()
   })
+})
+
+it('persists names and scopes named searches by host and provider when thread IDs are equal', () => {
+  const sessionId = 'shared-thread'
+  const agent = 'codex-third-party'
+  saveTerminalSessionName({
+    agent: 'codex',
+    sessionId,
+    executionHostId: 'local',
+    tabId: 'one',
+    title: 'System'
+  })
+  saveTerminalSessionName({
+    agent,
+    sessionId,
+    executionHostId: 'local',
+    codexProviderId: 'alpha',
+    tabId: 'two',
+    title: 'Chives'
+  })
+  saveTerminalSessionName({
+    agent,
+    sessionId,
+    executionHostId: 'local',
+    codexProviderId: 'beta',
+    tabId: 'three',
+    title: 'Basil'
+  })
+  saveTerminalSessionName({
+    agent,
+    sessionId,
+    executionHostId: 'runtime:other',
+    codexProviderId: 'alpha',
+    tabId: 'four',
+    title: 'Mint'
+  })
+  saveTerminalSessionName({
+    agent,
+    sessionId,
+    executionHostId: 'local',
+    tabId: 'unbound',
+    title: 'Wrong'
+  })
+
+  const names = parseTerminalSessionNames(localStorage.getItem(TERMINAL_SESSION_NAMES_STORAGE_KEY))
+  expect(names.get('local\0shared-thread')?.title).toBe('System')
+  expect(names.get('local\0codex-third-party:alpha\0shared-thread')?.title).toBe('Chives')
+  expect(names.get('local\0codex-third-party:beta\0shared-thread')?.title).toBe('Basil')
+  expect(names.get('runtime:other\0codex-third-party:alpha\0shared-thread')?.title).toBe('Mint')
+  expect(getSavedTerminalSessionName('local', agent, sessionId)).toBeNull()
+  const query = 'Mint'
+  expect(terminalSessionsNamed(query, 'local', [agent])).toEqual([])
+  const request = parseAiVaultSearchRequest({
+    query,
+    namedSessions: terminalSessionsNamed(query, null, [agent])
+  })
+  expect(request.namedSessions).toMatchObject([
+    { agent, sessionId, executionHostId: 'runtime:other', codexProviderId: 'alpha' }
+  ])
 })

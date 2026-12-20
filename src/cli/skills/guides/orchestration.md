@@ -50,6 +50,13 @@ running as when the worker shares your execution host. Otherwise, such as a
 different SSH/WSL host or `--on`, ask the user. `worker-start` does not check
 that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
 
+For Third-party Codex, run `ORCAX orchestration codex-providers --environment local`
+or `ORCAX orchestration codex-providers --on <server>` on the intended host.
+Start with `--agent codex-third-party --codex-provider <id-or-unique-name>`.
+A new worker can use that host's enabled default if the selector is omitted.
+When delegating to the same provider on this host, pass the `codexProviderId`
+in your settings line. Official Codex uses `--agent codex` on its own.
+
 - Start independent workers at the same time, up to about 4 at once, and
   start the rest as those return. Separate tool calls often run one after
   another, so start each group from one shell command: load

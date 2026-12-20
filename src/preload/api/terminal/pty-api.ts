@@ -66,6 +66,7 @@ export type PtyApi = PtyPaneAttachApi &
       resumeOrigin?: 'saved'
       launchToken?: string
       launchAgent?: TuiAgent
+      codexProviderId?: string
       trustWorktreeId?: string
       startupCommandDelivery?: StartupCommandDelivery
       connectionId?: string | null

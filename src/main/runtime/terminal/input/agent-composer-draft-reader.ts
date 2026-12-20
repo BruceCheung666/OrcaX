@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import { isHeldAgentPromptDraft } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import {
@@ -227,7 +228,7 @@ export function verifyDeferredPointerOnProviderScreen(
       ? 'matched'
       : 'unreadable'
   }
-  if (agent === 'claude' || agent === 'codex' || agent === 'dsh') {
+  if (agent === 'claude' || isCodexAgent(agent) || agent === 'dsh') {
     return isHeldAgentPromptDraft(screen.draft, pointer, 0) ? 'matched' : 'missing'
   }
   return 'matched'

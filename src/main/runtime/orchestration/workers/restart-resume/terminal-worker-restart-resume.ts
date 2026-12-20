@@ -139,13 +139,20 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
   /** Main's start of a pane a restart stopped resumed `resumedSessionId` (null: none): a worker held
    *  for that restart comes back only in its own conversation, so any other is lost now, not after
    *  the wait. Holds no pending restart start waits on are left alone. */
-  releaseReplacedPane(paneKey: string, resumedSessionId: string | null): void {
+  releaseReplacedPane(
+    paneKey: string,
+    resumedSessionId: string | null,
+    codexProviderId?: string
+  ): void {
     for (const dispatchId of this.heldByPaneKey.get(paneKey) ?? []) {
       const worker = this.held.get(dispatchId)
       if (!worker?.restart?.startPending) {
         continue
       }
-      if (worker.claim.session.providerSession.id === resumedSessionId) {
+      if (
+        worker.claim.session.providerSession.id === resumedSessionId &&
+        worker.claim.session.codexProviderId === codexProviderId
+      ) {
         worker.restart.startPending = false
       } else {
         this.giveUp(dispatchId)
@@ -182,8 +189,13 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
     const live = handle ? this.deps.terminalAuthority(handle)?.processIncarnation : undefined
     const bound = live !== undefined && live === dispatch?.process_incarnation
     // Its pane runs its own conversation, bound or restored late: never a second copy, nor another's.
-    const inPane = this.deps.paneConversation(paneKey, claim.session.providerSession.id)
-    const own = inPane === 'own' || (bound && inPane === 'unknown')
+    const inPane = this.deps.paneConversation(
+      paneKey,
+      claim.session.providerSession.id,
+      claim.session.codexProviderId
+    )
+    const own =
+      inPane === 'own' || (bound && !claim.session.codexProviderId && inPane === 'unknown')
     // A repeat Resume while this one runs shares its answer.
     worker.answer =
       handle && live !== undefined && own
@@ -244,6 +256,11 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
         const inPlace = worker?.inPlace
         // Only the worker's own conversation in its own pane takes the Dispatch, not another agent there.
         if (!worker || !inPlace || worker.claim.session.providerSession.id !== sessionId) {
+          continue
+        }
+        const providerId = worker.claim.session.codexProviderId
+        const identity = this.deps.paneConversation(paneKey, sessionId, providerId)
+        if (identity === 'different-provider' || (providerId && identity !== 'own')) {
           continue
         }
         const handle = this.deps.handleForPane(inPlace.paneKey)

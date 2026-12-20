@@ -3,8 +3,15 @@ import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-s
 import * as Pools from './codex-at-rest-skills-probe-pools'
 import {
   isLegacyAgentSessionAccountHome,
-  requireLegacyAgentSessionAccountHome
+  accountCodexProviderId
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import {
+  resolveCodexProvider,
+  type CodexProvidersSettings
+} from '../../../../shared/agent-accounts/codex/codex-providers'
+import { structuredCodexHome } from '../launch/codex-structured-launch-account'
+import { thirdPartyCodexProcess } from '../launch/codex-third-party-process'
 import { codexStructuredLaunchArgs } from '../launch/codex-structured-launch-args'
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
@@ -14,32 +21,22 @@ import {
   AtRestCommandCatalog,
   type AtRestCommandScan
 } from '../../../native-chat/agent-session-wire/options/at-rest-command-catalog'
-import {
-  runCodexAppServerSession,
-  type CodexAppServerRpc
-} from '../../app-server/codex-app-server-session'
-import {
-  CODEX_SKILLS_LIST_METHOD,
-  codexFolderSkillReport,
-  codexSkillRows,
-  codexReportCommandRows,
-  isCodexSkillsListUnsupported
-} from './codex-skill-list'
+import { runCodexAppServerSession } from '../../app-server/codex-app-server-session'
 import { createCodexSkillSourcesStamp } from './codex-skill-sources-stamp'
 import { isNativeLocalLocation as supportsCodexStructuredLocation } from '../../../../shared/execution-host/execution-host'
-import { resolveHiddenProbeCwd } from '../../../lib/hidden-probe-cwd'
+import { resolveHiddenProbeCwdAsync } from '../../../lib/hidden-probe-cwd'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
   resolveCodexStructuredInvocation,
   type CodexStructuredInvocationDeps
 } from '../launch/codex-structured-launch-resolution'
 
-const ANSWER_TIMEOUT_MS = 15_000
 /** Startup grace for plugin sync; longer sync can still be interrupted and retain staging. */
 export const CODEX_SKILLS_PROBE_SETTLE_MS = 70_000
 const MAX_FOLDERS_PER_REQUEST = 8
 
 export type CodexAtRestSkillsDeps = CodexStructuredInvocationDeps & {
+  codexProviderSettings?: () => CodexProvidersSettings
   resolveLaunchArgs: () => Promise<string[]> | string[]
   resolveWorkspacePath: (workspaceId: string) => Promise<string>
   /** Apply launch-time home sync so the probe sees the same configuration. */
@@ -50,8 +47,6 @@ export type CodexAtRestSkillsDeps = CodexStructuredInvocationDeps & {
   runSession?: typeof runCodexAppServerSession
   sleep?: (ms: number) => Promise<void>
 }
-
-const NO_SCAN: AtRestCommandScan = { commands: undefined, fromAgent: false }
 
 function definedEnv(env: NodeJS.ProcessEnv | undefined): Record<string, string> {
   const next: Record<string, string> = {}
@@ -70,17 +65,21 @@ export function createCodexAtRestSkillCatalog(deps: CodexAtRestSkillsDeps): AtRe
   const stampSources = createCodexSkillSourcesStamp(deps.now ? { now: deps.now } : {})
 
   return new AtRestCommandCatalog({
-    label: 'codex',
+    label: deps.codexProviderSettings ? THIRD_PARTY_CODEX : 'codex',
     accepts: (record) =>
-      record.provider === 'codex' &&
       supportsCodexStructuredLocation(record.location) &&
-      isLegacyAgentSessionAccountHome(record.accountHome),
+      (deps.codexProviderSettings
+        ? record.provider === THIRD_PARTY_CODEX &&
+          !!record.codexProviderId &&
+          record.codexProviderId === accountCodexProviderId(record.accountHome) &&
+          resolveCodexProvider(deps.codexProviderSettings(), record.codexProviderId) !== null
+        : record.provider === 'codex' && isLegacyAgentSessionAccountHome(record.accountHome)),
     resolveWorkspacePath: deps.resolveWorkspacePath,
     dispose,
     stamp: (record, cwd, signal) =>
-      stampSources(requireLegacyAgentSessionAccountHome(record.accountHome).path, cwd, signal),
+      stampSources(structuredCodexHome(record.accountHome), cwd, signal),
     scan: async (record, cwd, isCurrent, generation, signal, admitted, demand, stale) => {
-      const accountHomePath = requireLegacyAgentSessionAccountHome(record.accountHome).path
+      const accountHomePath = structuredCodexHome(record.accountHome)
       // Codex takes skill roots per process, so each root list gets its own probe process.
       const roots = deps.skillRoots
         ? await waitForPromiseWithSignal(deps.skillRoots(record), signal)
@@ -97,13 +96,14 @@ export function createCodexAtRestSkillCatalog(deps: CodexAtRestSkillsDeps): AtRe
         )
       ]
       if (!isCurrent()) {
-        return NO_SCAN
+        return Pools.NO_SCAN
       }
       const env = definedEnv(environment)
       // Not the env itself: the shell capture refreshes every 10 s with volatile values (prompt
       // session keys), which would start a second probe. Settings and account env changes retire
       // the generation; a running probe keeps the env it started with for its ~70 s life.
-      const key = JSON.stringify([accountHomePath, command, args, generation, roots])
+      const workspace = record.codexProviderId ? cwd : undefined
+      const key = JSON.stringify([accountHomePath, command, args, generation, roots, workspace])
       const pool = pools.get(key) ?? { failedStarts: 0, retryAt: 0, lastDemandAt: now() }
       pools.set(key, pool)
       pool.lastDemandAt = now()
@@ -113,6 +113,8 @@ export function createCodexAtRestSkillCatalog(deps: CodexAtRestSkillsDeps): AtRe
       }
       const owner = pool.owner ?? {
         accountHomePath,
+        codexProviderId: record.codexProviderId,
+        workspace,
         command,
         args,
         environment: env,
@@ -174,18 +176,31 @@ export async function probe(
 ): Promise<void> {
   const now = deps.now ?? Date.now
   const skillsChanged = Pools.rescanOnSkillsChanged()
+  const cwd = await resolveHiddenProbeCwdAsync()
+  const prepared = pool.codexProviderId
+    ? await thirdPartyCodexProcess(
+        deps.codexProviderSettings,
+        pool.codexProviderId,
+        pool.environment,
+        pool.workspace ?? cwd
+      )
+    : undefined
   await (deps.runSession ?? runCodexAppServerSession)(
     {
       onNotification: skillsChanged.onNotification,
       command: pool.command,
-      args: [...pool.args, 'app-server'],
+      args: [...pool.args, ...(prepared?.args ?? []), 'app-server'],
       // skills/list takes the folder per request; a settling probe in it blocks Windows worktree removal (#33174).
-      cwd: resolveHiddenProbeCwd(),
+      cwd,
       cliPath: pool.command,
-      env: { ...pool.environment, CODEX_HOME: pool.accountHomePath },
-      envToDelete: [NATIVE_CHAT_SCRATCH_DIR_ENV, LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV],
+      env: prepared?.env ?? { ...pool.environment, CODEX_HOME: pool.accountHomePath },
+      envToDelete: [
+        ...(prepared?.envToDelete ?? []),
+        NATIVE_CHAT_SCRATCH_DIR_ENV,
+        LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
+      ],
       // The last request can start just before the grace ends.
-      timeoutMs: CODEX_SKILLS_PROBE_SETTLE_MS + 2 * ANSWER_TIMEOUT_MS,
+      timeoutMs: CODEX_SKILLS_PROBE_SETTLE_MS + 2 * Pools.ANSWER_TIMEOUT_MS,
       treeKillOnFinish: true,
       signal: pool.controller.signal
     },
@@ -219,7 +234,7 @@ export async function probe(
             pool.active.add(request)
             batch.push(request)
           } else {
-            Pools.settle(request, NO_SCAN)
+            Pools.settle(request, Pools.NO_SCAN)
           }
         }
         if (pool.pending.size === 0) {
@@ -239,7 +254,7 @@ export async function probe(
             live.forEach((request) => request.admitted())
             if (live.length > 0) {
               live.forEach((request) => skillsChanged.listed.add(request))
-              await answer(rpc, live, signal)
+              await Pools.answer(rpc, live, signal)
             }
           } catch (error) {
             batch.forEach((request) =>
@@ -268,50 +283,4 @@ export async function probe(
       }
     }
   )
-}
-
-async function answer(
-  rpc: CodexAppServerRpc,
-  batch: Pools.FolderRequest[],
-  signal: AbortSignal
-): Promise<void> {
-  let reply: unknown
-  try {
-    reply = await rpc.request(
-      CODEX_SKILLS_LIST_METHOD,
-      // A probe answers several menus in its lifetime; without this Codex can repeat its cached list.
-      { cwds: batch.map((request) => request.cwd), forceReload: true },
-      { timeoutMs: ANSWER_TIMEOUT_MS }
-    )
-  } catch (error) {
-    if (isCodexSkillsListUnsupported(error)) {
-      // An older Codex has no list to give; the client keeps its folder scan.
-      batch.forEach((request) => Pools.settle(request, { commands: undefined, fromAgent: true }))
-      return
-    }
-    // The process still settles: ending it early would interrupt plugin sync, including after a list failure.
-    batch.forEach((request) =>
-      Pools.settle(request, error instanceof Error ? error : new Error(String(error)))
-    )
-    return
-  }
-  signal.throwIfAborted()
-  for (const request of batch) {
-    if (!request.isCurrent()) {
-      Pools.settle(request, NO_SCAN)
-      continue
-    }
-    const commands =
-      codexFolderSkillReport(reply, request.cwd) ??
-      // Older replies may name a single folder differently.
-      (batch.length === 1
-        ? [...codexReportCommandRows(), ...codexSkillRows(reply, request.cwd)]
-        : undefined)
-    Pools.settle(
-      request,
-      commands
-        ? { commands, fromAgent: true }
-        : new Error(`codex listed no skills entry for ${request.cwd}`)
-    )
-  }
 }

@@ -1,3 +1,6 @@
+import { codexProviderPlanEnv } from './codex-provider-plan-env'
+import { isCodexAgent } from '../catalog/agent-destination'
+import { pinnedCodexProviderId } from './codex-provider-destination'
 import { getAgentForkArgv, getAgentResumeArgv } from './agent-resume-argv'
 import type {
   AgentProviderSessionMetadata,
@@ -33,6 +36,7 @@ const OPENS_SESSION_BY_PATH: ReadonlySet<TuiAgent> = new Set(['pi', 'prime-agent
 
 export function buildAgentResumeStartupPlan(args: {
   agent: ResumableTuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   cmdOverrides: Partial<Record<TuiAgent, string>>
   platform: NodeJS.Platform
@@ -61,6 +65,10 @@ export function buildAgentResumeStartupPlan(args: {
   /** The shell typing the launch line, by name (`zsh`, `fish`); unset when unknown. */
   typedLineShell?: string
 }): AgentStartupPlan | null {
+  const codexProviderId = pinnedCodexProviderId(args.agent, args.codexProviderId)
+  if (codexProviderId && args.agentEnv) {
+    args = { ...args, agentEnv: codexProviderPlanEnv(args.agentEnv) }
+  }
   const sessionArgv = (session: AgentProviderSessionMetadata): string[] | null =>
     args.fork
       ? getAgentForkArgv(args.agent, session)
@@ -91,7 +99,7 @@ export function buildAgentResumeStartupPlan(args: {
   // Why: Codex restores a resumed thread's saved permissions unless the launch passes one, so
   // replaying Orca's launch-time flag would undo a change made inside the session (#10886).
   const recorded =
-    args.agent === 'codex' && !args.fork
+    isCodexAgent(args.agent) && !args.fork
       ? dropRecordedAgentPermissionArgs(args.agent, args, shell)
       : args
   const resolvedAgentCommand = recorded.agentCommand?.trim()
@@ -137,10 +145,15 @@ export function buildAgentResumeStartupPlan(args: {
       ? (sessionArgv({ ...args.providerSession, effort: undefined }) ?? resumeArgv)
       : resumeArgv
   // Codex otherwise asks for its old folder, even if deleted (#17745). Keep before resume so argv removal preserves the folder choice.
+  const agentCwd = args.providerSession.cwd
+  const changeCwd =
+    agentCwd && args.launchCwd && !args.resumeInLaunchCwd && !isSameFolder(agentCwd, args.launchCwd)
   const argv =
-    args.agent === 'codex' && args.resumeInLaunchCwd
-      ? [effectiveResumeArgv[0], '-c', 'tui.resume_cwd=current', ...effectiveResumeArgv.slice(1)]
-      : effectiveResumeArgv
+    codexProviderId && changeCwd && agentCwd
+      ? [effectiveResumeArgv[0], '--cd', agentCwd, ...effectiveResumeArgv.slice(1)]
+      : isCodexAgent(args.agent) && args.resumeInLaunchCwd
+        ? [effectiveResumeArgv[0], '-c', 'tui.resume_cwd=current', ...effectiveResumeArgv.slice(1)]
+        : effectiveResumeArgv
   const launchConfig = buildSleepingAgentLaunchConfig({
     ...args,
     agentArgs: recorded.agentArgs,
@@ -160,9 +173,8 @@ export function buildAgentResumeStartupPlan(args: {
   )
   const resumeCommand = `${claudeResumeFolderPrefix(args.claudeResumeFolder, shell, args.typedLineShell)}${agentLaunch}`
   const env = suppression.env ? { ...args.agentEnv, ...suppression.env } : args.agentEnv
-  const agentCwd = args.providerSession.cwd
   const launchCommand =
-    agentCwd && args.launchCwd && !args.resumeInLaunchCwd && !isSameFolder(agentCwd, args.launchCwd)
+    !codexProviderId && changeCwd && agentCwd
       ? buildAiVaultResumeShellCommand({
           resumeCommand,
           cwd: agentCwd,
@@ -173,11 +185,12 @@ export function buildAgentResumeStartupPlan(args: {
   const applied = baseCommand.appliedSessionOptions
   return {
     agent: args.agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     launchCommand,
     expectedProcess: TUI_AGENT_CONFIG[args.agent].expectedProcess,
     followupPrompt: null,
     launchConfig,
-    ...(args.agent === 'codex' ? { startupCommandDelivery: 'shell-ready' as const } : {}),
+    ...(isCodexAgent(args.agent) ? { startupCommandDelivery: 'shell-ready' as const } : {}),
     ...(Object.keys(applied).length > 0 ? { sessionOptions: { ...applied } } : {}),
     ...(env ? { env: { ...env } } : {})
   }

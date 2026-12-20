@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { assertMobileDestination } from '../agents/mobile-codex-providers'
 import { useCallback, useRef, useState } from 'react'
 import { useHostUpdateToast } from '../host-update-notice/HostUpdateNotice'
 import { openMobileAgentHistoryChat } from './open-mobile-agent-history-chat'
@@ -82,6 +84,20 @@ export function useAgentHistorySessionResume({
       setResumeMessage(null)
       triggerSelection()
       try {
+        const readStatus = async () => {
+          const reply = await agentHistoryHostStatusRead.request(client)
+          assertCurrentOwner()
+          return interpretOrThrowRefusalMessage(
+            () => agentHistoryHostStatusRead.interpret(reply),
+            t('agentHistory.useAgentHistoryState.hostUnreachable', 'Unable to reach host')
+          )
+        }
+        const providerStatus = session.agent === THIRD_PARTY_CODEX ? await readStatus() : null
+        assertMobileDestination(
+          session.agent,
+          session.codexProviderId,
+          providerStatus ? readMobileAiVaultResumeHost(providerStatus).capabilities : undefined
+        )
         if (
           await openMobileAgentHistoryChat({
             client,
@@ -116,12 +132,12 @@ export function useAgentHistorySessionResume({
           return
         }
         // Read at resume, not on open: the Windows shell setting can change while connected.
-        const statusReply = await agentHistoryHostStatusRead.request(client)
-        assertCurrentOwner()
-        const hostStatus = interpretOrThrowRefusalMessage(
-          () => agentHistoryHostStatusRead.interpret(statusReply),
-          t('agentHistory.useAgentHistoryState.hostUnreachable', 'Unable to reach host')
-        )
+        const hostStatus = providerStatus ?? (await readStatus())
+        const mutationKey = JSON.stringify([
+          session.id,
+          session.executionHostId,
+          session.codexProviderId
+        ])
         const resumeHost = readMobileAiVaultResumeHost(hostStatus)
         const preparedTarget = await prepareMobileHistoryResumeTarget({
           client,
@@ -140,7 +156,11 @@ export function useAgentHistorySessionResume({
         }
         const { target, platform, settings } = preparedTarget
 
-        const preparedSession = await prepareMobileAiVaultSessionResume(client, session)
+        const preparedSession = await prepareMobileAiVaultSessionResume(
+          client,
+          session,
+          resumeHost.capabilities
+        )
         assertCurrentOwner()
         const launch = buildMobileAiVaultResumeLaunch({
           session: preparedSession,
@@ -154,12 +174,12 @@ export function useAgentHistorySessionResume({
           {
             ...launch,
             hostCapabilities: resumeHost.capabilities,
-            clientMutationId: resumeMutationRegistryRef.current.claim(session.id),
+            clientMutationId: resumeMutationRegistryRef.current.claim(mutationKey),
             viewMode: await hostViewModeForNewAgentTab(launch.launchAgent)
           },
           assertCurrentOwner
         )
-        resumeMutationRegistryRef.current.releaseOnSuccess(session.id)
+        resumeMutationRegistryRef.current.releaseOnSuccess(mutationKey)
         // The host accepted the resume; a cutover now only stops navigation.
         try {
           assertCurrentOwner()

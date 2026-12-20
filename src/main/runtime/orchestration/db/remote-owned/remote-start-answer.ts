@@ -18,6 +18,7 @@ export type RemoteStartAnswer = {
   /** The Task the answer names, which must be `taskId`. */
   answeredTaskId?: string
   agent?: string | null
+  codexProviderId?: string
   /** A failed start's error, when the answer proves the start failed. */
   failure?: string
   /** True when the failed start tripped the server's dispatch circuit breaker. */

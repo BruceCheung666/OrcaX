@@ -1,7 +1,6 @@
 import { mailboxOwnerPane } from './mailbox-owner-pane'
 import { SleepingMailHeldWorkspaces } from './sleeping-mail-held-workspaces'
-import { agentProviderSessionsEqual } from '../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import { mailWakeObligation, type SleptMailRecord } from './mail-wake-obligation'
+import { mailWakeObligation, sameMailWake, type SleptMailRecord } from './mail-wake-obligation'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
   selectOrchestrationPointerSequence,
@@ -21,6 +20,19 @@ type WakeDeps = {
 }
 
 type SleptBatch = { record: SleptMailRecord; sequence: number }
+type WakeStamp = { paneKey: string; codexProviderId?: string; sequence: number }
+
+function wakeStamp({ record, sequence }: SleptBatch): WakeStamp {
+  return { paneKey: record.paneKey, codexProviderId: record.codexProviderId, sequence }
+}
+
+function sameBatch(stamp: WakeStamp | undefined, batch: SleptBatch): boolean {
+  return (
+    stamp?.paneKey === batch.record.paneKey &&
+    stamp.sequence === batch.sequence &&
+    stamp.codexProviderId === batch.record.codexProviderId
+  )
+}
 
 /** Durable mail derives the obligation; only a proven wake suppresses the same unconsumed batch. */
 export class SleptMailboxWake {
@@ -28,9 +40,12 @@ export class SleptMailboxWake {
     string,
     { mailbox: string; reservedTypes?: ReadonlySet<string> }
   >()
-  private readonly inFlight = new Map<string, number>()
-  private readonly succeeded = new Map<string, { paneKey: string; sequence: number }>()
-  private readonly failed = new Map<string, number>()
+  private readonly inFlight = new Map<string, WakeStamp | undefined>()
+  private readonly succeeded = new Map<string, WakeStamp>()
+  private readonly failed = new Map<
+    string,
+    Pick<SleptMailRecord, 'capturedAt' | 'codexProviderId'>
+  >()
   private readonly owed = new Map<string, { paneKey: string; sequence: number }>()
   private readonly byPane = new Map<string, Set<string>>()
   private readonly attempted = new Map<string, { record: SleptMailRecord; sequence: number }>()
@@ -53,7 +68,11 @@ export class SleptMailboxWake {
   }
 
   failedToWake(record: SleptMailRecord): boolean {
-    return this.failed.get(record.paneKey) === record.capturedAt
+    const failure = this.failed.get(record.paneKey)
+    return (
+      failure?.capturedAt === record.capturedAt &&
+      failure.codexProviderId === record.codexProviderId
+    )
   }
 
   batch(mailbox: string, reservedTypes?: ReadonlySet<string>) {
@@ -202,24 +221,12 @@ export class SleptMailboxWake {
   confirmed(record: SleptMailRecord): void {
     for (const mailbox of this.mailboxesForPane(record.paneKey)) {
       const attempt = this.attempted.get(mailbox)
-      if (
-        !attempt ||
-        attempt.record.worktreeId !== record.worktreeId ||
-        attempt.record.agent !== record.agent ||
-        (attempt.record.connectionId ?? null) !== (record.connectionId ?? null) ||
-        attempt.record.capturedAt !== record.capturedAt ||
-        (attempt.record.mailWake && attempt.record.mailWake.id !== record.mailWake?.id) ||
-        !agentProviderSessionsEqual(
-          record.agent,
-          record.providerSession,
-          attempt.record.providerSession
-        )
-      ) {
+      if (!attempt || !sameMailWake(attempt.record, record)) {
         continue
       }
       this.refresh(mailbox)
       if (this.owed.get(mailbox)?.paneKey === record.paneKey) {
-        this.succeeded.set(mailbox, { paneKey: record.paneKey, sequence: attempt.sequence })
+        this.succeeded.set(mailbox, wakeStamp(attempt))
         this.failed.delete(record.paneKey)
       }
       this.attempted.delete(mailbox)
@@ -243,13 +250,12 @@ export class SleptMailboxWake {
       !batch ||
       mailWakeObligation(batch.record) !== 'automatic' ||
       this.failedToWake(batch.record) ||
-      (this.succeeded.get(mailbox)?.paneKey === batch.record.paneKey &&
-        this.succeeded.get(mailbox)?.sequence === batch.sequence)
+      sameBatch(this.succeeded.get(mailbox), batch)
     ) {
       return
     }
     const paneKey = batch.record.paneKey
-    if (this.inFlight.get(paneKey) === batch.sequence) {
+    if (sameBatch(this.inFlight.get(paneKey), batch)) {
       return
     }
     this.pending.set(paneKey, { mailbox, reservedTypes })
@@ -272,7 +278,7 @@ export class SleptMailboxWake {
       this.pending.delete(paneKey)
       // The run starts in this same turn, so this read is also its first one.
       const before = this.batch(request.mailbox, request.reservedTypes)
-      this.inFlight.set(paneKey, before?.sequence ?? -1)
+      this.inFlight.set(paneKey, before ? wakeStamp(before) : undefined)
       this.active++
       void this.run(request.mailbox, before, request.reservedTypes)
         .catch(() => undefined)
@@ -290,8 +296,7 @@ export class SleptMailboxWake {
       mailWakeObligation(before.record) !== 'automatic' ||
       // A request queued behind a refused attempt waits for the same availability edge.
       this.failedToWake(before.record) ||
-      (this.succeeded.get(mailbox)?.paneKey === before.record.paneKey &&
-        this.succeeded.get(mailbox)?.sequence === before.sequence)
+      sameBatch(this.succeeded.get(mailbox), before)
     ) {
       return
     }
@@ -300,13 +305,15 @@ export class SleptMailboxWake {
       await this.deps.prepare(before.record)
     } catch (error) {
       // A refused or unanswered prepare waits for an availability edge like a failed wake.
-      this.failed.set(before.record.paneKey, before.record.capturedAt)
+      const { paneKey, capturedAt, codexProviderId } = before.record
+      this.failed.set(paneKey, { capturedAt, codexProviderId })
       throw error
     }
     const current = this.batch(mailbox, reserved)
     if (
       !current ||
       current.record.paneKey !== before.record.paneKey ||
+      current.record.codexProviderId !== before.record.codexProviderId ||
       mailWakeObligation(current.record) !== 'automatic'
     ) {
       return
@@ -319,12 +326,13 @@ export class SleptMailboxWake {
     }
     if (succeeded) {
       if (this.owed.get(mailbox)?.sequence === current.sequence) {
-        this.succeeded.set(mailbox, { paneKey: current.record.paneKey, sequence: current.sequence })
+        this.succeeded.set(mailbox, wakeStamp(current))
       }
       this.failed.delete(current.record.paneKey)
       this.attempted.delete(mailbox)
     } else if (this.deps.record(current.record.paneKey)) {
-      this.failed.set(current.record.paneKey, current.record.capturedAt)
+      const { paneKey, capturedAt, codexProviderId } = current.record
+      this.failed.set(paneKey, { capturedAt, codexProviderId })
     }
   }
 }

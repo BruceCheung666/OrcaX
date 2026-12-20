@@ -84,6 +84,7 @@ export function revealTerminalSessionInHoldingWindow(args: {
       ...(opts.cwd ? { cwd: opts.cwd } : {}),
       ...(opts.launchConfig ? { launchConfig: opts.launchConfig } : {}),
       ...(opts.launchToken ? { launchToken: opts.launchToken } : {}),
+      ...(opts.codexProviderId ? { codexProviderId: opts.codexProviderId } : {}),
       ...(opts.launchAgent ? { launchAgent: opts.launchAgent } : {}),
       ...(opts.viewMode ? { viewMode: opts.viewMode } : {}),
       ...(opts.targetGroupId ? { targetGroupId: opts.targetGroupId } : {}),

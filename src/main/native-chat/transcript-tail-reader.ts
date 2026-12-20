@@ -240,7 +240,6 @@ export async function readNativeChatTranscriptTail(
     agent: AgentType
     sessionId: string
     transcriptPath?: string
-    filePath?: string
     limit: number
     beforeOffset?: number
     sourceOrder?: boolean
@@ -270,8 +269,7 @@ export async function readNativeChatTranscriptTail(
   let filePath: string | null
   try {
     const opts = { ...args, includeCompressedCodex: args.includeCompressedCodex ?? true }
-    filePath =
-      args.filePath ?? (await resolveSessionFilePath(args.agent, args.sessionId, opts, signal))
+    filePath = await resolveSessionFilePath(args.agent, args.sessionId, opts, signal)
   } catch (error) {
     signal?.throwIfAborted()
     // Gate refusal is unavailable, never proof of a missing transcript.

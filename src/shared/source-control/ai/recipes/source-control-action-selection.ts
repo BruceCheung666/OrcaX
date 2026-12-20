@@ -4,7 +4,6 @@ import type {
 } from './source-control-ai-actions'
 import {
   actionArgumentChoicesValue,
-  demoteActionArgumentChoices,
   readActionArgumentNode,
   transportActionArgumentChoices
 } from './source-control-action-argument-document'
@@ -16,8 +15,9 @@ import {
   actionModelSelectionChoices,
   readActionModelSelection
 } from './source-control-action-model-selection'
-import { isTuiAgent } from '../../../agent-launch/catalog/tui-agent-config'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
+
+export { pickSourceControlActionAgent } from './source-control-action-agent-pick'
 
 type CurrentActionSource = {
   authoredAgentId: SourceControlActionRecipe['agentId']
@@ -124,37 +124,6 @@ export function sourceControlActionRecipeEntry(
         }
       }
     : selectSourceControlActionRecipe(canonicalSourceControlActionSelection(recipe))
-}
-
-export function pickSourceControlActionAgent(
-  selection: CurrentActionSelection,
-  agent: TuiAgent,
-  observedAgent: TuiAgent | null,
-  surface: SourceControlActionRecipe['surface']
-): CurrentActionSelection {
-  const actual = isTuiAgent(selection.current.agentId) ? selection.current.agentId : observedAgent
-  const same = actual === agent
-  const preferences = selection.source.authoredPreferences
-  const model = readActionModelSelection(preferences)
-  const alreadyBound =
-    preferences?.agentId === agent &&
-    (!model?.model || model.model.agentId === agent) &&
-    Object.values(model?.options ?? {}).every((entry) => entry.agentId === agent)
-  const document = selection.current.argumentChoices
-  const { surface: _surface, ...current } =
-    !same && document && document.syntaxAgent !== agent
-      ? demoteActionArgumentChoices(selection.current)
-      : selection.current
-  return {
-    current: { ...current, agentId: agent, ...(surface ? { surface } : {}) },
-    source: same
-      ? selection.source
-      : {
-          ...selection.source,
-          authoredAgentId: agent,
-          authoredPreferences: alreadyBound ? preferences : undefined
-        }
-  }
 }
 
 export function editSourceControlActionArguments(

@@ -46,7 +46,7 @@ export type PaneHeaderTitleResult = {
 
 export type PaneHeaderTitleStatus = Pick<
   AgentStatusEntry,
-  'agentType' | 'prompt' | 'orchestration' | 'terminalTitle'
+  'agentType' | 'prompt' | 'orchestration' | 'terminalTitle' | 'codexProviderId'
 > & {
   providerSession?: Pick<NonNullable<AgentStatusEntry['providerSession']>, 'id'> | null
 }
@@ -172,7 +172,8 @@ export function resolvePaneHeaderTitle(sources: PaneHeaderTitleSources): PaneHea
     const matchedSessionTitle = aiVaultTitleOfSession(
       sources.sessionTitle,
       effectiveAgentType,
-      providerSessionId
+      providerSessionId,
+      status?.codexProviderId
     )?.title.trim()
     if (matchedSessionTitle) {
       return makeResult(matchedSessionTitle, 'conversation')

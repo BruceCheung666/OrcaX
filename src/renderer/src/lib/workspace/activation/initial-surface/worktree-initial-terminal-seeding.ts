@@ -267,6 +267,9 @@ export function ensureWorktreeHasInitialTerminal(
   const terminalTab = store.createTab(worktreeId, undefined, undefined, {
     pendingActivationSpawn: true,
     ...(launchAgent ? { launchAgent } : {}),
+    ...(sequencedStartup?.codexProviderId
+      ? { codexProviderId: sequencedStartup.codexProviderId }
+      : {}),
     ...(opts?.activateCreatedTabs === false ? { activate: false } : {}),
     ...(sequencedStartup ? { pendingStartup: sequencedStartup } : {}),
     ...(opts?.initialCwd ? { initialCwd: opts.initialCwd } : {})

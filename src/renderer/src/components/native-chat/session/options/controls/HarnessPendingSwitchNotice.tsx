@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
+import { useNativeChatCodexProviderNames } from '../../../native-chat-codex-provider-names'
 
 /** The switcher's footer while another agent is picked for the next message, with its Cancel. */
 export function HarnessPendingSwitchNotice({
@@ -12,6 +13,7 @@ export function HarnessPendingSwitchNotice({
   onNotePick: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const providerNames = useNativeChatCodexProviderNames()
   if (!harnessSwitch.pendingSwitch || harnessSwitch.hidePendingSwitchNotice) {
     return null
   }
@@ -24,7 +26,13 @@ export function HarnessPendingSwitchNotice({
         {t(
           'components.native-chat.harnessSwitch.pendingNextTurn',
           'Switches to {{agent}} for your next message',
-          { agent: structuredAgentLabel(harnessSwitch.pendingSwitch.agent) }
+          {
+            agent: structuredAgentLabel(
+              harnessSwitch.pendingSwitch.agent,
+              harnessSwitch.pendingSwitch.codexProviderId,
+              providerNames
+            )
+          }
         )}
       </span>
       <Button
@@ -34,7 +42,16 @@ export function HarnessPendingSwitchNotice({
         disabled={harnessSwitch.switching}
         onClick={() => {
           onNotePick()
-          void harnessSwitch.switchTo(harnessSwitch.activeAgent)
+          if (harnessSwitch.activeCodexProviderId) {
+            void harnessSwitch.switchTo(
+              harnessSwitch.activeAgent,
+              undefined,
+              undefined,
+              harnessSwitch.activeCodexProviderId
+            )
+          } else {
+            void harnessSwitch.switchTo(harnessSwitch.activeAgent)
+          }
         }}
       >
         {t('common.cancel', 'Cancel')}

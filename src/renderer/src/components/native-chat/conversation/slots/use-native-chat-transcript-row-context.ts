@@ -1,4 +1,6 @@
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
+import { NativeChatCodexProviders } from '../../native-chat-codex-provider-names'
+import { isCodexAgent } from '../../../../../../shared/agent-launch/catalog/agent-destination'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { agentHostName } from '../../../../../../shared/agent-launch/catalog/agent-host-name'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
@@ -36,13 +38,14 @@ export function useNativeChatTranscriptRowContext({
   onRevealDiff
 }: NativeChatTranscriptRowContextInput): NativeChatTranscriptRowContext {
   const actionablePromptIds = hostWork?.actionablePromptIds
+  const { codexProviderId, names } = useContext(NativeChatCodexProviders)
   return useMemo<NativeChatTranscriptRowContext>(
     () => ({
       turnBot,
-      agentName: structuredAgentLabel(agent),
+      agentName: structuredAgentLabel(agent, codexProviderId, names),
       hostAgentName: agentHostName(agent),
       heldTextSession: sessionId ?? undefined,
-      savesAsRepliesGrow: agent === 'claude' || agent === 'codex',
+      savesAsRepliesGrow: agent === 'claude' || isCodexAgent(agent),
       actionablePromptIds,
       expandSignal,
       revealedDiff,
@@ -59,6 +62,8 @@ export function useNativeChatTranscriptRowContext({
     }),
     [
       agent,
+      codexProviderId,
+      names,
       sessionId,
       turnBot,
       actionablePromptIds,

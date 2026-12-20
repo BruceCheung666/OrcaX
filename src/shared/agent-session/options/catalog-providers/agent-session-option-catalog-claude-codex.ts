@@ -176,7 +176,10 @@ const CODEX_EFFORT_CHOICES = [
 ]
 
 // Why: Codex can clamp higher values, so expose only each model's advertised levels.
-function codexEffort(ceiling: 'xhigh' | 'max' | 'ultra' | 'persistent'): CatalogOption {
+function codexEffort(
+  ceiling: 'xhigh' | 'max' | 'ultra' | 'persistent',
+  includeNone = false
+): CatalogOption {
   const ceilingIndex = CODEX_EFFORT_CHOICES.findIndex((choice) => choice.value === ceiling)
   return {
     id: 'effort',
@@ -184,7 +187,10 @@ function codexEffort(ceiling: 'xhigh' | 'max' | 'ultra' | 'persistent'): Catalog
     category: 'thought_level',
     kind: {
       type: 'select',
-      choices: CODEX_EFFORT_CHOICES.slice(0, ceilingIndex + 1),
+      choices: [
+        ...(includeNone ? [{ value: 'none', label: 'None' }] : []),
+        ...CODEX_EFFORT_CHOICES.slice(0, ceilingIndex + 1)
+      ],
       defaultValue: 'medium'
     },
     apply: {
@@ -263,6 +269,13 @@ export const CODEX_SESSION_OPTION_CATALOG: AgentSessionOptionCatalog = {
   },
   // New models may support efforts up to persistent; unsupported efforts fall back to the model default instead of failing.
   unknownModelOptions: [codexEffort('persistent'), CODEX_SERVICE_TIER]
+}
+
+// A provider may advertise different capabilities even for an official model ID.
+export const THIRD_PARTY_CODEX_SESSION_OPTION_CATALOG: AgentSessionOptionCatalog = {
+  ...CODEX_SESSION_OPTION_CATALOG,
+  models: [],
+  unknownModelOptions: [codexEffort('persistent', true), CODEX_SERVICE_TIER]
 }
 
 export function translateClaudeBuiltinModelDescription(

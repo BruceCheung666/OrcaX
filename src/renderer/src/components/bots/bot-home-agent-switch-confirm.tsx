@@ -21,26 +21,37 @@ function skipBotAgentSwitchConfirm(): void {
 /** The owner's Home Chat sets the bot's default agent, so switching its agent asks first. */
 export function useConfirmBotHomeAgentSwitch(): (
   botName: string,
-  agent: string
+  agent: string,
+  codexProviderId?: string,
+  previousProviderId?: string
 ) => Promise<boolean> {
   const confirm = useConfirmationDialog()
   return useCallback(
-    async (botName, agent) => {
+    async (botName, agent, codexProviderId, previousProviderId) => {
       if (useAppStore.getState().settings?.skipBotAgentSwitchConfirm) {
         return true
       }
-      const label = structuredAgentLabel(agent)
+      const label = codexProviderId
+        ? `${structuredAgentLabel(agent)} · ${codexProviderId}`
+        : structuredAgentLabel(agent)
       let dontAskAgain = false
       const confirmed = await confirm({
         title: translate('bots.homeAgentSwitch.title', 'Switch {{name}} to {{agent}}?', {
           name: botName,
           agent: label
         }),
-        description: translate(
-          'bots.homeAgentSwitch.body',
-          "This chat, new chats, and automations will use {{agent}}. Other chats won't change.",
-          { agent: label }
-        ),
+        description:
+          codexProviderId || previousProviderId
+            ? translate(
+                'bots.homeAgentSwitch.providerBody',
+                'This chat and new chats will use {{agent}}. Other chats and existing automations keep their saved providers.',
+                { agent: label }
+              )
+            : translate(
+                'bots.homeAgentSwitch.body',
+                "This chat, new chats, and automations will use {{agent}}. Other chats won't change.",
+                { agent: label }
+              ),
         confirmLabel: translate('bots.homeAgentSwitch.action', 'Switch to {{agent}}', {
           agent: label
         }),

@@ -38,8 +38,11 @@ export type MobileTerminalCreateOptions = {
   startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
   agent?: TuiAgent
   agentPrompt?: string
+  resumeProviderSession?: AgentProviderSessionMetadata
+  launchToken?: string
   launchConfig?: SleepingAgentLaunchConfig
   launchAgent?: TuiAgent
+  codexProviderId?: string
   trustWorktreeId?: string
   viewMode?: 'terminal' | 'chat'
   activate?: boolean
@@ -65,6 +68,7 @@ export type OwnedMobileTerminalCreateOptions = {
   identity?: { tabId: string; leafId: string; sessionId?: string }
   createMutation?: { clientIdentity: string; id: string }
   launchAgent?: TuiAgent
+  codexProviderId?: string
   trustWorktreeId?: string
   viewMode?: 'terminal' | 'chat'
   targetGroupId?: string
@@ -121,9 +125,11 @@ export abstract class OrcaRuntimeWithCreateMobileSessionTerminal extends OrcaRun
       startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
       agent?: TuiAgent
       agentPrompt?: string
+      launchToken?: string
       launchConfig?: SleepingAgentLaunchConfig
       resumeProviderSession?: AgentProviderSessionMetadata
       launchAgent?: TuiAgent
+      codexProviderId?: string
       trustWorktreeId?: string
       terminalImageViewerSupported?: boolean
       viewMode?: 'terminal' | 'chat'
@@ -142,6 +148,23 @@ export abstract class OrcaRuntimeWithCreateMobileSessionTerminal extends OrcaRun
       signal?: AbortSignal
     }
   ): Promise<RuntimeMobileSessionCreateTerminalResult> {
+    const expectedAgent = opts.launchAgent ?? opts.agent
+    const expectedProvider = opts.codexProviderId ?? opts.launchConfig?.codexProviderId
+    const verifyDestination = (created: RuntimeMobileSessionCreateTerminalResult): void => {
+      if (opts.sourceChatFork) {
+        return
+      }
+      const { tab } = created
+      if (
+        expectedAgent === 'codex-third-party'
+          ? tab.launchAgent !== expectedAgent ||
+            !tab.codexProviderId ||
+            (expectedProvider !== undefined && tab.codexProviderId !== expectedProvider)
+          : tab.codexProviderId !== undefined || expectedProvider !== undefined
+      ) {
+        throw new Error('terminal_create_identity_conflict')
+      }
+    }
     const navigation = opts.navigation ?? 'all'
     const select = opts.select ?? opts.activate !== false
     const resolveWorktreeId = async () =>
@@ -163,7 +186,8 @@ export abstract class OrcaRuntimeWithCreateMobileSessionTerminal extends OrcaRun
     const mutationId = opts.clientMutationId
     const startRun = async (): Promise<RuntimeMobileSessionCreateTerminalResult> => {
       const created = await this.runCreateMobileSessionTerminal(worktreeSelector, runOpts)
-      this.seedMobileResumeIdentity(created, opts)
+      verifyDestination(created)
+      this.seedMobileResumeIdentity(created, opts.resumeProviderSession, expectedAgent)
       return created
     }
     let result: RuntimeMobileSessionCreateTerminalResult
@@ -187,6 +211,9 @@ export abstract class OrcaRuntimeWithCreateMobileSessionTerminal extends OrcaRun
         }, drop)
       }
       result = await run
+      if (inflight) {
+        verifyDestination(result)
+      }
     }
     if (select) {
       // A teammate's own workspace is selected in as the host keeps it, as any list is.
@@ -206,9 +233,10 @@ export abstract class OrcaRuntimeWithCreateMobileSessionTerminal extends OrcaRun
   /** A client-typed resume (phone Session History) names its conversation before the agent does. */
   private seedMobileResumeIdentity(
     created: RuntimeMobileSessionCreateTerminalResult,
-    opts: { resumeProviderSession?: AgentProviderSessionMetadata; launchAgent?: TuiAgent }
+    resumeProviderSession: AgentProviderSessionMetadata | undefined,
+    launchAgent: TuiAgent | undefined
   ): void {
-    if (!opts.resumeProviderSession || !created.tab.terminal) {
+    if (!resumeProviderSession || !created.tab.terminal) {
       return
     }
     const pty = this.getLivePtyForHandle(created.tab.terminal)?.pty
@@ -219,8 +247,9 @@ export abstract class OrcaRuntimeWithCreateMobileSessionTerminal extends OrcaRun
     }
     seedResumeLaunchIdentity({
       paneKey,
-      launchAgent: opts.launchAgent,
-      resumeProviderSession: opts.resumeProviderSession,
+      launchAgent,
+      codexProviderId: pty.codexProviderId,
+      resumeProviderSession,
       worktreeId: pty.worktreeId,
       // This resume owns the new pane from time zero; reconciled live retries must retain the agent's own report.
       launchedAt: 0

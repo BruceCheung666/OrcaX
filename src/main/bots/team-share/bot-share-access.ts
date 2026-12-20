@@ -56,6 +56,7 @@ export function botShareListedBots(
       folder: bot.folder,
       folderWorkspaceId: bot.folderWorkspaceId,
       agent: bot.agent,
+      ...(bot.codexProviderId ? { codexProviderId: bot.codexProviderId } : {}),
       avatar: bot.avatar,
       avatarColor: bot.avatarColor,
       avatarOutfit: bot.avatarOutfit,

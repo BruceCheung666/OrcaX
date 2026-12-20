@@ -33,10 +33,12 @@ export function applyTerminalLaunchResult(
   const startup = context.startup
   const decision = result.savedResumeDecision
   const agent = startup && ('agent' in startup ? startup.agent : startup.launchAgent)
+  const codexProviderId = startup?.codexProviderId ?? startup?.launchConfig?.codexProviderId
   const matches = Boolean(
     startup &&
     decision &&
     decision.agent === agent &&
+    decision.codexProviderId === codexProviderId &&
     agentProviderSessionsEqual(
       decision.agent,
       decision.providerSession,
@@ -44,8 +46,11 @@ export function applyTerminalLaunchResult(
     )
   )
   const candidateRejected = kind === 'candidate' && (!matches || decision?.verdict !== 'admitted')
+  const wrongProvider =
+    agent === 'codex-third-party' &&
+    (!codexProviderId || result.codexProviderId !== codexProviderId || result.launchAgent !== agent)
   const rejected = Boolean(
-    result.agentResumeRefused || result.agentResumeUnavailable || candidateRejected
+    wrongProvider || result.agentResumeRefused || result.agentResumeUnavailable || candidateRejected
   )
   const state = useAppStore.getState()
   const currentStartup = session.paneStartup
@@ -66,14 +71,16 @@ export function applyTerminalLaunchResult(
     ) {
       session.cancelSavedResumeStartup(
         startup,
-        candidateRejected ? { ...result, agentResumeRefused: 'unverifiable' } : result
+        candidateRejected || wrongProvider
+          ? { ...result, agentResumeRefused: 'unverifiable' }
+          : result
       )
     }
   } catch (error) {
     console.warn('Terminal saved startup cancellation failed', error)
   }
   try {
-    if (!superseded && kind !== 'candidate') {
+    if (!superseded && !wrongProvider && kind !== 'candidate') {
       session.registerEffectiveLaunchConfig(result.launchConfig, {
         launchToken: result.launchToken,
         launchAgent:

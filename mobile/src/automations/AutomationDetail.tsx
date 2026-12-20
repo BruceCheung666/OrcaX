@@ -159,7 +159,10 @@ export function AutomationDetail(props: {
         />
         <ListRow
           title={t('automations.mobile.agent', 'Agent')}
-          value={mobileTuiAgentLabel(automation.agentId)}
+          value={mobileTuiAgentLabel(
+            automation.agentId,
+            automation.codexProviderName ?? automation.codexProviderId
+          )}
           valueIcon={<MobileAgentIcon agentId={automation.agentId} size={13} />}
           {...drill('where')}
         />

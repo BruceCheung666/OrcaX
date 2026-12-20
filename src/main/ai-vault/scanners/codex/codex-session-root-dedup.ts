@@ -1,3 +1,7 @@
+import {
+  agentDestinationKey,
+  isCodexAgent
+} from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { sessionFileExecutionNamespace } from '../../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
 
@@ -305,14 +309,14 @@ function hardlinkKey<T>(candidate: T, accessors: CodexAliasAccessors<T>): string
 }
 
 export function codexSessionAliasKey(session: AiVaultSession): string | null {
-  if (session.agent !== 'codex') {
+  if (!isCodexAgent(session.agent)) {
     return null
   }
   const fileName = lastPathSegment(session.filePath)
   if (!CODEX_ROLLOUT_FILE_NAME_PATTERN.test(fileName)) {
     return null
   }
-  return `${session.executionHostId}\0${sessionFileExecutionNamespace(session.filePath)}\0${session.sessionId}\0${codexRolloutAliasName(fileName)}`
+  return `${session.executionHostId}\0${agentDestinationKey(session.agent, session.codexProviderId)}\0${sessionFileExecutionNamespace(session.filePath)}\0${session.sessionId}\0${codexRolloutAliasName(fileName)}`
 }
 
 export function codexSessionAliasBeats(candidate: AiVaultSession, best: AiVaultSession): boolean {

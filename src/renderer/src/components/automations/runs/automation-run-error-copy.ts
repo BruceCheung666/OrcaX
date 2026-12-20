@@ -82,6 +82,8 @@ const COPY: Record<
   repoDetached: () => translate('automations.runFailures.repoDetached', EN.repoDetached),
   projectPathChanged: () =>
     translate('automations.runFailures.projectPathChanged', EN.projectPathChanged),
+  codexProviderUnavailable: () =>
+    translate('automations.runFailures.codexProviderUnavailable', EN.codexProviderUnavailable),
   automationChanged: () =>
     translate('automations.runFailures.automationChanged', EN.automationChanged),
   destinationChanged: () =>

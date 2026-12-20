@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import {
+  parseExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import { prepareNativeChatCliFork } from '@/lib/agent-session/resume/cli-fork/native-chat-cli-fork-preparation'
 import type { NativeChatCliForkSubject } from '@/lib/agent-session/resume/cli-fork/native-chat-cli-fork-preparation'
 import {
@@ -48,18 +51,34 @@ function launchedLeafId(node: TerminalPaneLayoutNode | null | undefined): string
   return !node ? undefined : node.type === 'leaf' ? node.leafId : launchedLeafId(node.first)
 }
 
+function forkConversationKey(
+  hostId: ExecutionHostId,
+  providerSessionId: string,
+  codexProviderId?: string
+): string {
+  return JSON.stringify([hostId, codexProviderId, providerSessionId])
+}
+
 /** Binds the chat to the first conversation the fork's own pane reports, so a later one is not mistaken for it. */
-function rememberForkOrigin(terminalTabId: string, origin: NativeChatCliForkOrigin) {
+function rememberForkOrigin(
+  terminalTabId: string,
+  origin: NativeChatCliForkOrigin,
+  hostId: ExecutionHostId,
+  codexProviderId?: string
+) {
   const bind = (state: AppState): boolean => {
     if (!state.unifiedTabsByWorktree[origin.workspaceId]?.some((tab) => tab.id === terminalTabId)) {
       return true
     }
     const leafId = launchedLeafId(state.terminalLayoutsByTabId[terminalTabId]?.root)
-    const fork = leafId
-      ? state.agentStatusByPaneKey.get(`${terminalTabId}:${leafId}`)?.providerSession?.id
-      : undefined
-    if (fork) {
-      rememberBoundedNativeChatCliForkOrigin(origin.workspaceId, fork, origin)
+    const status = leafId ? state.agentStatusByPaneKey.get(`${terminalTabId}:${leafId}`) : undefined
+    const fork = status?.providerSession?.id
+    if (fork && status?.codexProviderId === codexProviderId) {
+      rememberBoundedNativeChatCliForkOrigin(
+        origin.workspaceId,
+        forkConversationKey(hostId, fork, codexProviderId),
+        origin
+      )
     }
     return !!fork
   }
@@ -82,12 +101,20 @@ export async function reopenNativeChatCliForkOrigin(
     workspaceId: string
     executionHostId: ExecutionHostId
     providerSessionId: string
+    codexProviderId?: string
     agent: string
   },
   standInChatSessionId: string | undefined,
   target: RuntimeClientTarget
 ): Promise<boolean> {
-  const origin = takeNativeChatCliForkOrigin(terminal.workspaceId, terminal.providerSessionId)
+  const origin = takeNativeChatCliForkOrigin(
+    terminal.workspaceId,
+    forkConversationKey(
+      terminal.executionHostId,
+      terminal.providerSessionId,
+      terminal.codexProviderId
+    )
+  )
   if (!origin) {
     return false
   }
@@ -217,14 +244,26 @@ export async function runNativeChatCliFork(args: {
     }
     stop()
     const terminalTabId = await launchAiVaultSessionAndReveal(
-      { agent: target.agent, worktreeId: subject.workspaceId, ...startup },
+      {
+        agent: target.agent,
+        worktreeId: subject.workspaceId,
+        ...startup,
+        ...(target.codexProviderId ? { codexProviderId: target.codexProviderId } : {})
+      },
       describeAiVaultCliForkFailure
     )
-    if (terminalTabId) {
-      rememberForkOrigin(terminalTabId, {
-        sessionId: subject.sessionId,
-        workspaceId: subject.workspaceId
-      })
+    const hostId =
+      target.executionHostId ?? parseExecutionHostId(subject.request.executionHostScope)?.id
+    if (terminalTabId && hostId) {
+      rememberForkOrigin(
+        terminalTabId,
+        {
+          sessionId: subject.sessionId,
+          workspaceId: subject.workspaceId
+        },
+        hostId,
+        target.codexProviderId
+      )
     }
   } catch (error) {
     if (pending.get(key) === controller) {

@@ -24,6 +24,9 @@ export function buildDeferredReattachConnectFields(args: {
     ...(coldRestoreStartup?.env
       ? { env: session.mergeStartupEnvWithPaneIdentity(coldRestoreStartup.env) }
       : {}),
+    ...(coldRestoreStartup?.codexProviderId
+      ? { codexProviderId: coldRestoreStartup.codexProviderId }
+      : {}),
     ...(coldRestoreStartup?.launchConfig ? { launchConfig: coldRestoreStartup.launchConfig } : {}),
     ...(coldRestoreStartup?.resumeProviderSession
       ? { resumeProviderSession: coldRestoreStartup.resumeProviderSession }

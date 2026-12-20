@@ -81,7 +81,15 @@ export function wireStructuredAgentSessionQueuedMessages(
           ? { providerSwitchedAtFence: record.providerSwitchedAtFence }
           : {}),
         ...(released ? { cardPicksApply: true as const } : {}),
-        ...(released && record ? { picks: { owner: record.provider } } : {})
+        ...(record
+          ? {
+              picks: {
+                owner: record.provider,
+                codexProviderId: record.codexProviderId,
+                ...(!released ? { boundOnly: true as const } : {})
+              }
+            }
+          : {})
       }
     },
     submissionReceipt: (sessionId) => context().deps.store.submissionReceipt(sessionId),

@@ -1,3 +1,4 @@
+import { mobileChatSourceIdentity } from '../../conversation/mobile-native-chat-scope-key'
 import { sha256 } from '@noble/hashes/sha256'
 import { bytesToHex } from '@noble/hashes/utils'
 import { setBoundedScopeCacheEntry } from '../../../../../../src/shared/native-chat/input/composer/native-chat-scope-cache'
@@ -42,9 +43,16 @@ export function terminalChatTranscriptIdentity(
   sourceIdentity: string,
   agent: string | null,
   sessionId: string | null,
-  transcriptPath: string | null
+  transcriptPath: string | null,
+  codexProviderId?: string
 ): string {
-  return encodeNativeChatTranscriptIdentity([sourceIdentity, agent, sessionId, transcriptPath])
+  return encodeNativeChatTranscriptIdentity([
+    sourceIdentity,
+    agent,
+    sessionId,
+    transcriptPath,
+    ...(codexProviderId ? [codexProviderId] : [])
+  ])
 }
 
 export function structuredChatTranscriptIdentity(
@@ -60,20 +68,22 @@ export function storedTabChatTranscriptIdentity(
   worktreeId: string,
   tab: MobileNativeChatTab,
   // The boot read assumes readable: priming a copy for a chat that can't open yet costs one key.
-  transcriptReadable = true
+  transcriptReadable = true,
+  executionHost?: string
 ): string | null {
   const resolution = resolveMobileNativeChat(tab, transcriptReadable)
   if (!resolution) {
     return null
   }
-  const source = encodeNativeChatTranscriptIdentity([hostId, worktreeId])
+  const source = mobileChatSourceIdentity(hostId, worktreeId, executionHost)
   return tab.type === 'agent-session'
     ? structuredChatTranscriptIdentity(source, resolution.sessionId)
     : terminalChatTranscriptIdentity(
         source,
         resolution.agent,
         resolution.sessionId,
-        resolution.transcriptPath
+        resolution.transcriptPath,
+        resolution.codexProviderId
       )
 }
 

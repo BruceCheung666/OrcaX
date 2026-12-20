@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../shared/agent-launch/catalog/agent-destination'
 import { wslGatedLstat } from '../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import {
   AI_VAULT_SESSION_TITLE_REQUEST_MAX_COUNT,
@@ -66,7 +67,10 @@ async function readOneTitle(
       : title
   }
   try {
-    const home = request.agent === 'codex' ? codexHomeFromSessionFilePath(transcriptPath) : null
+    const binding = request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}
+    const home = isCodexAgent(request.agent)
+      ? codexHomeFromSessionFilePath(transcriptPath, request.codexProviderId)
+      : null
     if (home) {
       const title = (await readCodexSessionIndexTitles(home)).get(request.sessionId)
       if (signal?.aborted) {
@@ -75,6 +79,7 @@ async function readOneTitle(
       if (title) {
         const resolved: AiVaultSessionTitle = {
           agent: request.agent,
+          ...binding,
           sessionId: request.sessionId,
           title,
           kind: 'named'
@@ -133,6 +138,7 @@ async function readOneTitle(
     // Raw lstat matches scanner keys for providers without sidecar content dependencies: Claude, Codex, and Antigravity.
     const candidate = {
       agent: request.agent,
+      ...binding,
       file: {
         path: transcriptPath,
         mtimeMs: stats.mtimeMs,
@@ -169,6 +175,7 @@ async function readOneTitle(
     if (
       signal?.aborted ||
       session?.agent !== request.agent ||
+      session.codexProviderId !== request.codexProviderId ||
       session.sessionId !== request.sessionId ||
       !session.title.trim()
     ) {
@@ -176,6 +183,7 @@ async function readOneTitle(
     }
     const title: AiVaultSessionTitle = {
       agent: request.agent,
+      ...binding,
       sessionId: request.sessionId,
       title: session.title.trim(),
       ...(session.titleKind ? { kind: session.titleKind } : {})

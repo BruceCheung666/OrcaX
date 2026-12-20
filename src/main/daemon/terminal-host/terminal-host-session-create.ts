@@ -1,3 +1,4 @@
+import { assertCodexProviderAttachment } from '../../../shared/agent-launch/startup/codex-provider-destination'
 import { terminalSessionExitCode } from './terminal-host-returned-process'
 import { settleUnpublishedTerminalSpawnLease } from './terminal-creation-work'
 import { spawnAndPublishSession } from './terminal-host-session-publish'
@@ -59,6 +60,7 @@ export async function createOrAttachTerminalSession(
   // Attach synchronously: in-flight recovery resets arrive after the snapshot in stream order.
   // Checkpoint readers that require settled ownership use getSettledSnapshot.
   if (existing && existing.isAlive && !existing.isTerminating) {
+    assertCodexProviderAttachment(opts, existing.codexProviderId)
     deps.assertCreateAllowed()
     const attachedSession = existing
     opts.onPhysicalOwner?.(

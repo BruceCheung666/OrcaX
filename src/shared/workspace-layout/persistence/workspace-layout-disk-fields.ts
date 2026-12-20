@@ -128,6 +128,7 @@ const ROW = {
   forceHostRuntime: own('tab.terminal', 'forceHostRuntime'),
   startupCwd: own('tab.terminal', 'startupCwd'),
   launchAgent: own('tab.terminal', 'launchAgent'),
+  codexProviderId: own('tab.terminal', 'codexProviderId'),
   // Drop transient legacy pendingActivationSpawn writes. agentLaunchPane may survive a window reload while pending, but restart treats the pane as ordinary.
   agentLaunchPane: 'unwritten',
   pendingActivationSpawn: 'unwritten',
@@ -236,6 +237,7 @@ const SLEEPING = {
   tabId: PANE_KEY,
   worktreeId: { from: 'workspace.worktreeId', via: ['tab.panes.root'] },
   agent: resumeRecord('agent'),
+  codexProviderId: resumeRecord('codexProviderId'),
   providerSession: resumeRecord('providerSession'),
   prompt: resumeRecord('prompt'),
   state: resumeRecord('state'),

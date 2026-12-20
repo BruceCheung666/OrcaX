@@ -36,12 +36,17 @@ import {
 } from '../../../../../../../shared/agent-session/options/model-catalog/host-model-listing-waits'
 import { usesModelSpecificAcpEfforts } from '../../../../../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import { AGENT_SESSION_MODEL_EFFORT_DISCOVERY_CAPABILITY } from '../../../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
+import {
+  THIRD_PARTY_CODEX,
+  agentDestinationKey
+} from '../../../../../../../shared/agent-launch/catalog/agent-destination'
 
 const subscribeToNothing = (): (() => void) => () => {}
 
 /** Warm visible chats from the host catalog and share one listing wait per chat. Recheck held unavailability on agent changes, focus and turn edges. */
 export function useHostModelCatalogUpgrade(args: {
   agent: AgentType
+  codexProviderId?: string
   selectedModel?: string
   sessionId: string
   target: RuntimeClientTarget
@@ -75,6 +80,7 @@ export function useHostModelCatalogUpgrade(args: {
   const {
     activeOptionRecordRef,
     agent,
+    codexProviderId,
     enabled,
     fence,
     newLaunch,
@@ -92,7 +98,7 @@ export function useHostModelCatalogUpgrade(args: {
     receiver.current = args.receiveCatalog
     recordsNewChat.current = newLaunch && args.hasTurn !== true
   }, [args.receiveCatalog, newLaunch, args.hasTurn])
-  const waitKey = `${structuredAgentSessionHostKey(target)}\u0000${agent}\u0000${sessionId}`
+  const waitKey = `${structuredAgentSessionHostKey(target)}\u0000${agentDestinationKey(agent, codexProviderId)}\u0000${sessionId}`
   // Re-read Antigravity's catalog and drop stale signed-out verdicts on sign-in or auth changes across threads.
   const antigravityCatalogVersion = useSyncExternalStore(
     agent === 'antigravity' && enabled ? subscribeAntigravityChatSignIns : subscribeToNothing,
@@ -102,6 +108,13 @@ export function useHostModelCatalogUpgrade(args: {
   // Re-read Claude/Codex catalogs on active account switch, removal, or re-sign-in so chats at rest clear immediately.
   const managedAccountKey = useAppStoreKey('settings', (fieldValue) => {
     const settings = enabled && target.kind === 'local' ? fieldValue : null
+    if (agent === THIRD_PARTY_CODEX) {
+      return (
+        JSON.stringify(
+          settings?.codexProviders?.find((provider) => provider.id === codexProviderId)
+        ) ?? ''
+      )
+    }
     if (!settings || (agent !== 'claude' && agent !== 'codex')) {
       return ''
     }
@@ -151,7 +164,7 @@ export function useHostModelCatalogUpgrade(args: {
     return () => window.removeEventListener('focus', recheck)
   }, [said, recheck])
   useEffect(() => {
-    if (!enabled || !optionCatalog) {
+    if (!enabled || !optionCatalog || (agent === THIRD_PARTY_CODEX && !codexProviderId)) {
       return
     }
     let stale = false
@@ -162,6 +175,7 @@ export function useHostModelCatalogUpgrade(args: {
       readRecords || (recordingWait.current === waitKey && isHostModelListingWaitInFlight(waitKey))
     const params = {
       agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       sessionId,
       ...(selectedModel ? { selectedModel } : {}),
       ...(newLaunch && worktree ? { worktree } : {})
@@ -200,7 +214,7 @@ export function useHostModelCatalogUpgrade(args: {
       })
       // A new chat's answer is the account's a new chat pins, so the next chat starts from it.
       if (catalog && records) {
-        recordHostModelCatalogSnapshot(target, agent, worktree ?? '', catalog)
+        recordHostModelCatalogSnapshot(target, agent, worktree ?? '', catalog, codexProviderId)
       }
       receiver.current(catalog, settled ? 'settled' : event)
     }
@@ -262,6 +276,7 @@ export function useHostModelCatalogUpgrade(args: {
   }, [
     activeOptionRecordRef,
     agent,
+    codexProviderId,
     catalogVersion,
     enabled,
     fence,

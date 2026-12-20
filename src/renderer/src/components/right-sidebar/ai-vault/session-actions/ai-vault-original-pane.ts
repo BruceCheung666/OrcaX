@@ -1,3 +1,4 @@
+import { agentMatches, type PaneMatchState } from './ai-vault-original-pane-identity'
 import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-state'
 import type { AppState } from '@/store/types'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
@@ -30,10 +31,6 @@ export type OriginalPaneState = Pick<
   | 'terminalLayoutsByTabId'
 > &
   WorktreeRuntimeOwnerState
-
-function agentMatches(session: AiVaultSession, agent: string | undefined): boolean {
-  return agent === session.agent
-}
 
 function providerSessionMatches(session: AiVaultSession, providerSessionId: string | undefined) {
   return providerSessionId === session.sessionId
@@ -185,13 +182,13 @@ export function resolveOriginalPaneTarget(args: {
 
 /** Find live state by provider session ID, falling back to prompt matches only when unambiguous. */
 export function findAiVaultSessionLiveState(
-  state: Pick<AppState, 'agentStatusByPaneKey'>,
+  state: PaneMatchState,
   session: AiVaultSession
 ): AgentDotState | null {
   const promptMatchedStates: AgentDotState[] = []
 
   for (const entry of Array.from(state.agentStatusByPaneKey.values())) {
-    if (!agentMatches(session, entry.agentType)) {
+    if (!agentMatches(state, session, entry.agentType, entry)) {
       continue
     }
     if (providerSessionMatches(session, entry.providerSession?.id)) {
@@ -213,7 +210,7 @@ export function findOriginalAiVaultSessionPane(
 
   for (const entry of Array.from(state.agentStatusByPaneKey.values())) {
     if (
-      agentMatches(session, entry.agentType) &&
+      agentMatches(state, session, entry.agentType, entry) &&
       providerSessionMatches(session, entry.providerSession?.id)
     ) {
       const target = resolveOriginalPaneTarget({
@@ -227,7 +224,7 @@ export function findOriginalAiVaultSessionPane(
       }
     }
     if (
-      agentMatches(session, entry.agentType) &&
+      agentMatches(state, session, entry.agentType, entry) &&
       entry.providerSession === undefined &&
       promptsMatchSession(session, entry)
     ) {
@@ -246,7 +243,7 @@ export function findOriginalAiVaultSessionPane(
   for (const conversation of Object.values(state.agentConversationsByPaneKey)) {
     if (
       state.agentStatusByPaneKey.get(conversation.paneKey) ||
-      !agentMatches(session, conversation.agent) ||
+      !agentMatches(state, session, conversation.agent, conversation) ||
       !agentPaneConversationForEntry(state, { ...conversation, agentType: conversation.agent })
     ) {
       continue
@@ -269,7 +266,7 @@ export function findOriginalAiVaultSessionPane(
 
   for (const record of Object.values(state.sleepingAgentSessionsByPaneKey)) {
     if (
-      agentMatches(session, record.agent) &&
+      agentMatches(state, session, record.agent, record) &&
       providerSessionMatches(session, record.providerSession?.id)
     ) {
       const target = resolveOriginalPaneTarget({

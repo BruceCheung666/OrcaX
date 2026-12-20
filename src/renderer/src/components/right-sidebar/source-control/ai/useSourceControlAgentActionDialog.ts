@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../../../shared/agent-launch/catalog/agent-destination'
+import { textGenerationCopyText } from '@/lib/text-generation/text-generation-error-copy'
 import { useSourceControlState } from '../panel/worktree-scope'
 import type {
   AgentPickerDraft,
@@ -96,10 +98,11 @@ export function useSourceControlAgentActionDialog({
     () =>
       resolveSourceControlLaunchAgentScope({
         settings: { ...settings, ...choice.observation.preferences },
+        hostKey: choice.hostKey,
         repo,
         actionId
       }),
-    [actionId, repo, settings, choice.observation.preferences]
+    [actionId, repo, settings, choice.observation.preferences, choice.hostKey]
   )
   // Update existing repo overrides in place; a new global default would remain shadowed.
   const defaultSaveTargetValue =
@@ -167,16 +170,19 @@ export function useSourceControlAgentActionDialog({
     selection.ready &&
     !isStarting
 
-  const statusCopy = buildSourceControlAgentStatusCopy(
-    {
-      selectedAgent,
-      selectedAgentUnavailable: choice.selectedAgentUnavailable,
-      connectionUnavailable,
-      hasEnabledAgents: choice.hasEnabledAgents,
-      detecting
-    },
-    t
-  )
+  const statusCopy =
+    selectedAgent === THIRD_PARTY_CODEX && !detecting && !selection.ready
+      ? textGenerationCopyText('codexProviderUnavailable')
+      : buildSourceControlAgentStatusCopy(
+          {
+            selectedAgent,
+            selectedAgentUnavailable: choice.selectedAgentUnavailable,
+            connectionUnavailable,
+            hasEnabledAgents: choice.hasEnabledAgents,
+            detecting
+          },
+          t
+        )
 
   // Why: editing any launch field invalidates the previewed delivery plan.
   const resetPlanAfter = useCallback(
@@ -194,6 +200,10 @@ export function useSourceControlAgentActionDialog({
     draft?: AgentPickerDraft,
     entry?: AgentPickerEntry
   ): void => {
+    const id = draft?.codexProviderId ?? entry?.codexProviderId
+    if (agent === THIRD_PARTY_CODEX && !id) {
+      return
+    }
     const saved =
       selectedAgent === agent &&
       (surface === undefined || surface === currentSelection.current.surface)
@@ -207,13 +217,15 @@ export function useSourceControlAgentActionDialog({
           : previous,
         agent,
         selectedAgent,
-        saved
+        saved,
+        id,
+        choice.hostKey
       )
       return draft && entry ? applySourceControlPickerDraft(picked, entry, draft) : picked
     })
     // A surface button always carries a draft. Only an argument edit in that draft,
     // or a different agent, replaces the dialog's pending arguments.
-    if (draft?.recipeEdits?.changed || selectedAgent !== agent) {
+    if (draft?.recipeEdits?.changed || selectedAgent !== agent || id !== recipe.codexProviderId) {
       setArgumentsEdited(false)
     }
     resetDeliveryPlan()
@@ -234,8 +246,12 @@ export function useSourceControlAgentActionDialog({
   )
 
   const agentScopeNote = useMemo(
-    () => buildSourceControlAgentScopeNote(launchAgentScope),
-    [launchAgentScope]
+    () =>
+      buildSourceControlAgentScopeNote(
+        launchAgentScope,
+        choice.observation.preferences.codexProviders
+      ),
+    [launchAgentScope, choice.observation.preferences.codexProviders]
   )
 
   return {

@@ -65,6 +65,8 @@ export function sameAgentLaunchPickerModel(a: NewTabAgentMenuModel, b: NewTabAge
       x?.workspace.executionHostId,
       x?.workspace.executionContext,
       x?.workspace.runtimeEnvironmentId,
+      x?.settings?.codexProviders,
+      x?.settings?.defaultCodexProviderId,
       x?.settings?.agentDefaultArgs,
       x?.settings?.agentLaunchChoices,
       x?.settings?.agentPermissionDefault,
@@ -78,6 +80,7 @@ export function sameAgentLaunchPickerModel(a: NewTabAgentMenuModel, b: NewTabAge
       ...(a.detection.detectedIds ?? []),
       ...a.rows.flatMap((row) => [
         row.agent,
+        row.codexProviderId,
         row.kind,
         row.executionHostId,
         'reason' in row ? row.reason : undefined,
@@ -98,6 +101,8 @@ export function sameAgentLaunchPickerModel(a: NewTabAgentMenuModel, b: NewTabAge
       y?.workspace.executionHostId,
       y?.workspace.executionContext,
       y?.workspace.runtimeEnvironmentId,
+      y?.settings?.codexProviders,
+      y?.settings?.defaultCodexProviderId,
       y?.settings?.agentDefaultArgs,
       y?.settings?.agentLaunchChoices,
       y?.settings?.agentPermissionDefault,
@@ -111,6 +116,7 @@ export function sameAgentLaunchPickerModel(a: NewTabAgentMenuModel, b: NewTabAge
       ...(b.detection.detectedIds ?? []),
       ...b.rows.flatMap((row) => [
         row.agent,
+        row.codexProviderId,
         row.kind,
         row.executionHostId,
         'reason' in row ? row.reason : undefined,

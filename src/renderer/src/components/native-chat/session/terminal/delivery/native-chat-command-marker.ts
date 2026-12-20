@@ -17,6 +17,7 @@ export type NativeChatCommandMarker = {
 export type NativeChatCommandMarkerScope = {
   paneKey: string
   agent: string
+  codexProviderId?: string
   sessionId: string | null
 }
 
@@ -25,7 +26,7 @@ const commandMarkerCache = new Map<string, NativeChatCommandMarker[]>()
 let commandMarkerCounter = 0
 
 function commandMarkerScopeKey(scope: NativeChatCommandMarkerScope): string {
-  return `${scope.paneKey}\0${scope.agent}\0${scope.sessionId ?? ''}`
+  return JSON.stringify([scope.paneKey, scope.agent, scope.codexProviderId, scope.sessionId])
 }
 
 export function readCommandMarkerCache(

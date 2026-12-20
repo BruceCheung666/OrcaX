@@ -1,7 +1,10 @@
+import type { CodexProvidersSettings } from '../../agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX, isCodexAgent } from '../catalog/agent-destination'
 import { parseExecutionHostId, type ExecutionHostId } from '../../execution-host/execution-host'
 import type { TextActionPickerCatalog } from './agent-launch-picker-text-action'
 import { agentPickerLaunchChoices } from './agent-launch-picker-effective-choices'
 import { codexChatPickDefaults } from './agent-launch-picker-codex-defaults'
+import { selectedCodexProviderEntry } from './agent-launch-picker-codex-provider'
 import { agentPickerPanelArguments } from './agent-launch-picker-arguments'
 import { agentPickerArgumentsKnown } from './agent-launch-picker-authority'
 
@@ -46,7 +49,8 @@ export type AgentPickerKeptDefaultPermission =
       label: string
       badgeLabel: string
     }
-export type AgentPickerEntry = {
+export type AgentPickerEntry = CodexProvidersSettings & {
+  codexProviderId?: string
   textGeneration?: TextActionPickerCatalog
   agent: TuiAgent
   label: string
@@ -78,6 +82,7 @@ export type AgentPickerEntry = {
   }
 }
 export type AgentPickerDraft = {
+  codexProviderId?: string
   agent: TuiAgent
   surface: AgentPickerSurface
   choices: AgentDedicatedChoices
@@ -102,7 +107,13 @@ export function agentPickerDraft(
   entry: AgentPickerEntry,
   surface = entry.defaultSurface
 ): AgentPickerDraft {
-  return { agent: entry.agent, surface, choices: {}, arguments: undefined }
+  return {
+    agent: entry.agent,
+    ...(entry.codexProviderId ? { codexProviderId: entry.codexProviderId } : {}),
+    surface,
+    choices: {},
+    arguments: undefined
+  }
 }
 
 export function editAgentPickerDraft(
@@ -144,7 +155,8 @@ export function editAgentPickerArguments(draft: AgentPickerDraft, text: string):
   return { ...draft, arguments: text || null }
 }
 
-export function agentPickerLaunchInputs(draft: AgentPickerDraft, entry?: AgentPickerEntry) {
+export function agentPickerLaunchInputs(draft: AgentPickerDraft, source?: AgentPickerEntry) {
+  const entry = source && selectedCodexProviderEntry(source, draft.codexProviderId)
   const authorized = !entry || agentPickerArgumentsKnown(entry, draft)
   const current = entry ? agentPickerPanelArguments(entry, draft) : undefined
   const choices = { ...draft.choices, options: { ...draft.choices.options } }
@@ -174,28 +186,37 @@ export function agentPickerLaunchInputs(draft: AgentPickerDraft, entry?: AgentPi
         ...agentPickerOptions(draft.agent, choices.model, 'terminal').map((option) => option.id)
       ])
     })
-  return projectAgentLaunchInputViews(draft.agent, choices, result, {
+  const inputs = projectAgentLaunchInputViews(draft.agent, choices, result, {
     ...(authorized && draft.arguments !== undefined ? { agentArgs: draft.arguments } : {}),
     modelContext: entry?.terminal.model,
     sourceKeys: current?.context.literalKeys,
     permissionContext: entry?.terminal.permissionMode
   })
+  const id = draft.codexProviderId ?? entry?.codexProviderId
+  return draft.agent === THIRD_PARTY_CODEX && id ? { ...inputs, codexProviderId: id } : inputs
 }
 
 export function agentPickerFreshLaunchInputs(
   draft: AgentPickerDraft,
   destination: { surface: AgentPickerSurface; executionHostId: ExecutionHostId | undefined },
-  entry?: AgentPickerEntry
+  source?: AgentPickerEntry
 ) {
+  const entry = source && selectedCodexProviderEntry(source, draft.codexProviderId)
   if (
     destination.surface === 'terminal' &&
     parseExecutionHostId(destination.executionHostId)?.kind === 'runtime' &&
     draft.acceptedEdits?.arguments === undefined
   ) {
     // Why: choosing a control can materialize settings text without authoring Arguments.
-    return agentPickerLaunchInputs({ ...draft, arguments: undefined })
+    return agentPickerLaunchInputs({
+      ...draft,
+      ...(draft.agent === THIRD_PARTY_CODEX && entry?.codexProviderId
+        ? { codexProviderId: entry.codexProviderId }
+        : {}),
+      arguments: undefined
+    })
   }
-  if (destination.surface === 'chat' && entry && draft.agent === 'codex' && draft.choices.model) {
+  if (destination.surface === 'chat' && entry && isCodexAgent(draft.agent) && draft.choices.model) {
     const defaults = codexChatPickDefaults(entry, { ...draft, surface: 'chat' })
     if (Object.keys(defaults).length) {
       return agentPickerLaunchInputs(
@@ -239,10 +260,12 @@ export function agentPickerEntriesFromRows(
     ...new Set(rows.map((row) => row.agent))
   ]).map((agent): AgentPickerEntry => {
     const own = rows.filter((row) => row.agent === agent)
+    const codexProviderId = own[0]?.codexProviderId
     const chatDefault = own.some((row) => row.kind === 'chat')
     const chat = own.some(agentMenuRowSupportsChat)
     return {
       agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       label: label(agent),
       rows: own,
       surfaces: [

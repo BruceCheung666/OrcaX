@@ -1,3 +1,5 @@
+import { validAiVaultProviderBinding } from '../../../shared/ai-vault/contracts/ai-vault-provider-binding'
+import { codexHomeFromSessionFilePath } from '../scanners/codex/session-scanner-codex-title-index'
 import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan
@@ -74,6 +76,17 @@ async function readOpenCodeSqliteCandidate(
   return result.session
 }
 
+export function validSessionFileBinding(candidate: SessionFileCandidate): boolean {
+  const { agent, codexProviderId, codexHome, file } = candidate
+  return (
+    validAiVaultProviderBinding(agent, codexProviderId) &&
+    (agent !== 'codex-third-party' ||
+      (codexHome === null &&
+        (splitOrcaJournalSessionPath(file.path) !== null ||
+          codexHomeFromSessionFilePath(file.path, codexProviderId) !== null)))
+  )
+}
+
 export async function parseAgentSessionFile(
   candidate: SessionFileCandidate,
   platform: NodeJS.Platform,
@@ -81,6 +94,9 @@ export async function parseAgentSessionFile(
   signal?: AbortSignal,
   onSkippedRecords?: (records: SkippedTranscriptRecord[]) => void
 ): Promise<AiVaultSession | null> {
+  if (!validSessionFileBinding(candidate)) {
+    return null
+  }
   const orcaJournal = splitOrcaJournalSessionPath(candidate.file.path)
   if (orcaJournal) {
     return parseOrcaJournalSession({
@@ -97,13 +113,15 @@ export async function parseAgentSessionFile(
       return parseCodebuddySessionFile(candidate.file, platform, messages)
     case 'claude':
       return parseClaudeSessionFile(candidate.file, platform, messages)
+    case 'codex-third-party':
     case 'codex':
       return parseCodexSessionFile(
         candidate.file,
         platform,
         candidate.codexHome,
         undefined,
-        messages
+        messages,
+        candidate.codexProviderId
       )
     case 'gemini':
       return parseGeminiSessionFile(candidate.file, platform, messages, signal)

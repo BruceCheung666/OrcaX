@@ -6,7 +6,6 @@ import {
 import { reviewSetupTrustMismatch } from '@/store/slices/worktrees/create/created-worktree-setup-trust'
 import { projectGroupHookTrustKey } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { folderWorkspaceToWorktree } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
-import { ensureAgentLaunchPreferences } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import { resolveAgentStartupPlanInputs } from '../../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
 import { ensureAgentStartupInTerminal } from '@/lib/workspace/creation/new-workspace'
 import { seedNativeChatLaunchDraftForAgentTab } from '@/lib/agent-session/launch/prompt/agent-launch-prompt-delivery'
@@ -33,7 +32,8 @@ import { resolveExecutionHostAgentStartupShell } from '@/runtime/hosts/platform/
 import {
   buildFolderWorkspaceLinkedStartupPlan,
   getFolderWorkspaceAgentLaunchFact,
-  resolveFolderWorkspaceLaunchDraft
+  resolveFolderWorkspaceLaunchDraft,
+  resolveFolderWorkspaceAgentSettings
 } from './folder-workspace-agent-startup'
 
 import { translate } from '@/i18n/i18n'
@@ -88,26 +88,22 @@ export async function submitFolderWorkspaceCreate({
   // SSH folders use the plain orca relay shim; keep the Linux-only local executable rename out of remote launches.
   const launchIsRemote = Boolean(projectGroup.connectionId)
   const launchShell = resolveExecutionHostAgentStartupShell(launchHost, terminalWindowsShell)
-  const preferences =
-    quickAgent && settings
-      ? await ensureAgentLaunchPreferences(useAppStore.getState(), {
-          kind: 'folder',
-          runtimeEnvironmentId,
-          executionHostId: getRepoExecutionHostId(projectGroup)
-        })
-      : undefined
-  const effectiveSettings = settings
-    ? {
-        ...settings,
-        agentLaunchChoices: launchInputs
-          ? {}
-          : (preferences?.agentLaunchChoices ?? settings.agentLaunchChoices)
-      }
-    : settings
+  const { codexProviderId, effectiveSettings } = await resolveFolderWorkspaceAgentSettings(
+    useAppStore.getState(),
+    {
+      quickAgent,
+      settings,
+      runtimeEnvironmentId,
+      projectGroup,
+      launchChoice,
+      launchInputs
+    }
+  )
   const startupPlan =
     quickAgent && launchPlatform && linkedWorkItem
       ? buildFolderWorkspaceLinkedStartupPlan({
           agent: quickAgent,
+          codexProviderId,
           settings: effectiveSettings,
           linkedWorkItem,
           note,
@@ -123,6 +119,7 @@ export async function submitFolderWorkspaceCreate({
         ? buildAgentStartupPlan({
             ...resolveAgentStartupPlanInputs({
               agent: quickAgent,
+              codexProviderId,
               settings: effectiveSettings ?? { agentCmdOverrides },
               agentArgs: settings ? agentArgs : (agentArgs ?? null),
               sessionOptions,
@@ -142,6 +139,7 @@ export async function submitFolderWorkspaceCreate({
     ? {
         requestId: createBrowserUuid(),
         agent: quickAgent,
+        codexProviderId,
         ...(sessionOptions ? { launchOptions: sessionOptions } : {}),
         ...(chatSessionOptions !== undefined ? { chatLaunchOptions: chatSessionOptions } : {}),
         workspace: {
@@ -196,6 +194,7 @@ export async function submitFolderWorkspaceCreate({
       ? {
           ...buildFolderWorkspaceHostStartupPayload({
             quickAgent,
+            codexProviderId,
             note,
             launchDraftPrompt,
             agentArgs,
@@ -210,7 +209,7 @@ export async function submitFolderWorkspaceCreate({
     connectionId: projectGroup.connectionId ?? null,
     linkedTask: toFolderWorkspaceLinkedTask(linkedWorkItem),
     ...(linkedTaskSourceContext ? { linkedTaskSourceContext } : {}),
-    ...(quickAgent ? { createdWithAgent: quickAgent } : {}),
+    ...(quickAgent ? { createdWithAgent: quickAgent, codexProviderId } : {}),
     ...(pendingFirstAgentMessageRename ? { pendingFirstAgentMessageRename: true } : {})
   })
   if (!result) {
@@ -232,7 +231,7 @@ export async function submitFolderWorkspaceCreate({
       ? { kind: 'environment', environmentId: runtimeEnvironmentId }
       : { kind: 'local' }
   )
-  const launchFailed = isCancelled()
+  const launchFailed = isCancelled() || result.startupTerminal?.spawned === false
 
   const startup = buildFolderWorkspaceStartupPayload({
     quickAgent,
@@ -247,7 +246,7 @@ export async function submitFolderWorkspaceCreate({
   if (result.warning) {
     toast.warning(result.warning)
   }
-  onOpenChange(false)
+  onOpenChange(false, { preserveDraft: Boolean(codexProviderId && launchFailed) })
   try {
     const activationHolder: {
       value: ReturnType<typeof activateAndRevealFolderWorkspace>
@@ -287,6 +286,7 @@ export async function submitFolderWorkspaceCreate({
       seedNativeChatLaunchDraftForAgentTab({
         tabId: draftTabId,
         agent: quickAgent,
+        codexProviderId,
         text: launchDraftPrompt
       })
     }

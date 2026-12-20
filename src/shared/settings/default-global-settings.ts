@@ -220,6 +220,8 @@ export function buildDefaultSettings(args: {
     terminalModelQueryAuthority: true,
     terminalHiddenOutputTailReplay: true,
     defaultTuiAgent: null,
+    codexProviders: [],
+    defaultCodexProviderId: null,
     disabledTuiAgents: [...DEFAULT_DISABLED_TUI_AGENTS],
     pluginSystemEnabled: true,
     pluginSystemDefaultedOn: true,

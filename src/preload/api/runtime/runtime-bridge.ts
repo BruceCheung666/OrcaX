@@ -107,11 +107,16 @@ export const runtimeApi = {
     return subscribeToIpc('runtime:terminalDriverChanged', listener)
   },
   onNativeChatLaunchDraftResolved: (
-    callback: (event: { tabId: string; text: string; createdAt: number }) => void
+    callback: (event: {
+      tabId: string
+      text: string
+      createdAt: number
+      codexProviderId?: string
+    }) => void
   ): (() => void) => {
     const listener = (
       _event: Electron.IpcRendererEvent,
-      data: { tabId: string; text: string; createdAt: number }
+      data: { tabId: string; text: string; createdAt: number; codexProviderId?: string }
     ) => callback(data)
     return subscribeToIpc('runtime:nativeChatLaunchDraftResolved', listener)
   },

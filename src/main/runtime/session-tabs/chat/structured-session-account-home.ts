@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
@@ -40,7 +41,8 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     agent: StructuredAgentId,
     worktree: string,
     purpose: 'launch' | 'read' | 'identity' | 'catalog',
-    hostLaunchDirectory?: string
+    hostLaunchDirectory?: string,
+    codexProviderId?: string
   ) {
     const registration = structuredAgentRuntimeMetadata(agent)
     if (!registration) {
@@ -52,6 +54,7 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
           launchEnv,
           location: location ?? null,
           purpose,
+          ...(codexProviderId !== undefined ? { codexProviderId } : {}),
           ...(permissionMode ? { permissionMode } : {}),
           workspacePath:
             purpose === 'launch'
@@ -286,6 +289,7 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     purpose: 'read' | 'catalog' | 'launch' = 'read',
     scope?: {
       worktree?: string
+      codexProviderId?: string
       location?: AgentSessionRecord['location'] | null
       launchDirectory?: string
       /** ACP agents pick their backend by it, as chat creation does. */
@@ -296,7 +300,8 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
       agent,
       scope?.worktree ?? '',
       purpose,
-      scope?.launchDirectory
+      scope?.launchDirectory,
+      scope?.codexProviderId
     )
     if (!resolveAccountHome) {
       throw agentSessionRefusalError('structured_agent_session_unsupported', {
@@ -304,7 +309,9 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
       })
     }
     // Read and catalog lookups still await the initial host account push (null = no agent prep).
-    await this.accounts.prepareHostAgentLaunch(purpose === 'launch' ? agent : null)
+    if (agent !== THIRD_PARTY_CODEX) {
+      await this.accounts.prepareHostAgentLaunch(purpose === 'launch' ? agent : null)
+    }
     const launchEnv = this.structuredAgentLaunchEnv(agent, this.requireStore().getSettings())
     return resolveAccountHome(
       { launchEnv, location: scope?.location ?? null },

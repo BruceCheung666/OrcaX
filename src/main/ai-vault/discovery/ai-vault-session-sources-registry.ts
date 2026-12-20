@@ -1,3 +1,4 @@
+import type { CodexProvidersSettings } from '../../../shared/agent-accounts/codex/codex-providers'
 // Zero-dependency registry so runtime construction and lazy IPC registration can configure
 // AI Vault session sources without eagerly importing scanner modules at startup.
 export type AiVaultSessionSources = {
@@ -6,6 +7,11 @@ export type AiVaultSessionSources = {
 }
 
 let sources: AiVaultSessionSources = {}
+let readProviders: (() => CodexProvidersSettings) | undefined
+
+export function historyCodexProviders() {
+  return readProviders?.().codexProviders ?? []
+}
 
 export function configureAiVaultSessionSources(next: AiVaultSessionSources): void {
   sources = next
@@ -17,6 +23,7 @@ export function getAiVaultSessionSources(): AiVaultSessionSources {
 
 export function resetAiVaultSessionSourcesForTests(): void {
   sources = {}
+  readProviders = undefined
 }
 
 export function folderWorkspacePathsFromList(
@@ -34,9 +41,13 @@ export function folderWorkspacePathsFromList(
 }
 
 export function configureRuntimeAiVaultSessionSources(
-  store: { getFolderWorkspaces?: () => readonly { id: string; folderPath: string }[] } | null,
+  store: {
+    getSettings?: () => CodexProvidersSettings
+    getFolderWorkspaces?: () => readonly { id: string; folderPath: string }[]
+  } | null,
   getAdditionalCodexHomePaths?: () => readonly string[]
 ): void {
+  readProviders = store?.getSettings?.bind(store)
   const getFolderWorkspacePathsById = store?.getFolderWorkspaces
     ? () => folderWorkspacePathsFromList(store.getFolderWorkspaces?.() ?? [])
     : undefined
