@@ -138,6 +138,17 @@ export function ProviderLetterBadge({ p }: { p: ProviderRateLimits }): React.JSX
  * the user chose. Why 80: the status bar's original threshold; it drives collapsing, not color.
  */
 export function isUsageUrgent(p: ProviderRateLimits): boolean {
+  if (
+    p.sub2apiAccounts?.some(
+      (row) =>
+        row.failure ||
+        row.usage?.status === 'exhausted' ||
+        row.usage?.status === 'expired' ||
+        row.usage?.limits.some((limit) => (limit.usedPercent ?? 0) >= USAGE_WARNING_PERCENT)
+    )
+  ) {
+    return true
+  }
   const tightest = getTightestUsageSection(p, undefined, 'all')
   return tightest !== null && clampUsedPercent(tightest.window.usedPercent) >= USAGE_WARNING_PERCENT
 }
@@ -166,6 +177,8 @@ function getProviderLetter(provider: ProviderRateLimits['provider']): string {
       return 'Z'
     case 'muse':
       return 'S'
+    case 'sub2api':
+      return 'S2'
     case 'deepseek':
       return 'D'
     case 'codex':

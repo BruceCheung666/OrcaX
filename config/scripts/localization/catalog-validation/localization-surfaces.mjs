@@ -100,6 +100,7 @@ export const LOCALIZATION_SURFACES = {
         'native-chat-bot-update-line.ts'
       ),
       USAGE_STATUS_COPY_ROOT,
+      path.join('src', 'shared', 'agent-usage', 'display', 'sub2api-display.ts'),
       QUEUE_BATCH_COPY,
       ...NATIVE_CHAT_SHARED_FORMATTERS,
       path.join('src', 'shared', 'source-control', 'review-comments', 'pr-comment-time.ts'),
@@ -176,6 +177,7 @@ export const LOCALIZATION_SURFACES = {
         'native-chat-bot-update-line.ts'
       ),
       USAGE_STATUS_COPY_ROOT,
+      path.join('src', 'shared', 'agent-usage', 'display', 'sub2api-display.ts'),
       QUEUE_BATCH_COPY,
       ...NATIVE_CHAT_SHARED_FORMATTERS
     ],

@@ -2,6 +2,10 @@ import type { SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+import {
+  ACCOUNTS_SUB2API_SECTION_ID,
+  getAccountsSub2ApiSearchEntries
+} from './accounts-sub2api-search'
 import { getAccountsClaudeSearchEntries } from './accounts-claude-search'
 import { getAccountsGeminiSearchEntries } from './accounts-gemini-search'
 import {
@@ -23,6 +27,7 @@ import {
 } from './accounts-zcode-plan-search'
 
 export {
+  getAccountsSub2ApiSearchEntries,
   getAccountsDeepSeekSearchEntries,
   getAccountsMiniMaxSearchEntries,
   getAccountsZcodePlanSearchEntries
@@ -36,6 +41,7 @@ export const ACCOUNTS_SECTION_IDS = {
   antigravity: 'accounts-antigravity',
   cursor: 'accounts-cursor',
   copilot: ACCOUNTS_COPILOT_SECTION_ID,
+  sub2api: ACCOUNTS_SUB2API_SECTION_ID,
   deepseek: ACCOUNTS_DEEPSEEK_SECTION_ID
 } as const
 
@@ -280,7 +286,8 @@ function buildAccountsPaneSearchEntries(includeZcodeCliSetup: boolean): Settings
     ...getAccountsCursorSearchEntries(),
     ...getAccountsCopilotSearchEntries(),
     ...getAccountsZcodePlanSearchEntries({ includeCliSetup: includeZcodeCliSetup }),
-    ...getAccountsDeepSeekSearchEntries()
+    ...getAccountsDeepSeekSearchEntries(),
+    ...getAccountsSub2ApiSearchEntries()
   ]
 }
 

@@ -92,6 +92,7 @@ import { rateLimitsApi } from './api/agent-usage/rate-limits-bridge'
 import { opencodeGoCredentialsApi } from './api/agent-accounts/opencode-go-credentials-bridge'
 import { minimaxCredentialsApi } from './api/agent-accounts/minimax-credentials-bridge'
 import { zcodePlanCredentialsApi } from './api/agent-accounts/zcode-plan-credentials-bridge'
+import { sub2apiAccountsApi } from './api/agent-accounts/sub2api-accounts-bridge'
 import { deepseekCredentialsApi } from './api/agent-accounts/deepseek-credentials-bridge'
 import { grokAccountsApi } from './api/agent-accounts/grok-accounts-bridge'
 import { cursorAccountsApi } from './api/agent-accounts/cursor-accounts-bridge'
@@ -198,6 +199,7 @@ const api = {
   minimaxCredentials: minimaxCredentialsApi,
   zcodePlanCredentials: zcodePlanCredentialsApi,
   deepseekCredentials: deepseekCredentialsApi,
+  sub2apiAccounts: sub2apiAccountsApi,
   grokAccounts: grokAccountsApi,
   cursorAccounts: cursorAccountsApi,
   copilotAccounts: copilotAccountsApi,

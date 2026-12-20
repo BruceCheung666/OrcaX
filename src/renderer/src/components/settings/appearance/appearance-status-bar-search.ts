@@ -179,6 +179,18 @@ export const getStatusBarToggles = createLocalizedCatalog(
     getMuseStatusBarToggleSearchEntry(),
     getDeepSeekStatusBarToggleSearchEntry(),
     {
+      id: 'sub2api',
+      title: translate('sub2api.title', 'Sub2API usage'),
+      description: translate(
+        'sub2api.toggle',
+        'Show Sub2API balances and quotas in the status bar.'
+      ),
+      keywords: translate('sub2api.barKeywords', 'Sub2API,usage,balance,quota,status bar').split(
+        ','
+      ),
+      toggleDescription: translate('sub2api.toggleHelp', 'Wallet, key and subscription limits.')
+    },
+    {
       id: 'ssh',
       title: translate('auto.components.settings.appearance.search.20b33a61c8', 'Remote hosts'),
       description: translate(

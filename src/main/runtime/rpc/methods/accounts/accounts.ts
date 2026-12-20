@@ -88,7 +88,8 @@ async function refreshExplicitProviderUsage(
     copilot: () => rateLimits.refreshCopilot(),
     'opencode-go': () => rateLimits.refreshOpenCodeGo(),
     zcode: () => rateLimits.refreshZcode(),
-    deepseek: () => rateLimits.refreshDeepSeek()
+    deepseek: () => rateLimits.refreshDeepSeek(),
+    sub2api: () => rateLimits.refreshSub2Api()
   }
   await byProvider[provider]()
 }

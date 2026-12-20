@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { SUB2API_FAILURES } from '../../../src/shared/agent-usage/rate-limits/sub2api-usage'
 
 export const TimestampSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
 export const AccountIdSchema = z.string().min(1)
@@ -86,6 +87,35 @@ const PrepaidAccountBalanceSchema = z
   })
   .passthrough()
 
+const Sub2ApiTimestamp = TimestampSchema.max(8_640_000_000_000_000)
+const Sub2ApiLimitSchema = z.object({
+  period: z.enum(['quota', 'daily', 'weekly', 'monthly', '5h', '1d', '7d']),
+  limit: z.number().positive().nullable(),
+  used: z.number().nonnegative().nullable(),
+  remaining: z.number().nonnegative().nullable(),
+  unlimited: z.boolean(),
+  usedPercent: z.number().min(0).max(100).nullable(),
+  resetsAt: Sub2ApiTimestamp.nullable()
+})
+const Sub2ApiReadingSchema = z.object({
+  id: AccountIdSchema,
+  name: z.string().min(1).max(80),
+  usage: z
+    .object({
+      kind: z.enum(['wallet', 'subscription', 'key']),
+      status: z.enum(['active', 'expired', 'exhausted', 'missing']),
+      remaining: z.number().nullable(),
+      unlimited: z.boolean(),
+      expiresAt: Sub2ApiTimestamp.nullable(),
+      limits: z.array(Sub2ApiLimitSchema).max(4)
+    })
+    .nullable(),
+  updatedAt: Sub2ApiTimestamp,
+  fetching: z.boolean(),
+  failure: z.enum(SUB2API_FAILURES).nullable(),
+  retryAtMs: Sub2ApiTimestamp.optional()
+})
+
 export const ProviderRateLimitsSchema = z
   .object({
     // Any provider the host polls, so a provider added on desktop decodes here too.
@@ -94,6 +124,7 @@ export const ProviderRateLimitsSchema = z
     weekly: RateLimitWindowSchema.nullish().transform((value) => value ?? null),
     fableWeekly: RateLimitWindowSchema.nullish().catch(undefined),
     monthly: RateLimitWindowSchema.nullish().catch(undefined),
+    sub2apiAccounts: z.array(Sub2ApiReadingSchema).optional().catch(undefined),
     prepaidBalance: PrepaidAccountBalanceSchema.nullish().catch(undefined),
     buckets: z
       .array(z.unknown())

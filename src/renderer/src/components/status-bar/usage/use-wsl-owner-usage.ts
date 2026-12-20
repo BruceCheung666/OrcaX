@@ -242,6 +242,7 @@ export function useWslOwnerUsage(
 
   const { claudeTarget, codexTarget } = local
   // Why: the GLM chip shows this desktop's saved-plan reading; a disabled one stays unfetched.
+  const refreshSub2Api = isProviderConfigured(local.sub2api)
   const refreshGlm = local.zcodePlanApiKeyConfigured === true && isProviderConfigured(local.zcode)
   const { triggerRefresh: refreshAntigravity } = antigravity
   const refresh = useCallback(
@@ -277,6 +278,9 @@ export function useWslOwnerUsage(
           ? window.api.rateLimits.refreshClaudeForTarget(claudeTarget)
           : null,
         codexLive && showCodex ? window.api.rateLimits.refreshCodexForTarget(codexTarget) : null,
+        (all || refreshProvider === 'sub2api') && refreshSub2Api
+          ? window.api.rateLimits.refreshSub2Api()
+          : null,
         (all || refreshProvider === 'zcode') && refreshGlm
           ? window.api.rateLimits.refreshZcode()
           : null
@@ -294,6 +298,7 @@ export function useWslOwnerUsage(
       claudeTarget,
       codexTarget,
       refreshAntigravity,
+      refreshSub2Api,
       refreshGlm
     ]
   )

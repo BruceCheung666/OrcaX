@@ -42,6 +42,13 @@ const DEEPSEEK_CREDENTIALS_CHANNELS = [
   'deepseekCredentials:clearApiKey'
 ] as const
 
+const SUB2API_ACCOUNT_CHANNELS = [
+  'sub2apiAccounts:list',
+  'sub2apiAccounts:test',
+  'sub2apiAccounts:save',
+  'sub2apiAccounts:remove'
+] as const
+
 const GROK_ACCOUNT_CHANNELS = ['grokAccounts:getStatus'] as const
 
 const CURSOR_ACCOUNT_CHANNELS = ['cursorAccounts:getStatus'] as const
@@ -90,6 +97,11 @@ export function registerLazyAccountAndDiagnosticIpcHandlers(rateLimits: RateLimi
   registerLazyIpcHandleGroup(DEEPSEEK_CREDENTIALS_CHANNELS, async (ipc) => {
     const { registerDeepSeekCredentialsHandlers } = await import('../accounts/deepseek-credentials')
     registerDeepSeekCredentialsHandlers(rateLimits, ipc)
+  })
+
+  registerLazyIpcHandleGroup(SUB2API_ACCOUNT_CHANNELS, async (ipc) => {
+    const { registerSub2ApiAccounts } = await import('../accounts/sub2api-accounts')
+    registerSub2ApiAccounts(rateLimits, ipc)
   })
 
   registerLazyIpcHandleGroup(GROK_ACCOUNT_CHANNELS, async (ipc) => {

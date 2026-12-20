@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
 import type { ImageSourcePropType } from 'react-native'
-import { Terminal } from 'lucide-react-native'
+import { Gauge, Terminal } from 'lucide-react-native'
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg'
 import { radii } from '../../theme/mobile-theme'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
@@ -116,6 +116,9 @@ export function MobileAgentIcon({ agentId, size = 16 }: { agentId: string; size?
   // Usage providers without an agent of their own (Other agents rows key icons by provider id).
   if (agentId === 'opencode-go') {
     return <OpenCodeGoIcon size={size} />
+  }
+  if (agentId === 'sub2api') {
+    return <Gauge size={size} color={colors.textPrimary} />
   }
   if (agentId === 'minimax') {
     return <MiniMaxIcon size={size} />

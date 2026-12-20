@@ -2,6 +2,7 @@ import { Gauge, RefreshCw } from 'lucide-react-native'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Animated as ScrollAnimated, Pressable, Text, View } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
+import { Sub2ApiUsageRows } from '../../accounts/usage/Sub2ApiUsageRows'
 import { ProviderBalanceRows } from '../../accounts/usage/ProviderBalanceRows'
 import { UsageStatusNote } from '../../accounts/usage/UsageStatusNote'
 import { hasRenderableUsage } from '../../accounts/usage/usage-selectors'
@@ -354,6 +355,9 @@ function UsageCard(props: {
             reducedMotion={props.reducedMotion}
           />
         ))}
+        {card.limits?.sub2apiAccounts?.length ? (
+          <Sub2ApiUsageRows accounts={card.limits.sub2apiAccounts} now={props.now} />
+        ) : null}
         {windows.length === 0 && card.limits?.prepaidBalance ? (
           <ProviderBalanceRows balance={card.limits.prepaidBalance} />
         ) : null}

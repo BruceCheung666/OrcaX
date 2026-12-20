@@ -1,4 +1,5 @@
 import type { ProviderRateLimits, UsageRateLimitMetadata } from '../rate-limits/rate-limit-types'
+import { sub2ApiFailureLabel } from '../display/sub2api-display'
 import { getProviderDisplayName } from '../display/usage-provider-windows'
 import { describeOwnerNotSetUp, getOwnerNotSetUpLabel } from './owner-not-set-up-copy'
 import {
@@ -202,9 +203,11 @@ export function getProviderUsageErrorMessage(
   p: UsageStatusCopySource,
   t: UsageCopyTranslate
 ): string {
-  const fallback = t('auto.components.status.bar.tooltip.2c35eca8d4', 'Unable to fetch usage')
+  if (p.provider === 'sub2api' && p.usageMetadata?.failureKind === 'keychain-unavailable') {
+    return sub2ApiFailureLabel('storage', t)
+  }
   if (!p.error) {
-    return fallback
+    return t('auto.components.status.bar.tooltip.2c35eca8d4', 'Unable to fetch usage')
   }
   // Why rebuilt here: the cached error keeps the language it was resolved in.
   if (p.usageMetadata?.ownerNotSetUp) {

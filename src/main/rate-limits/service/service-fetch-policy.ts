@@ -161,6 +161,12 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceLiveUs
     provider: ActiveRateLimitProvider,
     limits: ProviderRateLimits | null
   ): boolean {
+    if (provider === 'sub2api') {
+      return (
+        limits?.usageMetadata?.failureKind === 'missing-credentials' ||
+        this.isRetryAfterActive(limits)
+      )
+    }
     return (provider === 'claude' || provider === 'antigravity') && this.isRetryAfterActive(limits)
   }
 

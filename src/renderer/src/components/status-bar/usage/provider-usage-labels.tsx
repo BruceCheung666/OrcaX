@@ -12,6 +12,7 @@ import {
   getUsageWindowSections,
   type UsageWindowSection
 } from '../../../../../shared/agent-usage/display/usage-provider-windows'
+import { Gauge } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { ClaudeIcon, MiniMaxIcon, OpenAIIcon, OpenCodeGoIcon } from '../accounts/provider-icons'
 import { translate } from '@/i18n/i18n'
@@ -85,6 +86,9 @@ export function ProviderIcon({
   }
   if (provider === 'minimax') {
     return <MiniMaxIcon size={size} />
+  }
+  if (provider === 'sub2api') {
+    return <Gauge size={size} />
   }
   if (provider === 'deepseek') {
     return <AgentIcon agent="dsh" size={size} />

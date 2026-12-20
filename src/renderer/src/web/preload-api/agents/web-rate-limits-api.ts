@@ -228,6 +228,7 @@ export function createRateLimitsApi(): NonNullable<Partial<PreloadApi>['rateLimi
     refreshCopilot: () => readRateLimits(true, 'copilot'),
     refreshOpenCodeGo: () => readRateLimits(true, 'opencode-go'),
     refreshZcode: () => readRateLimits(true, 'zcode'),
+    refreshSub2Api: () => readRateLimits(true, 'sub2api'),
     refreshDeepSeek: () => readRateLimits(true, 'deepseek'),
     refreshAntigravity: () => readRateLimits(true, 'antigravity'),
     // Why: the server's snapshot is its own fetch target, never a WSL distro's, so fail closed (#42644).

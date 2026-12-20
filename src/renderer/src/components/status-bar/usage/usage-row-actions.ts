@@ -25,6 +25,7 @@ const REFRESHABLE_PROVIDERS: ReadonlySet<ProviderId> = new Set([
   'opencode-go',
   'zcode',
   'deepseek',
+  'sub2api',
   'grok'
 ])
 
@@ -92,6 +93,16 @@ export function needsUsageRefresh(p: ProviderRateLimits, now: number): boolean {
     p.status === 'unavailable'
   ) {
     return false
+  }
+  if (
+    p.sub2apiAccounts?.some(
+      (row) =>
+        row.failure ||
+        row.usage?.status === 'exhausted' ||
+        row.usage?.limits.some((limit) => limit.resetsAt !== null && limit.resetsAt <= now)
+    )
+  ) {
+    return true
   }
   const hasStaleWindow = getUsageWindowSections(p).some(({ window }) => {
     if (!window) {

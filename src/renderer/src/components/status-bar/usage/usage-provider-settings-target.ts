@@ -29,6 +29,8 @@ export function getUsageProviderAccountsSectionId(
       return null
     case 'zcode':
       return 'accounts-zcode'
+    case 'sub2api':
+      return 'accounts-sub2api'
     case 'deepseek':
       return 'accounts-deepseek'
   }

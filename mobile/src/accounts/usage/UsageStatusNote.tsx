@@ -55,7 +55,7 @@ export function UsageStatusNote({
       </Text>
     )
   }
-  if (!limits.error) {
+  if (!limits.error || limits.sub2apiAccounts?.length) {
     return null
   }
   // An unavailable provider shows its own reason, translated when the catalog knows it, as on desktop.

@@ -1,4 +1,4 @@
-import { Activity, Blocks, GitCommitHorizontal, Plug, Server } from 'lucide-react'
+import { Activity, Blocks, Gauge, GitCommitHorizontal, Plug, Server } from 'lucide-react'
 import React from 'react'
 import {
   DropdownMenu,
@@ -210,6 +210,16 @@ export function StatusBarVisibilityMenu({
         >
           <AgentIcon agent="dsh" size={14} />
           {t('auto.components.status.bar.StatusBar.deepseekUsageMenu', 'DeepSeek Balance')}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem
+          checked={statusBarItems.includes('sub2api')}
+          onCheckedChange={() => {
+            recordFeatureInteraction('usage-tracking')
+            toggleStatusBarItem('sub2api')
+          }}
+        >
+          <Gauge className="size-3.5" />
+          {t('sub2api.title', 'Sub2API usage')}
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={statusBarItems.includes('ssh')}

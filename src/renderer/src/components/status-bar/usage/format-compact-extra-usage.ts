@@ -1,3 +1,4 @@
+import { sub2ApiSummary } from '../../../../../shared/agent-usage/display/sub2api-display'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { formatCurrencyAmount } from '../../../../../shared/agent-usage/display/currency-format'
 import {
@@ -35,6 +36,9 @@ export function formatCompactExtraUsage(
 
 /** The balance a chip with no usage window shows (e.g. OpenCode Zen); the chip text and its title both use it. */
 export function formatBalanceOnlyLabel(p: ProviderRateLimits, t: Translate): string {
+  if (p.sub2apiAccounts?.length) {
+    return sub2ApiSummary(p.sub2apiAccounts, t)
+  }
   return p.prepaidBalance
     ? formatPrepaidBalanceSummary(p.prepaidBalance)
     : formatCompactExtraUsage(p.extraUsage, t)

@@ -9,12 +9,14 @@ import { getAccountsDeepSeekBalanceRowSearchEntry } from './accounts-deepseek-se
 import {
   getAccountsCursorSearchEntries,
   getAccountsDeepSeekSearchEntries,
+  getAccountsSub2ApiSearchEntries,
   getAccountsMiniMaxSearchEntries,
   getAccountsZcodePlanSearchEntries
 } from './accounts-search'
 import { CopilotAccountsSection } from './providers/CopilotAccountsSection'
 import { CursorAccountsSection } from './providers/CursorAccountsSection'
 import { RemoteCliUsageAccountsSection } from './providers/RemoteCliUsageAccountsSection'
+import { Sub2ApiAccountsSection } from './usage/Sub2ApiAccountsSection'
 import { DeepSeekAccountsSection } from './usage/DeepSeekAccountsSection'
 import { MiniMaxAccountsSection } from './usage/MiniMaxAccountsSection'
 import { ZcodePlanAccountsSection } from './usage/ZcodePlanAccountsSection'
@@ -124,6 +126,21 @@ export function renderAccountsUsageSections(options: {
           host={usageCredentialHost}
           hostNamed={usageCredentialHostNamed}
           usageSettings={usageHostSettings}
+        />
+      </SettingsSearchScope>
+    ) : null,
+    matchesSettingsSearch(searchQuery, getAccountsSub2ApiSearchEntries()) ? (
+      <SettingsSearchScope
+        key={`sub2api:${accountOwnerKey}`}
+        entries={getAccountsSub2ApiSearchEntries()}
+      >
+        <Sub2ApiAccountsSection
+          limits={
+            isRemoteAccountScope && !isWebClientLocation()
+              ? (remoteCliUsage?.rateLimits?.sub2api ?? null)
+              : undefined
+          }
+          readOnly={isRemoteAccountScope || isWebClientLocation()}
         />
       </SettingsSearchScope>
     ) : null,

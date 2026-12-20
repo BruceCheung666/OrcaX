@@ -72,6 +72,7 @@ export function wslOwnerRateLimits(
   return createEmptyRateLimitState({
     // Only fail closed for providers actually set up on this desktop; unconfigured ones stay absent.
     ...mapProviders(notShown),
+    sub2api: local.sub2api,
     // Why: this desktop owns the distro's accounts, and a GLM plan key saved here is not tied to a runtime.
     ...(local.zcodePlanApiKeyConfigured
       ? { zcode: local.zcode, zcodePlanApiKeyConfigured: true }

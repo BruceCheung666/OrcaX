@@ -1,3 +1,4 @@
+import { Sub2ApiReadingDetails } from './Sub2ApiUsage'
 import { antigravityChatBillingSource } from '@/components/provider-accounts/antigravity-chat-billing-words'
 import type {
   ProviderRateLimits,
@@ -270,6 +271,11 @@ export function ProviderPanel({
         />
       ) : null}
 
+      {p.sub2apiAccounts?.map((reading) => (
+        <div key={reading.id} className="border-b border-border/70 pb-3 last:border-0 last:pb-0">
+          <Sub2ApiReadingDetails reading={reading} display={usagePercentageDisplay} showName />
+        </div>
+      ))}
       {p.prepaidBalance ? (
         <PrepaidBalanceDetails
           balance={p.prepaidBalance}
@@ -279,7 +285,7 @@ export function ProviderPanel({
         />
       ) : null}
 
-      {p.error ? (
+      {p.error && !p.sub2apiAccounts?.length ? (
         <ProviderUsageErrorMessage
           label={
             p.provider === 'deepseek' && p.usageMetadata?.failureKind === 'stale-token'

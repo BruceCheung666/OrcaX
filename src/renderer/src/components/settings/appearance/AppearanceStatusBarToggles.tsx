@@ -34,6 +34,7 @@ function recordStatusBarToggleInteraction(
     id === 'cursor' ||
     id === 'zcode' ||
     id === 'muse' ||
+    id === 'sub2api' ||
     id === 'deepseek'
   ) {
     recordFeatureInteraction('usage-tracking')

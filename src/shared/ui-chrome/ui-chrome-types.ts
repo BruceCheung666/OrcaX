@@ -70,6 +70,7 @@ export type StatusBarItem =
   | 'zcode'
   | 'muse'
   | 'deepseek'
+  | 'sub2api'
   | 'ssh'
   | 'resource-usage'
   | 'ports'

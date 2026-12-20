@@ -1,3 +1,4 @@
+import type { Sub2ApiAccountsApi } from '../shared/agent-accounts/usage-credentials/sub2api-accounts'
 import type {
   AntigravityAccountsApi,
   ClaudeAccountsApi,
@@ -191,6 +192,7 @@ export type PreloadApi = {
   minimaxCredentials: MinimaxCredentialsApi
   zcodePlanCredentials: ZcodePlanCredentialsApi
   deepseekCredentials: DeepSeekCredentialsApi
+  sub2apiAccounts?: Sub2ApiAccountsApi
   grokAccounts: GrokAccountsApi
   cursorAccounts: CursorAccountsApi
   copilotAccounts: CopilotAccountsApi
