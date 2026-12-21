@@ -2,23 +2,22 @@ import type { OpenInMainWindowRequest } from '../../../../shared/window-ownershi
 import { openBotAutomation, openBotAutomations } from '@/components/bots/bot-automation-open'
 import { isSettingsNavigationTarget } from '@/components/settings/navigation/settings-navigation-types'
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 
 function applyMainWindowViewRequest(request: OpenInMainWindowRequest): void {
-  const store = useAppStore.getState()
   switch (request.view) {
     case 'settings':
       if (
         request.settingsTarget !== undefined &&
         isSettingsNavigationTarget(request.settingsTarget)
       ) {
-        store.openSettingsTarget(request.settingsTarget)
+        appStoreActions.openSettingsTarget(request.settingsTarget)
       }
-      store.openSettingsPage()
-      return
+      appStoreActions.openSettingsPage()
+      break
     case 'tasks':
-      store.openTaskPage()
-      return
+      appStoreActions.openTaskPage()
+      break
     case 'automations':
       if (request.automationRunNavigation) {
         openBotAutomation(
@@ -29,23 +28,26 @@ function applyMainWindowViewRequest(request: OpenInMainWindowRequest): void {
       } else if (request.automationBotFilter) {
         openBotAutomations(request.automationBotFilter)
       } else {
-        store.openAutomationsPage()
+        appStoreActions.openAutomationsPage()
       }
-      return
+      break
     case 'skills':
-      store.openSkillsPage()
-      return
+      appStoreActions.openSkillsPage()
+      break
     case 'mobile':
-      store.openMobilePage()
-      return
+      appStoreActions.openMobilePage()
+      break
     case 'plugins':
-      store.openPluginsPage()
-      return
+      appStoreActions.openPluginsPage()
+      break
     case 'activity':
-      store.openActivityPage()
-      return
+      appStoreActions.openActivityPage()
+      break
+    case 'artifacts':
+      // Older clients can still request the retired artifacts page.
+      break
     case 'app-update':
-      store.setUpdateCardCollapsed(false)
+      appStoreActions.setUpdateCardCollapsed(false)
   }
 }
 

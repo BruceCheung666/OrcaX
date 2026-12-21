@@ -67,6 +67,8 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   skill: '--skill <name>         Bundled skill to act on; repeat for several',
   'max-elements': '--max-elements <n>    Show at most n elements of the accessibility tree',
   mode: '--mode <mode>          Mode such as edit, diff, or both',
+  'codex-provider':
+    '--codex-provider <id-or-name>  Select a third-party Codex provider by ID or unique name',
   model: '--model <id>          Provider model id for a new agent launch',
   effort: '--effort <level>      Reasoning effort for the selected model',
   'mouse-button': '--mouse-button <btn>   Mouse button: left, right, or middle',

@@ -1084,6 +1084,7 @@
     "orchestration.taskList",
     "orchestration.taskUpdate",
     "orchestration.workerAbandon",
+    "orchestration.workerCodexProviders",
     "orchestration.workerList",
     "orchestration.workerRead",
     "orchestration.workerRelease",

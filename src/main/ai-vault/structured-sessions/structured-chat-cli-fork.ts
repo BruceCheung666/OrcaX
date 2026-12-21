@@ -1,7 +1,8 @@
 import { assertCodexHistoryResume } from '../discovery/codex-provider-history'
 import {
   accountCodexProviderFields,
-  agentSessionAccountHomesEqual
+  agentSessionAccountHomesEqual,
+  isLegacyAgentSessionAccountHome
 } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { pinnedCodexProviderId } from '../../../shared/agent-launch/startup/codex-provider-destination'
 import { stat } from 'node:fs/promises'
@@ -12,7 +13,6 @@ import {
   agentForksConversations,
   agentForksThroughChat
 } from '../../../shared/agent-launch/startup/agent-resume-argv'
-import { isLegacyAgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { agentSessionProviderHandleChainHead } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { pendingAgentSessionRewindFork } from '../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import type {
