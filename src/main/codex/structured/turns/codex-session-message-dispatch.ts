@@ -14,22 +14,26 @@ export async function dispatchCodexSessionMessage(
   sessions: ReadonlyMap<string, CodexSession>,
   deps: CodexStructuredSessionAdapterDeps
 ): ReturnType<SessionAdapter['dispatch']> {
+  let providerDefaultEffort: ((model?: string) => string | undefined) | undefined
   if (session.codexProviderId) {
-    requireChatCodexProvider(
+    const provider = requireChatCodexProvider(
       deps.codexProviderSettings,
       session.codexProviderId,
       input.executionOptions?.model ?? session.options.get('model') ?? session.reportedOptions.model
     )
+    providerDefaultEffort = (model) =>
+      provider.modelCapabilities?.find((row) => row.id === (model ?? provider.model))?.defaultEffort
   }
   session.dispatchPending = true
   try {
+    const prepared = await messageOptions.prepareCodexMessageDispatch(
+      session,
+      input,
+      () => sessions.get(input.sessionId) === session
+    )
     const outcome = await dispatchCodexTurn(
       session,
-      await messageOptions.prepareCodexMessageDispatch(
-        session,
-        input,
-        () => sessions.get(input.sessionId) === session
-      ),
+      { ...prepared, providerDefaultEffort },
       deps.requestTimeoutMs
     )
     deps.onEvent?.({

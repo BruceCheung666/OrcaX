@@ -24,7 +24,10 @@ import { readCodexTurnId } from '../../app-server/codex-structured-thread-facts'
 import { codexRunningOrOpeningTurn, codexStopTarget } from './codex-structured-turn-open-wait'
 import { codexDispatchRejection } from './codex-structured-turn-end-settlement'
 
-type TargetedTurnInput = CodexTurnInput & { liveTurnId?: string }
+type TargetedTurnInput = CodexTurnInput & {
+  liveTurnId?: string
+  providerDefaultEffort?: (model?: string) => string | undefined
+}
 
 /** false means correlation capacity refused the send before writing; null turnId means an unnamed answer. */
 export async function startCodexTurn(
@@ -104,18 +107,18 @@ export async function startCodexTurn(
         host.options.set(key, value)
       }
     }
-    requested = {
-      interactionMode: 'default',
-      ...compileCodexMessageOptions(
-        captureCodexMessageCompilerInputs(host),
-        input.turnOptions ?? Object.fromEntries(host.options)
-      )
-    }
+    const compiled = compileCodexMessageOptions(
+      captureCodexMessageCompilerInputs(host),
+      input.turnOptions ?? Object.fromEntries(host.options)
+    )
+    const model = compiled.model ?? previousApplied?.model ?? host.reportedOptions?.model
+    const effort = compiled.effort ?? input.providerDefaultEffort?.(model)
+    requested = { interactionMode: 'default', ...compiled, ...(effort ? { effort } : {}) }
     const { interactionMode, ...nativeOptions } = requested
     const collaborationMode = {
       mode: interactionMode,
       settings: {
-        model: nativeOptions.model ?? previousApplied?.model ?? host.reportedOptions?.model,
+        model,
         reasoning_effort:
           nativeOptions.effort ?? previousApplied?.effort ?? host.reportedOptions?.effort ?? null,
         developer_instructions: null
