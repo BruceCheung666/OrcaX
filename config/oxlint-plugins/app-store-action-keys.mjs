@@ -141,6 +141,7 @@ const ACTION_KEY_LIST = [
   'refreshNativeDetectedAgents refreshOpenCodeGoRateLimits refreshOpenCodeUsage',
   'refreshPreflightStatus refreshProviderUsage refreshRateLimits refreshRemoteDetectedAgents',
   'refreshRemoteServerUpdates refreshRuntimeDetectedAgents refreshRuntimeEnvironmentStatus',
+  'refreshSub2ApiRateLimits',
   'refreshWorkspaceCleanupLocalEvidence refreshWorkspaceSpace refreshZcodeRateLimits',
   'registerAgentLaunchConfig regressContextualTour rekeyOpenFilesForPathChange',
   'releaseKeptEditorBuffers reloadKeybindings reloadOpenCheckRunDetailsTab',

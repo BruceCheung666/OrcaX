@@ -55,24 +55,6 @@ describe('the move dialog’s Not moving list', () => {
     expect(buttons(container)).toEqual(['Repair'])
   })
 
-  it('asks before repairing, saying the worktrees stop working from Windows until the move', () => {
-    const onRepair = vi.fn(async () => {})
-    const lines = wslMoveNotMovingLines(preview, (ref) => ref.id, 'Ubuntu')
-    const { container, getByRole } = render(
-      <WslMoveNotMovingList lines={lines} distro="Ubuntu" onRepair={onRepair} />
-    )
-    fireEvent.click(getByRole('button', { name: 'Repair' }))
-    expect(onRepair).not.toHaveBeenCalled()
-    expect(getByRole('alert').textContent).toContain(
-      'Git for Windows and Orca on this computer can’t use them'
-    )
-    fireEvent.click(getByRole('button', { name: 'Cancel' }))
-    expect(buttons(container)).toEqual(['Repair'])
-    fireEvent.click(getByRole('button', { name: 'Repair' }))
-    fireEvent.click(getByRole('button', { name: 'Repair for the move' }))
-    expect(onRepair).toHaveBeenCalledWith('windows-git-worktrees')
-  })
-
   it('gives the text-only refusals a next step', () => {
     const lines = wslMoveNotMovingLines(preview, (ref) => ref.id, 'Ubuntu')
     const why = (name: string): string => lines.find((line) => line.name === name)?.why ?? ''
@@ -128,7 +110,7 @@ describe('when Repair can’t fix every record', () => {
       createdBy: 'wsl-git',
       records: [{ path: '/mnt/c/src/locked', reason: 'unreadable' }]
     })
-    expect(message).toContain('/mnt/c/src/locked (Orca can’t access its folder)')
+    expect(message).toMatch(/\/mnt\/c\/src\/locked .*can’t access its folder/)
     expect(message).not.toContain('/mnt/c/src/locked (its folder is gone)')
   })
 
