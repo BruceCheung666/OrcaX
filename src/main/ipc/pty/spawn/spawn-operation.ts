@@ -171,6 +171,10 @@ export async function runPtySpawn<State extends PtySpawnOperationState>(
     if (outcome.kind !== 'registration-exited') {
       adapter.onCommitted?.()
     }
+    if (outcome.kind === 'committed' && !ctx.result.isReattach) {
+      ctx.pluginMcp?.commit(ctx.result.id)
+      ctx.pluginMcp = undefined
+    }
     return outcome
   }
   const acquire = async (
@@ -272,6 +276,7 @@ export async function runPtySpawn<State extends PtySpawnOperationState>(
     rejectPaneSpawnReservation(ctx.paneSpawnReservationKey, ctx.paneSpawnReservation, error)
     throw error
   } finally {
+    ctx.pluginMcp?.dispose()
     cancelRegistration(ctx)
     ctx.releaseWorktreeSpawn?.()
     ctx.finishTerminalInstall()

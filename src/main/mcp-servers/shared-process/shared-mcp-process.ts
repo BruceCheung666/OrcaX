@@ -81,7 +81,8 @@ export class SharedMcpProcess {
     private readonly onStopped: (process: SharedMcpProcess) => void,
     private readonly spawn: (
       spec: PipedProcessSpec
-    ) => ChildProcessWithoutNullStreams = spawnProcess
+    ) => ChildProcessWithoutNullStreams = spawnProcess,
+    private readonly privateLaunch = false
   ) {
     this.client.fallbackNotificationHandler = async (notification) => {
       // List changes and log lines go to every agent using it, a log line only to those whose
@@ -206,9 +207,10 @@ export class SharedMcpProcess {
       })
       this.process = child
       this.exited = new Promise((resolve) => child.once('close', () => resolve()))
-      logChildStderr(this.name, child)
+      logChildStderr(this.privateLaunch ? null : this.name, child)
       child.once('error', (error) => {
-        console.warn(`[mcp-servers] ${this.name}'s shared process failed to start`, error)
+        const message = `[mcp-servers] ${this.name}'s shared process failed to start`
+        console.warn(message, this.privateLaunch ? error.name : error)
       })
       child.once('exit', (code, signal) => {
         // Its stdout ending usually stops it just before this; that wasn't Orca's request.

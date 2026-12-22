@@ -68,6 +68,8 @@ export type SharedMcpProcessRequest = {
 
 /** Where the server comes from and how its launch is built: the host list and the login shell. */
 type Deps = {
+  /** The child's stderr and startup diagnostics may contain a launch credential. */
+  privateLaunch?: boolean
   servers: (folder: string) => Promise<ReadonlyMap<string, McpCommandServer>>
   prepare: (server: McpCommandServer) => Promise<SharedMcpLaunch>
 }
@@ -195,7 +197,12 @@ export class SharedMcpProcesses {
         // replaced (its command changed) failed nothing, so it can't hide that start's failure.
         const latest = this.running.get(key)
         if (!this.failed.has(key) && (latest === undefined || latest === process)) {
-          console.warn(`[mcp-servers] ${server.name}'s shared process couldn’t start`, error.reason)
+          if (!this.deps.privateLaunch) {
+            console.warn(
+              `[mcp-servers] ${server.name}'s shared process couldn’t start`,
+              error.reason
+            )
+          }
           this.recordFailedStart(key, fingerprint)
         }
       }
@@ -276,7 +283,9 @@ export class SharedMcpProcesses {
             this.exiting.delete(key)
           }
         })
-      }
+      },
+      undefined,
+      this.deps.privateLaunch
     )
     this.running.set(key, process)
     return process

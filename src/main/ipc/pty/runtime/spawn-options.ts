@@ -57,6 +57,7 @@ export async function buildRuntimePtySpawnOptions(
   ctx.spawnIdentityPaneKey = ctx.materializedPaneKey ?? ctx.metadataPaneKey
   const launch = await assemblePtySpawnLaunchOptions({
     args,
+    pluginMcp: ctx.pluginMcp,
     env: ctx.env,
     envToDelete: deletions.envToDelete,
     launchCommand: ctx.launchCommand,

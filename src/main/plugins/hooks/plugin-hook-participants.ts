@@ -19,8 +19,11 @@ import { pluginApprovedRevision } from '../workers/worker-admission/plugin-resid
 /** The event path's context (enabled, approved, not being removed; worker start; logs). */
 export type PluginHookHostContext = Pick<
   PluginEventDeliveryContext,
-  'plugins' | 'isRuntimeApproved' | 'ensureWorker' | 'logWarning'
-> & { isEnabled: () => boolean }
+  'plugins' | 'isRuntimeApproved' | 'logWarning'
+> & {
+  isEnabled: () => boolean
+  ensureWorker: (plugin: ValidDiscoveredPlugin) => Promise<Pick<PluginWorkerHandle, 'runHook'>>
+}
 
 /** Plugins Orca waits on for `event`: installed ones by key (stable on every platform), then
  *  development folders in the order they were added. */
@@ -60,11 +63,11 @@ function isSamePluginStillEnabled(
 export function createPluginHookRunner(context: PluginHookHostContext): PluginHookRunner {
   return {
     wants: (event) => context.isEnabled() && pluginHookParticipants(event, context).length > 0,
-    run: (event, payload): Promise<PluginHookChainOutcome> => {
+    run: (event, payload, isolateChange): Promise<PluginHookChainOutcome> => {
       const participants = new Map(
         pluginHookParticipants(event, context).map((plugin) => [plugin.pluginKey, plugin])
       )
-      const workers = new Map<string, PluginWorkerHandle>()
+      const workers = new Map<string, Pick<PluginWorkerHandle, 'runHook'>>()
       return runPluginHookChain({
         event,
         payload,
@@ -94,6 +97,12 @@ export function createPluginHookRunner(context: PluginHookHostContext): PluginHo
           }
           return decision
         },
+        isolateChange: isolateChange
+          ? (pluginKey, change) => {
+              const plugin = participants.get(pluginKey)!
+              isolateChange(plugin, change, () => isSamePluginStillEnabled(plugin, context))
+            }
+          : undefined,
         log: (pluginKey, line) => context.logWarning(pluginKey)(line),
         now: () => performance.now(),
         failsClosed: (pluginKey) =>

@@ -1,3 +1,4 @@
+import type { IsolatedPluginMcp } from '../../../mcp-servers/terminal/isolated-plugin-mcp'
 import type { PtyCellSize } from '../../../../shared/terminal/pty/pty-cell-size'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
@@ -8,6 +9,7 @@ import type { applyAgentWorkspaceTrustToSpawn } from '../../../agent-launch/trus
 type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
 
 export type PtySpawnLaunchOptionsInput = {
+  pluginMcp?: IsolatedPluginMcp
   args: {
     cols: number
     rows: number

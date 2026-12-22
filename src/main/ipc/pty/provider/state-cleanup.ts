@@ -1,3 +1,4 @@
+import { forgetIsolatedPluginMcp } from '../../../mcp-servers/terminal/isolated-plugin-mcp'
 import { advertisedUrlWatcher } from '../../../ports/advertised-url-watcher'
 import { unregisterPty } from '../../../memory/pty-registry'
 import { forgetCodexPaneAccount } from '../../../codex/configuration/homes/codex-pane-account-registry'
@@ -50,6 +51,7 @@ export function clearProviderPtyState(
       (opts.exitProven && agentHookServer.settleTerminalPaneSleep(paneKey, id, incarnationId)))
   )
   if (!opts.preserveAgentSessionOwners) {
+    forgetIsolatedPluginMcp(id)
     agentSessionOwners.release(id)
     // Persisted launch-account identity survives reconnectable disconnects, but real teardown must prevent reuse.
     forgetCodexPaneAccount(id)

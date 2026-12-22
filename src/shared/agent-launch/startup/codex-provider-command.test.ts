@@ -73,6 +73,8 @@ describe('Third-party Codex terminal isolation', () => {
         [agent]: {
           LANG: 'en_GB',
           PRIVATE_AUTH: 'secret-example',
+          TRACKER_MCP_KEY: 'previous-launch-example',
+          ORCAX_CODEX_PROVIDER_MCP_TOKEN: 'previous-relay-example',
           OPENAI_API_KEY: 'official-example',
           ORCAX_CODEX_PROVIDER_API_KEY: 'transient-example'
         }

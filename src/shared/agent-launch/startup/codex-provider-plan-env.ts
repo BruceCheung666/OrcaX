@@ -1,7 +1,8 @@
 import type { CodexProvidersSettings } from '../../agent-accounts/codex/codex-providers'
 
 // A launch recipe can leave the host. Credential lookup belongs at the final process boundary.
-const PRIVATE_ENV = /^(?:OPENAI_|AZURE_OPENAI_|CHATGPT_|CODEX_|ORCAX?_CODEX_)|(?:^|_)API_KEY$/i
+const PRIVATE_ENV =
+  /^(?:OPENAI_|AZURE_OPENAI_|CHATGPT_|CODEX_|ORCAX?_CODEX_)|(?:^|_)(?:API|MCP)_KEY$/i
 
 export function codexProviderPlanEnv(
   input: Record<string, string>,
