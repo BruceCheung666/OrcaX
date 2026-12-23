@@ -1,3 +1,4 @@
+import { freeBotToolName } from '../../../../shared/bot-tools'
 import { CodexProviderTerminalError } from '../../../../shared/agent-launch/startup/codex-provider-terminal-errors'
 import { delimiter, isAbsolute, resolve } from 'node:path'
 import { runProcess } from '@orca/process-host'
@@ -22,6 +23,9 @@ import { resolveCodexProviderExecutable } from '../../../codex-cli/codex-provide
 import { resolveSafePtyDefaultCwd } from '../../../providers/working-directory/default-cwd'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
 import type { PtySpawnLaunchOptionsInput } from './spawn-launch-options-input'
+
+// Already excluded from Codex child shells by ORCAX_CODEX_PROVIDER_*.
+const MCP_RELAY_TOKEN = 'ORCAX_CODEX_PROVIDER_MCP_TOKEN'
 
 const EXECUTION_ENV =
   /^(?:PATH|NODE_OPTIONS|NODE_PATH|NODE_EXTRA_CA_CERTS|LD_.*|DYLD_.*|BASH_FUNC_.*|BASH_ENV|ENV|COMSPEC|PATHEXT|ORCA_SEQUENCED_.*)$/i
@@ -53,6 +57,7 @@ export function bindCodexProviderProcess(
   input: Pick<
     PtySpawnLaunchOptionsInput,
     | 'args'
+    | 'pluginMcp'
     | 'env'
     | 'getSettings'
     | 'preAdoptedStablePane'
@@ -159,6 +164,24 @@ export function bindCodexProviderProcess(
       }
       if (help.stdout.includes('--no-daemon')) {
         argv.push('--no-daemon')
+      }
+    }
+    // Add only host-created relay URLs after command validation and the executable probe.
+    // Never let a project table contribute a command, headers or environment to this server.
+    const reserved = prepared.reservedMcpNames
+    if (input.pluginMcp && reserved && input.cwd && resolve(input.cwd) === resolve(workspace)) {
+      const mcp = await input.pluginMcp.prepare(THIRD_PARTY_CODEX, args.worktreeId, workspace)
+      if (mcp) {
+        const taken = new Set(reserved)
+        for (const server of mcp.servers) {
+          const name = freeBotToolName(server.name, taken)
+          taken.add(name)
+          prepared.args.push(
+            '-c',
+            `mcp_servers.${name}={url=${JSON.stringify(server.url)},bearer_token_env_var="${MCP_RELAY_TOKEN}"}`
+          )
+        }
+        env[MCP_RELAY_TOKEN] = mcp.token
       }
     }
     binding()

@@ -108,7 +108,9 @@ export async function runPtyIpcSpawn(
         }
         if (!ctx.earlyStablePaneOwner) {
           const planned = ctx.args.command
-          ctx.args = await applyAgentLaunchPluginHook(ctx.args, deps.runtime, deps.getSettings)
+          const launch = await applyAgentLaunchPluginHook(ctx.args, deps.runtime, deps.getSettings)
+          ctx.args = launch.args
+          ctx.pluginMcp = launch.pluginMcp
           // A plugin's own command may not apply the planned options.
           if (ctx.args.command !== planned) {
             ctx.launchSessionOptions = undefined

@@ -123,13 +123,11 @@ async function providerConfig(
     ...settings,
     ...[...isolatedFeatures].map(([key, value]) => [`features.${key}`, value])
   ]
-  const args = [
-    ...overrides.flatMap(([key, value]) => ['-c', `${key}=${value}`]),
-    ...(await providerWorkspaceArgs(workspace, name))
-  ]
+  const project = await providerWorkspaceArgs(workspace, name)
+  const args = [...overrides.flatMap(([key, value]) => ['-c', `${key}=${value}`]), ...project.args]
   settings.set('model', JSON.stringify(provider.model))
   settings.set('check_for_update_on_startup', 'false')
-  return { settings, args }
+  return { settings, args, reservedMcpNames: project.reservedMcpNames }
 }
 
 export async function prepareProviderHome(
@@ -141,7 +139,12 @@ export async function prepareProviderHome(
   const path = join(home, 'config.toml')
   return runExclusivelyForCodexTrustConfig(path, async () => {
     await checkHooks(home)
-    const { settings, args } = await providerConfig(home, provider, url, workspace)
+    const { settings, args, reservedMcpNames } = await providerConfig(
+      home,
+      provider,
+      url,
+      workspace
+    )
     const previous = (await readProviderFile(path, 2 * 1024 * 1024))?.toString('utf8') ?? null
     const content = upsertTopLevelSettingsInContent(previous ?? '', settings)
     const next = upsertTableSettingsInContent(content, 'features', isolatedFeatures)
@@ -150,7 +153,7 @@ export async function prepareProviderHome(
       throw new CodexProviderError('configChanged')
     }
     const userHome = await prepareProviderSharing(home, provider)
-    return { home, userHome, args }
+    return { home, userHome, args, reservedMcpNames }
   })
 }
 

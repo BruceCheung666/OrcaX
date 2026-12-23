@@ -29,6 +29,7 @@ export async function buildPtyIpcSpawnOptions(
   ctx.combinedEnvToDelete = deletions.envToDelete
   const launch = await assemblePtySpawnLaunchOptions({
     args,
+    pluginMcp: ctx.pluginMcp,
     env: deletions.env,
     envToDelete: ctx.combinedEnvToDelete,
     launchCommand: ctx.launchCommand,

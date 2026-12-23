@@ -58,7 +58,7 @@ export async function bindCodexProvidersSettings(
 const INHERITED_PROVIDER_ENV =
   /^(?:OPENAI_|AZURE_OPENAI_|CHATGPT_|CODEX_|ORCAX?_CODEX_|AGENTS_HOME$|BASH_ENV$|BASH_FUNC_|ENV$|ZDOTDIR$|XDG_(?:CONFIG|DATA|STATE|CACHE)_HOME$|HOME$|USERPROFILE$|NO_PROXY$|NODE_(?:OPTIONS|PATH)$|BUN_OPTIONS$|LD_PRELOAD$|DYLD_INSERT_LIBRARIES$|ORCA_AGENT_HOOK_ROOT$)/i
 const CREDENTIAL_ENV =
-  /(?:^|_)API_KEY$|^(?:OPENAI|AZURE_OPENAI|CHATGPT|CODEX|ORCAX?_CODEX|CLAUDE|ANTHROPIC|GEMINI|OPENROUTER|DEEPSEEK|MISTRAL|GROQ|XAI)_.*(?:TOKEN|SECRET|PASSWORD|KEY)$/i
+  /(?:^|_)(?:API|MCP)_KEY$|^(?:OPENAI|AZURE_OPENAI|CHATGPT|CODEX|ORCAX?_CODEX|CLAUDE|ANTHROPIC|GEMINI|OPENROUTER|DEEPSEEK|MISTRAL|GROQ|XAI)_.*(?:TOKEN|SECRET|PASSWORD|KEY)$/i
 
 function isolatedEnvironment(
   input: NodeJS.ProcessEnv,
@@ -130,6 +130,7 @@ export async function prepareCodexProviderLaunch(
   env: Record<string, string>
   envToDelete: string[]
   args: string[]
+  reservedMcpNames: ReadonlySet<string> | null
   provider: CodexProvider
 }> {
   const provider = isCodexProviderId(id) && resolveCodexProvider(settings, id)
@@ -145,11 +146,16 @@ export async function prepareCodexProviderLaunch(
   }
   return withProviderKey(provider, env, { launch: true }, async (baseUrl, key) => {
     const url = await providerRelayUrl(provider.id)
-    const { home, userHome, args } = await prepareProviderHome(provider, url, workspace)
+    const { home, userHome, args, reservedMcpNames } = await prepareProviderHome(
+      provider,
+      url,
+      workspace
+    )
     const token = await issueProviderAccess(provider, baseUrl, key)
     return {
       home,
       args,
+      reservedMcpNames,
       provider,
       ...isolatedEnvironment(env, settings, home, userHome, key, token)
     }

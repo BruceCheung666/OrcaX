@@ -1,3 +1,4 @@
+import { IsolatedPluginMcp } from '../../../mcp-servers/terminal/isolated-plugin-mcp'
 import type { CodexProvidersSettings } from '../../../../shared/agent-accounts/codex/codex-providers'
 import { codexProviderPlanEnv } from '../../../../shared/agent-launch/startup/codex-provider-plan-env'
 import { CodexProviderTerminalError } from '../../../../shared/agent-launch/startup/codex-provider-terminal-errors'
@@ -35,7 +36,7 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
   args: Args,
   runtime: { ensureStructuredAgentSessionHost(): Promise<void> } | undefined,
   getSettings?: () => CodexProvidersSettings | undefined
-): Promise<Args> {
+): Promise<{ args: Args; pluginMcp?: IsolatedPluginMcp }> {
   const { launchAgent, command } = args
   const codexProviderId = pinnedCodexProviderId(
     launchAgent,
@@ -67,15 +68,20 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
     args.resumeProviderSession !== undefined ||
     !pluginHookWanted('agent.launch.before')
   ) {
-    return args
+    return { args }
   }
   // A teammate's own workspace is the kind of the Home it runs in; the hook runner names it so.
   const kind = args.worktreeId
     ? workspaceKindForWorktreeId(physicalWorkspaceOf(args.worktreeId))
     : null
+  const pluginMcp = codexProviderId
+    ? new IsolatedPluginMcp(launchAgent, args.worktreeId)
+    : undefined
+  const schema = PLUGIN_HOOK_SPECS['agent.launch.before'].payload
+  let override = false
   const decided = await runPluginHook(
     'agent.launch.before',
-    PLUGIN_HOOK_SPECS['agent.launch.before'].payload,
+    schema,
     {
       agent: launchAgent,
       workspaceId: kind && kind !== 'floating' ? (args.worktreeId ?? null) : null,
@@ -83,9 +89,20 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
       ...(args.preAllocatedHandle ? { terminalId: args.preAllocatedHandle } : {}),
       command,
       env: {}
-    }
+    },
+    pluginMcp
+      ? (plugin, payload, isCurrent) => {
+          const change = schema.parse(payload)
+          if (change.command !== command || !pluginMcp.capture(plugin, change.env, isCurrent)) {
+            override = true
+          }
+        }
+      : undefined
   )
-  if (codexProviderId && (decided.command !== command || Object.keys(decided.env).length)) {
+  if (
+    codexProviderId &&
+    (override || decided.command !== command || Object.keys(decided.env).length)
+  ) {
     throw new CodexProviderTerminalError('pluginOverride')
   }
   if (decided.command !== command) {
@@ -101,5 +118,5 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
     // wsl.exe imports only the variables WSLENV names.
     addWslEnvKeys(env, addedKeys)
   }
-  return { ...args, command: decided.command, ...(env ? { env } : {}) }
+  return { args: { ...args, command: decided.command, ...(env ? { env } : {}) }, pluginMcp }
 }

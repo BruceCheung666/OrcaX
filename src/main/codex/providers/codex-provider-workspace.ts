@@ -43,7 +43,7 @@ export function hasExternalProviderSettings(config: Record<string, unknown>): bo
 async function readLayer(
   folder: string,
   provider: string,
-  disabled: Set<string>
+  disabled: Map<string, 'url' | 'command'>
 ): Promise<boolean> {
   const dir = join(folder, '.codex')
   const entry = await providerEntry(dir)
@@ -76,11 +76,14 @@ async function readLayer(
     if (!isRecord(config.mcp_servers)) {
       return false
     }
-    for (const name of Object.keys(config.mcp_servers)) {
-      if (!/^[a-z0-9_-]{1,100}$/i.test(name) || disabled.size >= 100) {
+    for (const [name, server] of Object.entries(config.mcp_servers)) {
+      if (!/^[a-z0-9_-]{1,100}$/i.test(name) || disabled.size >= 100 || !isRecord(server)) {
         return false
       }
-      disabled.add(name)
+      // Layers are read from the launch directory outwards. Keep the closest definition.
+      if (!disabled.has(name)) {
+        disabled.set(name, Object.hasOwn(server, 'url') ? 'url' : 'command')
+      }
     }
   }
   return true
@@ -90,8 +93,8 @@ async function readLayer(
 export async function providerWorkspaceArgs(
   workspace: string | undefined,
   provider: string
-): Promise<string[]> {
-  const disabled = new Set<string>()
+): Promise<{ args: string[]; reservedMcpNames: ReadonlySet<string> | null }> {
+  const disabled = new Map<string, 'url' | 'command'>()
   if (workspace !== undefined) {
     if (!isAbsolute(workspace) || workspace.includes('\0')) {
       throw new CodexProviderError('invalidWorkspace')
@@ -99,11 +102,15 @@ export async function providerWorkspaceArgs(
     try {
       for (const folder of await workspaceLayers(workspace)) {
         if (!(await readLayer(folder, provider, disabled))) {
-          return [
-            '-c',
-            'project_root_markers=[]',
-            ...(await codexProjectConfigIsolationArgs(workspace))
-          ]
+          // No safe list of project-owned names. Do not merge private MCP entries here.
+          return {
+            args: [
+              '-c',
+              'project_root_markers=[]',
+              ...(await codexProjectConfigIsolationArgs(workspace))
+            ],
+            reservedMcpNames: null
+          }
         }
       }
     } catch {
@@ -111,6 +118,11 @@ export async function providerWorkspaceArgs(
       throw new CodexProviderError('unsafeConfig')
     }
   }
-  const entries = [...disabled].map((name) => `${name}={enabled=false}`)
-  return ['-c', `mcp_servers={${entries.join(',')}}`]
+  // For an untrusted worktree Codex skips the project layer, then rejects a bare
+  // enabled=false entry as missing a transport. Keep only its kind, never its destination.
+  const entries = [...disabled].map(([name, kind]) => `${name}={${kind}="",enabled=false}`)
+  return {
+    args: ['-c', `mcp_servers={${entries.join(',')}}`],
+    reservedMcpNames: new Set(disabled.keys())
+  }
 }
