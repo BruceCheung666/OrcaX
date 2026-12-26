@@ -65,58 +65,57 @@ export function SkillLibraryDialog({
       setError(String(error))
     }
   }
-  const submit = async () => {
+  const applyAction = async () => {
+    if (removing) {
+      await callRuntimeRpc(target, 'skills.libraryRemove', {
+        id: action.entry.id,
+        revision: action.entry.revision
+      })
+    } else if (!preview) {
+      const candidates = await callRuntimeRpc<LibraryCandidate[]>(
+        target,
+        'skills.libraryPreview',
+        { source, updateId: entry?.id },
+        { timeoutMs: 120000 }
+      )
+      if (!candidates.length) {
+        setError(t('skillLibrary.noSkills', 'No matching SKILL.md files found.'))
+        return
+      }
+      setPreview(candidates)
+      setSelected(
+        candidates.filter((item) =>
+          entry
+            ? item.previous?.id === entry.id
+            : !item.previous && candidates.filter((other) => item.name === other.name).length === 1
+        )
+      )
+      return
+    } else {
+      const input: LibraryImport = {
+        source,
+        commit: preview[0]?.commit,
+        choices: selected.map((item) => ({
+          name: item.name,
+          digest: item.digest,
+          relativePath: item.relativePath,
+          previousRevision: item.previous?.revision
+        }))
+      }
+      await callRuntimeRpc(target, 'skills.libraryImport', input, { timeoutMs: 120000 })
+    }
+    skillsChanged()
+    onDone()
+  }
+  const submit = () => {
     if (busy) {
       return
     }
     setBusy(true)
     setError(undefined)
-    try {
-      if (removing) {
-        await callRuntimeRpc(target, 'skills.libraryRemove', {
-          id: action.entry.id,
-          revision: action.entry.revision
-        })
-      } else if (!preview) {
-        const candidates = await callRuntimeRpc<LibraryCandidate[]>(
-          target,
-          'skills.libraryPreview',
-          { source, updateId: entry?.id },
-          { timeoutMs: 120000 }
-        )
-        if (!candidates.length) {
-          throw new Error(t('skillLibrary.noSkills', 'No matching SKILL.md files found.'))
-        }
-        setPreview(candidates)
-        setSelected(
-          candidates.filter((item) =>
-            entry
-              ? item.previous?.id === entry.id
-              : !item.previous &&
-                candidates.filter((other) => item.name === other.name).length === 1
-          )
-        )
-        return
-      } else {
-        const input: LibraryImport = {
-          source,
-          commit: preview[0]?.commit,
-          choices: selected.map((item) => ({
-            name: item.name,
-            digest: item.digest,
-            relativePath: item.relativePath,
-            previousRevision: item.previous?.revision
-          }))
-        }
-        await callRuntimeRpc(target, 'skills.libraryImport', input, { timeoutMs: 120000 })
-      }
-      skillsChanged()
-      onDone()
-    } catch (error) {
-      setError(error instanceof Error ? error.message : String(error))
-    } finally {
-      setBusy(false)
-    }
+    void applyAction()
+      .catch((error) => setError(error instanceof Error ? error.message : String(error)))
+      .finally(() => setBusy(false))
   }
   const title = removing
     ? t('skillLibrary.removeTitle', 'Remove {{name}}?', { name: action.entry.name })
@@ -177,7 +176,7 @@ export function SkillLibraryDialog({
                   {t('skillLibrary.folder', 'Folder')}
                 </TabsTrigger>
                 <TabsTrigger disabled={busy} value="git">
-                  Git
+                  {t('skillLibrary.git', 'Git')}
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -257,7 +256,9 @@ export function SkillLibraryDialog({
                   </span>
                 </label>
                 <details className="pl-7 text-xs text-muted-foreground">
-                  <summary className="cursor-pointer">SKILL.md</summary>
+                  <summary className="cursor-pointer">
+                    {t('skillLibrary.filename', 'SKILL.md')}
+                  </summary>
                   <pre className="scrollbar-sleek my-1 max-h-48 select-text overflow-auto rounded-md bg-muted p-2 text-xs whitespace-pre-wrap wrap-anywhere">
                     {item.markdown}
                   </pre>
@@ -300,7 +301,7 @@ export function SkillLibraryDialog({
           <Button
             variant={removing ? 'destructive' : 'default'}
             disabled={busy || !source.location.trim() || (!!preview && selected.length === 0)}
-            onClick={() => void submit()}
+            onClick={submit}
           >
             {busy && <Loader2 className="animate-spin" />}
             {removing

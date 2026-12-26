@@ -1,6 +1,7 @@
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import { THIRD_PARTY_CODEX } from '../../../shared/agent-launch/catalog/agent-destination'
+import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -115,7 +116,7 @@ async function clearRetiredViews(directory: string): Promise<void> {
     try {
       process.kill(Number(match[1]), 0)
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ESRCH') {
+      if (errnoCodeOrUnknown(error) === 'ESRCH') {
         await rm(join(directory, item.name), { recursive: true, force: true })
       }
     }

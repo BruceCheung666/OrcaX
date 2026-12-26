@@ -28,6 +28,7 @@ import {
   UserCog
 } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
+import { searchKeywordTranslator } from '../search/settings-search-keywords'
 
 export function buildCapabilitySettingsSections(
   {
@@ -41,6 +42,7 @@ export function buildCapabilitySettingsSections(
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
+  const translateSearchKeyword = searchKeywordTranslator(t)
   return [
     {
       id: 'agents',
@@ -73,7 +75,12 @@ export function buildCapabilitySettingsSections(
         {
           title: t('skillLibrary.title', 'OrcaX skill library'),
           description: t('skillLibrary.automatic', 'Automatically available'),
-          keywords: ['skill', 'SKILL.md', 'Git', t('skillLibrary.import', 'Import skills')]
+          keywords: [
+            ...translateSearchKeyword('skillLibrary.keyword', 'skill'),
+            t('skillLibrary.filename', 'SKILL.md'),
+            t('skillLibrary.git', 'Git'),
+            t('skillLibrary.import', 'Import skills')
+          ]
         }
       ],
       group: 'capabilities'

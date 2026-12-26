@@ -1,23 +1,27 @@
 import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
+import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { LibraryEntry, LibraryIds } from '../../../shared/skills/library/skill-library'
 import { getProjectHostSetupWorktreeMeta } from '../../../shared/project/host-setup/project-host-setup-lookup'
 import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
+import { durableWriteTempPath, writeFileDurable } from '../../filesystem/durable-file-write'
 import {
   acquireSkillInstallLock,
   skillInstallLockPath
 } from '../transaction-state/skill-install-lock'
 
-const schema = z.strictObject({
-  version: z.literal(1),
-  entries: z.array(LibraryEntry).max(512),
-  defaults: z.record(z.string(), LibraryIds),
-  workspaces: z.record(z.string(), LibraryIds)
-})
+const schema = lazyZodSchema(() =>
+  z.strictObject({
+    version: z.literal(1),
+    entries: z.array(LibraryEntry).max(512),
+    defaults: z.record(z.string(), LibraryIds),
+    workspaces: z.record(z.string(), LibraryIds)
+  })
+)
 export type LibraryState = z.infer<typeof schema>
 type Storage = Pick<RuntimeStore, 'getProfileStorageDirectory' | 'getProjectHostSetups'>
 
@@ -38,7 +42,7 @@ export async function readLibrary(root: string): Promise<LibraryState> {
   try {
     return schema.parse(JSON.parse(await readFile(join(root, 'library.json'), 'utf8')))
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+    if (errnoCodeOrUnknown(error) !== 'ENOENT') {
       throw error
     }
     return { version: 1, entries: [], defaults: {}, workspaces: {} }
@@ -55,7 +59,12 @@ export async function changeLibrary(
   try {
     const state = await readLibrary(root)
     apply(state)
-    writeFileAtomically(path, JSON.stringify(schema.parse(state)), { mode: 0o600 })
+    await writeFileDurable(
+      durableWriteTempPath(path),
+      path,
+      JSON.stringify(schema.parse(state)),
+      0o600
+    )
   } finally {
     await release().catch((error) => console.warn('[skill-library] Lock release failed', error))
   }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useSettingsHostCapability } from '../../host-scope/use-settings-host-capability'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -33,6 +33,7 @@ export function useSkillLibrary(target: RuntimeClientTarget | null, scope: Libra
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState<string>()
   const key = JSON.stringify([target, scope])
+  const currentRequest = useEffectEvent(() => ({ target, scope }))
   const view = support === 'supported' && result?.key === key ? result.view : undefined
   const reload = () => {
     setFailure(undefined)
@@ -45,7 +46,10 @@ export function useSkillLibrary(target: RuntimeClientTarget | null, scope: Libra
     if (support !== 'supported') {
       return
     }
-    const [host, request] = JSON.parse(key) as [RuntimeClientTarget, LibraryScope]
+    const { target: host, scope: request } = currentRequest()
+    if (!host) {
+      return
+    }
     const controller = new AbortController()
     void callRuntimeRpc<LibraryView>(host, 'skills.libraryList', request, {
       signal: controller.signal,
@@ -69,22 +73,26 @@ export function useSkillLibrary(target: RuntimeClientTarget | null, scope: Libra
     }
     setSaving(true)
     setFailure(undefined)
-    try {
-      await callRuntimeRpc(target, 'skills.librarySelect', { scope, ids, previous: view.selected })
-      setResult({
-        key,
-        view: { ...view, selected: ids, defaults: scope.kind === 'workspace' ? view.defaults : ids }
+    return callRuntimeRpc(target, 'skills.librarySelect', { scope, ids, previous: view.selected })
+      .then(() => {
+        setResult({
+          key,
+          view: {
+            ...view,
+            selected: ids,
+            defaults: scope.kind === 'workspace' ? view.defaults : ids
+          }
+        })
+        if (scope.kind === 'workspace') {
+          skillsChanged()
+        }
+        return true
       })
-      if (scope.kind === 'workspace') {
-        skillsChanged()
-      }
-      return true
-    } catch (error) {
-      setFailure(String(error))
-      return false
-    } finally {
-      setSaving(false)
-    }
+      .catch((error) => {
+        setFailure(String(error))
+        return false
+      })
+      .finally(() => setSaving(false))
   }
   const error = !target
     ? t('skillLibrary.unsupportedHost', 'Skills require a local or paired OrcaX host.')
