@@ -20,6 +20,7 @@ import {
   Bot,
   BrushCleaning,
   Mic,
+  BookOpen,
   MousePointerClick,
   Network,
   Plug,
@@ -58,6 +59,23 @@ export function buildCapabilitySettingsSections(
         includeCodexTerminalServerIsolation: !isWebClient,
         includeAgentCacheTimerDuration: promptCacheTimerEnabled
       }),
+      group: 'capabilities'
+    },
+    {
+      id: 'skill-library',
+      title: t('skillLibrary.skills', 'Skills'),
+      description: t(
+        'skillLibrary.intro',
+        'Choose which skills to use in each workspace from project settings or the workspace menu.'
+      ),
+      icon: BookOpen,
+      searchEntries: [
+        {
+          title: t('skillLibrary.title', 'OrcaX skill library'),
+          description: t('skillLibrary.automatic', 'Automatically available'),
+          keywords: ['skill', 'SKILL.md', 'Git', t('skillLibrary.import', 'Import skills')]
+        }
+      ],
       group: 'capabilities'
     },
     ...(mcpServersAvailable

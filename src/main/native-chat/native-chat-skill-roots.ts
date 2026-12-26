@@ -24,12 +24,10 @@ export type LinkedSkillProject = {
   skills: readonly LinkedProjectSkill[]
 }
 
-/** A bot chat's linked skills: the bot's one folder of links to every linked project's admitted
- *  skills (skills/ for plugin-folder agents and Codex, .claude/skills for Claude as an added
- *  directory), which Orca keeps current so a running Claude or Codex picks changes up; null for a
- *  chat that isn't a bot's. */
+/** A chat keeps its library snapshot. A bot's linked projects can change while it runs. */
 export type LinkedSkills = {
-  root: (NativeChatSkillRoot & { linksOut: true }) | null
+  root: NativeChatSkillRoot | null
+  library?: true
   projects: readonly LinkedSkillProject[]
 }
 

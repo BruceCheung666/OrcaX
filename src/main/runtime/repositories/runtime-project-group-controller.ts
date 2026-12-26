@@ -1,3 +1,5 @@
+import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
+import { initializeWorkspaceSkills } from '../../skills/library/library-store'
 import type {
   RuntimeProjectGroupDependencies,
   FolderWorkspaceUpdates
@@ -212,6 +214,9 @@ export class RuntimeProjectGroupController {
     input.onWorkspaceCreated?.(`folder:${workspace.id}`)
     this.deps.notifyReposChanged()
     try {
+      if (isRepoOnCatalogHost(group) && isRepoOnCatalogHost(workspace)) {
+        await initializeWorkspaceSkills(store, group.id, workspace.id, input.librarySkillIds)
+      }
       return (
         (await this.deps.finishFolderCreation?.(input, group, workspace)) ?? {
           folderWorkspace: workspace

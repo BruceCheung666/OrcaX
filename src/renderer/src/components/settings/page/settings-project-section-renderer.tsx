@@ -1,3 +1,5 @@
+import { SkillSettings } from '../skills/library/SkillSettings'
+import { skillLibraryTarget } from '../skills/library/use-skill-library'
 import { ProjectGroupHooksSection } from '../repository/hooks/ProjectGroupHooksSection'
 import { RepoIconGlyph } from '../../repo/repo-icon'
 import { projectGroupHookOwner } from '../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
@@ -72,7 +74,15 @@ export function renderProjectSettingsSections(
             searchEntries={navigation.getSectionSearchEntries(id)}
           >
             {view.isSectionMounted(id) ? (
-              <ProjectGroupHooksSection key={owner.id} group={group} />
+              <div className="space-y-8">
+                <ProjectGroupHooksSection key={owner.id} group={group} />
+                {!group.connectionId && (
+                  <SkillSettings
+                    target={skillLibraryTarget(getRepoExecutionHostId(group))}
+                    scope={{ kind: 'group', groupId: group.id }}
+                  />
+                )}
+              </div>
             ) : null}
           </SettingsSection>
         )

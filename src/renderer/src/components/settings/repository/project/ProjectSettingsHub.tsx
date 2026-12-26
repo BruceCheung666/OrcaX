@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   FolderGit2,
   GitBranch,
   GitFork,
@@ -27,6 +28,7 @@ export type ProjectSettingsSubpage =
   | 'worktrees'
   | 'hosts'
   | 'agents'
+  | 'skills'
   | 'mcp'
   | 'source-control'
 
@@ -47,6 +49,9 @@ export function resolveProjectSubPage(
   }
   if (sectionId.endsWith('-icon')) {
     return 'general'
+  }
+  if (sectionId.includes('skills')) {
+    return 'skills'
   }
   if (sectionId.includes('mcp')) {
     return 'mcp'
@@ -70,6 +75,8 @@ export function getProjectSubPageTitle(subpage: ProjectSettingsSubpage, t: Trans
       return t('settings.project.hub.hosts', 'Hosts & runtime')
     case 'agents':
       return t('settings.project.hub.agents', 'Agent trust & browser')
+    case 'skills':
+      return t('skillLibrary.skills', 'Skills')
     case 'mcp':
       return t('settings.project.hub.mcp', 'MCP servers')
     case 'source-control':
@@ -180,6 +187,15 @@ export function ProjectSettingsHub({
               onClick={() => onOpenSubpage('secrets')}
             />
           ) : null}
+          <SettingsNavigationRow
+            icon={<BookOpen className="size-4" />}
+            title={t('skillLibrary.skills', 'Skills')}
+            description={t(
+              'skillLibrary.projectRow',
+              'View available skills and set defaults for new workspaces'
+            )}
+            onClick={() => onOpenSubpage('skills')}
+          />
           <SettingsNavigationRow
             icon={<Plug className="size-4" />}
             title={t('settings.project.hub.mcp', 'MCP servers')}

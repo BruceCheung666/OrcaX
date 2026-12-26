@@ -25,6 +25,8 @@ import { RepositoryFormatterSection } from '../RepositoryFormatterSection'
 import { RepositoryWindowsRuntimeSection } from '../runtime/RepositoryWindowsRuntimeSection'
 import { RepositoryAgentTrustSection } from '../RepositoryAgentTrustSection'
 import { RepositoryBrowserProfileSection } from '../RepositoryBrowserProfileSection'
+import { SkillSettings } from '../../skills/library/SkillSettings'
+import { skillLibraryTarget } from '../../skills/library/use-skill-library'
 import { RepositoryMcpSection } from '../mcp/RepositoryMcpSection'
 import { RepositoryForkSyncSection } from '../source-control/RepositoryForkSyncSection'
 import { RepositoryCodeCommitSection } from '../source-control/RepositoryCodeCommitSection'
@@ -241,6 +243,15 @@ export function ProjectSettingsSubpageView(
             forceVisible
           />
         </SettingsGroup>
+      )
+      break
+    case 'skills':
+      content = (
+        <SkillSettings
+          key={JSON.stringify([selectedHostId, repo.id])}
+          target={repo.connectionId ? null : skillLibraryTarget(selectedHostId)}
+          scope={{ kind: 'project', repoId: repo.id }}
+        />
       )
       break
     case 'mcp':

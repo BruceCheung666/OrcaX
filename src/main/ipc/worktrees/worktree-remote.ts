@@ -1,3 +1,4 @@
+import { initializeWorkspaceSkills } from '../../skills/library/library-store'
 import { runDesktopCodexSetup } from './create/codex-workspace-setup'
 import {
   CODEX_SETUP_FAILED,
@@ -1936,9 +1937,10 @@ async function performLocalWorktreeCreate(
   const now = Date.now()
   // Review head SHA/ref seeds creation; Source Control comparison uses the review target branch.
   const metadataBaseRef = args.compareBaseRef ?? remoteTrackingBase?.ref ?? baseBranch
+  const instanceId = randomUUID()
   const metaUpdates: Partial<WorktreeMeta> & WorktreeMetaCreateMutation = {
     // Path IDs can be reused after external deletion; rotate instance identity to reject stale lineage.
-    instanceId: randomUUID(),
+    instanceId,
     replaceExisting: true,
     ...(args.comment ? { comment: args.comment } : {}),
     ...(store.getProjectHostSetups
@@ -2011,19 +2013,24 @@ async function performLocalWorktreeCreate(
     ...(args.workspaceStatus !== undefined ? { workspaceStatus: args.workspaceStatus } : {})
   }
   let worktree: Worktree
+  let skillsInitialized = false
   try {
+    await initializeWorkspaceSkills(store, repo, instanceId, args.librarySkillIds)
+    skillsInitialized = true
     const persisted = timing.timeSync('persist_metadata', () => {
       const meta = store.setWorktreeMeta(hostWorktreeTargetForRepo(worktreeId, repo), metaUpdates)
       return { worktree: mergeWorktree(repo.id, created, meta) }
     })
     worktree = persisted.worktree
   } catch (error) {
-    if (materializedTaskFolder) {
+    if (materializedTaskFolder || !skillsInitialized) {
       await removeWorktree(repo.path, created.path, true, {
         ...localWorktreeGitOptions,
         deleteBranch: !checkoutExistingBranch,
         forceBranchDelete: !checkoutExistingBranch
       }).catch(() => undefined)
+    }
+    if (materializedTaskFolder) {
       await cleanupCompanionMembersForWorktree({
         taskFolderRoot: materializedTaskFolder.taskFolderRoot,
         members: materializedTaskFolder.members,

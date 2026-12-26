@@ -11,6 +11,8 @@ export function sourceKindLabel(kind: SkillSourceKind, t: Translate = translate)
       return t('auto.components.skills.sourceKind.workspace', 'Workspace')
     case 'bundled':
       return t('auto.components.skills.sourceKind.bundled', 'Bundled')
+    case 'library':
+      return t('skillLibrary.title', 'OrcaX skill library')
     case 'plugin':
       return t('auto.components.skills.sourceKind.plugin', 'Plugin')
   }

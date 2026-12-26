@@ -11,7 +11,7 @@ import {
 
 const skillProviders = z.array(z.enum(['codex', 'claude', 'agent-skills']))
 
-const skillSourceKind = z.enum(['home', 'repo', 'bundled', 'plugin'])
+const skillSourceKind = z.enum(['home', 'repo', 'bundled', 'plugin', 'library'])
 
 const compactSkillRowSchema = z.looseObject({
   name: z.string(),

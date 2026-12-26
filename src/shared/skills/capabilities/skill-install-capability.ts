@@ -34,7 +34,9 @@ export const SKILL_DISCOVER_WORKSPACE_CAPABILITY = 'skills.discover-workspace.v1
 /** skills.discover supports agent-filtered compact replies and afterSnapshotId revalidation. */
 export const SKILL_DISCOVER_COMPACT_CAPABILITY = 'skills.discover-compact.v1' as const
 
+export const SKILL_LIBRARY_CAPABILITY = 'skills.library.v1' as const
 export const SKILL_RUNTIME_CAPABILITIES = [
+  SKILL_LIBRARY_CAPABILITY,
   SKILL_INSTALL_CAPABILITY,
   SKILL_BUNDLE_INSTALL_CAPABILITY,
   SKILL_INSTALL_CANCEL_CAPABILITY,

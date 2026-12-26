@@ -43,6 +43,7 @@ const SETTINGS_NAV_TARGETS = [
   'experimental',
   'plugins',
   'agents',
+  'skill-library',
   'mcp-servers',
   'orchestration',
   'session-history',

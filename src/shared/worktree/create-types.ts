@@ -108,6 +108,7 @@ export type CreateWorktreeArgs = {
   memberBaseBranches?: Record<string, string>
   workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
+  librarySkillIds?: string[]
   /** Source Control compare target when it differs from the checkout start point. */
   compareBaseRef?: string
   /** Existing local branches may contain slashes that the filesystem-safe worktree name cannot. */

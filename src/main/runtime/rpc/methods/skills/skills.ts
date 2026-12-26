@@ -1,3 +1,4 @@
+import { SKILL_LIBRARY_METHODS } from './skill-library-methods'
 import { defineMethod } from '../../core'
 import { resolveDiscoveryTarget } from './skills-discovery-target'
 import type { z } from 'zod'
@@ -77,6 +78,7 @@ function skillDeleteDependencies(
 }
 
 export const SKILL_METHODS = [
+  ...SKILL_LIBRARY_METHODS,
   defineMethod({
     name: 'skills.discover',
     permission: 'workspace',
@@ -91,10 +93,32 @@ export const SKILL_METHODS = [
           }),
           runtime.botLinkedSkillsFolderOfHome(params.worktreeId)
         )
-        return discoverSkillsOnTarget(resolvedTarget, runtime.listRepos(), {
+        const discovered = await discoverSkillsOnTarget(resolvedTarget, runtime.listRepos(), {
           providerRootOverrides: await runtime.resolveSkillDiscoveryProviderRoots(resolvedTarget),
           refresh: params.refresh === true
         })
+        if (
+          params.includeLibrary &&
+          params.agent &&
+          params.worktreeId &&
+          !params.names &&
+          !params.sourceKinds &&
+          resolvedTarget.kind === 'native-host' &&
+          !resolvedTarget.linkedSkillsFolder
+        ) {
+          const { pickerLibrarySkills } = await import('../../../../skills/library/library-chat')
+          const skills = await pickerLibrarySkills(
+            runtime.requireStore(),
+            params.worktreeId,
+            params.agent,
+            discovered,
+            params.sessionId
+          ).catch(() => [])
+          if (skills.length) {
+            return { ...discovered, skills: [...discovered.skills, ...skills] }
+          }
+        }
+        return discovered
       }, params.sourceKinds)
       if (params.compact === true) {
         const [{ resolveReplySnapshot }, { compactSkillDiscoveryReply }] = await Promise.all([

@@ -73,7 +73,7 @@ export function codexAtRestSkillRoots(deps: AtRestDiscoveryDeps) {
     ])
     return codexSkillRoots({
       ...(visuals ? { visualsSkillsRoot: visuals.skillsRoot } : {}),
-      ...(linked.root && linked.projects.length > 0
+      ...(linked.root && (linked.projects.length > 0 || linked.library)
         ? { linkedSkillsRoot: linked.root.skillsRoot }
         : {})
     })
@@ -98,6 +98,10 @@ export function acpAtRestCommandCatalog(
       resolveLaunchEnv: deps.resolveAgentLaunchEnv,
       resolveCommandSettings: deps.resolveAgentCommandSettings,
       dataDirectory: deps.stateDirectory,
+      resolveLibrarySkill: async (record) => {
+        const linked = await linkedSkills(deps, record)
+        return linked.library ? linked.root : null
+      },
       resolveVisualsSkill: () =>
         deps.nativeChatVisuals && deps.nativeChatVisuals.isEnabled?.() !== false
           ? resolveNativeChatVisualsSkillLocation()

@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
+import { INSTALLED_AGENT_SKILLS_CHANGED_EVENT } from '@/hooks/skills/discovery/installed-agent-skills-change-event'
 import { useShallow } from '@/store/shallow'
 import { useAppStore } from '../../../../store/index'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
@@ -77,19 +78,30 @@ export function useNativeChatSkills(
   agent: AgentType,
   terminalTabId: string,
   enabled = false,
-  launchWorktreeId?: string
+  launchWorktreeId?: string,
+  sessionId?: string
 ): NativeChatSkillDiscovery {
   // Closed is the common state, so the tab-map subscription only runs while the picker is open.
   const inputs = useAppStore(
     useShallow(enabled ? selectNativeChatSkillStateInputs : selectNoSkillStateInputs)
   )
-  const resolvedContext = useMemo(
-    () =>
-      inputs
-        ? resolveNativeChatSkillDiscoveryContext(inputs, terminalTabId, launchWorktreeId)
-        : null,
-    [inputs, terminalTabId, launchWorktreeId]
-  )
+  const resolvedContext = useMemo(() => {
+    const context = inputs
+      ? resolveNativeChatSkillDiscoveryContext(inputs, terminalTabId, launchWorktreeId)
+      : null
+    return context
+      ? {
+          ...context,
+          key: JSON.stringify([context.key, context.discoveryTarget.worktreeId, agent, sessionId]),
+          discoveryTarget: {
+            ...context.discoveryTarget,
+            includeLibrary: true,
+            agent,
+            ...(sessionId ? { sessionId } : {})
+          }
+        }
+      : null
+  }, [inputs, terminalTabId, launchWorktreeId, agent, sessionId])
   const contextKey = resolvedContext?.key ?? null
   const executionHostKind = resolvedContext?.executionHostKind ?? null
   const contextRef = useRef(resolvedContext)
@@ -240,6 +252,13 @@ export function useNativeChatSkills(
     setErrorState(null)
     setRetryGeneration((generation) => generation + 1)
   }, [paneDiscoveryCache])
+  useEffect(() => {
+    if (!activeContextKey) {
+      return
+    }
+    window.addEventListener(INSTALLED_AGENT_SKILLS_CHANGED_EVENT, retry)
+    return () => window.removeEventListener(INSTALLED_AGENT_SKILLS_CHANGED_EVENT, retry)
+  }, [activeContextKey, retry])
   return useMemo(
     () => ({
       status: effectiveState.status,

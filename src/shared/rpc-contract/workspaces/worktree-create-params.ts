@@ -1,3 +1,4 @@
+import { LibraryIds } from '../../skills/library/skill-library'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { WorkspaceAttachmentsSchema } from '../../workspace-attachments/workspace-attachment-schema'
@@ -42,6 +43,7 @@ export const WorktreeCreate = lazyZodSchema(() =>
       nameWasGenerated: z.boolean().optional(),
       baseBranch: OptionalString,
       workspacePlan: workspacePlanSchema().optional(),
+      librarySkillIds: LibraryIds.optional(),
       selectedGitMemberIds: z.array(z.string().min(1).max(256)).min(1).max(128).optional(),
       memberBaseBranches: z
         .record(

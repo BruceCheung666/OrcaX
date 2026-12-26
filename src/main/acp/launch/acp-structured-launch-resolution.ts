@@ -165,7 +165,7 @@ export function acpStructuredLaunchPart(
     const visuals = canLoadAcpVisuals(spec, basis) ? await basis.visuals() : null
     const linked = await basis.linkedSkills()
     // Only a folder with skills: these agents read it once, so a later link reaches them as a list.
-    const linkedRoot = linked.projects.length > 0 ? linked.root : null
+    const linkedRoot = linked.projects.length > 0 || linked.library ? linked.root : null
     const roots = [...(visuals ? [visuals.skill] : []), ...(linkedRoot ? [linkedRoot] : [])]
     // PATH may have changed since chat creation; a kept-only reattach never runs the program.
     const versioned = await resolveAcpVersionedSpec(

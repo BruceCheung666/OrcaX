@@ -35,6 +35,8 @@ export function skillSourceKindDeletionEligibility(
     case 'plugin': {
       return blocked('plugin')
     }
+    case 'library':
+      return blocked('unowned')
     case 'home':
     case 'repo': {
       return { deletable: true }

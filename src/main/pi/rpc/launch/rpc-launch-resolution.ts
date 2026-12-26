@@ -204,7 +204,7 @@ export function piRpcLaunchPart(
     const visuals = await basis.visuals()
     const linked = await basis.linkedSkills()
     // Only a folder with skills; Pi loads every SKILL.md under it, links included.
-    const linkedRoot = linked.projects.length > 0 ? linked.root : null
+    const linkedRoot = linked.projects.length > 0 || linked.library ? linked.root : null
     // A bot's own skills too: Pi skips its home's .agents/skills links until the user trusts the
     // folder, and drops a skill it reaches both ways because both resolve to the same file.
     const skillDirs = [

@@ -5,7 +5,7 @@ import {
   AtRestCommandCatalog,
   type AtRestCommandScan
 } from '../../native-chat/agent-session-wire/options/at-rest-command-catalog'
-import { resolveNativeChatVisualsSkillLocation } from '../../native-chat/conversation-files/native-chat-visuals-skill-location'
+import { restingSkillRoots, type AtRestSkillDeps } from './acp-at-rest-skill-roots'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { AgentCliVersionReader } from '../../agent-launch/preflight/agent-cli-version-probe'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
@@ -38,17 +38,17 @@ import {
   type AcpDiscoveryConnection
 } from './acp-session-discovery'
 
-export type AcpAtRestCommandDeps = AcpLaunchInvocationDeps & {
-  resolveWorkspacePath: (workspaceId: string) => Promise<string>
-  probeVersion?: AgentCliVersionReader
-  connect?: (
-    launch: ProviderProcessLaunch,
-    options: AcpAgentConnectionOptions
-  ) => AcpDiscoveryConnection
-  resolveVisualsSkill?: typeof resolveNativeChatVisualsSkillLocation
-  logger?: StructuredAgentSessionLogger
-  isWindowsProcessStartTimeAvailable?: () => boolean
-}
+export type AcpAtRestCommandDeps = AcpLaunchInvocationDeps &
+  AtRestSkillDeps & {
+    resolveWorkspacePath: (workspaceId: string) => Promise<string>
+    probeVersion?: AgentCliVersionReader
+    connect?: (
+      launch: ProviderProcessLaunch,
+      options: AcpAgentConnectionOptions
+    ) => AcpDiscoveryConnection
+    logger?: StructuredAgentSessionLogger
+    isWindowsProcessStartTimeAvailable?: () => boolean
+  }
 
 export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
   private readonly drain: () => Promise<void>
@@ -169,18 +169,15 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               answer({ commands: undefined, fromAgent: false })
               return
             }
-            const location = launchSpec.skillRoots
-              ? await awaitAcpDiscovery(
-                  (deps.resolveVisualsSkill ?? resolveNativeChatVisualsSkillLocation)(),
-                  signal
-                )
-              : null
+            const roots = launchSpec.skillRoots
+              ? await awaitAcpDiscovery(restingSkillRoots(deps, record), signal)
+              : []
             check()
             const skill =
-              location && launchSpec.skillRoots
+              roots.length && launchSpec.skillRoots
                 ? await awaitAcpDiscovery(
                     launchSpec.skillRoots({
-                      roots: [location],
+                      roots,
                       version: version.version,
                       env: launch.env
                     }),

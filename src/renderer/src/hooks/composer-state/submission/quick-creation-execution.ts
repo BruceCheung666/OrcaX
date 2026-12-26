@@ -73,8 +73,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       const target =
         selectedWorkspaceTarget.status === 'ready' ? selectedWorkspaceTarget.target : null
       const activeProjectId = workspaceRunContext?.projectId ?? target?.projectId ?? null
-      const { memberBaseBranches, selectedGitMemberIds, workspacePlan } =
-        memberDraft ?? getComposerMemberDraft(activeProjectId)
+      const selection = memberDraft ?? getComposerMemberDraft(activeProjectId)
       const prepared = await prepareQuickSubmit(
         smartGitHubResolution,
         requestedAgent,
@@ -205,9 +204,8 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         displayNameKind: createDisplayName ? (nameIsAutoManaged ? 'generated' : 'user') : undefined,
         selectedRepoIsGit,
         baseBranch: submitBaseBranch,
-        memberBaseBranches,
-        selectedGitMemberIds,
-        workspacePlan,
+        ...selection,
+        librarySkillIds: options?.librarySkillIds,
         compareBaseRef: submitCompareBaseRef,
         setupDecision: effectiveSetupDecision,
         sparseDirectories: selectedRepoIsGit && sparseEnabled ? normalizedSparseDirectories : null,

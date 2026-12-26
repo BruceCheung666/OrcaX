@@ -1,3 +1,4 @@
+import { initializeWorkspaceSkills } from '../../../skills/library/library-store'
 import fs from 'node:fs/promises'
 import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
 import { randomUUID } from 'node:crypto'
@@ -113,11 +114,17 @@ export async function materializeRuntimeLocalWorktree<T>(args: {
     displayNameKind,
     { requestedName: effectiveRequestedName, sanitizedName: effectiveSanitizedName }
   )
+  let skillsInitialized = false
   let meta: ReturnType<RuntimeStore['setWorktreeMeta']>
   try {
+    const instanceId = randomUUID()
+    if (!request.botOwner) {
+      await initializeWorkspaceSkills(store, repo, instanceId, request.librarySkillIds)
+    }
+    skillsInitialized = true
     meta = timing.timeSync('persist_metadata', () =>
       store.setWorktreeMeta(hostWorktreeTargetForRepo(worktreeId, repo), {
-        instanceId: randomUUID(),
+        instanceId,
         replaceExisting: true,
         ...getProjectHostSetupWorktreeMeta(store.getProjectHostSetups?.() ?? [], repo),
         ...(materializedTaskFolder
@@ -197,12 +204,14 @@ export async function materializeRuntimeLocalWorktree<T>(args: {
       })
     )
   } catch (error) {
-    if (materializedTaskFolder) {
+    if (materializedTaskFolder || !skillsInitialized) {
       await removeWorktree(repo.path, created.path, true, {
         ...localWorktreeGitOptions,
         deleteBranch: !checkoutExistingBranch,
         forceBranchDelete: !checkoutExistingBranch
       }).catch(() => undefined)
+    }
+    if (materializedTaskFolder) {
       await cleanupCompanionMembersForWorktree({
         taskFolderRoot: materializedTaskFolder.taskFolderRoot,
         members: materializedTaskFolder.members,

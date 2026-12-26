@@ -27,6 +27,7 @@ export type QuickCreationRequestInput = {
   memberBaseBranches?: Record<string, string>
   workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
+  librarySkillIds?: string[]
   compareBaseRef: string | undefined
   setupDecision: SetupDecision
   sparseDirectories: string[] | null
@@ -65,6 +66,7 @@ export type QuickCreationRequestInput = {
 }
 
 export type QuickSubmitOptions = {
+  librarySkillIds?: string[]
   onLegacyPreparationFailure?: (error: unknown) => void
   setupOnly?: boolean
   launchChoice?: AgentLaunchChoice
@@ -96,6 +98,7 @@ export function buildQuickCreationRequest(
     ...(input.displayNameKind ? { displayNameKind: input.displayNameKind } : {}),
     ...(input.selectedRepoIsGit && input.baseBranch ? { baseBranch: input.baseBranch } : {}),
     ...(input.workspacePlan ? { workspacePlan: input.workspacePlan } : {}),
+    ...(input.librarySkillIds ? { librarySkillIds: input.librarySkillIds } : {}),
     ...(input.selectedGitMemberIds ? { selectedGitMemberIds: input.selectedGitMemberIds } : {}),
     ...(memberBaseBranches && Object.keys(memberBaseBranches).length > 0
       ? { memberBaseBranches }

@@ -15,7 +15,7 @@ import { nativeChatSkillDiscoveryRead } from './mobile-native-chat-skill-operati
 const NO_SKILLS: NativeChatSkillDiscoverySnapshot = { status: 'ready', skills: [] }
 const NO_INPUT = {}
 
-type SkillDiscoveryInput = { agent?: string; compact?: true }
+type SkillDiscoveryInput = { sessionId?: string; agent?: string; compact?: true }
 
 type CachedSkillDiscovery =
   | { filtered: true; snapshotId: string | null; skills: DiscoveredSkill[] }
@@ -37,6 +37,8 @@ async function readSkillDiscovery(
     ? {
         worktreeId,
         agent: input.agent,
+        includeLibrary: true,
+        ...(input.sessionId ? { sessionId: input.sessionId } : {}),
         compact: true as const,
         afterSnapshotId: held?.snapshotId ?? null
       }
@@ -80,12 +82,13 @@ export function useMobileNativeChatSkills(args: {
   agent: string | null
   supported: boolean
   compact?: boolean
+  sessionId?: string | null
 }): { nativeChatSkills: NativeChatSkillDiscoverySnapshot; loadNativeChatSkills: () => void } {
-  const { hostId, client, worktreeId, agent, supported, compact = false } = args
+  const { hostId, client, worktreeId, agent, supported, compact = false, sessionId } = args
   const exec = useWorkspaceExecutionHost() ?? 'local'
   const queryClient = useQueryClient()
   const useCompact = compact && Boolean(agent)
-  const demandScope = useCompact ? `${worktreeId}\0${agent}` : worktreeId
+  const demandScope = useCompact ? `${worktreeId}\0${agent}\0${sessionId ?? ''}` : worktreeId
   // The scan runs once a menu asks for it; scoping demand avoids eager scans when switching agents in the same worktree.
   const [demandedScope, setDemandedScope] = useState<string | null>(null)
   // A host that stops supporting the scan (a reconnect re-probes it) rescans on the next demand, not on its return.
@@ -94,8 +97,9 @@ export function useMobileNativeChatSkills(args: {
   }
   const demanded = supported && demandedScope === demandScope
   const scanInput = useMemo<SkillDiscoveryInput>(
-    () => (useCompact ? { agent: agent!, compact: true } : NO_INPUT),
-    [agent, useCompact]
+    () =>
+      useCompact ? { agent: agent!, compact: true, ...(sessionId ? { sessionId } : {}) } : NO_INPUT,
+    [agent, useCompact, sessionId]
   )
   const scan = useHostQuery(
     skillDiscoveryQuery,

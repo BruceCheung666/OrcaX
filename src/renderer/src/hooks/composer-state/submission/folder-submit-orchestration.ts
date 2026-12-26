@@ -192,9 +192,15 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
           launchSource: telemetrySource === 'onboarding' ? 'onboarding' : 'new_workspace_composer',
           runtimeEnvironmentId: folderTargetRuntimeEnvironmentId,
           createFolderWorkspace: (input) =>
-            createFolderWorkspace(input, {
-              runtimeEnvironmentId: folderTargetRuntimeEnvironmentId
-            }),
+            createFolderWorkspace(
+              {
+                ...input,
+                ...(options?.librarySkillIds ? { librarySkillIds: options.librarySkillIds } : {})
+              },
+              {
+                runtimeEnvironmentId: folderTargetRuntimeEnvironmentId
+              }
+            ),
           onOpenChange: (open, result) => {
             if (!open) {
               if (persistDraft && !result?.preserveDraft) {

@@ -130,10 +130,10 @@ export function taskFolderMetaFields(
 /** Runs `persist` and rolls back a materialized plain-folder TaskFolder if persistence throws. */
 export async function persistWithTaskFolderRollback<T>(
   materialized: { taskFolderRoot: string; members: TaskFolderMemberCheckout[] } | null,
-  persist: () => T
+  persist: () => T | Promise<T>
 ): Promise<T> {
   try {
-    return persist()
+    return await persist()
   } catch (error) {
     if (materialized) {
       await cleanupCompanionMembersForWorktree({

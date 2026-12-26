@@ -96,7 +96,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     group: 'agents',
     titleKey: 'settings.pages.skillsMcp',
     titleDefault: 'Skills & MCP',
-    members: ['mcp-servers']
+    members: ['skill-library', 'mcp-servers']
   },
   {
     id: 'remote-hosts',

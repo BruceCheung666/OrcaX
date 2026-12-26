@@ -3,7 +3,7 @@ import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/a
 import { asyncQuestionSourceScope } from '../../../../src/shared/native-chat/input/native-chat-ask'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useMobileNativeChatDrafts } from './composer/drafts/use-mobile-native-chat-drafts'
-import { useMobileNativeChatWorkspaceCatalog } from './composer/attachments/use-mobile-native-chat-workspace-catalog'
+import { useMobileNativeChatWorkspaceCatalog as useWorkspaceCatalog } from './composer/attachments/use-mobile-native-chat-workspace-catalog'
 import { useMobileNativeChatMessageSend } from './transcript/sending/use-mobile-native-chat-message-send'
 import { useMobileNativeChatSessionOptionController } from './input/session-options/use-mobile-native-chat-session-option-controller'
 import { useMobileNativeChatSessionLane } from './conversation/use-mobile-native-chat-session-lane'
@@ -163,7 +163,7 @@ export function useMobileNativeChatController(
     [captureSendOrigin, workingEpoch]
   )
 
-  const workspaceCatalog = useMobileNativeChatWorkspaceCatalog(args, activeChatAgent)
+  const workspaceCatalog = useWorkspaceCatalog(args, activeChatAgent, activeChatSessionId)
 
   const recordSessionOptionCommandRef = useRef<(command: string) => void>(() => {})
 

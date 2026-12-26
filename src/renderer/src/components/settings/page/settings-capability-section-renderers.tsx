@@ -8,6 +8,7 @@ import { LinearAgentSkillPane } from '../skills/linear/LinearAgentSkillPane'
 import { OrchestrationPane } from '../orchestration/OrchestrationPane'
 import { VoicePane } from '../voice/VoicePane'
 import { SettingsSection } from '../section-layout/SettingsSection'
+import { SkillSettings } from '../skills/library/SkillSettings'
 import { McpServersSettings } from '../mcp-servers/McpServersSettings'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
@@ -53,6 +54,34 @@ export function renderAgentsSettingsSection(
           />
         </div>
       ) : null}
+    </SettingsSection>
+  )
+}
+
+export function renderSkillLibrarySection(
+  { model, navigation, view }: SettingsRenderContext,
+  t: Translate
+): React.JSX.Element {
+  const { target, available } = model.settingsHostScope
+  return (
+    <SettingsSection
+      id="skill-library"
+      title={t('skillLibrary.skills', 'Skills')}
+      description={t(
+        'skillLibrary.intro',
+        'Choose which skills to use in each workspace from project settings or the workspace menu.'
+      )}
+      searchEntries={navigation.getSectionSearchEntries('skill-library')}
+    >
+      {!view.isSectionMounted('skill-library') ? null : available ? (
+        <SkillSettings
+          key={runtimeTargetEnvironmentId(target) ?? 'local'}
+          target={target}
+          scope={{ kind: 'global' }}
+        />
+      ) : (
+        <SettingsHostScopeUnavailableNotice />
+      )}
     </SettingsSection>
   )
 }

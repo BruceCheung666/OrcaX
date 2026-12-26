@@ -1,3 +1,4 @@
+import { initializeWorkspaceSkills } from '../../../skills/library/library-store'
 import path from 'node:path'
 import { getWorktreeCreationLayout } from '../../../ipc/worktrees/paths/worktree-logic'
 import { directoryReservations } from './managed-workspace-directory'
@@ -60,8 +61,11 @@ export async function registerWorkspace({
     materializedTaskFolder && !isFolderRepo(repo)
       ? composeWorktreeId(repo.id, materializedTaskFolder.taskFolderRoot)
       : getRuntimeFolderWorkspaceInstanceId(repo, instanceId)
-  const meta = await persistWithTaskFolderRollback(materializedTaskFolder, () =>
-    store.setWorktreeMeta(hostWorktreeTargetForRepo(worktreeId, repo), {
+  const meta = await persistWithTaskFolderRollback(materializedTaskFolder, async () => {
+    if (!request.botOwner) {
+      await initializeWorkspaceSkills(store, repo, instanceId, request.librarySkillIds)
+    }
+    return store.setWorktreeMeta(hostWorktreeTargetForRepo(worktreeId, repo), {
       instanceId,
       ...getProjectHostSetupWorktreeMeta(store.getProjectHostSetups?.() ?? [], repo),
       ...taskFolderMetaFields(materializedTaskFolder, resolvedFolderDisplayName || request.name),
@@ -115,6 +119,6 @@ export async function registerWorkspace({
       ...(request.manualOrder !== undefined ? { manualOrder: request.manualOrder } : {}),
       ...(request.workspaceStatus !== undefined ? { workspaceStatus: request.workspaceStatus } : {})
     })
-  )
+  })
   return { worktreeId, meta, materializedTaskFolder }
 }

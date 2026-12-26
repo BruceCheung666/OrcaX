@@ -125,6 +125,7 @@ export type NewWorkspaceComposerCardProps = {
   detectedAgentIds: Set<TuiAgent> | null
   onOpenAgentSettings: (invoker: HTMLButtonElement) => void
   advancedOpen: boolean
+  skillSelection?: React.ReactNode
   setupChoiceRevealRequest: number
   onSetupChoiceRevealed: () => void
   onToggleAdvanced: () => void

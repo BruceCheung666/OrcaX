@@ -1,3 +1,4 @@
+import { useComposerSkills } from '@/components/settings/skills/library/ComposerSkills'
 import type { RefObject } from 'react'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import type { GitHubWorkItem } from '../../../shared/github/work-items/work-item-types'
@@ -52,7 +53,8 @@ export type UseComposerStateOptions = {
   enableIssueAutomation?: boolean
 }
 
-export type ComposerCardProps = ComposerCardSourceProps & ComposerCardActionProps
+export type ComposerCardProps = ComposerCardSourceProps &
+  ComposerCardActionProps & { skillSelection?: React.ReactNode }
 
 export type UseComposerStateResult = {
   cardProps: ComposerCardProps
@@ -84,7 +86,8 @@ export function useComposerState(options: UseComposerStateOptions): UseComposerS
   const submit = useComposerSubmitOrchestration(target, external, source)
   const model = assembleComposerModel(target, external, source, submit)
   const builtCard = buildComposerCardProps(model)
-  const cardProps: ComposerCardProps = builtCard.cardProps
+  const { skillSelection, librarySkillIds } = useComposerSkills(builtCard.cardProps)
+  const cardProps: ComposerCardProps = { ...builtCard.cardProps, skillSelection }
   const { createDisabled } = builtCard
   return {
     cardProps,
@@ -92,7 +95,7 @@ export function useComposerState(options: UseComposerStateOptions): UseComposerS
     onComposerNodeChange: model.handleComposerNodeChange,
     promptTextareaRef: model.promptTextareaRef,
     nameInputRef: model.nameInputRef,
-    submitQuick: model.submitQuick,
+    submitQuick: (agent, options) => model.submitQuick(agent, { ...options, librarySkillIds }),
     createDisabled,
     selectAddedProjectRepo: model.selectAddedProjectRepo,
     selectAddedProjectGroup: model.selectAddedProjectGroup

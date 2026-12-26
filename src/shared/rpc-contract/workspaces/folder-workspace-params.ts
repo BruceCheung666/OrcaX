@@ -1,3 +1,4 @@
+import { LibraryIds } from '../../skills/library/skill-library'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { WorkspaceLinkedItemSchema } from '../../workspace-attachments/workspace-linked-item-schema'
@@ -16,6 +17,7 @@ import { AgentArgs, LaunchPreferences } from '../terminal/agent-session-params'
 import { LaunchSourceParam } from '../agent-launch/launch-source-param'
 
 export const FolderWorkspaceHookCreateShape = {
+  librarySkillIds: lazyZodSchema(() => LibraryIds.optional()),
   runHooks: lazyZodSchema(() => z.boolean().optional()),
   setupDecision: lazyZodSchema(() => z.enum(['run', 'skip', 'inherit']).optional()),
   approvedSetupHash: lazyZodSchema(() => z.string().max(128).optional()),

@@ -44,6 +44,7 @@ const PROPERTY_INPUT_CLASS =
 type NewWorkspaceComposerAdvancedSectionProps = Pick<
   NewWorkspaceComposerCardProps,
   | 'advancedOpen'
+  | 'skillSelection'
   | 'setupChoiceRevealRequest'
   | 'onSetupChoiceRevealed'
   | 'smartNameSelection'
@@ -86,6 +87,7 @@ type NewWorkspaceComposerAdvancedSectionProps = Pick<
 
 export function NewWorkspaceComposerAdvancedSection({
   advancedOpen,
+  skillSelection,
   setupChoiceRevealRequest,
   onSetupChoiceRevealed,
   sparseDraftState = 'idle',
@@ -274,6 +276,7 @@ export function NewWorkspaceComposerAdvancedSection({
               />
             ) : null}
 
+            {hasOpenedAdvanced && skillSelection}
             <Collapse open={moreExpanded} keepMounted overflowVisibleWhenOpen={sparseEditorActive}>
               <div className="flex flex-col">
                 {hasOpenedMore ? (

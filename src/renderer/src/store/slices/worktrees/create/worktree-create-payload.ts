@@ -26,6 +26,7 @@ export type CreateWorktreeCallOptions = {
   memberBaseBranches?: Record<string, string>
   workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
+  librarySkillIds?: string[]
   /** Captured before background preparation so navigation cannot retarget creation. */
   executionHostId?: ExecutionHostId
   linkedWorkItem?: WorkspaceLinkedItem | null
@@ -101,6 +102,7 @@ function sharedCreateFields(
     ...(options?.nameWasGenerated ? { nameWasGenerated: true } : {}),
     baseBranch: request.baseBranch,
     ...(options?.workspacePlan ? { workspacePlan: options.workspacePlan } : {}),
+    ...(options?.librarySkillIds ? { librarySkillIds: options.librarySkillIds } : {}),
     ...(options?.selectedGitMemberIds
       ? { selectedGitMemberIds: options.selectedGitMemberIds }
       : {}),

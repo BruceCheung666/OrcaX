@@ -23,6 +23,7 @@ type SettingsSectionGroupId =
 
 const CAPABILITY_SECTIONS = new Set([
   'agents',
+  'skill-library',
   'mcp-servers',
   'accounts',
   'orchestration',
@@ -68,6 +69,7 @@ const LazyCapabilityGroup = lazyWithPreload(() =>
       return (
         <>
           {m.renderAgentsSettingsSection(context, t)}
+          {m.renderSkillLibrarySection(context, t)}
           {m.renderMcpServersSettingsSection(context, t)}
           {m.renderAccountsSettingsSection(context, t)}
           {m.renderOrchestrationSettingsSection(context, t)}
