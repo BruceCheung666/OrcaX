@@ -37182,7 +37182,8 @@
     "noTypedSources": "Issue や PR はまだありません"
   },
   "distribution": {
-    "githubReleases": "GitHub Releases"
+    "githubReleases": "GitHub Releases",
+    "harmonyos": "HarmonyOS"
   },
   "codeCommit": {
     "title": "AWS CodeCommit",

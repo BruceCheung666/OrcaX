@@ -37892,7 +37892,8 @@
     "noTypedSources": "Aucune issue ni pull request pour l’instant"
   },
   "distribution": {
-    "githubReleases": "GitHub Releases"
+    "githubReleases": "GitHub Releases",
+    "harmonyos": "HarmonyOS"
   },
   "codeCommit": {
     "title": "AWS CodeCommit",

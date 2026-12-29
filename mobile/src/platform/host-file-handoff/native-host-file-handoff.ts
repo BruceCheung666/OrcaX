@@ -2,16 +2,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { AppState, Platform } from 'react-native'
 import { File as FsFile } from 'expo-file-system'
 import { useFocusEffect, useNavigation } from 'expo-router'
-import { getRuntimePathBasename } from '../../../../src/shared/file-access/cross-platform-path'
-import { attachmentBase64Ranges } from '../../../../src/shared/agent-session/agent-session-attachment-paged-read'
-import {
-  createMobileChatAttachmentReader,
-  TEXT_ATTACHMENT_HOST_UPDATE_ERROR
-} from '../../files/attachments/mobile-chat-attachment-read'
-import { decodeCanonicalBase64Bytes } from '../../transport/encryption/base64-byte-codec'
+import { TEXT_ATTACHMENT_HOST_UPDATE_ERROR } from '../../files/attachments/mobile-chat-attachment-read'
 import {
   downloadMobileFileMedia,
-  MOBILE_MEDIA_MAX_BYTES,
   MobileMediaHostOutdatedError,
   MobileMediaTooLargeError,
   type MobileMediaSink,
@@ -32,55 +25,17 @@ import {
   findReusableCacheEntry,
   setCachedHandoff
 } from './native-host-file-handoff-cache'
+import {
+  downloadChatAttachment,
+  hostFileRequestPath,
+  safeStageBasename,
+  type HostFileRequest
+} from './host-file-download'
 
-export type HostFileRequest =
-  | { worktreeId: string; relativePath: string; executionHost?: `runtime:${string}` }
-  | { attachmentPath: string; executionHost?: `runtime:${string}` }
-
-/** The host-side name of the requested file: its workspace path or its attachment store path. */
-export function hostFileRequestPath(request: HostFileRequest): string {
-  return 'attachmentPath' in request ? request.attachmentPath : request.relativePath
-}
-
-// A chat attachment lives in the host's attachment store, read by range like the page's preview.
-async function downloadChatAttachment(
-  client: RpcClient,
-  path: string,
-  sink: MobileMediaSink,
-  signal: AbortSignal
-): Promise<string> {
-  const read = createMobileChatAttachmentReader(client)
-  for await (const range of attachmentBase64Ranges(
-    (request) => read(request, signal),
-    path,
-    MOBILE_MEDIA_MAX_BYTES
-  )) {
-    const bytes = decodeCanonicalBase64Bytes(range.base64)
-    if (!bytes) {
-      throw new Error('the attachment reply was not base64')
-    }
-    await sink.append(bytes)
-  }
-  return sink.finish()
-}
+export { hostFileRequestPath, type HostFileRequest } from './host-file-download'
 
 function filePresentationUri(file: FsFile): string {
   return Platform.OS === 'android' ? file.contentUri : file.uri
-}
-
-function safeStageBasename(relativePath: string): string {
-  const basename = getRuntimePathBasename(relativePath)
-  if (
-    !basename ||
-    basename === '.' ||
-    basename === '..' ||
-    basename.includes('/') ||
-    basename.includes('\\') ||
-    basename.includes('\0')
-  ) {
-    throw new BridgeNativeVerbRefusedError('native_verb_params', 'invalid file name')
-  }
-  return basename
 }
 
 function cacheFileSink(file: FsFile): MobileMediaSink {

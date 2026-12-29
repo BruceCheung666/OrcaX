@@ -37202,7 +37202,8 @@
     "noTypedSources": "아직 이슈나 PR 없음"
   },
   "distribution": {
-    "githubReleases": "GitHub 릴리스"
+    "githubReleases": "GitHub 릴리스",
+    "harmonyos": "HarmonyOS"
   },
   "codeCommit": {
     "title": "AWS CodeCommit",

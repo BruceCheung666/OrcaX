@@ -37218,7 +37218,8 @@
     "noTypedSources": "尚無議題或 PR"
   },
   "distribution": {
-    "githubReleases": "GitHub 發佈頁"
+    "githubReleases": "GitHub 發佈頁",
+    "harmonyos": "鴻蒙"
   },
   "codeCommit": {
     "title": "AWS CodeCommit",

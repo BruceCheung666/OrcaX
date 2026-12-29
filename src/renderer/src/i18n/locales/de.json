@@ -37215,7 +37215,8 @@
     "noTypedSources": "Noch keine Issues oder Pull Requests"
   },
   "distribution": {
-    "githubReleases": "GitHub Releases"
+    "githubReleases": "GitHub Releases",
+    "harmonyos": "HarmonyOS"
   },
   "codeCommit": {
     "title": "AWS CodeCommit",

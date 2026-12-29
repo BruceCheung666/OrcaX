@@ -6,6 +6,7 @@ import { availableParallelism } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
+import harmony from '../../../../mobile/rnoh/module-aliases.cjs'
 import { analysisSignature } from '../clone-result-cache/analysis-signature.mjs'
 import { openCloneResultCache } from '../clone-result-cache/clone-result-cache.mjs'
 import { isVendoredSource } from '../repository-layout/vendored-source.mjs'
@@ -16,6 +17,13 @@ import { createSourceModuleResolver } from './source-module-resolver.mjs'
 const SOURCE = /\.[cm]?[jt]sx?$/
 const TOOLING = /^(?:config|\.github)\//
 const GUARDED = /^(?:src|mobile)\//
+
+// The Harmony bundler substitutes these modules for native packages and Expo sources.
+const HARMONY_SUBSTITUTES = new Set(
+  [...Object.values(harmony.platformModules), ...harmony.sourceModules.map(([, file]) => file)].map(
+    (file) => `mobile/rnoh/${file}`
+  )
+)
 
 // Read by something this scan cannot see, or offered as a set.
 const NOT_GUARDED = [
@@ -228,6 +236,7 @@ export async function findUnusedExports(root) {
       !GUARDED.test(file) ||
       isVendoredSource(file) ||
       known.has(ANY_NAME) ||
+      HARMONY_SUBSTITUTES.has(file) ||
       NOT_GUARDED.some((pattern) => pattern.test(file))
     ) {
       continue

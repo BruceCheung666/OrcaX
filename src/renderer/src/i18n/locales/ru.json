@@ -38551,7 +38551,8 @@
     "noTypedSources": "Задач и пул-реквестов пока нет"
   },
   "distribution": {
-    "githubReleases": "GitHub Releases"
+    "githubReleases": "GitHub Releases",
+    "harmonyos": "HarmonyOS"
   },
   "codeCommit": {
     "title": "AWS CodeCommit",

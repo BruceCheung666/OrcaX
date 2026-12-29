@@ -39,6 +39,12 @@ const UNUSED_REANIMATED_ANIMATION_MODULES = new Set([
 
 const config = getDefaultConfig(projectRoot)
 
+// The Harmony host installs its own React Native runtime and native build tree.
+config.resolver.blockList = [
+  ...[config.resolver.blockList ?? []].flat(),
+  /[/\\]mobile[/\\]rnoh[/\\]/
+]
+
 // Watch repo root: mobile source-control uses desktop’s pure prompt builders, outside Metro’s default mobile-only scope.
 config.watchFolders = Array.from(new Set([...(config.watchFolders ?? []), sharedRoot]))
 

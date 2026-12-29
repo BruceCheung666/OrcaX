@@ -37222,7 +37222,8 @@
     "noTypedSources": "暂无议题或拉取请求"
   },
   "distribution": {
-    "githubReleases": "GitHub 发布页"
+    "githubReleases": "GitHub 发布页",
+    "harmonyos": "鸿蒙"
   },
   "codeCommit": {
     "title": "AWS CodeCommit",

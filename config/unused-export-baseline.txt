@@ -90,11 +90,7 @@ hook-mount.ts settleQueryNotifications
 host-app-version-store.ts loadHostAppVersion
 host-app-version-store.web.ts loadHostAppVersion
 host-copy.ts GitHostCopyCode
-index.ts MOBILE_WEB_SHELL_FAILURE_REASONS
-index.ts MobileWebShellFailureReason
-index.ts MobileWebShellLoadState
 index.ts NativeCrashEntry
-index.ts parseMobileWebShellLoadState
 jira-issue-workspace-edit-fixture.tsx saveTitle
 jira-issue-workspace-edit-fixture.tsx selectSource
 journal-deferred-indexes.ts buildJournalDeferredIndexes
