@@ -1,3 +1,4 @@
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
 import {
   preparePRBranchRead,
   readRecentPhonePROutcome
@@ -205,7 +206,9 @@ export class RuntimeHostedReviewCommands {
   async getHostedReviewForBranch(
     args: RuntimeHostedReviewForBranchArgs
   ): Promise<HostedReviewForBranchReply> {
-    const repo = await this.deps.resolveRepo(args.repoSelector)
+    const repo = isWorkspaceGitMemberId(args.repoSelector)
+      ? (await this.deps.resolveTarget({ repoSelector: args.repoSelector })).repo
+      : await this.deps.resolveRepo(args.repoSelector)
     return readRuntimeHostedReviewForBranch(repo, args, this.deps)
   }
 

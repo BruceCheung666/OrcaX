@@ -2307,7 +2307,7 @@
         "hosts": "호스트 및 런타임",
         "agents": "에이전트 신뢰 및 브라우저",
         "mcp": "MCP 서버",
-        "sourceControl": "소스 제어 및 GitHub",
+        "sourceControl": "소스 제어",
         "memberCount_one": "구성원 {{count}}개",
         "memberCount_other": "구성원 {{count}}개",
         "envCount": "환경 변수 {{count}}개",
@@ -27707,7 +27707,12 @@
       "missingMember": "{{name}}을(를) 사용할 수 없음",
       "loadingOverview": "저장소 확인 중…",
       "selectRepo": "저장소 선택",
-      "repoNotLoaded": "이 저장소의 체크아웃이 아직 Orca에 로드되지 않았습니다."
+      "repoNotLoaded": "이 저장소의 체크아웃이 아직 Orca에 로드되지 않았습니다.",
+      "stageByHunk": "헝크별 스테이징",
+      "unstageByHunk": "헝크별 스테이징 취소",
+      "stageHunk": "이 헝크 스테이징",
+      "unstageHunk": "이 헝크 스테이징 취소",
+      "noHunks": "사용 가능한 텍스트 헝크가 없습니다. 새로 고치거나 파일 전체에 작업하세요."
     },
     "sectionAgentStarted": "{{value0}}에서 시작했습니다",
     "actionSaveFailed": "이 작업을 저장하지 못했습니다. 설정에서 다시 저장해 보세요.",
@@ -36086,7 +36091,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "실패 허용",
-    "rerunUnsuccessful": "실패한 항목 다시 실행"
+    "rerunUnsuccessful": "실패한 항목 다시 실행",
+    "noMemberReview": "이 브랜치에 해당하는 PR 또는 MR을 찾을 수 없습니다"
   },
   "speechModelUpdate": {
     "update": "업데이트",

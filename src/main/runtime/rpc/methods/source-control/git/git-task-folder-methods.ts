@@ -3,6 +3,7 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../../../shared/execution-host/execution-host'
 import {
+  GitSetMemberReview,
   GitTaskFolderCommitMember,
   GitTaskFolderMember,
   GitTaskFolderMemberDiff,
@@ -16,6 +17,7 @@ import {
   getCompanionFileDiff,
   pushCompanionMember
 } from '../../../../workspaces/task-folder/project-worktree-companion-actions'
+import { syncWorkspaceMember } from '../../../../workspaces/task-folder/sync-workspace-member'
 import { defineMethod } from '../../../core'
 
 /** The Task Folder this host runs itself; members of an SSH workspace it relays are not on this disk. */
@@ -35,6 +37,14 @@ async function resolveLocalTaskFolderWorktreeId(
 }
 
 export const GIT_TASK_FOLDER_METHODS = [
+  defineMethod({
+    name: 'git.setMemberReview',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: GitSetMemberReview,
+    handler: (params, { runtime }) => runtime.parts.workspaces.setMemberReview(params)
+  }),
   defineMethod({
     name: 'git.taskFolderStatus',
     permission: 'workspace',
@@ -85,6 +95,19 @@ export const GIT_TASK_FOLDER_METHODS = [
         memberRootPath: params.memberRootPath,
         expectedStatus: params.expectedStatus
       })
+  }),
+  defineMethod({
+    name: 'git.taskFolderSyncMember',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: GitTaskFolderMember,
+    handler: async (params, { runtime }) =>
+      syncWorkspaceMember(
+        runtime.parts.host.requireStore(),
+        await resolveLocalTaskFolderWorktreeId(runtime, params.worktree),
+        params
+      )
   }),
   defineMethod({
     name: 'git.taskFolderPushReviewedMember',

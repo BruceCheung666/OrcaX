@@ -1,3 +1,4 @@
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
 import type {
   BaseRefDefaultResult,
   BaseRefSearchResult
@@ -27,7 +28,7 @@ export async function getRuntimeRepoBaseRefDefault(
 ): Promise<BaseRefDefaultResult> {
   const target = repoHostTarget(hostId)
   const wake = options.wakeWslDistro ? { wakeWslDistro: true } : {}
-  if (target.kind !== 'environment') {
+  if (target.kind !== 'environment' && !isWorkspaceGitMemberId(repoId)) {
     return window.api.repos.getBaseRefDefault({ repoId, hostId, ...wake })
   }
   return callRuntimeRpc(
@@ -67,7 +68,7 @@ export async function searchRuntimeRepoBaseRefs(
     return []
   }
   const target = repoHostTarget(hostId)
-  if (target.kind !== 'environment') {
+  if (target.kind !== 'environment' && !isWorkspaceGitMemberId(repoId)) {
     return window.api.repos.searchBaseRefs({
       repoId,
       query,
@@ -96,7 +97,7 @@ export async function searchRuntimeRepoBaseRefDetails(
     return []
   }
   const target = repoHostTarget(hostId)
-  if (target.kind !== 'environment') {
+  if (target.kind !== 'environment' && !isWorkspaceGitMemberId(repoId)) {
     return window.api.repos.searchBaseRefDetails({
       ...(options.wakeWslDistro ? { wakeWslDistro: true } : {}),
       repoId,

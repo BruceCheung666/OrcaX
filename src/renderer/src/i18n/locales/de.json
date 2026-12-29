@@ -3485,7 +3485,7 @@
         "hosts": "Hosts & Laufzeit",
         "agents": "Agenten-Vertrauen & Browser",
         "mcp": "MCP-Server",
-        "sourceControl": "Quellcodeverwaltung & GitHub",
+        "sourceControl": "Quellcodeverwaltung",
         "memberCount_one": "{{count}} Mitglied",
         "memberCount_other": "{{count}} Mitglieder",
         "envCount": "{{count}} Env",
@@ -27731,7 +27731,12 @@
       "missingMember": "{{name}} ist nicht verfügbar",
       "loadingOverview": "Repositorys werden geprüft…",
       "selectRepo": "Repository auswählen",
-      "repoNotLoaded": "Der Checkout dieses Repositorys ist in Orca noch nicht geladen."
+      "repoNotLoaded": "Der Checkout dieses Repositorys ist in Orca noch nicht geladen.",
+      "stageByHunk": "Blockweise stagen",
+      "unstageByHunk": "Blockweise aus Staging entfernen",
+      "stageHunk": "Block stagen",
+      "unstageHunk": "Block aus Staging entfernen",
+      "noHunks": "Keine Textblöcke verfügbar. Aktualisieren oder die ganze Datei bearbeiten."
     },
     "sectionAgentStarted": "In {{value0}} gestartet",
     "actionSaveFailed": "Diese Aktion konnte nicht gespeichert werden. In den Einstellungen erneut speichern.",
@@ -36094,7 +36099,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "Fehlschlag erlaubt",
-    "rerunUnsuccessful": "Erfolglose erneut ausführen"
+    "rerunUnsuccessful": "Erfolglose erneut ausführen",
+    "noMemberReview": "Kein PR oder MR für diesen Branch gefunden"
   },
   "speechModelUpdate": {
     "update": "Aktualisieren",

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { readMemberCreationBase } from '../source-control/member-creation-base'
 import type { Project, ProjectHostSetup } from '../../../../shared/project/project-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
@@ -111,6 +112,76 @@ describe('resolveProjectPrimaryMembersForWorktree', () => {
 })
 
 describe('materializeCompanionMembersForWorktree', () => {
+  it('copies gitignored .worktreeinclude entries into companion checkouts', async () => {
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-')))
+    tempDirs.push(root)
+    const apiPath = path.join(root, 'api')
+    const webPath = path.join(root, 'web')
+    await initRepo(apiPath, {})
+    await initRepo(webPath, {
+      '.env': 'FROM=web\n',
+      'notes.txt': 'not ignored\n',
+      '.worktreeinclude': '.env\nnotes.txt\n'
+    })
+    const taskRoot = path.join(root, 'task')
+    const anchorCheckout = path.join(taskRoot, 'api')
+    git(apiPath, 'worktree', 'add', '-b', 'feat/env', anchorCheckout)
+
+    await materializeCompanionMembersForWorktree({
+      plan: {
+        projectId: 'proj',
+        anchor: member('api', apiPath),
+        companions: [member('web', webPath)]
+      },
+      taskRootPath: taskRoot,
+      anchorCheckoutPath: anchorCheckout,
+      branchName: 'feat/env'
+    })
+
+    expect(await fs.readFile(path.join(taskRoot, 'web', '.env'), 'utf8')).toBe('FROM=web\n')
+    await expect(fs.lstat(path.join(taskRoot, 'web', 'notes.txt'))).rejects.toMatchObject({
+      code: 'ENOENT'
+    })
+  })
+
+  it('resolves a slashed member base override that exists only as a remote-tracking branch', async () => {
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-')))
+    tempDirs.push(root)
+    const apiPath = path.join(root, 'api')
+    const upstreamPath = path.join(root, 'web-upstream')
+    const webPath = path.join(root, 'web')
+    await Promise.all([initRepo(apiPath, {}), initRepo(upstreamPath, {})])
+    git(upstreamPath, 'checkout', '-b', 'feature/foo')
+    git(upstreamPath, 'commit', '--allow-empty', '-m', 'feature')
+    git(upstreamPath, 'checkout', 'main')
+    git(root, 'clone', upstreamPath, webPath)
+    git(webPath, 'config', 'core.logAllRefUpdates', 'true')
+    const taskRoot = path.join(root, 'task')
+    const anchorCheckout = path.join(taskRoot, 'api')
+    git(apiPath, 'worktree', 'add', '-b', 'feat/x', anchorCheckout)
+
+    const { members } = await materializeCompanionMembersForWorktree({
+      plan: {
+        projectId: 'proj',
+        anchor: member('api', apiPath),
+        companions: [{ ...member('web', webPath), defaultBaseBranch: 'main' }]
+      },
+      taskRootPath: taskRoot,
+      anchorCheckoutPath: anchorCheckout,
+      branchName: 'feat/x',
+      memberBaseBranches: { web: 'feature/foo' }
+    })
+
+    const revParse = (cwd: string, ref: string): string =>
+      execFileSync('git', ['rev-parse', ref], { cwd, encoding: 'utf8' }).trim()
+    expect(revParse(path.join(taskRoot, 'web'), 'HEAD')).toBe(
+      revParse(webPath, 'origin/feature/foo')
+    )
+    expect(members[1].baseRef).toBe('refs/remotes/origin/feature/foo')
+    const legacy = { ...members[1], baseRef: undefined }
+    await expect(readMemberCreationBase(legacy)).resolves.toBe('refs/remotes/origin/feature/foo')
+  })
+
   it('rejects an unresolvable member base override and rolls back created companions', async () => {
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-')))
     tempDirs.push(root)

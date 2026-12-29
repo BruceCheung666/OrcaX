@@ -494,7 +494,7 @@
 6 src/main/gemini/hook-service.ts
 2 src/main/git/command-runner/host-routing/git-command-resolution.ts
 1 src/main/git/command-runner/host-routing/wsl-aware-spawn.ts
-2 src/main/git/command-runner/host-routing/wsl-command-resolution.ts
+1 src/main/git/command-runner/host-routing/wsl-command-resolution.ts
 1 src/main/git/command-runner/hosted-cli/default-wsl-cli-fallback.ts
 1 src/main/git/command-runner/hosted-cli/gh-exec-file.ts
 1 src/main/git/command-runner/hosted-cli/glab-exec-file.ts

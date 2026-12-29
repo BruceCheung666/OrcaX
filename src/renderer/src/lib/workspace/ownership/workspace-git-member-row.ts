@@ -27,13 +27,15 @@ type Owner = Pick<
   | 'workspaceId'
   | 'removing'
 >
+type MemberView = Pick<Worktree, 'branch' | 'head'>
 type MemberRows = {
   worktreesByRepo?: Record<string, readonly Owner[]>
-  gitMemberViews?: Record<string, Pick<Worktree, 'branch' | 'head'>>
+  gitMemberViews?: Record<string, MemberView>
 }
 
-type ProjectedMember = { row: Worktree; live?: Pick<Worktree, 'head' | 'branch'> }
-const projected = new WeakMap<Owner, Map<string, ProjectedMember>>()
+// Owner selectors omit gitMemberViews and must not evict the panel's live snapshot (React #185).
+type MemberProjections = { base?: Worktree; byView: WeakMap<MemberView, Worktree> }
+const projected = new WeakMap<Owner, Map<string, MemberProjections>>()
 
 export function workspaceGitMemberRow(
   state: MemberRows,
@@ -52,18 +54,27 @@ export function workspaceGitMemberRow(
   if (!parent) {
     return
   }
-  const cached = projected.get(parent)
-  const entry = cached?.get(id)
+  const byId = projected.get(parent)
+  let rows = byId?.get(id)
   const live = state.gitMemberViews?.[id]
-  if (entry && entry.live === live) {
-    return entry.row
+  const cached = live ? rows?.byView.get(live) : rows?.base
+  if (cached) {
+    return cached
   }
   const member = findWorkspaceGitMember(parent, id)
   if (!member) {
     return
   }
   const row = projectWorkspaceGitMember(parent, member, live)
-  projected.set(parent, (cached ?? new Map()).set(id, { row, live }))
+  if (!rows) {
+    rows = { byView: new WeakMap() }
+    projected.set(parent, (byId ?? new Map()).set(id, rows))
+  }
+  if (live) {
+    rows.byView.set(live, row)
+  } else {
+    rows.base = row
+  }
   return row
 }
 

@@ -42,13 +42,7 @@ export function isSameRepoTarget(left: Repo, right: Repo): boolean {
   )
 }
 
-export function repoMatchesHostIdentity(
-  repo: RepoIdentityParts,
-  repoId: string,
-  hostId: string
-): boolean {
-  return repo.id === repoId && getRepoExecutionHostId(repo) === hostId
-}
+export { repoMatchesHostIdentity } from '#shared/repository/repo-host-identity'
 
 export function repoOwnsWorktreeHost(
   repo: RepoIdentityParts,

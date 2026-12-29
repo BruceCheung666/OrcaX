@@ -5,6 +5,7 @@ import type {
   CreateHostedReviewResult
 } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentCapabilityProof } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -14,25 +15,23 @@ import {
   HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY,
   HOSTED_REVIEW_EXACT_BASE_UPDATE_REQUIRED_MESSAGE
 } from '../../../../../shared/source-control/runtime/source-control-runtime-capabilities'
-import {
-  findHostedReviewRepoByPath,
-  hostedReviewRepoOwnerTarget
-} from './hosted-review-cache-state'
+import { resolveHostedReviewRoute } from './hosted-review-cache-state'
 
 async function callHostedReviewCreation<
   Method extends 'hostedReview.create' | 'hostedReview.createStacked'
 >(
-  target: Extract<RuntimeClientTarget, { kind: 'environment' }>,
+  target: RuntimeClientTarget,
   method: Method,
   params: CreateHostedReviewInput & { repo: string; worktree?: string },
   timeoutMs: number
 ): Promise<RpcResultByMethod[Method] | Extract<CreateHostedReviewResult, { ok: false }>> {
-  const proof = hostedReviewBaseNeedsExactRefSupport(params.base)
-    ? await runtimeEnvironmentCapabilityProof(
-        target.environmentId,
-        HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY
-      )
-    : undefined
+  const proof =
+    target.kind === 'environment' && hostedReviewBaseNeedsExactRefSupport(params.base)
+      ? await runtimeEnvironmentCapabilityProof(
+          target.environmentId,
+          HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY
+        )
+      : undefined
   if (proof && !proof.supported) {
     return {
       ok: false,
@@ -48,37 +47,45 @@ async function callHostedReviewCreation<
   })
 }
 
+function unknownReviewOwner(): Extract<CreateHostedReviewResult, { ok: false }> {
+  return {
+    ok: false,
+    code: 'validation',
+    error: translate(
+      'auto.hooks.useGlobalFileDrop.ownerChanged',
+      "Couldn't verify which host owns this workspace. Try again after it reconnects."
+    )
+  }
+}
+
 export function createHostedReviewCreation(
   get: () => AppState
 ): Pick<HostedReviewSlice, 'createHostedReview' | 'createStackedHostedReview'> {
   return {
     createHostedReview: async (repoPath, input) => {
-      const repo = findHostedReviewRepoByPath(
-        get().repos,
-        repoPath,
-        input.repoId,
-        input.repoOwnerExecutionHostId
-      )
-      const target = hostedReviewRepoOwnerTarget(repo)
+      const route = resolveHostedReviewRoute(get().repos, repoPath, input)
+      if (!route) {
+        return unknownReviewOwner()
+      }
+      const { repo, target, rpc } = route
       const {
         repoId: inputRepoId,
         repoOwnerExecutionHostId: _ownerHostId,
         ...hostedReviewInput
       } = input
-      if (target.kind === 'environment') {
-        const { worktreePath, ...runtimeInput } = hostedReviewInput
+      if (rpc) {
+        const { worktreePath: _worktreePath, ...runtimeInput } = hostedReviewInput
         return callHostedReviewCreation(
           target,
           'hostedReview.create',
-          {
-            repo: repo?.id ?? repoPath,
-            ...(worktreePath ? { worktree: `path:${worktreePath}` } : {}),
-            ...runtimeInput
-          },
+          { ...runtimeInput, ...rpc },
           60_000
         )
       }
       return window.api.hostedReview.create({
+        ...(input.repoOwnerExecutionHostId && {
+          repoOwnerExecutionHostId: input.repoOwnerExecutionHostId
+        }),
         repoPath,
         repoId: repo?.id ?? inputRepoId ?? undefined,
         connectionId: repo?.connectionId ?? null,
@@ -87,28 +94,22 @@ export function createHostedReviewCreation(
     },
 
     createStackedHostedReview: async (repoPath, input) => {
-      const repo = findHostedReviewRepoByPath(
-        get().repos,
-        repoPath,
-        input.repoId,
-        input.repoOwnerExecutionHostId
-      )
-      const target = hostedReviewRepoOwnerTarget(repo)
+      const route = resolveHostedReviewRoute(get().repos, repoPath, input)
+      if (!route) {
+        return unknownReviewOwner()
+      }
+      const { repo, target, rpc } = route
       const {
         repoId: inputRepoId,
         repoOwnerExecutionHostId: _ownerHostId,
         ...hostedReviewInput
       } = input
-      if (target.kind === 'environment') {
-        const { worktreePath, ...runtimeInput } = hostedReviewInput
+      if (rpc) {
+        const { worktreePath: _worktreePath, ...runtimeInput } = hostedReviewInput
         return callHostedReviewCreation(
           target,
           'hostedReview.createStacked',
-          {
-            repo: repo?.id ?? repoPath,
-            ...(worktreePath ? { worktree: `path:${worktreePath}` } : {}),
-            ...runtimeInput
-          },
+          { ...runtimeInput, ...rpc },
           90_000
         )
       }

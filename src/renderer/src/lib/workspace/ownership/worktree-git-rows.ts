@@ -1,3 +1,4 @@
+import { workspaceGitMemberRow } from './workspace-git-member-row'
 import type { AppState } from '@/store/types'
 import { worktreeCopyOwnerKey } from '@/store/slices/worktrees/metadata/worktree-copy-review-clear'
 import {
@@ -20,6 +21,10 @@ export function worktreeGitRows(
   worktreeId: string,
   hostId: ExecutionHostId | null
 ): { row: Worktree | undefined; detectedRow?: Worktree; isTwin: boolean } {
+  const member = workspaceGitMemberRow(state, worktreeId, hostId ?? undefined)
+  if (member) {
+    return { row: member, isTwin: false }
+  }
   const visible = findIndexedWorktreeRows(
     selectWorktreesByRepo(state),
     getRepoIdFromWorktreeId(worktreeId),

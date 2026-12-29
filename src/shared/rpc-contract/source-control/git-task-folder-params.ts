@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { GitPushTargetParam } from './git-params'
+import { WorktreeSet } from '../workspaces/worktree-params'
 import { WorktreeSelector } from './git-core-params'
 
 export const GitTaskFolderStatus = lazyZodSchema(() =>
@@ -50,3 +51,25 @@ export const GitTaskFolderPushMember = lazyZodSchema(() =>
     setUpstream: z.boolean().optional()
   })
 )
+
+export const GitSetMemberReview = lazyZodSchema(() => {
+  const fields = WorktreeSet.shape
+  return WorktreeSelector.extend({
+    expectedBranch: z.string(),
+    updates: z.object({
+      baseRef: z.string().trim().min(1).nullable().optional(),
+      diffComments: fields.diffComments,
+      diffCommentsBase: fields.diffCommentsBase,
+      deliveredDiffCommentSnapshots: fields.deliveredDiffCommentSnapshots,
+      linkedPR: fields.linkedPR,
+      linkedGitLabMR: fields.linkedGitLabMR,
+      linkedBitbucketPR: fields.linkedBitbucketPR,
+      linkedAzureDevOpsPR: fields.linkedAzureDevOpsPR,
+      linkedGiteaPR: fields.linkedGiteaPR,
+      suppressedGitHubPR: fields.suppressedGitHubPR,
+      pushTarget: fields.pushTarget
+    })
+  })
+})
+
+export type GitSetMemberReviewRequest = z.infer<typeof GitSetMemberReview>

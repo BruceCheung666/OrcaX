@@ -121,6 +121,8 @@ export type GitBranchLineTotal = {
 }
 
 export type GitStatusResult = {
+  /** The neutral workspace root has no index. Read status for its members instead. */
+  managedWorkspaceId?: string
   entries: GitStatusEntry[]
   conflictOperation: GitConflictOperation
   rebaseIndexObservation?: string

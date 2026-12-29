@@ -1,3 +1,5 @@
+import { toast } from 'sonner'
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
 import { readSourceControlLaunchRecipeAgentId } from '../../../../../../shared/source-control/ai/source-control-launch-agent-selection'
 import { SourceControlDialogLayer } from './dialog-layer'
 import type { SourceControlPanelReadyProps } from './panel-props'
@@ -55,6 +57,20 @@ export function SourceControlPanelDialogs({
   } = model
   const { handleGenerate } = commitMessageGeneration
 
+  const member = isWorkspaceGitMemberId(activeWorktree.id)
+  async function changeBaseRef(baseRef?: string) {
+    if (member || (baseRef === undefined ? baseRefOwnedByWorktree : pickedBaseRefSavesToWorktree)) {
+      const result = await updateWorktreeMeta(activeWorktree.id, { baseRef })
+      if (!result.ok) {
+        toast.error(result.error)
+        return
+      }
+    } else {
+      await updateRepo(activeRepo.id, { worktreeBaseRef: baseRef })
+    }
+    setBaseRefDialogOpen(false)
+    window.setTimeout(() => void refreshBranchCompare(), 0)
+  }
   return (
     <SourceControlDialogLayer
       clearNotesOpen={resolvedPendingDiffCommentsClear !== null}
@@ -68,33 +84,13 @@ export function SourceControlPanelDialogs({
       onConfirmDiscard={confirmPendingDiscard}
       baseRefDialogOpen={baseRefDialogOpen}
       onBaseRefDialogOpenChange={setBaseRefDialogOpen}
-      baseRefRepoId={activeRepo.id}
+      baseRefRepoId={member ? activeWorktree.id : activeRepo.id}
       baseRefHostId={model.scope?.executionHostId ?? undefined}
       pickerBaseRef={pickerBaseRef}
       pickerBaseRefFromReview={reviewSetsBaseRef}
       pickerBaseRefFromWorktree={normalizedWorktreeBaseRef !== null}
-      onSelectBaseRef={(ref) => {
-        if (pickedBaseRefSavesToWorktree && activeWorktreeId) {
-          void updateWorktreeMeta(activeWorktreeId, { baseRef: ref })
-        } else {
-          void updateRepo(activeRepo.id, { worktreeBaseRef: ref })
-        }
-        setBaseRefDialogOpen(false)
-        window.setTimeout(() => void refreshBranchCompare(), 0)
-      }}
-      onUsePrimaryBaseRef={
-        canUsePrimaryBaseRef
-          ? () => {
-              if (baseRefOwnedByWorktree && activeWorktreeId) {
-                void updateWorktreeMeta(activeWorktreeId, { baseRef: undefined })
-              } else {
-                void updateRepo(activeRepo.id, { worktreeBaseRef: undefined })
-              }
-              setBaseRefDialogOpen(false)
-              window.setTimeout(() => void refreshBranchCompare(), 0)
-            }
-          : undefined
-      }
+      onSelectBaseRef={(ref) => void changeBaseRef(ref)}
+      onUsePrimaryBaseRef={canUsePrimaryBaseRef ? () => void changeBaseRef() : undefined}
       sourceControlAiActionsVisible={sourceControlAiActionsVisible}
       resolveConflictsEditor={resolveConflictsEditor}
       resolveConflictsComposerOpen={resolveConflictsComposerOpen}

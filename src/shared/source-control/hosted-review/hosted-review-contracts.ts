@@ -1,4 +1,5 @@
-import type { GitLabProjectRef } from '../../gitlab/gitlab-types'
+import type { GitLabPipeline, GitLabProjectRef } from '../../gitlab/gitlab-types'
+import type { PRCheckDetail } from '../../github/checks/check-types'
 import type { StackedReviewFailureReason } from './stacked-hosted-review-failure-copy'
 import type {
   CheckStatus,
@@ -58,6 +59,8 @@ export type HostedReviewInfo = {
 
 export type HostedReviewForBranchArgs = {
   taskFolderWorktreeId?: string
+  taskFolderMemberId?: string
+  includeTaskFolderChecks?: boolean
   force?: boolean
   /** Only a manual click invalidates pre-click work; force also serves automatic polling. */
   userRefresh?: boolean
@@ -87,6 +90,8 @@ export type HostedReviewForBranchArgs = {
 export type HostedReviewForBranchOutcome = {
   review: HostedReviewInfo | null
   readOutcome: 'provider' | 'cached'
+  /** Only on an expanded member. A failed check read must not hide the review. */
+  taskFolderChecks?: { checks: PRCheckDetail[]; pipeline?: GitLabPipeline } | null
 }
 
 export type HostedReviewForBranchReply = HostedReviewInfo | null | HostedReviewForBranchOutcome
@@ -129,6 +134,7 @@ export type CreateHostedReviewInput = {
 }
 
 export type CreateHostedReviewArgs = CreateHostedReviewInput & {
+  repoOwnerExecutionHostId?: string
   repoPath: string
   repoId?: string
   connectionId?: string | null

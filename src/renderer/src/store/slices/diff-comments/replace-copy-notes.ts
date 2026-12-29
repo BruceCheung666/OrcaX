@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
+import { updateMemberReviewState } from '../worktrees/metadata/workspace-member-view'
 import type { AppState } from '../../types'
 import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
@@ -17,6 +19,12 @@ export function replaceCopyNotes(
   diffComments: DiffComment[] | undefined,
   accepts: (row: Worktree) => boolean = () => true
 ): Partial<AppState> {
+  if (isWorkspaceGitMemberId(owner.worktreeId)) {
+    const [row] = findListedCopyRows(state, owner.worktreeId, owner.authority)
+    return row && accepts(row)
+      ? updateMemberReviewState(state, owner.worktreeId, (review) => ({ ...review, diffComments }))
+      : state
+  }
   const repoId = getRepoIdFromWorktreeId(owner.worktreeId)
   const rows = [findListedCopyRows, findDetectedCopyRows].flatMap((find) =>
     find(state, owner.worktreeId, owner.authority)

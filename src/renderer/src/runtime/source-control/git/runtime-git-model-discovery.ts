@@ -1,5 +1,6 @@
 import { TEXT_GENERATION_CLIENT_TIMEOUT_MS } from '../../../../../shared/text-generation/text-generation-client-timeout'
 import {
+  canUsePathBasedGitIpc,
   resolveLocalWorktreePath,
   type RuntimeDiscoverCommitMessageModelsResult,
   type RuntimeGitContext
@@ -13,7 +14,7 @@ export async function discoverRuntimeCommitMessageModels(
   agentId: string
 ): Promise<RuntimeDiscoverCommitMessageModelsResult> {
   const target = context.target
-  if (target.kind === 'local' || !context.worktreeId) {
+  if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     return window.api.git.discoverCommitMessageModels({
       agentId,
       worktreePath: resolveLocalWorktreePath(context),

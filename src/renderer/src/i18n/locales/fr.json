@@ -3040,7 +3040,7 @@
         "hosts": "Hôtes et runtime",
         "agents": "Confiance des agents et navigateur",
         "mcp": "Serveurs MCP",
-        "sourceControl": "Contrôle de code source et GitHub",
+        "sourceControl": "Contrôle de code source",
         "memberCount_one": "{{count}} membre",
         "memberCount_other": "{{count}} membres",
         "envCount": "{{count}} env",
@@ -28209,7 +28209,12 @@
       "missingMember": "{{name}} est indisponible",
       "loadingOverview": "Vérification des dépôts…",
       "selectRepo": "Sélectionner un dépôt",
-      "repoNotLoaded": "Le checkout de ce dépôt n’est pas encore chargé dans Orca."
+      "repoNotLoaded": "Le checkout de ce dépôt n’est pas encore chargé dans Orca.",
+      "stageByHunk": "Indexer par bloc",
+      "unstageByHunk": "Désindexer par bloc",
+      "stageHunk": "Indexer ce bloc",
+      "unstageHunk": "Désindexer ce bloc",
+      "noHunks": "Aucun bloc de texte disponible. Actualisez ou agissez sur le fichier entier."
     },
     "sectionAgentStarted": "Démarré dans {{value0}}",
     "actionSaveFailed": "Impossible d’enregistrer cette action. Réessayez dans les paramètres.",
@@ -36730,7 +36735,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "Échec autorisé",
-    "rerunUnsuccessful": "Relancer les échecs"
+    "rerunUnsuccessful": "Relancer les échecs",
+    "noMemberReview": "Aucune PR ou MR trouvée pour cette branche"
   },
   "speechModelUpdate": {
     "update": "Mettre à jour",

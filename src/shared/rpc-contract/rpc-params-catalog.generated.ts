@@ -1009,6 +1009,7 @@ import {
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
   GitAbortOperation,
+  GitApplyIndexHunk,
   GitBlame,
   GitBranchCompare,
   GitBranchDiff,
@@ -1021,6 +1022,7 @@ import {
   GitDiff,
   GitFilePath,
   GitHistory,
+  GitIndexHunks,
   GitLocalBranches,
   GitRefs,
   GitResolveConflict,
@@ -1051,6 +1053,7 @@ import {
   GitUpstreamStatusParams
 } from './source-control/git-params'
 import {
+  GitSetMemberReview,
   GitTaskFolderCommitMember,
   GitTaskFolderMember,
   GitTaskFolderMemberDiff,
@@ -2020,6 +2023,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'folderWorkspace.update': FolderWorkspaceUpdate,
   'git.abortMerge': GitAbortOperation,
   'git.abortRebase': GitAbortOperation,
+  'git.applyIndexHunk': GitApplyIndexHunk,
   'git.atRiskLocalFiles': WorktreeSelectorOfGitCoreParams,
   'git.blame': GitBlame,
   'git.branchCompare': GitBranchCompare,
@@ -2048,6 +2052,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.generateCommitMessage': GitGenerateCommitMessage,
   'git.generatePullRequestFields': GitGeneratePullRequestFields,
   'git.history': GitHistory,
+  'git.indexHunks': GitIndexHunks,
   'git.localBaseBranchSyncStatus': GitLocalBaseBranchSyncOperation,
   'git.localBranches': GitLocalBranches,
   'git.mutationInFlight': WorktreeSelectorOfGitCoreParams,
@@ -2063,6 +2068,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.revert': GitCommitAction,
   'git.sequencerAbort': GitSequencer,
   'git.sequencerContinue': GitSequencer,
+  'git.setMemberReview': GitSetMemberReview,
   'git.stage': GitFilePath,
   'git.status': GitStatusParams,
   'git.submoduleStatus': GitSubmoduleStatus,
@@ -2073,6 +2079,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.taskFolderPushMember': GitTaskFolderMember,
   'git.taskFolderPushReviewedMember': GitTaskFolderPushMember,
   'git.taskFolderStatus': GitTaskFolderStatus,
+  'git.taskFolderSyncMember': GitTaskFolderMember,
   'git.undoLocalBaseBranchSync': GitLocalBaseBranchSyncOperation,
   'git.unstage': GitFilePath,
   'git.upstreamStatus': GitUpstreamStatusParams,

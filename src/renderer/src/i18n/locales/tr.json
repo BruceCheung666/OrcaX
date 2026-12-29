@@ -3485,7 +3485,7 @@
         "hosts": "Ana makineler ve çalışma zamanı",
         "agents": "Ajan güveni ve tarayıcı",
         "mcp": "MCP sunucuları",
-        "sourceControl": "Kaynak Denetimi ve GitHub",
+        "sourceControl": "Kaynak denetimi",
         "memberCount_one": "{{count}} üye",
         "memberCount_other": "{{count}} üye",
         "envCount": "{{count}} env",
@@ -27731,7 +27731,12 @@
       "missingMember": "{{name}} kullanılamıyor",
       "loadingOverview": "Repository'ler kontrol ediliyor…",
       "selectRepo": "Depo seç",
-      "repoNotLoaded": "Bu deponun çalışma kopyası henüz Orca’ya yüklenmedi."
+      "repoNotLoaded": "Bu deponun çalışma kopyası henüz Orca’ya yüklenmedi.",
+      "stageByHunk": "Bloklara göre hazırla",
+      "unstageByHunk": "Bloklara göre hazırlıktan çıkar",
+      "stageHunk": "Bu bloğu hazırla",
+      "unstageHunk": "Bu bloğu hazırlıktan çıkar",
+      "noHunks": "Metin bloğu yok. Yenileyin veya dosyanın tamamında işlem yapın."
     },
     "sectionAgentStarted": "{{value0}} içinde başlatıldı",
     "actionSaveFailed": "Bu eylem kaydedilemedi. Ayarlar bölümünden yeniden kaydetmeyi deneyin.",
@@ -35833,7 +35838,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "Başarısız olmasına izin veriliyor",
-    "rerunUnsuccessful": "Başarısız olanları yeniden çalıştır"
+    "rerunUnsuccessful": "Başarısız olanları yeniden çalıştır",
+    "noMemberReview": "Bu dal için PR veya MR bulunamadı"
   },
   "renderer": {
     "lib": {

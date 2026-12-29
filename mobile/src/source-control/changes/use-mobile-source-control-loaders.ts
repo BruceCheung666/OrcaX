@@ -157,7 +157,12 @@ export function useMobileSourceControlLoaders(params: Params): MobileSourceContr
   // Each status read that lands, and a new compare setting, brings its compare; Review shares the status
   // entry, so its reads wait until Changes is back on top and then compare once.
   const { data: statusRead, error: statusError, isFetching: statusFetching } = statusQuery
-  const review = useShownReviewBase(hostId, client, target, statusRead)
+  const review = useShownReviewBase(
+    hostId,
+    client,
+    target,
+    statusRead?.kind === 'ready' && statusRead.status.managedWorkspaceId ? undefined : statusRead
+  )
   // A read in flight brings its own compare, so a revisit compares once, after its status lands.
   const compareEnabled =
     statusRead?.kind === 'ready' && !statusFetching && connState === 'connected'

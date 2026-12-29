@@ -1,3 +1,4 @@
+import type { BaseRefDefaultResult } from '#shared/repository/repo-types'
 import { useEffect, useMemo, useState } from 'react'
 import { watchRuntimeRepoBaseRefDefault } from '@/runtime/source-control/references/runtime-repo-client'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -14,7 +15,7 @@ export function useSourceControlBaseRefDefault({
   activeRepoId: string | null
   isBranchVisible: boolean
   isFolder: boolean
-}): string | null | undefined {
+}): BaseRefDefaultResult | null | undefined {
   // Key by owner, not visibility: hiding the panel must keep the base a running Create PR checks against.
   const owner = useMemo(
     () =>
@@ -27,13 +28,16 @@ export function useSourceControlBaseRefDefault({
         : null,
     [activeRepoConnectionId, activeRepoExecutionHostId, activeRepoId]
   )
-  const [result, setResult] = useState<{ owner: typeof owner; ref: string | null } | null>(null)
+  const [result, setResult] = useState<{
+    owner: typeof owner
+    ref: BaseRefDefaultResult | null
+  } | null>(null)
   useEffect(() => {
     if (!isBranchVisible || isFolder || !owner) {
       return
     }
     return watchRuntimeRepoBaseRefDefault(owner.hostId, owner.repoId, {
-      onResult: ({ defaultBaseRef }) => setResult({ owner, ref: defaultBaseRef }),
+      onResult: (ref) => setResult({ owner, ref }),
       onError: (err) => {
         console.error('[SourceControl] getBaseRefDefault failed', err)
         setResult({ owner, ref: null })

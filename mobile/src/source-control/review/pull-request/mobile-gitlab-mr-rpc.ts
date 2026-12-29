@@ -4,6 +4,7 @@ import type {
   GitLabProjectRef,
   GitLabWorkItemDetails
 } from '../../../../../src/shared/gitlab/gitlab-types'
+import { supportsHostedReviewCreation } from '../../../../../src/shared/source-control/hosted-review/hosted-review-creation-providers'
 import type { HostedReviewProvider } from '../../../../../src/shared/source-control/hosted-review/hosted-review-contracts'
 import { salvagingArray } from '../../../../../src/shared/validation/zod-salvage'
 import { translate } from '../../../i18n/mobile-i18n'
@@ -121,17 +122,7 @@ function isProviderMethodUnavailable(reply: RpcResponse): boolean {
 }
 
 function toHostedReviewProvider(value: string): HostedReviewProvider {
-  switch (value) {
-    case 'github':
-    case 'gitlab':
-    case 'bitbucket':
-    case 'azure-devops':
-    case 'gitea':
-    case 'unsupported':
-      return value
-    default:
-      return 'unsupported'
-  }
+  return supportsHostedReviewCreation(value) ? value : 'unsupported'
 }
 
 /** Detect the workspace's hosted review provider using Desktop precedence, with fallback for older hosts. */

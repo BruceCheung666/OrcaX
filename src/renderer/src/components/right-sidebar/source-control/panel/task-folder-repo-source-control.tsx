@@ -1,9 +1,11 @@
+import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { WorkspaceGitMemberPanel } from './WorkspaceGitMemberPanel'
 import { TaskFolderMemberReview } from './task-folder-member-review'
 import { worktreeGitRows } from '@/lib/workspace/ownership/worktree-git-rows'
 import { resolveRepoWorktreeLaunchPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useRepoSshGate } from '@/lib/workspace/catalog/use-repo-ssh-gate'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { TaskFolderRepoPicker } from './task-folder-repo-picker'
 import { RefreshCw } from 'lucide-react'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -17,7 +19,7 @@ import {
   toRuntimeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { taskPathKey } from './use-task-folder-status'
-import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
+import { isGitRepoKind } from '#shared/repository/repo-kind'
 import { BoundedMap } from '../../../../../../shared/collections/bounded-map'
 import { isWorktreeRetiredByRemoval } from '../../../../../../shared/worktree/removal/removal-visibility'
 import { appStoreActions } from '@/store/actions'
@@ -45,6 +47,56 @@ import { SourceControlScopeProvider, type SourceControlScope } from './worktree-
 // Keeps each task's picked repo across sidebar remounts.
 const selectedRepoByTask = new BoundedMap<string, string>({ maxEntries: 128 })
 
+const selectionListeners = new Set<() => void>()
+function subscribeToSelection(listener: () => void) {
+  selectionListeners.add(listener)
+  return () => {
+    selectionListeners.delete(listener)
+  }
+}
+
+export function TaskFolderRepositoryPanel({
+  activeRepo,
+  activeWorktree,
+  children,
+  view
+}: {
+  activeRepo: Repo
+  activeWorktree: Worktree
+  view: 'source-control' | 'checks'
+  children: ReactNode
+}): React.JSX.Element {
+  const members = activeWorktree.taskFolderMembers?.filter(
+    (entry) => entry.kind === 'git' && entry.mode !== 'shared'
+  )
+  const anchorPath =
+    activeWorktree.workspaceId || isFolderRepo(activeRepo) ? null : activeWorktree.path
+  if (!activeWorktree.taskFolderRoot || !members?.length || (anchorPath && members.length === 1)) {
+    return <>{children}</>
+  }
+  const taskKey = JSON.stringify([
+    activeWorktree.runtimeOwnerEnvironmentId,
+    activeWorktree.hostId ?? getRepoExecutionHostId(activeRepo),
+    activeWorktree.id,
+    activeWorktree.instanceId,
+    activeWorktree.taskFolderId,
+    activeWorktree.workspaceId
+  ])
+  return (
+    <TaskFolderRepoSourceControl
+      key={taskKey}
+      taskKey={taskKey}
+      activeRepo={activeRepo}
+      activeWorktree={activeWorktree}
+      members={members}
+      anchorPath={anchorPath}
+      view={view}
+    >
+      {children}
+    </TaskFolderRepoSourceControl>
+  )
+}
+
 type TaskFolderRepoSourceControlProps = {
   activeRepo: Repo
   activeWorktree: Worktree
@@ -52,6 +104,7 @@ type TaskFolderRepoSourceControlProps = {
   /** The active worktree's own checkout; null when the task folder is anchored on a plain folder. */
   anchorPath: string | null
   taskKey: string
+  view: 'source-control' | 'checks'
   children: ReactNode
 }
 
@@ -61,9 +114,13 @@ export function TaskFolderRepoSourceControl({
   members: gitMembers,
   anchorPath,
   taskKey,
+  view,
   children
 }: TaskFolderRepoSourceControlProps): React.JSX.Element {
-  const [picked, setPicked] = useState(() => selectedRepoByTask.get(taskKey) ?? null)
+  const picked = useSyncExternalStore(
+    subscribeToSelection,
+    () => selectedRepoByTask.get(taskKey) ?? null
+  )
   const taskHost = parseExecutionHostId(activeWorktree.hostId ?? getRepoExecutionHostId(activeRepo))
   const environmentId =
     activeWorktree.runtimeOwnerEnvironmentId ??
@@ -100,39 +157,53 @@ export function TaskFolderRepoSourceControl({
 
   const pick = (checkoutPath: string): void => {
     selectedRepoByTask.set(taskKey, checkoutPath)
-    setPicked(checkoutPath)
+    for (const listener of selectionListeners) {
+      listener()
+    }
   }
 
+  const key = JSON.stringify([selected.memberId, selected.checkoutPath, selected.gitMarkerInode])
+  const content =
+    selected === anchor ? (
+      children
+    ) : activeWorktree.workspaceId ? (
+      <WorkspaceGitMemberPanel key={key} workspace={activeWorktree} member={selected} view={view}>
+        {children}
+      </WorkspaceGitMemberPanel>
+    ) : (
+      <TaskFolderCompanion
+        key={key}
+        activeRepo={activeRepo}
+        activeWorktree={activeWorktree}
+        selected={selected}
+        platform={platform}
+        view={view}
+      >
+        {children}
+      </TaskFolderCompanion>
+    )
   return (
     <div className="flex h-full min-h-0 flex-col">
       <TaskFolderRepoPicker gitMembers={gitMembers} selected={selected} pick={pick} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <TaskFolderMemberReview
-          key={selected.checkoutPath}
-          task={activeWorktree}
-          isAnchor={selected === anchor}
-          platform={platform}
-          hostId={
-            environmentId
-              ? toRuntimeExecutionHostId(environmentId)
-              : (activeWorktree.hostId ?? getRepoExecutionHostId(activeRepo))
-          }
-          member={selected}
-        >
-          {selected === anchor ? (
-            children
-          ) : (
-            <TaskFolderCompanion
-              key={selected.checkoutPath}
-              activeRepo={activeRepo}
-              activeWorktree={activeWorktree}
-              selected={selected}
-              platform={platform}
-            >
-              {children}
-            </TaskFolderCompanion>
-          )}
-        </TaskFolderMemberReview>
+        {view === 'checks' ? (
+          content
+        ) : (
+          <TaskFolderMemberReview
+            key={key}
+            task={activeWorktree}
+            isAnchor={selected === anchor}
+            platform={platform}
+            hostId={
+              environmentId
+                ? toRuntimeExecutionHostId(environmentId)
+                : (activeWorktree.hostId ?? getRepoExecutionHostId(activeRepo))
+            }
+            member={selected}
+          >
+            {content}
+          </TaskFolderMemberReview>
+        )}
       </div>
     </div>
   )
@@ -142,9 +213,10 @@ function TaskFolderCompanion({
   activeRepo,
   activeWorktree,
   selected,
+  view,
   platform,
   children
-}: Pick<TaskFolderRepoSourceControlProps, 'activeRepo' | 'activeWorktree' | 'children'> & {
+}: Pick<TaskFolderRepoSourceControlProps, 'activeRepo' | 'activeWorktree' | 'children' | 'view'> & {
   selected: TaskFolderMemberCheckout
   platform: NodeJS.Platform | undefined
 }) {
@@ -264,7 +336,7 @@ function TaskFolderCompanion({
     ],
     (state) =>
       selectRightSidebarPanelsShown(state) &&
-      (state.rightSidebarEffectiveTab ?? state.rightSidebarTab) === 'source-control'
+      (state.rightSidebarEffectiveTab ?? state.rightSidebarTab) === view
   )
   const ssh = useRepoSshGate(targetRepo ?? {})
   const targetConnected = !ssh.connectionId || ssh.status === 'connected'

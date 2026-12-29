@@ -1,3 +1,10 @@
+import {
+  isWorkspaceGitMemberId,
+  parseWorkspaceGitMemberId,
+  findWorkspaceGitMember,
+  projectWorkspaceGitMember
+} from '#shared/workspace/workspace-git-member'
+import { updateGitMemberReview } from '@/runtime/source-control/git/runtime-member-review'
 import type { RpcResultByMethod } from '../../../../../shared/rpc-contract/rpc-result-by-method'
 import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
 import type { DiffCommentBaseMutation } from '../../../../../shared/file-review/diff-comment-mutation'
@@ -50,6 +57,17 @@ export async function writeDiffCommentsToHost(
   }
   // The captured authority is the route: this app names the place it keeps the copy, a server owns its own.
   const { endpoint, at } = owner.authority
+  if (isWorkspaceGitMemberId(worktreeId)) {
+    const { review } = await updateGitMemberReview(
+      endpoint.kind === 'self' ? { kind: 'local' } : endpoint,
+      worktreeId,
+      '',
+      'deliveredDiffCommentSnapshots' in updates
+        ? { deliveredDiffCommentSnapshots: [...updates.deliveredDiffCommentSnapshots] }
+        : updates
+    )
+    return review.diffComments ?? []
+  }
   if (endpoint.kind === 'self') {
     const meta = await window.api.worktrees.updateMeta({
       worktreeId,
@@ -88,6 +106,21 @@ export async function readDiffCommentsFromHost(owner: DiffCommentOwner): Promise
     return folder.diffComments ?? []
   }
   const { endpoint, at } = owner.authority
+  const ref = parseWorkspaceGitMemberId(owner.worktreeId)
+  if (ref) {
+    const { worktree } = await callRuntimeRpc(
+      endpoint.kind === 'self' ? { kind: 'local' } : endpoint,
+      'worktree.show',
+      { worktree: toRuntimeWorktreeSelector(ref.parentId) },
+      { timeoutMs: 15_000 }
+    )
+    const parent = { ...worktree, hostId: ref.hostId }
+    const member = findWorkspaceGitMember(parent, owner.worktreeId)
+    if (!member) {
+      throw new Error('This Git checkout is no longer attached to the workspace.')
+    }
+    return projectWorkspaceGitMember(parent, member).diffComments ?? []
+  }
   if (endpoint.kind === 'self') {
     const meta = await window.api.worktrees.updateMeta({
       worktreeId: owner.worktreeId,

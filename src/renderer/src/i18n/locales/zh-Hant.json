@@ -3484,7 +3484,7 @@
         "hosts": "主機與執行環境",
         "agents": "代理程式信任與瀏覽器",
         "mcp": "MCP 伺服器",
-        "sourceControl": "原始碼控制與 GitHub",
+        "sourceControl": "原始碼管理",
         "memberCount_one": "{{count}} 項",
         "memberCount_other": "{{count}} 項",
         "envCount": "{{count}} 個環境變數",
@@ -27735,7 +27735,12 @@
       "missingMember": "{{name}} 無法使用",
       "loadingOverview": "正在檢查存放庫…",
       "selectRepo": "選取存放庫",
-      "repoNotLoaded": "此存放庫的簽出目錄尚未在 Orca 中載入。"
+      "repoNotLoaded": "此存放庫的簽出目錄尚未在 Orca 中載入。",
+      "stageByHunk": "按區塊暫存",
+      "unstageByHunk": "按區塊取消暫存",
+      "stageHunk": "暫存此區塊",
+      "unstageHunk": "取消暫存此區塊",
+      "noHunks": "沒有可用的文字區塊。請重新整理或對整個檔案操作。"
     },
     "sectionAgentStarted": "已在 {{value0}} 中啟動",
     "actionSaveFailed": "無法儲存此動作。請在「設定」中再試著儲存。",
@@ -35946,7 +35951,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "允許失敗",
-    "rerunUnsuccessful": "重新執行未成功的檢查"
+    "rerunUnsuccessful": "重新執行未成功的檢查",
+    "noMemberReview": "目前分支找不到 PR 或 MR"
   },
   "agentPicker": {
     "refreshModels": "重新整理模型",

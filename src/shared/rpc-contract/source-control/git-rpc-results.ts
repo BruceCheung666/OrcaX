@@ -6,6 +6,7 @@ import type {
   GitCommitCompareResult,
   GitDiffResult
 } from '../../git/diff/git-diff-compare-types'
+import type { GitIndexHunkReview } from '../../git/diff/git-index-hunks'
 import type { GitHistoryItemRef, GitHistoryResult } from '../../git/history/git-history-types'
 import type { GitStageWorktreeScopeReceipt } from '../../git/paths/git-stage-worktree-scope'
 import type { GitForkSyncResult } from '../../git/remotes/git-fork-sync'
@@ -21,6 +22,7 @@ import type { GitCommitOutcome } from '../../host-copy/host-copy'
 import type { MultiRepoWorkspaceStatusSnapshot } from '../../project/source-control/multi-repo-source-control-types'
 import type { BulkDiscardReply } from '../../source-control/listing/source-control-discard-all-sequence'
 import type { TextGenerationFailureFields } from '../../text-generation/text-generation-failure-copy'
+import type { WorkspaceGitReview } from '../../workspace/workspace-git-review'
 import type {
   LocalBaseBranchSyncResult,
   LocalBaseBranchUndoResult
@@ -83,6 +85,7 @@ export type GitRpcResults = {
   'git.generateCommitMessage': RuntimeGenerateCommitMessageResult
   'git.generatePullRequestFields': RuntimeGeneratePullRequestFieldsResult
   'git.history': GitHistoryResult
+  'git.indexHunks': GitIndexHunkReview
   'git.localBaseBranchSyncStatus': LocalBaseBranchSyncResult | { status: 'running' | 'unknown' }
   'git.localBranches': RuntimeGitLocalBranches
   'git.mutationInFlight': GitMutationInFlight
@@ -98,6 +101,7 @@ export type GitRpcResults = {
   'git.revert': GitCommitActionResult
   'git.sequencerAbort': { ok: boolean }
   'git.sequencerContinue': GitCommitActionResult | { ok: boolean }
+  'git.setMemberReview': { key: string; review: WorkspaceGitReview; parentId: string }
   'git.stage': Ok
   'git.status': GitStatusResult
   'git.submoduleStatus': GitStatusResult
@@ -112,6 +116,7 @@ export type GitRpcResults = {
   'git.taskFolderPushMember': TaskFolderPushResult
   'git.taskFolderPushReviewedMember': TaskFolderPushResult
   'git.taskFolderStatus': MultiRepoWorkspaceStatusSnapshot
+  'git.taskFolderSyncMember': { action: 'current' | 'pulled' | 'pushed' }
   'git.undoLocalBaseBranchSync': LocalBaseBranchUndoResult
   'git.unstage': Ok
   'git.upstreamStatus': GitUpstreamStatus

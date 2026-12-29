@@ -3471,7 +3471,7 @@
         "hosts": "Hosts & runtime",
         "agents": "Agent trust & browser",
         "mcp": "MCP servers",
-        "sourceControl": "Source Control & GitHub",
+        "sourceControl": "Source Control",
         "memberCount_one": "{{count}} member",
         "memberCount_other": "{{count}} members",
         "envCount": "{{count}} env",
@@ -28122,7 +28122,12 @@
       "missingMember": "{{name}} is unavailable",
       "loadingOverview": "Checking repositories…",
       "selectRepo": "Select repository",
-      "repoNotLoaded": "This repository’s checkout isn’t loaded in Orca yet."
+      "repoNotLoaded": "This repository’s checkout isn’t loaded in Orca yet.",
+      "stageByHunk": "Stage by hunk",
+      "unstageByHunk": "Unstage by hunk",
+      "stageHunk": "Stage hunk",
+      "unstageHunk": "Unstage hunk",
+      "noHunks": "No text hunks are available. Refresh or use the whole-file action."
     },
     "projectSecrets": {
       "checkFailedTitle": "Could not check required secrets on this host",
@@ -36092,7 +36097,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "Allowed to fail",
-    "rerunUnsuccessful": "Rerun unsuccessful"
+    "rerunUnsuccessful": "Rerun unsuccessful",
+    "noMemberReview": "No PR or MR found for this branch"
   },
   "gitGraph": {
     "copyHash": "Copy commit hash",

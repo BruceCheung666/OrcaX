@@ -9,7 +9,7 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { translate } from '@/i18n/i18n'
-import { repoMatchesHostIdentity } from '../../repos/repo-host-identity'
+import { repoMatchesHostIdentity } from '#shared/repository/repo-host-identity'
 import {
   evictRepoCacheEntries,
   repoCacheEviction,

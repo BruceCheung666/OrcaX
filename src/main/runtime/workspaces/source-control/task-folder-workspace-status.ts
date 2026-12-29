@@ -181,13 +181,14 @@ async function collectStatus(
     const authorizedMembers = await authorizeMembers(
       statusMembers(meta.taskFolderMembers, args.memberRootPath)
     )
-    return collectMultiRepoWorkspaceStatus({
+    const status = await collectMultiRepoWorkspaceStatus({
       workspaceRoot: meta.taskFolderRoot,
       explicitMembers: authorizedMembers,
       discoverNested: args.memberRootPath === undefined && args.discoverNested,
       discoveryOptions,
       refusedMembers
     })
+    return { ...status, memberGit: true }
   }
   // Plain folder workspaces may be registered via a symlink path; authorize its canonical target.
   await authorizeAsync(args.workspaceRoot, { allowSymlinkLeaf: true })

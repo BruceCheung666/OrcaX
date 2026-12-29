@@ -3673,7 +3673,7 @@
         "hosts": "Серверы и среда выполнения",
         "agents": "Доверие агентов и браузер",
         "mcp": "Серверы MCP",
-        "sourceControl": "Управление версиями и GitHub",
+        "sourceControl": "Управление версиями",
         "memberCount_one": "Репозиториев и папок: {{count}}",
         "memberCount_few": "Репозиториев и папок: {{count}}",
         "memberCount_many": "Репозиториев и папок: {{count}}",
@@ -29053,7 +29053,12 @@
       "missingMember": "{{name}} недоступен",
       "loadingOverview": "Проверка репозиториев…",
       "selectRepo": "Выбрать репозиторий",
-      "repoNotLoaded": "Рабочая копия этого репозитория ещё не загружена в Orca."
+      "repoNotLoaded": "Рабочая копия этого репозитория ещё не загружена в Orca.",
+      "stageByHunk": "Добавить в индекс по блокам",
+      "unstageByHunk": "Убрать из индекса по блокам",
+      "stageHunk": "Добавить блок в индекс",
+      "unstageHunk": "Убрать блок из индекса",
+      "noHunks": "Нет доступных блоков текста. Обновите данные или примените действие ко всему файлу."
     },
     "projectSecrets": {
       "checkFailedTitle": "Не удалось проверить обязательные секреты на этом сервере",
@@ -37260,7 +37265,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "Допускается сбой",
-    "rerunUnsuccessful": "Перезапустить неудачные"
+    "rerunUnsuccessful": "Перезапустить неудачные",
+    "noMemberReview": "Для этой ветки не найдено PR или MR"
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} управляет вкладкой браузера",

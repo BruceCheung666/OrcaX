@@ -1,3 +1,4 @@
+import { useSourceControlScopeOwner } from '../../source-control/panel/worktree-scope'
 import { useCallback, useMemo, useRef, useState, type SetStateAction } from 'react'
 import { useWorktreeGitOwnerTarget } from '../../source-control/sync/worktree-git-owner-target'
 import { useWorktreeGitCopyHostId } from '@/lib/workspace/ownership/worktree-git-copy'
@@ -42,7 +43,9 @@ export type { ChecksPanelHostTarget }
 
 export function useChecksPanelControllerState(target: ChecksPanelHostTarget) {
   const { isPanelVisible, activeWorktree, activeWorktreeId } = target
-  const repo = useAppStore((s) => selectReviewRepositoryForWorkspace(s, activeWorktree))
+  const scoped = useSourceControlScopeOwner()
+  const selected = useAppStore((s) => selectReviewRepositoryForWorkspace(s, activeWorktree))
+  const repo = scoped && scoped.worktreeId === activeWorktreeId ? scoped.repo : selected
   const activeConnectionId = activeWorktreeId
     ? (getConnectionId(activeWorktreeId) ?? repo?.connectionId ?? null)
     : null

@@ -9,6 +9,7 @@ import {
 } from '../../../../../../shared/source-control/decisions/source-control-base-ref-resolution'
 import type { ReviewCompareBase } from './read-branch-compare'
 import { useSourceControlBaseRefDefault } from './use-base-ref-default'
+import { useSourceControlScopeOwner } from '../panel/worktree-scope'
 
 export function useSourceControlBaseRefs({
   activeRepoConnectionId,
@@ -37,7 +38,8 @@ export function useSourceControlBaseRefs({
   remoteStatus: SourceControlWorktreeContext['remoteStatus']
   settings: SourceControlWorktreeContext['settings']
 }) {
-  const defaultBaseRef = useSourceControlBaseRefDefault({
+  const recoverMemberBase = useSourceControlScopeOwner()?.recoverMemberBase
+  const defaults = useSourceControlBaseRefDefault({
     activeRepoConnectionId,
     activeRepoExecutionHostId,
     activeRepoId,
@@ -45,7 +47,13 @@ export function useSourceControlBaseRefs({
     isFolder
   })
 
-  const normalizedWorktreeBaseRef = worktreeBaseRefForBranch(activeWorktreeBaseRef, branchName)
+  const defaultBaseRef = defaults === undefined ? undefined : (defaults?.defaultBaseRef ?? null)
+  const pendingMemberBase = recoverMemberBase && defaults === undefined
+  const creationBase = recoverMemberBase ? defaults?.memberCreationBaseRef : undefined
+  const normalizedWorktreeBaseRef = worktreeBaseRefForBranch(
+    creationBase || activeWorktreeBaseRef,
+    branchName
+  )
   const normalizedRepoBaseRef = activeRepoWorktreeBaseRef?.trim() || null
   // A saved base that is skipped still keeps a new pick on this worktree, not on the whole project.
   const baseRefOwnedByWorktree = Boolean(activeWorktreeBaseRef?.trim())
@@ -104,9 +112,9 @@ export function useSourceControlBaseRefs({
 
   return {
     baseRefOwnedByWorktree,
-    compareBaseRef,
+    compareBaseRef: pendingMemberBase ? null : compareBaseRef,
     defaultBaseRef,
-    effectiveBaseRef,
+    effectiveBaseRef: pendingMemberBase ? null : effectiveBaseRef,
     normalizedRepoBaseRef,
     normalizedWorktreeBaseRef,
     pickedBaseRefSavesToWorktree,
