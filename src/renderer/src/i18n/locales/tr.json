@@ -3413,7 +3413,13 @@
         "refreshFolderRepos": "Klasördeki repository'leri tara…",
         "connectGitHubRepo": "GitHub repository'si bağla…",
         "connectGitHubRepoSoon": "GitHub App · Cloud ile birlikte gelecek",
-        "linkExistingSubmenu": "Mevcut repository'yi bağla"
+        "linkExistingSubmenu": "Mevcut repository'yi bağla",
+        "addFromServer": "Sunucudan depo veya klasör ekle…",
+        "serverDescription": "{{project}} projesine eklemek için {{host}} üzerinde bir depo veya klasör seçin.",
+        "fileHint": "Eklenecek bir depo veya klasör seçin.",
+        "alreadyLinked": "“{{name}}” zaten bu projede.",
+        "ownDirectory": "Bu bir proje veya çalışma alanı kök dizinidir. Başka bir klasör seçin.",
+        "scanFailed": "Bu klasör depolar için taranamadı."
       },
       "secrets": {
         "duplicateName": "{{name}} zaten mevcut",

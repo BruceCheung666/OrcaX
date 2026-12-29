@@ -2257,7 +2257,13 @@
         "refreshFolderRepos": "扫描文件夹中的仓库…",
         "connectGitHubRepo": "连接 GitHub 仓库…",
         "connectGitHubRepoSoon": "GitHub App · 随 Cloud 推出",
-        "linkExistingSubmenu": "关联现有仓库"
+        "linkExistingSubmenu": "关联现有仓库",
+        "addFromServer": "从服务器添加仓库或文件夹…",
+        "serverDescription": "在 {{host}} 上选择要添加到「{{project}}」的仓库或文件夹。",
+        "fileHint": "请选择要添加的仓库或文件夹。",
+        "alreadyLinked": "「{{name}}」已在此项目中。",
+        "ownDirectory": "这是项目或工作区的根目录，请选择其他文件夹。",
+        "scanFailed": "无法扫描此文件夹中的仓库。"
       },
       "secrets": {
         "duplicateName": "{{name}} 已存在",

@@ -38,6 +38,21 @@ function canDetachProjectMembers(project: Project): boolean {
   return Boolean(project.isStandalone || project.config?.workspaceMode === 'managed')
 }
 
+export function projectMemberRemovalGuard(
+  project: Project,
+  host: Repo,
+  members: readonly ProjectMember[],
+  member: ProjectMember
+): 'anchor' | 'last' | null {
+  if (canDetachProjectMembers(project)) {
+    return null
+  }
+  if (matchesProjectHost(member, host)) {
+    return 'anchor'
+  }
+  return members.length <= 1 ? 'last' : null
+}
+
 export function projectMembershipUpdate(
   project: Project,
   host: Repo | undefined,

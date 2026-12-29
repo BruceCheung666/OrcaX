@@ -3413,7 +3413,13 @@
         "refreshFolderRepos": "Ordner nach Repositorys durchsuchen…",
         "connectGitHubRepo": "GitHub-Repository verbinden…",
         "connectGitHubRepoSoon": "GitHub App · Kommt mit Cloud",
-        "linkExistingSubmenu": "Vorhandenes Repository verknüpfen"
+        "linkExistingSubmenu": "Vorhandenes Repository verknüpfen",
+        "addFromServer": "Repository oder Ordner vom Server hinzufügen…",
+        "serverDescription": "Wähle auf {{host}} ein Repository oder einen Ordner aus, um es bzw. ihn zu {{project}} hinzuzufügen.",
+        "fileHint": "Wähle ein Repository oder einen Ordner zum Hinzufügen aus.",
+        "alreadyLinked": "„{{name}}“ ist bereits in diesem Projekt enthalten.",
+        "ownDirectory": "Dies ist das Stammverzeichnis eines Projekts oder Arbeitsbereichs. Wähle einen anderen Ordner.",
+        "scanFailed": "Dieser Ordner konnte nicht nach Repositorys durchsucht werden."
       },
       "secrets": {
         "duplicateName": "{{name}} existiert bereits",

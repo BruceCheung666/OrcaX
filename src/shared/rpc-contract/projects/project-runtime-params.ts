@@ -156,6 +156,8 @@ const ProjectConfigRpc = lazyZodSchema(() =>
   })
 )
 
+export const ProjectProbeMemberPath = lazyZodSchema(() => z.object({ path: z.string().min(1) }))
+
 export const ProjectUpdate = lazyZodSchema(() =>
   z.object({
     projectId: requiredString('Missing project ID'),
