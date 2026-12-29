@@ -48,6 +48,8 @@ function storageDeps({ host, orchestration, chats, commands, agents }: Structure
     teammateHomeBots: chats().teammateHomeBots,
     claimKeyId: host.agentSessionClaimSigner.keyId,
     requireStore: () => host.requireStore(),
+    resolveSkillDiscoveryProviderRoots: (target) =>
+      commands().skillCommands.resolveSkillDiscoveryProviderRoots(target),
     resolveRuntimeFileTarget: (selector) => commands().resolveRuntimeFileTarget(selector),
     getCommitMessageAgentEnvironmentResolvers: () =>
       host.accounts.getCommitMessageAgentEnvironment(),

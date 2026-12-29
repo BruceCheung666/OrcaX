@@ -1,3 +1,4 @@
+import type { RuntimeSkillCommandOwner } from '../integrations/skill/runtime-skill-command-contract'
 import type { PersistedUIState } from '#shared/orca-profiles/persisted-ui-state-types'
 import type { PersistedTrustedOrcaHooks } from '#shared/workspace-setup/orca-yaml-hook-types'
 import type { WatcherRemovalDeadline } from '../../workspaces/removal/watcher-removal-drain'
@@ -28,6 +29,7 @@ import type { RuntimeHost } from './runtime-host-contract'
 
 /** The file, git, review, account and skill commands. */
 export type RuntimeCommands = {
+  readonly skillCommands: Pick<RuntimeSkillCommandOwner, 'resolveSkillDiscoveryProviderRoots'>
   readonly clientSettings: RuntimeClientSettingsController
   readonly automation: RuntimeAutomationController
   readonly runtimeFileTargets: RuntimeWorkspaceFileTargets

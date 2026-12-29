@@ -88,6 +88,6 @@ export function countSkillsBySource(
       counts[skill.sourceKind] += 1
       return counts
     },
-    { home: 0, repo: 0, bundled: 0, plugin: 0 }
+    { home: 0, repo: 0, bundled: 0, plugin: 0, library: 0 }
   )
 }

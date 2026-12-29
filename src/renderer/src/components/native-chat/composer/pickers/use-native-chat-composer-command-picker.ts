@@ -30,6 +30,7 @@ export function useNativeChatComposerCommandPicker(
     | 'skillsChecking'
     | 'persistSkillOrigin'
     | 'launchWorktreeId'
+    | 'sessionId'
     | 'mentionNameMatches'
     | keyof ResumeArgs['editor']
   > &
@@ -92,6 +93,7 @@ export function useNativeChatComposerCommandPicker(
   const listed = useNativeChatPickerState({
     ...pickerArgs,
     agent: menuAgent,
+    sessionId: mode === 'launch' || pickedAgent ? undefined : structuredTransport?.sessionId,
     ...(mode === 'launch' ? { launchWorktreeId: structuredTransport?.worktreeId } : {}),
     ...editor,
     agentCommands,

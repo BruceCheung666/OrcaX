@@ -1,3 +1,4 @@
+import { useComposerSkills } from '@/components/settings/skills/library/ComposerSkills'
 import type { RefObject } from 'react'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import type { QuickSubmitOptions } from './composer-state/submission/quick-creation-request'
@@ -16,7 +17,8 @@ import type {
   ComposerCardSourceProps
 } from './composer-state/card-projection/composer-card-contract'
 
-export type ComposerCardProps = ComposerCardSourceProps & ComposerCardActionProps
+export type ComposerCardProps = ComposerCardSourceProps &
+  ComposerCardActionProps & { skillSelection?: React.ReactNode }
 
 export type UseComposerStateResult = {
   cardProps: ComposerCardProps
@@ -35,12 +37,15 @@ export type UseComposerStateResult = {
 
 export function useComposerState(options: ComposerStateInput): UseComposerStateResult {
   const groups = useComposerGroups(options)
-  const { cardProps, createDisabled } = buildComposerCardProps(groups)
+  const { cardProps: builtCardProps, createDisabled } = buildComposerCardProps(groups)
+  const { skillSelection, librarySkillIds } = useComposerSkills(builtCardProps)
+  const cardProps: ComposerCardProps = { ...builtCardProps, skillSelection }
   return {
     cardProps,
     composerRef: groups.asyncComposerState.composerRef,
     nameInputRef: groups.asyncComposerState.nameInputRef,
-    submitQuick: groups.quickSubmitAction.submitQuick,
+    submitQuick: (agent, options) =>
+      groups.quickSubmitAction.submitQuick(agent, { ...options, librarySkillIds }),
     createDisabled,
     prompt: {
       value: groups.sourceContextState.agentPrompt,

@@ -22,6 +22,7 @@ import {
   BrushCleaning,
   CircleUserRound,
   Mic,
+  BookOpen,
   MousePointerClick,
   Network,
   Plug,
@@ -29,6 +30,7 @@ import {
   UserCog
 } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
+import { searchKeywords } from '../search/settings-search-keywords'
 
 export function buildCapabilitySettingsSections(
   {
@@ -60,6 +62,28 @@ export function buildCapabilitySettingsSections(
         includeCodexTerminalServerIsolation: !isWebClient,
         includeAgentCacheTimerDuration: promptCacheTimerEnabled
       }),
+      group: 'capabilities'
+    },
+    {
+      id: 'skill-library',
+      title: t('skillLibrary.skills', 'Skills'),
+      description: t(
+        'skillLibrary.intro',
+        'Choose which skills to use in each workspace from project settings or the workspace menu.'
+      ),
+      icon: BookOpen,
+      searchEntries: [
+        {
+          title: t('skillLibrary.title', 'OrcaX skill library'),
+          description: t('skillLibrary.automatic', 'Automatically available'),
+          keywords: [
+            ...searchKeywords([['skillLibrary.keyword', 'skill']], t),
+            t('skillLibrary.filename', 'SKILL.md'),
+            t('skillLibrary.git', 'Git'),
+            t('skillLibrary.import', 'Import skills')
+          ]
+        }
+      ],
       group: 'capabilities'
     },
     ...(mcpServersAvailable

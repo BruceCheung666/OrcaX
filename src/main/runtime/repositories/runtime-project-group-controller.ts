@@ -1,4 +1,6 @@
 import type { RuntimeStore } from '../construction/runtime-store-contract'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
+import { initializeWorkspaceSkills } from '../../skills/library/library-store'
 import { THREAD_HOME_REQUEST } from '../../../shared/folder-workspaces/thread-home'
 import { createThreadWorkspace, isThreadHomeAllocation } from './thread-home'
 import type {
@@ -243,6 +245,9 @@ export class RuntimeProjectGroupController {
     input.onWorkspaceCreated?.(`folder:${workspace.id}`)
     this.deps.notifyReposChanged()
     try {
+      if (isRepoOnCatalogHost(group) && isRepoOnCatalogHost(workspace)) {
+        await initializeWorkspaceSkills(store, group.id, workspace.id, input.librarySkillIds)
+      }
       return (
         (await this.deps.finishFolderCreation?.(input, group, workspace)) ?? {
           folderWorkspace: workspace

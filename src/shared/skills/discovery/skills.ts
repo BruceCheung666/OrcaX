@@ -6,7 +6,7 @@ import type { SkillSourceLabelCode } from '../../host-copy/host-copy'
 
 export type SkillProvider = 'codex' | 'claude' | 'agent-skills'
 
-export type SkillSourceKind = 'home' | 'repo' | 'bundled' | 'plugin'
+export type SkillSourceKind = 'home' | 'repo' | 'bundled' | 'plugin' | 'library'
 
 export type DiscoveredSkill = {
   id: string
@@ -86,6 +86,9 @@ export type SkillDiscoveryTarget = {
   sourceKinds?: SkillSourceKind[]
   /** Filter discovered skills to those visible to this native-chat agent (used with `compact`). */
   agent?: AgentType
+  /** Older mobile clients reject the entire skill list for an unknown source kind. */
+  includeLibrary?: boolean
+  sessionId?: string
   /** Opt into the bounded, deduplicated mobile composer wire shape (`skills.discover-compact.v1`). */
   compact?: boolean
   /** Revalidate a held compact snapshot; host answers `{ unchanged: true, snapshotId }` when equal. */
@@ -152,6 +155,8 @@ export const SkillDiscoveryTargetSchema: z.ZodType<SkillDiscoveryTarget> = lazyZ
       .max(4)
       .optional(),
     agent: z.string().trim().min(1).max(128).optional(),
+    includeLibrary: z.boolean().optional(),
+    sessionId: z.string().min(1).max(512).optional(),
     compact: z.boolean().optional(),
     afterSnapshotId: z.string().min(1).max(128).nullable().optional()
   })

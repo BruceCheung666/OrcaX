@@ -142,6 +142,7 @@ export type WorktreeCreationRequest = {
   memberBaseBranches?: Record<string, string>
   workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
+  librarySkillIds?: string[]
   /** Parent picked in the composer's Advanced drawer. Sidebar nesting only, no git effect. */
   parentWorktreeId?: string
   /** Captured at submit so a workspace activated since, or before Retry, cannot change the folder parent. */

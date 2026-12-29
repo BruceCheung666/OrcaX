@@ -1,3 +1,4 @@
+import { initializeWorkspaceSkills } from '../../../skills/library/library-store'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { GitPushTarget, GitWorktreeInfo, Worktree } from '../../../../shared/worktree/types'
 import { hostWorktreeTargetForRepo } from '../../../persistence/host-qualified-worktree-meta'
@@ -93,7 +94,10 @@ export async function persistLocalCreate(
     ...(args.automationProvenance ? { automationProvenance: args.automationProvenance } : {}),
     ...(args.cliProvenance ? { cliProvenance: args.cliProvenance } : {})
   }
+  let skillsInitialized = false
   try {
+    await initializeWorkspaceSkills(store, repo, metaUpdates.instanceId, args.librarySkillIds)
+    skillsInitialized = true
     return create.timing.timeSync('persist_metadata', () => {
       const meta = store.setWorktreeMeta(
         hostWorktreeTargetForRepo(created.worktreeId, repo),
@@ -103,7 +107,7 @@ export async function persistLocalCreate(
       return mergeWorktree(repo.id, checkout, meta)
     })
   } catch (error) {
-    if (taskFolder) {
+    if (taskFolder || !skillsInitialized) {
       await rollBackMaterializedTaskFolder(created.anchorCheckout, taskFolder)
     }
     throw error

@@ -45,6 +45,7 @@ const LazyComposerParentWorktreePicker = lazyWithRetry(
 type NewWorkspaceComposerAdvancedSectionProps = Pick<
   NewWorkspaceComposerCardProps,
   | 'advancedOpen'
+  | 'skillSelection'
   | 'setupChoiceRevealRequest'
   | 'onSetupChoiceRevealed'
   | 'smartNameSelection'
@@ -92,6 +93,7 @@ type NewWorkspaceComposerAdvancedSectionProps = Pick<
 // oxlint-disable-next-line complexity -- each branch shows one optional field of the same form.
 export function NewWorkspaceComposerAdvancedSection({
   advancedOpen: sectionOpen,
+  skillSelection,
   setupChoiceRevealRequest,
   onSetupChoiceRevealed,
   sparseDraftState = 'idle',
@@ -285,6 +287,7 @@ export function NewWorkspaceComposerAdvancedSection({
               />
             ) : null}
 
+            {hasOpenedAdvanced && skillSelection}
             <Collapse open={moreExpanded} keepMounted overflowVisibleWhenOpen={sparseEditorActive}>
               <div className={cn('flex flex-col', flat && '[&>:last-child]:border-b-0')}>
                 {hasOpenedMore ? (
