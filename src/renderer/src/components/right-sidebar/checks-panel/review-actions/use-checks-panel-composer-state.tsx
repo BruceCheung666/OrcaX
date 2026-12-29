@@ -99,6 +99,7 @@ export function useChecksPanelComposerState({
     handleGenerate: handleGeneratePullRequestFields,
     handleCancelGenerate: handleCancelGeneratePullRequestFields,
     applyGeneratedFields: applyGeneratedPullRequestFields,
+    codeCommitStore,
     initializedFromEligibility: pullRequestFieldsInitialized
   } = useCreatePullRequestDialogFields({
     open: createComposerOpen,
@@ -245,6 +246,7 @@ export function useChecksPanelComposerState({
   ])
   return {
     composer: {
+      codeCommitStore,
       prAiGenerationEnabled,
       prBase,
       prTitle,

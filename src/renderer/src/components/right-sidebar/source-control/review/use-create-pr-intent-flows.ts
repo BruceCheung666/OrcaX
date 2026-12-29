@@ -31,6 +31,7 @@ export function useSourceControlCreatePrIntentFlows(
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     operationStore,
     provisionalHostedReviewProvider,
     remoteStatus,
@@ -49,6 +50,7 @@ export function useSourceControlCreatePrIntentFlows(
   const { base: prBase, body: prBody, generating: prGenerating } = reviewFlows.reviewForm
 
   const createPrIntentReview = useSourceControlCreatePrIntentReview({
+    expectedCodeCommitTarget: foundation.hostedReviewCreation?.codeCommitTarget?.key,
     activeRepo,
     createHostedReview,
     getCreatePrIntentOperationTarget,
@@ -71,6 +73,7 @@ export function useSourceControlCreatePrIntentFlows(
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     setGitBranchCompareResult,
     setGitStatus,
     setHostedReviewCreationState,

@@ -1,3 +1,4 @@
+import { parseCodeCommitHelper } from './codecommit-endpoint'
 import { isUnresolvedSshHostAlias, normalizeBitbucketRemoteHost } from './git-remote-host-alias'
 import { decodeURIComponentOrOriginal } from '../../text/lenient-uri-decoding'
 
@@ -109,6 +110,13 @@ export function normalizeGitRemoteUrl(
   }
   if (isLocalFilesystemRemote(trimmed)) {
     return null
+  }
+
+  if (trimmed.startsWith('codecommit:')) {
+    const target = parseCodeCommitHelper(trimmed)
+    return target
+      ? ['codecommit', target.profile ?? '', target.region ?? '', target.repositoryName].join('/')
+      : null
   }
 
   const scpMatch = trimmed.includes('://')

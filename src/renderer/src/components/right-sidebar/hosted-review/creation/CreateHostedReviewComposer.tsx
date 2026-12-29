@@ -25,7 +25,8 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import {
   hostedReviewProviderSupportsDraft,
-  type HostedReviewProvider
+  type HostedReviewProvider,
+  type CodeCommitReviewTarget
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import {
   hostedReviewBaseLabel,
@@ -37,6 +38,7 @@ import type {
   DropdownActionKind,
   DropdownEntry
 } from '../../../../../../shared/source-control/dropdown/source-control-dropdown-item-types'
+import { CodeCommitTargetDetails } from './CodeCommitTargetDetails'
 import { CreateHostedReviewComposerFields } from './CreateHostedReviewComposerFields'
 import { getCreateButtonLabel } from './create-hosted-review-button-label'
 import {
@@ -57,6 +59,7 @@ export type CreateHostedReviewComposerProps = {
   imageUploadPending?: boolean
   className?: string
   provider: HostedReviewProvider
+  codeCommitTarget?: CodeCommitReviewTarget
   branch: string
   base: string
   setBase: (value: string) => void
@@ -96,6 +99,7 @@ export function CreateHostedReviewComposer({
   imageUploadPending,
   className,
   provider,
+  codeCommitTarget,
   branch,
   base,
   setBase,
@@ -241,11 +245,14 @@ export function CreateHostedReviewComposer({
         <div className="flex min-w-0 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5 text-xs">
             <ReviewIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="font-medium text-foreground">
+            <span className="shrink-0 font-medium text-foreground">
               {t('auto.components.right.sidebar.SourceControl.e1970d327d', 'New {{value0}}', {
                 value0: copy.reviewLabel
               })}
             </span>
+            {provider === 'codecommit' ? (
+              <span className="truncate text-muted-foreground">{copy.providerName}</span>
+            ) : null}
           </div>
           {aiGenerationEnabled ? (
             <Tooltip>
@@ -263,6 +270,9 @@ export function CreateHostedReviewComposer({
           ) : null}
         </div>
 
+        {provider === 'codecommit' && codeCommitTarget ? (
+          <CodeCommitTargetDetails target={codeCommitTarget} />
+        ) : null}
         <CreateHostedReviewComposerFields
           imageUpload={imageUpload}
           copy={copy}

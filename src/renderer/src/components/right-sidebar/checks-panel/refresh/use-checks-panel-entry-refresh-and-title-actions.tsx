@@ -55,6 +55,7 @@ export function useChecksPanelEntryRefreshAndTitleActions({
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     linkedGitLabMR,
     linkedPR,
     pr,
@@ -81,7 +82,8 @@ export function useChecksPanelEntryRefreshAndTitleActions({
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
-          linkedGiteaPR
+          linkedGiteaPR,
+          linkedCodeCommitPR
         })
         // Tab entry is automatic, so it never starts a stopped WSL distro; Refresh does.
         if (activeGitLabReview) {
@@ -112,6 +114,7 @@ export function useChecksPanelEntryRefreshAndTitleActions({
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       linkedGitLabMR,
       linkedPR,
       repo
@@ -189,7 +192,8 @@ export function useChecksPanelEntryRefreshAndTitleActions({
         linkedGitLabMR,
         linkedBitbucketPR,
         linkedAzureDevOpsPR,
-        linkedGiteaPR
+        linkedGiteaPR,
+        linkedCodeCommitPR
       }).catch(() => null)
       const refreshedGitLabReview =
         refreshedReview?.provider === 'gitlab' ? refreshedReview : activeGitLabReview
@@ -226,7 +230,8 @@ export function useChecksPanelEntryRefreshAndTitleActions({
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
-      linkedGiteaPR
+      linkedGiteaPR,
+      linkedCodeCommitPR
     }).catch(() => null)
   }, [
     activeGitLabReview,
@@ -241,6 +246,7 @@ export function useChecksPanelEntryRefreshAndTitleActions({
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     linkedGitLabMR,
     linkedPR,
     panelContextKey,

@@ -35,6 +35,7 @@ export type WorktreeReviewView = Pick<
   | 'linkedBitbucketPR'
   | 'linkedAzureDevOpsPR'
   | 'linkedGiteaPR'
+  | 'linkedCodeCommitPR'
 >
 
 export function toWorktreeReviewView(
@@ -51,7 +52,8 @@ export function toWorktreeReviewView(
     linkedGitLabMR: meta?.linkedGitLabMR,
     linkedBitbucketPR: meta?.linkedBitbucketPR,
     linkedAzureDevOpsPR: meta?.linkedAzureDevOpsPR,
-    linkedGiteaPR: meta?.linkedGiteaPR
+    linkedGiteaPR: meta?.linkedGiteaPR,
+    linkedCodeCommitPR: meta?.linkedCodeCommitPR
   }
 }
 

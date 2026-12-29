@@ -191,6 +191,7 @@ export type CreatePrIntentReviewOptions = {
   operationStore: SourceControlWorktreeOperationState['operationStore']
   getCreatePrIntentOperationTarget: SourceControlCreatePrIntentTarget['getCreatePrIntentOperationTarget']
   handlePullRequestCreated: SourceControlHostedReviewCreated['handlePullRequestCreated']
+  expectedCodeCommitTarget?: string
   hostedReviewCreateCopy: SourceControlHostedReviewState['hostedReviewCreateCopy']
   prBase: string
   prBody: string

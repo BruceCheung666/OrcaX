@@ -10775,5 +10775,11 @@
       "spam": "{{author}}의 댓글이 스팸으로 표시됨",
       "hidden": "{{author}}의 숨겨진 댓글"
     }
+  },
+  "codeCommit": {
+    "profile": "AWS 프로필",
+    "region": "AWS 리전",
+    "unresolved": "확인 불가",
+    "targetChanged": "CodeCommit 대상이 변경되었습니다. 풀 요청 양식을 다시 열어 프로필과 리전을 확인하세요."
   }
 }

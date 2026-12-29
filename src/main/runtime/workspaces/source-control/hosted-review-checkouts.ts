@@ -2,6 +2,7 @@ import type { Repo } from '#shared/repository/repo-types'
 import type { GitAdmissionTier } from '#shared/rpc-contract/source-control/git-admission-tier-params'
 import {
   getLocalProjectGhExecOptions,
+  getProjectHostedReviewGitOptions,
   type LocalProjectGhExecOptions
 } from '../../../workspaces/execution-host/project-runtime-git-options'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
@@ -34,7 +35,7 @@ export class HostedReviewCheckouts {
 
   executionOptions(repo: Repo, admissionTier?: GitAdmissionTier) {
     const localGitExecOptions = {
-      ...this.localGitOptionArgs(repo)[0],
+      ...getProjectHostedReviewGitOptions(this.sources.requireStore(), repo),
       ...(admissionTier && { admissionTier })
     }
     return Object.keys(localGitExecOptions).length > 0 ? { localGitExecOptions } : undefined

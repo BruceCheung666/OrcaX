@@ -102,6 +102,9 @@ export async function registerWorkspace({
         ? { linkedAzureDevOpsPR: request.linkedAzureDevOpsPR }
         : {}),
       ...(request.linkedGiteaPR !== undefined ? { linkedGiteaPR: request.linkedGiteaPR } : {}),
+      ...(request.linkedCodeCommitPR !== undefined
+        ? { linkedCodeCommitPR: request.linkedCodeCommitPR }
+        : {}),
       ...(request.linkedWorkItem !== undefined ? { linkedWorkItem: request.linkedWorkItem } : {}),
       ...(request.linkedItems !== undefined ? { linkedItems: request.linkedItems } : {}),
       ...(request.linkedTaskSourceContext !== undefined

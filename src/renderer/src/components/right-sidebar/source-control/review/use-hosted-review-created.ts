@@ -36,6 +36,7 @@ export function useSourceControlHostedReviewCreated({
   linkedGitLabMR,
   linkedGiteaPR,
   operationStore,
+  linkedCodeCommitPR,
   refreshActiveGitStatusAfterMutation,
   setRightSidebarOpen,
   setRightSidebarTab,
@@ -54,6 +55,7 @@ export function useSourceControlHostedReviewCreated({
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
   operationStore: WorktreeOperationStore
+  linkedCodeCommitPR: SourceControlLinkedReviews['linkedCodeCommitPR']
   refreshActiveGitStatusAfterMutation: SourceControlStatusRefresh['refreshActiveGitStatusAfterMutation']
   setRightSidebarOpen: SourceControlStoreActions['setRightSidebarOpen']
   setRightSidebarTab: SourceControlStoreActions['setRightSidebarTab']
@@ -96,7 +98,7 @@ export function useSourceControlHostedReviewCreated({
       const copy = localizedHostedReviewCopy(
         resolveSupportedHostedReviewCopyProvider(result.provider)
       )
-      if (openChecks) {
+      if (openChecks && result.provider !== 'codecommit') {
         openReview(worktreeId, result.url)
       }
       try {
@@ -111,15 +113,8 @@ export function useSourceControlHostedReviewCreated({
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
           linkedGiteaPR,
+          linkedCodeCommitPR,
           ...createdLink.lookup
-        }
-        if (result.provider === 'gitlab') {
-          await fetchHostedReviewForBranch(repoPath, branch, {
-            force: true,
-            repoId,
-            ...linkedReviewNumbers
-          })
-          return
         }
         if (result.provider !== 'github') {
           await fetchHostedReviewForBranch(repoPath, branch, {
@@ -178,6 +173,7 @@ export function useSourceControlHostedReviewCreated({
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       linkedGitHubPR,
       linkedGitLabMR,
       operationStore,

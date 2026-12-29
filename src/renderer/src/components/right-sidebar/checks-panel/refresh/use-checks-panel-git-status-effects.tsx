@@ -72,6 +72,7 @@ export function useChecksPanelGitStatusEffects({
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     linkedGitLabMR,
     linkedPR,
     fallbackGitHubPRNumber
@@ -327,6 +328,7 @@ export function useChecksPanelGitStatusEffects({
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       currentHeadOid: eligibilityHeadOidRef.current
     })
       .then((result) => {
@@ -371,6 +373,7 @@ export function useChecksPanelGitStatusEffects({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     remoteStatus?.ahead,
     remoteStatus?.behind,
     remoteStatus?.hasUpstream,

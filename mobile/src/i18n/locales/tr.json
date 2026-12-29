@@ -10785,5 +10785,11 @@
       "spam": "{{author}} yorumu spam olarak işaretlendi",
       "hidden": "{{author}} tarafından yazılan gizli yorum"
     }
+  },
+  "codeCommit": {
+    "profile": "AWS Profili",
+    "region": "AWS Bölgesi",
+    "unresolved": "Belirlenemedi",
+    "targetChanged": "CodeCommit hedefi değişti. Profili ve bölgeyi kontrol etmek için çekme isteği formunu yeniden açın."
   }
 }

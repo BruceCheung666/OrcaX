@@ -24,6 +24,7 @@ export type RuntimeHostedReviewForBranchArgs = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedCodeCommitPR?: number | null
   /** A user's Refresh; a poll or open never starts a stopped WSL distro. */
   wakeWslDistro?: boolean
 }
@@ -58,6 +59,7 @@ export async function readRuntimeHostedReviewForBranch(
         linkedBitbucketPR: args.linkedBitbucketPR ?? null,
         linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
         linkedGiteaPR: args.linkedGiteaPR ?? null,
+        linkedCodeCommitPR: args.linkedCodeCommitPR ?? null,
         ...executionOptions
       }),
     {

@@ -98,7 +98,7 @@ export function AzureDevOpsIntegrationCard({
                 <span className="font-mono text-[11px]">
                   {t(
                     'auto.components.settings.token.source.control.integration.cards.48842720d2',
-                    'ORCA_AZURE_DEVOPS_TOKEN'
+                    'ORCAX_AZURE_DEVOPS_TOKEN'
                   )}
                 </span>
                 {t(
@@ -108,7 +108,7 @@ export function AzureDevOpsIntegrationCard({
                 <span className="font-mono text-[11px]">
                   {t(
                     'auto.components.settings.token.source.control.integration.cards.fbfd237f5e',
-                    'ORCA_AZURE_DEVOPS_ACCESS_TOKEN'
+                    'ORCAX_AZURE_DEVOPS_ACCESS_TOKEN'
                   )}
                 </span>
                 {t(
@@ -118,7 +118,7 @@ export function AzureDevOpsIntegrationCard({
                 <span className="font-mono text-[11px]">
                   {t(
                     'auto.components.settings.token.source.control.integration.cards.186a6689df',
-                    'ORCA_AZURE_DEVOPS_API_BASE_URL'
+                    'ORCAX_AZURE_DEVOPS_API_BASE_URL'
                   )}
                 </span>{' '}
                 {t(
@@ -165,7 +165,7 @@ export function AzureDevOpsIntegrationCard({
           <p className="text-xs text-muted-foreground">
             {t(
               'settings.integrations.azureDevOps.selfHostedBaseUrlHint',
-              'For self-hosted Azure DevOps Server, also set ORCA_AZURE_DEVOPS_API_BASE_URL.'
+              'For self-hosted Azure DevOps Server, also set ORCAX_AZURE_DEVOPS_API_BASE_URL.'
             )}
           </p>
         </IntegrationCardDetails>

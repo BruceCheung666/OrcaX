@@ -1,5 +1,6 @@
 import { useStore } from 'zustand'
 import { githubCreationImageUploadAddress } from '@/components/github/github-creation-image-upload-address'
+import { CodeCommitTargetDetails } from '../../hosted-review/creation/CodeCommitTargetDetails'
 import { CreateHostedReviewComposer } from '../../hosted-review/creation/CreateHostedReviewComposer'
 import { CommitArea } from '../commit/commit-area'
 import { localizedDivergedTwinsNextStep } from '@/lib/source-control/actions/source-control-primary-action'
@@ -55,6 +56,7 @@ export function SourceControlCommitSurface({
           model.onPrImageUploadPending
         )}
         provider={hostedReviewCreateProvider}
+        codeCommitTarget={model.hostedReviewCreation?.codeCommitTarget}
         branch={model.branchName}
         createError={
           createPrIntentNotice?.tone === 'destructive' ? createPrIntentNotice.message : null
@@ -70,52 +72,64 @@ export function SourceControlCommitSurface({
     )
   }
 
+  const preview = model.hostedReviewCreation?.codeCommitTarget
   return (
-    <CommitArea
-      showComposer={!showGenericEmptyState}
-      commitMessage={commitMessage}
-      onCommitMessageChange={model.updateCommitDraft}
-      readiness={{
-        stagedCount: model.grouped.staged.length,
-        hasPartiallyStagedChanges: model.hasPartiallyStagedChanges,
-        hasUnresolvedConflicts: model.unresolvedConflicts.length > 0
-      }}
-      progress={{
-        isStaging: model.isStaging,
-        isCommitting: model.isCommitting,
-        isCreatingPr: model.isCreatingPr || model.isCreatePrIntentInFlight,
-        isCreatePrIntentInFlight: model.isCreatePrIntentInFlight,
-        isRemoteOperationActive: model.isRemoteOperationActive || model.isAbortingOperation,
-        inFlightRemoteOpKind: model.inFlightRemoteOpKind
-      }}
-      generator={{
-        enabled: model.sourceControlAiActionsVisible,
-        agentConfigured: model.resolvedCommitMessageAi?.ok === true,
-        isGenerating: model.commitMessageGeneration.isGenerating,
-        start: model.commitMessageGeneration.handleGenerateCommitMessageClick,
-        cancel: model.commitMessageGeneration.handleCancelGenerate
-      }}
-      primaryAction={
-        model.isExecutingBulk && primaryAction.kind === 'stage'
-          ? { ...primaryAction, disabled: true }
-          : primaryAction
-      }
-      onPrimaryAction={model.handlePrimaryClick}
-      dropdownItems={model.dropdownItems}
-      onDropdownAction={model.handleActionInvoke}
-      divergedTwinsNotice={divergedTwinsNotice}
-      notices={{
-        commitError: model.commitError,
-        commitFailureFix: model.commitFailureFix,
-        pushRecovery,
-        pushFailureFix: model.pushFailureFix,
-        recoveryAgent: model.recoveryAgent,
-        openAiSettings: model.openSourceControlAiSettings,
-        remoteActionError:
-          pushRecovery || hideTwinsSyncStop ? null : (remoteActionError?.message ?? null),
-        createPrIntentNotice,
-        generateError: model.commitMessageGeneration.generateError
-      }}
-    />
+    <>
+      {preview &&
+      !model.hostedReviewCreation?.review &&
+      (model.createPrHeaderAction ||
+        !preview.region ||
+        model.hostedReviewCreation?.reviewLookupOutcome === 'unavailable') ? (
+        <div className="px-3 pb-2">
+          <CodeCommitTargetDetails target={preview} />
+        </div>
+      ) : null}
+      <CommitArea
+        showComposer={!showGenericEmptyState}
+        commitMessage={commitMessage}
+        onCommitMessageChange={model.updateCommitDraft}
+        readiness={{
+          stagedCount: model.grouped.staged.length,
+          hasPartiallyStagedChanges: model.hasPartiallyStagedChanges,
+          hasUnresolvedConflicts: model.unresolvedConflicts.length > 0
+        }}
+        progress={{
+          isStaging: model.isStaging,
+          isCommitting: model.isCommitting,
+          isCreatingPr: model.isCreatingPr || model.isCreatePrIntentInFlight,
+          isCreatePrIntentInFlight: model.isCreatePrIntentInFlight,
+          isRemoteOperationActive: model.isRemoteOperationActive || model.isAbortingOperation,
+          inFlightRemoteOpKind: model.inFlightRemoteOpKind
+        }}
+        generator={{
+          enabled: model.sourceControlAiActionsVisible,
+          agentConfigured: model.resolvedCommitMessageAi?.ok === true,
+          isGenerating: model.commitMessageGeneration.isGenerating,
+          start: model.commitMessageGeneration.handleGenerateCommitMessageClick,
+          cancel: model.commitMessageGeneration.handleCancelGenerate
+        }}
+        primaryAction={
+          model.isExecutingBulk && primaryAction.kind === 'stage'
+            ? { ...primaryAction, disabled: true }
+            : primaryAction
+        }
+        onPrimaryAction={model.handlePrimaryClick}
+        dropdownItems={model.dropdownItems}
+        onDropdownAction={model.handleActionInvoke}
+        divergedTwinsNotice={divergedTwinsNotice}
+        notices={{
+          commitError: model.commitError,
+          commitFailureFix: model.commitFailureFix,
+          pushRecovery,
+          pushFailureFix: model.pushFailureFix,
+          recoveryAgent: model.recoveryAgent,
+          openAiSettings: model.openSourceControlAiSettings,
+          remoteActionError:
+            pushRecovery || hideTwinsSyncStop ? null : (remoteActionError?.message ?? null),
+          createPrIntentNotice,
+          generateError: model.commitMessageGeneration.generateError
+        }}
+      />
+    </>
   )
 }

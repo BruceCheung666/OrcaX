@@ -69,7 +69,7 @@ export function parseRemoteProjectRefCandidate(
 ): ProjectRef | null {
   const trimmed = remoteUrl.trim()
   // Git reads `C:/...` as a local Windows path, never as scp-like `host:path`.
-  if (isLocalFilesystemRemote(trimmed)) {
+  if (isLocalFilesystemRemote(trimmed) || trimmed.startsWith('codecommit::')) {
     return null
   }
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {

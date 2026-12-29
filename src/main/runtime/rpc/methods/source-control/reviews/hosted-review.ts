@@ -48,7 +48,7 @@ export const HOSTED_REVIEW_METHODS = [
         linkedBitbucketPR: params.linkedBitbucketPR ?? null,
         linkedAzureDevOpsPR: params.linkedAzureDevOpsPR ?? null,
         linkedGiteaPR: params.linkedGiteaPR ?? null,
-        ...(params.wakeWslDistro === true ? { wakeWslDistro: true } : {})
+        linkedCodeCommitPR: params.linkedCodeCommitPR ?? null
       })
     }
   }),
@@ -76,6 +76,7 @@ export const HOSTED_REVIEW_METHODS = [
         linkedBitbucketPR: params.linkedBitbucketPR ?? null,
         linkedAzureDevOpsPR: params.linkedAzureDevOpsPR ?? null,
         linkedGiteaPR: params.linkedGiteaPR ?? null,
+        linkedCodeCommitPR: params.linkedCodeCommitPR ?? null,
         currentHeadOid: params.currentHeadOid ?? null,
         wakeWslDistro: params.wakeWslDistro
       })
@@ -101,6 +102,9 @@ export const HOSTED_REVIEW_METHODS = [
         title: params.title,
         body: params.body,
         draft: params.draft,
+        ...(params.expectedCodeCommitTarget && {
+          expectedCodeCommitTarget: params.expectedCodeCommitTarget
+        }),
         useTemplate: params.useTemplate
       })
     }

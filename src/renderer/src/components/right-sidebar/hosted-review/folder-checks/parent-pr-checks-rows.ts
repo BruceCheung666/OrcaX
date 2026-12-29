@@ -12,6 +12,7 @@ import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-r
 import { getWorktreeCardPrDisplay } from '@/lib/workspace/references/worktree-card-pr-display'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { getGitHubRepoCacheKey } from '../../../../../../shared/github/cache/github-cache-key'
+import { getLinkedReviewHints } from '#shared/source-control/hosted-review/hosted-review-link-hints'
 import {
   getHostedReviewCacheKey,
   linkedReviewHintKey
@@ -111,15 +112,9 @@ function buildParentPrChecksRow(
   const refreshIdentity = getParentPrChecksRefreshIdentity(args.worktree, args.repo, branch)
   const outcome = args.refreshOutcomes?.get(refreshIdentity)
   const reviewSnapshot = getReviewSnapshot(args, branch, outcome)
-  const fallbackDisplay = getWorktreeCardPrDisplay(
-    reviewSnapshot.review,
-    args.worktree.linkedPR,
-    args.worktree.linkedGitLabMR ?? null,
-    args.worktree.linkedBitbucketPR ?? null,
-    args.worktree.linkedAzureDevOpsPR ?? null,
-    args.worktree.linkedGiteaPR ?? null,
-    { suppressedGitHubPR: args.worktree.suppressedGitHubPR ?? null }
-  )
+  const fallbackDisplay = getWorktreeCardPrDisplay(reviewSnapshot.review, args.worktree, {
+    suppressedGitHubPR: args.worktree.suppressedGitHubPR ?? null
+  })
   const review = reviewSnapshot.review
   const status = classifyParentPrChecksRowStatus({
     isUnavailable: !args.repo || isFolderRepo(args.repo) || args.worktree.isBare || !branch,
@@ -301,16 +296,7 @@ function hasLinkedReview(worktree: Worktree): boolean {
     worktree.linkedBitbucketPR ??
     worktree.linkedAzureDevOpsPR ??
     worktree.linkedGiteaPR ??
+    worktree.linkedCodeCommitPR ??
     null
   )
-}
-
-function getLinkedReviewHints(worktree: Worktree): Parameters<typeof linkedReviewHintKey>[0] {
-  return {
-    linkedGitHubPR: worktree.linkedPR ?? null,
-    linkedGitLabMR: worktree.linkedGitLabMR ?? null,
-    linkedBitbucketPR: worktree.linkedBitbucketPR ?? null,
-    linkedAzureDevOpsPR: worktree.linkedAzureDevOpsPR ?? null,
-    linkedGiteaPR: worktree.linkedGiteaPR ?? null
-  }
 }

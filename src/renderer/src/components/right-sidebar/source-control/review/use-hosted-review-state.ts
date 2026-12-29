@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
 import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
-import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type {
+  HostedReviewInfo,
+  HostedReviewCreationEligibility
+} from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import { resolveHostedReviewCreationProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import { isStaleMergedGitHubReviewForHead } from '@/store/slices/hosted-review/hosted-review-cache-state'
@@ -78,7 +81,7 @@ export function useSourceControlHostedReviewState({
     rawHostedReview?.provider === 'github' &&
     isGitHubPRSuppressed({ linkedPR, suppressedGitHubPR }, rawHostedReview.number)
   const hostedReview = hasSuppressedGitHubPR ? null : rawHostedReview
-  const hostedReviewCreation =
+  const hostedReviewCreation: HostedReviewCreationEligibility | null =
     hasSuppressedGitHubPR && rawHostedReview
       ? {
           provider: 'github' as const,

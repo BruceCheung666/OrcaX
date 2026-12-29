@@ -1,3 +1,4 @@
+import { clearCodeCommitDraft } from '../../source-control/panel/worktree-operation-store'
 import { useCallback } from 'react'
 import { appStoreActions } from '@/store/actions'
 import { toast } from 'sonner'
@@ -51,6 +52,7 @@ export function useChecksPanelCreateReview(
     prCreationDefaults
   } = eligibility
   const {
+    codeCommitStore,
     handleGeneratePullRequestFields,
     prAiGenerationEnabled,
     prBase,
@@ -144,6 +146,9 @@ export function useChecksPanelCreateReview(
           repoId: repo.id,
           repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
           provider: hostedReviewCreateProvider,
+          ...(hostedReviewCreation?.codeCommitTarget && {
+            expectedCodeCommitTarget: hostedReviewCreation.codeCommitTarget.key
+          }),
           base,
           head: normalizeHostedReviewHeadRef(branch),
           title,
@@ -161,6 +166,7 @@ export function useChecksPanelCreateReview(
         // Read before linking changes the panel context key.
         const panelShowsReview = panel.mountedRef.current && isCurrentCreateRequest()
         if (result.ok) {
+          clearCodeCommitDraft(codeCommitStore, branch)
           const foreground = createdReviewIsForeground(activeWorktreeId, panelShowsReview)
           await handlePullRequestCreated(
             { provider: hostedReviewCreateProvider, number: result.number, url: result.url },
@@ -253,6 +259,8 @@ export function useChecksPanelCreateReview(
       hostedReviewCreateCopy.titleLabel,
       hostedReviewCreateProvider,
       hostedReviewCreation?.blockedReason,
+      hostedReviewCreation?.codeCommitTarget,
+      codeCommitStore,
       panel.mountedRef,
       panelContextKey,
       prBase,

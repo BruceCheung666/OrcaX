@@ -48,6 +48,17 @@ export function getProjectRemoteDisplay(repo: RemoteRepo): ProjectRemoteDisplay 
   if (!remoteUrl || !normalized) {
     return null
   }
+  const remote = parseRemoteRepo(remoteUrl)
+  if (remote?.provider === 'codecommit') {
+    return {
+      provider: 'other',
+      slug: remote.path,
+      name: remote.path,
+      owner: null,
+      host: 'AWS CodeCommit',
+      webUrl: remote.webBaseUrl
+    }
+  }
   const slash = normalized.indexOf('/')
   const host = slash > 0 ? normalized.slice(0, slash) : normalized
   const slug = slash > 0 ? normalized.slice(slash + 1) : normalized

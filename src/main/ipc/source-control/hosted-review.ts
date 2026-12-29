@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { Store } from '../../persistence/loading-store/store'
 import type { StatsCollector } from '../../stats/collector'
+import { hostedReviewCreateInput } from '../../source-control/hosted-review-create-input'
 import {
   createHostedReview,
   getHostedReviewCreationEligibility
@@ -19,7 +20,7 @@ import {
   listRepoWorktreeGraph
 } from '../../workspaces/catalog/repo-worktrees'
 import {
-  getLocalProjectGhExecOptions,
+  getProjectHostedReviewGitOptions,
   getLocalProjectWorktreeGitOptions
 } from '../../workspaces/execution-host/project-runtime-git-options'
 import { getInteractiveSharedLinkPaths } from '../../git/worktrees/content-paths/worktree-shared-directories'
@@ -92,7 +93,7 @@ export function registerHostedReviewHandlers(
     'hostedReview:getCreationEligibility',
     async (_event, args: HostedReviewCreationEligibilityArgs) => {
       const repo = assertRegisteredRepoForBranch(args, store)
-      const localGitOptions = getLocalProjectGhExecOptions(store, repo)
+      const localGitOptions = getProjectHostedReviewGitOptions(store, repo)
       const wake = args.wakeWslDistro === true
       // Source Control asks on mount; only the user's Create PR may start a stopped distro.
       return guardWslUncPathAccess(
@@ -124,7 +125,7 @@ export function registerHostedReviewHandlers(
   )
 
   ipc.handle('hostedReview:create', async (_event, args: CreateHostedReviewArgs) => {
-    const repo = assertRegisteredRepo(args.repoPath, store, args.repoId)
+    const repo = assertRegisteredRepoForBranch(args, store)
     const worktreePath = await resolveHostedReviewWorktreePath(
       repo,
       store,
@@ -132,7 +133,7 @@ export function registerHostedReviewHandlers(
       'live'
     )
     const localGitOptions = {
-      ...getLocalProjectGhExecOptions(store, repo),
+      ...getProjectHostedReviewGitOptions(store, repo),
       admissionTier: 'interactive' as const
     }
     // Exclude Orca-owned symlinks from local dirty checks; remote paths must never read or cache unrelated local orca.yaml files (#10451).
@@ -150,15 +151,7 @@ export function registerHostedReviewHandlers(
               : {})
           }
         : undefined
-    const input = {
-      provider: args.provider,
-      base: args.base,
-      head: args.head,
-      title: args.title,
-      body: args.body,
-      draft: args.draft,
-      ...(args.useTemplate !== undefined ? { useTemplate: args.useTemplate } : {})
-    }
+    const input = hostedReviewCreateInput(args)
     const executionHostId = getStoredRepoExecutionHostId(repo)
     const result = executionOptions
       ? await createHostedReview(worktreePath, input, executionHostId, executionOptions)
@@ -183,7 +176,7 @@ export function registerHostedReviewHandlers(
       'live'
     )
     const localGitOptions = {
-      ...getLocalProjectGhExecOptions(store, repo),
+      ...getProjectHostedReviewGitOptions(store, repo),
       admissionTier: 'interactive' as const
     }
     const sharedLinkPaths = getRepoSshConnectionId(repo)

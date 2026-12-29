@@ -184,6 +184,7 @@ export function useChecksPanelContextState({
     activeWorktree?.linkedBitbucketPR ??
     activeWorktree?.linkedAzureDevOpsPR ??
     activeWorktree?.linkedGiteaPR ??
+    activeWorktree?.linkedCodeCommitPR ??
     null
   // Branch lookup loses fork/deleted-head PRs; prefer known review numbers from metadata/cache.
   const linkedPR = activeWorktree?.linkedPR ?? null
@@ -193,6 +194,7 @@ export function useChecksPanelContextState({
   const linkedBitbucketPR = activeWorktree?.linkedBitbucketPR ?? null
   const linkedAzureDevOpsPR = activeWorktree?.linkedAzureDevOpsPR ?? null
   const linkedGiteaPR = activeWorktree?.linkedGiteaPR ?? null
+  const linkedCodeCommitPR = activeWorktree?.linkedCodeCommitPR ?? null
   const activeReview: ChecksPanelReview | null = selectChecksPanelReview({
     hostedReview,
     pr,
@@ -201,7 +203,8 @@ export function useChecksPanelContextState({
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
-    linkedGiteaPR
+    linkedGiteaPR,
+    linkedCodeCommitPR
   })
   // Not panelContextKey: a background link or push-target write would drop an action still in flight.
   const worktreeActionKey = `${ownerCopyHostId ?? ''}::${activeWorktreeId ?? ''}`
@@ -314,6 +317,7 @@ export function useChecksPanelContextState({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     activeReview,
     worktreeActionKey,
     reviewActionKey,

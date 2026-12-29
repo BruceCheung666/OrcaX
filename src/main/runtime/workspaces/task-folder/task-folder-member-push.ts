@@ -15,7 +15,8 @@ import {
 } from '../../../../shared/git/remotes/git-push-target-resolution'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { submodulePushMode } from './task-folder-submodule-push'
-import { buildComparePrUrl } from './companion-compare-url'
+import type { CodeCommitSettings } from '#shared/git/remotes/codecommit-settings'
+import { companionCompareUrl } from './companion-compare-url'
 import { assertSafeGitArg, runTaskFolderGit } from './task-folder-git'
 import { assertMemberIdentity, reviewedStatus } from './reviewed-member-action'
 
@@ -132,7 +133,8 @@ export async function pushFoundCompanionMember(
   expectedStatus: string | undefined,
   pushTarget?: GitPushTarget,
   forceWithLease?: boolean | GitPushLease,
-  setUpstream?: boolean
+  setUpstream?: boolean,
+  review?: { baseRef?: string | null; codeCommit?: CodeCommitSettings }
 ): Promise<{ branch: string; remote: string; compareUrl: string | null }> {
   // Older workspaces may have no creation-time marker to check after the push.
   if (!member.gitMarkerInode) {
@@ -309,6 +311,17 @@ export async function pushFoundCompanionMember(
   return {
     branch: destinationBranch,
     remote: effectiveRemote,
-    compareUrl: remoteUrl ? buildComparePrUrl(remoteUrl, destinationBranch, gitOptions) : null
+    compareUrl: remoteUrl
+      ? await companionCompareUrl(
+          remoteUrl,
+          destinationBranch,
+          effectiveRemote,
+          runMemberGit,
+          member.checkoutPath,
+          review?.baseRef,
+          effectiveRemote === 'origin' ? review?.codeCommit : undefined,
+          gitOptions
+        )
+      : null
   }
 }

@@ -1,3 +1,12 @@
+import {
+  applyCodeCommitSettings,
+  type CodeCommitSettings
+} from '#shared/git/remotes/codecommit-settings'
+import { parseCodeCommitRemote } from '#shared/git/remotes/codecommit-remote'
+import { codeCommitConsoleUrl } from '#shared/source-control/hosted-review/codecommit-console'
+import { normalizeHostedReviewBaseRef } from '#shared/source-control/hosted-review/hosted-review-refs'
+import { resolveRemoteHeadBranchViaExec, type GitExec } from '#shared/git/refs/git-default-base-ref'
+import { isSafeGitRefName } from '#shared/git/status/git-status-upstream-ref'
 import { normalizeForgeWebHost } from '../../../../shared/git/remotes/git-remote-host-alias'
 import { getPublicForgeProviderForHost } from '../../../../shared/git/remotes/public-forge-host'
 import {
@@ -11,7 +20,35 @@ function normalizeRepoPath(rawPath: string): string {
   return rawPath.replace(/^\/+|\/+$/g, '').replace(/\.git$/i, '')
 }
 
-export function buildComparePrUrl(
+export async function companionCompareUrl(
+  remoteUrl: string,
+  branch: string,
+  remote: string,
+  git: GitExec,
+  cwd: string,
+  baseRef?: string | null,
+  settings?: CodeCommitSettings,
+  gitOptions: LocalGitExecOptions = {}
+): Promise<string | null> {
+  const ref = parseCodeCommitRemote(remoteUrl)
+  if (!ref) {
+    return buildWebComparePrUrl(remoteUrl, branch, gitOptions)
+  }
+  const repository = applyCodeCommitSettings(ref, settings)
+  const target = repository.region
+    ? repository
+    : await import('../../../source-control/codecommit/codecommit-cli')
+        .then(({ withCodeCommitRegion }) => withCodeCommitRegion({ ...repository, cwd }))
+        .catch(() => repository)
+  const preferred = baseRef && normalizeHostedReviewBaseRef(baseRef)
+  const destination =
+    preferred && isSafeGitRefName(`refs/heads/${preferred}`) && preferred !== branch
+      ? preferred
+      : await resolveRemoteHeadBranchViaExec(git, remote)
+  return codeCommitConsoleUrl(target, { source: branch, destination: destination ?? undefined })
+}
+
+function buildWebComparePrUrl(
   remoteUrl: string,
   branch: string,
   gitOptions: LocalGitExecOptions = {}

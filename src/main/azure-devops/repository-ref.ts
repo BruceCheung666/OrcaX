@@ -1,3 +1,4 @@
+import { integrationEnvValue } from '../source-control/integration-environment'
 import { isAzureDevOpsOrganizationName } from '#shared/git/remotes/azure-devops-organization-name'
 import { isLocalFilesystemRemote } from '#shared/git/remotes/git-remote-identity'
 import { getPublicForgeProviderForHost } from '#shared/git/remotes/public-forge-host'
@@ -210,7 +211,7 @@ function cloudSshRemote(rawHost: string, rawPath: string): AzureDevOpsRemote | n
 function parseServerSshRef(host: string, pathname: string): AzureDevOpsRepoRef | null {
   const parsed = parseGitHttpPath(splitPath(pathname))
   // The SSH host and port serve neither the API nor web pages; only the configured collection does.
-  const configured = process.env.ORCA_AZURE_DEVOPS_API_BASE_URL?.trim()
+  const configured = integrationEnvValue('AZURE_DEVOPS', 'API_BASE_URL')
   if (!parsed || !configured || !host || !parsed.prefix.length) {
     return null
   }
