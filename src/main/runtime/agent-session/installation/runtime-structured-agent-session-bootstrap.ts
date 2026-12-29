@@ -1,6 +1,9 @@
+import type { RuntimeSkillCommandOwner } from '../../integrations/skill/runtime-skill-command-contract'
 import type { RuntimeBots } from '../runtime-bots-contract'
 import type { agentModelCatalogDeps } from '../../session-tabs/chat/agent-model-catalog-deps'
 import type { botChatHostDeps } from '../../session-tabs/chat/bot-chat-host-deps'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import { NO_LINKED_SKILLS, type LinkedSkills } from '../../../native-chat/native-chat-skill-roots'
 import { bindWorkerRuntime } from '../../orchestration/workers/launch/worker-runtime'
 import { crewChatStatusChange } from '../../orchestration/crew/crew-changes'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../launch/structured-agent-launch-support'
@@ -18,7 +21,10 @@ import { maybeAutoRenameWorkspaceOnFirstStructuredTurn } from '../../../agent-ho
 import { firstWorkRenameDeps } from '../../../agent-hooks/first-work/first-work-rename-runtime'
 import { createStructuredChatNamingHandler } from '../../../native-chat/structured-chat-naming'
 import { structuredChatNamingDeps } from '../naming/structured-chat-naming-runtime'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import {
+  isNativeLocalLocation,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../../shared/execution-host/execution-host'
 import { chatWorkerTurnStopReporter } from '../../orchestration/workers/turn-stops/chat-worker-turn-stops'
 import {
   isStructuredWorkerChat,
@@ -74,6 +80,7 @@ export type RuntimeStructuredAgentSessionHostBootstrapContext = {
   ) => ReturnType<NonNullable<StructuredHostDeps['readWorkerDockPresence']>>
   refreshStructuredConversationTabTitle: NonNullable<NamingRuntime['retitleOpenTab']>
   structuredAgentCatalogDependencies: () => ReturnType<typeof agentModelCatalogDeps>
+  resolveSkillDiscoveryProviderRoots: RuntimeSkillCommandOwner['resolveSkillDiscoveryProviderRoots']
   botStructuredSessionHostDeps: (
     requireStore: () => RuntimeStore,
     wire: typeof botStructuredSessionWiring
@@ -153,6 +160,37 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         logger
       )
     )
+    const bots = context.botStructuredSessionHostDeps(
+      () => context.requireStore(),
+      botStructuredSessionWiring
+    )
+    const withLibrary =
+      (resolve: (record: AgentSessionRecord) => Promise<LinkedSkills>, launch = false) =>
+      async (record: AgentSessionRecord): Promise<LinkedSkills> => {
+        const { workspaceId } = record.location
+        if (bots.isBotHome(workspaceId)) {
+          return resolve(record)
+        }
+        if (!isNativeLocalLocation(record.location) || bots.readOnlySession(record.sessionId)) {
+          return NO_LINKED_SKILLS
+        }
+        try {
+          const { sessionLibraryRoot } = await import('../../../skills/library/library-chat')
+          const root = await sessionLibraryRoot(context.requireStore(), record, launch, () =>
+            context.resolveSkillDiscoveryProviderRoots({ kind: 'native-host' })
+          )
+          if (root) {
+            return { ...NO_LINKED_SKILLS, root, library: true }
+          }
+        } catch (error) {
+          logger.warn('Workspace skills could not be loaded', {
+            scope: 'skill-library',
+            sessionId: record.sessionId,
+            error: String(error)
+          })
+        }
+        return NO_LINKED_SKILLS
+      }
     return {
       legacySessionTabIds: context.legacySessionTabIds,
       teammateHomeBots: context.teammateHomeBots,
@@ -160,10 +198,9 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       claimKeyId: context.claimKeyId,
       logger,
       ...context.structuredAgentCatalogDependencies(),
-      ...context.botStructuredSessionHostDeps(
-        () => context.requireStore(),
-        botStructuredSessionWiring
-      ),
+      ...bots,
+      resolveSessionLinkedSkills: withLibrary(bots.resolveSessionLinkedSkills, true),
+      prepareSessionLinkedSkills: withLibrary(bots.prepareSessionLinkedSkills),
       claudeCliFlags: claudeCliFlagSupport,
       usageLimitAutoContinue: context.usageLimitAutoContinueHostDeps(),
       isWorkspaceGone: (workspaceId, hostId) =>

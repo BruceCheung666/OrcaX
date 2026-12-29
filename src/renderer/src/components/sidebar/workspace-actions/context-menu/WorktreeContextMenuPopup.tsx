@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { WorkspaceSkillsDialog } from '@/components/settings/skills/library/WorkspaceSkillsDialog'
+import { readHostBots } from '@/lib/bot-catalog-snapshot'
 import {
   DropdownMenu,
   DropdownMenuItem,
@@ -5,7 +8,7 @@ import {
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
 import { DropdownMenuPointAnchor } from '@/components/ui/dropdown-menu-point-anchor'
-import { Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
+import { Bell, BellOff, BookOpen, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { WorktreeRowOpenInSubMenu } from '../open/WorktreeRowOpenInSubMenu'
 import { WorktreeDeveloperMenu } from '../open/WorktreeDeveloperMenu'
@@ -97,6 +100,13 @@ export function WorktreeContextMenuPopup({
     workspaceStatuses
   } = model
   const t = useTranslate()
+  const [skillClaim, setSkillClaim] = useState<WorkspaceWindowClaim | null>(null)
+  const mayManageSkills =
+    workspaceClaim &&
+    (!folderWorkspaceId ||
+      !readHostBots(workspaceClaim.hostId).some(
+        (bot) => bot.folderWorkspaceId === folderWorkspaceId
+      ))
   const markerMenu = windowMarker && !isMultiContext
   // Closing its threads takes the "No project" card away, so it is not pinned, filed or removed.
   const isThreadHome = !isMultiContext && isThreadHomeWorktree(worktree)
@@ -209,6 +219,15 @@ export function WorktreeContextMenuPopup({
                     <Pencil className="size-3.5" />
                     {t('auto.components.sidebar.WorktreeContextMenu.editDetails', 'Edit Details…')}
                   </DropdownMenuItem>
+                  {mayManageSkills && (
+                    <DropdownMenuItem
+                      onSelect={() => setSkillClaim(workspaceClaim)}
+                      disabled={isDeleting}
+                    >
+                      <BookOpen className="size-3.5" />
+                      {t('skillLibrary.manage', 'Manage skills…')}
+                    </DropdownMenuItem>
+                  )}
                   {isThreadHome ? null : (
                     <DropdownMenuItem onSelect={handleTogglePin} disabled={isDeleting}>
                       {worktree.isPinned ? (
@@ -290,6 +309,16 @@ export function WorktreeContextMenuPopup({
         </AgentRowAwareMenuContent>
       </DropdownMenu>
       <WorktreeContextMenuOverlays model={model} />
+      {skillClaim && (
+        <WorkspaceSkillsDialog
+          key={JSON.stringify(skillClaim)}
+          workspaceId={skillClaim.workspaceKey}
+          hostId={skillClaim.hostId}
+          instanceId={skillClaim.instanceId}
+          name={worktree.displayName || worktree.branch || worktree.path}
+          onClose={() => setSkillClaim(null)}
+        />
+      )}
     </>
   )
 }

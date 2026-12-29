@@ -248,17 +248,13 @@ function mergeScannedSkill(
     existing.skillFilePath = skill.skillFilePath
   }
   // Merge all provider tags for visibility, using a fresh array so cached roots and sibling skills stay unchanged.
-  const mergedProviders = [...existing.providers]
-  for (const provider of skill.providers) {
-    if (!mergedProviders.includes(provider)) {
-      mergedProviders.push(provider)
-    }
-  }
-  existing.providers = mergedProviders
+  existing.providers = [...new Set([...existing.providers, ...skill.providers])]
 }
 
 export async function discoverSkills(args: {
   signal?: AbortSignal
+  /** Host-resolved roots for an isolated scan, without default homes, projects or plugins. */
+  onlyRoots?: SkillScanRoot[]
   repos?: Repo[]
   homeDir?: string
   cwd?: string
@@ -279,7 +275,8 @@ export async function discoverSkills(args: {
   const startedAt = Date.now()
   const homeDir = args.homeDir ?? homedir()
   const refresh = args.refresh === true
-  const includePlugins = !args.sourceKinds?.length || args.sourceKinds.includes('plugin')
+  const includePlugins =
+    !args.onlyRoots && (!args.sourceKinds?.length || args.sourceKinds.includes('plugin'))
   // Project/local plugin installs belong to explicit workspaces; global user plugins still scan without cwd.
   const pluginCwd = args.cwd && args.includeCwd !== false && includePlugins ? args.cwd : undefined
   const gateStopped = args.readStoppedWslRootsFor !== 'all'
@@ -293,7 +290,7 @@ export async function discoverSkills(args: {
   )
   // Filter before the WSL gate: a home-only scan must not ask wsl.exe about repo roots it drops.
   const candidateRoots = [
-    ...buildSkillDiscoverySources({ ...args, homeDir, providerRootOverrides }),
+    ...(args.onlyRoots ?? buildSkillDiscoverySources({ ...args, homeDir, providerRootOverrides })),
     ...(includePlugins
       ? await waitForPromiseWithSignal(
           discoverPluginSkillSources({
@@ -330,7 +327,7 @@ export async function discoverSkills(args: {
           ? undefined
           : 'missing'
     })),
-    ...(!args.sourceKinds?.length || args.sourceKinds.includes('repo')
+    ...(!args.onlyRoots && (!args.sourceKinds?.length || args.sourceKinds.includes('repo'))
       ? buildRemoteRepoSkillSources(args.repos ?? [])
       : []),
     ...[...unavailable, ...[...stoppedMetadata].map(stoppedPluginRoot)]

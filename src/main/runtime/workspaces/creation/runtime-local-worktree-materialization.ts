@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { initializeWorkspaceSkills } from '../../../skills/library/library-store'
 import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { GitWorktreeInfo, GitPushTarget, Worktree } from '../../../../shared/worktree/types'
@@ -89,13 +91,20 @@ export async function materializeRuntimeLocalWorktree<T>(args: {
         })
       : null
   const now = Date.now()
+  let skillsInitialized = false
   let meta: ReturnType<RuntimeStore['setWorktreeMeta']>
   try {
+    const instanceId = randomUUID()
+    if (!request.botOwner) {
+      await initializeWorkspaceSkills(store, repo, instanceId, request.librarySkillIds)
+    }
+    skillsInitialized = true
     meta = timing.timeSync('persist_metadata', () =>
       store.setWorktreeMeta(hostWorktreeTargetForRepo(worktreeId, repo), {
         ...buildCreatedWorktreeMeta({
           request,
           source: 'runtime',
+          instanceId,
           repo,
           projectHostSetups: store.getProjectHostSetups(),
           settings,
@@ -131,7 +140,7 @@ export async function materializeRuntimeLocalWorktree<T>(args: {
       })
     )
   } catch (error) {
-    if (materializedTaskFolder) {
+    if (materializedTaskFolder || !skillsInitialized) {
       await rollBackMaterializedTaskFolder(anchorCheckout, materializedTaskFolder)
     }
     throw error

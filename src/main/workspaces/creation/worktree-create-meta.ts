@@ -36,6 +36,7 @@ type RequestedMeta = Partial<
 
 /** The row fields every local create writes; callers add their own comment and provenance. */
 export function buildCreatedWorktreeMeta(args: {
+  instanceId?: string
   request: RequestedMeta &
     Pick<CreateWorktreeArgs, 'branchIntent' | 'compareBaseRef' | 'pendingFirstAgentMessageRename'>
   source: NonNullable<WorktreeMeta['orcaCreationSource']>
@@ -57,13 +58,13 @@ export function buildCreatedWorktreeMeta(args: {
     fallback: { requestedName: string; sanitizedName: string }
   }
   createdWithAgent: TuiAgent | undefined
-}): Partial<WorktreeMeta> & WorktreeMetaCreateMutation {
+}): Partial<WorktreeMeta> & WorktreeMetaCreateMutation & { instanceId: string } {
   const { request, repo, createdAt, taskFolder, branchName, createdWithAgent } = args
   // Review head SHA/ref seeds creation; Source Control comparison uses the review target branch.
   const baseRef = request.compareBaseRef ?? args.baseRef
   return {
     // Path IDs can be reused after external deletion; rotate instance identity to reject stale lineage.
-    instanceId: randomUUID(),
+    instanceId: args.instanceId ?? randomUUID(),
     replaceExisting: true,
     ...getProjectHostSetupWorktreeMeta(args.projectHostSetups, repo),
     ...(taskFolder

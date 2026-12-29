@@ -14,7 +14,8 @@ export function useMobileNativeChatWorkspaceCatalog(
       'discoverWorkspaceSkills' | 'discoverCompactSkills'
     > | null
   },
-  agent: string | null
+  agent: string | null,
+  sessionId?: string | null
 ): ReturnType<typeof useMobileNativeChatFileSearch> & ReturnType<typeof useMobileNativeChatSkills> {
   const { hostId, client, worktreeId } = scope
   const files = useMobileNativeChatFileSearch({ client, worktreeId })
@@ -23,6 +24,7 @@ export function useMobileNativeChatWorkspaceCatalog(
     client,
     worktreeId,
     agent,
+    sessionId,
     supported: scope.agentSessionHostSupport?.discoverWorkspaceSkills === true,
     compact: scope.agentSessionHostSupport?.discoverCompactSkills === true
   })

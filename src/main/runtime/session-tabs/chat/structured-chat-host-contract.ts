@@ -64,7 +64,10 @@ export type StructuredChatHostDeps = {
     | 'teammateHomeBots'
     | 'teammateListsChat'
   >
-  commands: Late<RuntimeCommands, 'resolveRuntimeFileTarget' | 'startPullRequestWatches'>
+  commands: Late<
+    RuntimeCommands,
+    'skillCommands' | 'resolveRuntimeFileTarget' | 'startPullRequestWatches'
+  >
   workers: Late<
     AgentWorkers,
     'chatWorkerModelWait' | 'workerAutoReleaseActivity' | 'workerTurnStopReportDeps'

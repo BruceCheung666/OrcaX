@@ -1352,6 +1352,13 @@ import {
   SkillInstallRequestSchema,
   SkillRemoveRequestSchema
 } from '../skills/installation/skill-install-contract'
+import {
+  LibraryImport,
+  LibraryPreview,
+  LibraryRemoval,
+  LibraryScope,
+  LibrarySelection
+} from '../skills/library/skill-library'
 import { AgentSkillShareRequestSchema } from '../skills/sharing/agent-skill-sharing-contract'
 import {
   SkillUploadBeginRequestSchema,
@@ -2619,6 +2626,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'skills.getInstallProgress': SkillsGetInstallProgressParams,
   'skills.install': SkillInstallRequestSchema,
   'skills.installBundle': SkillBundleInstallRequestSchema,
+  'skills.libraryImport': LibraryImport,
+  'skills.libraryList': LibraryScope,
+  'skills.libraryPreview': LibraryPreview,
+  'skills.libraryRemove': LibraryRemoval,
+  'skills.librarySelect': LibrarySelection,
   'skills.listManagedInstalls': null,
   'skills.planBundledOrca': BundledSkillPlanRequestSchema,
   'skills.previewDelete': SkillDeleteRequestSchema,

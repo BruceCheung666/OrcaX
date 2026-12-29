@@ -24,6 +24,9 @@ export function isNativeChatSkillForAgent(
   if (!profile) {
     return false
   }
+  if (skill.sourceKind === 'library') {
+    return true
+  }
   if (!result) {
     return (
       agent === 'codex' &&

@@ -6,7 +6,8 @@ const SCOPE_PRIORITY: Record<SkillSourceKind, number> = {
   repo: 0,
   home: 1,
   bundled: 2,
-  plugin: 3
+  plugin: 3,
+  library: 4
 }
 
 export function compareDiscoveredSkills(a: DiscoveredSkill, b: DiscoveredSkill): number {
