@@ -98,11 +98,13 @@ The cross-version wire tests load source from older Orca releases, and an affect
 git fetch --unshallow origin
 ```
 
-Fetch Orca's upstream tags before running the tests.
+Keep the two pinned Orca readers separate from OrcaX release tags. The other checks use the newest stable OrcaX tag, or an explicit `ORCA_CROSS_VERSION_BASELINE_REF`. In a fresh clone, set up the [read-only upstream](./FORK_RELEASE.md) first.
 
 ```bash
-git fetch --tags https://github.com/stablyai/orca.git
-pnpm test tests/e2e/cross-version-wire
+git fetch --no-tags upstream \
+  refs/tags/v1.4.199:refs/upstream/orca/v1.4.199 \
+  refs/tags/v1.4.304:refs/upstream/orca/v1.4.304
+ORCA_BACKGROUND_LAUNCH=1 pnpm test tests/e2e/cross-version-wire/workspace-layout/layout-owner-written-session-release-load.unit.test.ts --maxWorkers=2
 ```
 
 ## Pull Requests

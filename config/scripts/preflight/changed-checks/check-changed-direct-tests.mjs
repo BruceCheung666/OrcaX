@@ -20,14 +20,18 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-// One `git grep` pattern for specifiers ending in a changed module's name (`dir` or `dir/index`).
+// Large diffs overflow Git’s regex compiler. Keep all quoted candidates for the exact import check.
 function importerPattern(files) {
   const names = new Set()
   for (const file of files) {
     names.add(escapeRegExp(path.posix.basename(moduleKey(file))))
     names.add(escapeRegExp(path.posix.basename(file).replace(SCRIPT_EXTENSION, '')))
   }
-  return `['"/](${[...names].join('|')})(\\.[cm]?[jt]sx?)?['"]`
+  const alternatives = [...names].join('|')
+  if (alternatives.length > 8_000) {
+    return `['"]`
+  }
+  return `['"/](${alternatives})(\\.[cm]?[jt]sx?)?['"]`
 }
 
 /** Test files whose own imports or mocks name one of `changed` (one hop, no transitive fan-out). */
@@ -62,6 +66,7 @@ function selectDirectTests(root, related, { mobileOnly, includeUntracked }) {
     [
       'grep',
       '--no-color',
+      '--threads=2',
       ...(includeUntracked ? ['--untracked', '--no-recurse-submodules'] : []),
       '-l',
       '-z',

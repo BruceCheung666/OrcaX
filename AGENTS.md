@@ -20,7 +20,25 @@ CI runs everything on every push, and this machine is shared with other agents. 
 
 [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) maps the processes, what each owns, and where new code goes.
 
+# OrcaX branches and upstream sync
+
+- `origin` is `BruceCheung666/OrcaX`. Keep `main` linear. Start `feat/*` and `fix/*` there and land only the extension commits. Keep follow-up fixes with their feature when rebuilding the stack. Preserve `OrcaX-Source` provenance and the [rebuild record](.github/ORCA_REBUILD_1.4.326.md).
+- `upstream` is read-only `stablyai/orca`. Refresh `upstream/main` without tags. For an Orca contribution, branch from fresh `upstream/main` on `upstream/fix-<slug>`. Check `git diff upstream/main...HEAD` for OrcaX changes. With approval, push to your fork and target `stablyai/orca:main`. Let the normal upstream sync bring the fix back.
+- From clean OrcaX `main` use `pnpm sync:orca main` to rebase the extensions onto upstream main. For a release run `pnpm sync:orca 1.4.327` with the desired stable version. This first rebases `main`, then replays **only** its OrcaX commits with `cherry-pick -x` onto the official tag's peeled commit. Each `release/orca-vX.Y.Z` has its own ancestry and maintenance history. Keep official tags under `refs/upstream/orca/`. Preserve `vendor/orca` as read-only history. Never merge branches across baselines, import snapshots or force-update a release.
+- Keep syncs local. Rewriting published `main` requires explicit approval, a reviewed lease and a single `pnpm check:changed` immediately before pushing. The [sync and release guide](.github/FORK_RELEASE.md) covers first adoption, conflict recovery, review and publication.
+
+## Review the upstream change first
+
+- Read the upstream diff and reason for each overlap, including clean merges. Preserve upstream additions, deletions, replacements, migrations and safeguards on each baseline. When upstream removes a workflow, remove dependent OrcaX entry points. When it replaces an API or UI, extend its replacement. Do not restore whole old files, use blanket side selection, skip conflicting commits silently or transfer unreleased main code to a release.
+- If a product decision is unclear, stop that part and ask the user with the two behaviors, consequences and a recommendation. Record the decision before proceeding. Check the staged diff, both final diffs and `git range-diff`. A clean replay does not establish behavioral compatibility.
+- Source Control and Checks share a single selected repository. No all-repository view or cross-repository commit, push, sync or PR creation. Ordinary projects protect their primary and last members. Standalone and already managed projects can become empty.
+- Preserve OrcaX identity, update target, direct connections, self-hosted push and local diagnostics. Gate unused hosted services at their boundaries and retain upstream implementations. Preserve the OrcaX package version. Change `ORCA_PLUGIN_COMPATIBILITY_VERSION` only after verifying the supported API.
+
 # Repo Rules
+
+## Commit Messages
+
+- Use Chinese first and English second in commit subjects, with spaces around the slash. Follow `<type>(<scope>): 中文 / English` where applicable.
 
 - **Do not add tests by default, including for bug fixes.** Prove the change by running it (app via CDP screenshot, CLI, script).
   - Write one only if you can name the data loss, security hole, race, wire/parser break or cross-platform path bug it catches. Can't name it? Don't write it.

@@ -15,7 +15,7 @@ import {
 } from '../release-checkouts/release-checkout'
 
 // Pin the last window-owned desktop release: reverting to it must still load what today's layout saver writes.
-const RELEASE_REF = 'v1.4.304'
+const RELEASE_REF = 'refs/upstream/orca/v1.4.304'
 const SUITE_TIMEOUT_MS = 180_000
 
 type ReleaseSalvageResult =
