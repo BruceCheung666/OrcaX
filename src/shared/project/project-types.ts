@@ -65,6 +65,13 @@ export type ProjectCreateArgs = {
   config?: ProjectConfig
 }
 
+export type ProjectMemberPathProbe = Pick<
+  ProjectMember,
+  'displayName' | 'kind' | 'gitRemoteIdentity'
+> & {
+  path: string
+}
+
 export type ProjectUpdateArgs = {
   projectId: string
   updates: Partial<

@@ -3403,7 +3403,13 @@
         "refreshFolderRepos": "掃描資料夾以尋找存放庫…",
         "connectGitHubRepo": "連線 GitHub 存放庫…",
         "connectGitHubRepoSoon": "GitHub App · 將隨 Cloud 推出",
-        "linkExistingSubmenu": "連結現有存放庫"
+        "linkExistingSubmenu": "連結現有存放庫",
+        "addFromServer": "從伺服器新增存放庫或資料夾…",
+        "serverDescription": "在 {{host}} 上選擇要加入「{{project}}」的存放庫或資料夾。",
+        "fileHint": "請選擇要加入的存放庫或資料夾。",
+        "alreadyLinked": "「{{name}}」已在此專案中。",
+        "ownDirectory": "這是專案或工作區的根目錄，請選擇其他資料夾。",
+        "scanFailed": "無法掃描此資料夾中的存放庫。"
       },
       "secrets": {
         "duplicateName": "{{name}} 已存在",

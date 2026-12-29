@@ -2299,7 +2299,13 @@
         "connectGitHubRepo": "Conectar repositorio de GitHub…",
         "connectGitHubRepoSoon": "GitHub App · Próximamente con Cloud",
         "linkExistingSubmenu": "Vincular repositorio existente",
-        "refreshAdded_many": "Se agregaron {{count}} repositorios desde la carpeta"
+        "refreshAdded_many": "Se agregaron {{count}} repositorios desde la carpeta",
+        "addFromServer": "Agregar repositorio o carpeta desde el servidor…",
+        "serverDescription": "Elige un repositorio o una carpeta en {{host}} para agregarlo a {{project}}.",
+        "fileHint": "Elige un repositorio o una carpeta para agregar.",
+        "alreadyLinked": "«{{name}}» ya está en este proyecto.",
+        "ownDirectory": "Esta es la raíz de un proyecto o espacio de trabajo. Elige otra carpeta.",
+        "scanFailed": "No se pudieron buscar repositorios en esta carpeta."
       },
       "secrets": {
         "duplicateName": "{{name}} ya existe",

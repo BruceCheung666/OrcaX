@@ -2248,7 +2248,13 @@
         "refreshFolderRepos": "フォルダー内のリポジトリをスキャン…",
         "connectGitHubRepo": "GitHub リポジトリを接続…",
         "connectGitHubRepoSoon": "GitHub App · Cloud で近日提供予定",
-        "linkExistingSubmenu": "既存のリポジトリをリンク"
+        "linkExistingSubmenu": "既存のリポジトリをリンク",
+        "addFromServer": "サーバーからリポジトリまたはフォルダーを追加…",
+        "serverDescription": "{{host}} 上で「{{project}}」に追加するリポジトリまたはフォルダーを選択してください。",
+        "fileHint": "追加するリポジトリまたはフォルダーを選択してください。",
+        "alreadyLinked": "「{{name}}」はすでにこのプロジェクトに含まれています。",
+        "ownDirectory": "プロジェクトまたはワークスペースのルートです。別のフォルダーを選択してください。",
+        "scanFailed": "このフォルダー内のリポジトリをスキャンできませんでした。"
       },
       "secrets": {
         "duplicateName": "{{name}} はすでに存在します",

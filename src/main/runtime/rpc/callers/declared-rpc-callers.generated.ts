@@ -2418,6 +2418,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'project.deleteSecretBinding': { phone: 'refused', teammate: 'refused' },
   'project.list': { phone: 'execution-host', teammate: 'refused' },
   'project.listSecretBindings': { phone: 'refused', teammate: 'refused' },
+  'project.probeMemberPath': { phone: 'refused', teammate: 'refused' },
   'project.readInlineIcons': { phone: 'refused', teammate: 'refused' },
   'project.resources': { phone: 'execution-host', teammate: 'refused' },
   'project.setDirectory': { phone: 'refused', teammate: 'refused' },

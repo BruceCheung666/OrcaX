@@ -14,7 +14,8 @@ import type {
   ProjectHostSetupCreateResult,
   ProjectHostSetupDeleteResult,
   ProjectHostSetupResult,
-  ProjectHostSetupUpdateResult
+  ProjectHostSetupUpdateResult,
+  ProjectMemberPathProbe
 } from '../../project/project-types'
 import type {
   ProjectSecretBindingSummary,
@@ -57,6 +58,7 @@ export type ProjectRpcResults = {
   'project.deleteSecretBinding': { deleted: boolean }
   'project.list': { projects: Project[] } & DeferredCatalogIcons
   'project.listSecretBindings': { bindings: ProjectSecretBindingSummary[] }
+  'project.probeMemberPath': ProjectMemberPathProbe
   'project.readInlineIcons': CatalogIconReply
   'project.resources': ProjectResources
   'project.setSecretBinding': { binding: ProjectSecretBindingSummary }

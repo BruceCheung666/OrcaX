@@ -18,7 +18,6 @@ import type {
 } from '../../../shared/project/groups/project-group-types'
 import type {
   Project,
-  ProjectCreateArgs,
   ProjectHostSetup,
   ProjectHostSetupCreateArgs,
   ProjectHostSetupCreateResult,
@@ -154,7 +153,6 @@ export type SetProjectSecretBindingArgs =
 
 export type ProjectsApi = {
   list: () => Promise<Project[]>
-  create: (args: ProjectCreateArgs) => Promise<Project>
   deleteStandalone: (args: { projectId: string }) => Promise<Project | null>
   update: (args: ProjectUpdateArgs) => Promise<Project | null>
   getMultiRepoStatus: (args: {
@@ -170,12 +168,6 @@ export type ProjectsApi = {
   listSecretBindings: (args: { projectId: string }) => Promise<ProjectSecretBindingSummary[]>
   setSecretBinding: (args: SetProjectSecretBindingArgs) => Promise<ProjectSecretBindingSummary>
   deleteSecretBinding: (args: { projectId: string; name: string }) => Promise<boolean>
-  probeMemberPath: (args: { path: string }) => Promise<{
-    path: string
-    displayName: string
-    kind: 'git' | 'folder'
-    gitRemoteIdentity?: { canonicalKey: string; remoteName: string; remoteUrl: string }
-  }>
   checkSecretsReadiness: (args: {
     projectId: string
     declarations: ProjectSecretDeclaration[]
