@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { MobileRelayStatusDetail } from '../../../../shared/remote-runtime/relay/mobile-relay-status'
 import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
@@ -6,6 +7,9 @@ export function useMobileRelayStatus(): MobileRelayStatusDetail {
   const [relayStatus, setRelayStatus] = useState<MobileRelayStatusDetail>({ status: 'offline' })
 
   useEffect(() => {
+    if (!orcaxServices.publicRelay) {
+      return
+    }
     let receivedEvent = false
     let active = true
     const unsubscribe = window.api.mobile.onRelayStatusChanged((detail) => {

@@ -1,5 +1,6 @@
 // A paired web client relayed to a WSL host is a browser there too: its runtime child is marked at
 // sync, so the host's desktop-only settings gate refuses it as it refuses a browser paired directly.
+import '#shared/app-lifecycle/identity/upstream-sharing.test-fixture'
 import '../dispatch/testing/unused-default-rpc-methods.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -46,6 +47,7 @@ const written = {
   terminalScopeHistoryByWorktree: false,
   artifactSharingEnabled: true,
   agentSkillSharingEnabled: true,
+  selfHostedPushUrl: 'https://push.example.test',
   nestedWorkerMaxDepth: 9,
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true

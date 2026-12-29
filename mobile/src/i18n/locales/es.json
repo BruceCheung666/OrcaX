@@ -246,7 +246,7 @@
       "stepProgress": "Paso {{step}} de {{total}}"
     },
     "notifications": {
-      "description": "Recibe alertas de los agentes incluso cuando la app esté cerrada. Se envían a través del servicio de notificaciones push de Orca y de Apple o Google."
+      "description": "Tu propia pasarela envía avisos a través de Apple o Google incluso cuando la aplicación está cerrada."
     },
     "pair": {
       "backToHome": "Volver al inicio",
@@ -3883,12 +3883,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "Solo cuando un agente me necesite",
-      "pauseFooter": "Las alertas se pausan tras 7 días sin abrir esta app.",
-      "onlyWhenAwayFromComputer": "Solo cuando esté ausente",
+      "pauseFooter": "Las notificaciones push se pausan si no abres la aplicación durante 7 días.",
+      "onlyWhenAwayFromComputer": "Avisos push solo cuando esté ausente",
       "awayHint": "Equipo inactivo 3 minutos o bloqueado",
       "needsMeHint": "Solo permisos y preguntas",
       "notWhileViewing": "No para el espacio de trabajo que estoy viendo",
-      "sound": "Sonido de notificación"
+      "sound": "Sonido de las notificaciones push"
+    },
+    "inApp": {
+      "title": "Avisos en la aplicación",
+      "description": "Muestra avisos mientras la aplicación está abierta y conectada a tu ordenador. No requiere permisos del sistema ni una pasarela de notificaciones push."
     }
   },
   "onboarding": {
@@ -3908,7 +3912,7 @@
       "sessionViewTitle": "¿Cómo quieres abrir los hilos?",
       "skipNotifications": "Omitir las notificaciones por ahora",
       "sessionViewLine": "Puedes cambiarlo en cualquier momento en Ajustes → Chat.",
-      "notificationsLine": "El servicio de notificaciones push de Orca avisa a este teléfono cuando un agente termina o te necesita mientras tu equipo está inactivo.",
+      "notificationsLine": "Cuando el ordenador está inactivo, tu pasarela de notificaciones autoalojada puede avisarte si un agente termina o necesita tu intervención.",
       "useChatUi": "Usar interfaz de chat"
     }
   },
@@ -5484,15 +5488,15 @@
       "needsNewerOrca": "Las notificaciones en este teléfono requieren una versión más reciente."
     },
     "notificationDisplayTest": {
-      "accepted": "Prueba aceptada por el servicio de notificaciones push de Orca. Comprueba si recibes la notificación.",
+      "accepted": "Prueba aceptada por la pasarela de notificaciones push. Comprueba si recibes la notificación.",
       "connectDesktop": "Conéctate a un escritorio y vuelve a intentarlo.",
       "description": "Prueba la entrega de notificaciones push, o una notificación local si push no está disponible.",
       "desktopUnreachable": "No se pudo conectar con el escritorio. Vuelve a intentarlo.",
       "loadFailed": "No se pudieron cargar los escritorios emparejados.",
       "pairDesktop": "Empareja un escritorio y vuelve a intentarlo.",
-      "pushServiceFailed": "No se pudo enviar a través del servicio de notificaciones push de Orca. Vuelve a intentarlo.",
-      "hostClockSkew": "El reloj de {{host}} tiene un desfase de {{seconds}} segundos, por lo que el servicio push de Orca lo rechazó. Ajusta la hora correcta y vuelve a intentarlo.",
-      "hostClockSkewDuration": "El reloj de {{host}} tiene un desfase de {{duration}}, por lo que el servicio push de Orca lo rechazó. Ajusta la hora correcta y vuelve a intentarlo.",
+      "pushServiceFailed": "No se pudo enviar a través dla pasarela de notificaciones push. Vuelve a intentarlo.",
+      "hostClockSkew": "El reloj de {{host}} tiene un desfase de {{seconds}} segundos, por lo que la pasarela push lo rechazó. Ajusta la hora correcta y vuelve a intentarlo.",
+      "hostClockSkewDuration": "El reloj de {{host}} tiene un desfase de {{duration}}, por lo que la pasarela push lo rechazó. Ajusta la hora correcta y vuelve a intentarlo.",
       "rateLimited": "Demasiadas notificaciones. Vuelve a intentarlo más tarde.",
       "sendButton": "Enviar notificación de prueba",
       "sendFailed": "No se pudo enviar la notificación push de prueba.",
@@ -5511,9 +5515,9 @@
     },
     "notificationSettingsScreen": {
       "description": "Recibe notificaciones en este dispositivo cuando un agente necesite tu intervención o termine una tarea.",
-      "enableNotifications": "Activar notificaciones",
+      "enableNotifications": "Notificaciones push",
       "loadFailed": "No se pudo cargar la configuración de notificaciones. Vuelve a intentarlo.",
-      "notificationsBlocked": "Las notificaciones están desactivadas en los ajustes del sistema.",
+      "notificationsBlocked": "Las notificaciones push están desactivadas en los ajustes del sistema.",
       "openSettings": "Abrir Ajustes",
       "openSettingsFailed": "No se pudieron abrir los ajustes del sistema. Vuelve a intentarlo.",
       "saveFailed": "No se pudo guardar la configuración de notificaciones. Vuelve a intentarlo.",

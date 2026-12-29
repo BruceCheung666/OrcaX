@@ -184,7 +184,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
           setMessage(
             t(
               'settings.notificationDisplayTest.accepted',
-              'Accepted by Orca’s push service. Check for the notification.'
+              'Accepted by the push gateway. Check for the notification.'
             )
           )
           return
@@ -215,7 +215,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
               )
             : t(
                 'settings.notificationDisplayTest.pushServiceFailed',
-                'Could not send through Orca’s push service. Try again.'
+                'Could not send through the push gateway. Try again.'
               )
         )
       }
@@ -297,12 +297,12 @@ function clockSkewCopy(host: string, seconds: number, t: Translate): string {
   return seconds < 120
     ? t(
         'settings.notificationDisplayTest.hostClockSkew',
-        'The clock on {{host}} is off by {{seconds}} seconds, so Orca’s push service refused it. Set its clock to the correct time and try again.',
+        'The clock on {{host}} is off by {{seconds}} seconds, so the push gateway refused it. Set its clock to the correct time and try again.',
         { host, seconds }
       )
     : t(
         'settings.notificationDisplayTest.hostClockSkewDuration',
-        'The clock on {{host}} is off by {{duration}}, so Orca’s push service refused it. Set its clock to the correct time and try again.',
+        'The clock on {{host}} is off by {{duration}}, so the push gateway refused it. Set its clock to the correct time and try again.',
         { host, duration: formatMobileNativeChatDuration(seconds, t) }
       )
 }

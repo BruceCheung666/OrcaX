@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-relay.test-fixture'
 import { EventEmitter } from 'node:events'
 import nacl from 'tweetnacl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -235,7 +236,7 @@ describe('RelaySessionBroker on a wrong local clock', () => {
     async (skewMs) => {
       relay = new SkewedRelay(skewMs)
       const broker = await relay.connect()
-      expect(relay.pairingUrl(await broker.createPairingRelay('phone'))).toMatch(/^orca:/)
+      expect(relay.pairingUrl(await broker.createPairingRelay('phone'))).toMatch(/^orcax:/)
 
       relay.failNextExchange = true
       await vi.advanceTimersByTimeAsync(10 * MINUTE)
@@ -289,7 +290,7 @@ describe('RelaySessionBroker on a wrong local clock', () => {
     await vi.advanceTimersByTimeAsync(10 * MINUTE)
     expect(relay.exchanges).toBeLessThan(25)
     expect(broker.isLive()).toBe(true)
-    expect(relay.pairingUrl(await broker.createPairingRelay('phone'))).toMatch(/^orca:/)
+    expect(relay.pairingUrl(await broker.createPairingRelay('phone'))).toMatch(/^orcax:/)
   })
 
   it('loses the control once, not every token lifetime, when the clock jumps back', async () => {

@@ -242,7 +242,7 @@
       "stepProgress": "{{total}} ステップ中 {{step}} ステップ目"
     },
     "notifications": {
-      "description": "アプリを閉じていても Agent の通知を受け取れます。Orca のプッシュサービスと Apple または Google を通じて配信されます。"
+      "description": "アプリを閉じていても、自分でホストするゲートウェイから Apple または Google を通じて通知が届きます。"
     },
     "pair": {
       "backToHome": "ホームに戻る",
@@ -3787,12 +3787,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "Agent が対応を求めているときのみ",
-      "pauseFooter": "このアプリを 7 日間開かないと、通知は一時停止されます。",
-      "onlyWhenAwayFromComputer": "離れているときのみ",
+      "pauseFooter": "アプリを 7 日間開かないと、プッシュ通知が一時停止します。",
+      "onlyWhenAwayFromComputer": "離席中のみプッシュ通知を受け取る",
       "awayHint": "3 分間操作がないか、ロック中のとき",
       "needsMeHint": "承認リクエストと質問のみ",
       "notWhileViewing": "表示中のワークスペースは通知しない",
-      "sound": "通知音"
+      "sound": "プッシュ通知音"
+    },
+    "inApp": {
+      "title": "アプリ内通知",
+      "description": "アプリを開いてパソコンに接続している間、通知を表示します。システムの通知許可やプッシュゲートウェイは不要です。"
     }
   },
   "onboarding": {
@@ -3812,7 +3816,7 @@
       "sessionViewTitle": "スレッドの表示方法は？",
       "skipNotifications": "今は通知を有効にしない",
       "sessionViewLine": "「設定」→「チャット」でいつでも変更できます。",
-      "notificationsLine": "コンピュータがアイドル状態のときに Agent の作業が完了するか、対応が必要になると、Orca のプッシュサービスがこのスマートフォンに通知します。",
+      "notificationsLine": "コンピュータの待機中に Agent が作業を完了したり入力を求めたりすると、セルフホストのプッシュゲートウェイから通知を受け取れます。",
       "useChatUi": "チャット UI を使用"
     }
   },
@@ -5349,15 +5353,15 @@
       "needsNewerOrca": "このスマートフォンで通知を受け取るには新しいバージョンが必要です。"
     },
     "notificationDisplayTest": {
-      "accepted": "Orca のプッシュサービスが通知を受け付けました。通知が届いているか確認してください。",
+      "accepted": "プッシュゲートウェイが通知を受け付けました。通知が届いているか確認してください。",
       "connectDesktop": "デスクトップに接続してから再試行してください。",
       "description": "プッシュ通知の配信をテストします。プッシュを利用できない場合はローカル通知をテストします。",
       "desktopUnreachable": "デスクトップに接続できませんでした。再試行してください。",
       "loadFailed": "ペアリング済みのデスクトップ一覧を読み込めませんでした。",
       "pairDesktop": "デスクトップとペアリングしてから再試行してください。",
-      "pushServiceFailed": "Orca のプッシュサービス経由で送信できませんでした。再試行してください。",
-      "hostClockSkew": "{{host}} の時計が {{seconds}} 秒ずれているため、Orca のプッシュサービスに拒否されました。時計を正しい時刻に合わせてから、もう一度お試しください。",
-      "hostClockSkewDuration": "{{host}} の時計が {{duration}} ずれているため、Orca のプッシュサービスに拒否されました。時計を正しい時刻に合わせてから、もう一度お試しください。",
+      "pushServiceFailed": "プッシュゲートウェイ経由で送信できませんでした。再試行してください。",
+      "hostClockSkew": "{{host}} の時計が {{seconds}} 秒ずれているため、プッシュゲートウェイに拒否されました。時計を正しい時刻に合わせてから、もう一度お試しください。",
+      "hostClockSkewDuration": "{{host}} の時計が {{duration}} ずれているため、プッシュゲートウェイに拒否されました。時計を正しい時刻に合わせてから、もう一度お試しください。",
       "rateLimited": "通知が多すぎます。しばらくしてから再試行してください。",
       "sendButton": "テスト通知を送信する",
       "sendFailed": "テスト用のプッシュ通知を送信できませんでした。",
@@ -5376,9 +5380,9 @@
     },
     "notificationSettingsScreen": {
       "description": "Agent が入力を必要とするときやタスクを完了したときに、このデバイスに通知が届きます。",
-      "enableNotifications": "通知を有効にする",
+      "enableNotifications": "プッシュ通知",
       "loadFailed": "通知設定を読み込めませんでした。再試行してください。",
-      "notificationsBlocked": "システム設定で通知が無効になっています。",
+      "notificationsBlocked": "システム設定でプッシュ通知が無効になっています。",
       "openSettings": "設定を開く",
       "openSettingsFailed": "システム設定を開けませんでした。再試行してください。",
       "saveFailed": "通知設定を保存できませんでした。再試行してください。",

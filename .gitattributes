@@ -18,6 +18,8 @@
 # Keep patch diffs stable; pnpm hashes them with LF normalization.
 # CRLF upstream sources still need git -c core.autocrlf=input apply (windows-process-tree-gyp-rebuild.mjs).
 /config/patches/*.patch -text
+/push/patches/*.patch -text whitespace=-blank-at-eol,-blank-at-eof
+/push/*/src/** linguist-generated=true text eol=lf
 # CRLF patches fail pnpm parsing on Windows.
 /mobile/patches/*.patch -text
 # git apply needs LF, and the bundles must build to the same bytes on every OS.

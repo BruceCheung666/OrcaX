@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useMountedRef } from '@/hooks/useMountedRef'
@@ -51,7 +52,9 @@ export function useRemoteMobilePairing(args: {
   const { environmentId, capable, connected } = args
   const hostId = toRuntimeExecutionHostId(environmentId)
   const mountedRef = useMountedRef()
-  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>('automatic')
+  const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>(
+    orcaxServices.publicRelay ? 'automatic' : 'local-only'
+  )
   const [offer, setOffer] = useState<QrOfferState | null>(null)
   const [unavailable, setUnavailable] = useState<RemoteMobileOfferUnavailable | null>(null)
   const [loading, setLoading] = useState(false)
@@ -133,7 +136,7 @@ export function useRemoteMobilePairing(args: {
       if (!capable || !connected) {
         return
       }
-      const mode = opts.mode ?? connectionMode
+      const mode = orcaxServices.publicRelay ? (opts.mode ?? connectionMode) : 'local-only'
       const requestId = ++requestIdRef.current
       setLoading(true)
       setUnavailable(null)
@@ -213,7 +216,7 @@ export function useRemoteMobilePairing(args: {
 
   const changeConnectionMode = useCallback(
     (nextMode: MobilePairingConnectionMode) => {
-      if (nextMode === connectionMode) {
+      if (!orcaxServices.publicRelay || nextMode === connectionMode) {
         return
       }
       setConnectionMode(nextMode)

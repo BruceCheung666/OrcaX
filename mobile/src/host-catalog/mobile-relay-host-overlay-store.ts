@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../src/shared/app-lifecycle/identity/orcax-services'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { MobileRelayEndpoint } from '../../../src/shared/remote-runtime/relay/mobile-relay-credential-contract'
 import {
@@ -77,6 +78,9 @@ export function partitionMobileRelayHostRoutingState(
 ): { relays: Map<string, MobileRelayEndpoint>; orphanHostIds: string[] } {
   const relays = new Map<string, MobileRelayEndpoint>()
   const orphanHostIds: string[] = []
+  if (!orcaxServices.publicRelay) {
+    return { relays, orphanHostIds }
+  }
   for (const overlay of overlays) {
     // Older builds may remove base hosts without this namespace; retained overlays must not resurrect them.
     if (!existingHostIds.has(overlay.hostId)) {

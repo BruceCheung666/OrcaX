@@ -1,5 +1,6 @@
 // A phone that a computer opened by sign-in, over real encrypted connections and real signatures: how
 // long it stays connected, beside one paired by QR code. Orca Cloud is a stand-in.
+import '#shared/app-lifecycle/identity/upstream-relay.test-fixture'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

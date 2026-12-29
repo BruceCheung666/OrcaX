@@ -124,11 +124,11 @@
       "pairDesktop": "Pair a desktop and try again.",
       "connectDesktop": "Connect a desktop and try again.",
       "desktopUnreachable": "Could not reach the desktop. Try again.",
-      "accepted": "Accepted by Orca’s push service. Check for the notification.",
+      "accepted": "Accepted by the push gateway. Check for the notification.",
       "rateLimited": "Too many notifications. Try again later.",
-      "pushServiceFailed": "Could not send through Orca’s push service. Try again.",
-      "hostClockSkew": "The clock on {{host}} is off by {{seconds}} seconds, so Orca’s push service refused it. Set its clock to the correct time and try again.",
-      "hostClockSkewDuration": "The clock on {{host}} is off by {{duration}}, so Orca’s push service refused it. Set its clock to the correct time and try again.",
+      "pushServiceFailed": "Could not send through the push gateway. Try again.",
+      "hostClockSkew": "The clock on {{host}} is off by {{seconds}} seconds, so the push gateway refused it. Set its clock to the correct time and try again.",
+      "hostClockSkewDuration": "The clock on {{host}} is off by {{duration}}, so the push gateway refused it. Set its clock to the correct time and try again.",
       "sendFailed": "Could not send push test.",
       "troubleReceivingAlerts": "Having trouble receiving alerts?",
       "description": "Test push delivery, or a local notification when push is unavailable.",
@@ -148,10 +148,10 @@
     "notificationSettingsScreen": {
       "loadFailed": "Could not load notification settings. Try again.",
       "saveFailed": "Could not save notification settings. Try again.",
-      "notificationsBlocked": "Notifications are disabled in system settings.",
+      "notificationsBlocked": "Native push notifications are disabled in system settings.",
       "description": "Get notified on this device when an agent needs your input or finishes a task.",
       "title": "Notifications",
-      "enableNotifications": "Enable notifications",
+      "enableNotifications": "Native push notifications",
       "openSettingsFailed": "Could not open system settings. Try again.",
       "openSettings": "Open Settings"
     },
@@ -418,7 +418,7 @@
       "stepProgress": "Step {{step}} of {{total}}"
     },
     "notifications": {
-      "description": "Get agent alerts even when the app is closed. Delivered through Orca’s push service and Apple or Google."
+      "description": "Your self-hosted gateway sends alerts through Apple or Google even when the app is closed."
     },
     "pairConfirm": {
       "pairingFailed": "Pairing failed: {{error}}",
@@ -1393,10 +1393,10 @@
   },
   "notifications": {
     "notificationDeliverySection": {
-      "sound": "Notification sound",
+      "sound": "Push notification sound",
       "onlyWhenAgentNeedsInput": "Only when an agent needs me",
-      "pauseFooter": "Alerts pause after 7 days without opening this app.",
-      "onlyWhenAwayFromComputer": "Only when I’m away",
+      "pauseFooter": "Native push pauses after 7 days without opening this app.",
+      "onlyWhenAwayFromComputer": "Push only when I’m away",
       "awayHint": "Idle for 3 minutes or locked",
       "needsMeHint": "Permissions and questions only",
       "notWhileViewing": "Not for the workspace I’m viewing"
@@ -1404,6 +1404,10 @@
     "desktopChannel": {
       "silentName": "Orca silent notifications",
       "name": "Desktop Notifications"
+    },
+    "inApp": {
+      "title": "In-app alerts",
+      "description": "Show alerts while the app is open and connected to your computer. No system permission or push gateway is needed."
     }
   },
   "onboarding": {
@@ -1417,7 +1421,7 @@
       "notNow": "Not now",
       "skipNotifications": "Skip notifications for now",
       "sessionViewLine": "You can change this any time in Settings → Chat.",
-      "notificationsLine": "Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle."
+      "notificationsLine": "A self-hosted push gateway can alert you when an agent finishes or needs your input while your computer is idle."
     },
     "notificationOnboardingPreview": {
       "codexFinished": "Codex finished",

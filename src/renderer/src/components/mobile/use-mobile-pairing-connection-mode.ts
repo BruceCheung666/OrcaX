@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
@@ -41,5 +42,8 @@ export function useMobilePairingConnectionMode(): [
       })
     )
   }
-  return [relayBlocked ? 'local-only' : connectionMode, setConnectionMode]
+  return [
+    !orcaxServices.publicRelay || relayBlocked ? 'local-only' : connectionMode,
+    setConnectionMode
+  ]
 }

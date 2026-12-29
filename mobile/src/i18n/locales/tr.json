@@ -171,7 +171,7 @@
       "stepProgress": "{{total}} adımın {{step}}. adımı"
     },
     "notifications": {
-      "description": "Uygulama kapalıyken bile ajan uyarıları alın. Uyarılar Orca'nın anlık bildirim hizmeti ve Apple veya Google üzerinden iletilir."
+      "description": "Uygulama kapalıyken bile kendi barındırdığınız ağ geçidi Apple veya Google üzerinden uyarı gönderir."
     },
     "pair": {
       "backToHome": "Ana ekrana dön",
@@ -3722,13 +3722,17 @@
       "silentName": "Orca sessiz bildirimleri"
     },
     "notificationDeliverySection": {
-      "sound": "Bildirim sesi",
+      "sound": "Anlık bildirim sesi",
       "onlyWhenAgentNeedsInput": "Yalnızca bir ajan bana ihtiyaç duyduğunda",
-      "pauseFooter": "Bu uygulama 7 gün boyunca açılmazsa uyarılar duraklatılır.",
-      "onlyWhenAwayFromComputer": "Yalnızca bilgisayardan uzaktayken",
+      "pauseFooter": "Uygulama 7 gün boyunca açılmazsa anlık bildirimler duraklatılır.",
+      "onlyWhenAwayFromComputer": "Yalnızca uzaktayken anlık bildirim gönder",
       "awayHint": "3 dakikadır boşta veya kilitli",
       "needsMeHint": "Yalnızca izinler ve sorular",
       "notWhileViewing": "Görüntülediğim çalışma alanı için gönderme"
+    },
+    "inApp": {
+      "title": "Uygulama içi uyarılar",
+      "description": "Uygulama açık ve bilgisayarınıza bağlıyken uyarıları gösterir. Sistem izni veya anlık bildirim ağ geçidi gerekmez."
     }
   },
   "onboarding": {
@@ -3749,7 +3753,7 @@
       "skipNotifications": "Bildirimleri şimdilik atla",
       "useChatUi": "Sohbet Arayüzünü kullan",
       "sessionViewLine": "Bunu istediğiniz zaman Ayarlar → Sohbet bölümünden değiştirebilirsiniz.",
-      "notificationsLine": "Orca'nın anlık bildirim hizmeti, bilgisayarınız boştayken bir ajan işi bitirdiğinde veya size ihtiyaç duyduğunda bu telefonu bilgilendirir."
+      "notificationsLine": "Bilgisayarınız boştayken bir ajan işini bitirirse veya size ihtiyaç duyarsa kendi barındırdığınız anlık bildirim ağ geçidi sizi uyarabilir."
     }
   },
   "pullRequest": {
@@ -5266,15 +5270,15 @@
       "needsNewerOrca": "Bu telefondaki bildirimler daha yeni bir sürüm gerektirir."
     },
     "notificationDisplayTest": {
-      "accepted": "Orca'nın anlık bildirim hizmeti tarafından kabul edildi. Bildirimin gelip gelmediğini kontrol edin.",
+      "accepted": "Anlık bildirim ağ geçidi tarafından kabul edildi. Bildirimin gelip gelmediğini kontrol edin.",
       "connectDesktop": "Bir masaüstü bilgisayara bağlanın ve yeniden deneyin.",
       "description": "Anlık bildirim iletimini veya kullanılamıyorsa yerel bir bildirimi test edin.",
       "desktopUnreachable": "Masaüstü bilgisayara ulaşılamadı. Yeniden deneyin.",
       "loadFailed": "Eşleştirilmiş masaüstü bilgisayarlar yüklenemedi.",
       "pairDesktop": "Bir masaüstü bilgisayarla eşleştirin ve yeniden deneyin.",
-      "pushServiceFailed": "Orca'nın anlık bildirim hizmeti üzerinden gönderilemedi. Yeniden deneyin.",
-      "hostClockSkew": "{{host}} bilgisayarının saati {{seconds}} saniye kaymış, bu yüzden Orca’nın anlık bildirim hizmeti onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
-      "hostClockSkewDuration": "{{host}} bilgisayarının saati {{duration}} kaymış, bu yüzden Orca’nın anlık bildirim hizmeti onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
+      "pushServiceFailed": "Anlık bildirim ağ geçidi üzerinden gönderilemedi. Yeniden deneyin.",
+      "hostClockSkew": "{{host}} bilgisayarının saati {{seconds}} saniye kaymış, bu yüzden anlık bildirim ağ geçidi onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
+      "hostClockSkewDuration": "{{host}} bilgisayarının saati {{duration}} kaymış, bu yüzden anlık bildirim ağ geçidi onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
       "rateLimited": "Çok fazla bildirim gönderildi. Daha sonra yeniden deneyin.",
       "sendButton": "Test bildirimi gönder",
       "sendFailed": "Anlık bildirim testi gönderilemedi.",
@@ -5293,9 +5297,9 @@
     },
     "notificationSettingsScreen": {
       "description": "Bir ajan sizden yanıt beklediğinde veya bir görevi tamamladığında bu cihazda bildirim alın.",
-      "enableNotifications": "Bildirimleri etkinleştir",
+      "enableNotifications": "Anlık bildirimler",
       "loadFailed": "Bildirim ayarları yüklenemedi. Yeniden deneyin.",
-      "notificationsBlocked": "Sistem ayarlarında bildirimler devre dışı.",
+      "notificationsBlocked": "Sistem ayarlarında anlık bildirimler kapalı.",
       "openSettings": "Ayarları Aç",
       "openSettingsFailed": "Sistem ayarları açılamadı. Yeniden deneyin.",
       "saveFailed": "Bildirim ayarları kaydedilemedi. Yeniden deneyin.",

@@ -15,6 +15,7 @@
     "cloud/apps/relay/src/credentials/credential-store.ts",
     "cloud/apps/relay/src/observability/relay-observability.ts",
     "cloud/packages/cloud-database/src/cloud-database.ts",
+    "push/**",
     "resources/licenses/**",
     "resources/plugins/launch/*/**",
     ".github/actions/cloud-sql-rollout-lease/**",

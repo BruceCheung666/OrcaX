@@ -35,3 +35,10 @@ export function cleanCloudServiceOrigin(
   const parsed = new URL(cleaned)
   return parsed.pathname === '/' && !parsed.search && !parsed.hash ? parsed.origin : null
 }
+
+export function resolvePushGatewayOrigin(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^https?:\/\/[^/?#@\\\s]+\/?$/i.test(value.trim())) {
+    return null
+  }
+  return cleanCloudServiceOrigin(value, true)
+}

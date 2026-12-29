@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 /** Pairing offers requested by this host's owner: the desktop's Settings and `orca pair` mint the same offers. */
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { MobileRelayMintFailure } from '../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
@@ -55,7 +56,7 @@ function noPairingAddress(
   }
   return pairingUnavailable(
     'invalid_advertised_endpoint',
-    scope === 'mobile'
+    scope === 'mobile' && orcaxServices.publicRelay
       ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Orca Relay.`
       : LOOPBACK_PINNED_GUIDANCE
   )
@@ -97,20 +98,21 @@ export async function requestMobilePairingOffer(
   | PairingOfferUnavailable
   | (Omit<MobilePairingOfferAvailable, 'endpoint'> & { endpoint: string | null })
 > {
-  const relayOnly = args.connectionMode !== 'local-only' && args.localPath === false
+  const connectionMode = orcaxServices.publicRelay ? args.connectionMode : 'local-only'
+  const relayOnly = connectionMode !== 'local-only' && args.localPath === false
   const ip = relayOnly ? null : await pairingAddress(server, args.address, lookup)
   if (args.isCurrent?.() === false) {
     return RELAY_PAIRING_REQUEST_SUPERSEDED
   }
   // Relay works without a direct candidate; LAN-only must refuse when none is usable.
-  if (!ip && args.connectionMode === 'local-only') {
+  if (!ip && connectionMode === 'local-only') {
     return noPairingAddress(server, 'mobile')
   }
   // Reuse never-scanned tokens until explicit rotation; authenticated entries remain independent.
   const offer = await server.createMobilePairingOffer({
     address: ip,
     isCurrent: args.isCurrent,
-    connectionMode: args.connectionMode,
+    connectionMode,
     // A Relay offer with no direct candidate advertises nothing a phone could dial, so it never
     // widens the listener beyond loopback for it, now or at a later launch (#36632, #53751).
     ...(ip ? {} : { exposure: 'as-bound' as const, reach: 'relay' as const }),

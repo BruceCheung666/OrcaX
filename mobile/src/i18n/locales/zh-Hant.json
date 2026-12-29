@@ -171,7 +171,7 @@
       "stepProgress": "第 {{step}} 步，共 {{total}} 步"
     },
     "notifications": {
-      "description": "即使關閉應用程式，仍可收到代理程式提醒。通知透過 Orca 的推播服務與 Apple 或 Google 傳送。"
+      "description": "即使關閉應用程式，自架閘道仍可透過 Apple 或 Google 傳送提醒。"
     },
     "pair": {
       "backToHome": "返回首頁",
@@ -3719,12 +3719,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "僅在代理程式需要我時",
-      "pauseFooter": "若 7 天未開啟此 App，提醒就會暫停。",
-      "onlyWhenAwayFromComputer": "僅在我離開電腦時",
+      "pauseFooter": "連續 7 天未開啟應用程式後，系統推播將暫停。",
+      "onlyWhenAwayFromComputer": "僅在我離開電腦時推播",
       "awayHint": "閒置 3 分鐘或已鎖定",
       "needsMeHint": "僅限權限要求和問題",
       "notWhileViewing": "不顯示所檢視工作區的通知",
-      "sound": "通知音效"
+      "sound": "推播通知音效"
+    },
+    "inApp": {
+      "title": "應用程式內提醒",
+      "description": "應用程式在前景執行並連上電腦時顯示提醒，無須系統通知權限或推播閘道。"
     }
   },
   "onboarding": {
@@ -3744,7 +3748,7 @@
       "sessionViewTitle": "如何開啟討論串？",
       "skipNotifications": "暫不啟用通知",
       "sessionViewLine": "你可以隨時在「設定」→「聊天」中變更此設定。",
-      "notificationsLine": "電腦閒置時，若代理程式完成工作或需要你，Orca 的推播服務會通知此手機。",
+      "notificationsLine": "電腦閒置時，如果代理程式已完成任務或需要你處理，自架的推播閘道可以通知這部手機。",
       "useChatUi": "使用聊天"
     }
   },
@@ -5282,15 +5286,15 @@
       "needsNewerOrca": "在此手機上接收通知需要更新的版本。"
     },
     "notificationDisplayTest": {
-      "accepted": "Orca 的推播服務已接受請求。請查看是否收到通知。",
+      "accepted": "推播閘道已接受請求。請查看是否收到通知。",
       "connectDesktop": "請先連線至電腦，再試一次。",
       "description": "測試推播送達；推播無法使用時，測試本機通知。",
       "desktopUnreachable": "無法連線至電腦，請再試一次。",
       "loadFailed": "無法載入已配對的電腦。",
       "pairDesktop": "請先配對電腦，再試一次。",
-      "pushServiceFailed": "無法透過 Orca 的推播服務傳送，請再試一次。",
-      "hostClockSkew": "{{host}} 的時鐘偏差了 {{seconds}} 秒，因此 Orca 的推播服務拒絕了它。請將時鐘設定為正確時間後再試一次。",
-      "hostClockSkewDuration": "{{host}} 的時鐘偏差了 {{duration}}，因此 Orca 的推播服務拒絕了它。請將時鐘設定為正確時間後再試一次。",
+      "pushServiceFailed": "無法透過 推播閘道傳送，請再試一次。",
+      "hostClockSkew": "{{host}} 的時鐘偏差了 {{seconds}} 秒，因此 推播閘道拒絕了它。請將時鐘設定為正確時間後再試一次。",
+      "hostClockSkewDuration": "{{host}} 的時鐘偏差了 {{duration}}，因此 推播閘道拒絕了它。請將時鐘設定為正確時間後再試一次。",
       "rateLimited": "通知過多，請稍後再試。",
       "sendButton": "傳送測試通知",
       "sendFailed": "無法傳送測試推播。",
@@ -5309,9 +5313,9 @@
     },
     "notificationSettingsScreen": {
       "description": "當代理程式需要你的回應或完成任務時，在此裝置上接收通知。",
-      "enableNotifications": "啟用通知",
+      "enableNotifications": "系統推播通知",
       "loadFailed": "無法載入通知設定，請再試一次。",
-      "notificationsBlocked": "系統設定已停用通知。",
+      "notificationsBlocked": "系統設定已停用推播通知。",
       "openSettings": "開啟設定",
       "openSettingsFailed": "無法開啟系統設定，請再試一次。",
       "saveFailed": "無法儲存通知設定，請再試一次。",

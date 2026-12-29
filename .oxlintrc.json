@@ -746,6 +746,7 @@
     "**/node_modules",
     "**/dist",
     "**/out",
+    "push/**",
     ".github/actions/cloud-sql-rollout-lease/**",
     "tests/e2e/.cross-version-checkouts",
     "**/src/packages/xterm/src/**",

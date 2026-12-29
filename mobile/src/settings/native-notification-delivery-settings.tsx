@@ -5,6 +5,7 @@ import { NotificationDeliverySection } from '../notifications/delivery-policy/No
 import {
   DEFAULT_NOTIFICATION_DELIVERY,
   loadNotificationDeliveryPreferences,
+  saveNotificationDeliveryPreferences,
   type NotificationDeliveryPreferences
 } from '../notifications/delivery-policy/notification-delivery-preferences'
 import { setNotificationDeliveryPreferences } from '../notifications/push-registration'
@@ -70,7 +71,11 @@ export function NativeNotificationDeliverySettings({ enabled }: { enabled: boole
     setSaving(true)
     setError(null)
     try {
-      await setNotificationDeliveryPreferences(value)
+      if (enabled) {
+        await setNotificationDeliveryPreferences(value)
+      } else {
+        await saveNotificationDeliveryPreferences(value)
+      }
       setDelivery(value)
     } catch {
       setError(
@@ -86,13 +91,12 @@ export function NativeNotificationDeliverySettings({ enabled }: { enabled: boole
   }
   return (
     <>
-      {enabled ? (
-        <NotificationDeliverySection
-          value={delivery}
-          disabled={!loaded || saving}
-          onChange={(value) => void change(value)}
-        />
-      ) : null}
+      <NotificationDeliverySection
+        pushEnabled={enabled}
+        value={delivery}
+        disabled={!loaded || saving}
+        onChange={(value) => void change(value)}
+      />
       {error ? <SettingsNote error>{error}</SettingsNote> : null}
       {enabled && support.resolved && !support.supported && support.outdatedHostIds.length > 0 ? (
         <ListGroup>
@@ -103,7 +107,7 @@ export function NativeNotificationDeliverySettings({ enabled }: { enabled: boole
               variant="row"
               feature={t(
                 'settings.nativeNotificationDeliverySettings.needsNewerOrca',
-                'Notifications on this phone need a newer version.'
+                'Native push needs a newer desktop version.'
               )}
             />
           ))}
@@ -112,7 +116,7 @@ export function NativeNotificationDeliverySettings({ enabled }: { enabled: boole
         <SettingsNote>
           {t(
             'settings.nativeNotificationDeliverySettings.updateDesktopHint',
-            'Pair an updated host to receive notifications on this phone.'
+            'Connect a desktop with a self-hosted gateway to receive native push notifications.'
           )}
         </SettingsNote>
       ) : null}

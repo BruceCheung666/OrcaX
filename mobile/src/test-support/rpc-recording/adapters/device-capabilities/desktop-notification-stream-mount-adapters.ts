@@ -17,7 +17,11 @@ export function desktopNotificationStreamMountAdapters(
       return {
         action(name) {
           if (name === 'start') {
-            stop = subscribeToDesktopNotifications(client, HOST)
+            stop = subscribeToDesktopNotifications(
+              client,
+              HOST,
+              'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8='
+            )
             return
           }
           if (name === 'stop') {

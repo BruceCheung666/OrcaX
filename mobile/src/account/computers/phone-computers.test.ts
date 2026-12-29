@@ -1,3 +1,4 @@
+import '../../../../src/shared/app-lifecycle/identity/upstream-relay.test-fixture'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { sealComputerCode } from '../../../../src/shared/bots/sharing/bot-team-share-seal'
 import { MOBILE_RELAY_CLOSE_CODE } from '../../../../src/shared/remote-runtime/relay/mobile-relay-close-codes'
