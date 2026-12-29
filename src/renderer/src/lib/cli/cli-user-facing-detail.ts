@@ -12,7 +12,7 @@ const KNOWN_CLI_DETAILS: {
     fallback: 'Development mode uses a generated launcher for validation only.'
   },
   {
-    test: 'The bundled CLI launcher is missing from this Orca build.',
+    test: /The bundled CLI launcher is missing from this (?:Orca|OrcaX) build\./,
     key: 'auto.lib.cli.detail.launcherMissing',
     fallback: 'The bundled CLI launcher is missing from this Orca build.'
   },
@@ -27,7 +27,7 @@ const KNOWN_CLI_DETAILS: {
     fallback: 'CLI registration is unavailable on this build.'
   },
   {
-    test: 'CLI registration is managed on the Orca server, not in the web browser.',
+    test: /CLI registration is managed on the (?:Orca|OrcaX) server, not in the web browser\./,
     key: 'auto.web.preloadApi.cliManagedOnServer',
     fallback: 'CLI registration is managed on the Orca server, not in the web browser.'
   },
@@ -47,7 +47,7 @@ const KNOWN_CLI_DETAILS: {
     fallback: 'No WSL distribution is available.'
   },
   {
-    test: 'The Windows Orca CLI launcher is missing.',
+    test: /The Windows (?:Orca CLI|orcax) launcher is missing\./,
     key: 'auto.lib.cli.detail.windowsLauncherMissing',
     fallback: 'The Windows Orca CLI launcher is missing.'
   },
@@ -62,12 +62,12 @@ const KNOWN_CLI_DETAILS: {
     fallback: 'Could not reach the WSL distro. Try again.'
   },
   {
-    test: 'WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.',
+    test: /WSL Windows interop is unavailable; (?:Orca|OrcaX) cannot launch the Windows CLI from WSL\./,
     key: 'auto.lib.cli.detail.wslInteropUnavailable',
     fallback: 'WSL Windows interop is unavailable; Orca cannot launch the Windows CLI from WSL.'
   },
   {
-    test: 'The Orca launcher exists, but Orca could not check your Windows user PATH.',
+    test: /The (?:Orca|OrcaX) launcher exists, but (?:Orca|OrcaX) could not check your Windows user PATH\./,
     key: 'auto.lib.cli.detail.windowsPathCheckFailed',
     fallback: 'The Orca launcher exists, but Orca could not check your Windows user PATH.'
   },
@@ -88,7 +88,7 @@ const KNOWN_CLI_DETAILS: {
     key: 'auto.lib.cli.detail.readlinkPermissionDenied',
     fallback:
       'Orca does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.',
-    vars: (match) => ({ path: match?.[1] ?? 'orca' })
+    vars: (match) => ({ path: match?.[1] ?? 'orcax' })
   },
   {
     test: /Registered at (.+)\.?$/,
@@ -106,13 +106,13 @@ const KNOWN_CLI_DETAILS: {
     })
   },
   {
-    test: /(.+) exists but is not an Orca launcher script\.?$/,
+    test: /(.+) exists but is not (?:an Orca|an OrcaX) launcher script\.?$/,
     key: 'auto.lib.cli.detail.notOrcaLauncherScript',
     fallback: '{{path}} exists but is not an Orca launcher script.',
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
   {
-    test: /(.+) exists but is not an Orca symlink\.?$/,
+    test: /(.+) exists but is not (?:an Orca|an OrcaX) symlink\.?$/,
     key: 'auto.lib.cli.detail.notOrcaSymlink',
     fallback: '{{path}} exists but is not an Orca symlink.',
     vars: (match) => ({ path: match?.[1] ?? '' })
@@ -124,7 +124,7 @@ const KNOWN_CLI_DETAILS: {
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
   {
-    test: /(.+) contains an older Orca launcher\.?$/,
+    test: /(.+) contains an older (?:Orca|OrcaX) launcher\.?$/,
     key: 'auto.lib.cli.detail.olderLauncher',
     fallback: '{{path}} contains an older Orca launcher.',
     vars: (match) => ({ path: match?.[1] ?? '' })
@@ -133,13 +133,13 @@ const KNOWN_CLI_DETAILS: {
     test: /^(.+) cannot be read\. Register again to repair it\.?$/i,
     key: 'auto.lib.cli.detail.unreadableSymlink',
     fallback: '{{path}} cannot be read. Register again to repair it.',
-    vars: (match) => ({ path: match?.[1] ?? 'orca' })
+    vars: (match) => ({ path: match?.[1] ?? 'orcax' })
   },
   {
-    test: /^(.+) does not point to the current Orca AppImage payload\.?$/,
+    test: /^(.+) does not point to the current (?:Orca|OrcaX) AppImage payload\.?$/,
     key: 'auto.lib.cli.detail.appImagePayloadStale',
     fallback: '{{commandPath}} does not point to the current Orca AppImage payload.',
-    vars: (match) => ({ commandPath: match?.[1] ?? 'orca' })
+    vars: (match) => ({ commandPath: match?.[1] ?? 'orcax' })
   },
   {
     test: /^(.+) is no longer an installed WSL distro, so nothing is registered in it\.?$/,
@@ -170,12 +170,12 @@ function stripElectronInvokePrefix(raw: string): string {
 /** Path may be blank when status is still resolving — keep a usable command token. */
 function registerPathToken(raw: string | undefined): string {
   const trimmed = raw?.trim() ?? ''
-  return trimmed.length > 0 ? trimmed : 'orca'
+  return trimmed.length > 0 ? trimmed : 'orcax'
 }
 
 /** Map stable English "Register … to use Orca from …" status details. */
 function formatRegisterCliDetail(normalized: string): string | null {
-  const wsl = normalized.match(/^Register\s*(.*?)\s+to use Orca from WSL\.?$/i)
+  const wsl = normalized.match(/^Register\s*(.*?)\s+to use (?:Orca|OrcaX) from WSL\.?$/i)
   if (wsl) {
     return translate(
       'auto.lib.cli.detail.registerForWsl',
@@ -183,7 +183,9 @@ function formatRegisterCliDetail(normalized: string): string | null {
       { path: registerPathToken(wsl[1]) }
     )
   }
-  const terminal = normalized.match(/^Register\s*(.*?)\s+to use Orca from the terminal\.?$/i)
+  const terminal = normalized.match(
+    /^Register\s*(.*?)\s+to use (?:Orca|OrcaX) from the terminal\.?$/i
+  )
   if (terminal) {
     return translate(
       'auto.lib.cli.detail.registerForTerminal',
@@ -192,7 +194,7 @@ function formatRegisterCliDetail(normalized: string): string | null {
     )
   }
   const windowsShell = normalized.match(
-    /^Register\s*(.*?)\s+to use Orca from Command Prompt or PowerShell\.?$/i
+    /^Register\s*(.*?)\s+to use (?:Orca|OrcaX) from Command Prompt or PowerShell\.?$/i
   )
   if (windowsShell) {
     return translate(

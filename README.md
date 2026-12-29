@@ -1,31 +1,27 @@
-<h1 align="center">
-  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
-</h1>
+# OrcaX
 
-<p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="docs/assets/readme-downloads.svg" alt="Total downloads across all releases" /></a>
-  <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="License: MIT" />
-  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Join the Orca Discord" /></a>
-  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Follow Orca on X" /></a>
-  <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="Supported platforms: macOS, Windows, and Linux" />
-</p>
+OrcaX 是 [Orca](https://github.com/stablyai/orca) 的进阶版，独立维护，支持多仓库、工作树、远程主机和移动配对。应用标识为 `pub.cld.orcax`。
 
-<p align="center">
-  <sub><a href="docs/readme/README.zh-CN.md">中文</a> · <a href="docs/readme/README.ja.md">日本語</a> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.fr.md">Français</a> · <a href="docs/readme/README.pt.md">Português</a> · <a href="docs/readme/README.tr.md">Türkçe</a> · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.uk.md">Українська</a></sub>
-</p>
+[下载与更新](https://github.com/BruceCheung666/OrcaX/releases) · [移动端](mobile/README.md) · [反馈](https://github.com/BruceCheung666/OrcaX/issues) · [发布说明](.github/FORK_RELEASE.md)
 
-<h2 align="center">Bots inside of your ADE</h2>
+## 安装与首次启动
 
-<p align="center">
-  Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools. Ask from Slack or your phone. When it needs you, it's one tab away.
-</p>
+- 应用显示为「OrcaX」，macOS 应用文件为 `OrcaX.app`，Windows 主程序为 `OrcaX.exe`，Linux 可执行文件为 `orcax`。桌面安装包以 `orcax-` 或 `orcax_` 开头。macOS 使用临时签名，Windows 安装包未签名。请从本仓库的发布页下载安装并核对校验值。
+- OrcaX 使用独立的 `orcax` 数据目录。首次启动从空白配置开始，请添加项目、登录账号并重新配对设备。已有 Orca 的安装和数据可以保留。
+- iOS、Android 和 HarmonyOS 版使用各自的签名配置。新包可以与旧包共存。请用 OrcaX 扫描电脑生成的配对二维码，或粘贴配对码。
+- 无桌面的 Linux 服务器可使用 `orcax-server-linux-x64.tar.gz` 或 `orcax-server-linux-arm64.tar.gz`。解压后使用 `bin/orcax`，默认 systemd 用户服务为 `orcax-server.service`。
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Download Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explore bots →</ins></a></h3>
+## 命令行和项目配置
 
-<p align="center">
-  <img src="docs/assets/readme-hero.jpg" alt="Orca desktop app with bots, an agent chat, a diff and its changed files, and the Orca mobile app in front showing the same fix in a bot chat" width="960" />
-</p>
+使用 `orcax` 启动命令行工具，开发版使用 `orcax-dev`。旧脚本和服务请明确指定新命令，安装程序会保留现有的 `orca` 和 `orca-ide`。新项目使用 `orcax.yaml`，没有该文件时读取 `orca.yaml`。
+
+## 隐私与诊断
+
+OrcaX 不上传产品使用统计、崩溃报告或诊断日志。桌面端可在「设置 → 隐私与诊断」查看日志位置，手动导出最近 30 分钟内的脱敏日志。崩溃诊断和移动端连接诊断可以复制到剪贴板。分享前请自行检查内容。
+
+配对主机、调用模型、发送附件、检查更新等功能仍会连接相应的服务。详见[本地诊断说明](docs/site/content/docs/telemetry.mdx)。
+
+以下功能示意图和部分技术文档来自原项目，可能显示旧名称。外部集成和云服务需要各自的账号与服务配置。
 
 ## Features
 
@@ -33,15 +29,15 @@
 <tr>
 <td width="50%" valign="middle">
 
-### Orca Bots
+### OrcaX Bots
 
-Ask a bot in Slack, Linear, or GitHub to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in Orca to review it or step in.
+Ask a bot in Slack, Linear, or GitHub to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in OrcaX to review it or step in.
 
 [Overview](https://orca.dev/bots) · [Security](https://orca.dev/docs/bots/security) · [Docs →](https://orca.dev/docs/bots)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/bots"><picture><source srcset="docs/assets/readme-features/bots.webp" type="image/webp"><img src="docs/assets/readme-features/bots.poster.jpg" alt="A bot in Orca that fixed a checkout bug with two workers, linked the pull request, and is waiting on a question under Needs you" width="100%" /></picture></a>
+  <a href="https://orca.dev/bots"><picture><source srcset="docs/assets/readme-features/bots.webp" type="image/webp"><img src="docs/assets/readme-features/bots.poster.jpg" alt="A bot in OrcaX that fixed a checkout bug with two workers, linked the pull request, and is waiting on a question under Needs you" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -77,7 +73,7 @@ Hand a big task to one agent. It splits the work, starts worker agents in their 
 
 ### Run Anywhere
 
-Pair a Remote Orca Server, work on any SSH host, or give a worktree its own cloud VM. Your agents keep running when your laptop sleeps.
+Pair a Remote OrcaX Server, work on any SSH host, or give a worktree its own cloud VM. Your agents keep running when your laptop sleeps.
 
 [Docs →](https://orca.dev/docs/ways-to-run)
 
@@ -91,13 +87,13 @@ Pair a Remote Orca Server, work on any SSH host, or give a worktree its own clou
 
 ### Mobile App
 
-Pair Orca with the mobile app to get pinged when an agent needs you, reply in chat, and keep work moving on any of your machines when you are away from your desk.
+Pair OrcaX with the mobile app to get pinged when an agent needs you, reply in chat, and keep work moving on any of your machines when you are away from your desk.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.86](https://github.com/stablyai/orca/releases/download/android-v0.0.86/app-release.apk) · [Docs →](https://orca.dev/docs/mobile)
+[iOS, Android & HarmonyOS](mobile/README.md)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="docs/assets/readme-features/mobile-companion.webp" type="image/webp"><img src="docs/assets/readme-features/mobile-companion.poster.jpg" alt="The Orca mobile app getting a notification that Claude needs input, opening the session, and replying so the agent opens the PR" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="docs/assets/readme-features/mobile-companion.webp" type="image/webp"><img src="docs/assets/readme-features/mobile-companion.poster.jpg" alt="The OrcaX mobile app getting a notification that Claude needs input, opening the session, and replying so the agent opens the PR" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -147,35 +143,35 @@ Quickly split tasks into isolated environments, so multiple agents can work side
 
 ### Design Mode
 
-Click any element in Orca's browser to copy its HTML, styles, and selector, then paste it into your agent's chat.
+Click any element in OrcaX's browser to copy its HTML, styles, and selector, then paste it into your agent's chat.
 
 [Docs →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="docs/assets/readme-features/design-mode.webp" type="image/webp"><img src="docs/assets/readme-features/design-mode.poster.jpg" alt="Picking a button in Orca's browser and sending it to the agent's chat" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="docs/assets/readme-features/design-mode.webp" type="image/webp"><img src="docs/assets/readme-features/design-mode.poster.jpg" alt="Picking a button in OrcaX's browser and sending it to the agent's chat" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### GitHub, Linear &amp; Jira, Native
+### GitHub &amp; Linear, Native
 
-See your GitHub, Linear and Jira tasks in one place, and start a workspace for each when you're ready to build.
+See your GitHub and Linear tasks in one place, and start a workspace for each when you're ready to build.
 
-[Linear docs →](https://orca.dev/docs/review/linear) · [Jira docs →](https://orca.dev/docs/review/jira)
+[Docs →](https://orca.dev/docs/review/linear)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="docs/assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="docs/assets/readme-features/github-linear-tasks.poster.jpg" alt="GitHub and Linear issues in Orca, with a workspace started from a Linear issue" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="docs/assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="docs/assets/readme-features/github-linear-tasks.poster.jpg" alt="GitHub and Linear issues in OrcaX, with a workspace started from a Linear issue" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Orca CLI
+### OrcaX CLI
 
-Anything you can do in Orca, your agents can do too: create worktrees, start workers, drive the browser and desktop apps, and schedule automations, all from the command line.
+Anything you can do in OrcaX, your agents can do too: create worktrees, start workers, drive the browser and desktop apps, and schedule automations, all from the command line.
 
 [Docs →](https://orca.dev/docs/cli/overview)
 
@@ -195,7 +191,7 @@ Themes, editors, languages, and panels from the community, installed in a click.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/plugins"><picture><source srcset="docs/assets/readme-features/plugins.webp" type="image/webp"><img src="docs/assets/readme-features/plugins.poster.jpg" alt="Installing the Orca Midnight theme from the plugin catalog" width="100%" /></picture></a>
+  <a href="https://orca.dev/plugins"><picture><source srcset="docs/assets/readme-features/plugins.webp" type="image/webp"><img src="docs/assets/readme-features/plugins.poster.jpg" alt="Installing the OrcaX Midnight theme from the plugin catalog" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -222,17 +218,17 @@ Put agents, terminals, browsers, and diffs side by side in split panes shaped to
 - **[Jump Anywhere](https://orca.dev/docs/model/quick-open)**: one shortcut jumps to any workspace or tab across every repo and host.
 - **[Rich Previews](https://orca.dev/docs/editing/viewers)**: open images, PDFs, and Markdown right in the workspace, next to the agent that made them.
 - **[Mobile Emulator](https://orca.dev/docs/cli/overview#mobile-emulator)**: run an iOS Simulator or Android emulator beside your agent, and let it tap, type, and check its own work.
-- **[Dictation](https://orca.dev/docs/settings#voice)**: press a shortcut and talk. Orca types what you say into the agent's prompt or terminal.
+- **[Dictation](https://orca.dev/docs/settings#voice)**: press a shortcut and talk. OrcaX types what you say into the agent's prompt or terminal.
 - **[Usage &amp; Accounts](https://orca.dev/docs/agents/usage-tracking)**: see how much of your agent limits you've used and when they reset, and switch accounts without logging out.
 - **[Automations](https://orca.dev/docs/cli/automations)**: schedule prompts to run on any repo: nightly dependency bumps, weekly triage, flaky-test sweeps.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)**: when there's no CLI or API, agents can see and drive desktop apps and external browsers.
-- **And many, many more**: we ship daily, so this list is perpetually behind. The [changelog](https://github.com/stablyai/orca/releases) is the real feature list.
+- [Release notes](https://github.com/BruceCheung666/OrcaX/releases)
 
 ---
 
 ## Supported Agents
 
-Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
+Works with **any CLI agent** — if it runs in a terminal, it runs in OrcaX.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="docs/assets/claude-logo.svg" alt="Claude Code logo" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -245,7 +241,6 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
   <a href="https://zcode.z.ai/en/docs"><kbd><img src="src/shared/agent-icons/zcode.png" alt="ZCode logo" width="16" valign="middle" /> ZCode</kbd></a> &nbsp;
   <a href="https://opencode.ai/docs/cli/"><kbd><img src="https://www.google.com/s2/favicons?domain=opencode.ai&sz=64" alt="OpenCode logo" width="16" valign="middle" /> OpenCode</kbd></a> &nbsp;
   <a href="https://mimo.xiaomi.com/coder"><kbd><img src="https://www.google.com/s2/favicons?domain=mimo.xiaomi.com&sz=64" alt="MiMo Code logo" width="16" valign="middle" /> MiMo Code</kbd></a> &nbsp;
-  <a href="https://agent.minimax.io/download"><kbd><img src="src/shared/agent-icons/minimax-code.png" alt="MiniMax Code logo" width="16" valign="middle" /> MiniMax Code</kbd></a> &nbsp;
   <a href="https://ampcode.com/manual#install"><kbd><img src="https://www.google.com/s2/favicons?domain=ampcode.com&sz=64" alt="Amp logo" width="16" valign="middle" /> Amp</kbd></a> &nbsp;
   <a href="https://openclaude.gitlawb.com/"><kbd><img src="resources/openclaude-logo.png" alt="OpenClaude logo" width="16" valign="middle" /> OpenClaude</kbd></a> &nbsp;
   <a href="https://antigravity.google/docs/getting-started?tab=cli"><kbd><img src="https://www.google.com/s2/favicons?domain=antigravity.google&sz=64" alt="Antigravity logo" width="16" valign="middle" /> Antigravity</kbd></a> &nbsp;
@@ -268,78 +263,17 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
   <a href="https://www.kimi.com/code/docs/en/kimi-code-cli/getting-started.html"><kbd><img src="https://www.google.com/s2/favicons?domain=moonshot.cn&sz=64" alt="Kimi logo" width="16" valign="middle" /> Kimi</kbd></a> &nbsp;
   <a href="https://kiro.dev/docs/cli/"><kbd><img src="https://www.google.com/s2/favicons?domain=kiro.dev&sz=64" alt="Kiro logo" width="16" valign="middle" /> Kiro</kbd></a> &nbsp;
   <a href="https://github.com/mistralai/mistral-vibe"><kbd><img src="https://www.google.com/s2/favicons?domain=mistral.ai&sz=64" alt="Mistral Vibe logo" width="16" valign="middle" /> Mistral Vibe</kbd></a> &nbsp;
-  <a href="https://docs.qoder.com/cli/overview"><kbd><img src="src/shared/agent-icons/qoder.png" alt="Qoder logo" width="16" valign="middle" /> Qoder</kbd></a> &nbsp;
   <a href="https://github.com/QwenLM/qwen-code"><kbd><img src="https://www.google.com/s2/favicons?domain=qwenlm.github.io&sz=64" alt="Qwen Code logo" width="16" valign="middle" /> Qwen Code</kbd></a> &nbsp;
   <a href="https://support.atlassian.com/rovo/docs/install-and-run-rovo-dev-cli-on-your-device/"><kbd><img src="https://www.google.com/s2/favicons?domain=atlassian.com&sz=64" alt="Rovo Dev logo" width="16" valign="middle" /> Rovo Dev</kbd></a> &nbsp;
-  <a href="https://github.com/PrimeIntellect-ai/prime-agent"><kbd><img src="src/shared/agent-icons/prime-agent.png" alt="Prime Agent logo" width="16" valign="middle" /> Prime Agent</kbd></a> &nbsp;
-  <a href="https://github.com/AntigmaLabs/ante-preview"><kbd><img src="src/shared/agent-icons/ante.png" alt="Ante logo" width="16" valign="middle" /> Ante</kbd></a> &nbsp;
-  <a href="https://aider.chat/docs/"><kbd><img src="https://www.google.com/s2/favicons?domain=aider.chat&sz=64" alt="Aider logo" width="16" valign="middle" /> Aider</kbd></a> &nbsp;
-  <a href="https://github.com/esengine/DeepSeek-Reasonix"><kbd><img src="src/shared/agent-icons/reasonix.png" alt="Reasonix logo" width="16" valign="middle" /> Reasonix</kbd></a> &nbsp;
-  <a href="https://github.com/openclaw/openclaw"><kbd><img src="src/shared/agent-icons/openclaw.png" alt="OpenClaw logo" width="16" valign="middle" /> OpenClaw</kbd></a> &nbsp;
-  <a href="https://docs.trae.cn/cli_get-started-with-trae-cli"><kbd><img src="src/shared/agent-icons/trae.png" alt="Trae logo" width="16" valign="middle" /> Trae</kbd></a> &nbsp;
   <kbd>+ any CLI agent</kbd>
 </p>
 
 ---
 
-## Install
-
-### Desktop — macOS, Windows, Linux
-
-- **[Download from orca.dev](https://orca.dev/download)**
-- Or grab a build directly: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [All builds](https://github.com/stablyai/orca/releases/latest)
-
-_Or via a package manager:_
-
-```bash
-# macOS (Homebrew)
-# Always use the full name; bare `orca` is an unrelated Plotly cask.
-brew install --cask stablyai/orca/orca
-# Upgrade an existing install
-brew upgrade --cask stablyai/orca/orca
-# Release candidates (conflicts with the stable cask; uninstall it first)
-brew install --cask stablyai/orca/orca@rc
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
-```
-
-### Mobile App — iOS, Android
-
-Pair with your desktop app to monitor and steer your agents from your phone.
-
-- **iOS:** [Download on the App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Download APK 0.0.86](https://github.com/stablyai/orca/releases/download/android-v0.0.86/app-release.apk) · [Install guide](https://orca.dev/docs/android-apk)
-
----
-
-## Community &amp; Support
-
-- **Discord:** Join the community on **[Discord](https://discord.gg/fzjDKHxv8Q)**.
-- **Twitter / X:** Follow **[@orca_build](https://x.com/orca_build)** for updates and announcements.
-- **WeChat:** [Join the Orca community on WeChat](https://orca.dev/wechat). If the group is full, check back in 24 hours.
-- **Feedback &amp; Ideas:** We ship fast. Missing something? [Request a new feature](https://github.com/stablyai/orca/issues).
-- **Privacy:** See the [privacy &amp; telemetry docs](https://orca.dev/docs/telemetry) for what anonymous usage data Orca collects and how to opt out.
-- **Show Support:** [Star](https://github.com/stablyai/orca) this repo to follow along with our daily ships.
-
----
-
 ## Developing
 
-Want to contribute or run locally? See our [CONTRIBUTING.md](.github/CONTRIBUTING.md) guide, and [ARCHITECTURE.md](docs/ARCHITECTURE.md) for a map of the code.
-
-<a href="https://github.com/stablyai/orca/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=stablyai/orca&max=500&columns=30" alt="Orca contributors" />
-</a>
-
-<p align="center">
-  <img src="docs/assets/star-history.png" alt="GitHub star history chart for stablyai/orca" width="880" />
-</p>
-
-## Signed Builds
-
-Windows code signing sponsored/provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for local development and [the release guide](.github/FORK_RELEASE.md) for this fork's packaging and update policy.
 
 ## License
 
-Orca is free and open source under the [MIT License](LICENSE).
+OrcaX is derived from [Orca](https://github.com/stablyai/orca) and distributed under the [MIT License](LICENSE). The original copyright notice is retained.

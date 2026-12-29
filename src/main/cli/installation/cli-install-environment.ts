@@ -1,3 +1,4 @@
+import { APP_CLI_NAME } from '#shared/app-lifecycle/identity/app-identity'
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -41,7 +42,7 @@ export function resolveCliInstallEnvironment(options: CliInstallerOptions): CliI
   const candidateMacPath = options.defaultMacCommandPath ?? DEFAULT_MAC_COMMAND_PATH
   const macCommandPath = existsSync(dirname(candidateMacPath))
     ? candidateMacPath
-    : join(homePath, '.local', 'bin', 'orca')
+    : join(homePath, '.local', 'bin', APP_CLI_NAME)
   return {
     platform,
     isPackaged,
@@ -67,7 +68,7 @@ function resolveCommandName(
     // Why: development builds must not claim the production shell command.
     return DEV_COMMAND_NAME
   }
-  return platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'
+  return platform === 'linux' ? LINUX_CLI_COMMAND_NAME : APP_CLI_NAME
 }
 
 /** Packaged Windows ships the command itself, so its registration is only the PATH entry. */

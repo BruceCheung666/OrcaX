@@ -4,7 +4,10 @@ import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecy
 import { readInheritedPath } from '../../pty/host-env/path'
 import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-merge'
 import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-orca-cli-shim'
-import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
+import {
+  getBundledLauncherPath,
+  LINUX_CLI_COMMAND_NAME
+} from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 
 export type OrcaCliChildPathOptions = {
@@ -45,6 +48,7 @@ export function prependOrcaCliDirToChildPath(
       env.ORCA_CLI_BIN_DIR = binDir
     }
     env.ORCA_USER_DATA_PATH = opts.userDataPath
+    env.ORCAX_CLI_COMMAND = hostLauncher
     env.ORCA_CLI_COMMAND = hostLauncher
     return hostLauncher
   }
@@ -69,7 +73,8 @@ export function prependOrcaCliDirToChildPath(
         .split(pathDelimiter)
         .filter((entry) => entry.length > 0 && entry !== shimDir)
       env.PATH = [shimDir, ...inheritedEntries].join(pathDelimiter)
-      const launcher = join(shimDir, 'orca')
+      const launcher = join(shimDir, LINUX_CLI_COMMAND_NAME)
+      env.ORCAX_CLI_COMMAND = launcher
       env.ORCA_CLI_COMMAND = launcher
       env.ORCA_USER_DATA_PATH = opts.userDataPath
       return launcher

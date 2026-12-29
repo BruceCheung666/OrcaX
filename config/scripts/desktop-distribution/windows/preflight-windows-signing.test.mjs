@@ -13,13 +13,13 @@ function seedValidWorkspace(
   const manifestEntries = {}
 
   for (const [arch, unpackedName, updateManifest, installerName] of [
-    ['x64', 'win-unpacked', 'latest.yml', 'orca-windows-setup.exe'],
-    ['arm64', 'win-arm64-unpacked', 'latest-arm64.yml', 'orca-windows-setup-arm64.exe']
+    ['x64', 'win-unpacked', 'latest.yml', 'orcax-windows-setup.exe'],
+    ['arm64', 'win-arm64-unpacked', 'latest-arm64.yml', 'orcax-windows-setup-arm64.exe']
   ].filter(([arch]) => arches.includes(arch))) {
     const unpacked = join(rootDir, 'dist', unpackedName)
     for (const rel of [
-      'Orca.exe',
-      'resources/bin/orca.exe',
+      'OrcaX.exe',
+      'resources/bin/orcax.exe',
       'resources/bin/orca-agent-hook.exe',
       'resources/bin/orca-terminal-host.exe',
       'resources/elevate.exe',
@@ -37,8 +37,8 @@ function seedValidWorkspace(
     )
 
     const listRelPaths = [
-      'Orca.exe',
-      'resources/bin/orca.exe',
+      'OrcaX.exe',
+      'resources/bin/orcax.exe',
       'resources/bin/orca-agent-hook.exe',
       'resources/bin/orca-terminal-host.exe',
       'resources/elevate.exe',
@@ -58,7 +58,7 @@ function seedValidWorkspace(
           stagedPath,
           cacheFile: `${'a'.repeat(64)}.node`
         }
-      } else if (needsSigning && rel === 'resources/bin/orca.exe') {
+      } else if (needsSigning && rel === 'resources/bin/orcax.exe') {
         const stagedPath = `${arch}/${rel}`
         const fullStage = join(rootDir, 'combined-inner-stage', ...stagedPath.split('/'))
         mkdirSync(join(fullStage, '..'), { recursive: true })
@@ -112,7 +112,7 @@ describe('preflight-windows-signing', () => {
     // Corrupt files[0].sha512 to null while keeping top-level sha512 populated.
     writeFileSync(
       join(rootDir, 'dist', 'latest.yml'),
-      'version: 1.4.302\nfiles:\n  - url: orca-windows-setup.exe\n    sha512:\n    size: 1000\npath: orca-windows-setup.exe\nsha512: abc123==\n'
+      'version: 1.4.302\nfiles:\n  - url: orcax-windows-setup.exe\n    sha512:\n    size: 1000\npath: orcax-windows-setup.exe\nsha512: abc123==\n'
     )
     // Flip needsSigning to false even though signed entries exist.
     const manifestPath = join(rootDir, 'inner-signing-manifest.json')

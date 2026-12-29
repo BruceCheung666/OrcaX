@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import './runtime/app-launch/packaged-cli-interpreter'
+import { applyOrcaXCliEnvironment } from './runtime/app-launch/packaged-cli-interpreter'
 import { readOrcaCliVersion } from './cli-version'
 
 // The SSH bridge runs here, but ORCA_CLI_CWD carries the remote caller's directory.
@@ -31,6 +31,7 @@ export async function main(
     return
   }
   if (argv[0] === 'mcp' && argv[1] === 'stdio-bridge') {
+    applyOrcaXCliEnvironment()
     const { runMcpStdioBridge } = await import('./mcp/mcp-stdio-bridge.js')
     await runMcpStdioBridge(argv.slice(2), cwd)
     return

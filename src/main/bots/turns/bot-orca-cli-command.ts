@@ -1,12 +1,12 @@
-// How a bot's instructions name this app's Orca CLI, and how Look around reads that name back.
+// How a bot's instructions name this app's OrcaX CLI, and how Look around reads that name back.
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { ORCA_CLI_SHELL_LAUNCHER } from '#shared/cli/orca-cli-display-command'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { thisAppPlainOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
-import { BOT_CLI_PREFIX } from '../look-around/bot-look-around-shell-syntax'
+import { BOT_CLI_PREFIXES } from '../look-around/bot-look-around-shell-syntax'
 
 // Windows shells don't expand the launcher's form.
-export const BOT_ORCA_CLI = process.platform === 'win32' ? 'orca' : ORCA_CLI_SHELL_LAUNCHER
+export const BOT_ORCA_CLI = process.platform === 'win32' ? 'orcax' : ORCA_CLI_SHELL_LAUNCHER
 
 export type BotSessionPlace = Partial<
   Pick<AgentSessionRecord['location'], 'executionHostId' | 'wslDistro'>
@@ -25,8 +25,9 @@ export function botOrcaCliCommand(
 /** `command` with either name a bot is given for this app's CLI read as `orca`. Any other path,
  *  however like the launcher's, stays as written. */
 export function withBareOrcaName(command: string): string {
-  if (command.startsWith(BOT_CLI_PREFIX)) {
-    return `orca ${command.slice(BOT_CLI_PREFIX.length)}`
+  const prefix = BOT_CLI_PREFIXES.find((name) => command.startsWith(name))
+  if (prefix) {
+    return `orca ${command.slice(prefix.length)}`
   }
   const launcher = thisAppPlainOrcaCliLauncher()
   return launcher && command.startsWith(`${launcher} `)

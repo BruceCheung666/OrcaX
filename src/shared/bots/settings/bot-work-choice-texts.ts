@@ -100,7 +100,7 @@ const OWN_PULL_REQUEST_NOTE = `For a pull request you opened, give \`watch-pr\` 
 
 /** The notes that differ when Orca can't say how the reader works: both ways, each with its label. */
 const UNKNOWN_WORK_GUIDE_NOTES: GuideNotes = {
-  'orca-cli/automations': `${WORKER_PULL_REQUEST_NOTE} ${OWN_PULL_REQUEST_NOTE}`
+  'orcax-cli/automations': `${WORKER_PULL_REQUEST_NOTE} ${OWN_PULL_REQUEST_NOTE}`
 }
 
 const CODE_WORK: Readonly<Record<BotWorkChoices['codeWork'], CodeWorkTexts>> = {
@@ -122,7 +122,7 @@ const CODE_WORK: Readonly<Record<BotWorkChoices['codeWork'], CodeWorkTexts>> = {
       'I started a worker agent for this, so you can keep chatting with me. If you would rather have me do the work myself, you can change that in'
     ),
     guideNotes: {
-      'orca-cli/automations': WORKER_PULL_REQUEST_NOTE
+      'orcax-cli/automations': WORKER_PULL_REQUEST_NOTE
     }
   },
   self: {
@@ -141,7 +141,7 @@ const CODE_WORK: Readonly<Record<BotWorkChoices['codeWork'], CodeWorkTexts>> = {
     linkedSkills: 'use them when they fit your work in that project.',
     introTip: null,
     guideNotes: {
-      'orca-cli/automations': `Your owner wants you to do code work yourself. ${OWN_PULL_REQUEST_NOTE} ${WORKER_PULL_REQUEST_NOTE}`,
+      'orcax-cli/automations': `Your owner wants you to do code work yourself. ${OWN_PULL_REQUEST_NOTE} ${WORKER_PULL_REQUEST_NOTE}`,
       orchestration:
         'Your owner wants you to do code work yourself: start a worker only when they ask for one or the project is on another computer.'
     }
@@ -205,7 +205,7 @@ const QUESTIONS: Readonly<Record<BotWorkChoices['questions'], QuestionsTexts>> =
     lostItem: 'If it is still wanted, say so in your chat.',
     keepsFinishedChats: true,
     guideNotes: {
-      'orca-cli/items':
+      'orcax-cli/items':
         'Your owner wants questions in the chat, not on items: add no items and set none to Needs you. Use this guide only for items that are already open.',
       orchestration: 'Your owner wants no items: say where your work stands in your chat instead.'
     }

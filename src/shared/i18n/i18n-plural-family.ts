@@ -1,4 +1,5 @@
 import type { TOptions } from 'i18next'
+import { productCopy } from './product-copy'
 import { isCatalogObject } from './i18n-catalog-object'
 import { DEFAULT_UI_LOCALE } from './ui-locale'
 
@@ -11,7 +12,11 @@ export function resolvePluralFamilyKey(key: string, options?: TOptions): string 
 }
 
 // i18next would pick the English default by the active language's rule (ru 21 -> _one); English text needs English's.
-export function withEnglishPluralDefault(fallback: string, options?: TOptions): TOptions {
+export function withEnglishPluralDefault(
+  key: string,
+  fallback: string,
+  options?: TOptions
+): TOptions {
   const { defaultValue_one: one, count, ...others } = options ?? {}
   // A pass-through `count: undefined` must interpolate like an absent count.
   const rest = count === undefined ? others : { ...others, count }
@@ -21,7 +26,7 @@ export function withEnglishPluralDefault(fallback: string, options?: TOptions): 
     ENGLISH_PLURAL_RULES.select(count) === 'one'
       ? one
       : fallback
-  return { defaultValue, ...rest }
+  return { defaultValue: productCopy(defaultValue, key), ...rest }
 }
 
 // Plugin packs often ship only _one/_other; reuse _other so few/many stay in-language (built-ins commit these forms).

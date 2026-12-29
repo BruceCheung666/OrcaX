@@ -25,7 +25,7 @@ export function readOpenAiKeyFromStdin(
   return readApiKeyFromStdin(
     {
       name: 'an OpenAI key',
-      pipeExample: 'printf %s "$OPENAI_API_KEY" | orca speech openai-key set',
+      pipeExample: 'printf %s "$OPENAI_API_KEY" | orcax speech openai-key set',
       maxLength: OPENAI_SPEECH_KEY_MAX_LENGTH
     },
     stdin
@@ -52,7 +52,7 @@ export async function callOpenAiKeyMethod(
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_236)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca server cannot store a voice dictation key yet. Update Orca on the server and try again.'
+        'This OrcaX server cannot store a voice dictation key yet. Update OrcaX on the server and try again.'
       )
     }
     throw error

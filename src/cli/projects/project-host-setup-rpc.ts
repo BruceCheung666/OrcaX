@@ -38,7 +38,7 @@ export async function callProjectHostSetup(
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_68)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca server does not support project host setup yet. Update Orca on the server and try again.'
+        'This OrcaX server does not support project host setup yet. Update OrcaX on the server and try again.'
       )
     }
     throw error

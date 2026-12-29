@@ -30,7 +30,7 @@ async function resolveBrowserProfileFlag(
   if (!profiles.some((profile) => profile.id === value)) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `Browser profile ${value} was not found. Run \`orca browser tab profile list${serverFlag ? ` ${serverFlag}` : ''}\` to see profile ids.`
+      `Browser profile ${value} was not found. Run \`orcax browser tab profile list${serverFlag ? ` ${serverFlag}` : ''}\` to see profile ids.`
     )
   }
   return value
@@ -136,8 +136,8 @@ export const REPO_HANDLERS: Record<string, CommandHandler> = {
       throw new RuntimeClientError(
         'incompatible_runtime',
         visibility === undefined
-          ? 'This Orca host does not support per-repo browser profiles. Update Orca on that host.'
-          : 'This Orca host does not support per-repo browser profiles, so only the worktree visibility was saved. Update Orca on that host.'
+          ? 'This OrcaX host does not support per-repo browser profiles. Update OrcaX on that host.'
+          : 'This OrcaX host does not support per-repo browser profiles, so only the worktree visibility was saved. Update OrcaX on that host.'
       )
     }
     printResult(result, json, formatRepoShow)

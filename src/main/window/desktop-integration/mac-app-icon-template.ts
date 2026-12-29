@@ -1,7 +1,7 @@
 // Apple's macOS app icon grid at 1024px: an 824px continuous-corner tile with a soft drop shadow.
 const GRID_SIDE = 1024
 const TILE_INSET = 100
-// Corner and shadow are fitted to the icon actool renders from resources/icon-source/icon.icon.
+// Match the tile and shadow in resources/icon-source/generate.mjs.
 const CORNER_EXTENT_RATIO = 216 / 824
 const CORNER_EXPONENT = 2.4
 const SHADOW_OFFSET_Y = 8

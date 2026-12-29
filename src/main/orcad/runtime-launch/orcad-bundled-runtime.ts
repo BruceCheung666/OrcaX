@@ -1,3 +1,7 @@
+import {
+  SERVER_PACKAGE_NAME,
+  isServerBundle
+} from '#shared/remote-runtime/orcad-distribution/server-package'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { isBunCompiledExecutable, resolveOrcadInstallRoot } from '../host-runtime/orcad-app-paths'
@@ -19,33 +23,36 @@ export function resolveBundledOrcadRuntime(directory: string): string | null {
   const hasMarker = existsSync(markerPath)
   const hasTarget = existsSync(targetPath)
   if (!hasMarker && isBunCompiledExecutable()) {
-    return join(directory, orcadStandaloneExecutable(process.platform))
+    return join(
+      directory,
+      isServerBundle(directory) ? SERVER_PACKAGE_NAME : orcadStandaloneExecutable(process.platform)
+    )
   }
   if (!hasMarker && !hasTarget && !existsSync(join(directory, ORCAD_VERSION_FILENAME))) {
     return null
   }
   if (!hasTarget) {
-    throw new OrcadBundledRuntimeError('The bundled Orca runtime target is missing')
+    throw new OrcadBundledRuntimeError('The bundled OrcaX runtime target is missing')
   }
   if (!hasMarker) {
-    throw new OrcadBundledRuntimeError('The bundled Orca runtime reference is missing')
+    throw new OrcadBundledRuntimeError('The bundled OrcaX runtime reference is missing')
   }
   const target = readFileSync(targetPath, 'utf8').trim()
   // Compat targets use the same Node version built for older glibc.
   const asset = nodeRuntimeAsset(target)
   if (!asset) {
-    throw new OrcadBundledRuntimeError(`The bundled Orca runtime target is invalid: ${target}`)
+    throw new OrcadBundledRuntimeError(`The bundled OrcaX runtime target is invalid: ${target}`)
   }
   const executableSha256 = readFileSync(markerPath, 'utf8').trim()
   // Validate the exact runtime pin: this marker becomes a path segment.
   if (executableSha256 !== asset.executableSha256) {
     throw new OrcadBundledRuntimeError(
-      `The bundled Orca runtime reference does not name Node ${NODE_RUNTIME_PIN.version}`
+      `The bundled OrcaX runtime reference does not name Node ${NODE_RUNTIME_PIN.version}`
     )
   }
   const runtime = join(directory, ...orcadNodeRuntimeRelativePath(target, executableSha256))
   if (!existsSync(runtime)) {
-    throw new OrcadBundledRuntimeError('The bundled Orca runtime is missing')
+    throw new OrcadBundledRuntimeError('The bundled OrcaX runtime is missing')
   }
   return runtime
 }
@@ -81,7 +88,7 @@ export function assertOrcadServerRuntime(): void {
   }
   if (runtime && process.versions.node !== NODE_RUNTIME_PIN.version) {
     throw new OrcadBundledRuntimeError(
-      `The bundled Orca runtime must be Node ${NODE_RUNTIME_PIN.version}`
+      `The bundled OrcaX runtime must be Node ${NODE_RUNTIME_PIN.version}`
     )
   }
 }

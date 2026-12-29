@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Trim macOS Icon Composer inset when generating Windows ICO; untrimmed glyph fills only ~83% and looks undersized (#5357).
+// Trim the macOS tile inset when generating Windows ICO; untrimmed glyph fills only ~83% and looks undersized (#5357).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { PNG } from 'pngjs'

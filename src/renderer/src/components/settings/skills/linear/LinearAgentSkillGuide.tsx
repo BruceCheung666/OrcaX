@@ -189,7 +189,7 @@ export function LinearAgentSkillGuide({
               ),
               t(
                 'auto.components.settings.LinearAgentSkillGuide.setupSkillBody',
-                'Agents use /orca-linear to triage issues, post updates, and link pull or merge requests.'
+                'Agents use /orcax-linear to triage issues, post updates, and link pull or merge requests.'
               )
             )}
           </div>

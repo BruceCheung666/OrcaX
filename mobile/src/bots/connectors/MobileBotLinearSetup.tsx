@@ -167,7 +167,7 @@ export function MobileBotLinearSetup(props: {
   useFollowHost(step.kind === 'needs-admin', refresh)
 
   if (done) {
-    const mention = `@Orca ${bot.folder}`
+    const mention = `@OrcaX ${bot.folder}`
     const label = `bot:${bot.folder}`
     return (
       <MobileConnectorTryIt

@@ -15,7 +15,7 @@ const ACCOUNT_AGENTS = ['claude', 'codex', 'opencode', 'devin', 'muse', 'antigra
 type AccountAgent = (typeof ACCOUNT_AGENTS)[number]
 
 const AGENT_FLAG_HINT = 'Use --agent claude|codex|opencode|devin|muse|antigravity.'
-const ACCOUNT_FLAG_HINT = 'Use --account <id|email|label|system> from `orca account list`.'
+const ACCOUNT_FLAG_HINT = 'Use --account <id|email|label|system> from `orcax account list`.'
 
 /** One saved account and the names `--account` may call it by (email, label, subject). */
 type AccountChoice = { id: string; names: readonly (string | null | undefined)[] }
@@ -211,7 +211,7 @@ function resolveSavedAccountId(
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    `No managed ${label} account matches "${query}". Run \`orca account list\` to see the saved accounts.`
+    `No managed ${label} account matches "${query}". Run \`orcax account list\` to see the saved accounts.`
   )
 }
 
@@ -224,7 +224,7 @@ export async function selectAgentAccount(ctx: HandlerContext): Promise<void> {
   if (agent === 'claude' && query === 'system' && getWslAccountTarget(ctx.cwd)) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Select the Claude system default for a WSL distro in Orca Settings > AI Provider Accounts.'
+      'Select the Claude system default for a WSL distro in OrcaX Settings > AI Provider Accounts.'
     )
   }
   const provider = providerAccounts(ctx, agent)
@@ -241,7 +241,7 @@ export async function removeAgentAccount(ctx: HandlerContext): Promise<void> {
   if (query === 'system') {
     throw new RuntimeClientError(
       'invalid_argument',
-      'System credentials are never removed; pass a saved account from `orca account list`.'
+      'System credentials are never removed; pass a saved account from `orcax account list`.'
     )
   }
   const provider = providerAccounts(ctx, agent)

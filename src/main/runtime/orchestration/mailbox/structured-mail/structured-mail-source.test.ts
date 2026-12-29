@@ -137,7 +137,7 @@ it('keeps each message with the worker that sent it when a reused terminal share
       db,
       mailboxHandle: `run:${run.id}`,
       dispatchId: null,
-      cliCommand: 'orca',
+      cliCommand: 'orcax',
       members: messages.map((message) => ({ message, followUp: undefined })),
       senderSnapshot: (_party, reportedDispatchId) => ({
         name: names.get(reportedDispatchId ?? '') ?? null,

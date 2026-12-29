@@ -9,7 +9,10 @@ import {
   getAppEnvironment,
   hasAppEnvironment
 } from '../../../../../shared/app-lifecycle/app-environment'
-import { skipsLinuxOrcaCliRename } from '../../../../../shared/cli/orca-cli-command-name'
+import {
+  publicCliCommand,
+  skipsLinuxOrcaCliRename
+} from '../../../../../shared/cli/orca-cli-command-name'
 import type { PaneAgentsPart } from '../../../agent-session/status/pane-agents-part'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
@@ -98,7 +101,7 @@ export function agentOrcaCli({
   cliPath,
   agent
 }: Pick<OrchestrationCliTarget, 'cliCommand' | 'cliPath' | 'agent'>): OrchestrationCliCommand {
-  return (agent === 'codex' && cliPath) || cliCommand
+  return (agent === 'codex' && cliPath) || publicCliCommand(cliCommand)
 }
 
 /** Keeps the name: a Codex rule saved for `orca-ide` covers a path that ends in it, not `orca`. */

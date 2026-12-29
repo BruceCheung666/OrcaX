@@ -77,7 +77,7 @@ function selectSetupOnHost(
         ...candidates.map(
           (candidate) => `Use --host ${setupHostId(candidate)} for ${candidate.path}.`
         ),
-        'Run `orca host list` to see every machine you can target and the flag for each.'
+        'Run `orcax host list` to see every machine you can target and the flag for each.'
       ]
     }
   )
@@ -108,7 +108,7 @@ export async function resolveProjectCreateTarget(
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_68)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca server does not support project host setup yet. Update Orca on the server and try again.'
+        'This OrcaX server does not support project host setup yet. Update OrcaX on the server and try again.'
       )
     }
     throw error
@@ -141,7 +141,7 @@ export async function resolveProjectCreateTarget(
         `No ready setup found for --project ${projectId} on any host.`,
         {
           nextSteps: [
-            `Run \`orca project list${serverSuffix}\` for project ids and names, and \`orca project setups${serverSuffix}\` for where each is set up.`
+            `Run \`orcax project list${serverSuffix}\` for project ids and names, and \`orcax project setups${serverSuffix}\` for where each is set up.`
           ]
         }
       )

@@ -43,7 +43,7 @@ export async function sendToAgentConversation(
     // Without a request ID there is no receipt to wait on and no safe retry.
     throw new AgentConversationRefusal(
       CODES.sendUnkeyed,
-      'This client sent `agent send` without a request ID, so Orca did not send it. Use the Orca CLI. Nothing was sent.'
+      'This client sent `agent send` without a request ID, so OrcaX did not send it. Use `orcax agent send`. Nothing was sent.'
     )
   }
   // A restart's pending send resumes its saved operation, so the chat replays it, never takes it twice.
@@ -117,7 +117,7 @@ export function agentSendCallerKey(callerFingerprint: string): string {
 function unknownOutcome(requestId: string): OrchestrationError {
   return new OrchestrationError(
     'operation_unknown',
-    `Agent send ${requestId} may already have reached the chat; it was not sent again. Retry with the same request ID, or check the chat with \`orca agent read\`.`,
+    `Agent send ${requestId} may already have reached the chat; it was not sent again. Retry with the same request ID, or check the chat with \`orcax agent read\`.`,
     { requestId }
   )
 }
@@ -154,7 +154,7 @@ async function admitTarget(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This OrcaX host can't send to terminal agents by ID yet; message it with \`orcax orchestration send\` to its terminal handle, which \`orcax agent show\` lists. Nothing was sent.`
     )
   }
   const { record, store, orcaSessionId } = resolved
@@ -187,7 +187,7 @@ async function admitTarget(
     const command = request.text.trimEnd().toLowerCase()
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `\`orca agent send\` can't run ${command} on a chat. Clear the conversation in Orca instead. Nothing was sent.`
+      `\`orcax agent send\` can't run ${command} on a chat. Clear the conversation in Orca instead. Nothing was sent.`
     )
   }
   // Only a chat's agent names its session; a person at a terminal may start the distro.

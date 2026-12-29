@@ -1,3 +1,4 @@
+import { LINUX_EXECUTABLE_NAME } from '#shared/desktop-distribution/appimage/appimage-cache-identity'
 import type { Stats } from 'node:fs'
 import { lstat, realpath } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
@@ -92,7 +93,7 @@ async function register(root: string, extraction?: Promise<boolean>): Promise<st
       return undefined
     }
     const lease = await leaseAppImageGenerationForCurrentProcess({
-      execPath: join(dir, 'orca-ide')
+      execPath: join(dir, LINUX_EXECUTABLE_NAME)
     })
     return lease ? dir : undefined
   })

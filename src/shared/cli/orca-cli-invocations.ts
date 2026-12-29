@@ -6,7 +6,7 @@ import { CLI_GLOBAL_VALUE_FLAGS, findCliCommandIndex } from './cli-argument-boun
 import { orcaCliDisplayToolInput } from './orca-cli-display-command'
 
 // The published launcher names per platform, plus the dev build's.
-export const ORCA_CLI_BASENAME = /^orca(?:-dev|-ide)?(?:\.cmd|\.exe)?$/i
+export const ORCA_CLI_BASENAME = /^(?:orcax(?:-dev)?|orca(?:-dev|-ide)?)(?:\.cmd|\.exe)?$/i
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/
 const TIMEOUT_VALUE_FLAG = /^(?:-[sk]|--signal|--kill-after)$/
 
@@ -51,9 +51,9 @@ export function orcaCliInvocations(command: string): string[][] {
 }
 
 /** Canonical form a child row carries for a worker wait; raw commands outgrow the operation preview. */
-export const ORCA_ORCHESTRATION_WAIT_COMMAND = 'orca orchestration check --wait'
+export const ORCA_ORCHESTRATION_WAIT_COMMAND = 'orcax orchestration check --wait'
 /** Canonical form a child row carries for a backgrounded worker-start command. */
-export const ORCA_ORCHESTRATION_WORKER_START_COMMAND = 'orca orchestration worker-start'
+export const ORCA_ORCHESTRATION_WORKER_START_COMMAND = 'orcax orchestration worker-start'
 
 function orchestrationInvocations(command: unknown, subcommand: string): string[][] {
   return typeof command === 'string' && command.includes('orchestration')

@@ -1,3 +1,9 @@
+import {
+  SERVER_PACKAGE_NAME,
+  SERVER_ENTRY,
+  isServerBundle,
+  serverPackageFile
+} from '#shared/remote-runtime/orcad-distribution/server-package'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
@@ -36,11 +42,16 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
       () => true,
       () => false
     )
-  const standaloneBin = (await pathExists('orcad.exe'))
-    ? 'orcad.exe'
-    : (await pathExists('orcad'))
-      ? 'orcad'
-      : null
+  const packagedStandalone = isServerBundle(directory) && (await pathExists(SERVER_PACKAGE_NAME))
+  const packaged =
+    packagedStandalone || (isServerBundle(directory) && (await pathExists(SERVER_ENTRY)))
+  const standaloneBin = packagedStandalone
+    ? SERVER_PACKAGE_NAME
+    : (await pathExists('orcad.exe'))
+      ? 'orcad.exe'
+      : (await pathExists('orcad'))
+        ? 'orcad'
+        : null
   if (standaloneBin) {
     if (await pathExists(ORCAD_SERVER_TARGET_FILENAME)) {
       const target = z
@@ -65,7 +76,8 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
       if (await pathExists(browser)) {
         filenames.push(browser)
       }
-      return filenames
+      const identity = orcadIdentityFilenames(filenames)
+      return packaged ? identity.map(serverPackageFile) : identity
     }
     const exeSuffix = standaloneBin.endsWith('.exe') ? '.exe' : ''
     const candidates = [
@@ -96,5 +108,6 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
   if (await pathExists(browser)) {
     filenames.push(browser)
   }
-  return orcadIdentityFilenames(filenames)
+  const identity = orcadIdentityFilenames(filenames)
+  return packaged ? identity.map(serverPackageFile) : identity
 }

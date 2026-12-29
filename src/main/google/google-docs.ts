@@ -223,7 +223,7 @@ export async function replaceInDoc(
       problems.push(spansBreak)
       continue
     }
-    const notInDoc = `${label} isn't in the doc. Copy it exactly from \`orca docs read\`.`
+    const notInDoc = `${label} isn't in the doc. Copy it exactly from \`orcax docs read\`.`
     const { count, found } = await preview.find(pair.old)
     const breaks = await preview.spansBreak(pair.old)
     if (breaks && (count === 0 || !args.all)) {
@@ -293,7 +293,7 @@ export async function commentOnDoc(
   if (!only || found.length > 1) {
     throw new GoogleToolError(
       found.length === 0
-        ? `"${short(args.on)}" isn't in the doc. Copy it exactly from \`orca docs read\`.`
+        ? `"${short(args.on)}" isn't in the doc. Copy it exactly from \`orcax docs read\`.`
         : `"${short(args.on)}" is in the doc ${found.length} times. Quote more of the text around it.`
     )
   }

@@ -119,6 +119,7 @@ function makeHarness(options: {
       input: { waitForTerminal },
       launches: {
         launchAgentTerminal,
+        getTerminalLaunchResult: () => ({ launchAgent: options.agentId ?? 'claude' }),
         getPtyExecutionHostMetadata: () => ({ executionHostId: 'local' })
       },
       ptyHost: { getPtyLivenessVerdict: () => ({ status: live ? 'live' : 'exited' }) },

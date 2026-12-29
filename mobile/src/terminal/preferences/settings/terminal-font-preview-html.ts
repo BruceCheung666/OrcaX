@@ -34,7 +34,7 @@ const theme = DEFAULT_TERMINAL_THEME
 
 // A Claude Code turn: prompt, tool rows, a rule and the input box, so weight and spacing show on real shapes.
 export const TERMINAL_FONT_PREVIEW_SAMPLE = [
-  '<i class="g">➜</i> <i class="b">~/orca</i> <i class="m">main</i> <i class="d">❯</i> claude',
+  '<i class="g">➜</i> <i class="b">~/orcax</i> <i class="m">main</i> <i class="d">❯</i> claude',
   '<b class="y">✻</b> <b>Claude Code</b>  <i class="d">~/orca/mobile</i>',
   '',
   '<i class="g">●</i> Read <b>src/terminal/text-scaling.ts</b>',

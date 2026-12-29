@@ -36,7 +36,7 @@ const hadSessionCliCommand = Boolean(process.env.ORCA_CLI_COMMAND)
 // Why: in a session this is easy to mistake for the session's own CLI; stderr keeps stdout parseable.
 if (hadSessionCliCommand) {
   console.error(
-    `orca-dev: running this checkout's dev build on profile ${sanitizeTerminalText(process.env.ORCA_USER_DATA_PATH)}, not this session's CLI (ORCA_CLI_COMMAND=${sanitizeTerminalText(process.env.ORCA_CLI_COMMAND)})`
+    `orcax-dev: running this checkout's dev build on profile ${sanitizeTerminalText(process.env.ORCA_USER_DATA_PATH)}, not this session's CLI (ORCAX_CLI_COMMAND=${sanitizeTerminalText(process.env.ORCA_CLI_COMMAND)})`
   )
 }
 // Why: custom dev profiles do not necessarily contain "orca-dev" in their path; carry explicit provenance into the CLI.

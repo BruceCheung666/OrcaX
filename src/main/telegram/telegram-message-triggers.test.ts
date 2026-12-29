@@ -286,7 +286,7 @@ describe('Telegram messages that start automations', () => {
     const id = say('', { text: undefined, photo, from: ADA })
     say('', { text: undefined, caption: 'x'.repeat(4096), photo })
     const [owners, others] = (await settled()).map(({ text = '' }) => text)
-    expect(owners).toContain(`orca telegram read telegram:800101:${GROUP}:${id} --download AQAD`)
+    expect(owners).toContain(`orcax telegram read telegram:800101:${GROUP}:${id} --download AQAD`)
     expect(others).toMatch(/^x+\n\n\[image: photo-\d+\.jpg, image\/jpeg\]$/)
     expect(others).toHaveLength(4096)
   })

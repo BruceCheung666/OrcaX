@@ -36,7 +36,7 @@ export function createZcodePlanCredentialsApi(): PreloadApi['zcodePlanCredential
   const unsupported = () =>
     Promise.reject(
       new Error(
-        'GLM Coding Plan keys can only be changed in the desktop app on the computer running Orca.'
+        'GLM Coding Plan keys can only be changed in the desktop app on the computer running OrcaX.'
       )
     )
   return {
@@ -56,7 +56,7 @@ export function createDeepSeekCredentialsApi(): PreloadApi['deepseekCredentials'
   const unsupported = () =>
     Promise.reject(
       new Error(
-        'DeepSeek API keys can only be changed in the desktop app on the computer running Orca.'
+        'DeepSeek API keys can only be changed in the desktop app on the computer running OrcaX.'
       )
     )
   return {

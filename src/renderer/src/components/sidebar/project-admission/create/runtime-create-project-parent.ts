@@ -3,7 +3,7 @@ import { browseRuntimeServerDirectory } from '@/runtime/files/reads/runtime-serv
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getDefaultCreateProjectParent } from './create-project-defaults'
 
-/** The parent the runtime host suggests for Create project, from its own Workspace Directory setting. */
+/** Resolve both create and clone destinations on the selected host. */
 export async function getRuntimeDefaultCreateProjectParent(
   environmentId: string,
   timeoutMs: number
@@ -20,7 +20,7 @@ export async function getRuntimeDefaultCreateProjectParent(
     if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_263)) {
       throw error
     }
-    // Older hosts can't read their settings for us; keep their previous <home>/orca/projects suggestion.
+    // Older hosts can still tell us their home directory.
     const home = await browseRuntimeServerDirectory(environmentId, '~')
     return getDefaultCreateProjectParent(home.resolvedPath)
   }

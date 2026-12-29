@@ -289,7 +289,7 @@ function metroUrlCandidates(initialUrl) {
 }
 
 function devClientUrlForMetroUrl(url) {
-  return `exp+orca-mobile://expo-development-client/?url=${encodeURIComponent(url)}`
+  return `exp+orcax://expo-development-client/?url=${encodeURIComponent(url)}`
 }
 
 function canListenOnPort(port) {
@@ -400,7 +400,7 @@ async function startMetro(worktree) {
         }
       }
 
-      const urlMatch = line.match(/exp\+orca-mobile:\/\/expo-development-client\/\?url=([^\s]+)/)
+      const urlMatch = line.match(/exp\+orcax:\/\/expo-development-client\/\?url=([^\s]+)/)
       if (urlMatch && !resolved) {
         url = normalizeMetroUrl(decodeURIComponent(urlMatch[1]))
         logInfo(`Found Metro URL: ${url}`)
@@ -536,7 +536,7 @@ async function findReachableMetroUrl(initialUrl) {
 }
 
 async function main() {
-  log(colors.bright + 'Starting Orca Mobile in Emulator\n' + colors.reset)
+  log(colors.bright + 'Starting OrcaX in Emulator\n' + colors.reset)
   let pairingRuntime = null
 
   try {

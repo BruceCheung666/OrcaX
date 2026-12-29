@@ -234,7 +234,8 @@ export default function FeatureTipsModal(): JSX.Element | null {
             toast.success(
               t(
                 'auto.components.feature.tips.FeatureTipsModal.ce13a742d0',
-                'Registered `orca` in PATH.'
+                'Registered `{{value0}}` in PATH.',
+                { value0: result.status.commandName }
               )
             )
             setSkillTerminalOpen(true)

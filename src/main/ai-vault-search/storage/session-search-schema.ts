@@ -176,6 +176,10 @@ const FILES_REPAIR_SQL =
     'live_work_title_files_version',
     `sessions.title LIKE '[Orca: your live work now%'`
   ) +
+  sessionFilesRepairSql(
+    'orcax_context_title_files_version',
+    `sessions.title LIKE '[OrcaX: your other chats active%' OR sessions.title LIKE '[OrcaX: Worker status%' OR sessions.title LIKE '[OrcaX: your live work now%'`
+  ) +
   // Claude titles opening with editor context, and Codex titles holding a `!` command's record.
   sessionFilesRepairSql(
     'injected_block_title_files_version',

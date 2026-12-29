@@ -46,7 +46,7 @@ async function callWorkspaceCleanup(
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_259)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca host does not support workspace cleanup commands yet. Update Orca on that host.'
+        'This OrcaX host does not support workspace cleanup commands yet. Update OrcaX on that host.'
       )
     }
     if (isReplyLost(error) && method === 'workspaceCleanup.runNow') {
@@ -57,7 +57,7 @@ async function callWorkspaceCleanup(
         : ''
       throw new RuntimeClientError(
         error.code,
-        `${reason} It may still be running on the host. Check \`orca workspace cleanup report${serverFlag ? ` ${serverFlag}` : ''}\`.${pairingHint}`
+        `${reason} It may still be running on the host. Check \`orcax workspace cleanup report${serverFlag ? ` ${serverFlag}` : ''}\`.${pairingHint}`
       )
     }
     throw error

@@ -108,7 +108,7 @@ function mapPairingCodeFailure(reason: PairingCodeParseFailureReason): ParseHost
       return {
         ok: false,
         kind: 'extra-text-or-quotes',
-        message: 'Remove surrounding quotes or extra text around the orca://pair?... link.'
+        message: 'Remove surrounding quotes or extra text around the orcax://pair?... link.'
       }
     case 'whitespace-in-code':
       return {

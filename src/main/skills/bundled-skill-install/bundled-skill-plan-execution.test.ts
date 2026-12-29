@@ -133,7 +133,7 @@ describe('interrupted swaps', () => {
       { ...input, filesystem: crashingFilesystem(2) },
       plan.planDigest
     )
-    const backups = join(home.home, '.agents', '.orca-skill-backups')
+    const backups = join(home.home, '.agents', '.orcax-skill-backups')
     const [backup] = await readdir(backups)
     expect(result.skills[0].ops[0]).toMatchObject({
       status: 'failed',
@@ -152,7 +152,7 @@ describe('cross-drive backup refusal', () => {
   it('detects a write during publication and preserves it through refusal and a fresh recovery plan', async () => {
     const home = await makeSkillHome()
     await writeCopy(home.shared, OLD_TEXT)
-    const backups = join(home.home, '.agents', '.orca-skill-backups')
+    const backups = join(home.home, '.agents', '.orcax-skill-backups')
     let oldPath = ''
     const filesystem: BundledSkillFilesystem = {
       ...nativeBundledSkillFilesystem,

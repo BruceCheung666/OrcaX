@@ -333,6 +333,12 @@ export function buildPtyHostEnv(
     resourcesPath: opts.resourcesPath
   })
   recordWindowsPtyCliPathPrefix(baseEnv, opts.isWsl ? null : cliLauncher)
+  const sessionCli = opts.isWsl ? getWslCliCommandName(opts.isPackaged) : cliLauncher
+  if (sessionCli) {
+    baseEnv.ORCAX_CLI_COMMAND = sessionCli
+  } else {
+    delete baseEnv.ORCAX_CLI_COMMAND
+  }
   appendAgentFallbackDirsToChildPath(baseEnv, process.platform, {
     includeCodexAppFallback: !opts.isWsl
   })

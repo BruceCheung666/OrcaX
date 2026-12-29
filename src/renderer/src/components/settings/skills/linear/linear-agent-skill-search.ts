@@ -14,7 +14,7 @@ export const getLinearAgentSkillPaneSearchEntries = createLocalizedCatalog(() =>
       ['auto.components.settings.linear.agent.skill.search.tickets', 'tickets'],
       ['auto.components.settings.linear.agent.skill.search.issues', 'issues'],
       ['auto.components.settings.linear.agent.skill.search.skill', 'skill'],
-      ['auto.components.settings.linear.agent.skill.search.orcaLinear', 'orca-linear']
+      ['auto.components.settings.linear.agent.skill.search.orcaLinear', 'orcax-linear']
     ])
   }
 ])

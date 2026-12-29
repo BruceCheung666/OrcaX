@@ -269,7 +269,7 @@ export function BunAotRuntimeExperimentalSetting({
             <p className="text-xs text-status-warning-text">
               {t(
                 'settings.experimental.bunAotRuntime.restartBanner',
-                'Restart Orca to apply the runtime change.'
+                'Restart OrcaX to apply the runtime change.'
               )}
             </p>
             <Button

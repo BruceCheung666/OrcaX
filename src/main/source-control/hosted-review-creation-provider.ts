@@ -96,7 +96,7 @@ export function reviewCopy(provider: HostedReviewProvider): {
       shortLabel: 'PR',
       reviewLabel: 'pull request',
       providerName: 'Azure DevOps',
-      authInstruction: 'Set ORCA_AZURE_DEVOPS_TOKEN'
+      authInstruction: 'Set ORCAX_AZURE_DEVOPS_TOKEN'
     }
   }
   if (provider === 'gitea') {
@@ -105,7 +105,7 @@ export function reviewCopy(provider: HostedReviewProvider): {
       reviewLabel: 'pull request',
       providerName: 'Gitea',
       authInstruction:
-        'Enter your Gitea server URL in Settings > Integrations and set ORCA_GITEA_TOKEN'
+        'Enter your Gitea server URL in Settings > Integrations and set ORCAX_GITEA_TOKEN'
     }
   }
   if (provider === 'bitbucket') {

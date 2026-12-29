@@ -15,7 +15,7 @@ import {
 import { skillHostLabel } from '@/lib/skills/presentation/skill-backup-location'
 
 const SKILLS = '/Users/sam/.agents/skills'
-const BACKUPS = '/Users/sam/.agents/.orca-skill-backups'
+const BACKUPS = '/Users/sam/.agents/.orcax-skill-backups'
 const ASIDE = `${SKILLS}/.electron.orca-old-7b1d44e0`
 
 function result(ops: Record<string, BundledSkillOpOutcome>): BundledSkillInstallResult {

@@ -24,6 +24,8 @@ export class LegacyLinuxCommand {
   async removeIfManaged(launcherPath: string | null): Promise<void> {
     if (
       this.environment.platform !== 'linux' ||
+      // Only the upstream orca-ide installer owns the migration from ~/.local/bin/orca.
+      this.environment.commandName !== 'orca-ide' ||
       this.environment.commandPathOverride ||
       !launcherPath
     ) {

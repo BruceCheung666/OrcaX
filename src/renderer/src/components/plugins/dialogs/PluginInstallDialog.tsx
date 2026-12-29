@@ -200,7 +200,7 @@ export function PluginInstallDialog({
               <p className="text-xs leading-5 text-muted-foreground">
                 {t(
                   'auto.components.settings.PluginInstallDialog.localHelp',
-                  'The folder with orca-plugin.json'
+                  'Choose the folder containing the plugin manifest.'
                 )}
               </p>
             </TabsContent>
@@ -220,7 +220,7 @@ export function PluginInstallDialog({
                 }}
                 placeholder={t(
                   'auto.components.settings.PluginInstallDialog.gitPlaceholder',
-                  'https://github.com/acme/orca-notes'
+                  'https://github.com/acme/orcax-notes'
                 )}
                 spellCheck={false}
                 aria-invalid={kind === 'git' && Boolean(error)}

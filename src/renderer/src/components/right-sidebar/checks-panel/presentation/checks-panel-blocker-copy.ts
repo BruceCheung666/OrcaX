@@ -157,7 +157,7 @@ const BRANCH_BLOCKER_COPY: Record<
     body: {
       key: 'auto.components.right.sidebar.checks.panel.review.auth_required.body',
       fallback:
-        '{{provider}} must be connected in this environment before Orca can create a {{reviewLabel}}.'
+        '{{provider}} must be connected in this environment before OrcaX can create a {{reviewLabel}}.'
     },
     workflow: null
   }

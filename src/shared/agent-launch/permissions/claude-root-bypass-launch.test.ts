@@ -12,11 +12,11 @@ describe('withoutClaudeRootBypass', () => {
     ).toBe("claude --plugin-dir '/tmp/view x' --model opus 'fix --dangerously-skip-permissions'")
     expect(
       withoutClaudeRootBypass(
-        'orca claude-teams --dangerously-skip-permissions',
+        'orcax claude-teams --dangerously-skip-permissions',
         'claude-agent-teams',
         'posix'
       )
-    ).toBe('orca claude-teams')
+    ).toBe('orcax claude-teams')
     expect(
       withoutClaudeRootBypass(
         'claude --allow-account-switch --tmux --file a:b c:d --dangerously-skip-permissions',

@@ -261,7 +261,7 @@ export const getGeneralUpdatesTitleSearchEntries = createLocalizedCatalog(() => 
   {
     title: translate('settings.general.about.title', 'Updates'),
     keywords: searchKeywords([
-      ['settings.general.search.keywords.orcaUpdates', 'Orca Updates'],
+      ['settings.general.search.keywords.orcaUpdates', 'OrcaX Updates'],
       ['settings.general.search.keywords.about', 'about'],
       ['settings.general.search.keywords.aboutTitle', 'About'],
       ['settings.general.search.keywords.update', 'update'],

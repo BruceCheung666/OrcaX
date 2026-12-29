@@ -121,7 +121,12 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
 
   it('does not roll back to a base tarball that can no longer run', async () => {
     const baseHash = createHash('sha256').update('// base launcher\n').digest('hex').slice(0, 16)
-    for (const lost of ['orcad/orcad-server.js', 'orcad/daemon-entry.js', 'runtimes', 'dir']) {
+    for (const lost of [
+      'orcax-runtime/server.js',
+      'orcax-runtime/daemon-entry.js',
+      'runtimes',
+      'dir'
+    ]) {
       const profile = await createProfile()
       await rm(join(profile.activeDir, 'daemon-entry.js'))
       await profile.writeRecord({
@@ -129,7 +134,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
         previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: baseHash }
       })
       // Launcher and VERSION still match the recorded identity.
-      const path = join(profile.appRoot, lost === 'dir' ? 'orcad/orcad-server.js' : lost)
+      const path = join(profile.appRoot, lost === 'dir' ? 'orcax-runtime/server.js' : lost)
       await rm(path, { recursive: true })
       if (lost === 'dir') {
         await mkdir(path)

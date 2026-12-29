@@ -19,10 +19,9 @@ import {
   getBundledLauncherPath,
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
-import { buildBareOrcaCliScript } from './linux-bare-orca-dispatcher'
 import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
 
-const SHIM_DIR_NAME = 'linux-orca-cli-shim'
+const SHIM_DIR_NAME = 'linux-cli-shim'
 
 export type LinuxTerminalOrcaCliShimOptions = {
   userDataPath: string
@@ -66,7 +65,7 @@ export function ensureLinuxTerminalOrcaCliShimDir(
   }
   const launcherPath = getBundledLauncherPath('linux', resourcesPath)
   return launcherPath && existsSync(launcherPath)
-    ? ensureShimForScript(options.userDataPath, buildBareOrcaCliScript(launcherPath))
+    ? ensureShimForScript(options.userDataPath, buildLauncherScript(launcherPath))
     : null
 }
 
@@ -95,7 +94,7 @@ function ensureAppImageShim(
       cacheRootPath
     })
   ) {
-    return ensureShimForScript(options.userDataPath, buildBareOrcaCliScript(stableLauncherPath))
+    return ensureShimForScript(options.userDataPath, buildLauncherScript(stableLauncherPath))
   }
 
   const fence = captureAppImageRuntimeFence(liveLauncherPath)
@@ -165,7 +164,7 @@ launcher=${quotedLauncherPath}
 expected_runtime_identity=${expectedRuntimeIdentity}
 expected_launcher_identity=${expectedLauncherIdentity}
 fail() {
-  printf 'Orca CLI is unavailable; reopen Orca or register the CLI again.\\n' >&2
+  printf 'orcax is unavailable. Reopen OrcaX or register the CLI again.\\n' >&2
   exit 1
 }
 runtime_identity="$(stat -Lc '%d:%i:%s:%Y:%Z' -- "$runtime_root" 2>/dev/null)" || fail
@@ -177,37 +176,41 @@ exec "$launcher" "$@"
 `
 }
 
-// Delegating keeps the alias current even after a downgrade to a build that only rewrites `orca`.
-const ALIAS_SCRIPT = '#!/usr/bin/env bash\nexec "${0%/*}/orca" "$@"\n'
+function buildLauncherScript(launcherPath: string): string {
+  return `#!/usr/bin/env bash\nexec ${quotePosixShellDoubleQuotedApostrophe(launcherPath)} "$@"\n`
+}
+
+// Older sessions may still ask for orca or orca-ide.
+const ALIAS_SCRIPT = '#!/usr/bin/env bash\nexec "${0%/*}/orcax" "$@"\n'
 // Per-process memo keeps steady-state spawns at one read and one chmod.
-let verifiedAliasPath: string | null = null
+let verifiedShimDir: string | null = null
 
 function ensureShimForScript(userDataPath: string, script: string): string | null {
   const shimDir = join(userDataPath, SHIM_DIR_NAME)
-  // Desktop launches advertise `orca-ide`; inside an AppImage that name is also the Electron binary.
-  const aliasPath = join(shimDir, LINUX_CLI_COMMAND_NAME)
+  // Keep the launcher ahead of the same-named AppImage GUI executable on PATH.
   const shims: [string, string][] = [
-    [join(shimDir, 'orca'), script],
-    [aliasPath, ALIAS_SCRIPT]
+    [join(shimDir, LINUX_CLI_COMMAND_NAME), script],
+    [join(shimDir, 'orca'), ALIAS_SCRIPT],
+    [join(shimDir, 'orca-ide'), ALIAS_SCRIPT]
   ]
   try {
     for (const [shimPath, content] of shims) {
-      if (shimPath === verifiedAliasPath) {
+      if (content === ALIAS_SCRIPT && verifiedShimDir === shimDir) {
         continue
       }
       if (readShim(shimPath) !== content) {
         mkdirSync(shimDir, { recursive: true })
         // Bash reads scripts incrementally; an in-place rewrite can run a half-old, half-new shim.
         writeFileAtomically(shimPath, content, { mode: 0o755 })
-        // A rewritten `orca` can mean the dir was recreated, so the alias needs a fresh check too.
-        verifiedAliasPath = null
+        // A rewritten `orcax` can mean the dir was recreated, so the alias needs a fresh check too.
+        verifiedShimDir = null
       }
       chmodSync(shimPath, 0o755)
     }
   } catch {
     return null
   }
-  verifiedAliasPath = aliasPath
+  verifiedShimDir = shimDir
   return shimDir
 }
 

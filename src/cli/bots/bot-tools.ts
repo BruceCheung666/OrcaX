@@ -54,7 +54,7 @@ async function target(context: Pick<HandlerContext, 'flags' | 'client'>) {
 
 const problemText = (problem: BotToolProblem): string =>
   problem.kind === 'sign-in'
-    ? 'needs sign-in: `orca bot tools connect <name>`'
+    ? 'needs sign-in: `orcax bot tools connect <name>`'
     : problem.kind === 'unconfirmed'
       ? 'native connection not confirmed'
       : `won't start${problem.detail ? `: ${problem.detail}` : ''}`
@@ -170,7 +170,7 @@ export async function runRemoteBotToolSignIn(
   await assertHostCapability(
     ctx,
     BOTS_TOOLS_OWNED_SIGN_IN_RUNTIME_CAPABILITY,
-    `Update Orca on ${host} to sign in to apps.`
+    `Update OrcaX on ${host} to sign in to apps.`
   )
   const started = await ctx.client.call('bots.tools.signIn.start', {
     ...target,
@@ -200,8 +200,8 @@ export async function runRemoteBotToolSignIn(
       return relayPastedAddresses(ctx, view, input)
     },
     interrupted: {
-      finished: `Interrupted, but ${name} had already signed in. See it with \`orca bot tools\`.`,
-      unconfirmed: `Interrupted, and ${host} didn't confirm the sign-in stopped. Run \`orca bot tools\` to check.`
+      finished: `Interrupted, but ${name} had already signed in. See it with \`orcax bot tools\`.`,
+      unconfirmed: `Interrupted, and ${host} didn't confirm the sign-in stopped. Run \`orcax bot tools\` to check.`
     }
   })
   if (done.phase !== 'signedIn') {

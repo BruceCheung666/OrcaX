@@ -209,6 +209,7 @@ describe('handleBotItemFileLinkClick invariants', () => {
 
     handleBotItemFileLinkClick('escape.html', REMOTE_CTX, makeClickEvent(), host)
     const remoteReq = requests[0]
+    expect(remoteReq.primary.external).toBe(false)
     await remoteReq.primary.run()
     await remoteReq.alternate?.run()
     for (const action of remoteReq.secondaryActions ?? []) {

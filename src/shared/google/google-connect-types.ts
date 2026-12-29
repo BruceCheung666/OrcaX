@@ -1,5 +1,4 @@
 import type { HostAccountSignInPhase } from '../agent-accounts/host-account-sign-in-types'
-import { GOOGLE_HOST_COPY } from '../host-copy/google-host-copy'
 import type { GoogleClientView } from './google-client-config'
 import type { GoogleService, GoogleServiceChoice } from './google-scopes'
 
@@ -15,9 +14,6 @@ export const GOOGLE_CONNECTED_ANSWER_RUNTIME_CAPABILITY = 'google.connectedAnswe
 export const GOOGLE_BOT_ACCOUNTS_RUNTIME_CAPABILITY = 'google.botAccounts.v1' as const
 /** A paired window that draws Google setup's Connect card, so a server posts it instead of a line. */
 export const GOOGLE_SETUP_CARDS_CLIENT_CAPABILITY = 'google.setupCards.v1' as const
-
-/** Google never sent the person back in time; often its own Access blocked page stopped them. */
-export const GOOGLE_SIGN_IN_EXPIRED = GOOGLE_HOST_COPY.googleSignInExpired
 
 /** What one harmless read per API found. */
 export type GoogleServiceState =

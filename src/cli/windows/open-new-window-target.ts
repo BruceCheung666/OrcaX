@@ -119,7 +119,7 @@ export async function resolveOpenNewWindowClaim(params: {
     if (hostTarget?.kind === 'ssh') {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Bots run on this machine or a paired Orca server, not SSH targets.'
+        'Bots run on this machine or a paired OrcaX server, not SSH targets.'
       )
     }
     if (client.isRemote && !hostTarget) {
@@ -194,7 +194,7 @@ export async function resolveOpenNewWindowClaim(params: {
   if (!positionalTarget) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'Pass a project, workspace, or --bot to open in a new window. Usage: orca open --new-window [<project|workspace> | --bot <bot>]'
+      'Pass a project, workspace, or --bot to open in a new window. Usage: orcax open --new-window [<project|workspace> | --bot <bot>]'
     )
   }
 

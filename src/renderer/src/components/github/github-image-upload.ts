@@ -80,7 +80,7 @@ export function captureGitHubImageUpload(
         .then((status) => {
           if (!status.capabilities?.includes(GITHUB_IMAGE_ATTACHMENT_CAPABILITY)) {
             throw new Error(
-              'This Orca server cannot upload images yet. Update it, or use an image URL.'
+              'This OrcaX server cannot upload images yet. Update it, or use an image URL.'
             )
           }
         })

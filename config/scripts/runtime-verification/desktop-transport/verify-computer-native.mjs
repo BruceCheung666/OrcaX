@@ -122,7 +122,7 @@ function verifyMacOSHelperApp() {
     'computer-use-macos',
     '.build',
     'release',
-    'Orca Computer Use.app'
+    'OrcaXComputer.app'
   )
   if (!existsSync(appPath)) {
     console.error(

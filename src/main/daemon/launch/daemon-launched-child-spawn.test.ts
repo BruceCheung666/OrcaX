@@ -45,12 +45,12 @@ function mountAppImage(): string {
   const resources = join(appDir, 'resources')
   const header = Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0, 0, 0, 0, 0x41, 0x49, 0x02])
   writeExecutable(join(base, 'orca.AppImage'), header)
-  writeExecutable(join(appDir, 'orca-ide'))
+  writeExecutable(join(appDir, 'orcax'))
   writeExecutable(join(appDir, 'AppRun'))
   writeExecutable(join(resources, 'package-type'), 'AppImage')
   writeExecutable(join(resources, 'app.asar.unpacked/out/main/daemon-entry.js'))
   writeExecutable(join(resources, 'bin/orca-terminal-host'))
-  setExecPath(join(appDir, 'orca-ide'))
+  setExecPath(join(appDir, 'orcax'))
   Object.defineProperty(process, 'resourcesPath', { configurable: true, value: resources })
   vi.stubEnv('APPIMAGE', join(base, 'orca.AppImage'))
   vi.stubEnv('APPDIR', appDir)
@@ -137,7 +137,7 @@ describe('daemon runtime from an AppImage', () => {
 
       const daemonEnv = vi.mocked(forkProcess).mock.calls[0]?.[0].env
       const copy = daemonEnv?.ORCA_APPIMAGE_GENERATION_ROOT ?? ''
-      expect(copy.startsWith(join(base, 'cache/orca/appimage/'))).toBe(true)
+      expect(copy.startsWith(join(base, 'cache/orcax/appimage/'))).toBe(true)
       expect(daemonEnv?.ORCA_APPIMAGE_APP_VERSION).toBe('1.4.316')
 
       spawnedRuntime('daemon-relay-entry.js')

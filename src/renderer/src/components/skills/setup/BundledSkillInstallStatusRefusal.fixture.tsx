@@ -153,7 +153,7 @@ export const putBackLines = defineFixture({ render: () => <PutBack />, width: 32
 
 /** After a refresh shows attention, the run's kept and backed-up paths stay below it. */
 function AfterRefresh(): React.JSX.Element {
-  const backup = `/Users/sam/.agents/.orca-skill-backups/${LONG}-2026-11-23T18-02-11-512Z`
+  const backup = `/Users/sam/.agents/.orcax-skill-backups/${LONG}-2026-11-23T18-02-11-512Z`
   return (
     <div className="bg-background p-4">
       {status(
@@ -193,7 +193,7 @@ export const mixedPaths = defineFixture({ render: () => <MixedPaths />, width: 3
 
 /** A refused and a backed-up copy on a paired host: both offer Copy path. */
 function Remote(): React.JSX.Element {
-  const backup = '/Users/sam/.agents/.orca-skill-backups/orca-cli-2026-11-23T18-02-11-512Z'
+  const backup = '/Users/sam/.agents/.orcax-skill-backups/orca-cli-2026-11-23T18-02-11-512Z'
   return (
     <div className="bg-background p-4">
       {status(

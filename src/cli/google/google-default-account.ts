@@ -8,7 +8,7 @@ import { caller, prepare } from './google'
 
 export const GOOGLE_DEFAULT_HANDLERS: Record<string, CommandHandler> = {
   'google default': async (ctx) => {
-    prepare(ctx, 'orca google default')
+    prepare(ctx, 'orcax google default')
     const account = getPresentStringFlag(ctx.flags, 'account')
     if (account) {
       const result = await ctx.client.call('google.default.set', {
@@ -29,7 +29,7 @@ export const GOOGLE_DEFAULT_HANDLERS: Record<string, CommandHandler> = {
     if (defaultAccount === undefined) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Update Orca on this computer to pick a default Google account.'
+        'Update OrcaX on this computer to pick a default Google account.'
       )
     }
     const accounts = status.result.accounts.map((entry) => entry.email)

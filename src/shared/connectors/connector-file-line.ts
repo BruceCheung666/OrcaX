@@ -1,4 +1,5 @@
 // Shared placeholder line for files in earlier thread/topic messages across connectors.
+import { APP_CLI_NAME } from '../app-lifecycle/identity/app-identity'
 import { sliceAtCodeUnitLimit } from '../text/surrogate-safe-text-slice'
 
 const MAX_NAME_LENGTH = 64
@@ -54,7 +55,7 @@ export function formatConnectorFileLine(
     )
   }
   const label = name ?? (prefix ? 'a file' : undefined)
-  return `[${prefix}${kind} ${file.id}${label ? `: ${label}${type}` : type}; \`orca ${command} read ${ref} --download ${file.id}\` saves it]`
+  return `[${prefix}${kind} ${file.id}${label ? `: ${label}${type}` : type}; \`${APP_CLI_NAME} ${command} read ${ref} --download ${file.id}\` saves it]`
 }
 
 /** Formats up to MAX_HISTORY_FILES_PER_MESSAGE placeholder lines, noting overflow. */

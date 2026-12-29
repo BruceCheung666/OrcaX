@@ -138,7 +138,7 @@ async function refreshPlan(force: boolean): Promise<void> {
       publishSnapshot({
         ...IDLE,
         targetKey,
-        error: readIpcErrorDetail(cause) ?? 'Could not inspect Orca skills.'
+        error: readIpcErrorDetail(cause) ?? 'Could not inspect OrcaX skills.'
       })
     }
   }

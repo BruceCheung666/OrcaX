@@ -5,6 +5,7 @@ import {
   resolveRuntimePath
 } from '../../file-access/cross-platform-path'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
+import { getDefaultWorkspaceDir } from '../paths/default-directories'
 import {
   isRuntimePathAbsoluteForRepo,
   resolveConfiguredWorktreeBasePaths,
@@ -97,7 +98,7 @@ function buildWslWorkspaceLayouts(
   if (!linuxHome) {
     return []
   }
-  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orca/workspaces`
+  const root = getDefaultWorkspaceDir(`//wsl.localhost/${parsed.distro}${linuxHome}`)
   const historicalModes = (settings.workspaceDirHistory ?? []).map(
     (layout) => layout.nestWorkspaces
   )

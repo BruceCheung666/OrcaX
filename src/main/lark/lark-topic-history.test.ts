@@ -185,7 +185,7 @@ describe('Feishu/Lark group topic context (real router + bridge + stubbed REST)'
       kind: 'earlier',
       userId: 'ou_member_sam',
       name: 'Sam',
-      text: `[image img_root_shot; \`orca lark read ${rootRef} --download img_root_shot\` saves it]`
+      text: `[image img_root_shot; \`orcax lark read ${rootRef} --download img_root_shot\` saves it]`
     })
     expect(ctx[1]).toEqual({
       kind: 'no_access',
@@ -199,13 +199,13 @@ describe('Feishu/Lark group topic context (real router + bridge + stubbed REST)'
     expect(longText).toContain('Long report\n')
     expect(longText).toContain('…\n\n')
     expect(longText).toContain(
-      `[image img_long_post; \`orca lark read ${longRef} --download img_long_post\` saves it]`
+      `[image img_long_post; \`orcax lark read ${longRef} --download img_long_post\` saves it]`
     )
     expect(ctx[4]).toEqual({
       kind: 'earlier',
       userId: 'ou_owner_ada',
       name: 'Ada',
-      text: `[file file_diag_1: diag.pdf; \`orca lark read ${fileRef} --download file_diag_1\` saves it]`
+      text: `[file file_diag_1: diag.pdf; \`orcax lark read ${fileRef} --download file_diag_1\` saves it]`
     })
     expect(
       connectorMessageShownText(connectorAskerPrompt('lark', fake.turns[0]!.asker!).text)
