@@ -145,15 +145,7 @@ function partyRunId(
 /** The Run of the newest Dispatch a terminal, pane or session was given. */
 function assigneeRunId(db: OrchestrationDb, subject: string): string | undefined {
   const session = parseOrcaSessionAddress(subject) ?? subject
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT of one column returns exactly that column.
-  const row = db.db
-    .prepare(
-      `SELECT run_id FROM dispatch_contexts
-       WHERE assignee_handle = ?1 OR assignee_pane_key = ?1 OR assignee_orca_session_id = ?2
-       ORDER BY rowid DESC LIMIT 1`
-    )
-    .get(subject, session) as { run_id: string } | undefined
-  return row?.run_id
+  return db.dispatchLookup.latestAssigneeRunId(subject, session)
 }
 
 /** Only a paired Orca's own frames speak as it: its address is predictable, so no other caller may

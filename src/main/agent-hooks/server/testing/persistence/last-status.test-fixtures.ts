@@ -13,9 +13,12 @@ export function readSavedStatus(lastStatusPath: string): string {
   })
   try {
     const rows = db
-      .prepare('SELECT key, value FROM rows ORDER BY seq')
+      .prepare('SELECT hex(key) AS key, value FROM rows ORDER BY seq')
       .all()
-      .map((row) => ({ key: String(row.key), json: String(row.value) }))
+      .map((row) => ({
+        key: Buffer.from(String(row.key), 'hex').toString('utf8'),
+        json: String(row.value)
+      }))
     const { agentExits, ...file } = assemble(rows)
     return JSON.stringify(agentExits.length > 0 ? { ...file, agentExits } : file)
   } finally {

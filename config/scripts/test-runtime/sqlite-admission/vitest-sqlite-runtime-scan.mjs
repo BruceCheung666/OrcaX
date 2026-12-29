@@ -40,6 +40,9 @@ const SQLITE_HARNESSES = new Set([
 ])
 export const SQLITE_MODULES = [
   'src/main/sqlite/sync-database',
+  // Both reopen a WAL database read-only after its last writer closes.
+  'src/main/sqlite/row-cache/keyed-json-row-cache',
+  'src/main/orcad/profile-state/orcad-profile-state-startup',
   'src/main/agent-hooks/server/agent-hook-server',
   'src/main/ai-vault-search/storage/session-search-schema',
   'src/main/ai-vault-search/storage/session-search-store',
