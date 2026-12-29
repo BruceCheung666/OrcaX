@@ -2279,10 +2279,8 @@
     "protocolBlockScreen": {
       "backToHosts": "호스트로 돌아가기",
       "getVersion": "Orca {{version}} 받기",
-      "mobileTooOldAppStore": "이 호스트에는 더 최신 버전의 Orca 모바일 앱이 필요합니다. App Store에서 Orca 모바일을 업데이트한 후 이 호스트에 다시 연결하세요.",
       "mobileTooOldGooglePlay": "이 호스트에는 더 최신 버전의 Orca 모바일 앱이 필요합니다. Google Play에서 Orca 모바일을 업데이트한 후 이 호스트에 다시 연결하세요.",
       "mobileTooOldGitHubReleases": "이 호스트에는 더 최신 버전의 Orca 모바일 앱이 필요합니다. GitHub Releases에서 Orca 모바일을 업데이트한 후 이 호스트에 다시 연결하세요.",
-      "openAppStore": "App Store 열기",
       "openGooglePlay": "Google Play 열기",
       "openGitHubReleases": "GitHub Releases 열기",
       "refreshRecoveryNote": "이 메시지가 계속 표시되면 이 호스트를 제거한 후 다시 페어링하세요.",
@@ -2291,7 +2289,6 @@
       "refreshWorkspaceTitle": "모바일 워크스페이스 새로고침",
       "updateMobileTitle": "Orca 모바일 업데이트",
       "updateRecoveryNote": "이미 업데이트하셨습니까? 호스트 화면으로 돌아가 연결을 새로고침하세요. 이 메시지가 계속 표시되면 이 호스트를 제거한 후 다시 페어링하세요.",
-      "workspaceNeedsUpdateAppStore": "이 호스트의 모바일 워크스페이스에는 더 최신 버전의 Orca 모바일 앱이 필요합니다. App Store에서 Orca 모바일을 업데이트한 후 이 호스트에 다시 연결하세요.",
       "workspaceNeedsUpdateGooglePlay": "이 호스트의 모바일 워크스페이스에는 더 최신 버전의 Orca 모바일 앱이 필요합니다. Google Play에서 Orca 모바일을 업데이트한 후 이 호스트에 다시 연결하세요.",
       "workspaceNeedsUpdateGitHubReleases": "이 호스트의 모바일 워크스페이스에는 더 최신 버전의 Orca 모바일 앱이 필요합니다. GitHub Releases에서 Orca 모바일을 업데이트한 후 이 호스트에 다시 연결하세요."
     },
@@ -2699,6 +2696,23 @@
       },
       "usageLimitActions": {
         "statusUnknown": "초기화 시각을 알 수 없습니다."
+      },
+      "activity": {
+        "draftingResponse": "답변 작성 중",
+        "updatingPlan": "계획 업데이트 중",
+        "thinkingThroughRequest": "요청 검토 중",
+        "runningCommand": "명령 실행 중",
+        "editingFiles": "파일 편집 중",
+        "usingExternalTool": "외부 도구 사용 중",
+        "reviewingToolResults": "도구 결과 검토 중",
+        "coordinating": "다른 에이전트와 협업 중",
+        "searchingWeb": "웹 검색 중",
+        "inspectingImage": "이미지 확인 중",
+        "generatingImage": "이미지 생성 중",
+        "reviewingChanges": "변경 사항 검토 중",
+        "processingGuidance": "작업 공간 지침 처리 중",
+        "waiting": "대기 중",
+        "waitingDuration": "{{duration}} 동안 대기 중"
       }
     },
     "hostOfflineBanner": {
@@ -5260,11 +5274,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "링크를 열지 못했습니다. 다시 시도하세요.",
-      "socialProfile": "Orca X 프로필",
       "sourceCode": "Orca 소스 코드",
       "tagline": "100배의 성과를 내는 개발자를 위한 오픈 소스 에이전트 IDE",
-      "title": "정보",
-      "website": "Orca 웹사이트"
+      "title": "정보"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "확인 실패",
@@ -5364,8 +5376,8 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "알림 전송 설정을 불러오지 못했습니다. 다시 시도하려면 이 화면을 다시 여세요.",
       "saveFailed": "알림 전송 설정을 저장하지 못했습니다. 다시 시도하세요.",
-      "updateDesktopHint": "이 휴대폰에서 알림을 받으려면 업데이트된 호스트를 페어링하세요.",
-      "needsNewerOrca": "이 휴대폰에서 알림을 받으려면 더 최신 버전이 필요합니다."
+      "updateDesktopHint": "기본 푸시 알림을 받으려면 자체 호스팅 게이트웨이가 설정된 데스크톱에 연결하세요.",
+      "needsNewerOrca": "기본 푸시 알림에는 최신 데스크톱 버전이 필요합니다."
     },
     "notificationDisplayTest": {
       "accepted": "푸시 게이트웨이에서 요청을 접수했습니다. 알림이 도착했는지 확인하세요.",
@@ -10653,7 +10665,6 @@
     "modified": "스테이징 안 됨",
     "noDiff": "텍스트 미리보기 없음",
     "retry": "다시 시도",
-    "summary": "저장소 {{repos}} · 변경 사항 {{files}}",
     "unavailable": "사용 가능한 체크아웃 없음",
     "clean": "변경 없음"
   },

@@ -2290,10 +2290,8 @@
     "protocolBlockScreen": {
       "backToHosts": "Zurück zur Startseite",
       "getVersion": "Orca {{version}} herunterladen",
-      "mobileTooOldAppStore": "Dieser Host benötigt eine neuere Version von Orca Mobile. Orca Mobile über den App Store aktualisieren und dann erneut mit diesem Host verbinden.",
       "mobileTooOldGooglePlay": "Dieser Host benötigt eine neuere Version von Orca Mobile. Orca Mobile über Google Play aktualisieren und dann erneut mit diesem Host verbinden.",
       "mobileTooOldGitHubReleases": "Dieser Host benötigt eine neuere Version von Orca Mobile. Orca Mobile über GitHub Releases aktualisieren und dann erneut mit diesem Host verbinden.",
-      "openAppStore": "App Store öffnen",
       "openGooglePlay": "Google Play öffnen",
       "openGitHubReleases": "GitHub Releases öffnen",
       "refreshRecoveryNote": "Wenn diese Meldung weiterhin erscheint, diesen Host entfernen und erneut koppeln.",
@@ -2302,7 +2300,6 @@
       "refreshWorkspaceTitle": "Mobilen Arbeitsbereich aktualisieren",
       "updateMobileTitle": "Orca Mobile aktualisieren",
       "updateRecoveryNote": "Bereits aktualisiert? Zur Startseite zurückkehren und die Verbindung erneuern. Wenn diese Meldung weiterhin erscheint, diesen Host entfernen und erneut koppeln.",
-      "workspaceNeedsUpdateAppStore": "Der mobile Arbeitsbereich dieses Hosts benötigt eine neuere Version von Orca Mobile. Orca Mobile über den App Store aktualisieren und dann erneut mit diesem Host verbinden.",
       "workspaceNeedsUpdateGooglePlay": "Der mobile Arbeitsbereich dieses Hosts benötigt eine neuere Version von Orca Mobile. Orca Mobile über Google Play aktualisieren und dann erneut mit diesem Host verbinden.",
       "workspaceNeedsUpdateGitHubReleases": "Der mobile Arbeitsbereich dieses Hosts benötigt eine neuere Version von Orca Mobile. Orca Mobile über GitHub Releases aktualisieren und dann erneut mit diesem Host verbinden."
     },
@@ -2711,6 +2708,23 @@
       },
       "usageLimitActions": {
         "statusUnknown": "Zeitpunkt des Zurücksetzens unbekannt."
+      },
+      "activity": {
+        "draftingResponse": "Antwort wird verfasst",
+        "updatingPlan": "Plan wird aktualisiert",
+        "thinkingThroughRequest": "Anfrage wird durchdacht",
+        "runningCommand": "Befehl wird ausgeführt",
+        "editingFiles": "Dateien werden bearbeitet",
+        "usingExternalTool": "Externes Tool wird verwendet",
+        "reviewingToolResults": "Tool-Ergebnisse werden geprüft",
+        "coordinating": "Abstimmung mit einem anderen Agenten",
+        "searchingWeb": "Web wird durchsucht",
+        "inspectingImage": "Bild wird untersucht",
+        "generatingImage": "Bild wird generiert",
+        "reviewingChanges": "Änderungen werden geprüft",
+        "processingGuidance": "Arbeitsbereichsanweisungen werden verarbeitet",
+        "waiting": "Warten",
+        "waitingDuration": "Wartet {{duration}} lang"
       }
     },
     "hostOfflineBanner": {
@@ -5261,11 +5275,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Der Link konnte nicht geöffnet werden. Erneut versuchen.",
-      "socialProfile": "Orca auf X",
       "sourceCode": "Orca-Quellcode",
       "tagline": "Open-Source-Agenten-IDE für 100-mal produktivere Entwickler",
-      "title": "Über Orca",
-      "website": "Orca-Website"
+      "title": "Über Orca"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Prüfung fehlgeschlagen",
@@ -5365,8 +5377,8 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "Zustellungseinstellungen konnten nicht geladen werden. Für einen neuen Versuch diese Ansicht erneut öffnen.",
       "saveFailed": "Zustellungseinstellungen konnten nicht gespeichert werden. Erneut versuchen.",
-      "updateDesktopHint": "Einen Host mit aktueller Orca-Version koppeln, um auf diesem Smartphone Benachrichtigungen zu erhalten.",
-      "needsNewerOrca": "Benachrichtigungen auf diesem Telefon erfordern eine neuere Version."
+      "updateDesktopHint": "Verbinde dich mit einem Desktop mit selbst gehostetem Gateway, um native Push-Benachrichtigungen zu erhalten.",
+      "needsNewerOrca": "Native Push-Benachrichtigungen erfordern eine neuere Desktop-Version."
     },
     "notificationDisplayTest": {
       "accepted": "Vom Push-Gateway angenommen. Prüfen, ob die Benachrichtigung angekommen ist.",
@@ -10663,7 +10675,6 @@
     "modified": "Nicht vorgemerkt",
     "noDiff": "Keine Textvorschau verfügbar",
     "retry": "Erneut versuchen",
-    "summary": "Repos {{repos}} · Änderungen {{files}}",
     "unavailable": "Keine Checkouts verfügbar",
     "clean": "Keine Änderungen"
   },

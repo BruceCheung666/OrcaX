@@ -43,9 +43,7 @@
     "aboutScreen": {
       "title": "About",
       "tagline": "Open-source agent IDE for 100x builders",
-      "website": "Orca website",
       "sourceCode": "Orca source code",
-      "socialProfile": "Orca on X",
       "openLinkFailed": "Could not open the link. Try again."
     },
     "appUpdateSettingsRows": {
@@ -116,8 +114,8 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "Could not load delivery settings. Reopen this screen to retry.",
       "saveFailed": "Could not save delivery settings. Try again.",
-      "updateDesktopHint": "Pair an updated host to receive notifications on this phone.",
-      "needsNewerOrca": "Notifications on this phone need a newer version."
+      "updateDesktopHint": "Connect a desktop with a self-hosted gateway to receive native push notifications.",
+      "needsNewerOrca": "Native push needs a newer desktop version."
     },
     "notificationDisplayTest": {
       "loadFailed": "Could not load paired desktops.",
@@ -1836,13 +1834,10 @@
       "refreshWorkspaceTitle": "Refresh the mobile workspace",
       "refreshWorkspaceBody": "The workspace cached for this host is older than the host expects. Reconnect to this host to download the current one.",
       "desktopUpdateFeature": "This phone needs a newer Orca there. On the computer, open Orca and check for updates.",
-      "mobileTooOldAppStore": "This host needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.",
       "mobileTooOldGooglePlay": "This host needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.",
       "mobileTooOldGitHubReleases": "This host needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.",
-      "workspaceNeedsUpdateAppStore": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.",
       "workspaceNeedsUpdateGooglePlay": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.",
       "workspaceNeedsUpdateGitHubReleases": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.",
-      "openAppStore": "Open App Store",
       "openGooglePlay": "Open Google Play",
       "openGitHubReleases": "Open GitHub Releases",
       "getVersion": "Get Orca {{version}}",
@@ -2274,6 +2269,23 @@
         "all": "All",
         "count_one": "{{count}} run",
         "count_other": "{{count}} runs"
+      },
+      "activity": {
+        "draftingResponse": "Drafting a response",
+        "updatingPlan": "Updating the plan",
+        "thinkingThroughRequest": "Thinking through the request",
+        "runningCommand": "Running a command",
+        "editingFiles": "Editing files",
+        "usingExternalTool": "Using an external tool",
+        "reviewingToolResults": "Reviewing tool results",
+        "coordinating": "Coordinating with another agent",
+        "searchingWeb": "Searching the web",
+        "inspectingImage": "Inspecting an image",
+        "generatingImage": "Generating an image",
+        "reviewingChanges": "Reviewing changes",
+        "processingGuidance": "Processing workspace guidance",
+        "waiting": "Waiting",
+        "waitingDuration": "Waiting for {{duration}}"
       }
     },
     "hostOfflineBanner": {
@@ -10598,7 +10610,6 @@
     "modified": "Unstaged",
     "noDiff": "No text preview available",
     "retry": "Retry",
-    "summary": "Repos {{repos}} · Changes {{files}}",
     "unavailable": "No checkouts available",
     "clean": "Clean"
   },
@@ -10707,7 +10718,10 @@
       "screen": "Break this screen",
       "app": "Crash the app",
       "native": "Crash native code"
-    }
+    },
+    "localReview": "Review the report before copying it. It stays on this device.",
+    "localCopied": "Report copied",
+    "localCopyError": "Could not copy report"
   },
   "account": {
     "title": "Account",

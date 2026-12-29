@@ -49,6 +49,7 @@ export function useMobileNativeChatTurnDisclosure({
   turnJournal = null,
   thinking = false,
   activityText = null,
+  activityVerbatim,
   retry = null,
   stopping = false,
   lineYields = false,
@@ -159,6 +160,7 @@ export function useMobileNativeChatTurnDisclosure({
         thinking: active?.thinking === true,
         stopping,
         activityText: activeActivityText,
+        activityVerbatim,
         retry: activeRetry,
         reasoning: () =>
           active?.thinking === true ? selectNativeChatLiveReasoning(rows, inLiveWorkingTurn) : null
@@ -166,6 +168,7 @@ export function useMobileNativeChatTurnDisclosure({
     [
       active,
       activeActivityText,
+      activityVerbatim,
       activeRetry,
       gate.working,
       inLiveWorkingTurn,

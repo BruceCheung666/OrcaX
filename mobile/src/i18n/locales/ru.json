@@ -2345,10 +2345,8 @@
     "protocolBlockScreen": {
       "backToHosts": "Вернуться к серверам",
       "getVersion": "Скачать Orca {{version}}",
-      "mobileTooOldAppStore": "Для работы с Orca на этом сервере нужна более новая версия Orca Mobile. Обновите Orca Mobile через App Store, затем снова подключитесь к этому серверу.",
       "mobileTooOldGooglePlay": "Для работы с Orca на этом сервере нужна более новая версия Orca Mobile. Обновите Orca Mobile через Google Play, затем снова подключитесь к этому серверу.",
       "mobileTooOldGitHubReleases": "Для работы с Orca на этом сервере нужна более новая версия Orca Mobile. Обновите Orca Mobile через GitHub Releases, затем снова подключитесь к этому серверу.",
-      "openAppStore": "Открыть App Store",
       "openGooglePlay": "Открыть Google Play",
       "openGitHubReleases": "Открыть GitHub Releases",
       "refreshRecoveryNote": "Если сообщение не исчезнет, удалите этот сервер и выполните сопряжение заново.",
@@ -2357,7 +2355,6 @@
       "refreshWorkspaceTitle": "Обновите мобильное рабочее пространство",
       "updateMobileTitle": "Обновите Orca Mobile",
       "updateRecoveryNote": "Уже обновили? Вернитесь в раздел «Серверы» и обновите подключение. Если сообщение не исчезнет, удалите этот сервер и выполните сопряжение заново.",
-      "workspaceNeedsUpdateAppStore": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через App Store, затем снова подключитесь к этому серверу.",
       "workspaceNeedsUpdateGooglePlay": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через Google Play, затем снова подключитесь к этому серверу.",
       "workspaceNeedsUpdateGitHubReleases": "Для мобильного рабочего пространства этого сервера нужна более новая версия Orca Mobile. Обновите Orca Mobile через GitHub Releases, затем снова подключитесь к этому серверу."
     },
@@ -2760,6 +2757,23 @@
       },
       "usageLimitActions": {
         "statusUnknown": "Время сброса неизвестно."
+      },
+      "activity": {
+        "draftingResponse": "Подготовка ответа",
+        "updatingPlan": "Обновление плана",
+        "thinkingThroughRequest": "Обдумывание запроса",
+        "runningCommand": "Выполнение команды",
+        "editingFiles": "Редактирование файлов",
+        "usingExternalTool": "Использование внешнего инструмента",
+        "reviewingToolResults": "Проверка результатов работы инструмента",
+        "coordinating": "Координация с другим агентом",
+        "searchingWeb": "Поиск в интернете",
+        "inspectingImage": "Анализ изображения",
+        "generatingImage": "Генерация изображения",
+        "reviewingChanges": "Проверка изменений",
+        "processingGuidance": "Обработка инструкций рабочего пространства",
+        "waiting": "Ожидание",
+        "waitingDuration": "Ожидание {{duration}}"
       }
     },
     "pullDownMenu": {
@@ -5440,11 +5454,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Не удалось открыть ссылку. Повторите попытку.",
-      "socialProfile": "Orca в X",
       "sourceCode": "Исходный код Orca",
       "tagline": "IDE с открытым кодом и агентами: разработка в 100 раз быстрее",
-      "title": "О приложении",
-      "website": "Сайт Orca"
+      "title": "О приложении"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Не удалось проверить",
@@ -5531,8 +5543,8 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "Не удалось загрузить настройки доставки уведомлений. Откройте этот экран заново, чтобы повторить попытку.",
       "saveFailed": "Не удалось сохранить настройки доставки уведомлений. Повторите попытку.",
-      "updateDesktopHint": "Чтобы получать уведомления на этом телефоне, выполните сопряжение с сервером, на котором установлена обновлённая версия Orca.",
-      "needsNewerOrca": "Для уведомлений на этом телефоне нужна более новая версия."
+      "updateDesktopHint": "Чтобы получать системные push-уведомления, подключитесь к компьютеру с собственным шлюзом.",
+      "needsNewerOrca": "Для системных push-уведомлений нужна более новая версия приложения для компьютера."
     },
     "notificationDisplayTest": {
       "accepted": "Шлюз push-уведомлений принял запрос. Проверьте, пришло ли уведомление.",
@@ -11012,7 +11024,6 @@
     "modified": "Не в индексе",
     "noDiff": "Текстовый предпросмотр недоступен",
     "retry": "Повторить",
-    "summary": "Репозитории: {{repos}} · Изменения: {{files}}",
     "unavailable": "Нет доступных рабочих копий",
     "clean": "Нет изменений"
   },

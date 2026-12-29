@@ -1,4 +1,4 @@
-import type { AgentSessionTurnRetryActivity } from '../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionTurnActivity } from '../../../../shared/agent-session/agent-session-wire'
 import { normalizeOptionalField } from '../../../../shared/agent-status/contracts/agent-status-field-normalization'
 import {
   NATIVE_CHAT_COMPACTING_ACTIVITY,
@@ -19,7 +19,7 @@ export const MAX_PROVIDER_ACTIVITY_LENGTH = 160
 type ActivityText = string | null | undefined
 
 export type ProviderFrameActivityUpdate =
-  | { text: string; retry?: AgentSessionTurnRetryActivity }
+  | Omit<AgentSessionTurnActivity, 'turnId'>
   | null
   | undefined
 
@@ -28,6 +28,10 @@ function textActivity(text: ActivityText): ProviderFrameActivityUpdate {
     return text
   }
   return { text }
+}
+
+function verbatimActivity(text: ActivityText): ProviderFrameActivityUpdate {
+  return text == null ? text : { text, verbatim: true }
 }
 
 function stringField(source: Record<string, unknown> | null, key: string): string | null {
@@ -123,11 +127,11 @@ export function codexProviderFrameActivity(
     })
   }
   if (method === 'item/mcpToolCall/progress') {
-    return textActivity(providerActivityText(stringField(source, 'message')))
+    return verbatimActivity(providerActivityText(stringField(source, 'message')))
   }
   if (method === 'item/reasoning/summaryTextDelta') {
     const headline = reasoningHeadline(reasoningText)
-    return textActivity(headline === undefined ? undefined : providerActivityText(headline))
+    return verbatimActivity(headline === undefined ? undefined : providerActivityText(headline))
   }
   if (method === 'item/reasoning/summaryPartAdded') {
     return null
@@ -288,7 +292,7 @@ export function createCodexProviderActivityReader(): (
     complete =
       headline.length === limit || /\r?\n/.test(headline.trimStart()) || /^\*\*.+\*\*/.test(line)
     if (complete && line.startsWith('**') && !/\*\*.+\*\*/.test(line)) {
-      return settle(method, textActivity(providerActivityText(line.slice(2))))
+      return settle(method, verbatimActivity(providerActivityText(line.slice(2))))
     }
     return settle(method, codexProviderFrameActivity(method, payload, line, observedAt))
   }

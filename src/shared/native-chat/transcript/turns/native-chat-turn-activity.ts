@@ -16,6 +16,7 @@ import {
 export type NativeChatTurnActivity = {
   kind: 'description'
   text: string
+  verbatim?: true
   retry?: AgentSessionTurnRetryActivity
 }
 
@@ -134,5 +135,5 @@ export function selectStructuredAgentTurnActivity(
   const turnItems = items.slice(Math.max(0, turnStartIndex)).filter(isRootAgentJournalItem)
   return repeatsRecentToolLabel(text, recentToolActivityLabels(turnItems))
     ? null
-    : { kind: 'description', text }
+    : { kind: 'description', text, ...(providerActivity.verbatim ? { verbatim: true } : {}) }
 }

@@ -2111,7 +2111,7 @@
         "retryLoad": "Reintentar"
       },
       "azureDevOps": {
-        "selfHostedBaseUrlHint": "Si usas un Azure DevOps Server autohospedado, define también ORCA_AZURE_DEVOPS_API_BASE_URL."
+        "selfHostedBaseUrlHint": "Si usas un Azure DevOps Server autohospedado, define también ORCAX_AZURE_DEVOPS_API_BASE_URL."
       }
     },
     "shareSkills": {
@@ -2430,7 +2430,7 @@
         "copy": "Descarga Bun AOT (~88 MB) para iniciar más rápido los procesos auxiliares y usar menos memoria. Reinicia para aplicar. Desactívalo para volver a Electron.",
         "active": "Activo en esta sesión.",
         "toggleLabel": "Activar o desactivar entorno de ejecución Bun AOT",
-        "restartBanner": "Reinicia Orca para aplicar el cambio de entorno de ejecución.",
+        "restartBanner": "Reinicia OrcaX para aplicar el cambio de entorno de ejecución.",
         "restarting": "Reiniciando…",
         "restartNow": "Reiniciar ahora",
         "dialog": {
@@ -5207,7 +5207,7 @@
         "f58b5c57a6": "Nuevo:",
         "ec8fe71cfc": "Actualizar",
         "44324ef542": "Notas de la versión",
-        "05ad78a6d1": "Orca v{{value0}} está lista.",
+        "05ad78a6d1": "OrcaX v{{value0}} está lista.",
         "318d3b4bc7": "Descartar actualización",
         "9abc59f814": "Actualización disponible",
         "aad383aecc": "Notas de la versión",
@@ -7792,7 +7792,7 @@
           "66270286ac": "· Puedes volver a intentarlo de forma segura.",
           "157de228b4": "inspeccionar habilidad",
           "69236de8d6": "Comprobando…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Enlace de habilidad de Orca",
           "releaseNotes": "Notas de la versión:",
           "targetHeader": "Objetivo de instalación",
@@ -24902,6 +24902,23 @@
       "movedProjectChat": {
         "text": "Este proyecto se movió al host {{distro}}, así que los chats nuevos empiezan allí.",
         "open": "Nuevo chat allí"
+      },
+      "activity": {
+        "draftingResponse": "Redactando una respuesta",
+        "updatingPlan": "Actualizando el plan",
+        "thinkingThroughRequest": "Analizando la solicitud",
+        "runningCommand": "Ejecutando un comando",
+        "editingFiles": "Editando archivos",
+        "usingExternalTool": "Usando una herramienta externa",
+        "reviewingToolResults": "Revisando los resultados de la herramienta",
+        "coordinating": "Coordinando con otro agente",
+        "searchingWeb": "Buscando en la web",
+        "inspectingImage": "Examinando una imagen",
+        "generatingImage": "Generando una imagen",
+        "reviewingChanges": "Revisando los cambios",
+        "processingGuidance": "Procesando las instrucciones del espacio de trabajo",
+        "waiting": "Esperando",
+        "waitingDuration": "Esperando {{duration}}"
       }
     },
     "tab": {
@@ -29088,11 +29105,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} no está autenticado. Siguiente paso: ejecuta {{command}} en este entorno.",
       "authRequiredVariable": "{{providerName}} no está autenticado. Siguiente paso: define {{variable}} en este entorno.",
-      "authRequiredGitea": "Gitea no está autenticado. Siguiente paso: define ORCA_GITEA_TOKEN en este entorno (en macOS y Linux, en el perfil de tu shell) y reinicia Orca. En Ajustes > Integraciones, introduce solo la URL de tu servidor de Gitea (o define ORCA_GITEA_API_BASE_URL).",
+      "authRequiredGitea": "Gitea no está autenticado. Siguiente paso: define ORCAX_GITEA_TOKEN en este entorno (en macOS y Linux, en el perfil de tu shell) y reinicia OrcaX. En Ajustes > Integraciones, introduce solo la URL de tu servidor de Gitea (o define ORCAX_GITEA_API_BASE_URL).",
       "authRequiredBitbucket": "Bitbucket no está autenticado. Siguiente paso: conecta Bitbucket en Ajustes > Integraciones o define ORCAX_BITBUCKET_* en este entorno.",
       "signInHintCommand": "Ejecuta {{command}} en este entorno",
       "signInHintVariable": "Define {{variable}} en este entorno",
-      "signInHintGitea": "Define ORCA_GITEA_TOKEN en este entorno y la URL de tu servidor de Gitea en Ajustes > Integraciones",
+      "signInHintGitea": "Define ORCAX_GITEA_TOKEN en este entorno y la URL de tu servidor de Gitea en Ajustes > Integraciones",
       "signInHintBitbucket": "Conecta Bitbucket en Ajustes > Integraciones",
       "dirty": "haz commit de los cambios locales o descártalos antes de crear {{reviewLabel}}.",
       "detachedHead": "cambia a una rama antes de crear {{reviewLabel}}.",
@@ -29107,7 +29124,7 @@
       "baseNotOnRemote": "la rama base no se ha enviado al remoto. Elige una base que ya esté en el remoto o haz push de ella primero.",
       "branchChanged": "vuelve a la rama seleccionada antes de crear {{reviewLabel}}.",
       "branchStatusUnverified": "no se pudo verificar el estado de la rama. Actualiza el control de código fuente y vuelve a intentarlo.",
-      "reviewLookupUnavailable": "Orca no pudo confirmar si esta rama ya tiene {{reviewLabel}}. Reintenta cuando la consulta a {{providerName}} funcione.",
+      "reviewLookupUnavailable": "OrcaX no pudo confirmar si esta rama ya tiene {{reviewLabel}}. Reintenta cuando la consulta a {{providerName}} funcione.",
       "sameBaseBranch": "elige otra rama base antes de crear {{reviewLabel}}.",
       "rejected": "{{providerName}} rechazó la creación de {{reviewLabel}}. Comprueba la rama base y el estado de la rama, y vuelve a intentarlo.",
       "repositoryNotFound": "{{providerName}} no encontró el repositorio. Comprueba que la credencial tenga acceso de escritura a él.",
@@ -29123,14 +29140,14 @@
         "stackGithubComOnly": "Los pull requests apilados de GitHub solo están disponibles en GitHub.com.",
         "stackSameParent": "Elige otra rama padre antes de crear un pull request apilado.",
         "stackParentWithoutReview": "La rama padre {{base}} no tiene ningún pull request abierto. Crea ese pull request primero.",
-        "stackParentAmbiguous": "Orca encontró varios pull requests abiertos para la rama padre {{base}}.",
-        "stackHeadAmbiguous": "Orca encontró varios pull requests abiertos para la rama actual {{head}}.",
+        "stackParentAmbiguous": "OrcaX encontró varios pull requests abiertos para la rama padre {{base}}.",
+        "stackHeadAmbiguous": "OrcaX encontró varios pull requests abiertos para la rama actual {{head}}.",
         "stackParentMultipleStacks": "El pull request padre seleccionado pertenece a varias pilas.",
         "stackParentClosed": "El pull request padre seleccionado pertenece a una pila cerrada.",
         "stackParentNotTop": "Elige el pull request superior de la pila como rama base antes de añadir otra capa.",
         "stackConflict": "El pull request ya pertenece a otra pila de GitHub.",
         "stacksUnavailable": "Los pull requests apilados de GitHub no están disponibles para este repositorio.",
-        "stackParentUnverified": "Orca no pudo verificar el pull request padre. Vuelve a intentarlo en un momento.",
+        "stackParentUnverified": "OrcaX no pudo verificar el pull request padre. Vuelve a intentarlo en un momento.",
         "stackExistingReviewOtherBase": "Ya existe un pull request abierto para esta rama, pero no apunta a la rama padre seleccionada.",
         "stackCreationUnconfirmed": "Es posible que el pull request ya se haya creado. Vuelve a intentarlo para completar el registro en la pila.",
         "stackRegistrationUnavailable": "El pull request se creó, pero las pilas de GitHub no están disponibles para este repositorio.",
@@ -29138,8 +29155,8 @@
       },
       "baseHeadTitleRequired": "se requieren la rama base, la rama head y el título.",
       "baseAndTitleRequired": "la rama base y el título son obligatorios.",
-      "authRequiredAzureDevOps": "Azure DevOps no está autenticado. Siguiente paso: define ORCA_AZURE_DEVOPS_TOKEN en este entorno (y ORCA_AZURE_DEVOPS_API_BASE_URL para servidores autohospedados).",
-      "signInHintAzureDevOps": "Define ORCA_AZURE_DEVOPS_TOKEN (y ORCA_AZURE_DEVOPS_API_BASE_URL para servidores autohospedados)",
+      "authRequiredAzureDevOps": "Azure DevOps no está autenticado. Siguiente paso: define ORCAX_AZURE_DEVOPS_TOKEN en este entorno (y ORCAX_AZURE_DEVOPS_API_BASE_URL para servidores autohospedados).",
+      "signInHintAzureDevOps": "Define ORCAX_AZURE_DEVOPS_TOKEN (y ORCAX_AZURE_DEVOPS_API_BASE_URL para servidores autohospedados)",
       "authRequiredCodeCommit": "Comprueba AWS CLI v2, el perfil de AWS activo y los permisos de CodeCommit en este equipo.",
       "signInHintCodeCommit": "Configura AWS CLI v2 para CodeCommit en este equipo",
       "codeCommitBranchMismatch": "la rama de CodeCommit difiere del commit local. Revisa el perfil de AWS, sube la rama y actualiza.",
@@ -35280,7 +35297,7 @@
         "origin": "Del enlace de {{who}}",
         "originAnonymous": "De un enlace compartido",
         "back": "Atrás",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "review": {
         "reviewAgain": "Revisar de nuevo",

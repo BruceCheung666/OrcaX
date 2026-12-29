@@ -252,6 +252,7 @@ export function MobileNativeChatView({
     turnJournal,
     thinking: turnIndicator?.thinking === true,
     activityText: turnIndicator?.activityText ?? null,
+    activityVerbatim: turnIndicator?.activityVerbatim,
     retry: turnIndicator?.retry ?? null,
     stopping: turnIndicator?.stopping === true,
     lineYields: chatHasPrompt,

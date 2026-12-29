@@ -3219,7 +3219,7 @@
         "retryLoad": "Yeniden dene"
       },
       "azureDevOps": {
-        "selfHostedBaseUrlHint": "Azure DevOps Server'ı kendiniz barındırıyorsanız ORCA_AZURE_DEVOPS_API_BASE_URL değişkenini de ayarlayın."
+        "selfHostedBaseUrlHint": "Azure DevOps Server'ı kendiniz barındırıyorsanız ORCAX_AZURE_DEVOPS_API_BASE_URL değişkenini de ayarlayın."
       }
     },
     "shareSkills": {
@@ -3533,7 +3533,7 @@
         "copy": "Arka plan yardımcılarını daha hızlı başlatmak ve daha az bellek kullanmak için Bun AOT (~88 MB) indirin. Uygulamak için yeniden başlatın. Electron'a dönmek için kapatın.",
         "active": "Bu oturumda etkin.",
         "toggleLabel": "Bun AOT çalışma zamanını aç/kapat",
-        "restartBanner": "Çalışma zamanı değişikliğini uygulamak için Orca'yı yeniden başlatın.",
+        "restartBanner": "Çalışma zamanı değişikliğini uygulamak için OrcaX'yı yeniden başlatın.",
         "restarting": "Yeniden başlatılıyor…",
         "restartNow": "Şimdi yeniden başlat",
         "dialog": {
@@ -6283,7 +6283,7 @@
         "f58b5c57a6": "Yeni:",
         "ec8fe71cfc": "Güncelle",
         "44324ef542": "Sürüm notları",
-        "05ad78a6d1": "Orca v{{value0}} hazır.",
+        "05ad78a6d1": "OrcaX v{{value0}} hazır.",
         "318d3b4bc7": "Güncellemeyi kapat",
         "9abc59f814": "Güncelleme Mevcut",
         "aad383aecc": "Sürüm notları",
@@ -8719,7 +8719,7 @@
           "66270286ac": "· Güvenle yeniden deneyebilirsiniz.",
           "157de228b4": "Beceriyi incele",
           "69236de8d6": "Kontrol ediliyor…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Orca beceri bağlantısı",
           "releaseNotes": "Sürüm notları:",
           "targetHeader": "Yükleme Hedefi",
@@ -25789,6 +25789,23 @@
       "movedProjectChat": {
         "text": "Bu proje {{distro}} ana makinesine taşındı, bu nedenle yeni sohbetler orada başlar.",
         "open": "Orada yeni sohbet"
+      },
+      "activity": {
+        "draftingResponse": "Yanıt hazırlanıyor",
+        "updatingPlan": "Plan güncelleniyor",
+        "thinkingThroughRequest": "İstek değerlendiriliyor",
+        "runningCommand": "Komut çalıştırılıyor",
+        "editingFiles": "Dosyalar düzenleniyor",
+        "usingExternalTool": "Harici araç kullanılıyor",
+        "reviewingToolResults": "Araç sonuçları inceleniyor",
+        "coordinating": "Başka bir ajanla iş birliği yapılıyor",
+        "searchingWeb": "Web’de arama yapılıyor",
+        "inspectingImage": "Görsel inceleniyor",
+        "generatingImage": "Görsel oluşturuluyor",
+        "reviewingChanges": "Değişiklikler inceleniyor",
+        "processingGuidance": "Çalışma alanı yönergeleri işleniyor",
+        "waiting": "Bekleniyor",
+        "waitingDuration": "{{duration}} bekleniyor"
       }
     },
     "tab": {
@@ -27737,11 +27754,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda {{command}} komutunu çalıştırın.",
       "authRequiredVariable": "{{providerName}} için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda {{variable}} değişkenini ayarlayın.",
-      "authRequiredGitea": "Gitea için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda (macOS ve Linux'ta kabuk profilinizde) ORCA_GITEA_TOKEN değişkenini ayarlayın ve Orca'yı yeniden başlatın. Ayarlar > Entegrasyonlar bölümüne yalnızca Gitea sunucu URL'nizi girin (veya ORCA_GITEA_API_BASE_URL değişkenini ayarlayın).",
+      "authRequiredGitea": "Gitea için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda (macOS ve Linux'ta kabuk profilinizde) ORCAX_GITEA_TOKEN değişkenini ayarlayın ve OrcaX'yı yeniden başlatın. Ayarlar > Entegrasyonlar bölümüne yalnızca Gitea sunucu URL'nizi girin (veya ORCAX_GITEA_API_BASE_URL değişkenini ayarlayın).",
       "authRequiredBitbucket": "Bitbucket için kimlik doğrulaması yapılmamış. Sonraki adım: Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın veya bu ortamda ORCAX_BITBUCKET_* değişkenlerini ayarlayın.",
       "signInHintCommand": "Bu ortamda {{command}} komutunu çalıştırın",
       "signInHintVariable": "Bu ortamda {{variable}} değişkenini ayarlayın",
-      "signInHintGitea": "Bu ortamda ORCA_GITEA_TOKEN değişkenini, Ayarlar > Entegrasyonlar bölümünde Gitea sunucu URL'nizi ayarlayın",
+      "signInHintGitea": "Bu ortamda ORCAX_GITEA_TOKEN değişkenini, Ayarlar > Entegrasyonlar bölümünde Gitea sunucu URL'nizi ayarlayın",
       "signInHintBitbucket": "Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın",
       "dirty": "{{reviewLabel}} oluşturmadan önce yerel değişiklikleri commit'leyin veya atın.",
       "detachedHead": "{{reviewLabel}} oluşturmadan önce bir branch'e geçin.",
@@ -27756,7 +27773,7 @@
       "baseNotOnRemote": "Temel branch remote'a gönderilmemiş. Gönderilmiş bir temel branch seçin veya önce bu branch'i gönderin.",
       "branchChanged": "{{reviewLabel}} oluşturmadan önce seçili branch'e geri dönün.",
       "branchStatusUnverified": "Branch durumu doğrulanamadı. Kaynak denetimini yenileyip tekrar deneyin.",
-      "reviewLookupUnavailable": "Bu branch için zaten bir {{reviewLabel}} olup olmadığı Orca tarafından doğrulanamadı. {{providerName}} sorgusu başarılı olduğunda yeniden deneyin.",
+      "reviewLookupUnavailable": "Bu branch için zaten bir {{reviewLabel}} olup olmadığı OrcaX tarafından doğrulanamadı. {{providerName}} sorgusu başarılı olduğunda yeniden deneyin.",
       "sameBaseBranch": "{{reviewLabel}} oluşturmadan önce farklı bir temel branch seçin.",
       "rejected": "{{reviewLabel}}, {{providerName}} tarafından reddedildi. Temel branch'i ve branch durumunu kontrol edip tekrar deneyin.",
       "repositoryNotFound": "{{providerName}} üzerinde repository bulunamadı. Kimlik bilgisinin bu repository'ye yazma erişimi olduğunu kontrol edin.",
@@ -27772,14 +27789,14 @@
         "stackGithubComOnly": "Yığındaki GitHub pull request'leri yalnızca GitHub.com'da kullanılabilir.",
         "stackSameParent": "Yığındaki bir pull request oluşturmadan önce farklı bir üst branch seçin.",
         "stackParentWithoutReview": "{{base}} üst branch'i için açık bir pull request yok. Önce bu pull request'i oluşturun.",
-        "stackParentAmbiguous": "Orca, {{base}} üst branch'i için birden fazla açık pull request buldu.",
-        "stackHeadAmbiguous": "Orca, mevcut {{head}} branch'i için birden fazla açık pull request buldu.",
+        "stackParentAmbiguous": "OrcaX, {{base}} üst branch'i için birden fazla açık pull request buldu.",
+        "stackHeadAmbiguous": "OrcaX, mevcut {{head}} branch'i için birden fazla açık pull request buldu.",
         "stackParentMultipleStacks": "Seçilen üst pull request birden fazla yığına ait.",
         "stackParentClosed": "Seçilen üst pull request kapalı bir yığına ait.",
         "stackParentNotTop": "Yeni bir katman eklemeden önce yığının en üstündeki pull request'i temel branch olarak seçin.",
         "stackConflict": "Pull request zaten farklı bir GitHub yığınına ait.",
         "stacksUnavailable": "Bu repository için GitHub pull request yığınları kullanılamıyor.",
-        "stackParentUnverified": "Orca üst pull request'i doğrulayamadı. Birazdan yeniden deneyin.",
+        "stackParentUnverified": "OrcaX üst pull request'i doğrulayamadı. Birazdan yeniden deneyin.",
         "stackExistingReviewOtherBase": "Bu branch için zaten açık bir pull request var, ancak seçilen üst branch'i hedeflemiyor.",
         "stackCreationUnconfirmed": "Pull request oluşturulmuş olabilir. Yığın kaydını tamamlamak için yeniden deneyin.",
         "stackRegistrationUnavailable": "Pull request oluşturuldu, ancak bu repository için GitHub yığınları kullanılamıyor.",
@@ -27787,8 +27804,8 @@
       },
       "baseHeadTitleRequired": "temel branch, head branch ve başlık gereklidir.",
       "baseAndTitleRequired": "temel dal ve başlık gereklidir.",
-      "authRequiredAzureDevOps": "Azure DevOps için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda ORCA_AZURE_DEVOPS_TOKEN değişkenini ayarlayın (kendi barındırdığınız sunucular için ORCA_AZURE_DEVOPS_API_BASE_URL değişkenini de ayarlayın).",
-      "signInHintAzureDevOps": "ORCA_AZURE_DEVOPS_TOKEN değişkenini ayarlayın (kendi barındırdığınız sunucular için ORCA_AZURE_DEVOPS_API_BASE_URL değişkenini de)",
+      "authRequiredAzureDevOps": "Azure DevOps için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda ORCAX_AZURE_DEVOPS_TOKEN değişkenini ayarlayın (kendi barındırdığınız sunucular için ORCAX_AZURE_DEVOPS_API_BASE_URL değişkenini de ayarlayın).",
+      "signInHintAzureDevOps": "ORCAX_AZURE_DEVOPS_TOKEN değişkenini ayarlayın (kendi barındırdığınız sunucular için ORCAX_AZURE_DEVOPS_API_BASE_URL değişkenini de)",
       "authRequiredCodeCommit": "Bu makinede AWS CLI v2, etkin AWS profili ve CodeCommit izinlerini kontrol edin.",
       "signInHintCodeCommit": "Bu makinede CodeCommit için AWS CLI v2 yapılandırın",
       "codeCommitBranchMismatch": "CodeCommit dalı yerel işleme ile eşleşmiyor. AWS profilini kontrol edin, dalı gönderin ve yenileyin.",
@@ -33382,7 +33399,7 @@
         "origin": "{{who}} tarafından paylaşılan bağlantıdan",
         "originAnonymous": "Paylaşılan bağlantıdan",
         "back": "Geri",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "signInToPublish": "Yayımlamak için oturum aç",
       "stopSharing": "Paylaşımı durdur",

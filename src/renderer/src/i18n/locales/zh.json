@@ -1705,7 +1705,9 @@
       "pushFailed": "无法保存推送服务地址。",
       "pushOff": "关闭推送",
       "pushKeyword": "推送",
-      "pushUrlKeyword": "网址"
+      "pushUrlKeyword": "网址",
+      "directDescription": "通过同一网络或 Tailscale 直连。",
+      "directKeyword": "直连"
     },
     "computerUse": {
       "teamDisabled": "你的团队已关闭“计算机控制”"
@@ -2051,7 +2053,7 @@
         "retryLoad": "重试"
       },
       "azureDevOps": {
-        "selfHostedBaseUrlHint": "如使用自托管的 Azure DevOps Server，还需设置 ORCA_AZURE_DEVOPS_API_BASE_URL"
+        "selfHostedBaseUrlHint": "如使用自托管的 Azure DevOps Server，还需设置 ORCAX_AZURE_DEVOPS_API_BASE_URL"
       }
     },
     "keepAwake": {
@@ -2377,7 +2379,7 @@
         "copy": "下载 Bun AOT（约 88 MB）以加快后台辅助进程启动并降低内存占用。重启后生效。关闭可切回 Electron。",
         "active": "已在当前会话中生效。",
         "toggleLabel": "切换 Bun AOT 运行时",
-        "restartBanner": "重启 Orca 以应用运行时更改。",
+        "restartBanner": "重启 OrcaX 以应用运行时更改。",
         "restarting": "正在重启…",
         "restartNow": "立即重启",
         "dialog": {
@@ -2492,6 +2494,18 @@
       "newChatsStartIn": "新对话启动位置",
       "newChatsStartInDescription": "“上次工作区”会打开你上次所在的位置。“新工作区”始终使用独立副本启动。",
       "lastWorkspace": "上次工作区"
+    },
+    "localDiagnostics": {
+      "description": "日志仅保存在此设备上。不会上传使用统计或诊断报告。",
+      "details": "导出最近 30 分钟内已脱敏的日志，如有最新的卡死报告，一并导出。",
+      "disabled": "当前环境已禁用本地诊断。",
+      "export": "导出诊断信息",
+      "exporting": "正在导出…",
+      "failed": "无法导出诊断信息",
+      "log": "本地诊断日志",
+      "saved": "诊断信息已保存",
+      "title": "隐私与诊断",
+      "unavailable": "此处无法使用本地诊断。"
     }
   },
   "menu": {
@@ -5113,7 +5127,7 @@
         "f58b5c57a6": "新的：",
         "ec8fe71cfc": "更新",
         "44324ef542": "发行说明",
-        "05ad78a6d1": "Orca v{{value0}} 已准备就绪",
+        "05ad78a6d1": "OrcaX v{{value0}} 已准备就绪",
         "318d3b4bc7": "关闭更新",
         "9abc59f814": "可用更新",
         "aad383aecc": "发行说明",
@@ -7659,7 +7673,7 @@
           "66270286ac": "· 可以安全重试",
           "157de228b4": "查看技能",
           "69236de8d6": "正在检查…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Orca 技能链接",
           "releaseNotes": "发行说明：",
           "targetHeader": "安装目标",
@@ -24503,6 +24517,23 @@
       "movedProjectChat": {
         "text": "此项目已移到 {{distro}} 主机，因此新聊天会在那里开始",
         "open": "在那里新建聊天"
+      },
+      "activity": {
+        "draftingResponse": "正在撰写回复",
+        "updatingPlan": "正在更新计划",
+        "thinkingThroughRequest": "正在分析请求",
+        "runningCommand": "正在运行命令",
+        "editingFiles": "正在编辑文件",
+        "usingExternalTool": "正在使用外部工具",
+        "reviewingToolResults": "正在查看工具结果",
+        "coordinating": "正在与其他智能体协作",
+        "searchingWeb": "正在搜索网页",
+        "inspectingImage": "正在查看图片",
+        "generatingImage": "正在生成图片",
+        "reviewingChanges": "正在审查更改",
+        "processingGuidance": "正在处理工作区指引",
+        "waiting": "正在等待",
+        "waitingDuration": "正在等待 {{duration}}"
       }
     },
     "tab": {
@@ -27703,7 +27734,8 @@
       "unstageByHunk": "按代码块取消暂存",
       "stageHunk": "暂存此代码块",
       "unstageHunk": "取消暂存此代码块",
-      "noHunks": "没有可单独操作的文本块。请刷新或对整个文件操作。"
+      "noHunks": "没有可单独操作的文本块。请刷新或对整个文件操作。",
+      "loadingDiff": "正在加载差异…"
     },
     "sectionAgentStarted": "已在 {{value0}} 中启动",
     "actionSaveFailed": "无法保存此操作。请在设置中重试保存",
@@ -27728,11 +27760,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} 未通过身份验证。下一步：在此环境中运行 {{command}}",
       "authRequiredVariable": "{{providerName}} 未通过身份验证。下一步：在此环境中设置 {{variable}}",
-      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中（在 macOS 和 Linux 上为 shell 配置文件）设置 ORCA_GITEA_TOKEN 并重启 Orca。在“设置 > 集成”中仅填写你的 Gitea 服务器 URL（或设置 ORCA_GITEA_API_BASE_URL）。",
+      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中（在 macOS 和 Linux 上为 shell 配置文件）设置 ORCAX_GITEA_TOKEN 并重启 OrcaX。在“设置 > 集成”中仅填写你的 Gitea 服务器 URL（或设置 ORCAX_GITEA_API_BASE_URL）。",
       "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 ORCAX_BITBUCKET_*",
       "signInHintCommand": "在此环境中运行 {{command}}",
       "signInHintVariable": "在此环境中设置 {{variable}}",
-      "signInHintGitea": "在此环境中设置 ORCA_GITEA_TOKEN，并在“设置 > 集成”中设置你的 Gitea 服务器 URL",
+      "signInHintGitea": "在此环境中设置 ORCAX_GITEA_TOKEN，并在“设置 > 集成”中设置你的 Gitea 服务器 URL",
       "signInHintBitbucket": "在“设置 > 集成”中连接 Bitbucket",
       "dirty": "请在创建 {{reviewLabel}} 之前提交或放弃本地更改",
       "detachedHead": "请在创建 {{reviewLabel}} 之前切换到某个分支",
@@ -27747,7 +27779,7 @@
       "baseNotOnRemote": "基础分支尚未推送到远程。请选择已推送的基础分支，或先推送它",
       "branchChanged": "请在创建 {{reviewLabel}} 之前切换回所选分支",
       "branchStatusUnverified": "无法验证分支状态。请刷新源代码控制后重试",
-      "reviewLookupUnavailable": "Orca 无法确认此分支是否已有 {{reviewLabel}}。请在 {{providerName}} 查询成功后重试",
+      "reviewLookupUnavailable": "OrcaX 无法确认此分支是否已有 {{reviewLabel}}。请在 {{providerName}} 查询成功后重试",
       "sameBaseBranch": "请在创建 {{reviewLabel}} 之前选择其他基础分支",
       "rejected": "{{providerName}} 拒绝了该 {{reviewLabel}}。请检查基础分支和分支状态，然后重试",
       "repositoryNotFound": "{{providerName}} 找不到该仓库。请确认凭据对该仓库具有写入权限",
@@ -27763,14 +27795,14 @@
         "stackGithubComOnly": "GitHub 堆栈中的 PR 仅在 GitHub.com 上可用",
         "stackSameParent": "创建堆栈中的 PR 前，请选择其他父分支",
         "stackParentWithoutReview": "父分支 {{base}} 没有打开的 PR。请先创建该 PR",
-        "stackParentAmbiguous": "Orca 发现父分支 {{base}} 有多个打开的 PR",
-        "stackHeadAmbiguous": "Orca 发现当前分支 {{head}} 有多个打开的 PR",
+        "stackParentAmbiguous": "OrcaX 发现父分支 {{base}} 有多个打开的 PR",
+        "stackHeadAmbiguous": "OrcaX 发现当前分支 {{head}} 有多个打开的 PR",
         "stackParentMultipleStacks": "所选父 PR 属于多个堆栈",
         "stackParentClosed": "所选父 PR 属于已关闭的堆栈",
         "stackParentNotTop": "添加新层前，请选择堆栈最顶层的 PR 作为基础分支",
         "stackConflict": "此 PR 已属于另一个 GitHub 堆栈",
         "stacksUnavailable": "此仓库不支持 GitHub 堆栈中的 PR",
-        "stackParentUnverified": "Orca 无法验证父 PR。请稍后重试",
+        "stackParentUnverified": "OrcaX 无法验证父 PR。请稍后重试",
         "stackExistingReviewOtherBase": "此分支已有打开的 PR，但其目标不是所选父分支",
         "stackCreationUnconfirmed": "PR 可能已创建成功。请重试以完成堆栈注册",
         "stackRegistrationUnavailable": "PR 已创建，但此仓库不支持 GitHub 堆栈",
@@ -27778,8 +27810,8 @@
       },
       "baseHeadTitleRequired": "必须提供基础分支、源分支和标题",
       "baseAndTitleRequired": "必须提供基础分支和标题。",
-      "authRequiredAzureDevOps": "Azure DevOps 未通过身份验证。下一步：在此环境中设置 ORCA_AZURE_DEVOPS_TOKEN（自托管服务器还需设置 ORCA_AZURE_DEVOPS_API_BASE_URL）",
-      "signInHintAzureDevOps": "设置 ORCA_AZURE_DEVOPS_TOKEN（自托管服务器还需设置 ORCA_AZURE_DEVOPS_API_BASE_URL）",
+      "authRequiredAzureDevOps": "Azure DevOps 未通过身份验证。下一步：在此环境中设置 ORCAX_AZURE_DEVOPS_TOKEN（自托管服务器还需设置 ORCAX_AZURE_DEVOPS_API_BASE_URL）",
+      "signInHintAzureDevOps": "设置 ORCAX_AZURE_DEVOPS_TOKEN（自托管服务器还需设置 ORCAX_AZURE_DEVOPS_API_BASE_URL）",
       "authRequiredCodeCommit": "请检查此主机上的 AWS CLI v2、当前 AWS 配置和 CodeCommit 权限。",
       "signInHintCodeCommit": "在此主机上为 CodeCommit 配置 AWS CLI v2",
       "codeCommitBranchMismatch": "CodeCommit 分支和本地提交不一致。请核对 AWS 配置，推送分支后刷新。",
@@ -28228,7 +28260,8 @@
     "save": "保存",
     "undo": "撤销",
     "deleteNamed": "删除“{{name}}”？",
-    "back": "后退"
+    "back": "后退",
+    "refresh": "刷新"
   },
   "fileExplorer": {
     "root": {
@@ -33597,7 +33630,7 @@
         "origin": "来自 {{who}} 的链接",
         "originAnonymous": "来自分享链接",
         "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "review": {
         "reviewAgain": "重新检查",
@@ -36018,7 +36051,11 @@
     "dontSend": "不发送",
     "includeRecentLogsRedacted": "包含近期日志（已脱敏）",
     "details": "详情",
-    "sending": "正在发送…"
+    "sending": "正在发送…",
+    "local": {
+      "description": "报告仅保存在此设备上。你可以复制详细信息和备注。",
+      "empty": "未找到近期报告。你可以复制系统信息和备注。"
+    }
   },
   "tabBar": {
     "createRow": {

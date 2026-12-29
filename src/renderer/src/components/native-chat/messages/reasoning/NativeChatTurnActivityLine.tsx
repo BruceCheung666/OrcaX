@@ -256,7 +256,7 @@ export function NativeChatTurnActivityLine({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const textsAppearing = useContext(NativeChatTextsAppearingContext)
-  const resolved = describeNativeChatActiveTurnLabel(line)
+  const resolved = describeNativeChatActiveTurnLabel(line, t)
   const retryAt = resolved.source === 'retry' ? resolved.retry.retryAt : undefined
   const remainingSeconds = useRetryCountdownSeconds(retryAt)
   const retryTooltip = resolved.source === 'retry' ? retryCause(resolved.retry, t) : undefined
@@ -280,7 +280,8 @@ export function NativeChatTurnActivityLine({
     )
   }
   const headline =
-    resolved.source === 'activity' && isNativeChatThoughtHeadline(line.thinking, resolved.text)
+    resolved.source === 'activity' &&
+    isNativeChatThoughtHeadline(line.thinking, line.activityText?.trim())
   const thinking = headline || (resolved.source === 'status' && resolved.key !== 'stopping')
   const joinsAbove =
     above?.kind === 'message' && (above.status !== undefined || above.message.role !== 'user')

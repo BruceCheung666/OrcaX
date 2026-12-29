@@ -2063,7 +2063,7 @@
         "retryLoad": "再試行"
       },
       "azureDevOps": {
-        "selfHostedBaseUrlHint": "セルフホスト版の Azure DevOps Server を使用する場合は、ORCA_AZURE_DEVOPS_API_BASE_URL も設定してください。"
+        "selfHostedBaseUrlHint": "セルフホスト版の Azure DevOps Server を使用する場合は、ORCAX_AZURE_DEVOPS_API_BASE_URL も設定してください。"
       }
     },
     "shareSkills": {
@@ -2377,7 +2377,7 @@
         "copy": "Bun AOT（約 88 MB）をダウンロードし、バックグラウンドヘルパーの起動を高速化してメモリ使用量を減らします。再起動後に適用されます。オフにすると Electron に戻ります。",
         "active": "このセッションで有効です。",
         "toggleLabel": "Bun AOT ランタイムを切り替え",
-        "restartBanner": "ランタイムの変更を適用するには Orca を再起動してください。",
+        "restartBanner": "ランタイムの変更を適用するには OrcaX を再起動してください。",
         "restarting": "再起動中…",
         "restartNow": "今すぐ再起動",
         "dialog": {
@@ -5112,7 +5112,7 @@
         "f58b5c57a6": "新機能：",
         "ec8fe71cfc": "更新",
         "44324ef542": "リリースノート",
-        "05ad78a6d1": "Orca v{{value0}} の準備ができています。",
+        "05ad78a6d1": "OrcaX v{{value0}} の準備ができています。",
         "318d3b4bc7": "更新を閉じる",
         "9abc59f814": "利用可能なアップデート",
         "aad383aecc": "リリースノート",
@@ -7630,7 +7630,7 @@
           "66270286ac": "・安全にリトライできる。",
           "157de228b4": "スキルを検査",
           "69236de8d6": "確認中…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Orca のスキルリンク",
           "releaseNotes": "リリースノート:",
           "targetHeader": "インストール対象",
@@ -18586,7 +18586,7 @@
             "4795ac2d4a": "次のように指示してみてください:",
             "53905bd076": "開発プレビュー: スキル設定ターミナルを開きます。",
             "1da82af45b": "Orca CLI の確認が必要です",
-            "ce13a742d0": "`orca` を PATH に登録しました。",
+            "ce13a742d0": "`{{value0}}` を PATH に登録しました。",
             "d1a86c7eb5": "[設定] を開いて CLI セットアップを完了します。",
             "cliInstallFailed": "Orca CLI をインストールできませんでした。",
             "splitPrPrompt": "「この PR を 2 つの <term>ワークツリー</term>に分割し、それぞれに PR を作成して。」"
@@ -24617,6 +24617,23 @@
       "movedProjectChat": {
         "text": "このプロジェクトは {{distro}} ホストに移動したため、新規チャットはそこで開始されます。",
         "open": "そこで新規チャット"
+      },
+      "activity": {
+        "draftingResponse": "返信を作成中",
+        "updatingPlan": "計画を更新中",
+        "thinkingThroughRequest": "リクエストについて検討中",
+        "runningCommand": "コマンドを実行中",
+        "editingFiles": "ファイルを編集中",
+        "usingExternalTool": "外部ツールを使用中",
+        "reviewingToolResults": "ツールの結果を確認中",
+        "coordinating": "別の Agent と連携中",
+        "searchingWeb": "ウェブを検索中",
+        "inspectingImage": "画像を確認中",
+        "generatingImage": "画像を生成中",
+        "reviewingChanges": "変更をレビュー中",
+        "processingGuidance": "ワークスペースの指示を処理中",
+        "waiting": "待機中",
+        "waitingDuration": "{{duration}} 待機中"
       }
     },
     "tab": {
@@ -27699,11 +27716,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} が認証されていません。次の手順: この環境で {{command}} を実行してください。",
       "authRequiredVariable": "{{providerName}} が認証されていません。次の手順: この環境で {{variable}} を設定してください。",
-      "authRequiredGitea": "Gitea が認証されていません。次の手順：この環境（macOS と Linux ではシェルのプロファイル）で ORCA_GITEA_TOKEN を設定し、Orca を再起動してください。「設定 > 連携」には Gitea サーバー URL のみを入力してください（または ORCA_GITEA_API_BASE_URL を設定してください）。",
+      "authRequiredGitea": "Gitea が認証されていません。次の手順：この環境（macOS と Linux ではシェルのプロファイル）で ORCAX_GITEA_TOKEN を設定し、OrcaX を再起動してください。「設定 > 連携」には Gitea サーバー URL のみを入力してください（または ORCAX_GITEA_API_BASE_URL を設定してください）。",
       "authRequiredBitbucket": "Bitbucket が認証されていません。次の手順: 設定 > 連携 で Bitbucket を接続するか、この環境で ORCAX_BITBUCKET_* を設定してください。",
       "signInHintCommand": "この環境で {{command}} を実行してください",
       "signInHintVariable": "この環境で {{variable}} を設定してください",
-      "signInHintGitea": "この環境で ORCA_GITEA_TOKEN を、「設定 > 連携」で Gitea サーバー URL を設定",
+      "signInHintGitea": "この環境で ORCAX_GITEA_TOKEN を、「設定 > 連携」で Gitea サーバー URL を設定",
       "signInHintBitbucket": "設定 > 連携 で Bitbucket を接続してください",
       "dirty": "{{reviewLabel}} を作成する前に、ローカルの変更をコミットするか破棄してください。",
       "detachedHead": "{{reviewLabel}} を作成する前に、ブランチに切り替えてください。",
@@ -27718,7 +27735,7 @@
       "baseNotOnRemote": "ベースブランチがリモートにプッシュされていません。プッシュ済みのベースを選ぶか、先にプッシュしてください。",
       "branchChanged": "{{reviewLabel}} を作成する前に、選択したブランチに切り替え直してください。",
       "branchStatusUnverified": "ブランチの状態を確認できませんでした。ソース管理を更新して、もう一度お試しください。",
-      "reviewLookupUnavailable": "このブランチに {{reviewLabel}} がすでにあるかどうかを Orca が確認できませんでした。{{providerName}} での確認が成功してから再試行してください。",
+      "reviewLookupUnavailable": "このブランチに {{reviewLabel}} がすでにあるかどうかを OrcaX が確認できませんでした。{{providerName}} での確認が成功してから再試行してください。",
       "sameBaseBranch": "{{reviewLabel}} を作成する前に、別のベースブランチを選んでください。",
       "rejected": "{{providerName}} が {{reviewLabel}} を拒否しました。ベースブランチとブランチの状態を確認してから、もう一度お試しください。",
       "repositoryNotFound": "{{providerName}} がリポジトリを見つけられませんでした。認証情報にリポジトリへの書き込み権限があることを確認してください。",
@@ -27734,14 +27751,14 @@
         "stackGithubComOnly": "GitHub のスタックされた PR は GitHub.com でのみ利用できます。",
         "stackSameParent": "スタックされた PR を作成する前に、別の親ブランチを選択してください。",
         "stackParentWithoutReview": "親ブランチ {{base}} にオープンな PR がありません。先にその PR を作成してください。",
-        "stackParentAmbiguous": "Orca が親ブランチ {{base}} のオープンな PR を複数検出しました。",
-        "stackHeadAmbiguous": "Orca が現在のブランチ {{head}} のオープンな PR を複数検出しました。",
+        "stackParentAmbiguous": "OrcaX が親ブランチ {{base}} のオープンな PR を複数検出しました。",
+        "stackHeadAmbiguous": "OrcaX が現在のブランチ {{head}} のオープンな PR を複数検出しました。",
         "stackParentMultipleStacks": "選択した親 PR は複数のスタックに属しています。",
         "stackParentClosed": "選択した親 PR はクローズ済みのスタックに属しています。",
         "stackParentNotTop": "別のレイヤーを追加する前に、スタック最上位の PR をベースブランチとして選択してください。",
         "stackConflict": "この PR はすでに別の GitHub スタックに属しています。",
         "stacksUnavailable": "このリポジトリでは GitHub のスタックされた PR を利用できません。",
-        "stackParentUnverified": "Orca は親 PR を確認できませんでした。しばらくしてから再試行してください。",
+        "stackParentUnverified": "OrcaX は親 PR を確認できませんでした。しばらくしてから再試行してください。",
         "stackExistingReviewOtherBase": "このブランチにはすでにオープンな PR がありますが、選択した親ブランチを対象にしていません。",
         "stackCreationUnconfirmed": "PR の作成が完了している可能性があります。再試行してスタックへの登録を完了してください。",
         "stackRegistrationUnavailable": "PR は作成されましたが、このリポジトリでは GitHub スタックを利用できません。",
@@ -27749,8 +27766,8 @@
       },
       "baseHeadTitleRequired": "ベースブランチ、ヘッドブランチ、タイトルは必須です。",
       "baseAndTitleRequired": "ベースブランチとタイトルは必須です。",
-      "authRequiredAzureDevOps": "Azure DevOps が認証されていません。次の手順: この環境で ORCA_AZURE_DEVOPS_TOKEN を設定してください（セルフホストのサーバーでは ORCA_AZURE_DEVOPS_API_BASE_URL も設定してください）。",
-      "signInHintAzureDevOps": "ORCA_AZURE_DEVOPS_TOKEN を設定してください（セルフホストのサーバーでは ORCA_AZURE_DEVOPS_API_BASE_URL も設定）",
+      "authRequiredAzureDevOps": "Azure DevOps が認証されていません。次の手順: この環境で ORCAX_AZURE_DEVOPS_TOKEN を設定してください（セルフホストのサーバーでは ORCAX_AZURE_DEVOPS_API_BASE_URL も設定してください）。",
+      "signInHintAzureDevOps": "ORCAX_AZURE_DEVOPS_TOKEN を設定してください（セルフホストのサーバーでは ORCAX_AZURE_DEVOPS_API_BASE_URL も設定）",
       "authRequiredCodeCommit": "このホストの AWS CLI v2、使用中の AWS プロファイル、CodeCommit の権限を確認してください。",
       "signInHintCodeCommit": "このホストで CodeCommit 用に AWS CLI v2 を設定してください",
       "codeCommitBranchMismatch": "CodeCommit のブランチがローカルのコミットと一致しません。AWS プロファイルを確認し、ブランチをプッシュしてから更新してください。",
@@ -34693,7 +34710,7 @@
         "origin": "{{who}} のリンクから",
         "originAnonymous": "共有リンクから",
         "back": "戻る",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "review": {
         "reviewAgain": "再確認",

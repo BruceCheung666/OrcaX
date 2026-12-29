@@ -3429,7 +3429,7 @@
         "retryLoad": "Повторить"
       },
       "azureDevOps": {
-        "selfHostedBaseUrlHint": "Для локального Azure DevOps Server также задайте ORCA_AZURE_DEVOPS_API_BASE_URL."
+        "selfHostedBaseUrlHint": "Для локального Azure DevOps Server также задайте ORCAX_AZURE_DEVOPS_API_BASE_URL."
       }
     },
     "deleteAccount": {
@@ -3725,7 +3725,7 @@
         "copy": "Скачайте Bun AOT (~88 МБ) для ускорения запуска фоновых процессов и снижения расхода памяти. Для применения перезапустите Orca. Выключите, чтобы вернуться к Electron.",
         "active": "Активна в этой сессии.",
         "toggleLabel": "Переключить среду выполнения Bun AOT",
-        "restartBanner": "Перезапустите Orca, чтобы применить изменение среды выполнения.",
+        "restartBanner": "Перезапустите OrcaX, чтобы применить изменение среды выполнения.",
         "restarting": "Перезапуск…",
         "restartNow": "Перезапустить сейчас",
         "dialog": {
@@ -6553,7 +6553,7 @@
         "f58b5c57a6": "Новое:",
         "ec8fe71cfc": "Обновить",
         "44324ef542": "Описание выпуска",
-        "05ad78a6d1": "Orca v{{value0}} готова.",
+        "05ad78a6d1": "OrcaX v{{value0}} готова.",
         "318d3b4bc7": "Скрыть обновление",
         "9abc59f814": "Доступно обновление",
         "aad383aecc": "Описание выпуска",
@@ -9097,7 +9097,7 @@
           "66270286ac": "· Можно безопасно повторить попытку.",
           "157de228b4": "Просмотреть навык",
           "69236de8d6": "Проверка…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Ссылка на навык Orca",
           "releaseNotes": "Примечания к выпуску:",
           "targetHeader": "Место установки",
@@ -26697,6 +26697,23 @@
       "movedProjectChat": {
         "text": "Этот проект перенесён на хост {{distro}}, поэтому новые чаты начинаются там.",
         "open": "Новый чат там"
+      },
+      "activity": {
+        "draftingResponse": "Подготовка ответа",
+        "updatingPlan": "Обновление плана",
+        "thinkingThroughRequest": "Обдумывание запроса",
+        "runningCommand": "Выполнение команды",
+        "editingFiles": "Редактирование файлов",
+        "usingExternalTool": "Использование внешнего инструмента",
+        "reviewingToolResults": "Проверка результатов работы инструмента",
+        "coordinating": "Координация с другим агентом",
+        "searchingWeb": "Поиск в интернете",
+        "inspectingImage": "Анализ изображения",
+        "generatingImage": "Генерация изображения",
+        "reviewingChanges": "Проверка изменений",
+        "processingGuidance": "Обработка инструкций рабочего пространства",
+        "waiting": "Ожидание",
+        "waitingDuration": "Ожидание {{duration}}"
       }
     },
     "tab": {
@@ -28721,11 +28738,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "Вход в {{providerName}} не выполнен. Следующий шаг: выполните {{command}} в этом окружении.",
       "authRequiredVariable": "Вход в {{providerName}} не выполнен. Следующий шаг: задайте {{variable}} в этом окружении.",
-      "authRequiredGitea": "Вход в Gitea не выполнен. Укажите ORCA_GITEA_TOKEN в этой среде (в macOS и Linux — в профиле оболочки) и перезапустите Orca. В разделе «Настройки» → «Интеграции» задайте только URL сервера Gitea (или укажите ORCA_GITEA_API_BASE_URL).",
+      "authRequiredGitea": "Вход в Gitea не выполнен. Укажите ORCAX_GITEA_TOKEN в этой среде (в macOS и Linux — в профиле оболочки) и перезапустите OrcaX. В разделе «Настройки» → «Интеграции» задайте только URL сервера Gitea (или укажите ORCAX_GITEA_API_BASE_URL).",
       "authRequiredBitbucket": "Вход в Bitbucket не выполнен. Следующий шаг: подключите Bitbucket в разделе «Настройки > Интеграции» или задайте ORCAX_BITBUCKET_* в этом окружении.",
       "signInHintCommand": "Выполните {{command}} в этом окружении",
       "signInHintVariable": "Задайте {{variable}} в этом окружении",
-      "signInHintGitea": "Укажите ORCA_GITEA_TOKEN в этой среде, а URL сервера Gitea — в разделе «Настройки» › «Интеграции»",
+      "signInHintGitea": "Укажите ORCAX_GITEA_TOKEN в этой среде, а URL сервера Gitea — в разделе «Настройки» › «Интеграции»",
       "signInHintBitbucket": "Подключите Bitbucket в разделе «Настройки > Интеграции»",
       "dirty": "создайте коммит с локальными изменениями или отмените их, прежде чем создать {{reviewLabel}}.",
       "detachedHead": "переключитесь на ветку, прежде чем создать {{reviewLabel}}.",
@@ -28740,7 +28757,7 @@
       "baseNotOnRemote": "базовая ветка ещё не отправлена в удалённый репозиторий. Выберите отправленную базовую ветку или сначала отправьте эту.",
       "branchChanged": "вернитесь на выбранную ветку, прежде чем создать {{reviewLabel}}.",
       "branchStatusUnverified": "не удалось проверить состояние ветки. Обновите данные управления версиями и повторите попытку.",
-      "reviewLookupUnavailable": "Orca не удалось подтвердить, существует ли уже {{reviewLabel}} для этой ветки. Повторите попытку, когда запрос к {{providerName}} выполнится успешно.",
+      "reviewLookupUnavailable": "OrcaX не удалось подтвердить, существует ли уже {{reviewLabel}} для этой ветки. Повторите попытку, когда запрос к {{providerName}} выполнится успешно.",
       "sameBaseBranch": "выберите другую базовую ветку, прежде чем создать {{reviewLabel}}.",
       "rejected": "{{providerName}} отклонил {{reviewLabel}}. Проверьте базовую ветку и состояние текущей ветки, затем повторите попытку.",
       "repositoryNotFound": "{{providerName}} не удалось найти репозиторий. Убедитесь, что используемые учётные данные предоставляют доступ к нему на запись.",
@@ -28756,14 +28773,14 @@
         "stackGithubComOnly": "Пул-реквесты в стеках GitHub доступны только на GitHub.com.",
         "stackSameParent": "Выберите другую родительскую ветку перед созданием пул-реквеста в стеке.",
         "stackParentWithoutReview": "У родительской ветки {{base}} нет открытого пул-реквеста. Сначала создайте этот пул-реквест.",
-        "stackParentAmbiguous": "Orca обнаружила несколько открытых пул-реквестов для родительской ветки {{base}}.",
-        "stackHeadAmbiguous": "Orca обнаружила несколько открытых пул-реквестов для текущей ветки {{head}}.",
+        "stackParentAmbiguous": "OrcaX обнаружила несколько открытых пул-реквестов для родительской ветки {{base}}.",
+        "stackHeadAmbiguous": "OrcaX обнаружила несколько открытых пул-реквестов для текущей ветки {{head}}.",
         "stackParentMultipleStacks": "Выбранный родительский пул-реквест входит в несколько стеков.",
         "stackParentClosed": "Выбранный родительский пул-реквест входит в закрытый стек.",
         "stackParentNotTop": "Перед добавлением ещё одного уровня выберите верхний пул-реквест стека в качестве базовой ветки.",
         "stackConflict": "Пул-реквест уже входит в другой стек GitHub.",
         "stacksUnavailable": "Пул-реквесты в стеках GitHub недоступны для этого репозитория.",
-        "stackParentUnverified": "Orca не удалось проверить родительский пул-реквест. Повторите попытку чуть позже.",
+        "stackParentUnverified": "OrcaX не удалось проверить родительский пул-реквест. Повторите попытку чуть позже.",
         "stackExistingReviewOtherBase": "Для этой ветки уже есть открытый пул-реквест, но он нацелен не на выбранную родительскую ветку.",
         "stackCreationUnconfirmed": "Возможно, пул-реквест уже создан. Повторите попытку, чтобы завершить регистрацию в стеке.",
         "stackRegistrationUnavailable": "Пул-реквест создан, но стеки GitHub недоступны для этого репозитория.",
@@ -28771,8 +28788,8 @@
       },
       "baseHeadTitleRequired": "обязательны базовая ветка, исходная ветка и заголовок.",
       "baseAndTitleRequired": "необходимо указать базовую ветку и заголовок.",
-      "authRequiredAzureDevOps": "Azure DevOps не авторизован. Следующий шаг: задайте ORCA_AZURE_DEVOPS_TOKEN в этом окружении (и ORCA_AZURE_DEVOPS_API_BASE_URL для локальных серверов).",
-      "signInHintAzureDevOps": "Задайте ORCA_AZURE_DEVOPS_TOKEN (и ORCA_AZURE_DEVOPS_API_BASE_URL для локальных серверов)",
+      "authRequiredAzureDevOps": "Azure DevOps не авторизован. Следующий шаг: задайте ORCAX_AZURE_DEVOPS_TOKEN в этом окружении (и ORCAX_AZURE_DEVOPS_API_BASE_URL для локальных серверов).",
+      "signInHintAzureDevOps": "Задайте ORCAX_AZURE_DEVOPS_TOKEN (и ORCAX_AZURE_DEVOPS_API_BASE_URL для локальных серверов)",
       "authRequiredCodeCommit": "Проверьте AWS CLI v2, активный профиль AWS и права доступа к CodeCommit на этом хосте.",
       "signInHintCodeCommit": "Настройте AWS CLI v2 для CodeCommit на этом хосте",
       "codeCommitBranchMismatch": "ветка CodeCommit не совпадает с локальным коммитом. Проверьте профиль AWS, отправьте ветку и обновите данные.",
@@ -35300,7 +35317,7 @@
         "origin": "По ссылке от {{who}}",
         "originAnonymous": "По общей ссылке",
         "back": "Назад",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "signInToPublish": "Войти для публикации",
       "lines": "Строк: {{count}}",

@@ -2668,7 +2668,9 @@
       "pushFailed": "無法儲存推播服務網址。",
       "pushOff": "關閉推播",
       "pushKeyword": "推播",
-      "pushUrlKeyword": "網址"
+      "pushUrlKeyword": "網址",
+      "directDescription": "透過同一網路或 Tailscale 直接連線。",
+      "directKeyword": "直接連線"
     },
     "computerUse": {
       "teamDisabled": "你的團隊已關閉電腦控制。"
@@ -3218,7 +3220,7 @@
         "retryLoad": "重試"
       },
       "azureDevOps": {
-        "selfHostedBaseUrlHint": "若使用自行架設的 Azure DevOps Server，還需設定 ORCA_AZURE_DEVOPS_API_BASE_URL。"
+        "selfHostedBaseUrlHint": "若使用自行架設的 Azure DevOps Server，還需設定 ORCAX_AZURE_DEVOPS_API_BASE_URL。"
       }
     },
     "shareSkills": {
@@ -3532,7 +3534,7 @@
         "copy": "下載 Bun AOT（約 88 MB），加快背景輔助程式啟動並減少記憶體用量。重新啟動後生效。關閉可切回 Electron。",
         "active": "已在目前工作階段啟用。",
         "toggleLabel": "切換 Bun AOT 執行環境",
-        "restartBanner": "重新啟動 Orca 以套用執行環境變更。",
+        "restartBanner": "重新啟動 OrcaX 以套用執行環境變更。",
         "restarting": "正在重新啟動…",
         "restartNow": "立即重新啟動",
         "dialog": {
@@ -3647,6 +3649,18 @@
       "newChatsStartIn": "新聊天啟動位置",
       "newChatsStartInDescription": "「上次的工作區」會開啟你上次所在的位置。「新工作區」一律使用自己的複本啟動。",
       "lastWorkspace": "上次的工作區"
+    },
+    "localDiagnostics": {
+      "description": "記錄只會保留在這部裝置上。不會上傳使用統計或診斷報告。",
+      "details": "匯出最近 30 分鐘內已去除敏感資訊的記錄，並一併匯出最新的當機報告（如有）。",
+      "disabled": "目前環境已停用本機診斷。",
+      "export": "匯出診斷資訊",
+      "exporting": "正在匯出…",
+      "failed": "無法匯出診斷資訊",
+      "log": "本機診斷記錄",
+      "saved": "已儲存診斷資訊",
+      "title": "隱私權與診斷",
+      "unavailable": "此處無法使用本機診斷。"
     }
   },
   "menu": {
@@ -6282,7 +6296,7 @@
         "f58b5c57a6": "新的：",
         "ec8fe71cfc": "更新",
         "44324ef542": "發行說明",
-        "05ad78a6d1": "Orca v{{value0}} 已準備就緒。",
+        "05ad78a6d1": "OrcaX v{{value0}} 已準備就緒。",
         "318d3b4bc7": "關閉更新",
         "9abc59f814": "可用更新",
         "aad383aecc": "發行說明",
@@ -8718,7 +8732,7 @@
           "66270286ac": "· 你可以安全地重試。",
           "157de228b4": "檢驗技能",
           "69236de8d6": "檢查中…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Orca 技能連結",
           "releaseNotes": "發行說明：",
           "targetHeader": "安裝目標",
@@ -25789,6 +25803,23 @@
       },
       "groupMember": {
         "sendInRoom": "請在群組聊天中傳送訊息。"
+      },
+      "activity": {
+        "draftingResponse": "正在撰寫回覆",
+        "updatingPlan": "正在更新計畫",
+        "thinkingThroughRequest": "正在分析請求",
+        "runningCommand": "正在執行命令",
+        "editingFiles": "正在編輯檔案",
+        "usingExternalTool": "正在使用外部工具",
+        "reviewingToolResults": "正在查看工具結果",
+        "coordinating": "正在與其他代理程式協作",
+        "searchingWeb": "正在搜尋網頁",
+        "inspectingImage": "正在查看圖片",
+        "generatingImage": "正在產生圖片",
+        "reviewingChanges": "正在審查變更",
+        "processingGuidance": "正在處理工作區指引",
+        "waiting": "正在等待",
+        "waitingDuration": "正在等待 {{duration}}"
       }
     },
     "tab": {
@@ -27720,7 +27751,8 @@
       "unstageByHunk": "按區塊取消暫存",
       "stageHunk": "暫存此區塊",
       "unstageHunk": "取消暫存此區塊",
-      "noHunks": "沒有可用的文字區塊。請重新整理或對整個檔案操作。"
+      "noHunks": "沒有可用的文字區塊。請重新整理或對整個檔案操作。",
+      "loadingDiff": "正在載入差異…"
     },
     "sectionAgentStarted": "已在 {{value0}} 中啟動",
     "actionSaveFailed": "無法儲存此動作。請在「設定」中再試著儲存。",
@@ -27762,7 +27794,7 @@
       "baseNotOnRemote": "基底分支尚未推送至遠端。請選擇已推送的基底分支，或先推送此基底分支。",
       "branchChanged": "請先切換回所選分支，再建立 {{reviewLabel}}。",
       "branchStatusUnverified": "無法確認分支狀態。請重新整理原始碼控制後再試一次。",
-      "reviewLookupUnavailable": "Orca 無法確認此分支是否已有 {{reviewLabel}}。請待 {{providerName}} 查詢成功後再試一次。",
+      "reviewLookupUnavailable": "OrcaX 無法確認此分支是否已有 {{reviewLabel}}。請待 {{providerName}} 查詢成功後再試一次。",
       "sameBaseBranch": "請先選擇其他基底分支，再建立 {{reviewLabel}}。",
       "rejected": "{{providerName}} 拒絕了此 {{reviewLabel}}。請檢查基底分支和分支狀態後再試一次。",
       "repositoryNotFound": "{{providerName}} 找不到此存放庫。請確認憑證具有此存放庫的寫入權限。",
@@ -27778,25 +27810,25 @@
         "stackGithubComOnly": "GitHub 堆疊中的 PR 只能在 GitHub.com 上使用。",
         "stackSameParent": "建立堆疊中的 PR 前，請選擇其他父分支。",
         "stackParentWithoutReview": "父分支 {{base}} 沒有開啟中的 PR。請先建立該 PR。",
-        "stackParentAmbiguous": "Orca 發現父分支 {{base}} 有多個開啟中的 PR。",
-        "stackHeadAmbiguous": "Orca 發現目前分支 {{head}} 有多個開啟中的 PR。",
+        "stackParentAmbiguous": "OrcaX 發現父分支 {{base}} 有多個開啟中的 PR。",
+        "stackHeadAmbiguous": "OrcaX 發現目前分支 {{head}} 有多個開啟中的 PR。",
         "stackParentMultipleStacks": "所選的父 PR 屬於多個堆疊。",
         "stackParentClosed": "所選的父 PR 屬於已關閉的堆疊。",
         "stackParentNotTop": "新增另一層前，請選擇堆疊最上層的 PR 作為基礎分支。",
         "stackConflict": "此 PR 已屬於另一個 GitHub 堆疊。",
         "stacksUnavailable": "此存放庫無法使用 GitHub 堆疊中的 PR。",
-        "stackParentUnverified": "Orca 無法驗證父 PR。請稍後重試。",
+        "stackParentUnverified": "OrcaX 無法驗證父 PR。請稍後重試。",
         "stackExistingReviewOtherBase": "此分支已有開啟中的 PR，但目標不是所選的父分支。",
         "stackCreationUnconfirmed": "PR 可能已建立完成。請重試以完成堆疊註冊。",
         "stackRegistrationUnavailable": "PR 已建立，但此存放庫無法使用 GitHub 堆疊。",
         "stackRegistrationFailed": "PR 已建立，但 GitHub 無法將其加入堆疊。請重試以完成堆疊註冊。"
       },
       "baseHeadTitleRequired": "必須提供基底分支、來源分支和標題。",
-      "authRequiredGitea": "Gitea 尚未通過身分驗證。下一步：在此環境中（在 macOS 與 Linux 上為 shell 設定檔）設定 ORCA_GITEA_TOKEN，並重新啟動 Orca。在「設定 > 整合」中僅輸入你的 Gitea 伺服器 URL（或設定 ORCA_GITEA_API_BASE_URL）。",
-      "signInHintGitea": "在此環境中設定 ORCA_GITEA_TOKEN，並在「設定 > 整合」中設定你的 Gitea 伺服器 URL",
+      "authRequiredGitea": "Gitea 尚未通過身分驗證。下一步：在此環境中（在 macOS 與 Linux 上為 shell 設定檔）設定 ORCAX_GITEA_TOKEN，並重新啟動 OrcaX。在「設定 > 整合」中僅輸入你的 Gitea 伺服器 URL（或設定 ORCAX_GITEA_API_BASE_URL）。",
+      "signInHintGitea": "在此環境中設定 ORCAX_GITEA_TOKEN，並在「設定 > 整合」中設定你的 Gitea 伺服器 URL",
       "baseAndTitleRequired": "必須提供基底分支和標題。",
-      "authRequiredAzureDevOps": "Azure DevOps 尚未通過身分驗證。下一步：在此環境中設定 ORCA_AZURE_DEVOPS_TOKEN（自行架設的伺服器還需設定 ORCA_AZURE_DEVOPS_API_BASE_URL）。",
-      "signInHintAzureDevOps": "設定 ORCA_AZURE_DEVOPS_TOKEN（自行架設的伺服器還需設定 ORCA_AZURE_DEVOPS_API_BASE_URL）",
+      "authRequiredAzureDevOps": "Azure DevOps 尚未通過身分驗證。下一步：在此環境中設定 ORCAX_AZURE_DEVOPS_TOKEN（自行架設的伺服器還需設定 ORCAX_AZURE_DEVOPS_API_BASE_URL）。",
+      "signInHintAzureDevOps": "設定 ORCAX_AZURE_DEVOPS_TOKEN（自行架設的伺服器還需設定 ORCAX_AZURE_DEVOPS_API_BASE_URL）",
       "authRequiredCodeCommit": "請檢查此主機上的 AWS CLI v2、目前的 AWS 設定檔與 CodeCommit 權限。",
       "signInHintCodeCommit": "在此主機上為 CodeCommit 設定 AWS CLI v2",
       "codeCommitBranchMismatch": "CodeCommit 分支與本機提交不一致。請檢查 AWS 設定檔，推送分支後重新整理。",
@@ -28291,7 +28323,8 @@
     "save": "儲存",
     "undo": "復原",
     "deleteNamed": "要刪除「{{name}}」嗎？",
-    "back": "返回"
+    "back": "返回",
+    "refresh": "重新整理"
   },
   "terminal": {
     "codexRestart": {
@@ -34522,7 +34555,7 @@
         "origin": "來自 {{who}} 的連結",
         "originAnonymous": "來自共用連結",
         "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "review": {
         "reviewAgain": "重新檢查",
@@ -36018,7 +36051,11 @@
     "copyDetails": "複製詳情",
     "dontSend": "不要傳送",
     "sending": "正在傳送…",
-    "sendReport": "傳送報告"
+    "sendReport": "傳送報告",
+    "local": {
+      "description": "報告只會保留在這部裝置上。你可以複製詳細資訊和備註。",
+      "empty": "找不到近期報告。你可以複製系統資訊和備註。"
+    }
   },
   "tabBar": {
     "createRow": {

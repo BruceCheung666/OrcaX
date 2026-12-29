@@ -2215,10 +2215,8 @@
     "protocolBlockScreen": {
       "backToHosts": "返回主機清單",
       "getVersion": "取得 Orca {{version}}",
-      "mobileTooOldAppStore": "此主機需要較新版本的 Orca Mobile。請從 App Store 更新 Orca Mobile，再重新連線至此主機。",
       "mobileTooOldGooglePlay": "此主機需要較新版本的 Orca Mobile。請從 Google Play 更新 Orca Mobile，再重新連線至此主機。",
       "mobileTooOldGitHubReleases": "此主機需要較新版本的 Orca Mobile。請從 GitHub Releases 更新 Orca Mobile，再重新連線至此主機。",
-      "openAppStore": "開啟 App Store",
       "openGooglePlay": "開啟 Google Play",
       "openGitHubReleases": "開啟 GitHub Releases",
       "refreshRecoveryNote": "如果仍顯示此訊息，請移除此主機並重新配對。",
@@ -2227,7 +2225,6 @@
       "refreshWorkspaceTitle": "重新整理行動版工作區",
       "updateMobileTitle": "更新 Orca Mobile",
       "updateRecoveryNote": "已經更新了嗎？請返回「主機」並重新整理連線。如果仍顯示此訊息，請移除此主機並重新配對。",
-      "workspaceNeedsUpdateAppStore": "此主機的行動版工作區需要較新版本的 Orca Mobile。請從 App Store 更新 Orca Mobile，再重新連線至此主機。",
       "workspaceNeedsUpdateGooglePlay": "此主機的行動版工作區需要較新版本的 Orca Mobile。請從 Google Play 更新 Orca Mobile，再重新連線至此主機。",
       "workspaceNeedsUpdateGitHubReleases": "此主機的行動版工作區需要較新版本的 Orca Mobile。請從 GitHub Releases 更新 Orca Mobile，再重新連線至此主機。"
     },
@@ -2636,6 +2633,23 @@
       },
       "usageLimitActions": {
         "statusUnknown": "重設時間未知。"
+      },
+      "activity": {
+        "draftingResponse": "正在撰寫回覆",
+        "updatingPlan": "正在更新計畫",
+        "thinkingThroughRequest": "正在分析請求",
+        "runningCommand": "正在執行命令",
+        "editingFiles": "正在編輯檔案",
+        "usingExternalTool": "正在使用外部工具",
+        "reviewingToolResults": "正在查看工具結果",
+        "coordinating": "正在與其他代理程式協作",
+        "searchingWeb": "正在搜尋網頁",
+        "inspectingImage": "正在查看圖片",
+        "generatingImage": "正在產生圖片",
+        "reviewingChanges": "正在審查變更",
+        "processingGuidance": "正在處理工作區指引",
+        "waiting": "正在等待",
+        "waitingDuration": "正在等待 {{duration}}"
       }
     },
     "hostOfflineBanner": {
@@ -5187,11 +5201,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "無法開啟連結，請再試一次。",
-      "socialProfile": "Orca 的 X 帳號",
       "sourceCode": "Orca 原始碼",
       "tagline": "助開發者發揮 100 倍效率的開源代理程式 IDE",
-      "title": "關於",
-      "website": "Orca 網站"
+      "title": "關於"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "無法檢查",
@@ -5291,8 +5303,8 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "無法載入通知傳送設定。請重新開啟此畫面再試一次。",
       "saveFailed": "無法儲存通知傳送設定，請再試一次。",
-      "updateDesktopHint": "請配對已更新 Orca 的主機，即可在此手機上接收通知。",
-      "needsNewerOrca": "在此手機上接收通知需要更新的版本。"
+      "updateDesktopHint": "連線至已設定自架閘道的桌面端，即可接收原生推播通知。",
+      "needsNewerOrca": "原生推播需要較新的桌面版。"
     },
     "notificationDisplayTest": {
       "accepted": "推播閘道已接受請求。請查看是否收到通知。",
@@ -10598,7 +10610,6 @@
     "modified": "未暫存",
     "noDiff": "沒有可用的文字預覽",
     "retry": "重試",
-    "summary": "{{repos}} 個存放庫 · {{files}} 項變更",
     "unavailable": "沒有可用的簽出目錄",
     "clean": "沒有變更"
   },
@@ -10707,7 +10718,10 @@
       "screen": "讓這個畫面出錯",
       "app": "讓應用程式當機",
       "native": "讓原生程式碼當機"
-    }
+    },
+    "localCopied": "已複製報告",
+    "localCopyError": "無法複製報告",
+    "localReview": "複製前請先檢查報告。報告只會保留在這部裝置上。"
   },
   "account": {
     "title": "帳戶",
