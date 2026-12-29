@@ -122,13 +122,29 @@ function findDispatchForAssignee(
 }
 
 export class DispatchLookupStore extends OrchestrationStore {
+  private hasDispatch(sql: string, ...params: string[]): boolean {
+    return this.db.prepare(sql).get(...params) !== undefined
+  }
+
   hasRecordedStructuredWorkerSession(session: string, process: string): boolean {
-    return Boolean(
-      this.db
-        .prepare(`SELECT 1 FROM dispatch_contexts
-    WHERE assignee_orca_session_id = ? AND process_incarnation = ? LIMIT 1`)
-        .get(session, process)
+    return this.hasDispatch(
+      `SELECT 1 FROM dispatch_contexts
+       WHERE assignee_orca_session_id = ? AND process_incarnation = ? LIMIT 1`,
+      session,
+      process
     )
+  }
+
+  /** Read the latest assignment across handles, pane keys and structured sessions, including settled rows. */
+  latestAssigneeRunId(subject: string, session: string): string | undefined {
+    const row = this.db
+      .prepare(
+        `SELECT run_id FROM dispatch_contexts
+       WHERE assignee_handle = ?1 OR assignee_pane_key = ?1 OR assignee_orca_session_id = ?2
+       ORDER BY rowid DESC LIMIT 1`
+      )
+      .get(subject, session)
+    return typeof row?.run_id === 'string' ? row.run_id : undefined
   }
 
   /** Each session's latest Dispatch, unless it is still active; one index seek per session. */
@@ -154,8 +170,9 @@ export class DispatchLookupStore extends OrchestrationStore {
   /** Cache emptiness to skip per-terminal queries; inserts set true and resets invalidate it. */
   hasAnyDispatchContexts(): boolean {
     if (this.orchestration.hasAnyDispatchContextsCache === undefined) {
-      const row = this.db.prepare('SELECT 1 FROM dispatch_contexts LIMIT 1').get()
-      this.orchestration.hasAnyDispatchContextsCache = row !== undefined
+      this.orchestration.hasAnyDispatchContextsCache = this.hasDispatch(
+        'SELECT 1 FROM dispatch_contexts LIMIT 1'
+      )
     }
     return this.orchestration.hasAnyDispatchContextsCache
   }
@@ -219,13 +236,10 @@ export class DispatchLookupStore extends OrchestrationStore {
 
   /** Helpers this Dispatch started that have not settled; their reports wake their creator. */
   hasOpenHelperDispatch(dispatchId: string): boolean {
-    return (
-      this.db
-        .prepare(
-          `SELECT 1 FROM dispatch_contexts
-         WHERE creator_dispatch_id = ? AND status IN ('pending', 'dispatched') LIMIT 1`
-        )
-        .get(dispatchId) !== undefined
+    return this.hasDispatch(
+      `SELECT 1 FROM dispatch_contexts
+       WHERE creator_dispatch_id = ? AND status IN ('pending', 'dispatched') LIMIT 1`,
+      dispatchId
     )
   }
 

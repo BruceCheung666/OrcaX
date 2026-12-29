@@ -1206,7 +1206,7 @@
 2 src/main/runtime/orchestration/federation/remote-owned/remote-owned-calls.ts
 2 src/main/runtime/orchestration/federation/remote-owned/remote-owned-item-mail.ts
 3 src/main/runtime/orchestration/federation/remote-owned/remote-owned-reads.ts
-27 src/main/runtime/orchestration/federation/remote-owned/remote-owned-route.ts
+25 src/main/runtime/orchestration/federation/remote-owned/remote-owned-route.ts
 9 src/main/runtime/orchestration/federation/remote-owned/remote-owned-start.ts
 6 src/main/runtime/orchestration/federation/remote-owned/remote-owned-stop.ts
 8 src/main/runtime/orchestration/federation/remote-owned/remote-stop-proof-settlement.ts # one lifecycle transaction reconciling a remote dispatch's proven terminal state and interruption Task half on workerStop, around orchestration DB writes that were already synchronous
@@ -1224,10 +1224,8 @@
 4 src/main/runtime/orchestration/legacy-remote/federated-dispatch-observation-fence.ts
 4 src/main/runtime/orchestration/legacy-remote/federated-worker-release-host.ts
 3 src/main/runtime/orchestration/legacy-remote/federated-worker-stop-host.ts
-7 src/main/runtime/orchestration/legacy-remote/federation-control.ts
 1 src/main/runtime/orchestration/legacy-remote/federation-relay-enqueue.ts # its own transaction became savepoint-aware so a worker report and its record commit together; no new statements
-3 src/main/runtime/orchestration/legacy-remote/federation-relay.ts
-2 src/main/runtime/orchestration/legacy-remote/federation.ts
+1 src/main/runtime/orchestration/legacy-remote/federation.ts
 4 src/main/runtime/orchestration/legacy-remote/remote-attachment-proven-exit-release.ts
 2 src/main/runtime/orchestration/legacy-remote/remote-dispatch-attachment-create.ts
 2 src/main/runtime/orchestration/legacy-remote/remote-dispatch-attachment-release.ts
@@ -1338,16 +1336,13 @@
 1 src/main/runtime/rpc/methods/mcp-servers/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 2 src/main/runtime/rpc/methods/mcp-servers/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/runtime/rpc/methods/orcad/orcad-migration.ts
-4 src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts
-4 src/main/runtime/rpc/methods/orchestration/access/peer-run-access.ts
-7 src/main/runtime/rpc/methods/orchestration/caller-show.ts
-3 src/main/runtime/rpc/methods/orchestration/crew-methods.ts
-6 src/main/runtime/rpc/methods/orchestration/federation/peer-mail-methods.ts
-2 src/main/runtime/rpc/methods/orchestration/federation/peer-mail-return-method.ts
-3 src/main/runtime/rpc/methods/orchestration/federation/peer-run-methods.ts
-5 src/main/runtime/rpc/methods/orchestration/gates/gates.ts
+2 src/main/runtime/rpc/methods/orchestration/caller-show.ts
+1 src/main/runtime/rpc/methods/orchestration/crew-methods.ts
+3 src/main/runtime/rpc/methods/orchestration/federation/peer-mail-methods.ts
+1 src/main/runtime/rpc/methods/orchestration/federation/peer-mail-return-method.ts
+2 src/main/runtime/rpc/methods/orchestration/federation/peer-run-methods.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/agent-question-notices.ts
-4 src/main/runtime/rpc/methods/orchestration/messaging/ask-methods.ts
+3 src/main/runtime/rpc/methods/orchestration/messaging/ask-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/bot-handoff-end.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/bot-question-notices.ts
 3 src/main/runtime/rpc/methods/orchestration/messaging/bot-recipient.ts
@@ -1364,25 +1359,24 @@
 2 src/main/runtime/rpc/methods/orchestration/messaging/check-direct.ts
 3 src/main/runtime/rpc/methods/orchestration/messaging/check-mail-audience.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/check-mail-reconciliation.ts
-6 src/main/runtime/rpc/methods/orchestration/messaging/check-methods.ts
+5 src/main/runtime/rpc/methods/orchestration/messaging/check-methods.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/check-own-direct-mail.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/check-run.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/check-worker.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/client-ask-card.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/client-ask-send.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/mailbox-message-receipt.ts
-4 src/main/runtime/rpc/methods/orchestration/messaging/message-methods.ts
 3 src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-reply.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
 4 src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-send.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/recipient-routing.ts
 5 src/main/runtime/rpc/methods/orchestration/messaging/remote-ask-notices.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/reply-access.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/reply-follow-up.ts
-10 src/main/runtime/rpc/methods/orchestration/messaging/reply-method.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
+9 src/main/runtime/rpc/methods/orchestration/messaging/reply-method.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
 1 src/main/runtime/rpc/methods/orchestration/messaging/send-delivery-admission.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/send-delivery-hold.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/send-dispatch-target.ts
-6 src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
+5 src/main/runtime/rpc/methods/orchestration/messaging/send-methods.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/send-point-to-point.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/send-question-link.ts
 3 src/main/runtime/rpc/methods/orchestration/messaging/send-replay.ts
@@ -1393,12 +1387,10 @@
 1 src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up-item.ts
 5 src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/worker-status-note.ts
-1 src/main/runtime/rpc/methods/orchestration/runs/dispatch-brief-method.ts
-4 src/main/runtime/rpc/methods/orchestration/runs/dispatch-methods.ts
-1 src/main/runtime/rpc/methods/orchestration/runs/mutation-request-show.ts
-4 src/main/runtime/rpc/methods/orchestration/runs/reset-methods.ts
-6 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
-13 src/main/runtime/rpc/methods/orchestration/worker-dock-methods.ts
+2 src/main/runtime/rpc/methods/orchestration/runs/dispatch-methods.ts
+3 src/main/runtime/rpc/methods/orchestration/runs/reset-methods.ts
+1 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
+8 src/main/runtime/rpc/methods/orchestration/worker-dock-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/fleet/worker-list-projection.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-follow-up-choice.ts
 4 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-resume-session-capture.ts
@@ -1409,7 +1401,6 @@
 1 src/main/runtime/rpc/methods/orchestration/worker/release/worker-release-archive-capture.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/release/worker-release-completion.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/release/worker-release-proven-exit.ts
-1 src/main/runtime/rpc/methods/orchestration/worker/session-workers-method.ts
 3 src/main/runtime/rpc/methods/orchestration/worker/start/admission/worker-start-authority.ts
 3 src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start-dispatch.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/start/local-worker-start.ts
@@ -1422,14 +1413,13 @@
 2 src/main/runtime/rpc/methods/orchestration/worker/stop/single-worker-stop.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/stop/structured-worker-dispatch-stop.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/stop/worker-stop-archive.ts
-1 src/main/runtime/rpc/methods/orchestration/worker/worker-approval-answer.ts
-4 src/main/runtime/rpc/methods/orchestration/worker/worker-control.ts
-7 src/main/runtime/rpc/methods/orchestration/worker/worker-keep-open.ts
-2 src/main/runtime/rpc/methods/orchestration/worker/worker-list-method.ts
-8 src/main/runtime/rpc/methods/orchestration/worker/worker-release.ts
-6 src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts
-3 src/main/runtime/rpc/methods/orchestration/worker/worker-stop.ts
-3 src/main/runtime/rpc/methods/orchestration/worker/worker-transcript.ts
+1 src/main/runtime/rpc/methods/orchestration/worker/worker-control.ts
+3 src/main/runtime/rpc/methods/orchestration/worker/worker-keep-open.ts
+1 src/main/runtime/rpc/methods/orchestration/worker/worker-list-method.ts
+6 src/main/runtime/rpc/methods/orchestration/worker/worker-release.ts
+5 src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts
+2 src/main/runtime/rpc/methods/orchestration/worker/worker-stop.ts
+2 src/main/runtime/rpc/methods/orchestration/worker/worker-transcript.ts
 6 src/main/runtime/rpc/methods/paired-server-asks/paired-server-asks-methods.ts
 1 src/main/runtime/rpc/methods/structured-sessions/conversation/structured-agent-session-delete-method.ts
 1 src/main/runtime/rpc/methods/terminal/session-terminal-scrollback.ts
