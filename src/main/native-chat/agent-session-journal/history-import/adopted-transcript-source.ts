@@ -305,7 +305,7 @@ export async function resolveAdoptedTranscriptFolder(
   }
 }
 
-async function readAdoptedTranscriptHeadIdentity(input: AdoptedTranscriptFolderInput) {
+export async function readAdoptedTranscriptHeadIdentity(input: AdoptedTranscriptFolderInput) {
   const observer = adoptedTranscriptSourceObserver({
     ...input,
     maxSourceBytes: ADOPTED_SUMMARY_BYTES

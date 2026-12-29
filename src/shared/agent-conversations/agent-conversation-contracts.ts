@@ -53,7 +53,7 @@ export type AgentReadEntry = AgentReadEntryBody & { shortened?: true }
 
 type AgentReadEntryBody =
   /** `tools`: the tool calls a transcript message made, folded into its one entry. */
-  | { kind: 'message'; role: string; text: string; tools?: AgentReadTool[] }
+  | { kind: 'message'; role: string; text: string; tools?: AgentReadTool[]; itemId?: string }
   | ({ kind: 'tool' } & AgentReadTool)
   | { kind: 'approval' | 'question'; text: string; pending: boolean }
   | { kind: 'error'; text: string }
@@ -87,6 +87,7 @@ export const AGENT_CONVERSATION_REFUSAL_CODES = {
   unavailable: 'agent_unavailable',
   noTranscript: 'agent_no_transcript',
   terminalUnsupported: 'agent_terminal_unsupported',
+  forkUnavailable: 'agent_fork_unavailable',
   sendUnkeyed: 'agent_send_unkeyed'
 } as const
 

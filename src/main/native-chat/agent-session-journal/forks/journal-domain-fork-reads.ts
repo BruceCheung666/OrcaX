@@ -18,7 +18,7 @@ export type JournalSavedContent = 'content' | 'uncertain' | 'empty'
 /** A fork needs its selected row, containing turn, next boundary and inherited anchor, never the transcript. */
 export function readJournalDomainForkBoundary(
   scope: JournalSqlScope,
-  itemId: string,
+  itemId: string | null,
   inheritedAnchor: string | undefined,
   compareSubmissions: boolean
 ): JournalForkBoundary {
@@ -30,12 +30,27 @@ export function readJournalDomainForkBoundary(
     INDEXED BY journal_items_context_clear WHERE session_id=? AND epoch=? AND hidden=0 AND context_clear=1`)
       .get(...prefix)!.sequence ?? 0
   )
+  // Select the tip in the same snapshot, even when the reply is outside a bounded read page.
+  const selectedId =
+    itemId ??
+    db
+      .prepare(`SELECT reply.item_id FROM journal_items reply INDEXED BY journal_items_status_prose
+      WHERE reply.session_id=? AND reply.epoch=? AND reply.hidden=0 AND reply.root=1
+        AND reply.message_role='assistant' AND reply.command_entry=0 AND reply.assistant_prose=1 AND reply.sequence>?
+        AND (reply.turn_item_id IS NULL OR EXISTS (
+          SELECT 1 FROM journal_items turn
+          WHERE turn.session_id=reply.session_id AND turn.epoch=reply.epoch AND turn.item_id=reply.turn_item_id
+            AND turn.hidden=0 AND turn.lifecycle_state='completed'
+            AND COALESCE(json_extract(turn.payload_json,'$.body.outcome'),
+              json_extract(turn.payload_json,'$.body.turnLifecycle.outcome'),'success')='success'))
+      ORDER BY reply.sequence DESC, reply.sequence_index DESC, reply.ordinal DESC LIMIT 1`)
+      .get(...prefix, floor)?.item_id
   const selected = db
     .prepare(`SELECT item_id,sequence,sequence_index,ordinal,placement_json,
       revision,turn_item_id FROM journal_items
       WHERE session_id=? AND epoch=? AND item_id=? AND hidden=0 AND root=1
       AND kind='message' AND message_role='assistant' AND sequence>?`)
-    .get(...prefix, itemId, floor)
+    .get(...prefix, selectedId ?? null, floor)
   const items = new Map<string, { row: SqliteRow; item: AgentJournalRenderItem }>()
   const retain = (row: SqliteRow, role: 'user' | 'assistant' = 'assistant') => {
     scope.examined(row)

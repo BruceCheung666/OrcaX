@@ -92,6 +92,29 @@ async function readTerminalTranscript(
   orcaSessionId: string,
   limit: number
 ): Promise<AgentReadResult> {
+  const {
+    source: { key },
+    transcript,
+    entries,
+    state
+  } = await readVerifiedTerminalTranscript(ctx, orcaSessionId, limit)
+  return {
+    orcaSessionId,
+    kind: 'terminal',
+    agent: key.agent,
+    ...(key.codexProviderId ? { codexProviderId: key.codexProviderId } : {}),
+    source: 'transcript',
+    entries,
+    limited: transcript.limited,
+    ...(state ? { state } : {})
+  }
+}
+
+export async function readVerifiedTerminalTranscript(
+  ctx: RpcContext,
+  orcaSessionId: string,
+  limit: number
+) {
   const locate = (
     known?: TerminalAgentTranscriptSource
   ): Promise<TerminalAgentTranscriptSource | ReverseLookupUnavailable | null | undefined> =>
@@ -164,16 +187,7 @@ async function readTerminalTranscript(
   }
   const entries = transcriptEntries(transcript.messages)
   const state = transcriptTurnState(transcript.turn, transcript.messages)
-  return {
-    orcaSessionId,
-    kind: 'terminal',
-    agent: key.agent,
-    ...(key.codexProviderId ? { codexProviderId: key.codexProviderId } : {}),
-    source: 'transcript',
-    entries,
-    limited: transcript.limited,
-    ...(state ? { state } : {})
-  }
+  return { source, transcript, entries, state }
 }
 
 /** The newest turn marker in the bytes read: a prompt with no end after it is `working`; `done`

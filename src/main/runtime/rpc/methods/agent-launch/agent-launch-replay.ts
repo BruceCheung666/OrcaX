@@ -170,7 +170,7 @@ function presentRecordedAnswer(
  * Admission checks identity/consistency; only the claim selects one executor among concurrent retries. */
 export async function admitAgentLaunchOperation(
   context: RpcContext,
-  params: AgentLaunchParams & { operationId: string },
+  params: { operationId: string; target: Pick<AgentLaunchParams['target'], 'kind'> },
   fingerprint: string,
   now: number = Date.now()
 ): Promise<AgentLaunchAdmission> {

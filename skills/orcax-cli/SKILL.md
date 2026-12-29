@@ -3,7 +3,8 @@ name: orcax-cli
 description: >-
   Operate OrcaX-managed worktrees, folder contexts, terminals, repos, automations, worktree
   comments, and OrcaX's embedded browser through the `orcax` CLI. Use when the user says
-  "$orcax-cli", "OrcaX worktree", "child worktree", "spawn codex/claude in a worktree",
+  "$orcax-cli", "fork an agent session", "branch from an earlier reply", "OrcaX worktree",
+  "child worktree", "spawn codex/claude in a worktree",
   "read/wait/send OrcaX terminal", "handoff" / "handover" / "give this to another agent",
   "ask/tell/message another agent" (including an agent on a paired OrcaX server), or
   "OrcaX browser". Also use for opening, testing, screenshotting, or checking how a local or

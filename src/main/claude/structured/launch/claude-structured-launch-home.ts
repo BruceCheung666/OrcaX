@@ -18,7 +18,9 @@ export async function resolveClaudeStructuredLaunchHome(
 }
 
 /** Where the chat last ran; launches follow the selection, so it can differ from the record's home. */
-export function claudeLastLaunchedHome(record: AgentSessionRecord): string | undefined {
+export function claudeLastLaunchedHome(
+  record: Pick<AgentSessionRecord, 'launchedAccount'>
+): string | undefined {
   const launched = record.launchedAccount?.accountHome
   return launched && isLegacyAgentSessionAccountHome(launched) ? launched.path : undefined
 }

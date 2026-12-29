@@ -5,7 +5,6 @@ import { agentLaunchFeatureRequirement } from '../../startup/agent-launch-featur
 import { AgentLaunchTabClosedError } from '../../../../../shared/agent-launch/contracts/agent-launch-tab-closed'
 import { computeAgentLaunchFingerprint } from '../../../../../shared/agent-launch/contracts/agent-launch-operation'
 import type { AgentLaunchResult } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import { agentSessionOperationKey } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-operation-ledger'
 import { executeAgentLaunch } from '../../../../agent-launch/agent-launch-executor'
 import { AgentLaunchSurfaceUnavailableError } from '../../../../agent-launch/agent-launch-surface-refusal'
 import { WslBridgeOfflineError } from '../../../../wsl/host-lifecycle/wsl-bridge-offline'
@@ -16,11 +15,7 @@ import {
 import type { RpcContext } from '../../core'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import { pluginAgentLaunchPolicy, type HostLaunchContext } from './agent-launch-host-context'
-import {
-  admitAgentLaunchOperation,
-  agentLaunchOperationCallerKey,
-  type ReplaySafeLaunch
-} from './agent-launch-replay'
+import { admitAgentLaunchOperation, type ReplaySafeLaunch } from './agent-launch-replay'
 import {
   AgentLaunchExecutionError,
   agentLaunchRefusalError,
@@ -59,7 +54,7 @@ import {
   type AgentLaunchView
 } from './agent-launch-tab-publication'
 import { legacyAgentLaunchCreateDedupeOptions } from '../../../workspaces/creation/worktree-create-idempotency'
-import { activeAgentLaunchesFor } from './agent-launch-active'
+import { joinAgentLaunch } from './agent-launch-active'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 async function runAgentLaunch(
@@ -242,26 +237,10 @@ function runReplaySafeAgentLaunch(
   params: AgentLaunchParams & { operationId: string },
   context: HostLaunchContext
 ): Promise<AgentLaunchResult> {
-  const callerKey = agentLaunchOperationCallerKey(context)
-  const key = agentSessionOperationKey(callerKey, params.operationId)
   const fingerprint = computeAgentLaunchFingerprint(params)
-  const activeAgentLaunches = activeAgentLaunchesFor(context.runtime)
-  const active = activeAgentLaunches.get(key)
-  if (active) {
-    if (active.fingerprint !== fingerprint) {
-      return Promise.reject(new Error('agent_session_operation_conflict'))
-    }
-    return active.promise
-  }
-
-  let promise: Promise<AgentLaunchResult>
-  promise = executeReplaySafeAgentLaunch(params, context, fingerprint).finally(() => {
-    if (activeAgentLaunches.get(key)?.promise === promise) {
-      activeAgentLaunches.delete(key)
-    }
-  })
-  activeAgentLaunches.set(key, { fingerprint, promise })
-  return promise
+  return joinAgentLaunch(context, params.operationId, fingerprint, () =>
+    executeReplaySafeAgentLaunch(params, context, fingerprint)
+  )
 }
 
 export const AGENT_LAUNCH_METHODS = [

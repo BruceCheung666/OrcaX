@@ -43,6 +43,13 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     id: AGENT_ID_FLAG_HELP,
     limit: '--limit <n>            Newest entries to return (default 20, at most 100)'
   },
+  'agent fork': {
+    id: AGENT_ID_FLAG_HELP,
+    through: '--through <item-id>    Copy through the turn containing this assistant reply',
+    surface: '--surface <surface>    Open a chat (default) or a terminal',
+    prompt: '--prompt <text>        Submit a task in the copy only',
+    'retry-launch': '--retry-launch <id>    Replay this fork using the original operation ID'
+  },
   'agent send': {
     id: AGENT_ID_FLAG_HELP,
     text: '--text <text>          The message to send',

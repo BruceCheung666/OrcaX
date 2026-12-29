@@ -80,7 +80,7 @@ export type JournalSqlPointRead = {
     | { kind: 'mail-observation'; attempt: JournalMailAttempt }
     | {
         kind: 'fork-boundary'
-        itemId: string
+        itemId: string | null
         inheritedAnchor?: string
         compareSubmissions: boolean
       }

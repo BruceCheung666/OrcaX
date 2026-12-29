@@ -18,6 +18,7 @@ import {
 export type NativeChatTurnEvidence = {
   state: 'working' | 'completed'
   replyIndex?: number
+  turnId?: string
 }
 
 /** Observes only lines the tail reader already visits, newest first. Completion needs the newest
@@ -29,6 +30,7 @@ export function nativeChatTurnEvidenceObserverForAgent(agent: AgentType) {
     return null
   }
   let newest: NativeChatTurnLifecycle | undefined
+  let turnId: string | undefined
   let replyOffset: number | undefined
   let activityAfterEnd = false
   let proved = false
@@ -60,6 +62,9 @@ export function nativeChatTurnEvidenceObserverForAgent(agent: AgentType) {
           return
         }
         newest = marker
+        if (provider === 'codex') {
+          turnId = extractString(asRecord(record?.payload)?.turn_id) ?? undefined
+        }
         if (marker.state !== 'completed') {
           return
         }
@@ -108,7 +113,9 @@ export function nativeChatTurnEvidenceObserverForAgent(agent: AgentType) {
         return { state: 'working' }
       }
       const replyIndex = replyOffset === undefined ? -1 : offsets.indexOf(replyOffset)
-      return proved && replyIndex >= 0 ? { state: 'completed', replyIndex } : undefined
+      return proved && replyIndex >= 0
+        ? { state: 'completed', replyIndex, ...(turnId ? { turnId } : {}) }
+        : undefined
     }
   }
 }

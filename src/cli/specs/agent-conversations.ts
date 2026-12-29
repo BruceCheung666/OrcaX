@@ -7,7 +7,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     summary: 'List agents, chats and terminals, with their OrcaX session IDs',
     rootHelp: {
       section: 'Agents',
-      summary: 'List open agents, chats and terminals, with their Orca session IDs'
+      summary: 'List open agents, chats and terminals, with their OrcaX session IDs'
     },
     usage: 'orca agent list [--worktree <selector>] [--state <state>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'state'],
@@ -24,7 +24,10 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['agent', 'show'],
     summary: 'Show where an agent is, by its OrcaX session ID',
-    rootHelp: { section: 'Agents', summary: 'Show where an agent is open, by its Orca session ID' },
+    rootHelp: {
+      section: 'Agents',
+      summary: 'Show where an agent is open, by its OrcaX session ID'
+    },
     usage: 'orca agent show <id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],
@@ -44,10 +47,31 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       "Reads the conversation, not a terminal screen: a chat's history, or a terminal agent's own transcript. The agent need not be running, and reading never starts it.",
       '--limit is the number of newest entries (default 20, at most 100).',
+      'In --json, copy an assistant reply’s itemId into `orca agent fork <id> --through <item-id>` to include that turn.',
       'The output can start with a state for the latest turn this history records: `working` means it shows an unfinished turn, so its reply may not be there yet. A terminal agent that exited mid-turn may keep reading `working`; check `orca agent show`. No state means unknown, never done. `orca agent list` and `show` report the last state known to OrcaX, which may differ.',
       'A terminal agent can be read while OrcaX knows where its transcript is: while it is open, or asleep in a workspace. On Windows, a sleeping agent that ran in WSL can be read once its tab is reopened.'
     ],
     examples: ['orca agent read <session-id> --limit 10', 'orca agent read <session-id> --json']
+  },
+  {
+    path: ['agent', 'fork'],
+    rootHelp: { section: 'Agents' },
+    summary: 'Copy an agent conversation into a new background chat or terminal',
+    usage:
+      'orca agent fork <orca-session-id> [--through <item-id>] [--prompt <text>] [--surface chat|terminal] [--retry-launch <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'through', 'prompt', 'surface', 'retry-launch'],
+    positionalArgs: ['id'],
+    notes: [
+      'Use the bare ID or orca_session_id:<id> from `orca agent list`. Add --environment <host> for a paired host. The copy opens in the source workspace and leaves the original unchanged.',
+      'Defaults to the latest finished reply. For an earlier chat turn, pass its assistant itemId from `orca agent read <id> --json`. Wait for the source to finish first.',
+      'Use --surface terminal for a native CLI fork at the latest reply. Terminal sources need one open, idle Claude or Codex pane with a verified transcript. Terminal forks and terminal sources do not accept --through.',
+      'Only the new agent receives --prompt. If the reply is lost, repeat the exact command with --retry-launch <operationId> on the same host to avoid starting or prompting a second copy.'
+    ],
+    examples: [
+      'orca agent fork orca_session_id:<id> --json',
+      'orca agent fork <id> --through <item-id> --prompt "Explore a different approach"',
+      'orca agent fork <id> --surface terminal'
+    ]
   },
   {
     path: ['agent', 'send'],

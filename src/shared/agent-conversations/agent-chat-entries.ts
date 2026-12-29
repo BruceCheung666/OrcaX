@@ -1,9 +1,21 @@
-import type { AgentJournalRenderItem } from '../agent-session/journal/agent-session-journal-types'
+import { readAgentJournalTurnOutcome } from '../agent-session/lifecycle/records/agent-session-turn-record'
+import type {
+  AgentJournalRenderItem,
+  AgentJournalTurnLifecycle
+} from '../agent-session/journal/agent-session-journal-types'
 import { isRootAgentJournalItem } from '../agent-session/journal/agent-session-journal-producer'
 import { journalRowReplyText } from '../agent-session/view/messages/antigravity-invented-user-turn'
 import { agentSessionPromptQuestions } from '../agent-session/requests/prompts/agent-session-question-answer'
 import type { AgentReadEntry } from './agent-conversation-contracts'
 import { isAgentSessionContextClear } from '../agent-session/conversation-context/agent-session-context-clear'
+
+/** Older turns have a completion marker without a separate verdict. */
+export function isCompletedAgentReplyTurn(turn: AgentJournalTurnLifecycle | null): boolean {
+  return (
+    turn?.state === 'completed' &&
+    (turn.outcome === undefined || readAgentJournalTurnOutcome(turn) === 'success')
+  )
+}
 
 /** Whether a chat item can become an `orca agent read` entry by its kind alone: its own
  *  messages, failures, tool calls, approvals and questions, and the `/clear` divider the chat
