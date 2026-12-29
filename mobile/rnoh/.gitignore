@@ -1,0 +1,16 @@
+node_modules/
+.idea/
+.hvigor/
+.cxx/
+build/
+oh_modules/
+local.properties
+.sign/
+*.p12
+*.p7b
+*.cer
+*.log
+harmony/entry/src/main/resources/rawfile/
+harmony/AppScope/resources/base/media/app_icon.png
+generated/
+!package-lock.json

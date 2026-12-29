@@ -42,7 +42,20 @@ import {
 import { HostUpdatesSection } from '../../../src/host-screen/identity/updates/HostUpdatesSection'
 import { TransientToast, useTransientToast } from '../../../src/components/feedback/TransientToast'
 
-export default function EditHostScreen() {
+type EditableHost = Pick<
+  HostProfile,
+  'id' | 'name' | 'personalName' | 'lastKnownMachineName' | 'endpoint'
+>
+type EditorProps = {
+  temporary?: {
+    host: EditableHost
+    note: string
+    save: (edit: Pick<EditableHost, 'endpoint' | 'personalName'>) => void
+  }
+  onSaved?: () => void
+}
+
+export default function EditHostScreen({ temporary, onSaved }: EditorProps = {}) {
   const styles = useThemedStyles(stylesSheet)
   const groupFieldStyles = useThemedStyles(groupFieldStylesSheet)
   const settingsScreenStyles = useThemedStyles(settingsScreenStylesSheet)
@@ -54,11 +67,12 @@ export default function EditHostScreen() {
   const primeHosts = usePrimeHosts()
   const refreshHostClient = useRefreshHostClient()
   const forgetHostClient = useForgetHostClient()
-  const hostConnection = useHostClient(hostId)
+  const temporaryHost = temporary?.host
+  const hostConnection = useHostClient(temporaryHost ? undefined : hostId)
   const { message: toastMessage, showToast } = useTransientToast()
   const queryClient = useQueryClient()
 
-  const [host, setHost] = useState<HostProfile | null>(null)
+  const [host, setHost] = useState<EditableHost | HostProfile | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
@@ -66,7 +80,8 @@ export default function EditHostScreen() {
   const [saving, setSaving] = useState(false)
   const [confirmRemove, setConfirmRemove] = useRemoveQuestion()
   const hostTitle = useHostDisplay(host).title
-  const removable = useCanRemove(host)
+  const savedHost = !temporaryHost && host && 'publicKeyB64' in host ? host : null
+  const removable = useCanRemove(savedHost)
   // Ref blocks re-entry before async setSaving rerenders.
   const savingRef = useRef(false)
   const routeRevision = useRef(0)
@@ -82,12 +97,11 @@ export default function EditHostScreen() {
         return
       }
       try {
-        const hosts = await loadHosts()
+        const found = temporaryHost ?? (await loadHosts()).find((h) => h.id === hostId)
         if (revision !== routeRevision.current) {
           return
         }
-        const found = hosts.find((h) => h.id === hostId) ?? null
-        if (!found) {
+        if (!found || found.id !== hostId) {
           setLoadError(translate('host.edit.computerRemoved', 'This computer was removed.'))
           setHost(null)
           return
@@ -109,7 +123,7 @@ export default function EditHostScreen() {
         setHost(null)
       }
     },
-    [hostId]
+    [hostId, temporaryHost]
   )
 
   useEffect(() => {
@@ -170,6 +184,13 @@ export default function EditHostScreen() {
       return
     }
 
+    if (temporary) {
+      temporary.save({
+        endpoint: nextEndpoint ?? host.endpoint,
+        personalName: nextName || undefined
+      })
+      return
+    }
     const revision = routeRevision.current
     savingRef.current = true
     setSaving(true)
@@ -204,7 +225,11 @@ export default function EditHostScreen() {
     if (revision === routeRevision.current) {
       savingRef.current = false
       setSaving(false)
-      leave()
+      if (onSaved) {
+        onSaved()
+      } else {
+        leave()
+      }
     }
 
     if (nextEndpoint !== undefined) {
@@ -214,13 +239,13 @@ export default function EditHostScreen() {
   }
 
   async function handleRemove() {
-    if (!host || !removable) {
+    if (!savedHost || !removable) {
       return
     }
     try {
-      await removeHostAndCloseClient(host.id, forgetHostClient, queryClient)
+      await removeHostAndCloseClient(savedHost.id, forgetHostClient, queryClient)
     } catch {
-      setConfirmRemove(host)
+      setConfirmRemove(savedHost)
       Alert.alert(
         t('home.screen.removeComputerFailed', 'Couldn’t remove computer'),
         t('home.screen.tryAgain', 'Please try again.')
@@ -307,26 +332,32 @@ export default function EditHostScreen() {
               />
             </SettingsSection>
 
-            <HostUpdatesSection
-              hostId={host.id}
-              hostName={hostTitle}
-              client={hostConnection.client}
-              online={hostConnection.state === 'connected'}
-              showToast={showToast}
-              openUpdate={update === 'orca'}
-            />
-
-            {removable ? (
-              <SettingsSection>
-                <ListRow
-                  key="remove"
-                  title={t('host.edit.removeComputer', 'Remove computer')}
-                  destructive
-                  disabled={saving}
-                  onPress={() => setConfirmRemove(host)}
+            {temporary ? (
+              <SettingsNote>{temporary.note}</SettingsNote>
+            ) : (
+              <>
+                <HostUpdatesSection
+                  hostId={host.id}
+                  hostName={hostTitle}
+                  client={hostConnection.client}
+                  online={hostConnection.state === 'connected'}
+                  showToast={showToast}
+                  openUpdate={update === 'orca'}
                 />
-              </SettingsSection>
-            ) : null}
+
+                {removable && savedHost ? (
+                  <SettingsSection>
+                    <ListRow
+                      key="remove"
+                      title={t('host.edit.removeComputer', 'Remove computer')}
+                      destructive
+                      disabled={saving}
+                      onPress={() => setConfirmRemove(savedHost)}
+                    />
+                  </SettingsSection>
+                ) : null}
+              </>
+            )}
           </ScrollView>
         </KeyboardAvoidingView>
       )}
