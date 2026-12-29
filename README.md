@@ -7,7 +7,7 @@ OrcaX 是 [Orca](https://github.com/stablyai/orca) 的进阶版，独立维护�
 ## 安装与首次启动
 
 - 应用显示为「OrcaX」，macOS 应用文件为 `OrcaX.app`，Windows 主程序为 `OrcaX.exe`，Linux 可执行文件为 `orcax`。桌面安装包以 `orcax-` 或 `orcax_` 开头。macOS 使用临时签名，Windows 安装包未签名。请从本仓库的发布页下载安装并核对校验值。
-- OrcaX 使用独立的 `orcax` 数据目录。首次启动从空白配置开始，请添加项目、登录账号并重新配对设备。已有 Orca 的安装和数据可以保留。
+- OrcaX 使用独立的 `orcax` 数据目录。首次启动从空白配置开始，请添加项目、配置所需的第三方账号并重新配对设备。已有 Orca 的安装和数据可以保留。
 - iOS、Android 和 HarmonyOS 版使用各自的签名配置。新包可以与旧包共存。请用 OrcaX 扫描电脑生成的配对二维码，或粘贴配对码。
 - 无桌面的 Linux 服务器可使用 `orcax-server-linux-x64.tar.gz` 或 `orcax-server-linux-arm64.tar.gz`。解压后使用 `bin/orcax`，默认 systemd 用户服务为 `orcax-server.service`。
 
@@ -17,11 +17,11 @@ OrcaX 是 [Orca](https://github.com/stablyai/orca) 的进阶版，独立维护�
 
 ## 隐私与诊断
 
-OrcaX 不上传产品使用统计、崩溃报告或诊断日志。桌面端可在「设置 → 隐私与诊断」查看日志位置，手动导出最近 30 分钟内的脱敏日志。崩溃诊断和移动端连接诊断可以复制到剪贴板。分享前请自行检查内容。
+OrcaX 不上传产品使用统计、崩溃报告或诊断日志。桌面端可在「设置 → 隐私与安全」查看日志位置，手动导出最近 30 分钟内的脱敏日志。崩溃诊断和移动端连接诊断可以复制到剪贴板。分享前请自行检查内容。
 
 配对主机、调用模型、发送附件、检查更新等功能仍会连接相应的服务。详见[本地诊断说明](docs/site/content/docs/telemetry.mdx)。
 
-以下功能示意图和部分技术文档来自原项目，可能显示旧名称。外部集成和云服务需要各自的账号与服务配置。
+部分示意图和技术文档来自上游 Orca。OrcaX 支持局域网和 Tailscale 直连，可选自托管推送。Orca 账号、云分享、Orca 托管的连接器和公网中继未启用。
 
 ## Features
 
@@ -31,7 +31,7 @@ OrcaX 不上传产品使用统计、崩溃报告或诊断日志。桌面端可�
 
 ### OrcaX Bots
 
-Ask a bot in Slack, Linear, or GitHub to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in OrcaX to review it or step in.
+Ask a bot in OrcaX, Telegram, or Feishu / Lark to fix a bug. It runs on your own Claude Code or Codex. Open its work in OrcaX to review it or step in.
 
 [Overview](https://orca.dev/bots) · [Security](https://orca.dev/docs/bots/security) · [Docs →](https://orca.dev/docs/bots)
 
@@ -272,7 +272,7 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in OrcaX.
 
 ## Developing
 
-See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for local development and [the release guide](.github/FORK_RELEASE.md) for this fork's packaging and update policy.
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for local development and [the release guide](.github/FORK_RELEASE.md) for upstream sync, packaging and updates. The [v1.4.326 rebuild review](.github/ORCA_REBUILD_1.4.326.md) maps the original OrcaX commits to the new development and stable branches.
 
 ## License
 
