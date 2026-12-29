@@ -29528,7 +29528,9 @@
       "deadline": "Neustart bis {{deadline}}. Orca speichert die Sitzungen vor dem Neustart.",
       "download": "Downloads öffnen"
     },
-    "remoteUpdateBusy": "Dieser Server wird bereits aktualisiert. Prüfe erneut, sobald der Vorgang abgeschlossen ist."
+    "remoteUpdateBusy": "Dieser Server wird bereits aktualisiert. Prüfe erneut, sobald der Vorgang abgeschlossen ist.",
+    "installManually": "Manuell installieren",
+    "manualInstallHint": "Lade das Installationsprogramm für dein Gerät von GitHub Releases herunter."
   },
   "jira": {
     "connect": {

@@ -30304,7 +30304,9 @@
     "remoteUpdateBusy": "Ce serveur est déjà en cours de mise à jour. Vérifiez à nouveau une fois qu'elle sera terminée.",
     "releaseNotReady": {
       "title": "Aucune mise à jour pour le moment"
-    }
+    },
+    "installManually": "Installer manuellement",
+    "manualInstallHint": "Téléchargez le programme d’installation adapté à votre appareil depuis GitHub Releases."
   },
   "onboarding": {
     "language": {

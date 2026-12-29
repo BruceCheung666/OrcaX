@@ -6,7 +6,7 @@ import {
   ORCAD_REMOTE_DIRNAME,
   orcadPendingActivationPath,
   orcadUpdateNoticePath,
-  parseOrcadServerTarballManifest,
+  readBaseTarballManifest,
   type OrcadPendingActivationIntent
 } from '../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import type {
@@ -84,16 +84,9 @@ export async function classifyStandaloneOrcadInstall(
   userDataPath: string
 ): Promise<StandaloneOrcadInstallKind> {
   const parentDir = dirname(resolve(installRoot))
-  try {
-    const manifest = parseOrcadServerTarballManifest(
-      await readFile(join(parentDir, 'VERSION'), 'utf8')
-    )
-    if (manifest) {
-      await stat(join(parentDir, 'bin', 'orca-ide'))
-      return manifest.runtime === 'standalone-bun' ? 'standalone-bun' : 'node-tarball'
-    }
-  } catch {
-    // Not a base tarball; it may be a slot this profile activated.
+  const manifest = await readBaseTarballManifest(parentDir)
+  if (manifest) {
+    return manifest.runtime === 'standalone-bun' ? 'standalone-bun' : 'node-tarball'
   }
   const remoteRoot = resolve(join(userDataPath, ORCAD_REMOTE_DIRNAME))
   // The server resolves its own install root through links; the data root keeps its configured spelling.

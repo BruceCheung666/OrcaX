@@ -945,6 +945,12 @@ jobs:
 
       - *merge_full_source
 
+      - name: Fetch historical Orca readers separately from OrcaX tags
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/stablyai/orca.git \
+            refs/tags/v1.4.199:refs/upstream/orca/v1.4.199 \
+            "refs/tags/v$ORCA_COMPAT_OLD_RELEASE:refs/upstream/orca/v$ORCA_COMPAT_OLD_RELEASE"
+
       - uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: node
@@ -971,7 +977,7 @@ jobs:
 
       # The last shipped release must read today's recorded layout frames and layout.apply requests.
       - name: Release reads today's layout wire samples
-        run: node config/scripts/ci/layout-owner/check-wire-samples-with-release.mjs "v$ORCA_COMPAT_OLD_RELEASE"
+        run: node config/scripts/ci/layout-owner/check-wire-samples-with-release.mjs "refs/upstream/orca/v$ORCA_COMPAT_OLD_RELEASE"
 
   managed_hook_node18:
     name: managed hooks on Node 18
@@ -1183,7 +1189,7 @@ jobs:
         run: |
           if [ "$PACKAGE_PRIOR_SUCCESS" != true ]; then exit 0; fi
           node config/scripts/runtime-verification/daemon-lifecycle/run-headless-serve-shutdown-docker.mjs \
-            --appimage dist/orca-linux.AppImage --all-entrypoints
+            --appimage dist/orcax-linux.AppImage --all-entrypoints
 
       # A default container reproduces the hostile AppImage launch environment.
       - wait: cli-fixture-cache
@@ -1193,18 +1199,18 @@ jobs:
         background: true
         env:
           ORCA_CLI_FIXTURE_CACHE_IMAGE: ${{ steps.cli-fixture-cache.outputs.image }}
-        run: node config/scripts/runtime-verification/desktop-transport/run-linux-cli-launch-contract-docker.mjs --appimage dist/orca-linux.AppImage
+        run: node config/scripts/runtime-verification/desktop-transport/run-linux-cli-launch-contract-docker.mjs --appimage dist/orcax-linux.AppImage
 
       - name: Verify root-package marker payloads
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
-          deb="dist/orca-ide_${version}_amd64.deb"
-          rpm="dist/orca-ide-${version}.x86_64.rpm"
+          deb="dist/orcax_${version}_amd64.deb"
+          rpm="dist/orcax-${version}.x86_64.rpm"
           test -s "$deb"
           test -s "$rpm"
-          deb_marker="$(dpkg-deb --fsys-tarfile "$deb" | tar -xOf - ./opt/Orca/resources/package-type)"
-          rpm_marker="$(rpm2cpio "$rpm" | cpio --quiet --extract --to-stdout ./opt/Orca/resources/package-type)"
+          deb_marker="$(dpkg-deb --fsys-tarfile "$deb" | tar -xOf - ./opt/OrcaX/resources/package-type)"
+          rpm_marker="$(rpm2cpio "$rpm" | cpio --quiet --extract --to-stdout ./opt/OrcaX/resources/package-type)"
           [[ "$deb_marker" == deb ]] || { echo "Expected deb marker, got: $deb_marker"; exit 1; }
           [[ "$rpm_marker" == rpm ]] || { echo "Expected rpm marker, got: $rpm_marker"; exit 1; }
           # Only the AppImage carries the pinned Node (config/scripts/desktop-distribution/linux/appimage-node-runtime.cjs).
@@ -1219,17 +1225,17 @@ jobs:
             echo "The rpm must not carry /usr/lib/.build-id links; they clash with other Electron RPMs (#53086)"; exit 1
           fi
           appimage_root="$(mktemp -d)"
-          (cd "$appimage_root" && "$GITHUB_WORKSPACE/dist/orca-linux.AppImage" --appimage-extract 'resources/node-runtime/bin/node' >/dev/null)
+          (cd "$appimage_root" && "$GITHUB_WORKSPACE/dist/orcax-linux.AppImage" --appimage-extract 'resources/node-runtime/bin/node' >/dev/null)
           test -x "$appimage_root/squashfs-root/resources/node-runtime/bin/node"
           "$appimage_root/squashfs-root/resources/node-runtime/bin/node" --version
           rm -rf "$appimage_root"
-          ls -l dist/orca-linux.AppImage "$deb" "$rpm"
+          ls -l dist/orcax-linux.AppImage "$deb" "$rpm"
 
       # Kept briefly so a reviewer can run this exact AppImage on a real Linux desktop.
       - uses: actions/upload-artifact@v7
         with:
           name: orca-linux-appimage-${{ github.event.pull_request.head.sha }}
-          path: dist/orca-linux.AppImage
+          path: dist/orcax-linux.AppImage
           retention-days: 3
           compression-level: 0
 
@@ -1457,7 +1463,7 @@ jobs:
       - name: Smoke packaged Windows PTY native capability
         id: win-pty-smoke
         background: true
-        run: pnpm run smoke:windows-pty-native-capability -- --exe=dist/win-unpacked/Orca.exe
+        run: pnpm run smoke:windows-pty-native-capability -- --exe=dist/win-unpacked/OrcaX.exe
 
       - name: Smoke packaged CLI
         run: node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs --app-dir=dist/win-unpacked

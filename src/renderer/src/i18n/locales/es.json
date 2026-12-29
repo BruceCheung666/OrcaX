@@ -30203,7 +30203,9 @@
       "deadline": "Reinicia antes de {{deadline}}. Orca guarda tus sesiones antes de reiniciar.",
       "download": "Abrir descargas"
     },
-    "remoteUpdateBusy": "Este servidor ya se está actualizando. Vuelve a comprobarlo cuando termine."
+    "remoteUpdateBusy": "Este servidor ya se está actualizando. Vuelve a comprobarlo cuando termine.",
+    "installManually": "Instalar manualmente",
+    "manualInstallHint": "Descarga el instalador para tu dispositivo desde GitHub Releases."
   },
   "jira": {
     "savedFilters": {

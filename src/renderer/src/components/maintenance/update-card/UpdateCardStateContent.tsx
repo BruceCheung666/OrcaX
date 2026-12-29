@@ -198,6 +198,7 @@ export function UpdateCardStateContent({
       onUpdate={onUpdate}
       onClose={onDismiss}
       externallyManaged={status.externallyManaged}
+      manualInstall={status.manualInstall}
     />
   )
 }

@@ -9,6 +9,7 @@ const {
 } = require('node:fs')
 const { execFileSync } = require('node:child_process')
 const { join, resolve } = require('node:path')
+const releaseRepository = require('../src/shared/updater/release-target.json')
 const {
   WSL_BROWSER_NETWORK_RELAY_BUNDLE_NAME,
   WSL_BROWSER_NETWORK_RELAY_VERSION_FILE
@@ -195,8 +196,6 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
   isWindowsBuild,
   windowsSigningProvider: process.env.ORCA_WINDOWS_SIGNING_PROVIDER
 })
-// Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
-const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
 const appId = 'pub.cld.orcax'
 // Freshness checks need immutable build identity, not skill bytes or runtime network access.
 const skillFreshnessResources = {
@@ -1241,10 +1240,10 @@ module.exports = {
   npmRebuild: true,
   publish: {
     provider: 'github',
-    owner: 'stablyai',
-    repo: devChannelRepo ?? 'orca',
+    owner: releaseRepository.owner,
+    repo: releaseRepository.repo,
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
-    releaseType: devChannelRepo ? 'prerelease' : 'draft',
+    releaseType: isHourlyChannel || isAdhocChannel ? 'prerelease' : 'draft',
     ...getWindowsUpdateChannelPublishOptions()
   }
 }

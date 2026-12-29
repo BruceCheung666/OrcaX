@@ -1,3 +1,4 @@
+import { ManualUpdateButton } from './ManualUpdateButton'
 import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
 import { Button } from '../../ui/button'
 import { Collapse } from '../../ui/collapse'
@@ -34,6 +35,7 @@ export function UpdateAvailableContent({
   onMediaLoad,
   onUpdate,
   onClose,
+  manualInstall = false,
   externallyManaged = false
 }: {
   version: string
@@ -46,6 +48,7 @@ export function UpdateAvailableContent({
   onMediaLoad: () => void
   onUpdate: () => void
   onClose: () => void
+  manualInstall?: boolean
   externallyManaged?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -121,7 +124,7 @@ export function UpdateAvailableContent({
       {!release ? (
         <>
           <p className="mt-2.5 text-sm text-muted-foreground">
-            {t('auto.components.UpdateCard.05ad78a6d1', 'Orca v{{value0}} is ready.', {
+            {t('auto.components.UpdateCard.05ad78a6d1', 'OrcaX v{{value0}} is ready.', {
               value0: version
             })}
           </p>
@@ -130,6 +133,7 @@ export function UpdateAvailableContent({
               <ExternallyManagedNote />
             </div>
           ) : (
+            !manualInstall &&
             reassuranceSeen && (
               <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
                 {t(
@@ -159,6 +163,10 @@ export function UpdateAvailableContent({
       {release && externallyManaged ? (
         <div className="mt-3">
           <ExternallyManagedNote />
+        </div>
+      ) : manualInstall && !externallyManaged ? (
+        <div className="mt-3">
+          <ManualUpdateButton version={version} />
         </div>
       ) : !externallyManaged ? (
         <Button

@@ -10,13 +10,13 @@ beforeEach(async () => {
 })
 afterEach(() => rm(parent, { recursive: true, force: true }))
 
-it('finds a server unpacked into a folder that is itself named orcad', async () => {
-  const root = join(parent, 'orcad')
+it('finds a server unpacked into a folder that is itself named orcax-runtime', async () => {
+  const root = join(parent, 'orcax-runtime')
   await mkdir(join(root, 'bin'), { recursive: true })
-  await writeFile(join(root, 'bin', 'orca-ide'), '')
+  await writeFile(join(root, 'bin', 'orcax'), '')
   await writeFile(
     join(root, 'VERSION'),
-    'orca 1.4.290\norcad 0.1.0+111111111111\ntarget linux-x64-glibc\nnode 24.1.0\n'
+    'orcax 1.4.290\nserver 0.1.0+111111111111\ntarget linux-x64-glibc\nnode 24.1.0\n'
   )
 
   const base = await readSupervisedOrcadBase(root, join(parent, 'profile'))
@@ -24,6 +24,6 @@ it('finds a server unpacked into a folder that is itself named orcad', async () 
   expect(base).toMatchObject({ kind: 'tarball', appVersion: '1.4.290', runtime: 'node' })
   expect(await base?.build()).toEqual({
     orcadVersion: '0.1.0+111111111111',
-    dir: join(root, 'orcad')
+    dir: join(root, 'orcax-runtime')
   })
 })

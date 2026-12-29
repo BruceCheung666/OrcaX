@@ -27,8 +27,8 @@ import {
 import { streamAndHashDownload } from './orcad-release-stream'
 
 const digest = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
-const asset = 'orca-server-linux-x64.tar.gz'
-const publishedReleaseUrl = 'https://github.com/stablyai/orca/releases'
+const asset = 'orcax-server-linux-x64.tar.gz'
+const publishedReleaseUrl = 'https://github.com/BruceCheung666/OrcaX/releases'
 const servers: Server[] = []
 const tempDirs: string[] = []
 
@@ -36,6 +36,19 @@ async function makeTempDir(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'orca-release-'))
   tempDirs.push(dir)
   return dir
+}
+
+async function fileHandleWriter(): Promise<{
+  write(
+    bytes: Uint8Array,
+    offset?: number,
+    length?: number,
+    position?: number | null
+  ): Promise<{ bytesWritten: number }>
+}> {
+  const probe = await open(join(await makeTempDir(), 'probe'), 'wx')
+  await probe.close()
+  return Object.getPrototypeOf(probe)
 }
 
 async function startServer(handler: RequestListener): Promise<string> {
@@ -55,22 +68,31 @@ async function buildSampleTarball(
   options: { runtimeLine?: string; payload?: Buffer } = {}
 ): Promise<Buffer> {
   const dir = await makeTempDir()
-  const topName = `orca-server-1.4.300-linux-${arch}`
+  const topName = `orcax-server-1.4.300-linux-${arch}`
   const topDir = join(dir, topName)
   const nodeDir = join(topDir, 'runtimes', `node-${digest}`, 'bin')
-  await mkdir(join(topDir, 'orcad'), { recursive: true })
+  await mkdir(join(topDir, 'orcax-runtime'), { recursive: true })
   await mkdir(nodeDir, { recursive: true })
   await writeFile(
     join(topDir, 'VERSION'),
-    `orca 1.4.300\norcad 0.1.0+abcdef123456\n${options.runtimeLine ?? 'node 22.14.0'}\ntarget linux-${arch}-glibc\n`
+    `orcax 1.4.300\nserver 0.1.0+abcdef123456\n${options.runtimeLine ?? 'node 22.14.0'}\ntarget linux-${arch}-glibc\n`
   )
-  await writeFile(join(topDir, 'orcad', '.version'), '0.1.0+abcdef123456\n')
-  await writeFile(join(topDir, 'orcad', '.runtime-node'), `${digest}\n`)
+  await writeFile(join(topDir, 'orcax-runtime', '.version'), '0.1.0+abcdef123456\n')
+  await writeFile(join(topDir, 'orcax-runtime', '.runtime-node'), `${digest}\n`)
+  await mkdir(join(topDir, 'orcax-runtime', 'bin'))
+  for (const file of [
+    'launcher.js',
+    'server.js',
+    'bin/orcax-provider-exec',
+    'bin/orcax-terminal-host'
+  ]) {
+    await writeFile(join(topDir, 'orcax-runtime', file), file, { mode: 0o755 })
+  }
   await writeFile(join(nodeDir, 'node'), 'hello', { mode: 0o755 })
   // The name cannot fit in a ustar header's name field.
-  await writeFile(join(topDir, 'orcad', 'p'.repeat(120)), 'pax')
+  await writeFile(join(topDir, 'orcax-runtime', 'p'.repeat(120)), 'pax')
   if (options.payload) {
-    await writeFile(join(topDir, 'orcad', 'large.bin'), options.payload)
+    await writeFile(join(topDir, 'orcax-runtime', 'large.bin'), options.payload)
   }
   const archive = join(dir, 'package.tar.gz')
   await createTar({ file: archive, cwd: dir, gzip: true, portable: true }, [topName])
@@ -82,7 +104,7 @@ async function stageFixture(bytes: Buffer, arch: 'x64' | 'arm64' = 'x64') {
   const remoteRoot = join(userDataPath, '.orca-remote')
   await mkdir(remoteRoot)
   const baseUrlOverride = await startServer((_req, res) => res.end(bytes))
-  const assetName = `orca-server-linux-${arch}.tar.gz`
+  const assetName = `orcax-server-linux-${arch}.tar.gz`
   const release = {
     version: '1.4.300',
     tag: 'v1.4.300',
@@ -118,17 +140,8 @@ describe.skipIf(process.platform === 'win32')('orcad release archive', () => {
   it('preserves the full staged artifact when the filesystem accepts a short write', async () => {
     const payload = Buffer.alloc(1024 * 1024, 0xa5)
     const fixture = await stageFixture(await buildSampleTarball('x64', { payload }))
-    const probe = await open(join(await makeTempDir(), 'probe'), 'wx')
-    const prototype: {
-      write(
-        bytes: Uint8Array,
-        offset?: number,
-        length?: number,
-        position?: number | null
-      ): Promise<{ bytesWritten: number }>
-    } = Object.getPrototypeOf(probe)
+    const prototype = await fileHandleWriter()
     const write = prototype.write
-    await probe.close()
     const shortWrites = vi.spyOn(prototype, 'write').mockImplementation(function (
       this: FileHandle,
       bytes,
@@ -171,7 +184,8 @@ describe.skipIf(process.platform === 'win32')('orcad release archive', () => {
   it.each([
     ['../escaped', 'File', /unsafe release archive path/],
     ['/escaped', 'File', /unsafe release archive path/],
-    ['orca-server-1.4.300-linux-x64/VERSION', 'File', /duplicate release archive path/],
+    ['orcax-server-1.4.300-linux-x64/VERSION', 'File', /duplicate release archive path/],
+    ['orcax-server-1.4.300-linux-x64/orcax-runtime/orcad.js', 'File', /EEXIST/],
     ['pkg/link', 'SymbolicLink', /non-regular entry/],
     ['pkg/link', 'Link', /non-regular entry/],
     ['pkg/fifo', 'FIFO', /non-regular entry/],

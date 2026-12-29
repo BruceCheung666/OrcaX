@@ -55,6 +55,8 @@ export class RemoteServerUpdates {
     }
     const linuxPackageType = installs.selfInstallablePackageType()
     if (
+      (this.updater.status.current.state === 'available' &&
+        this.updater.status.current.manualInstall) ||
       linuxPackageType === null ||
       // Without $APPIMAGE (e.g. a distro package of the extracted tree) the native updater is
       // inactive: its checks resolve with no result, which clients would read as "up to date".

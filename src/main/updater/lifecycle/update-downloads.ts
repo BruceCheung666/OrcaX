@@ -55,10 +55,14 @@ export class UpdateDownloads {
     if (offer.state === 'available') {
       quitTimeInstall.applyToOffer(required)
     }
+    const manualInstall = offer.state === 'available' && offer.manualInstall
     available.setAutomaticOffer(
-      eligible && backgroundCheck && offer.state === 'available' ? offer.version : null
+      !manualInstall && eligible && backgroundCheck && offer.state === 'available'
+        ? offer.version
+        : null
     )
     const autoDownload =
+      !manualInstall &&
       backgroundCheck &&
       check.queuedUserCheck === null &&
       offer.state === 'available' &&
@@ -70,7 +74,7 @@ export class UpdateDownloads {
           ? { ...offer, automaticDownload: true }
           : offer
     )
-    if (required && offer.state === 'available' && !offer.externallyManaged) {
+    if (required && offer.state === 'available' && !offer.externallyManaged && !manualInstall) {
       this.download()
     } else if (autoDownload) {
       this.downloadOfferAutomatically()
@@ -151,6 +155,7 @@ export class UpdateDownloads {
       preparation
     } = this.updater
     if (
+      (status.current.state === 'available' && status.current.manualInstall) ||
       feed.isSelectingBuild ||
       handoff.isAdmitted ||
       macStaging.version !== null ||

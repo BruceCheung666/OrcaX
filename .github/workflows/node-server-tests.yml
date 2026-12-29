@@ -8,6 +8,7 @@ on:
       - 'src/main/sqlite/**'
       - 'src/main/orcad/**'
       - 'src/main/runtime/**'
+      - 'src/main/workspaces/creation/selected-review-branch.ts'
       - 'src/main/bun-runtime/**'
       - 'src/main/claude/**'
       - 'src/main/daemon/pty-subprocess/**'
@@ -68,6 +69,10 @@ on:
   # Release and dev builds qualify every platform for the template they ship.
   workflow_call:
     inputs:
+      use_fork_tag:
+        description: Build the server template with the calling fork release's version
+        type: boolean
+        default: false
       ref:
         description: Git ref every lane checks out, e.g. the release tag
         type: string
@@ -107,7 +112,7 @@ concurrency:
 jobs:
   changes:
     if: >-
-      github.event_name == 'push' ||
+      (github.event_name == 'push' && !inputs.use_fork_tag) ||
       (github.event_name == 'pull_request' && github.event.pull_request.draft != true)
     runs-on: ubuntu-slim
     timeout-minutes: 5
@@ -672,6 +677,8 @@ jobs:
             src/shared
       # Uncached: mobile/** and src/shared/** change several times an hour, so a keyed bundle never hits (#67606).
       - uses: ./.github/actions/install-node-dependencies
+      - if: inputs.use_fork_tag
+        run: node config/scripts/release/fork/fork-version.mjs
       - uses: ./.github/actions/build-mobile-web-bundle
       # Phones let only a signed page draw their Home and Settings. The key is passed by release builds alone;
       # ed25519 signs the same bytes the same way, so the desktop's page and the server's stay identical.
@@ -1113,6 +1120,8 @@ jobs:
           name: orcad-windows-registry
           path: .build/windows-registry
       - wait: [template-source, template-dependencies]
+      - if: inputs.use_fork_tag
+        run: node config/scripts/release/fork/fork-version.mjs
       - name: Merge the lanes and gate the full slot matrix
         shell: bash
         run: |

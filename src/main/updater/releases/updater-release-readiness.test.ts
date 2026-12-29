@@ -25,7 +25,7 @@ vi.mock('../../network/http-client', () => ({
 const ORIGINAL_PLATFORM = process.platform
 const ORIGINAL_ARCH = process.arch
 const ORIGINAL_RESOURCES_PATH = process.resourcesPath
-const RELEASES = 'https://github.com/stablyai/orca/releases'
+const RELEASES = 'https://github.com/BruceCheung666/OrcaX/releases'
 
 const tempDirs: string[] = []
 
@@ -102,10 +102,10 @@ describe('updater-release-readiness', () => {
       }
       const asset =
         platform === 'darwin'
-          ? 'orca-mac.zip'
+          ? 'orcax-mac.zip'
           : platform === 'win32'
             ? 'orca-setup.exe'
-            : 'orca-linux.AppImage'
+            : 'orcax-linux.AppImage'
       mainHttpFetchMock.mockResolvedValue(new Response(makeManifest([asset]), { status: 200 }))
 
       const redirectCalls = mockHeadRequests((_opts, req) => {
@@ -138,7 +138,7 @@ describe('updater-release-readiness', () => {
 
   it.each([
     'https://raw.githubusercontent.com/org/project/main/readme',
-    `${RELEASES}/download/v1.4.322/orca-linux.AppImage`,
+    `${RELEASES}/download/v1.4.322/orcax-linux.AppImage`,
     `${RELEASES}/download/v1.4.321/other.AppImage`,
     'https://github.com/login?return_to=%2Fstablyai%2Forca',
     'https://sso.corp.example.com/auth',
@@ -151,7 +151,7 @@ describe('updater-release-readiness', () => {
       setPlatform('linux', 'x64')
       setResourcesPath(makeTempResourcesDir('AppImage'))
       mainHttpFetchMock.mockResolvedValue(
-        new Response(makeManifest(['orca-linux.AppImage']), { status: 200 })
+        new Response(makeManifest(['orcax-linux.AppImage']), { status: 200 })
       )
       mockHeadRequests((_opts, req) => {
         req.emit('redirect', 302, 'GET', badRedirect)
@@ -182,7 +182,7 @@ describe('updater-release-readiness', () => {
     })
 
     mainHttpFetchMock.mockResolvedValue(
-      new Response(makeManifest(['orca-mac.zip']), { status: 200 })
+      new Response(makeManifest(['orcax-mac.zip']), { status: 200 })
     )
     mockHeadRequests((_opts, req) => {
       req.emit('response', { statusCode: 407 })
@@ -197,7 +197,7 @@ describe('updater-release-readiness', () => {
     setPlatform('darwin', 'arm64')
     const controller = new AbortController()
     mainHttpFetchMock.mockResolvedValue(
-      new Response(makeManifest(['orca-mac.zip']), { status: 200 })
+      new Response(makeManifest(['orcax-mac.zip']), { status: 200 })
     )
     netRequestMock.mockImplementation(() => {
       const request = Object.assign(new EventEmitter(), {
@@ -220,7 +220,7 @@ describe('updater-release-readiness', () => {
     setPlatform('linux', 'x64')
     setResourcesPath(makeTempResourcesDir('deb'))
     mainHttpFetchMock.mockResolvedValue(
-      new Response(makeManifest(['orca-linux.AppImage', 'orca-ide_1.4.320_amd64.deb?x=1']), {
+      new Response(makeManifest(['orcax-linux.AppImage', 'orca-ide_1.4.320_amd64.deb?x=1']), {
         status: 200
       })
     )
@@ -242,7 +242,7 @@ describe('updater-release-readiness', () => {
   })
 
   it.each([
-    { marker: 'AppImage', expectedAsset: 'orca-linux.AppImage' },
+    { marker: 'AppImage', expectedAsset: 'orcax-linux.AppImage' },
     { marker: 'deb', expectedAsset: 'orca-ide_1.4.320_amd64.deb' },
     { marker: 'rpm', expectedAsset: 'orca-ide-1.4.320.x86_64.rpm' }
   ])(
@@ -251,7 +251,7 @@ describe('updater-release-readiness', () => {
       setPlatform('linux', 'x64')
       setResourcesPath(makeTempResourcesDir(marker))
       const allLinuxAssets = [
-        'orca-linux.AppImage',
+        'orcax-linux.AppImage',
         'orca-ide_1.4.320_amd64.deb',
         'orca-ide-1.4.320.x86_64.rpm'
       ]
@@ -279,7 +279,7 @@ describe('updater-release-readiness', () => {
   it('falls back to probing all Linux manifest assets when none matches the running package type', async () => {
     setPlatform('linux', 'x64')
     setResourcesPath(makeTempResourcesDir('deb'))
-    const fallbackAssets = ['orca-linux.AppImage', 'orca-installer.bin']
+    const fallbackAssets = ['orcax-linux.AppImage', 'orca-installer.bin']
     mainHttpFetchMock.mockResolvedValue(new Response(makeManifest(fallbackAssets), { status: 200 }))
     const calls = mockHeadRequests((_opts, req) => {
       req.emit('redirect', 302, 'GET', 'https://objects.githubusercontent.com/asset')
@@ -291,7 +291,7 @@ describe('updater-release-readiness', () => {
       daemonProtocolVersion: null
     })
     expect(calls.map((c) => c.url)).toEqual([
-      `${RELEASES}/download/v1.4.325/orca-linux.AppImage`,
+      `${RELEASES}/download/v1.4.325/orcax-linux.AppImage`,
       `${RELEASES}/download/v1.4.325/orca-installer.bin`
     ])
   })

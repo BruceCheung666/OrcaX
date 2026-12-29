@@ -1,4 +1,4 @@
-import type { DedicatedRepoChannel, ReleaseBuild, ReleaseChannel } from './release-channel'
+import type { DevReleaseChannel, ReleaseBuild, ReleaseChannel } from './release-channel'
 
 // Keep version only on UpdateStatus so release payloads cannot disagree.
 export type ChangelogRelease = {
@@ -32,8 +32,7 @@ export type DelayedUpdate = {
   delayDays: number
 }
 
-/** Derive nonrelease origins from dev channels so new dedicated repos cannot be mislabeled ordinary releases. */
-export type UpdateSource = 'local' | DedicatedRepoChannel
+export type UpdateSource = 'local' | DevReleaseChannel
 
 /** Root-package Linux install formats whose update installs need privilege escalation. */
 export type LinuxRootPackageType = 'deb' | 'rpm'
@@ -95,6 +94,8 @@ export type UpdateStatus = (
       releaseUrl?: string
       // Main always sets this: null means fetch failure/missing version, object enables rich mode. Avoid an undefined third state.
       changelog: ChangelogData | null
+      /** This release requires the platform installer instead of an in-app update. */
+      manualInstall?: boolean
       /** Linux only: a package manager owns this install, so Orca cannot apply the update itself.
        *  Additive and optional — older clients simply keep offering their own download. */
       externallyManaged?: boolean
