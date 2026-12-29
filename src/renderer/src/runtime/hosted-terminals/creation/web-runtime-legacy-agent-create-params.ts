@@ -24,6 +24,10 @@ export function buildLegacyAgentCreateTerminalParams(
     ...(legacyAgentLaunch?.agentPrompt ? { agentPrompt: legacyAgentLaunch.agentPrompt } : {}),
     ...(args.launchToken ? { launchToken: args.launchToken } : {}),
     ...(args.agent ? { agent: args.agent } : {}),
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
+    ...(args.codexProviderId && args.providerSession
+      ? { resumeProviderSession: args.providerSession }
+      : {}),
     ...(args.launchAgent ? { launchAgent: args.launchAgent } : {}),
     ...(args.viewMode ? { viewMode: args.viewMode } : {}),
     // Old hosts use activate:false; new hosts use select/navigation for caller-local focus.

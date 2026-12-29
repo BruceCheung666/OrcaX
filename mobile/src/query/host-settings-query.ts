@@ -1,3 +1,4 @@
+import { mobileProviderSettings } from '../agents/mobile-codex-providers'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import type {
@@ -56,11 +57,32 @@ export function invalidateHostSettingsCache(client: HostSettingsClient | null | 
   }
 }
 
+// Strip provider connection fields before sharing a settings reply with readers or caching it.
+function mobileSettingsReply(reply: RpcResponse): RpcResponse {
+  if (
+    !reply.ok ||
+    !reply.result ||
+    typeof reply.result !== 'object' ||
+    !('settings' in reply.result)
+  ) {
+    return reply
+  }
+  const settings = reply.result.settings
+  if (!settings || typeof settings !== 'object' || !('codexProviders' in settings)) {
+    return reply
+  }
+  const { codexProviders, defaultCodexProviderId } = mobileProviderSettings(settings)
+  return {
+    ...reply,
+    result: { ...reply.result, settings: { ...settings, codexProviders, defaultCodexProviderId } }
+  }
+}
+
 const sendRaw = (client: HostSettingsClient, options?: SendRequestOptions) =>
   trackHostRequest(
     client,
     options ? probe.request(client, undefined, options) : probe.request(client)
-  )
+  ).then(mobileSettingsReply)
 
 function readSettings(
   client: HostSettingsClient,

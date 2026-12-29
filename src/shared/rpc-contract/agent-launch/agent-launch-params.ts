@@ -8,6 +8,7 @@ import { isAgentSessionOptions } from '../../agent-session/lifecycle/agent-sessi
 import { parseAgentSessionOperationTimestamp } from '../../agent-session/lifecycle/operations/agent-session-host-authority'
 import { parsePaneKey } from '../../workspace-layout/stable-pane-id'
 import { isValidHostTerminalTabId } from '../../workspace-layout/terminal-surfaces/terminal-tab-id'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 import { WorktreeCreate } from '../workspaces/worktree-create-params'
@@ -32,6 +33,7 @@ const tolerantTabLayoutId = lazyZodSchema(() =>
 export const AgentLaunch = lazyZodSchema(() =>
   z.object({
     agent: LaunchAgent,
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     /** Caller-minted retry identity; optional forever for shipped clients. Never mint after an ambiguous launch:
      * a fresh ID on retry would create another operation instead of replaying. */
     operationId: z

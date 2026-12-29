@@ -11,6 +11,7 @@ import {
 export type NativeChatPendingSendScope = {
   paneKey: string
   agent: string
+  codexProviderId?: string
 }
 
 const NO_PENDING_SENDS: NativeChatPendingSend[] = []
@@ -19,7 +20,7 @@ const listeners = new Set<() => void>()
 let pendingSendCounter = 0
 
 function pendingSendScopeKey(scope: NativeChatPendingSendScope): string {
-  return `${scope.paneKey}\0${scope.agent}`
+  return JSON.stringify([scope.paneKey, scope.agent, scope.codexProviderId])
 }
 
 export function subscribePendingSendCache(listener: () => void): () => void {

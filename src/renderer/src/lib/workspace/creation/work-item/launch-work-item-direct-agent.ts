@@ -16,21 +16,21 @@ import type { LaunchSource } from '../../../../../../shared/telemetry/schemas/te
 import type { StartupCommandDelivery } from '../../../../../../shared/agent-launch/startup/codex-startup-delivery'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import type { AgentLaunchProfileSettings } from '../../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import { resolveAgentStartupPlanInputs } from '../../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
+import {
+  resolveAgentStartupPlanInputs,
+  type AgentStartupSettings
+} from '../../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
 import { translate } from '@/i18n/i18n'
 
 export function buildDirectWorkItemAgentStartupPlan(args: {
   agent: TuiAgent | null
+  codexProviderId?: string
   agentArgs?: string | null
   sessionOptions?: Readonly<Record<string, string>>
   sessionOptionsYieldToAgentArgs?: true
   draftContent: string
   promptDelivery: 'draft' | 'submit-after-ready'
-  settings:
-    | ({ agentCmdOverrides?: Partial<Record<TuiAgent, string>> } & AgentLaunchProfileSettings)
-    | null
-    | undefined
+  settings: AgentStartupSettings | null | undefined
   launchPlatform: NodeJS.Platform
   /** Unset keeps the platform default: PowerShell on win32, POSIX elsewhere. */
   shell?: AgentStartupShell
@@ -48,6 +48,7 @@ export function buildDirectWorkItemAgentStartupPlan(args: {
 
   const startupInputs = resolveAgentStartupPlanInputs({
     agent: args.agent,
+    codexProviderId: args.codexProviderId,
     settings: args.settings ?? {},
     agentArgs: args.agentArgs,
     sessionOptions: args.sessionOptions,
@@ -68,6 +69,9 @@ export function buildDirectWorkItemAgentStartupPlan(args: {
     return {
       startupPlan: {
         agent: draftLaunchPlan.agent,
+        ...(draftLaunchPlan.codexProviderId
+          ? { codexProviderId: draftLaunchPlan.codexProviderId }
+          : {}),
         launchCommand: draftLaunchPlan.launchCommand,
         expectedProcess: draftLaunchPlan.expectedProcess,
         followupPrompt: null,
@@ -114,6 +118,7 @@ export function buildDirectWorkItemStartupOpts(
     env?: Record<string, string>
     launchConfig?: SleepingAgentLaunchConfig
     launchAgent?: TuiAgent
+    codexProviderId?: string
     draftPrompt?: string
     sessionOptions?: AgentStartupPlan['sessionOptions']
     startupCommandDelivery?: StartupCommandDelivery
@@ -130,6 +135,7 @@ export function buildDirectWorkItemStartupOpts(
   return {
     startup: {
       command: plan.launchCommand,
+      ...(plan.codexProviderId ? { codexProviderId: plan.codexProviderId } : {}),
       ...(freshAgentLaunch
         ? { freshAgentLaunch, launchToken: (plan.launchToken ??= createBrowserUuid()) }
         : {}),

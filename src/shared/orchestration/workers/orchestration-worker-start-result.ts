@@ -2,11 +2,13 @@ type LinkedItem = { number: number; title: string; chatTitle: string | null }
 
 type LaunchChoice = {
   agent?: string | null
+  codexProviderId?: string
   model?: string | null
   effort?: string | null
 }
 
 export type WorkerStartReceipt = {
+  codexProviderId?: string
   /** A start on a paired server whose outcome is unknown names no Run here. */
   runId?: string
   run?: { id: string; objective: string; created: boolean }

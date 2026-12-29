@@ -8,6 +8,7 @@ export const BOT_HELD_BACK_AGENTS = [] as const
 export const BOT_AGENTS = [
   'claude',
   'codex',
+  'codex-third-party',
   'antigravity',
   'grok',
   'opencode',

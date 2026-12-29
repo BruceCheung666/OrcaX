@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../agent-launch/catalog/agent-destination'
 import type { AgentHookSource } from './transport/agent-hook-relay'
 import { isSameAgentProcess } from '../agent-status/process/agent-process-presence'
 import {
@@ -313,7 +314,8 @@ export function retainHookRootContext(
   const previousRoot =
     previous &&
     previous.payload.agentType === incoming.payload.agentType &&
-    ((incoming.payload.agentType === 'codex' && incoming.toolAgentId) ||
+    previous.payload.codexProviderId === incoming.payload.codexProviderId &&
+    ((isCodexAgent(incoming.payload.agentType) && incoming.toolAgentId) ||
       (fromHook &&
         ['copilot', 'hermes', 'antigravity', 'droid'].includes(incoming.payload.agentType ?? '') &&
         sameTerminalOwner &&
@@ -324,14 +326,13 @@ export function retainHookRootContext(
   const providerSession =
     !incoming.providerSession && (previousRoot?.providerSession ?? returningProviderSession)
   // Claude reports its model only on SessionStart; OSC rows and post-restart hooks keep the saved one.
-  const modelSource =
-    incoming.payload.agentType === 'codex'
-      ? previousRoot
-      : incoming.payload.agentType === 'claude' &&
-          sameTerminalOwner &&
-          previous?.payload.agentType === 'claude'
-        ? previous
-        : undefined
+  const modelSource = isCodexAgent(incoming.payload.agentType)
+    ? previousRoot
+    : incoming.payload.agentType === 'claude' &&
+        sameTerminalOwner &&
+        previous?.payload.agentType === 'claude'
+      ? previous
+      : undefined
   const model = incoming.payload.model ? undefined : modelSource?.payload.model
   const launchToken = previousRoot?.providerSession ? previousRoot.launchToken : undefined
   return providerSession || model

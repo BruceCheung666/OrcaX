@@ -63,7 +63,12 @@ export type RemoteWindowsTerminalCapabilities = {
 export type InstalledAgentsReply = {
   agents: TuiAgent[]
   /** Unset ones are left out. */
-  settings: Partial<Pick<GlobalSettings, 'defaultTuiAgent' | 'disabledTuiAgents'>>
+  settings: Partial<
+    Pick<
+      GlobalSettings,
+      'defaultTuiAgent' | 'disabledTuiAgents' | 'codexProviders' | 'defaultCodexProviderId'
+    >
+  >
 }
 
 export type PreflightRpcResults = {

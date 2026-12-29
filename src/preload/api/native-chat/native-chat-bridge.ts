@@ -3,6 +3,7 @@ import type {
   NativeChatAppendedPayload,
   NativeChatReadSessionOptions,
   NativeChatReadSessionResult,
+  NativeChatSubscribeArgs,
   NativeChatSubscriptionFrame
 } from './native-chat-api'
 import type { PreloadApi } from '../../api-types'
@@ -39,20 +40,14 @@ export const nativeChatApi = {
       sessionId,
       limit,
       transcriptPath,
+      codexProviderId: options?.codexProviderId,
       wakeWslDistro: options?.wakeWslDistro,
       beforeOffset: options?.beforeOffset
     }),
   resolveGrokTranscriptPath: (lookup: GrokTranscriptLookup): Promise<string | null> =>
     ipcRenderer.invoke('nativeChat:resolveGrokTranscriptPath', lookup),
   subscribe: (
-    args: {
-      subscriptionId: string
-      agent: AgentType
-      sessionId: string
-      transcriptPath?: string
-      limit?: number
-      wakeWslDistro?: boolean
-    },
+    args: NativeChatSubscribeArgs,
     onFrame: (frame: NativeChatSubscriptionFrame) => void
   ): (() => void) => {
     if (nativeChatAppendedListeners.size === 0) {

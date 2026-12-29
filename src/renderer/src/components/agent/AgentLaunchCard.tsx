@@ -1,3 +1,5 @@
+import { AgentCodexProviderSelect } from './AgentCodexProviderSelect'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 import { Suspense, useCallback, useRef, useState, type Ref } from 'react'
 import { CornerDownLeft } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
@@ -100,6 +102,7 @@ export function AgentLaunchCard({
   disabled,
   terminalBlocked,
   onDraftChange,
+  onProviderChange,
   onUse
 }: {
   entry: AgentPickerEntry
@@ -109,6 +112,7 @@ export function AgentLaunchCard({
   disabled?: boolean
   terminalBlocked?: boolean
   onDraftChange: (draft: AgentPickerDraft) => void
+  onProviderChange?: (id: string) => void
   onUse: (draft: AgentPickerDraft) => boolean | void | Promise<boolean>
 }): React.JSX.Element {
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
@@ -207,6 +211,9 @@ export function AgentLaunchCard({
           />
         </Suspense>
       </div>
+      {entry.agent === THIRD_PARTY_CODEX && onProviderChange ? (
+        <AgentCodexProviderSelect entry={entry} disabled={disabled} onSelect={onProviderChange} />
+      ) : null}
       <div className="flex flex-wrap items-center gap-1 px-2 pb-2">
         <AgentLaunchModelButton
           {...{ entry, draft, getDraft, onDraftChange }}

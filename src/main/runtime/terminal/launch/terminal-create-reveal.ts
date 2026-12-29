@@ -56,6 +56,7 @@ export function revealCreatedTerminal(args: {
           leafId,
           launchConfig: effectiveLaunchConfig,
           ...(launchToken ? { launchToken } : {}),
+          ...(launchOpts.codexProviderId ? { codexProviderId: launchOpts.codexProviderId } : {}),
           ...(launchOpts.launchAgent ? { launchAgent: launchOpts.launchAgent } : {})
         },
         workspace.id
@@ -73,6 +74,7 @@ export function revealCreatedTerminal(args: {
           ...(cwd !== workspace.path ? { cwd } : {}),
           ...(effectiveLaunchConfig ? { launchConfig: effectiveLaunchConfig } : {}),
           ...(launchToken ? { launchToken } : {}),
+          ...(launchOpts.codexProviderId ? { codexProviderId: launchOpts.codexProviderId } : {}),
           ...(launchOpts.launchAgent ? { launchAgent: launchOpts.launchAgent } : {}),
           ...(launchOpts.viewMode ? { viewMode: launchOpts.viewMode } : {}),
           activate: presentation === 'focused',

@@ -55,6 +55,7 @@ export type PtySpawnCommitState = {
     | 'worktreeId'
     | 'tabId'
     | 'launchAgent'
+    | 'codexProviderId'
     | 'resumeProviderSession'
     | 'onResumeOutcome'
     | 'telemetry'
@@ -200,6 +201,7 @@ export async function commitPtySpawn(input: PtySpawnCommitInput): Promise<PtySpa
               ? { agentLaunchAuthority: registration.rendererLaunchAuthority }
               : {}),
             ...(registration.launchedAgent ? { launchedAgent: registration.launchedAgent } : {}),
+            ...(result.codexProviderId ? { codexProviderId: result.codexProviderId } : {}),
             ...(providerReattachLaunchIdentity ? { providerReattachLaunchIdentity } : {}),
             ...(registration.freshSpawn ? { freshSpawn: true as const } : {}),
             ...reattachLaunchBinding(result)

@@ -14,18 +14,14 @@ import type {
 import { useStructuredAgentSessionQueuedEdit } from './editing/use-structured-agent-session-queued-edit'
 import type { QueuedEditTransport } from './editing/native-chat-queued-edit-session'
 import type { StructuredAgentSessionPendingSend } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
-import {
-  headSendableQueuedMessageCard,
-  projectQueuedMessageCards
-} from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+import { headSendableQueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { useStructuredAgentSessionWaitingAgentMail } from './use-structured-agent-session-waiting-agent-mail'
 import {
   alreadySentQueuedMessageNotice,
   deleteQueuedMessageCard,
-  pendingQueueSendsOnTheirWay,
+  projectChatQueueCards,
   queuedCommandStop,
-  sendQueuedMessageCard,
-  sendingQueuedMessageCards
+  sendQueuedMessageCard
 } from './structured-agent-session-sending-queued-cards'
 import type {
   AdmitStructuredAgentSessionAction,
@@ -73,6 +69,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
   queueSendsNext?: boolean
   /** The chat's current agent, used to tag cards that switch to another agent. */
   chatAgent?: string
+  chatCodexProviderId?: string
   nextWhileMonitoring?: string | null
   steerInterrupts: boolean
   stopping: boolean
@@ -87,7 +84,15 @@ export function useStructuredAgentSessionQueuedMessages(args: {
   editTransport: QueuedEditTransport
 }) {
   const { admit, capturePresentation, isWorking, queuePause, steerInterrupts } = args
-  const { chatAgent, enabled, mutate, nextWhileMonitoring, sending = NO_SENDS, submissions } = args
+  const {
+    chatAgent,
+    chatCodexProviderId,
+    enabled,
+    mutate,
+    nextWhileMonitoring,
+    sending = NO_SENDS,
+    submissions
+  } = args
   const { sessionId, sendFingerprintCapable = false } = args.editTransport
   const queueSource = useMemo(() => createQueueBatchCardSource(), [])
   const queuedMessages = queueSource(args.queuedMessages)
@@ -95,25 +100,25 @@ export function useStructuredAgentSessionQueuedMessages(args: {
   const cardSends = args.sendsWait ? sending : NO_SENDS
 
   const allCards = useMemo(
-    () => [
-      ...projectQueuedMessageCards(queuedMessages, submissions, {
-        // A command or cross-agent card offers no send while the agent works.
+    () =>
+      projectChatQueueCards(queuedMessages, submissions, cardSends, {
         agentWorking: isWorking,
         chatAgent,
+        chatCodexProviderId,
         nextWhileMonitoring,
         queuePaused,
         steersInTranscript: true
       }),
-      ...sendingQueuedMessageCards(
-        pendingQueueSendsOnTheirWay(
-          cardSends,
-          (queuedMessages ?? []).map((message) => message.messageId),
-          submissions
-        ),
-        chatAgent
-      )
-    ],
-    [chatAgent, nextWhileMonitoring, isWorking, cardSends, queuePaused, queuedMessages, submissions]
+    [
+      chatAgent,
+      chatCodexProviderId,
+      nextWhileMonitoring,
+      isWorking,
+      cardSends,
+      queuePaused,
+      queuedMessages,
+      submissions
+    ]
   )
   const editing = useStructuredAgentSessionQueuedEdit({
     transport: args.editTransport,

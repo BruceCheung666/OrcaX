@@ -171,7 +171,7 @@ type BotOwnedSettings = {
  *  continues a chat, which stays on that chat's agent. */
 export function botAutomationAgent(
   target: AutomationBotTarget | undefined,
-  bot: Pick<Bot, 'agent' | 'launch'>
+  bot: Pick<Bot, 'agent' | 'codexProviderId' | 'launch'>
 ): Bot['agent'] {
   if (target?.agentSetup && target.runsIn !== 'new') {
     throw new Error(chatRunAgentSetupRefusal())
@@ -283,3 +283,5 @@ export async function withCheckedBotChat(
     }
   }
 }
+
+export { botAutomationDestination } from './runtime-automation-bot-destination'

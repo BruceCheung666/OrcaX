@@ -35,6 +35,7 @@ import {
 
 export function buildDirectWorkItemStartup(args: {
   agent: TuiAgent | null
+  codexProviderId?: string
   agentArgs?: string | null
   sessionOptions?: Readonly<Record<string, string>>
   sessionOptionsYieldToAgentArgs?: true
@@ -50,6 +51,7 @@ export function buildDirectWorkItemStartup(args: {
   const shell = resolveExecutionHostAgentStartupShell(args.launchHost, args.terminalWindowsShell)
   return buildDirectWorkItemAgentStartupPlan({
     agent: args.agent,
+    codexProviderId: args.codexProviderId,
     agentArgs: args.agentArgs,
     sessionOptions: args.sessionOptions,
     sessionOptionsYieldToAgentArgs: args.sessionOptionsYieldToAgentArgs,
@@ -191,6 +193,7 @@ export function finishDirectWorkItemPrompt(args: {
     seedNativeChatLaunchDraftForAgentTab({
       tabId: primaryTabId,
       agent: effectiveAgent,
+      codexProviderId: startupPlan?.codexProviderId,
       text: draftContent
     })
   }
@@ -205,6 +208,7 @@ export function finishDirectWorkItemPrompt(args: {
     void deliverLaunchPromptToAgentTab({
       tabId: primaryTabId,
       agent,
+      codexProviderId: startupPlan.codexProviderId,
       content: draftContent,
       submit,
       forcePaste: submit,

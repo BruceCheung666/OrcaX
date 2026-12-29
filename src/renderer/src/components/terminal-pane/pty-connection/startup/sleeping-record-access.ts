@@ -130,6 +130,7 @@ export function installSleepingRecordAccess(session: SleepingRecordAccessSession
         paneKey !== keepPaneKey &&
         record.worktreeId === consumed.record.worktreeId &&
         record.agent === consumed.record.agent &&
+        record.codexProviderId === consumed.record.codexProviderId &&
         agentProviderSessionsEqual(
           record.agent,
           record.providerSession,
@@ -245,9 +246,9 @@ export function installSleepingRecordAccess(session: SleepingRecordAccessSession
       return
     }
     // Recover only allowlisted command identity because daemon reattach keeps argv but loses renderer metadata.
-    const persistedLaunchAgent = recognizeAgentProcessFromCommandLine(
-      effectiveLaunchConfig.agentCommand
-    )?.agent
+    const persistedLaunchAgent = effectiveLaunchConfig.codexProviderId
+      ? 'codex-third-party'
+      : recognizeAgentProcessFromCommandLine(effectiveLaunchConfig.agentCommand)?.agent
     useAppStore.getState().registerAgentLaunchConfig(session.cacheKey, effectiveLaunchConfig, {
       agentType:
         metadata?.launchAgent ??

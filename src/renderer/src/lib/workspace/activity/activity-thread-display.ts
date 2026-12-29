@@ -87,7 +87,12 @@ export function getActivityThreadWorkspaceTitle(
 export function getActivityThreadTaskTitle(args: {
   entry: Pick<
     AgentStatusEntry,
-    'orchestration' | 'prompt' | 'stateHistory' | 'agentType' | 'providerSession'
+    | 'orchestration'
+    | 'prompt'
+    | 'stateHistory'
+    | 'agentType'
+    | 'providerSession'
+    | 'codexProviderId'
   >
   tab: Pick<
     TerminalTab,
@@ -109,7 +114,8 @@ export function getActivityThreadTaskTitle(args: {
   const sessionTitle = aiVaultTitleOfSession(
     args.tab.aiVaultTitle,
     args.entry.agentType,
-    args.entry.providerSession?.id
+    args.entry.providerSession?.id,
+    args.entry.codexProviderId
   )
   const sessionName = sessionTitle?.kind === 'named' ? sessionTitle.title.trim() : ''
   if (sessionName) {

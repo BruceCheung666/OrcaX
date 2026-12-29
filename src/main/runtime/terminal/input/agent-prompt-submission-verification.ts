@@ -8,7 +8,12 @@ import type {
 export const AGENT_PROMPT_HOOK_EFFECT_TIMEOUT_MS = AGENT_PROMPT_EFFECT_TIMEOUT_MS
 const AGENT_PROMPT_EFFECT_POLL_MS = 50
 
-const HOOK_OBSERVED_TURN_START_AGENTS = new Set<TerminalAgent>(['antigravity', 'codex', 'kimi'])
+const HOOK_OBSERVED_TURN_START_AGENTS = new Set<TerminalAgent>([
+  'antigravity',
+  'codex',
+  'codex-third-party',
+  'kimi'
+])
 
 /** The prompt bytes are written before verification, so this only ever means "not observed". */
 export const AGENT_PROMPT_STALLED_ERROR = 'agent_prompt_stalled'
@@ -61,7 +66,14 @@ export function resolveAgentPromptEffectTimeoutMs(agent: TerminalAgent | null | 
     : AGENT_PROMPT_EFFECT_TIMEOUT_MS
 }
 
-export type TerminalSendSettlementAgent = 'antigravity' | 'claude' | 'codex' | 'dsh' | 'kimi' | 'pi'
+export type TerminalSendSettlementAgent =
+  | 'antigravity'
+  | 'claude'
+  | 'codex'
+  | 'codex-third-party'
+  | 'dsh'
+  | 'kimi'
+  | 'pi'
 
 export function isTerminalSendSettlementAgent(
   agent: TerminalAgent | null | undefined,
@@ -72,7 +84,13 @@ export function isTerminalSendSettlementAgent(
     return reportsTurnStart
   }
   // dsh's turn start arrives as its UserPromptSubmit hook or its terminal status; a brief it never takes stays unobserved.
-  return agent === 'antigravity' || agent === 'claude' || agent === 'codex' || agent === 'dsh'
+  return (
+    agent === 'antigravity' ||
+    agent === 'claude' ||
+    agent === 'codex' ||
+    agent === 'codex-third-party' ||
+    agent === 'dsh'
+  )
 }
 
 export function buildAcceptedAgentPromptDelivery(args: {

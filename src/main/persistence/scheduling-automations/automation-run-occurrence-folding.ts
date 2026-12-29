@@ -27,9 +27,13 @@ export function foldAutomationEvent(
   automationId: string,
   event: AutomationRunEvent
 ): AutomationRun | null {
+  const providerId = operations.state.automations.find(
+    (a) => a.id === automationId
+  )?.codexProviderId
   const active = (operations.state.automationRuns ?? []).find(
     (run) =>
       run.automationId === automationId &&
+      run.codexProviderId === providerId &&
       run.trigger === 'event' &&
       event.subject !== undefined &&
       run.event?.subject === event.subject &&
@@ -72,4 +76,31 @@ export function foldOccurrence(
   const touchedAutomations = touchAutomation(operations.state, run.automationId, Date.now())
   operations.flush({ touchedAutomations })
   return updated
+}
+
+/** With an event, folds only into an event row, which then carries that latest event. */
+export function recordRepeatedAutomationSkip(
+  operations: AutomationRunOperations,
+  automationId: string,
+  error: string,
+  scheduledFor: number,
+  event?: AutomationRunEvent
+): AutomationRun | null {
+  let latest: AutomationRun | null = null
+  for (const run of operations.state.automationRuns ?? []) {
+    if (run.automationId === automationId && (!latest || run.createdAt > latest.createdAt)) {
+      latest = run
+    }
+  }
+  if (
+    !latest ||
+    latest.codexProviderId !==
+      operations.state.automations.find((a) => a.id === automationId)?.codexProviderId ||
+    (latest.status !== 'skipped_unavailable' && latest.status !== 'skipped_missed') ||
+    latest.trigger !== (event ? 'event' : 'scheduled') ||
+    latest.error !== error
+  ) {
+    return null
+  }
+  return foldOccurrence(operations, latest, scheduledFor, event)
 }

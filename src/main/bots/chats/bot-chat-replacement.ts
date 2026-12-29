@@ -2,7 +2,7 @@
 // durable; finished Runs unbind cleanly.
 import type { RuntimeBotsPart } from '../../runtime/agent-session/runtime-bots-part'
 import type { Bot, BotAgent } from '../../../shared/bot-types'
-import { botOnSetup } from '../../../shared/bots/settings/bot-agent-setup'
+import { botOnSetup, sameBotDestination } from '../../../shared/bots/settings/bot-agent-setup'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { restoreGoogleSetupCard } from '../../google/google-setup-chat-cards'
 import { googleSetupRuns } from '../../google/google-setup-runs'
@@ -202,6 +202,7 @@ export const closeBotSession = (
 
 /** The bot as a chat on `agent` runs it: another agent starts on its own defaults, since the bot's
  *  launch belongs to its agent. */
-export function botOnAgent(bot: Bot, agent: BotAgent | undefined): Bot {
-  return agent && agent !== bot.agent ? botOnSetup(bot, { agent }) : bot
+export function botOnAgent(bot: Bot, agent: BotAgent | undefined, codexProviderId?: string): Bot {
+  const destination = { agent: agent ?? bot.agent, codexProviderId }
+  return sameBotDestination(bot, destination) ? bot : botOnSetup(bot, destination)
 }

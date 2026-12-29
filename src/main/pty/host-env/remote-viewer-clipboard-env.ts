@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   CODEX_REMOTE_VIEWER_SSH_CONNECTION,
@@ -66,10 +67,13 @@ export function applyRemoteViewerClipboardEnv(
   }
   // Why Codex only: a fake SSH session would change bare-shell prompts and tooling.
   // On host-local wrapped shells (bash/zsh/fish/PowerShell), let the Codex shell function scope SSH_CONNECTION to Codex alone so it never persists after Codex exits.
-  const injectParentSshMarker = options.viewerIsRemote || !shellWrapsCodexLaunch(options.shellPath)
+  const injectParentSshMarker =
+    options.launchAgent === 'codex-third-party' ||
+    options.viewerIsRemote ||
+    !shellWrapsCodexLaunch(options.shellPath)
   if (
     injectParentSshMarker &&
-    options.launchAgent === 'codex' &&
+    isCodexAgent(options.launchAgent) &&
     env[REMOTE_VIEWER_CLIPBOARD_ENV] === '1' &&
     !isSet('SSH_CONNECTION') &&
     !isSet('SSH_TTY')

@@ -49,7 +49,7 @@ export function agentPickerModelCatalogReads(
       selectedModel?: string
     ) => {
       // Claude and Agent Teams share one request and one saved list, whichever row is read.
-      const entry = { agent: optionCatalogAgent(row.agent) }
+      const entry = { agent: optionCatalogAgent(row.agent), codexProviderId: row.codexProviderId }
       if (cliDiscoveryRuntime && agentPickerListsCliModels(entry)) {
         return readAgentPickerCliModelCatalog(entry.agent, cliDiscoveryRuntime)
       }
@@ -86,6 +86,7 @@ export function agentPickerModelCatalogReads(
                   ...input,
                   target,
                   agent: entry.agent,
+                  ...(entry.codexProviderId ? { codexProviderId: entry.codexProviderId } : {}),
                   ...(canDiscoverEfforts &&
                   selectedModel &&
                   usesModelSpecificAcpEfforts(entry.agent)
@@ -142,14 +143,16 @@ export function agentPickerModelCatalogReads(
 export async function readAgentPickerLaunchSupport(
   target: RuntimeClientTarget | null,
   selector: string | undefined,
-  agent: AgentPickerEntry['agent']
+  agent: AgentPickerEntry['agent'],
+  codexProviderId?: string
 ): Promise<AgentPickerEntry['structured'] | undefined> {
   if (!selector || !target) {
     return undefined
   }
   const support = await callStructuredAgentSession(target, 'agentSession.createSupport', {
     worktree: selector,
-    agent
+    agent,
+    ...(codexProviderId ? { codexProviderId } : {})
   })
   if (!support.supported) {
     return undefined

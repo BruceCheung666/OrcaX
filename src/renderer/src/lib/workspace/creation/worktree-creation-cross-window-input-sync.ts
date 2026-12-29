@@ -66,12 +66,15 @@ export function resolveStructuredSessionHandoffSource(
   creationId: string,
   agent: TuiAgent,
   handoff: WorktreeCreationCrossWindowHandoff | undefined,
-  pending: PendingWorktreeCreation | undefined
+  pending: PendingWorktreeCreation | undefined,
+  codexProviderId?: string
 ) {
   if (!handoff) {
     return {
       sourceScope: pendingCreationChatDraftScopeKey(creationId),
-      queuedSource: pending ? { ...pending, request: { ...pending.request, agent } } : undefined
+      queuedSource: pending
+        ? { ...pending, request: { ...pending.request, agent, codexProviderId } }
+        : undefined
     }
   }
   const sourceScope = crossWindowHandoffStagingScopeKey(creationId)
@@ -86,7 +89,7 @@ export function resolveStructuredSessionHandoffSource(
         path: attachment.path,
         ...(attachment.connectionId ? { connectionId: attachment.connectionId } : {})
       })),
-      request: { agent }
+      request: { agent, codexProviderId }
     }
   }
 }
@@ -96,7 +99,8 @@ export function applyCrossWindowWorktreeChatHandoffInput(
   tabId: string | null,
   agent: TuiAgent,
   handoff: WorktreeCreationCrossWindowHandoff | undefined,
-  firstMessage: Promise<{ delivered: boolean }> | undefined
+  firstMessage: Promise<{ delivered: boolean }> | undefined,
+  codexProviderId?: string
 ): void {
   if (!handoff || tabId === null) {
     return
@@ -123,7 +127,7 @@ export function applyCrossWindowWorktreeChatHandoffInput(
   const syncedQueued = queuedChatMessages?.length
     ? capturePendingCreationQueuedChatMessages(destScope, {
         queuedChatMessages,
-        request: { agent }
+        request: { agent, codexProviderId }
       })
     : null
   if (composerDraft) {

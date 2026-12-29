@@ -92,7 +92,8 @@ export async function launchStructuredWorktreeSession(
     args.creationId,
     agent,
     handoff,
-    pending
+    pending,
+    request.codexProviderId
   )
   const queued = capturePendingCreationQueuedChatMessages(sourceScope, queuedSource)
   const promptAttachments = queued.heldAttachments
@@ -142,6 +143,7 @@ export async function launchStructuredWorktreeSession(
     requestedSurface: request.requestedSurface ?? (needsChat() ? 'chat' : undefined),
     requestId: args.creationId,
     agent,
+    codexProviderId: request.codexProviderId,
     ...(request.launchInputs?.sessionOptions
       ? { launchOptions: request.launchInputs.sessionOptions }
       : {}),
@@ -255,7 +257,8 @@ export async function launchStructuredWorktreeSession(
         primaryTabId,
         agent,
         handoff,
-        launch.promptDeliveryResult
+        launch.promptDeliveryResult,
+        request.codexProviderId
       )
       reached =
         chatOpened ||

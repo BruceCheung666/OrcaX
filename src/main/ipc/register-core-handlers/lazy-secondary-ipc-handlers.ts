@@ -170,7 +170,8 @@ export function registerLazySecondaryIpcHandlers(
       await import('../../avatar-generation/avatar-generation-ipc')
     registerAvatarGenerationHandlers(
       () => runtime.parts.host.accounts.getCommitMessageAgentEnvironment(),
-      ipc
+      ipc,
+      () => store.getSettings()
     )
   })
 }

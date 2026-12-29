@@ -5,7 +5,7 @@ import { agentProviderKeyOf } from './pane-agent-identities'
 
 type SleepingAgentSighting = Pick<
   SleepingAgentSessionRecord,
-  'agent' | 'providerSession' | 'connectionId'
+  'agent' | 'codexProviderId' | 'providerSession' | 'connectionId'
 >
 
 type SleepingByProviderSession = Map<string, [paneKey: string, record: SleepingAgentSighting][]>
@@ -68,6 +68,7 @@ export function sleepingRecordOfPane(
   }
   const recordKey = agentProviderKeyOf({
     agent: record.agent,
+    codexProviderId: record.codexProviderId,
     providerSession: record.providerSession,
     connectionId: record.connectionId ?? null
   })

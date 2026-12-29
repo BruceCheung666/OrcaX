@@ -37,9 +37,11 @@ export type MobileSessionTerminalCreateRequest = {
   startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
   agent?: TuiAgent
   agentPrompt?: string
+  launchToken?: string
   launchConfig?: SleepingAgentLaunchConfig
   resumeProviderSession?: AgentProviderSessionMetadata
   launchAgent?: TuiAgent
+  codexProviderId?: string
   trustWorktreeId?: string
   terminalImageViewerSupported?: boolean
   viewMode?: 'terminal' | 'chat'
@@ -85,6 +87,23 @@ export class MobileTerminalCreates {
     worktreeSelector: string,
     opts: MobileSessionTerminalCreateRequest
   ): Promise<RuntimeMobileSessionCreateTerminalResult> {
+    const expectedAgent = opts.launchAgent ?? opts.agent
+    const expectedProvider = opts.codexProviderId ?? opts.launchConfig?.codexProviderId
+    const verifyDestination = (created: RuntimeMobileSessionCreateTerminalResult): void => {
+      if (opts.sourceChatFork) {
+        return
+      }
+      const { tab } = created
+      if (
+        expectedAgent === 'codex-third-party'
+          ? tab.launchAgent !== expectedAgent ||
+            !tab.codexProviderId ||
+            (expectedProvider !== undefined && tab.codexProviderId !== expectedProvider)
+          : tab.codexProviderId !== undefined || expectedProvider !== undefined
+      ) {
+        throw new Error('terminal_create_identity_conflict')
+      }
+    }
     const navigation = opts.navigation ?? 'all'
     const select = opts.select ?? opts.activate !== false
     const resolveWorktreeId = async () =>
@@ -110,7 +129,8 @@ export class MobileTerminalCreates {
     const mutationId = opts.clientMutationId
     const startRun = async (): Promise<RuntimeMobileSessionCreateTerminalResult> => {
       const created = await this.runs.run(worktreeSelector, runOpts)
-      this.seedResumeIdentity(created, opts)
+      verifyDestination(created)
+      this.seedResumeIdentity(created, opts.resumeProviderSession, expectedAgent)
       return created
     }
     let result: RuntimeMobileSessionCreateTerminalResult
@@ -134,6 +154,9 @@ export class MobileTerminalCreates {
         }, drop)
       }
       result = await run
+      if (inflight) {
+        verifyDestination(result)
+      }
     }
     if (select) {
       // A teammate's own workspace is selected in as the host keeps it, as any list is.
@@ -151,9 +174,10 @@ export class MobileTerminalCreates {
   /** A client-typed resume (phone Session History) names its conversation before the agent does. */
   private seedResumeIdentity(
     created: RuntimeMobileSessionCreateTerminalResult,
-    opts: { resumeProviderSession?: AgentProviderSessionMetadata; launchAgent?: TuiAgent }
+    resumeProviderSession: AgentProviderSessionMetadata | undefined,
+    launchAgent: TuiAgent | undefined
   ): void {
-    if (!opts.resumeProviderSession || !created.tab.terminal) {
+    if (!resumeProviderSession || !created.tab.terminal) {
       return
     }
     const pty = this.host.getLivePty(created.tab.terminal)?.pty
@@ -164,8 +188,9 @@ export class MobileTerminalCreates {
     }
     seedResumeLaunchIdentity({
       paneKey,
-      launchAgent: opts.launchAgent,
-      resumeProviderSession: opts.resumeProviderSession,
+      launchAgent,
+      codexProviderId: pty.codexProviderId,
+      resumeProviderSession,
       worktreeId: pty.worktreeId,
       // This resume owns the new pane from time zero; reconciled live retries must retain the agent's own report.
       launchedAt: 0

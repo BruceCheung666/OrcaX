@@ -1,3 +1,7 @@
+import type { DragReorderMove } from '../../../../components/reorder/drag-reorder-positions'
+import type { MobileQueuedMessageInlineEditor } from './mobile-queued-message-edit-draft'
+import type { QueueBatchControl } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queue-batch'
+import type { CodexProvidersSettings } from '../../../../../../src/shared/agent-accounts/codex/codex-providers'
 import { stripSentImagePromptMarkers } from '../../../../../../src/shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import type { AgentSessionFailureFact } from '../../../../../../src/shared/agent-session/failures/agent-session-failure'
 import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
@@ -14,6 +18,7 @@ import { agentSessionVisibleFailureFacts } from '../../../../../../src/shared/ag
 import { structuralValuesEqual } from '../../../../../../src/shared/collections/structural-value-equality'
 import {
   QUEUED_MESSAGE_PAUSED_SEND_FAILED,
+  type AgentSessionQueuePause,
   type AgentSessionQueuedMessage
 } from '../../../../../../src/shared/agent-session/requests/agent-session-queued-message-wire'
 import {
@@ -45,7 +50,8 @@ function queuedMessageCardCaption(
   statedFailures: readonly AgentSessionFailureFact[],
   t: Translate,
   hostUpdate: string | undefined,
-  agentWorking: boolean
+  agentWorking: boolean,
+  providerSettings?: CodexProvidersSettings
 ): string | null {
   switch (card.hold) {
     case 'returned': {
@@ -86,7 +92,11 @@ function queuedMessageCardCaption(
         return null
       }
       const destination = t('session.queuedMessageCardRow.switchesTo', 'Switches to {{agent}}', {
-        agent: mobileTuiAgentLabel(card.switchesTo)
+        agent: mobileTuiAgentLabel(
+          card.switchesTo,
+          card.switchesToCodexProviderId,
+          providerSettings
+        )
       })
       return card.waitsForBackgroundTasks
         ? `${destination} · ${t('session.writeNotice.backgroundTasksRunning', 'Background tasks are still running.')}`
@@ -122,6 +132,8 @@ export function mobileQueuedMessageCards(
   facts: {
     agentWorking?: boolean
     chatAgent?: string
+    chatCodexProviderId?: string
+    providerSettings?: CodexProvidersSettings
     nextWhileMonitoring?: string | null
     queuePaused?: boolean
     agentName?: string
@@ -140,9 +152,32 @@ export function mobileQueuedMessageCards(
       facts.statedFailures ?? [],
       t,
       facts.hostUpdate,
-      facts.agentWorking === true
+      facts.agentWorking === true,
+      facts.providerSettings
     )
   }))
+}
+
+// Notify only after copying into the composer, before Delete leaves.
+export type MobileQueuedMessageEdit = (messageId: string, onCopied?: () => void) => Promise<boolean>
+
+export type MobileStructuredQueuedMessageControls = {
+  /** Every message the host holds, other agents' waiting mail included, in queue order. */
+  cards: MobileQueuedMessageCard[]
+  send: (messageId: string) => Promise<boolean>
+  sendAll?: QueueBatchControl
+  delete: (messageId: string) => Promise<boolean>
+  clear: (messageIds: string[]) => Promise<boolean>
+  /** What Delete all deletes and holds: every message the host holds, waiting agent mail included. */
+  clearIds: readonly string[]
+  edit?: MobileQueuedMessageEdit
+  editor?: MobileQueuedMessageInlineEditor
+  move?: (move: DragReorderMove) => Promise<boolean>
+  pause: AgentSessionQueuePause | null
+  resume: () => Promise<boolean>
+  sessionKey: string
+  /** The host still holds this message as a card. */
+  holds: (messageId: string) => boolean
 }
 
 const NO_FACTS: readonly AgentSessionFailureFact[] = []

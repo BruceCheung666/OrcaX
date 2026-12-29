@@ -12,6 +12,7 @@ import {
   isOrcaSessionId,
   type OrcaSessionId
 } from '#shared/agent-session/identity/orca-session-address'
+import { validSessionDestination } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { AgentProviderKey } from './agent-provider-key'
 import {
   isReverseLookupUnavailable,
@@ -156,6 +157,7 @@ export class AgentIdentityWorkerClient implements AgentIdentityClient {
 function isProviderKey(value: unknown): value is AgentProviderKey {
   return (
     isPlainRecord(value) &&
+    validSessionDestination(value.agent, value.codexProviderId) &&
     ['executionHost', 'wslDistro', 'agent', 'providerSessionId', 'locator'].every(
       (field) => typeof value[field] === 'string'
     )

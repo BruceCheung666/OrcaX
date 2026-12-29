@@ -1,4 +1,7 @@
-import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import {
+  AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
+  AGENT_LAUNCH_RUNTIME_CAPABILITY
+} from '../../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 /** Authorize workspace creation against its own method allowlist; mobile access to agent.launch must not bypass create restrictions. */
 
 import { AgentLaunchTargetForbiddenError } from '../../../../../shared/agent-launch/contracts/agent-launch-target-forbidden'
@@ -26,10 +29,13 @@ export function assertAgentLaunchTargetAuthorized(
 
 /** agent.launch.v2 declares support for both outcomes. CLI/runtime-socket and SSH bridges have no clientKind/capabilities; the desktop renderer is a runtime client and must advertise support. */
 export function supportsAgentLaunch(
-  context: Pick<RpcContext, 'clientKind' | 'clientCapabilities'>
+  context: Pick<RpcContext, 'clientKind' | 'clientCapabilities'>,
+  agent?: string
 ): boolean {
   return (
     context.clientKind === undefined ||
-    context.clientCapabilities?.includes(AGENT_LAUNCH_RUNTIME_CAPABILITY) === true
+    (context.clientCapabilities?.includes(AGENT_LAUNCH_RUNTIME_CAPABILITY) === true &&
+      (agent !== 'codex-third-party' ||
+        context.clientCapabilities.includes(AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY)))
   )
 }

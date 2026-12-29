@@ -1,5 +1,8 @@
 // Every listed host's bots, read from its runtime; the catalog-change bridge refreshes the host that changed.
 import { useContext, useMemo, useSyncExternalStore } from 'react'
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { CodexProviderError } from '#shared/agent-accounts/codex/codex-provider-errors'
+import { botHostHas } from './bot-host-status'
 import type { Bot } from '../../../shared/bot-types'
 import type { BotMemoryHistoryView } from '../../../shared/bots/soul-memory/bot-memory-history'
 import type { BotListWait } from '../../../shared/bots/automations/bot-list-waits'
@@ -294,12 +297,25 @@ export function readBotsEnabled(): boolean {
 
 type BotRpcOptions = Parameters<typeof callRuntimeRpc>[3]
 
+export function assertBotProviderSupported(
+  hostId: ExecutionHostId,
+  setup: Pick<BotCreateParams, 'agent' | 'codexProviderId'>
+): void {
+  if (
+    (setup.agent === 'codex-third-party' || setup.codexProviderId !== undefined) &&
+    !botHostHas(hostId, AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY)
+  ) {
+    throw new CodexProviderError('unavailable')
+  }
+}
+
 /** Makes the bot on `hostId`; it answers stamped with the host that lists it, so calls about it go there. */
 export async function createBot(
   hostId: ExecutionHostId,
   params: BotCreateParams,
   options?: BotRpcOptions
 ): Promise<Bot> {
+  assertBotProviderSupported(hostId, params)
   const { bot } = await callRememberedRuntimeWrite(
     botHostTarget(hostId),
     'bots.create',
@@ -326,6 +342,7 @@ export async function createBot(
 export async function updateBot(target: BotRef, updates: BotUpdateParams['updates']): Promise<Bot> {
   const { hostId } = target
   const before = readHostBots(hostId).find((entry) => entry.id === target.id)
+  assertBotProviderSupported(hostId, updates)
   publish(
     readHostBots(hostId).map((entry) =>
       entry.id === target.id ? applyBotUpdates(entry, updates) : entry
@@ -400,13 +417,17 @@ export const undoBotMemoryChange = (bot: BotRef, id: string): Promise<boolean> =
   callBotRpc(bot, 'bots.memory.undo', { botId: bot.id, id }).then(({ undone }) => undone)
 
 /** A new conversation with the bot beside its Chat, on its agent or `agent`, with its preamble. */
-export const startBotSession = (
+export async function startBotSession(
   bot: BotRef,
   params: Omit<BotSessionStartParams, 'botId'>
-): Promise<string> =>
-  callBotRpc(bot, 'bots.session.start', { ...params, botId: bot.id }).then(
-    ({ sessionId }) => sessionId
-  )
+): Promise<string> {
+  assertBotProviderSupported(bot.hostId, params)
+  const { sessionId } = await callBotRpc(bot, 'bots.session.start', {
+    ...params,
+    botId: bot.id
+  })
+  return sessionId
+}
 
 /** Tells the bot of a workspace the owner handed it, already under its home; the chat it was told in. */
 export const takeOverWorkspace = (

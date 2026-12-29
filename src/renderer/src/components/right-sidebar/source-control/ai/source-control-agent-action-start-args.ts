@@ -1,6 +1,5 @@
 import type { AgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
 import type { AgentLaunchChoice } from '@/lib/agent-session/launch/routing/agent-menu-selection'
-import type { DirectWorkItemLaunchResult } from '@/lib/workspace/creation/work-item/direct-work-item-setup'
 import type { RuntimeGitContext } from '@/runtime/source-control/git/runtime-git-client-context'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { Repo } from '#shared/repository/repo-types'
@@ -11,6 +10,7 @@ import type {
 } from '#shared/source-control/ai/recipes/source-control-ai-actions'
 import type { SourceControlAiWriteTarget } from '#shared/source-control/ai/settings/source-control-ai-recipe-save'
 import type { LaunchSource } from '#shared/telemetry/schemas/telemetry-property-schemas'
+import type { SourceControlAgentActionStart } from './source-control-agent-action-dialog-result'
 
 export type RunSourceControlAgentActionStartArgs = {
   selectedAgent: TuiAgent
@@ -33,23 +33,7 @@ export type RunSourceControlAgentActionStartArgs = {
   recoveryContext?: RuntimeGitContext | null
   signal?: AbortSignal
   onCreateAccepted?: () => void
-  onStart?: (args: {
-    signal?: AbortSignal
-    onCreateAccepted?: () => void
-    onFailureNotified?: () => void
-    agentLaunchPreferences?: AgentLaunchPreferences
-    agent: TuiAgent
-    commandInput: string
-    /** Omitted when CLI arguments do not apply, so the launch resolves the global setting. */
-    agentArgs?: string
-    actionAgentArgs?: string
-    /** The action's saved choice, on either route. */
-    sessionOptions?: Readonly<Record<string, string>>
-    chatSessionOptions?: Readonly<Record<string, string>>
-    preferredSurface?: 'chat'
-    launchChoice?: AgentLaunchChoice
-    sessionOptionsYieldToAgentArgs?: true
-  }) => DirectWorkItemLaunchResult | Promise<DirectWorkItemLaunchResult>
+  onStart?: SourceControlAgentActionStart
   onSaveAgentDefault?: (
     target: SourceControlAiWriteTarget,
     actionId: SourceControlLaunchActionId,

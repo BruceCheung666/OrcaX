@@ -11,7 +11,7 @@ export type AgentJournalCursor = {
 export type AgentSessionJournalProviderHandle =
   | { kind: 'codex'; threadId: string }
   | { kind: 'claude'; sessionId: string; leafUuid: string | null }
-  | { kind: 'opaque'; agent: AgentType; value: string }
+  | { kind: 'opaque'; agent: AgentType; value: string; codexProviderId?: string }
 
 /** The narrow slice of the durable session record the journal needs. The full
  *  record (owner, lease, account home) belongs to the session store. */
@@ -24,6 +24,7 @@ export type AgentSessionJournalIdentity = {
   /** Execution host that owns the process, so a client restart adjudicates nothing. */
   hostId: string
   agent: AgentType
+  codexProviderId?: string
   /** The record's proved handle; null before the provider has proved one. */
   providerHandle: AgentSessionProviderHandle | null
 }

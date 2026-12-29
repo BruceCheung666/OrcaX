@@ -37,6 +37,7 @@ export function createCodexSessionJournalTranslator(input: {
     ? createCodexJournalTranslator({
         sink,
         account,
+        thirdParty: deps.codexProviderSettings !== undefined,
         model: () => {
           const session = input.session()
           return session && session.connection === input.connection()

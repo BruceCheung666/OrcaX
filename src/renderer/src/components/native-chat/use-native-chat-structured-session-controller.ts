@@ -15,6 +15,7 @@ import {
   structuredAgentSessionHostExecutionArgs,
   useStructuredAgentSessionHostExecution
 } from '@/components/native-chat/session/status/structured-agent-session-status-hooks'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 
 export function useNativeChatStructuredSessionController(
   props: Omit<NativeChatStructuredViewProps, 'mode'>,
@@ -23,7 +24,16 @@ export function useNativeChatStructuredSessionController(
   // The host's own word on whether the provider child has answered startup yet.
   const hostExecution = useStructuredAgentSessionHostExecution(props.sessionId, props.target)
   const activeAgent = hostExecution.agent ?? props.agent
-  const activeProps = activeAgent === props.agent ? props : { ...props, agent: activeAgent }
+  const codexProviderId =
+    activeAgent !== THIRD_PARTY_CODEX
+      ? undefined
+      : hostExecution.agent
+        ? hostExecution.codexProviderId
+        : (props.codexProviderId ?? provisionalLaunch.launch?.codexProviderId)
+  const activeProps =
+    activeAgent === props.agent && codexProviderId === props.codexProviderId
+      ? props
+      : { ...props, agent: activeAgent, codexProviderId }
   const paneKey = chatPaneKey(props.sessionId)
   const isBotChat =
     useBotForChat(useNativeChatTabVisualOwner(props.target, props.sessionId, props.tabId)) !== null
@@ -45,5 +55,13 @@ export function useNativeChatStructuredSessionController(
     transportEnabled: provisionalLaunch.transportEnabled,
     ...(provisionalLaunch.launch ? { launch: provisionalLaunch.launch } : {})
   })
-  return { hostExecution, paneKey, composerRef, questionAnswerInputRef, focusComposer, controller }
+  return {
+    hostExecution,
+    activeProps,
+    paneKey,
+    composerRef,
+    questionAnswerInputRef,
+    focusComposer,
+    controller
+  }
 }

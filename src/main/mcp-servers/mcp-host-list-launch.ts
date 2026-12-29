@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto'
 import { lstat, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import type { BotToolServer } from '../../shared/bot-tools'
 import {
   ALL_MCP_SERVER_WORKSPACES,
@@ -20,6 +21,7 @@ import {
   type BotToolsSnapshot
 } from '../bots/tools/bot-tools-file'
 import type { BotToolEntry } from '../bots/tools/bot-tool-entry-extras'
+import { readBotToolEntries } from '../bots/tools/bot-tools-snapshot'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { sharedIds, type McpLaunchServers } from './mcp-shared-process-servers'
 import { isFileMissing } from '../../shared/errors/errno-code'
@@ -55,7 +57,8 @@ function isOnForLaunch(
   workspace: LaunchWorkspace
 ): boolean {
   const settings = mcpServerSettingsOf(extras)
-  const normalized = normalizeMcpAgentId(agent)
+  // Both Codex destinations share the Codex switch in MCP settings.
+  const normalized = isCodexAgent(agent) ? 'codex' : normalizeMcpAgentId(agent)
   return (
     !settings.agentsOff.includes(normalized) &&
     !settings.agentsOff.includes(agent) &&
@@ -180,6 +183,16 @@ export async function mcpServerForLaunch(
 }
 
 type LaunchEntries = { snapshot: BotToolsSnapshot; all: BotToolEntry[]; on: BotToolEntry[] }
+
+/** Keep plugin ownership alongside the enabled definition for private launch credentials. */
+export async function enabledMcpEntriesForLaunch(
+  agent: string,
+  workspace: { key: string | null },
+  folder = mcpHostListFolder()
+): Promise<BotToolEntry[]> {
+  const entries = await readBotToolEntries(folder)
+  return entries.filter(({ extras }) => isOnForLaunch(extras, agent, workspace))
+}
 
 /** The whole list, and the entries on for this launch. */
 async function launchEntries(

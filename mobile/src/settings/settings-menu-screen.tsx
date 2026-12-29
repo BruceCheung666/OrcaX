@@ -44,7 +44,12 @@ export default function SettingsMenuScreen({
       {accountItem ? <MobileSettingsSection first items={[accountItem]} /> : null}
       <MobileSettingsSection first={!accountItem} items={hosts} />
       <MobileSettingsSection items={looks} />
-      <SettingsSection>
+      <SettingsSection
+        footer={t(
+          'agents.codexProvider.settings',
+          'Set up Third-party Codex and choose its default provider in Settings → Agents on each host’s desktop.'
+        )}
+      >
         <DefaultAgentViewCard />
       </SettingsSection>
       <MobileSettingsSection items={surfaces} />

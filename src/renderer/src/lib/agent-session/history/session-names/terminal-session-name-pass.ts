@@ -65,7 +65,11 @@ function settleDeferredOfClosedTabs(
       continue
     }
     deferredByTabId.delete(tabId)
-    const entry = getTerminalSessionNameEntry(deferred.executionHostId, deferred.sessionId)
+    const entry = getTerminalSessionNameEntry(
+      deferred.executionHostId,
+      deferred.sessionId,
+      deferred.codexProviderId
+    )
     // Not a stale echo of what this client's renames replaced, and only the tab's own name (one
     // moved to another tab since stays with it), or a new name where none is saved.
     if (
@@ -79,6 +83,7 @@ function settleDeferredOfClosedTabs(
         executionHostId: deferred.executionHostId,
         sessionId: deferred.sessionId,
         agent: deferred.agent,
+        codexProviderId: deferred.codexProviderId,
         tabId,
         title: deferred.name
       })
@@ -170,7 +175,11 @@ function reconcileNames(
       result.hostSkipped = true
       continue
     }
-    const entry = getTerminalSessionNameEntry(binding.executionHostId, binding.providerSession.id)
+    const entry = getTerminalSessionNameEntry(
+      binding.executionHostId,
+      binding.providerSession.id,
+      binding.codexProviderId
+    )
     const name = normalizeTerminalSessionName(tab.customTitle)
     const previous = lastSeenByTabId.get(tab.id)
     seen.set(tab.id, { key: binding.key, name })
@@ -184,6 +193,7 @@ function reconcileNames(
         executionHostId: binding.executionHostId,
         sessionId: binding.providerSession.id,
         agent: binding.agent,
+        codexProviderId: binding.codexProviderId,
         name,
         replacedNames: write.replacedNames,
         due
@@ -202,6 +212,7 @@ function reconcileNames(
     pendingHostRenameByTabId.delete(tab.id)
     if (
       pending?.sessionId === binding.providerSession.id &&
+      pending.codexProviderId === binding.codexProviderId &&
       pending.name === name &&
       // A name another tab or window saved for this session since then is newer and stands.
       !(entry && !owned && entry.savedAt > pending.savedAt)
@@ -210,6 +221,7 @@ function reconcileNames(
         executionHostId: binding.executionHostId,
         sessionId: binding.providerSession.id,
         agent: binding.agent,
+        codexProviderId: binding.codexProviderId,
         tabId: tab.id,
         title: name
       })
@@ -235,6 +247,7 @@ function reconcileNames(
           executionHostId: binding.executionHostId,
           sessionId: binding.providerSession.id,
           agent: binding.agent,
+          codexProviderId: binding.codexProviderId,
           tabId: tab.id,
           title: name
         })

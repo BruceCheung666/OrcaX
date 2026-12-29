@@ -24,6 +24,11 @@ import {
 import { refuseUnsettledWorkerTerminalRelease } from '../../../../../orchestration/db/worker-terminal/worker-terminal-transfer'
 import { earlierWork, parseStartOptions } from './worker-earlier-work'
 import {
+  assertWorkerContinuation,
+  assertWorkerProviderAvailable,
+  workerProviderError
+} from '../../../../../orchestration/workers/launch/worker-codex-provider'
+import {
   reopenWorkerChat,
   reopenWorkerTerminal,
   workerChatTabVisible,
@@ -49,6 +54,7 @@ export type WorkerFollowUpPlacement = {
   worktreeId: string
   terminal?: string
   agent?: string
+  codexProviderId?: string
   model?: string
   effort?: string
   inheritedLaunchPreferences?: true
@@ -90,6 +96,8 @@ export async function chooseWorkerFollowUpPlacement(
     )
   }
   const options = parseStartOptions(worker.start_options)
+  const { codexProviderId } = options
+  assertWorkerProviderAvailable(runtime, options.agent, codexProviderId)
   const resource = found && (releaseInProgress(found) ? await settledRelease(db, found) : found)
   assertWorkerFollowUpUnclaimed(db, latest.id)
   if (resource && chat) {
@@ -98,7 +106,12 @@ export async function chooseWorkerFollowUpPlacement(
     if (observeChatAssignee(chat, db).status === 'exited') {
       throw notRestartable(latest.id)
     }
-    return { delivery: 'follow_up', worktreeId, terminal: resource.terminal_handle }
+    return {
+      delivery: 'follow_up',
+      worktreeId,
+      terminal: resource.terminal_handle,
+      codexProviderId
+    }
   }
   if (resource && structured) {
     refuseUnsettledWorkerTerminalRelease(resource)
@@ -109,6 +122,7 @@ export async function chooseWorkerFollowUpPlacement(
         delivery: 'follow_up',
         worktreeId,
         terminal: handle,
+        codexProviderId,
         ...(resource.ownership_state === 'owned' ? { retainedChat } : {})
       }
     }
@@ -118,8 +132,12 @@ export async function chooseWorkerFollowUpPlacement(
       delivery: 'reopened',
       worktreeId,
       ...(isTuiAgent(chatAgent) ? { agent: chatAgent } : {}),
+      codexProviderId,
       ...(released(resource) || resource.ownership_state !== 'owned'
-        ? { reopen: () => reopenWorkerChat(runtime, db, handle, !released(resource)) }
+        ? {
+            reopen: () =>
+              reopenWorkerChat(runtime, db, handle, !released(resource), codexProviderId)
+          }
         : { retainedChat })
     }
   }
@@ -128,25 +146,31 @@ export async function chooseWorkerFollowUpPlacement(
       ? await openWorkerTerminal(runtime, db, resource, release)
       : null
   if (open) {
-    return { delivery: 'follow_up', worktreeId, terminal: open }
+    return { delivery: 'follow_up', worktreeId, terminal: open, codexProviderId }
   }
   // Read after any close above, which saves the conversation the pane last reported.
-  const session = readWorkerResumeSession(
-    resource && db.workerTerminals.getWorkerTerminalResource(resource.id)
-  )
+  const saved = resource && db.workerTerminals.getWorkerTerminalResource(resource.id)
+  const session = readWorkerResumeSession(saved)
+  if (session) {
+    assertWorkerContinuation(codexProviderId, session.agent, session.codexProviderId)
+  } else if (codexProviderId && saved?.resume_session) {
+    throw workerProviderError('mismatch')
+  }
   if (session && isResumableTuiAgent(session.agent)) {
     const userTab = await userTabHoldingSession(runtime, session)
     return userTab
-      ? { delivery: 'follow_up', worktreeId, terminal: userTab }
+      ? { delivery: 'follow_up', worktreeId, terminal: userTab, codexProviderId }
       : {
           delivery: 'reopened',
           worktreeId,
           agent: session.agent,
+          codexProviderId,
           ...inheritedLaunchPreferencesFor(session.agent, options),
           reopensTerminal: true,
           earlierWork: earlierWork(db, latest),
           reopen: (dispatchId, launchPreferences) =>
             reopenWorkerTerminal(
+              runtime,
               runtime.parts.mobileTerminals,
               worktreeId,
               session,
@@ -162,6 +186,7 @@ export async function chooseWorkerFollowUpPlacement(
     delivery: 'started_fresh',
     worktreeId,
     agent: options.agent,
+    codexProviderId,
     ...inheritedLaunchPreferencesFor(options.agent, options),
     earlierWork: earlierWork(db, latest)
   }
@@ -277,6 +302,7 @@ export async function userTabHoldingSession(
   )) {
     const handle =
       row.agentType === session.agent &&
+      row.codexProviderId === session.codexProviderId &&
       !row.structuredHost &&
       agentProviderSessionsEqual(session.agent, row.providerSession, session.providerSession)
         ? runtime.parts.records.getTerminalHandleForPaneKey(row.paneKey)

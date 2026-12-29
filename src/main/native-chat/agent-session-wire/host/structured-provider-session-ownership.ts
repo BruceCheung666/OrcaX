@@ -1,3 +1,5 @@
+import { agentDestinationKey } from '#shared/agent-launch/catalog/agent-destination'
+import { accountCodexProviderFields } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type {
   AgentSessionOwnerObservation,
@@ -21,6 +23,7 @@ export type StructuredProviderSessionOwnership = {
   workspaceId: string
   launchDirectory?: string
   provider: StructuredAgentId
+  codexProviderId?: string
   /** The agent the chat runs now; only on a `past` conversation. */
   chatAgent?: StructuredAgentId
   providerSessionId: string
@@ -67,6 +70,7 @@ export function listStructuredProviderSessionOwnership(
                 {
                   ...chatFacts(record),
                   provider: record.provider,
+                  ...accountCodexProviderFields(record.accountHome),
                   providerSessionId: history.rowSessionId(link),
                   // A repeat resume link of the head's id is the head too.
                   role: keysMayMatch(key, headKey) ? ('head' as const) : ('earlier' as const),
@@ -83,10 +87,12 @@ export function listStructuredProviderSessionOwnership(
 export const pastOwnership = (
   record: AgentSessionConversationView,
   provider: StructuredAgentId,
-  providerSessionId: string
+  providerSessionId: string,
+  codexProviderId?: string
 ): StructuredProviderSessionOwnership => ({
   ...chatFacts(record),
   provider,
+  ...(codexProviderId && { codexProviderId }),
   chatAgent: record.provider,
   providerSessionId,
   role: 'past',
@@ -116,15 +122,20 @@ export function terminalResumeBlocked(holding: StructuredProviderSessionOwnershi
   )
 }
 
-export const ownershipKey = (ownership: { provider: string; providerSessionId: string }): string =>
-  `${ownership.provider}\0${ownership.providerSessionId}`
+export const ownershipKey = (ownership: {
+  provider: string
+  providerSessionId: string
+  codexProviderId?: string
+}): string =>
+  `${agentDestinationKey(ownership.provider, ownership.codexProviderId)}\0${ownership.providerSessionId}`
 
 /** A conversation as Session History rows it. */
 export const historyConversation = (
   provider: StructuredAgentId,
-  { nativeId }: { nativeId: string }
+  { nativeId, codexProviderId }: { nativeId: string; codexProviderId?: string }
 ) => ({
   provider,
+  ...(codexProviderId && { codexProviderId }),
   providerSessionId:
     structuredAgentRuntimeMetadata(provider)?.sessionHistory.rowSessionId({
       handle: { nativeId }

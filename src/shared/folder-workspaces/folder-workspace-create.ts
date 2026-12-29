@@ -20,6 +20,7 @@ export type FolderWorkspaceCreateInput = {
   startupLaunchConfig?: WorktreeStartupLaunch['launchConfig']
   startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
   startupAgent?: TuiAgent
+  codexProviderId?: string
   startupPrompt?: string
   startupDraft?: string
   startupAgentArgs?: string | null

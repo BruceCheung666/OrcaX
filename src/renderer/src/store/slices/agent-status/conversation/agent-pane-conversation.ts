@@ -25,6 +25,7 @@ export type AgentPaneConversationIdentity = {
   executionHostId: ExecutionHostId
   connectionId: string | null
   agent: AgentType
+  codexProviderId?: string
   providerSession?: AgentProviderSessionMetadata
   firstStateStartedAt?: number
   promptCandidates?: readonly string[]
@@ -36,7 +37,7 @@ type ConversationState = WorktreeRuntimeOwnerState &
   Partial<Pick<AppState, 'agentConversationsByPaneKey'>>
 type ConversationEntry = Pick<
   AgentStatusEntry,
-  'paneKey' | 'agentType' | 'providerSession' | 'worktreeId' | 'connectionId'
+  'paneKey' | 'agentType' | 'codexProviderId' | 'providerSession' | 'worktreeId' | 'connectionId'
 > &
   Partial<
     Pick<
@@ -59,6 +60,7 @@ export function agentPaneConversationForEntry(
   const previous = state.agentConversationsByPaneKey?.[entry.paneKey]
   return previous &&
     previous.agent === entry.agentType &&
+    previous.codexProviderId === entry.codexProviderId &&
     previous.executionHostId === executionHostId &&
     sameAgentStatusTerminalOwner(previous, {
       worktreeId: entry.worktreeId,
@@ -132,6 +134,7 @@ export function projectAgentPaneConversation(
     executionHostId: ownerHostId,
     connectionId: entry.connectionId ?? null,
     agent,
+    ...(entry.codexProviderId ? { codexProviderId: entry.codexProviderId } : {}),
     ...(acceptance.continuity ? { continuity: acceptance.continuity } : {}),
     ...(providerSession ? { providerSession } : {}),
     ...(firstStateStartedAt !== undefined ? { firstStateStartedAt } : {}),

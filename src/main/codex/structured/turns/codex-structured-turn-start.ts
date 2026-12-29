@@ -24,7 +24,10 @@ import { readCodexTurnId } from '../../app-server/codex-structured-thread-facts'
 import { codexStopTarget } from './codex-structured-turn-open-wait'
 import { codexDispatchRejection } from './codex-structured-turn-end-settlement'
 
-type TargetedTurnInput = CodexTurnInput & { liveTurnId?: string }
+type TargetedTurnInput = CodexTurnInput & {
+  liveTurnId?: string
+  providerDefaultEffort?: (model?: string) => string | undefined
+}
 
 /** The effort carried from `last` to `model`: another model without it runs its own default, if listed. */
 function carriedEffort(
@@ -126,7 +129,8 @@ export async function startCodexTurn(
     const last = previousApplied?.effort ? previousApplied : host.reportedOptions
     const carried =
       inputChoices.effort === undefined
-        ? carriedEffort(last, model, compilerInputs.models)
+        ? (input.providerDefaultEffort?.(model) ??
+          carriedEffort(last, model, compilerInputs.models))
         : undefined
     const collaborationMode = {
       mode: interactionMode,

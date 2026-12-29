@@ -1,3 +1,6 @@
+import { isCodexAgent, THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import type { AgentStatusObservationOrigin } from '#shared/agent-status/contracts/agent-status-observation'
+import { managedCodexTranscriptProvider } from '../../../codex-provider-access/codex-provider-files'
 import type { AgentHookEventPayload } from '#shared/agent-hook-listener/listener-event'
 import { retainHookRootContext } from '#shared/agent-hook-listener/pane-provider-session'
 import {
@@ -57,6 +60,40 @@ type Restatement = {
 /** Turns one admitted report into its pane's next row: who owns the pane, whether the turn may
  *  change, and what the row keeps from the last one. */
 export class AgentStatusApplier {
+  private codexProviderLookup?: (paneKey: string) => string | undefined
+
+  setCodexProviderLookup(lookup: ((paneKey: string) => string | undefined) | undefined): void {
+    this.codexProviderLookup = lookup
+  }
+
+  // Both CLIs report codex. The pane launch owns the binding, never an OSC or hook payload.
+  bindCodexProvider(
+    incoming: IncomingAgentHookEvent,
+    origin: AgentStatusObservationOrigin
+  ): IncomingAgentHookEvent | null {
+    const { agentType, codexProviderId } = incoming.payload
+    if (!isCodexAgent(agentType)) {
+      return codexProviderId === undefined ? incoming : null
+    }
+    const providerId =
+      this.codexProviderLookup?.(incoming.paneKey) ??
+      (origin === 'launch' && agentType === THIRD_PARTY_CODEX ? codexProviderId : undefined)
+    const recorded = managedCodexTranscriptProvider(incoming.providerSession?.transcriptPath)
+    if (recorded && recorded !== providerId) {
+      return null
+    }
+    if (!providerId) {
+      return agentType === THIRD_PARTY_CODEX || codexProviderId !== undefined ? null : incoming
+    }
+    if (codexProviderId !== undefined && codexProviderId !== providerId) {
+      return null
+    }
+    return {
+      ...incoming,
+      payload: { ...incoming.payload, agentType: THIRD_PARTY_CODEX, codexProviderId: providerId }
+    }
+  }
+
   constructor(
     private readonly parts: {
       rows: HookStatusRows
@@ -85,7 +122,11 @@ export class AgentStatusApplier {
     application: StatusApplication = {},
     restatement?: Restatement
   ): Row | undefined {
-    const applied = this.applyEvent(incoming, application, restatement)
+    const bound = this.bindCodexProvider(incoming, application.origin ?? 'hook')
+    if (!bound) {
+      return undefined
+    }
+    const applied = this.applyEvent(bound, application, restatement)
     // Claude can still block the prompt after this hook, and its idle may already have landed.
     if (
       applied?.payload.agentType === 'claude' &&

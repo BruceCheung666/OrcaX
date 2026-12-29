@@ -55,6 +55,7 @@ export class LaunchIdentityIngest {
     this.parts.exits.forgetBefore(paneKey, event.launchedAt)
     const sameConversation =
       previous?.payload.agentType === event.agentType &&
+      previous.payload.codexProviderId === event.codexProviderId &&
       agentProviderSessionsEqual(event.agentType, previous?.providerSession, event.providerSession)
     if (
       previous &&
@@ -80,6 +81,7 @@ export class LaunchIdentityIngest {
       savedIdentity &&
       !savedIdentity.ended &&
       savedIdentity.status.agentType === event.agentType &&
+      savedIdentity.status.codexProviderId === event.codexProviderId &&
       sameAgentStatusTerminalOwner(savedIdentity.status, {
         ...event,
         worktreeId,
@@ -121,7 +123,12 @@ export class LaunchIdentityIngest {
       providerSessionOnly: true,
       // Hydration must retain this identity even if no first turn occurs before restart.
       retainedForLiveness: true,
-      payload: { state: 'done', prompt: '', agentType: event.agentType }
+      payload: {
+        state: 'done',
+        prompt: '',
+        agentType: event.agentType,
+        ...(event.codexProviderId ? { codexProviderId: event.codexProviderId } : {})
+      }
     }
     this.parts.applier.apply(identity, { origin: 'launch' })
   }

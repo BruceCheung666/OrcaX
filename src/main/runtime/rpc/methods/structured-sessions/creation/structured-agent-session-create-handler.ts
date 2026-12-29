@@ -134,6 +134,7 @@ async function resolveAndCommitStructuredAgentSessionCreate(
         envelope: params.envelope,
         worktree: params.worktree,
         agent: params.agent,
+        codexProviderId: params.codexProviderId,
         caller: callerFor(ctx),
         structuredAgentCliSourceEvidence: ctx.structuredAgentCliSourceEvidence,
         ...(params.resumeFrom ? { resumeFrom: params.resumeFrom } : {}),
@@ -220,7 +221,10 @@ async function pickForCaller(
 }
 
 function resolveCreateSupport(params: z.infer<typeof CreateSupportParams>, ctx: RpcContext) {
-  const options = { resumesConversation: params.resumeFrom !== undefined }
+  const options = {
+    resumesConversation: params.resumeFrom !== undefined,
+    ...(params.codexProviderId ? { codexProviderId: params.codexProviderId } : {})
+  }
   const createSupportAt = (place: string | { repo: string }) =>
     ctx.runtime.parts.chatHost.getStructuredAgentSessionCreateSupport(place, params.agent, options)
   return createSupportAt(params.worktree).catch((error: unknown) => {
@@ -250,6 +254,7 @@ export async function handleStructuredAgentSessionCreateSupport(
   const { installation: _installation, ...support } = await resolveCreateSupport(params, ctx).catch(
     rethrowWslOfflineCoded
   )
+  const binding: [codexProviderId?: string] = params.codexProviderId ? [params.codexProviderId] : []
   if (support.supported && params.resumeFrom) {
     if (!structuredAgentRuntimeMetadata(params.agent)?.transcriptImport) {
       return { supported: false, reason: 'hostUnsupported' } as const
@@ -259,13 +264,16 @@ export async function handleStructuredAgentSessionCreateSupport(
     await ctx.runtime.parts.chatHost.cliWriterGuard.assertAdoptionWritersExited(
       params.agent,
       params.resumeFrom.providerSessionId,
-      params.resumeFrom.closingPaneKeys
+      params.resumeFrom.closingPaneKeys,
+      undefined,
+      params.codexProviderId
     )
     await Promise.all([
       ctx.runtime.parts.chatHost.structuredResumeCheck.assertFolder(
         params.worktree,
         params.agent,
-        params.resumeFrom.providerSessionId
+        params.resumeFrom.providerSessionId,
+        ...binding
       ),
       params.agent === 'antigravity' && params.resumeFrom.closingPaneKeys?.length
         ? ctx.runtime.parts.chatHost.structuredResumeCheck.assertAntigravityTranscript(
@@ -288,7 +296,8 @@ export async function handleStructuredAgentSessionCreateSupport(
   const seedOptions = support.supported
     ? ctx.runtime.parts.chatHost.structuredAgentSessionLaunchSeedOptions(
         params.agent,
-        params.resumeFrom ? 'configured' : 'chat'
+        params.resumeFrom ? 'configured' : 'chat',
+        ...binding
       )
     : undefined
   return seedOptions ? { ...support, seedOptions } : support

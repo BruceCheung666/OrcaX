@@ -63,6 +63,7 @@ export function captureStructuredAgentCliSource(
 
 export function structuredAgentCliSourceFromEvidence(input: {
   agent: StructuredAgentId
+  codexProviderId?: string
   resumeFrom: StructuredAgentSessionResumeSource
   workspaceId: string
   evidence?: StructuredAgentCliSourceEvidence
@@ -79,6 +80,7 @@ export function structuredAgentCliSourceFromEvidence(input: {
 
 function resolveSource(input: {
   agent: StructuredAgentId
+  codexProviderId?: string
   resumeFrom: StructuredAgentSessionResumeSource
   workspaceId: string
   rows: readonly AgentStatusIpcPayload[]
@@ -100,6 +102,7 @@ function resolveSource(input: {
       CLI_CONVERSATION_ADOPTING_AGENTS[candidate.agentType].some((agent) =>
         chatAgentsShareConversations(agent, input.agent)
       ) &&
+      candidate.codexProviderId === input.codexProviderId &&
       candidate.providerSession?.id === input.resumeFrom.providerSessionId
   )
   if (!row) {

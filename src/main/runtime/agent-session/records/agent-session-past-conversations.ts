@@ -1,7 +1,9 @@
+import { agentDestinationKey } from '#shared/agent-launch/catalog/agent-destination'
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionPastConversation } from '#shared/agent-session/lifecycle/records/agent-session-record-stored-form'
 
-const keyOf = ({ provider, nativeId }: AgentSessionPastConversation) => `${provider}\0${nativeId}`
+const keyOf = ({ provider, nativeId, codexProviderId }: AgentSessionPastConversation) =>
+  `${agentDestinationKey(provider, codexProviderId)}\0${nativeId}`
 
 export function addAgentSessionPastConversations(
   record: AgentSessionRecord,
@@ -22,7 +24,11 @@ export function retainAgentSessionPastConversations(
     return after
   }
   const conversations = ({ providerHandleChain }: AgentSessionRecord) =>
-    providerHandleChain.map(({ handle }) => ({ provider: handle.agent, nativeId: handle.nativeId }))
+    providerHandleChain.map(({ handle }) => ({
+      provider: handle.agent,
+      nativeId: handle.nativeId,
+      ...(handle.codexProviderId && { codexProviderId: handle.codexProviderId })
+    }))
   const held = new Set(conversations(after).map(keyOf))
   return addAgentSessionPastConversations(
     after,

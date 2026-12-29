@@ -67,7 +67,9 @@ export function createSessionSearchService({
                       role: evidence.role,
                       timestamp: evidence.timestamp
                     },
-              ...(source === 'present' ? { resumeCommand } : {})
+              ...(source === 'present' && hit.agent !== 'codex-third-party'
+                ? { resumeCommand }
+                : {})
             })
           ),
           page: result.page,

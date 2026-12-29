@@ -167,8 +167,14 @@ export function useComposerQuickAgent(
     [pickedDraft, pickIsForTarget, pickIsForHost]
   )
   const quickAgentSurface = quickAgentPick.agent === quickAgent ? quickAgentPick.surface : undefined
-  const launchSelection = observation.selectionFor(quickAgent, quickAgentSurface)
+  const launchSelection = observation.selectionFor(
+    quickAgent,
+    quickAgentSurface,
+    undefined,
+    pickerDraft?.codexProviderId
+  )
   const executionHostId = launchSelection.choice?.executionHostId
+  const codexProviderId = launchSelection.choice?.codexProviderId
   const readPickerInputs = useCallback(() => {
     const launch = pickerDraft && saved?.launch
     return launch
@@ -176,8 +182,11 @@ export function useComposerQuickAgent(
         ? launch
         : pickerInputsForOtherProject(launch)
       : // The entry's saved defaults are the computer's, so they hold for its other projects.
-        quickWorkspacePickerInputs(pickerDraft, quickAgentPick.entry, executionHostId)
-  }, [pickerDraft, pickIsForTarget, saved, quickAgentPick.entry, executionHostId])
+        quickWorkspacePickerInputs(pickerDraft, quickAgentPick.entry, {
+          executionHostId,
+          codexProviderId
+        })
+  }, [pickerDraft, pickIsForTarget, saved, quickAgentPick.entry, executionHostId, codexProviderId])
 
   const handleQuickAgentChange = useCallback(
     (

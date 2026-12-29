@@ -11,6 +11,7 @@ import {
   normalizeNativeChatProviderChoices
 } from '../../../shared/native-chat/settings/native-chat-providers'
 import { resolveNestedWorkerMaxDepth } from '../../../shared/orchestration/workers/nested-worker-depth'
+import { validateCodexProvidersSettings } from '#shared/agent-accounts/codex/codex-providers'
 import { sanitizeAgentLaunchProfileUpdates } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { normalizeTerminalQuickCommands } from '../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { assertTerminalQuickCommandsStorable } from '../../../shared/terminal/quick-commands/terminal-quick-command-prompt-limit'
@@ -62,10 +63,14 @@ export function updateSettings(
   updates: Partial<GlobalSettings>,
   options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
 ): GlobalSettings {
+  const previousSettings = operations.state.settings
+  if ('codexProviders' in updates || 'defaultCodexProviderId' in updates) {
+    validateCodexProvidersSettings({ ...previousSettings, ...updates }, previousSettings)
+  }
   const sanitizedUpdates = normalizeWorkspaceDirSetting(stripRetiredGlobalSettings(updates))
   applySidebarIntroUpdate(operations.state.settings, sanitizedUpdates)
-  applyProviderAccountOrderUpdate(operations.state.settings, sanitizedUpdates)
-  applyAutomaticAccountSwitchSettingsUpdate(operations.state.settings, updates, sanitizedUpdates)
+  applyProviderAccountOrderUpdate(previousSettings, sanitizedUpdates)
+  applyAutomaticAccountSwitchSettingsUpdate(previousSettings, updates, sanitizedUpdates)
   if (
     Object.keys(updates).length === 1 &&
     (('providerAccountOrder' in updates && sanitizedUpdates.providerAccountOrder === undefined) ||
@@ -85,17 +90,15 @@ export function updateSettings(
     sanitizedUpdates.windowBackgroundBlur = windowMaterial !== 'off'
   }
   // Normalize at the store boundary so every writer rejects truthy non-booleans.
-  if ('keepScreenOn' in updates) {
-    sanitizedUpdates.keepScreenOn = updates.keepScreenOn === true
-  }
-  if ('minimizeToTrayOnClose' in updates) {
-    sanitizedUpdates.minimizeToTrayOnClose = updates.minimizeToTrayOnClose === true
-  }
-  if ('showMenuBarIcon' in updates) {
-    sanitizedUpdates.showMenuBarIcon = updates.showMenuBarIcon === true
-  }
-  if ('linuxTilingWindowMode' in updates) {
-    sanitizedUpdates.linuxTilingWindowMode = updates.linuxTilingWindowMode === true
+  for (const key of [
+    'keepScreenOn',
+    'minimizeToTrayOnClose',
+    'showMenuBarIcon',
+    'linuxTilingWindowMode'
+  ] as const) {
+    if (key in updates) {
+      sanitizedUpdates[key] = updates[key] === true
+    }
   }
   if ('artifactSharingEnabled' in updates) {
     sanitizedUpdates.artifactSharingEnabled = updates.artifactSharingEnabled === true
@@ -291,7 +294,6 @@ export function updateSettings(
       ? { ...operations.state.settings.telemetry, ...sanitizedUpdates.telemetry }
       : operations.state.settings.telemetry
   reconcileSourceControlSettingsUpdate(operations.state.settings, sanitizedUpdates)
-  const previousSettings = operations.state.settings
   operations.state.settings = {
     ...operations.state.settings,
     ...sanitizedUpdates,

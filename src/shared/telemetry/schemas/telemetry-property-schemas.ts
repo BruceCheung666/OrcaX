@@ -15,6 +15,7 @@ export const AGENT_KIND_VALUES = [
   'codebuddy',
   'openclaude',
   'codex',
+  'codex-third-party',
   'autohand',
   'opencode',
   'opencode2',

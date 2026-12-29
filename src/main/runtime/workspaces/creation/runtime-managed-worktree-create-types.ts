@@ -93,6 +93,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   /** Main-internal: a local create failed before registration and a branch, or something at its path, may remain. */
   onUnregisteredBranchLeft?: () => void
   startupAgent?: TuiAgent
+  codexProviderId?: string
   terminalImageViewerSupported?: boolean
   startupSessionOptions?: Readonly<Record<string, SessionOptionValue>>
   startupLaunchPreferences?: AgentLaunchPreferences

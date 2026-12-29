@@ -2,6 +2,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useShallow } from '@/store/shallow'
 import type { AgentSessionModelCatalogResult } from '../../../../../shared/agent-session/agent-session-wire'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import {
+  agentDestinationKey,
+  THIRD_PARTY_CODEX
+} from '#shared/agent-launch/catalog/agent-destination'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   HOST_MODEL_CATALOG_ACCOUNT_SETTINGS,
@@ -50,13 +54,21 @@ function affectsHostModelCatalog(
 export function useAgentSettingsModelCatalog(
   agent: TuiAgent,
   target: RuntimeClientTarget | null,
-  selectedModel?: string
+  selectedModel?: string,
+  codexProviderId?: string
 ): { catalog: AgentSessionModelCatalogResult | undefined; usesSeedModels: boolean } {
-  const key = target ? `${structuredAgentSessionHostKey(target)}\u0000${agent}` : null
+  const key =
+    target && (agent !== THIRD_PARTY_CODEX || codexProviderId)
+      ? `${structuredAgentSessionHostKey(target)}\u0000${agentDestinationKey(agent, codexProviderId)}`
+      : null
   // Same array until one changes: a new account or command lists different models.
   const accountSettings = useAppStoreFields(
     ['settings'],
-    useShallow((state) => HOST_MODEL_CATALOG_ACCOUNT_SETTINGS.map((name) => state.settings?.[name]))
+    useShallow((state) =>
+      agent === THIRD_PARTY_CODEX
+        ? [state.settings?.codexProviders?.find((provider) => provider.id === codexProviderId)]
+        : HOST_MODEL_CATALOG_ACCOUNT_SETTINGS.map((name) => state.settings?.[name])
+    )
   )
   // A host can change account or refresh with no setting changing here, such as reconnect or Refresh.
   const readGeneration = (): number =>
@@ -125,6 +137,7 @@ export function useAgentSettingsModelCatalog(
         ? readAgentPickerCliModelCatalog(agent, cliRuntime)
         : callStructuredAgentSession(readTarget, 'agentSession.modelCatalog', {
             agent,
+            ...(codexProviderId ? { codexProviderId } : {}),
             ...(initialModel ? { selectedModel: initialModel } : {}),
             ...(wait ? { waitForListing: true } : {})
           })
@@ -158,7 +171,16 @@ export function useAgentSettingsModelCatalog(
     return () => {
       stale = true
     }
-  }, [agent, key, environmentId, isLocal, accountSettings, generation, hostRevision])
+  }, [
+    agent,
+    codexProviderId,
+    key,
+    environmentId,
+    isLocal,
+    accountSettings,
+    generation,
+    hostRevision
+  ])
   const settled =
     answer?.key === key &&
     answer.accountSettings === accountSettings &&
@@ -200,6 +222,7 @@ export function useAgentSettingsModelCatalog(
     const read = (wait: boolean): void => {
       void callStructuredAgentSession(readTarget, 'agentSession.modelCatalog', {
         agent,
+        ...(codexProviderId ? { codexProviderId } : {}),
         selectedModel: demandedModel,
         ...(wait ? { waitForListing: true } : {})
       })
@@ -229,6 +252,7 @@ export function useAgentSettingsModelCatalog(
     }
   }, [
     agent,
+    codexProviderId,
     key,
     environmentId,
     isLocal,
@@ -241,8 +265,13 @@ export function useAgentSettingsModelCatalog(
   // Why not the snapshot once answered: it serves new chats, so it refuses workspace-scoped lists.
   const catalog = settled
     ? settled.catalog && withoutUnprovenNewLaunchDefault(settled.catalog)
-    : target
-      ? readHostModelCatalogSnapshot(target, optionCatalogAgent(agent), SETTINGS_LAUNCH)
+    : target && key
+      ? readHostModelCatalogSnapshot(
+          target,
+          optionCatalogAgent(agent),
+          SETTINGS_LAUNCH,
+          codexProviderId
+        )
       : undefined
   const listed = catalog && catalog.origin !== 'unknown' && catalog.models.length > 0
   return { catalog, usesSeedModels: !listed && (!target || settled !== null) }

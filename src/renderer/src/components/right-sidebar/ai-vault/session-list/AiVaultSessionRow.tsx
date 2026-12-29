@@ -154,6 +154,7 @@ export function VaultSessionRow({
       const { prompt: _prompt, ...realHomeStartup } = realHomeResumeStartup
       writeAiVaultSessionDragData(event.dataTransfer, {
         agent: session.agent,
+        ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
         sessionId: session.sessionId,
         // Keep the provider title separate from `title`, which can reflect a manual tab rename.
         ...(providerTitle

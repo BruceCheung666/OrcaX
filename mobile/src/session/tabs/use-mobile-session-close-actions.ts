@@ -1,5 +1,6 @@
 import { SESSION_TAB_CLOSE_PINNED_ERROR } from '../../../../src/shared/workspace-layout/client-views/session-tab-close'
 import type { RpcFailure } from '../../transport/rpc/rpc-wire-types'
+import { useWorkspaceExecutionHost } from '../../navigation/workspace-execution-host'
 import type { MobileSessionCloseActionsScope } from './mobile-session-close-actions-scope'
 import {
   pendingSelectionHandle,
@@ -64,6 +65,7 @@ export function useMobileSessionCloseActions(scope: MobileSessionCloseActionsSco
   const { client } = scope.connection
   const { setTerminals, terminalsRef, closingTerminalTabsRef, terminalRowHandlesRef } =
     scope.terminalState
+  const executionHost = useWorkspaceExecutionHost()
   const {
     setSessionTabs,
     sessionTabsRef,
@@ -249,7 +251,7 @@ export function useMobileSessionCloseActions(scope: MobileSessionCloseActionsSco
       if (!response.accepted || response.value.refused) {
         keepTab(reply.ok ? undefined : reply.error)
       } else {
-        const chatScope = mobileNativeChatScopeKey(hostId, worktreeId, tab.id)
+        const chatScope = mobileNativeChatScopeKey(hostId, worktreeId, tab.id, executionHost)
         if (chatScope && response.value.retirementConfirmed) {
           closeMobileNativeChatTabDraft(chatScope)
         }

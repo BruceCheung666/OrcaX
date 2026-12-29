@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import type { CodexProvidersSettings } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import { codexProviderLabel } from '../../agents/mobile-codex-providers'
 import type { MobileSessionGroups } from '../mobile-session-groups'
 import { createContext, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -44,7 +47,9 @@ export function useMobileSessionTabSummaries(
   homeBot: HomeTabBot | null,
   /** The caller's one minute clock, so each owner wakes once a minute. */
   now: number,
-  preWorkAgent: string | null
+  preWorkAgent: string | null,
+  providerSettings?: CodexProvidersSettings,
+  pickedProviderId?: string
 ): MobileSessionTabSummary[] {
   const t = useMobileTranslation()
   const { visibleTabs } = bulkClose
@@ -143,8 +148,36 @@ export function useMobileSessionTabSummaries(
   const agentId = preview?.agent ?? active?.agentId
   const title = preview?.label ?? active?.title
   return useMemo(() => {
-    if (!active || (agentId === active.agentId && title === active.title)) {
-      return baseSummaries
+    let summaries = baseSummaries
+    if (active && (agentId !== active.agentId || title !== active.title)) {
+      summaries = baseSummaries.slice()
+      summaries[activeIndex] = { ...active, title, agentId }
+    }
+    for (const [index, summary] of summaries.entries()) {
+      const { tab } = summary
+      const id =
+        index === activeIndex && preWorkAgent
+          ? preWorkAgent === THIRD_PARTY_CODEX
+            ? pickedProviderId
+            : undefined
+          : 'codexProviderId' in tab
+            ? tab.codexProviderId
+            : undefined
+      if (!id) {
+        continue
+      }
+      const name = codexProviderLabel(providerSettings ?? {}, id)
+      if (
+        summary.title === name ||
+        summary.title.startsWith(`${name} · `) ||
+        summary.title.endsWith(` · ${name}`)
+      ) {
+        continue
+      }
+      if (summaries === baseSummaries) {
+        summaries = baseSummaries.slice()
+      }
+      summaries[index] = { ...summary, title: `${name} · ${summary.title}` }
     }
     const staged = baseSummaries.slice()
     staged[activeIndex] = { ...active, title, agentId }

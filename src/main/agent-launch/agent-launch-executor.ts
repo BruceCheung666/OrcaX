@@ -30,8 +30,7 @@ import {
   resolveAgentLaunchModeOnHost,
   type AgentLaunchModeSettlement,
   DEFAULT_LAUNCH_VOCABULARY,
-  downgradeAgentLaunchModeForStructuredRefusal,
-  warnStructuredLaunchDowngrade
+  downgradeAgentLaunchModeForStructuredRefusal
 } from './agent-launch-mode'
 
 import {
@@ -53,7 +52,7 @@ import {
   recoverCreatedWorkspace
 } from './agent-launch-created-workspace'
 
-import { opening, type AgentLaunchOpening } from './agent-launch-opening'
+import { opening, publishAgentLaunch, type AgentLaunchOpening } from './agent-launch-opening'
 
 export type { AgentLaunchExecution } from './agent-launch-execution'
 
@@ -80,13 +79,16 @@ export async function openAgentLaunch(
   if (execution.promptPolicy === 'legacy-host') {
     assertLegacyHostTarget(execution)
     const placed = await resolveWorkspace(execution, preflight)
-    const surface = published(execution, legacyHostCreateResult(execution, placed, preflight))
+    const surface = publishAgentLaunch(
+      execution,
+      legacyHostCreateResult(execution, placed, preflight)
+    )
     return opening(surface, async () => surface)
   }
 
   // A reused process cannot accept new argv; deliver through its PTY.
   if (intent.reuseTerminal) {
-    const reused = published(execution, {
+    const reused = publishAgentLaunch(execution, {
       outcome: { kind: 'terminal', handle: intent.reuseTerminal.handle },
       worktreeId: intent.target.kind === 'existing' ? intent.target.worktree : '',
       receipt: preflight,
@@ -113,7 +115,7 @@ export async function openAgentLaunch(
   try {
     placed = await resolveWorkspace(execution, preflight, launch?.onWorkspaceCreated)
     if (placed.startupTerminalHandle) {
-      const startup = published(execution, {
+      const startup = publishAgentLaunch(execution, {
         outcome: {
           kind: 'terminal',
           handle: placed.startupTerminalHandle,
@@ -161,7 +163,7 @@ export async function openAgentLaunch(
         : await resolveAgentLaunchModeOnHost(
             runtime,
             preflight,
-            { worktreeId: placed.worktreeId },
+            { worktreeId: placed.worktreeId, codexProviderId: intent.codexProviderId },
             intent.agent,
             vocabulary,
             settlement
@@ -200,7 +202,7 @@ export async function openAgentLaunch(
     }
     // Create warnings are untyped strings, so startup-failure warnings may remain stale after recovery.
     const warning = combineLaunchWarnings(placed.warning, created.warning)
-    const surface = published(execution, {
+    const surface = publishAgentLaunch(execution, {
       outcome: created.outcome,
       worktreeId: placed.worktreeId,
       receipt: settled,
@@ -226,12 +228,6 @@ export async function openAgentLaunch(
   } finally {
     launch?.release()
   }
-}
-
-function published(execution: AgentLaunchExecution, surface: AgentLaunchResult): AgentLaunchResult {
-  warnStructuredLaunchDowngrade(execution.intent.agent, surface.receipt)
-  execution.onSurfacePublished?.(surface)
-  return surface
 }
 
 async function resolveWorkspace(
@@ -292,6 +288,7 @@ async function createSurface(
     const session = await surfaces.createStructuredSession({
       worktreeId: workspace.worktreeId,
       agent: intent.agent,
+      ...(intent.codexProviderId ? { codexProviderId: intent.codexProviderId } : {}),
       ...(intent.sessionOptions ? { options: intent.sessionOptions } : {}),
       ...(intent.chatOptions ? { chatOptions: intent.chatOptions } : {}),
       ...(intent.sessionId ? { sessionId: intent.sessionId } : {}),

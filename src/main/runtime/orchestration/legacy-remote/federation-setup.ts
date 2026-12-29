@@ -1,3 +1,4 @@
+import type { FederationAttachStartInput } from '#shared/rpc-contract/orchestration/orchestration-federation-start-params'
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
@@ -9,11 +10,28 @@ import { recordCreatedFederatedTerminalCustody } from './federation-attachment-a
 import { isFederationResidualEffect, type FederationEffect } from './federation-effects'
 import { WORKER_SETTLED_STATE_SET } from '../terminal-authority/release/worker-terminal-ownership'
 
+export function initialFederatedWorkerSetup(
+  params: FederationAttachStartInput,
+  createsWorktree: boolean
+): WorkerSetupReceipt {
+  const setupSource = createsWorktree
+    ? (params.setupSource ?? (params.setup ? 'explicit_request' : 'orchestration_default'))
+    : 'existing_worktree'
+  return {
+    requested: createsWorktree ? (params.setup ?? 'run') : 'not_applicable',
+    effective: createsWorktree ? (params.setup ?? 'run') : 'not_applicable',
+    source: setupSource,
+    hookFound: false,
+    startupPolicy: 'start-immediately',
+    state: createsWorktree ? 'not_configured' : 'not_applicable'
+  }
+}
 type FederationSetupStageArgs = {
   db: OrchestrationDb
   dispatchId: string
   worktreeId: string
   terminalHandle: string
+  codexProviderId?: string
   terminalCreation?: Pick<RuntimeTerminalCreate, 'ptyId' | 'incarnationId'>
   setup: WorkerSetupReceipt
   effects: FederationEffect[]
@@ -25,6 +43,7 @@ function recordStage(args: FederationSetupStageArgs, stage: string): void {
     stage,
     worktreeId: args.worktreeId,
     terminalHandle: args.terminalHandle,
+    codexProviderId: args.codexProviderId,
     setupState: args.setup.state,
     effects: args.effects,
     residualResources: args.effects.filter(isFederationResidualEffect)

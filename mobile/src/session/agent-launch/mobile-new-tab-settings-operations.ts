@@ -1,3 +1,8 @@
+import {
+  mobileProviderSettings,
+  mobileProviderSettingsSchema
+} from '../../agents/mobile-codex-providers'
+import type { CodexProvidersSettings } from '../../../../src/shared/agent-accounts/codex/codex-providers'
 import * as z from 'zod'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent-config'
@@ -42,7 +47,7 @@ export const agentLaunchPolicyRead = bindDeferredRpcOperation(
     read: rpcResultVariant(
       'agent-policy',
       z.object({
-        settings: z.object({
+        settings: mobileProviderSettingsSchema.extend({
           // A newer host's default agent reads as unset, so agent discovery still loads.
           defaultTuiAgent: salvagedOptional(
             'defaultTuiAgent',
@@ -57,7 +62,8 @@ export const agentLaunchPolicyRead = bindDeferredRpcOperation(
   })
 )
 
-type AgentLaunchPolicy = {
+type AgentLaunchPolicy = CodexProvidersSettings & {
+  unavailable?: true
   defaultTuiAgent?: TuiAgent | 'blank' | null
   disabledTuiAgents?: string[]
 }
@@ -75,7 +81,7 @@ export async function requestServerAgentPolicy(
   const reply = await agentLaunchPolicyRead.request(client)
   // A server older than the method keeps the desktop's agent order.
   if (!reply.ok && isMobileMethodUnavailableError(reply.error.code, reply.error.message)) {
-    return () => null
+    return () => ({ unavailable: true })
   }
   return () => agentLaunchPolicyRead.interpret(reply).settings
 }
@@ -84,12 +90,21 @@ export function withServerAgentPolicy(
   settings: unknown,
   policy: AgentLaunchPolicy | null
 ): unknown {
-  if (!policy || typeof settings !== 'object' || settings === null) {
-    return settings
+  if (typeof settings !== 'object' || settings === null) {
+    return policy ?? settings
+  }
+  if (!policy) {
+    return { ...settings, ...mobileProviderSettings(settings) }
   }
   return {
     ...settings,
-    defaultTuiAgent: policy.defaultTuiAgent ?? null,
-    disabledTuiAgents: policy.disabledTuiAgents ?? []
+    codexProviders: policy.codexProviders ?? [],
+    defaultCodexProviderId: policy.defaultCodexProviderId ?? null,
+    ...(policy.unavailable
+      ? {}
+      : {
+          defaultTuiAgent: policy.defaultTuiAgent ?? null,
+          disabledTuiAgents: policy.disabledTuiAgents ?? []
+        })
   }
 }

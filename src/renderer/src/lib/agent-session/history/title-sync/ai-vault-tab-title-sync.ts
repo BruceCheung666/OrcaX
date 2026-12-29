@@ -96,6 +96,7 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
         title
           ? {
               agent: request.agent,
+              ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
               sessionId: request.providerSession.id,
               title: title.title,
               ...(title.kind ? { kind: title.kind } : {})
@@ -113,6 +114,7 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
       executionHostScope: first.executionHostId,
       requests: requests.map((request) => ({
         agent: request.agent,
+        ...(request.codexProviderId ? { codexProviderId: request.codexProviderId } : {}),
         sessionId: request.providerSession.id,
         ...(request.providerSession.transcriptPath
           ? { transcriptPath: request.providerSession.transcriptPath }
@@ -175,7 +177,9 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
       }
       const stored = storedTitles(request)
       const identityMatches =
-        stored?.agent === request.agent && stored.sessionId === request.providerSession.id
+        stored?.agent === request.agent &&
+        stored.codexProviderId === request.codexProviderId &&
+        stored.sessionId === request.providerSession.id
       // Drop a harness-markup title saved from an older host once, and re-ask.
       const savedHarnessTitle =
         identityMatches && last === undefined && isClaudeHarnessTitle(stored)

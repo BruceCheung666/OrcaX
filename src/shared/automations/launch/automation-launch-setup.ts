@@ -1,3 +1,7 @@
+import {
+  agentDestinationKey,
+  THIRD_PARTY_CODEX
+} from '../../agent-launch/catalog/agent-destination'
 import type { Automation } from '../automation-definition'
 import type { AutomationLaunchSetup, AutomationLaunchSetupPatch } from './automation-launch-types'
 import { AutomationLaunchSetupPatch as PatchSchema } from '../../rpc-contract/automations/automation-params'
@@ -25,12 +29,13 @@ export function hasModernAutomationLaunchSetup(setup: AutomationLaunchSetup): bo
 export function applyAutomationLaunchSetupPatch<
   T extends {
     agentId?: TuiAgent
+    codexProviderId?: string
     extraAgentArgs?: string
     launchSetupPatch?: AutomationLaunchSetupPatch
   }
 >(
   input: T,
-  current?: AutomationLaunchSetup & Pick<Automation, 'agentId'>
+  current?: AutomationLaunchSetup & Pick<Automation, 'agentId' | 'codexProviderId'>
 ): Omit<T, 'launchSetupPatch'> & AutomationLaunchSetup {
   const { launchSetupPatch, ...rest } = input
   if (input.extraAgentArgs !== undefined && typeof input.extraAgentArgs !== 'string') {
@@ -44,7 +49,10 @@ export function applyAutomationLaunchSetupPatch<
   if (!agent) {
     throw new Error('Choose an automation agent.')
   }
-  const rebind = current !== undefined && agent !== current.agentId
+  const rebind =
+    current !== undefined &&
+    agentDestinationKey(agent, input.codexProviderId ?? current.codexProviderId) !==
+      agentDestinationKey(current.agentId, current.codexProviderId)
   let setup = current ? automationCanonicalLaunchSetup(current) : {}
   if (rebind) {
     const visible = input.extraAgentArgs ?? automationLegacyArguments(current.agentId, setup)
@@ -55,6 +63,8 @@ export function applyAutomationLaunchSetupPatch<
       patch?.sources?.arguments === undefined &&
       patch?.sources?.legacyArguments === undefined &&
       patch?.sources?.extraAgentArgs === undefined &&
+      agent !== THIRD_PARTY_CODEX &&
+      current.agentId !== THIRD_PARTY_CODEX &&
       hasExtraAgentArgs(visible)
     ) {
       const parsed = parseExtraAgentArgs({ agent, extraAgentArgs: visible })

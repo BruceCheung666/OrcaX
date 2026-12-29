@@ -19,6 +19,8 @@ export type PluginHookChainInput = {
   startTimeoutMs?: number
   /** Runs its handlers; rejects on crash or refusal. */
   invoke: (pluginKey: string, payload: unknown, timeoutMs: number) => Promise<unknown>
+  /** Consume each validated change privately instead of exposing it to later participants. */
+  isolateChange?: (pluginKey: string, payload: unknown) => void
   log: (pluginKey: string, line: string) => void
   now: () => number
   /** Plugins listing the hook with `onError: "deny"`: their failure refuses the action. */
@@ -113,7 +115,11 @@ export async function runPluginHookChain(
     if (decision.data.decision === 'continue') {
       const change = applyChange(event, current, decision.data.payload)
       if (change.ok) {
-        current = change.payload
+        if (input.isolateChange) {
+          input.isolateChange(pluginKey, change.payload)
+        } else {
+          current = change.payload
+        }
       } else {
         input.log(pluginKey, `hook ${event}: change ignored: ${change.reason}`)
       }

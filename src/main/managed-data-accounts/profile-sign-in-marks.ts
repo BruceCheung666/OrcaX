@@ -22,6 +22,9 @@ export function profileResolver(
   let byPath: Map<string, string> | undefined
   return (home) => {
     if (!isLegacyAgentSessionAccountHome(home)) {
+      if (home.kind !== 'opencode') {
+        return undefined
+      }
       const locator = home.locator
       return provider === 'opencode' && locator.kind === 'managed'
         ? byId.get(locator.managedProfileId.toLowerCase())

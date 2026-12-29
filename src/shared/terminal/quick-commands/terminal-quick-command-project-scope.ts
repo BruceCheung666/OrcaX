@@ -1,6 +1,9 @@
-import type { ExecutionHostId } from '../../execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID, type ExecutionHostId } from '../../execution-host/execution-host'
 import type { ProjectHostSetup } from '../../project/project-types'
-import { getTerminalQuickCommandScope } from './terminal-quick-commands'
+import {
+  getTerminalQuickCommandScope,
+  isQuickCommandExecutionHostId
+} from './terminal-quick-commands'
 import type { TerminalQuickCommand } from './terminal-quick-command-types'
 
 export type TerminalQuickCommandProjectSetup = Pick<
@@ -13,6 +16,23 @@ type TerminalQuickCommandProjectContext = {
   projectHostSetups: readonly TerminalQuickCommandProjectSetup[]
   targetHostId: ExecutionHostId
   targetRepoId: string | null
+}
+
+export function terminalQuickCommandMatchesHost(
+  command: TerminalQuickCommand,
+  commandHostId: ExecutionHostId,
+  targetHostId: ExecutionHostId
+): boolean {
+  if (command.action !== 'agent-prompt' || command.agent !== 'codex-third-party') {
+    return true
+  }
+  if (!isQuickCommandExecutionHostId(command.executionHostId)) {
+    return false
+  }
+  // A paired host's own environment IDs have no meaning on another desktop.
+  return command.executionHostId === LOCAL_EXECUTION_HOST_ID
+    ? targetHostId === commandHostId
+    : commandHostId === LOCAL_EXECUTION_HOST_ID && targetHostId === command.executionHostId
 }
 
 type ProjectResolution =
@@ -46,6 +66,9 @@ export function terminalQuickCommandMatchesWorkspaceProject(
   command: TerminalQuickCommand,
   context: TerminalQuickCommandProjectContext
 ): boolean {
+  if (!terminalQuickCommandMatchesHost(command, context.commandHostId, context.targetHostId)) {
+    return false
+  }
   const scope = getTerminalQuickCommandScope(command)
   if (scope.type === 'global') {
     return true

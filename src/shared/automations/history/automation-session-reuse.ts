@@ -25,6 +25,7 @@ export type ReusableAutomationRun = AutomationRun & {
 export type AutomationSessionReuseStatus = {
   state: AgentStatusState
   agentType?: AgentType
+  codexProviderId?: string
   workingMode?: AgentWorkingMode
   mainAgent?: Pick<AgentMainAgentStatus, 'state'>
   claudeTaskWakeupPending?: string
@@ -46,6 +47,7 @@ export function automationRunRecency(run: AutomationRun): number {
 export function findReusableAutomationRun<Session>(args: {
   automationId: string
   agentId: TuiAgent
+  codexProviderId?: string
   worktreeId: string
   target: AutomationSessionTarget
   currentRunId: string
@@ -66,6 +68,7 @@ export function findReusableAutomationRun<Session>(args: {
     seenPaneKeys.add(run.terminalPaneKey)
     if (
       !isReusableRun(run, args.worktreeId) ||
+      run.codexProviderId !== args.codexProviderId ||
       (run.runContext &&
         (parseExecutionHostId(run.runContext.hostId)?.id !== args.target.hostId ||
           run.runContext.repoId !== args.target.repoId ||
@@ -80,10 +83,11 @@ export function findReusableAutomationRun<Session>(args: {
     }
     const status = args.agentStatusForPane(run.terminalPaneKey)
     if (
-      status &&
-      status.agentType &&
-      status.agentType !== 'unknown' &&
-      status.agentType !== args.agentId
+      (status?.codexProviderId !== undefined && status.codexProviderId !== args.codexProviderId) ||
+      (status &&
+        status.agentType &&
+        status.agentType !== 'unknown' &&
+        status.agentType !== args.agentId)
     ) {
       continue
     }

@@ -38,6 +38,7 @@ function readAssignment<T>(read: () => T) {
 /** Capture before the first await. Only this hold's verified rebind may advance the generation. */
 export function capturePaneRestartWorker(host: Host, pane: AutomaticSwitchTerminalPane) {
   const { pty, paneKey, session, agent } = pane
+  const codexProviderId = pty.codexProviderId ?? pty.launchConfig?.codexProviderId
   const db = host.db()
   const read = (id: string) =>
     readAssignment(() => paneDispatch(host.db(), host.handle(id), paneKey))
@@ -83,6 +84,7 @@ export function capturePaneRestartWorker(host: Host, pane: AutomaticSwitchTermin
     return (
       claim?.worktreeId === pty.worktreeId &&
       claim.session.agent === agent &&
+      claim.session.codexProviderId === codexProviderId &&
       agentProviderSessionsEqual(agent, claim.session.providerSession, session)
     )
   }
@@ -163,6 +165,7 @@ export function capturePaneRestartWorker(host: Host, pane: AutomaticSwitchTermin
         !result.agentResumeUnavailable &&
         !result.isReattach &&
         (!result.launchAgent || result.launchAgent === agent) &&
+        (result.codexProviderId ?? result.launchConfig?.codexProviderId) === codexProviderId &&
         (!result.resumeProviderSession ||
           agentProviderSessionsEqual(agent, result.resumeProviderSession, session ?? undefined))
       ) {
@@ -197,7 +200,12 @@ export function capturePaneRestartWorker(host: Host, pane: AutomaticSwitchTermin
           host.replayAgentExit()
         }
       } else {
-        host.resume.releaseReplacedPane(paneKey, created ? session!.id : null, owner)
+        host.resume.releaseReplacedPane(
+          paneKey,
+          created ? session!.id : null,
+          owner,
+          codexProviderId
+        )
       }
       if (bound === undefined && created && observed && observed === host.process(created)) {
         host.resume.observePaneAgents([{ paneKey, sessionId: session!.id }])

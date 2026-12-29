@@ -34,6 +34,7 @@ export function nativeChatUploadDeliveryNotice(args: {
   stalled?: boolean
   uploadFailureReason?: StructuredAgentSessionUploadFailureReason
   targetAgent?: AgentType
+  codexProviderId?: string
   onRetry: () => void
   onDismiss: () => void
 }): NativeChatDeliveryNotice | undefined {
@@ -41,6 +42,7 @@ export function nativeChatUploadDeliveryNotice(args: {
     return {
       sending: true,
       ...(args.targetAgent ? { targetAgent: args.targetAgent } : {}),
+      ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
       waiting: true,
       text: translate(
         'components.native-chat.composer.waitingForUpload',
@@ -58,6 +60,7 @@ export function nativeChatUploadDeliveryNotice(args: {
     return {
       sending: true,
       ...(args.targetAgent ? { targetAgent: args.targetAgent } : {}),
+      ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
       ...view,
       onRetry: args.onRetry,
       onDismiss: args.onDismiss
@@ -82,11 +85,13 @@ export function structuredAgentSessionDeliveryNotices(args: {
     if (entry.phase !== 'unconfirmed' && !recorded.has(entry.clientMessageId)) {
       const id = agentJournalSubmissionKey(entry.clientMessageId)
       const targetAgent = entry.targetSelection?.agent
+      const codexProviderId = entry.targetSelection?.codexProviderId
       const uploadNotice = nativeChatUploadDeliveryNotice({
         uploadState: entry.uploadState,
         stalled: entry.uploadFailureReason === 'stalled',
         uploadFailureReason: entry.uploadFailureReason,
-        ...(targetAgent ? { targetAgent } : {}),
+        targetAgent,
+        codexProviderId,
         onRetry: () => retryStructuredAgentSessionPendingSend(entry.clientMessageId),
         onDismiss: () => dismissStructuredAgentSessionPendingSend(entry.clientMessageId)
       })
@@ -95,7 +100,9 @@ export function structuredAgentSessionDeliveryNotices(args: {
       } else {
         notices.set(
           id,
-          targetAgent ? { sending: true, targetAgent } : STRUCTURED_AGENT_SESSION_DELIVERY_SENDING
+          targetAgent
+            ? { sending: true, targetAgent, codexProviderId }
+            : STRUCTURED_AGENT_SESSION_DELIVERY_SENDING
         )
       }
     }
@@ -110,7 +117,13 @@ export function structuredAgentSessionDeliveryNotices(args: {
       const targetAgent = submission.targetSelection?.agent
       notices.set(
         id,
-        targetAgent ? { sending: true, targetAgent } : STRUCTURED_AGENT_SESSION_DELIVERY_SENDING
+        targetAgent
+          ? {
+              sending: true,
+              targetAgent,
+              codexProviderId: submission.targetSelection?.codexProviderId
+            }
+          : STRUCTURED_AGENT_SESSION_DELIVERY_SENDING
       )
     } else if (submission.dispatchState === 'rejected' && shown.has(id)) {
       // A failed start's words, unless its row carries them; other sentences quote their own.

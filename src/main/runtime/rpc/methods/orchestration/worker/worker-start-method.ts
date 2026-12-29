@@ -6,9 +6,10 @@ import { notShared, type RpcContext } from '../../../core'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { startFederatedWorker } from '../../../../orchestration/legacy-remote-home/federated-worker-start'
 import { startLocalWorker } from './start/local-worker-start'
-import type { WorkerFollowUp } from './follow-up/worker-follow-up-placement'
+import { workerFollowUpLaunch, type WorkerFollowUp } from './follow-up/worker-follow-up-placement'
 import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
 import { withWorkerStartNext } from '../receipt-next'
+import { withWorkerReceiptProvider } from '../../../../orchestration/workers/launch/worker-launch-observation'
 import { resolveOrchestrationCaller } from '../runs/run-scope'
 import {
   assertHelperStartScope,
@@ -128,7 +129,9 @@ export async function startWorker(
     })
     await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
     const placed = receipt && typeof receipt === 'object' ? { ...receipt, mode } : receipt
-    return withLink(withRun(withKeepOpenDefault(runtime, params.worktree, placed)))
+    return withWorkerReceiptProvider(
+      withLink(withRun(withKeepOpenDefault(runtime, params.worktree, placed)))
+    )
   }
   const receipt = await startLocalWorker({
     params: {
@@ -156,7 +159,9 @@ export async function startWorker(
   const note = { itemUid: checked?.itemUid, chatLineage, terminal: params.terminal }
   void noteTerminalFallbackOnItem(runtime, note, receipt).catch(warnItemNote)
   const next = withKeepOpenDefault(runtime, params.worktree, withWorkerStartNext(receipt))
-  const started = withTerminalUsage(runtime.parts.records, withLink(withRun(next)))
+  const started = withWorkerReceiptProvider(
+    withTerminalUsage(runtime.parts.records, withLink(withRun(next)))
+  )
   return checked && started && typeof started === 'object'
     ? { ...started, linkedItem: checked.linkedItem }
     : started
@@ -296,21 +301,10 @@ export async function prepareWorkerStart(
         )
       }
     })
-    const {
-      delivery,
-      worktreeId,
-      reopen,
-      reopensTerminal,
-      retainedChat,
-      earlierWork,
-      ...launchPlacement
-    } = placement
-    const spec = [params.spec, delivery === 'started_fresh' ? earlierWork : undefined]
-      .filter(Boolean)
-      .join('\n\n')
-    params = { ...params, worktree: `id:${worktreeId}`, ...launchPlacement, spec }
-    followUp = { ...followUp, reopen, reopensTerminal, retainedChat, earlierWork }
-    await assertWorkerStartTaskSpecWithinPromptBudget(spec)
+    const next = workerFollowUpLaunch(params, followUp, placement)
+    params = next.params
+    followUp = next.followUp
+    await assertWorkerStartTaskSpecWithinPromptBudget(next.params.spec)
   } else {
     params = await withRetryWorkerLaunchDefaults(runtime, db, existingTask?.id, params)
     if (params.worktree === undefined && params.retryOf) {

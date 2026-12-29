@@ -165,7 +165,7 @@ export function useQuickCreationExecution(
         promptDelivery
       })
 
-      const { prepareQuickComposerStartup } = await loadQuickStartupPlan()
+      const { prepareQuickComposerStartup, quickLaunchInputs } = await loadQuickStartupPlan()
       const quickStartup = await prepareQuickComposerStartup({
         agent,
         linkedWorkItem: submitLinkedWorkItem,
@@ -179,7 +179,7 @@ export function useQuickCreationExecution(
         isRemote: selectedRepoIsRemote,
         telemetrySource,
         route: launch.agentLaunchRoute,
-        launchInputs: options?.launchInputs,
+        launchInputs: quickLaunchInputs(options),
         legacyLaunchInputs: options?.legacyLaunchInputs,
         ephemeralVm: Boolean(ephemeralVmRecipe)
       })
@@ -217,7 +217,7 @@ export function useQuickCreationExecution(
         pushTarget: submitPushTarget,
         agent,
         ...launch,
-        launchInputs: options?.launchInputs,
+        launchInputs: quickLaunchInputs(options, quickStartup.codexProviderId),
         legacyLaunchInputs: options?.legacyLaunchInputs,
         creationStartup: quickStartup.creationStartup,
         linkedLinearIssue,

@@ -28,6 +28,11 @@ import { classifyWorkspaceCreateError } from '../../../workspaces/creation/works
 import { getCohortAtEmit } from '../../../telemetry/cohort-classifier'
 import { adoptProvisionedRootSshCheckout } from '../../../workspaces/catalog/provisioned-root-ssh-adoption'
 import { normalizeLinkedWorkItemFields } from '../ipc-context-schemas'
+import { runDesktopCodexSetup } from '../../../workspaces/creation/local/codex-workspace-setup'
+import {
+  CODEX_SETUP_FAILED,
+  needsCodexSetup
+} from '../../../runtime/workspaces/startup/codex-workspace-setup'
 import { createFolderWorkspace } from '../../../workspaces/creation/folder-workspace-creation'
 import {
   findExactRepoOwner,
@@ -153,6 +158,21 @@ export function registerWorktreeCreateHandlers(
             if (isFolderRepo(repo) || plan) {
               // Folder creation registers metadata; its setup prep checks ownership itself.
               result = await createFolderWorkspace(createArgs, repo, store, plan)
+              if (result.setup && needsCodexSetup(createArgs.createdWithAgent, result.setup)) {
+                const started = await runDesktopCodexSetup(
+                  runtime.parts.workspaceCreation,
+                  result.worktree,
+                  result.setup,
+                  {
+                    wslUserAct: true
+                  }
+                )
+                delete result.setup
+                if (!started) {
+                  result.startupTerminal = { spawned: false }
+                  result.warning = [result.warning, CODEX_SETUP_FAILED].filter(Boolean).join(' ')
+                }
+              }
             } else {
               // Resolve executionHostId-only SSH ownership before any local Git operation.
               const createRoute = requireWorktreeCreateRoute(repo)

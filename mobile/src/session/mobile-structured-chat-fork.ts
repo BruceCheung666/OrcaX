@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import * as providers from '../agents/mobile-codex-providers'
 import type { MobileSessionGroups } from './mobile-session-groups'
 import { translate } from '../i18n/mobile-i18n'
 import { triggerError } from '../platform/haptics/haptics'
@@ -25,11 +27,7 @@ import {
   mobileCreatedChatDraftBlockedMessage,
   type MobileCreatedSessionMessageDraft
 } from './native-chat/composer/drafts/mobile-created-chat-draft'
-import {
-  launchedSelection,
-  withLaunchReply,
-  withoutUnansweredLaunch
-} from './tabs/pending-session-selection'
+import * as selection from './tabs/pending-session-selection'
 import { releaseTerminalCreateLock } from '../terminal/session/creation/terminal-create-lock'
 
 export type MobileStructuredChatForkScope = Pick<
@@ -42,7 +40,7 @@ export type MobileStructuredChatForkScope = Pick<
   | 'feedback'
   | 'tabReconciliation'
   | 'terminalCreate'
->
+> & { chatExecutionHost?: string }
 
 type PreparedDraft = { draft: MobileCreatedSessionMessageDraft; fallbackText: string }
 
@@ -73,7 +71,8 @@ function finishLaunchedSurface(
         scope.route.worktreeId,
         tabId,
         targetId,
-        draft
+        draft,
+        scope.chatExecutionHost
       ) === 'blocked'
   }
   const toast = blocked
@@ -84,7 +83,7 @@ function finishLaunchedSurface(
   if (toast) {
     scope.feedback.showToast(toast, 3500)
   }
-  scope.selection.pendingSelectionRef.current = withLaunchReply(
+  scope.selection.pendingSelectionRef.current = selection.withLaunchReply(
     scope.selection.pendingSelectionRef.current,
     lock,
     target
@@ -116,9 +115,16 @@ export function mobileChatForkTabPlacement(
 export async function forkMobileStructuredChat(
   scope: MobileStructuredChatForkScope,
   agent: TuiAgent,
-  forkFrom: StructuredAgentSessionForkSource
+  forkFrom: StructuredAgentSessionForkSource,
+  codexProviderId?: string
 ): Promise<void> {
   const agentName = TUI_AGENT_DISPLAY_NAMES[agent]
+  try {
+    providers.assertMobileDestination(agent, codexProviderId, scope.connection.hostCapabilities)
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : providers.providerUnavailableMessage()
+    return reportLaunchError(scope, reason)
+  }
   const { client } = scope.connection
   const tabPlacement = mobileChatForkTabPlacement(scope, forkFrom.sessionId)
   if (!client || scope.creation.creatingTerminalRef.current) {
@@ -129,17 +135,18 @@ export async function forkMobileStructuredChat(
   scope.creation.creatingTerminalRef.current = lock
   scope.creation.setCreating(true)
   // Arm before requesting so later user tab picks supersede the fork.
-  scope.selection.pendingSelectionRef.current = launchedSelection(lock, {}, null)
+  scope.selection.pendingSelectionRef.current = selection.launchedSelection(lock, {}, null)
   try {
     const result = await forkMobileStructuredAgentSession(
       client,
       scope.route.worktreeId,
       agent,
       forkFrom,
-      tabPlacement
+      tabPlacement,
+      codexProviderId
     )
     if (result.kind === 'created') {
-      scope.selection.pendingSelectionRef.current = withLaunchReply(
+      scope.selection.pendingSelectionRef.current = selection.withLaunchReply(
         scope.selection.pendingSelectionRef.current,
         lock,
         {
@@ -155,7 +162,7 @@ export async function forkMobileStructuredChat(
   } catch {
     reportLaunchError(scope, mobileChatForkCopy.unconfirmed(agentName))
   } finally {
-    scope.selection.pendingSelectionRef.current = withoutUnansweredLaunch(
+    scope.selection.pendingSelectionRef.current = selection.withoutUnansweredLaunch(
       scope.selection.pendingSelectionRef.current,
       lock
     )
@@ -168,7 +175,8 @@ export async function startMobileChatWithMessage(
   scope: MobileStructuredChatForkScope,
   agent: TuiAgent,
   prepareDraft: () => Promise<PreparedDraft | null>,
-  onResolvedCopyText?: (text: string) => void
+  onResolvedCopyText?: (text: string) => void,
+  codexProviderId?: string
 ): Promise<void> {
   const agentName = TUI_AGENT_DISPLAY_NAMES[agent]
   const { client, hostCapabilities } = scope.connection
@@ -185,7 +193,7 @@ export async function startMobileChatWithMessage(
   const launchSupport = readAgentLaunchSupport(hostCapabilities)
   scope.creation.creatingTerminalRef.current = lock
   scope.creation.setCreating(true)
-  scope.selection.pendingSelectionRef.current = launchedSelection(lock, reservation, null)
+  scope.selection.pendingSelectionRef.current = selection.launchedSelection(lock, reservation, null)
   let terminalFallback: { text: string; hasAnyImages: boolean } | null = null
   try {
     const prepared = await prepareDraft()
@@ -205,6 +213,7 @@ export async function startMobileChatWithMessage(
       hostCapabilities,
       worktreeId,
       agent,
+      codexProviderId,
       surface: 'chat',
       nativeChatDefault: true,
       reservation,
@@ -225,6 +234,9 @@ export async function startMobileChatWithMessage(
     } else if (launched.kind === 'failed' || launched.kind === 'unknown') {
       reportLaunchError(scope, launched.message)
     } else if (launched.kind === 'unsupported') {
+      if (agent === THIRD_PARTY_CODEX) {
+        return reportLaunchError(scope, providers.providerUpdateMessage())
+      }
       const created = await createMobileStructuredAgentSession(client, worktreeId, agent)
       if (created.kind === 'created') {
         finishLaunchedSurface(scope, lock, { sessionId: created.sessionId }, draft)
@@ -237,7 +249,7 @@ export async function startMobileChatWithMessage(
   } catch {
     reportLaunchError(scope, agentLaunchUnconfirmedMessage())
   } finally {
-    scope.selection.pendingSelectionRef.current = withoutUnansweredLaunch(
+    scope.selection.pendingSelectionRef.current = selection.withoutUnansweredLaunch(
       scope.selection.pendingSelectionRef.current,
       lock
     )

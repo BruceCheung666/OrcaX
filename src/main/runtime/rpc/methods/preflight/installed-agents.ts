@@ -39,7 +39,7 @@ type InstalledAgentsRuntime = {
 
 type AgentHostRead =
   | { method: 'preflight.installedAgents' }
-  | { method: 'preflight.agentModels'; agent: string }
+  | { method: 'preflight.agentModels'; agent: string; codexProviderId?: string }
 
 type ReadOnHost<Method extends AgentHostRead['method']> = (
   host: AgentDetectionHost,
@@ -104,7 +104,12 @@ export async function readOnWorkspaceAgentHost(
           {
             worktreeId: worktree.id,
             worktreeHostId: 'local',
-            ...(read.method === 'preflight.agentModels' ? { agent: read.agent } : {})
+            ...(read.method === 'preflight.agentModels'
+              ? {
+                  agent: read.agent,
+                  ...(read.codexProviderId ? { codexProviderId: read.codexProviderId } : {})
+                }
+              : {})
           },
           read.method === 'preflight.agentModels'
             ? AGENT_MODEL_CATALOG_REQUEST_TIMEOUT_MS
@@ -187,6 +192,12 @@ export async function readInstalledAgentsOnHost(
   return {
     agents,
     settings: {
+      ...(host.kind === 'local' && !getPreflightWslTarget(host.context)
+        ? {
+            codexProviders: settings.codexProviders ?? [],
+            defaultCodexProviderId: settings.defaultCodexProviderId ?? null
+          }
+        : {}),
       disabledTuiAgents: settings.disabledTuiAgents,
       defaultTuiAgent: settings.defaultTuiAgent
     }

@@ -36,6 +36,7 @@ export class WorkspaceCreationsPart implements WorkspaceCreations {
     getNotifier: () => this.deps.window.notifier,
     getGraphStatus: () => this.deps.window.graphStatus,
     hasAuthoritativeWindow: () => this.deps.window.hasAuthoritativeWindow(),
+    waitForSetup: (handle, signal) => this.waitForSetupTerminalCompletion(handle, signal),
     createTerminal: (...args) => this.deps.launches.createTerminal(...args),
     pasteStartupDraft: (handle, draft) =>
       this.deps.startupPrompts.pasteStartupDraftWhenReady(handle, draft),

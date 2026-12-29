@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { useMobileTasksWorkspaceAgentPolicy } from './use-mobile-tasks-workspace-agent-policy'
 import type { WorkspaceCreationScreen } from './use-workspace-creation'
 import { CLOSED_WORKSPACE_FORM, type WorkspaceForm } from './workspace-form'
 import type { WorkspaceCreationState } from './use-workspace-creation-state'
@@ -121,20 +123,28 @@ export function useMobileTasksWorkspaceCreateProjection(
     !workspaceSparseDraftError &&
     workspaceSparseDraftParsed !== null
 
+  const workspaceAgentPolicy = useMobileTasksWorkspaceAgentPolicy(
+    model.client,
+    workspaceCreateTargetRepo,
+    runtimeTaskSettings,
+    model.hostCapabilities
+  )
   const workspaceAgentOptions = useMemo<PickerOption<WorkspaceAgentChoice>[]>(() => {
     const kept = form.agent && form.agent !== 'blank' ? form.agent : null
     const agents = listedAgentIds({
       detected: workspaceDetectedAgentIds,
-      disabled: runtimeTaskSettings.disabledTuiAgents,
+      disabled: workspaceAgentPolicy.settings.disabledTuiAgents,
       kept
     })
     return [
-      ...agents.map((agent) => ({
-        value: agent,
-        label: workspaceAgentLabel(t, agent),
-        subtitle: agent,
-        renderIcon: () => <MobileAgentIcon agentId={workspaceAgentIconId(agent)} size={18} />
-      })),
+      ...agents
+        .filter((agent) => agent !== THIRD_PARTY_CODEX || workspaceAgentPolicy.supportsProviders)
+        .map((agent) => ({
+          value: agent,
+          label: workspaceAgentLabel(t, agent),
+          subtitle: agent,
+          renderIcon: () => <MobileAgentIcon agentId={workspaceAgentIconId(agent)} size={18} />
+        })),
       {
         value: 'blank' as const,
         label: workspaceAgentLabel(t, 'blank'),
@@ -142,7 +152,13 @@ export function useMobileTasksWorkspaceCreateProjection(
         renderIcon: () => <MobileAgentIcon agentId="__blank__" size={18} />
       }
     ]
-  }, [runtimeTaskSettings.disabledTuiAgents, t, form.agent, workspaceDetectedAgentIds])
+  }, [
+    workspaceAgentPolicy.settings.disabledTuiAgents,
+    workspaceAgentPolicy.supportsProviders,
+    t,
+    form.agent,
+    workspaceDetectedAgentIds
+  ])
   const workspaceRepoOptions = useMemo<PickerOption<string>[]>(
     () =>
       workspaceRepos.map((repo) => ({
@@ -234,6 +250,7 @@ export function useMobileTasksWorkspaceCreateProjection(
     workspaceSparseDraftName,
     workspaceSparseDraftError,
     canSaveWorkspaceSparseDraft,
+    workspaceAgentPolicy,
     workspaceAgentOptions,
     workspaceRepoOptions,
     openWorkspaceCreate,

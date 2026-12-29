@@ -1,4 +1,5 @@
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
+import { assertCodexProviderReceipt } from '#shared/agent-launch/startup/codex-provider-destination'
 /** Execute terminalOnly on the receiving host with federation's agent-first worktree/background-terminal factories. The dispatch brief is delivered later. */
 
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
@@ -63,6 +64,7 @@ export async function launchFederatedWorkerAgent(args: {
     runtime,
     intent: {
       agent,
+      codexProviderId: params.codexProviderId,
       // Federation's own factory builds the create from the attachment, so the target carries none.
       target: args.worktree
         ? { kind: 'existing', worktree: args.worktree.id }
@@ -75,7 +77,7 @@ export async function launchFederatedWorkerAgent(args: {
     onStage: (stage) =>
       args.onStage(stage === 'worktree_create' ? 'worktree_create' : 'terminal_create'),
     workspaces: {
-      createWorktree: async ({ startupAgent }) => {
+      createWorktree: async ({ startupAgent, codexProviderId }) => {
         // Agent-first is the only create here; a structured pre-flight must not reach it.
         if (startupAgent === undefined) {
           throw new Error(TERMINAL_ONLY_MESSAGE)
@@ -121,6 +123,7 @@ export async function launchFederatedWorkerAgent(args: {
           observeSetupCompletion: true,
           createdWithAgent: agent,
           startupAgent: agent,
+          codexProviderId,
           startupTitle: terminalTitle,
           startupLaunchSource: 'orchestration',
           startupSuppressUpdatePrompt: true,
@@ -197,6 +200,7 @@ export async function launchFederatedWorkerAgent(args: {
           result.setupReceipt?.terminalHandle
         )
         appendFederationSetupEffect(effects, setup)
+        assertCodexProviderReceipt(params.codexProviderId, terminalCreation ?? {})
         return { worktreeId: result.worktree.id, startupTerminalHandle: terminalHandle }
       }
     },
@@ -204,10 +208,11 @@ export async function launchFederatedWorkerAgent(args: {
       createStructuredSession: () => {
         throw new Error(TERMINAL_ONLY_MESSAGE)
       },
-      createTerminalAgent: async ({ worktreeId }) => {
+      createTerminalAgent: async ({ worktreeId, codexProviderId }) => {
         const terminal = await runtime.parts.launches.createTerminal(`id:${worktreeId}`, {
           // Resolve agent ids through TUI config: cursor is the desktop app, its CLI is cursor-agent.
           startupAgent: agent,
+          codexProviderId,
           launchSource: 'orchestration',
           suppressStartupUpdatePrompt: true,
           ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
@@ -216,6 +221,7 @@ export async function launchFederatedWorkerAgent(args: {
         })
         effects.push({ kind: 'terminal', role: 'agent', action: 'created', id: terminal.handle })
         terminalCreation = terminal
+        assertCodexProviderReceipt(params.codexProviderId, terminal)
         return { handle: terminal.handle, terminalCreation: terminal }
       }
     }

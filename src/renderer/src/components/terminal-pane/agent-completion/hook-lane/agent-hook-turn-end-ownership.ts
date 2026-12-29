@@ -46,5 +46,9 @@ export function hookLaneTitleTurnEndEvidence(
   foregroundAgent: TerminalAgent | null
 ): 'identified' | 'ambiguous' | null {
   const agent = (title ? resolveExplicitTerminalTitleAgentType(title) : null) ?? foregroundAgent
-  return hookLaneTurnEndEvidence(paneKey, ptyId, agent)
+  return hookLaneTurnEndEvidence(
+    paneKey,
+    ptyId,
+    agent === 'codex' && foregroundAgent === 'codex-third-party' ? foregroundAgent : agent
+  )
 }

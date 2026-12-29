@@ -1,3 +1,4 @@
+import { codexProviderRecordingMatches } from '#shared/agent-launch/startup/codex-provider-destination'
 // The model and options a bot's new conversation starts on.
 import type { Bot } from '../../../shared/bot-types'
 import {
@@ -25,11 +26,11 @@ type LaunchSettings = Parameters<typeof explicitStructuredLaunchSeedOptions>[0]
  */
 export function botStartOptions(
   settings: () => LaunchSettings,
-  bot: Pick<Bot, 'agent' | 'launch'>,
+  bot: Pick<Bot, 'agent' | 'codexProviderId' | 'launch'>,
   background: boolean
 ): Record<string, string> {
   const own = botLaunchSeedOptions(bot.launch)
-  if (!background || own?.model) {
+  if (!background || own?.model || bot.agent === 'codex-third-party') {
     return own ?? {}
   }
   return {
@@ -40,7 +41,7 @@ export function botStartOptions(
 
 export function botEffectiveLaunchOptions(
   settings: LaunchSettings,
-  bot: Pick<Bot, 'agent' | 'launch'>
+  bot: Pick<Bot, 'agent' | 'codexProviderId' | 'launch'>
 ): Record<string, string> {
   return supportedStructuredSeedOptions(
     bot.agent,
@@ -96,6 +97,7 @@ type ReusableChatStore = {
   isSessionInBackground?: (sessionId: string) => boolean
   getRecord: (id: string) => {
     provider: string
+    codexProviderId?: string
     permissionMode?: string
     options?: Readonly<Record<string, string>>
   } | null
@@ -118,7 +120,7 @@ export function findReusableEmptyBotChat(
   chats: readonly { chatId: string; empty: boolean }[],
   tabbed: ReadonlySet<string>,
   store: ReusableChatStore,
-  bot: Pick<Bot, 'agent' | 'launch' | 'permissionMode'>,
+  bot: Pick<Bot, 'agent' | 'codexProviderId' | 'launch' | 'permissionMode'>,
   reusable: (chatId: string) => boolean,
   { launchOptions, permissionMode, fellBackToAsk }: ReusableBotChatOptions
 ): string | null {
@@ -133,9 +135,27 @@ export function findReusableEmptyBotChat(
         reusablePermissionMode(expectedPermissionMode, record.permissionMode, () =>
           fellBackToAsk(c.chatId)
         ) &&
+        codexProviderRecordingMatches(bot.agent, bot.codexProviderId, record.codexProviderId) &&
         botLaunchOptionsMatch(bot.agent, record.options, expected) &&
         reusable(c.chatId)
       )
     })?.chatId ?? null
   )
+}
+
+export function botSessionLaunchOptions(
+  settings: () => LaunchSettings,
+  bot: Pick<Bot, 'agent' | 'codexProviderId' | 'launch'>,
+  background: boolean
+) {
+  // A model the agent no longer lists still goes through: the agent's own failure names it, as for any chat.
+  const saved = botStartOptions(settings, bot, background)
+  const launch = supportedStructuredSeedOptions(bot.agent, saved)
+  const dropped = Object.keys(saved).filter((key) => !(key in launch))
+  if (dropped.length) {
+    console.warn(
+      `[bots] ${bot.agent} no longer offers ${dropped.join(', ')}; starting without them`
+    )
+  }
+  return launch
 }

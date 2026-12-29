@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../agent-launch/catalog/agent-destination'
 /** Share name precedence across surfaces: host user rename, legacy tab alias, host-saved name, host row label. */
 export function structuredChatDisplayName(
   customLabel: string | null | undefined,
@@ -14,5 +15,5 @@ export function structuredChatDisplayName(
 
 /** Unnamed Claude/Codex rows use chat labels; other unnamed agents retain provider titles. */
 export function historyRowFallsBackToChatLabel(rowAgent: string): boolean {
-  return rowAgent === 'claude' || rowAgent === 'codex'
+  return rowAgent === 'claude' || isCodexAgent(rowAgent)
 }

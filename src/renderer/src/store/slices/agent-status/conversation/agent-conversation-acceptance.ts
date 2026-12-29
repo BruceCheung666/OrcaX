@@ -34,6 +34,7 @@ export function localAgentConversationAcceptance(
   const owner = {
     paneKey,
     agentType,
+    codexProviderId: payload.codexProviderId,
     worktreeId:
       routing?.worktreeId ??
       existing?.worktreeId ??

@@ -1,3 +1,4 @@
+import type { CodexProviderReply } from '../agent-launch/codex-provider-params'
 import type { AgentLaunchSettings } from '../../agent-launch/choices/agent-launch-settings'
 import type { NativeChatDefaultSettings } from '../../agent-launch/choices/structured-native-chat-launch-route'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
@@ -69,6 +70,8 @@ export type RuntimeClientSettings = Pick<
   GlobalSettings,
   | 'botsEnabled'
   | 'defaultTuiAgent'
+  | 'codexProviders'
+  | 'defaultCodexProviderId'
   | 'defaultWorktreeHostId'
   | 'newWorkspaceSetupOnly'
   | 'disabledTuiAgents'
@@ -116,6 +119,7 @@ export type HostSettingsReply = Partial<
 
 export type ClientSettingsRpcResults = {
   'settings.get': { settings: HostSettingsReply; botsBlockedByTeam?: boolean }
+  'settings.codexProviders': CodexProviderReply
   'settings.getAgentLaunch': { settings: AgentLaunchSettings }
   'settings.getTerminalQuickCommands': { terminalQuickCommands: TerminalQuickCommand[] }
   'settings.mutateAgentLaunch': { settings: AgentLaunchSettings }

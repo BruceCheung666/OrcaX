@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
 import type { MobileSessionGroups } from './mobile-session-groups'
 import { memo } from 'react'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -126,6 +127,9 @@ export const MobileSessionSheets = memo(function MobileSessionSheets({
         onClose={() => setShowTerminalLayout(false)}
       />
       <QuickCommandsSheet
+        providerSettings={createTabAgentOptions.find(
+          (option) => option.agent === THIRD_PARTY_CODEX
+        )}
         visible={showQuickCommands && quickCommandsSupported === true}
         onClose={() => setShowQuickCommands(false)}
         client={client}
@@ -161,7 +165,8 @@ export const MobileSessionSheets = memo(function MobileSessionSheets({
               : option.terminalView
                 ? { terminalView: true }
                 : undefined,
-            option.nativeChatDefault
+            option.nativeChatDefault,
+            option.codexProviderId
           )
         }
         terminalShells={terminalShells}

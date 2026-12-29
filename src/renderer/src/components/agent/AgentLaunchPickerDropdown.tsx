@@ -1,4 +1,10 @@
-import { useRef, useState, type ReactNode, type Ref } from 'react'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import {
+  agentPickerDestinationReady,
+  selectedCodexProviderEntry
+} from '#shared/agent-launch/picker/agent-launch-picker-codex-provider'
+import { agentPickerDraft } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import { useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
@@ -27,7 +33,7 @@ import type {
   AgentPickerDraftOwner,
   AgentPickerEntry,
   AgentPickerSurface
-} from '../../../../shared/agent-launch/picker/agent-launch-picker'
+} from '#shared/agent-launch/picker/agent-launch-picker'
 
 type Agent = AgentPickerEntry['agent']
 
@@ -60,7 +66,7 @@ export type AgentLaunchPickerDropdownProps = {
   /** Holds picks while a live option write runs; option rows stay focusable but ignore edits. */
   optionWriteInFlight?: boolean
   selectAgentOnTab?: boolean
-  /** Rail tabs and search agent rows only browse; picking a model commits. */
+  /** Rail tabs and search agent rows only browse; choosing a provider or model commits. */
   browseOnTab?: boolean
   /** Lists older models with the rest instead of folding them. */
   flatModelList?: boolean
@@ -95,7 +101,23 @@ export type AgentLaunchPickerDropdownProps = {
 /** A form's agent dropdown: the agent rail beside the shared setup card, then where the agent opens. */
 export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps) {
   const t = useTranslate()
-  const { entries, agent, draftScope, onPaneChange, blankTerminal, variant = 'launch' } = props
+  const { agent, draftScope, onPaneChange, blankTerminal, variant = 'launch' } = props
+  const [browsedProvider, setBrowsedProvider] = useState<{ owner?: string; id: string }>()
+  const thirdParty = props.entries.find((entry) => entry.agent === THIRD_PARTY_CODEX)
+  const owner = thirdParty?.draftTarget?.key ?? thirdParty?.rows[0]?.executionHostId
+  const saved =
+    props.value?.agent === THIRD_PARTY_CODEX
+      ? props.value
+      : thirdParty && props.draftForEntry?.(thirdParty)
+  const providerId =
+    browsedProvider && browsedProvider.owner === owner ? browsedProvider.id : saved?.codexProviderId
+  const entries = useMemo(
+    () =>
+      providerId === undefined
+        ? props.entries
+        : props.entries.map((entry) => selectedCodexProviderEntry(entry, providerId)),
+    [props.entries, providerId]
+  )
   const isSwitcher = variant === 'switcher'
   const leadingChoices = props.choices?.filter((choice) => choice.leading)
   const underChoices = props.choices?.filter((choice) => !choice.leading && !choice.searchOnly)
@@ -207,7 +229,13 @@ export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps)
         next !== agent &&
         nextEntry?.surfaces.length
       ) {
-        props.onPick(next)
+        if (nextEntry?.agent === THIRD_PARTY_CODEX) {
+          if (agentPickerDestinationReady(nextEntry)) {
+            props.onPick(next, agentPickerDraft(nextEntry), nextEntry)
+          }
+        } else {
+          props.onPick(next)
+        }
       }
     },
     onLeaveUp: leadingChoices?.length
@@ -273,8 +301,26 @@ export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps)
       ) : (
         // Why keyed: each agent's pane owns its own kept setup and search.
         <AgentLaunchPickerPane
-          key={pane.agent}
+          key={JSON.stringify([
+            pane.draftTarget?.key ?? pane.rows[0]?.executionHostId,
+            pane.agent,
+            pane.codexProviderId
+          ])}
           {...props}
+          entries={entries}
+          onProviderChange={(id) => {
+            const bound = selectedCodexProviderEntry(pane, id)
+            if (!agentPickerDestinationReady(bound) || props.agentDisabledReason?.(bound)) {
+              return
+            }
+            setBrowsedProvider({ owner, id })
+            setSearchPick(undefined)
+            const draft = agentPickerDraft(bound, isSwitcher ? 'chat' : saved?.surface)
+            if (saved?.choices.permissionMode) {
+              draft.choices.permissionMode = saved.choices.permissionMode
+            }
+            props.onPick(bound.agent, draft, bound)
+          }}
           choices={underChoices}
           leadingChoices={searchChoices}
           initialQuery={switched ? '' : props.initialQuery}

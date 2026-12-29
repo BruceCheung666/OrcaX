@@ -41,7 +41,10 @@ export function AutomationList(props: {
       buildAutomationSearchIndex(rows, (row) => ({
         name: row.automation.name,
         subtitle: automationRowSubtitle(row, projectName(row.automation), t, intlLocale).subtitle,
-        agent: mobileTuiAgentLabel(row.automation.agentId),
+        agent: mobileTuiAgentLabel(
+          row.automation.agentId,
+          row.automation.codexProviderName ?? row.automation.codexProviderId
+        ),
         prompt: row.automation.prompt
       })),
     [rows, projectName, t, intlLocale]
@@ -187,6 +190,7 @@ export function automationRowSubtitle(
     ? { subtitle: automationOrphanIssueText(item.selector.issue, t), orphan: true }
     : {
         subtitle: [
+          automation.codexProviderName ?? automation.codexProviderId,
           automationScheduleText(automation, t, intlLocale),
           pausedBot && automationBotPausedLabel(pausedBot, t),
           project

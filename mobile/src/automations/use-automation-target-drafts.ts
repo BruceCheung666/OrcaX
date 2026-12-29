@@ -7,20 +7,35 @@ export function useAutomationTargetDrafts(original: RefObject<AutomationDraft>) 
       string,
       Pick<
         AutomationDraft,
-        'setupId' | 'workspaceMode' | 'workspaceId' | 'agentId' | 'reuseSession' | 'baseBranch'
+        | 'setupId'
+        | 'workspaceMode'
+        | 'workspaceId'
+        | 'agentId'
+        | 'codexProviderId'
+        | 'reuseSession'
+        | 'baseBranch'
       >
     >()
   )
   return (current: AutomationDraft, patch: Partial<AutomationDraft>): AutomationDraft => {
     const key = (value: AutomationDraft, depth: number) =>
       JSON.stringify([value.setupId, value.workspaceMode, value.workspaceId].slice(0, depth))
-    const { setupId, workspaceMode, workspaceId, agentId, reuseSession, baseBranch } = current
+    const {
+      setupId,
+      workspaceMode,
+      workspaceId,
+      agentId,
+      codexProviderId,
+      reuseSession,
+      baseBranch
+    } = current
     for (const depth of [1, 2, 3]) {
       targetDrafts.current.set(key(current, depth), {
         setupId,
         workspaceMode,
         workspaceId,
         agentId,
+        codexProviderId,
         reuseSession,
         baseBranch
       })

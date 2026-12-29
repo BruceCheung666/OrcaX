@@ -20,6 +20,7 @@ export async function createBlankWorkspace(args: {
   workspacePlan?: WorkspaceCreateParams['workspacePlan']
   baseName: string
   createdWithAgentId: TuiAgent | undefined
+  codexProviderId?: string
   comment: string | undefined
   setupDecision: WorkspaceCreateSetupDecision
   approvedSetupHash?: string
@@ -31,7 +32,11 @@ export async function createBlankWorkspace(args: {
   parent?: WorktreeCreateParent
 }): Promise<WorktreeCreateResult> {
   const agentLaunch: WorktreeCreateAgentLaunch | undefined = args.createdWithAgentId
-    ? { agent: args.createdWithAgentId, supported: args.agentLaunchSupported }
+    ? {
+        agent: args.createdWithAgentId,
+        codexProviderId: args.codexProviderId,
+        supported: args.agentLaunchSupported
+      }
     : undefined
   return createWorktreeWithNameRetry({
     client: args.client,
@@ -52,7 +57,7 @@ export async function createBlankWorkspace(args: {
           ? { displayNameKind: 'generated' as const }
           : { displayName: args.baseName, displayNameKind: 'user' as const }),
         ...(args.nameWasGenerated ? { nameWasGenerated: true } : {}),
-        ...startupAgentCreateFields(args.createdWithAgentId)
+        ...startupAgentCreateFields(args.createdWithAgentId, args.codexProviderId)
       }
       if (args.comment) {
         params.comment = args.comment

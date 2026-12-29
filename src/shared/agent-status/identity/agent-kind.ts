@@ -11,6 +11,7 @@ const TUI_AGENT_KIND_BY_AGENT = {
   codebuddy: 'codebuddy',
   openclaude: 'openclaude',
   codex: 'codex',
+  'codex-third-party': 'codex-third-party',
   autohand: 'autohand',
   opencode: 'opencode',
   opencode2: 'opencode2',

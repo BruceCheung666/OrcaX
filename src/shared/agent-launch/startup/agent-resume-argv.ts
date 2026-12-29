@@ -11,7 +11,7 @@ export function getAgentResumeLaunchModelArgs(
   agent: TuiAgent,
   tokens: readonly string[]
 ): string[] {
-  if (agent !== 'claude' && agent !== 'antigravity') {
+  if (agent !== 'claude' && agent !== 'antigravity' && agent !== 'codex-third-party') {
     return []
   }
   const retained: string[] = []
@@ -20,27 +20,11 @@ export function getAgentResumeLaunchModelArgs(
     if (token === '--') {
       break
     }
-    if (token.startsWith('--model=') || (agent === 'antigravity' && token.startsWith('-model='))) {
-      retained.push(token)
-      continue
-    }
     if (
-      (token === '--model' || (agent === 'antigravity' && token === '-model')) &&
+      (token === '--model' || (agent === 'codex-third-party' && token === '-m')) &&
       index + 1 < tokens.length
     ) {
-      retained.push(token, tokens[index + 1])
-      index += 1
-      continue
-    }
-    if (agent === 'antigravity') {
-      if (token.startsWith('--effort=') || token.startsWith('-effort=')) {
-        retained.push(token)
-        continue
-      }
-      if ((token === '--effort' || token === '-effort') && index + 1 < tokens.length) {
-        retained.push(token, tokens[index + 1])
-        index += 1
-      }
+      return [token, tokens[index + 1]]
     }
   }
   return retained
@@ -67,6 +51,7 @@ export function getAgentResumeArgv(
         : null
     case 'cursor':
       return providerSession.key === 'conversation_id' ? ['cursor-agent', '--resume', id] : null
+    case 'codex-third-party':
     case 'codex':
       return providerSession.key === 'session_id' ? ['codex', 'resume', id] : null
     case 'qoder-cn':
@@ -140,6 +125,7 @@ const FORK_ARGV: Partial<
 > = {
   claude: ({ id }) => ['claude', '--resume', id, '--fork-session'],
   codex: ({ id }) => ['codex', 'fork', id],
+  'codex-third-party': ({ id }) => ['codex', 'fork', id],
   grok: ({ id }) => ['grok', '--resume', id, '--fork-session'],
   pi: ({ transcriptPath }) => (transcriptPath ? ['pi', '--fork', transcriptPath] : null)
 }

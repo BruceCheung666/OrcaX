@@ -23,6 +23,8 @@ import {
 export type AgentLaunchPreferences = Readonly<{
   defaultTuiAgent: GlobalSettings['defaultTuiAgent'] | undefined
   disabledTuiAgents: GlobalSettings['disabledTuiAgents'] | undefined
+  codexProviders?: GlobalSettings['codexProviders']
+  defaultCodexProviderId?: GlobalSettings['defaultCodexProviderId']
   agentLaunchChoices?: GlobalSettings['agentLaunchChoices']
   agentDefaultArgs?: GlobalSettings['agentDefaultArgs']
   agentPermissionDefault?: GlobalSettings['agentPermissionDefault']
@@ -43,6 +45,8 @@ type Resource = {
 }
 
 const INHERITED: AgentLaunchPreferences = {
+  codexProviders: undefined,
+  defaultCodexProviderId: undefined,
   defaultTuiAgent: null,
   disabledTuiAgents: [],
   agentLaunchChoices: {},
@@ -136,6 +140,8 @@ function refresh(entry: Resource, reason: 'observe' | 'change' | 'launch'): void
           ? {
               defaultTuiAgent: settings.defaultTuiAgent,
               disabledTuiAgents: settings.disabledTuiAgents,
+              codexProviders: settings.codexProviders,
+              defaultCodexProviderId: settings.defaultCodexProviderId,
               agentLaunchChoices: settings.agentLaunchChoices,
               agentDefaultArgs: settings.agentDefaultArgs,
               agentPermissionDefault: settings.agentPermissionDefault,

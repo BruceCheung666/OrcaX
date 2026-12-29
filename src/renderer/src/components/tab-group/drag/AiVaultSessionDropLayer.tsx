@@ -238,6 +238,7 @@ export default function AiVaultSessionDropLayer({
       }
       const preparation = prepareAiVaultTerminalResumeRequest({
         agent: payload.agent,
+        codexProviderId: payload.codexProviderId,
         sessionId: payload.sessionId,
         filePath: payload.sessionFilePath,
         executionHostId: payload.sessionExecutionHostId,
@@ -276,6 +277,7 @@ export default function AiVaultSessionDropLayer({
           })
           const launchResult = launchAiVaultSessionInNewTab({
             agent: payload.agent,
+            codexProviderId: payload.codexProviderId,
             worktreeId,
             command: startup.command,
             ...(payload.sessionCwd ? { cwd: payload.sessionCwd } : {}),

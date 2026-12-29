@@ -22,6 +22,7 @@ export type CliChatResumeSource = {
   workspaceId: string
   paneKey: string
   agent: CliConversationRowAgent
+  codexProviderId?: string
   providerSessionId: string
   executionHostId: ExecutionHostId
   /** The host predates chat resume: show the action disabled and ask for an update. */
@@ -45,6 +46,7 @@ export function isCliChatResumeSourceCurrent(source: CliChatResumeSource): boole
   return (
     !!current &&
     current.executionHostId === source.executionHostId &&
+    current.codexProviderId === source.codexProviderId &&
     current.providerSessionId === source.providerSessionId &&
     CLI_CONVERSATION_ADOPTING_AGENTS[current.agent] ===
       CLI_CONVERSATION_ADOPTING_AGENTS[source.agent]
@@ -126,6 +128,7 @@ export function resolveCliChatResumeSource(
     workspaceId: conversation.worktreeId,
     paneKey: conversation.paneKey,
     agent: conversation.agent,
+    ...(conversation.codexProviderId ? { codexProviderId: conversation.codexProviderId } : {}),
     providerSessionId: conversation.providerSession.id,
     executionHostId: conversation.executionHostId,
     ...(offer === 'host-update-required' ? { hostUpdateRequired: true as const } : {})

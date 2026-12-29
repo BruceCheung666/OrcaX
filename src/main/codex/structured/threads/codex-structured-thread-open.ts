@@ -1,3 +1,4 @@
+import { CodexProviderError } from '#shared/agent-accounts/codex/codex-provider-errors'
 import { AgentSessionAcquisitionRefusal } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import {
   providerDiagnostic,
@@ -111,6 +112,7 @@ export async function openCodexThread(
     permissionPolicy?: CodexStructuredPermissionPolicy
     /** Avoid a duplicate base prompt caused by switching models on the first turn. */
     model?: string
+    modelProvider?: string
     threadConfig?: Record<string, unknown>
     commandEnv?: Record<string, string>
     developerInstructions?: string
@@ -126,6 +128,7 @@ export async function openCodexThread(
   const threadSettings = {
     cwd: launch.cwd,
     ...launch.permissionPolicy,
+    ...(launch.modelProvider ? { modelProvider: launch.modelProvider, model: launch.model } : {}),
     ...(Object.keys(config).length > 0 ? { config } : {}),
     // On resume too: Codex doesn't save these, and a compaction rebuilds the context without them.
     ...(launch.developerInstructions ? { developerInstructions: launch.developerInstructions } : {})
@@ -149,7 +152,7 @@ export async function openCodexThread(
   if (!resumeThreadId) {
     opened = await startThread()
   } else {
-    // Omitting model preserves the resumed thread's model, provider and effort.
+    // Official resumes keep the recorded settings. Provider-bound resumes reassert their route.
     const resumeParams = {
       threadId: resumeThreadId,
       ...threadSettings
@@ -166,6 +169,10 @@ export async function openCodexThread(
     let retriedWriter = false
     const resume = (): Promise<unknown> =>
       requestResume().catch(async (error: unknown) => {
+        // A private provider process cannot be waiting on a shared official server.
+        if (launch.modelProvider) {
+          throw error
+        }
         if (
           !retriedClosing &&
           isCodexAppServerRequestError(error) &&
@@ -254,6 +261,14 @@ export async function openCodexThread(
     typeof result.thread === 'object' && result.thread !== null
       ? (result.thread as Record<string, unknown>)
       : {}
+  const provider = nonEmptyString(result.modelProvider) ?? nonEmptyString(thread.modelProvider)
+  if (
+    launch.modelProvider &&
+    (launch.modelProvider !== provider ||
+      (launch.model && nonEmptyString(result.model) !== launch.model))
+  ) {
+    throw new CodexProviderError('unsafeConfig')
+  }
   const model = nonEmptyString(result.model)
   const effort = nonEmptyString(result.reasoningEffort)
   const serviceTierKnown = Object.hasOwn(result, 'serviceTier')

@@ -27,6 +27,7 @@ export function rowsReportResumeHold(
   return rows.some(
     (row) =>
       isEquivalentPaneKey(row.paneKey, hold.paneKey) &&
+      row.codexProviderId === hold.codexProviderId &&
       agentProviderSessionsEqual(hold.agent, row.providerSession, hold.providerSession) &&
       (row.evidenceObservedAt ?? row.receivedAt) >= hold.claimedAt
   )
@@ -51,6 +52,7 @@ export class ProviderSessionHolders {
         .filter(
           (row) =>
             !row.paneSleep &&
+            row.codexProviderId === session.codexProviderId &&
             (!ownPaneKey || !isEquivalentPaneKey(row.paneKey, ownPaneKey)) &&
             (!legacyOwnPaneKey || !isEquivalentPaneKey(row.paneKey, legacyOwnPaneKey)) &&
             agentProviderSessionsEqual(session.agent, row.providerSession, session.providerSession)

@@ -134,7 +134,7 @@ export class RuntimeAutomationController {
       throw new Error('runtime_unavailable')
     }
     const [
-      { assertAutomationBotAtWrite, botAutomationAgent, resolveAutomationCreateTarget },
+      { assertAutomationBotAtWrite, botAutomationDestination, resolveAutomationCreateTarget },
       { botAutomationCreateRules },
       { defaultAutomationLaunchSetup }
     ] = await Promise.all([
@@ -161,7 +161,9 @@ export class RuntimeAutomationController {
           name: input.name,
           prompt: input.prompt,
           precheck: input.precheck,
-          agentId: bot ? botAutomationAgent(botTarget, bot) : input.agentId,
+          ...(bot && botTarget
+            ? botAutomationDestination(botTarget, bot, input.codexProviderId)
+            : { agentId: input.agentId, codexProviderId: input.codexProviderId }),
           extraAgentArgs: launch.extraAgentArgs,
           launchSetupPatch: launch.launchSetupPatch,
           runContext: input.runContext,

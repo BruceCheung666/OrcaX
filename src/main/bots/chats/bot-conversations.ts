@@ -69,7 +69,11 @@ export function botConversations(deps: {
       const bot = find(botId)
       const options = bot && deps.launchOptions(bot)
       return bot
-        ? { agent: bot.agent, ...(options && Object.keys(options).length > 0 ? { options } : {}) }
+        ? {
+            agent: bot.agent,
+            ...(bot.codexProviderId ? { codexProviderId: bot.codexProviderId } : {}),
+            ...(options && Object.keys(options).length > 0 ? { options } : {})
+          }
         : null
     },
     ...(deps.pressItemAsk ? { pressItemAsk: deps.pressItemAsk } : {})

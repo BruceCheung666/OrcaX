@@ -85,7 +85,12 @@ export type RuntimeApi = {
       callback: (event: { ptyId: string; driver: RuntimeTerminalDriverState }) => void
     ) => () => void
     onNativeChatLaunchDraftResolved?: (
-      callback: (event: { tabId: string; text: string; createdAt: number }) => void
+      callback: (event: {
+        tabId: string
+        text: string
+        createdAt: number
+        codexProviderId?: string
+      }) => void
     ) => () => void
     onBrowserDriverChanged: (
       callback: (event: { browserPageId: string; driver: RuntimeTerminalDriverState }) => void

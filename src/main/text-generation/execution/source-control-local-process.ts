@@ -35,6 +35,7 @@ export function runLocalSourceControlPlan(
   input: LocalSourceControlPlanInput
 ): LocalProcessExecution<InternalTextGenerationResult> {
   let { plan } = input
+  const privateRun = plan.codexProviderId !== undefined
   const { cwd, operation, laneId } = input
   const distro =
     plan.promptFile || plan.taskFiles?.length ? wslDistroForCommand(cwd, input.wslDistro) : null
@@ -100,7 +101,7 @@ export function runLocalSourceControlPlan(
         resolve({ success: false, ...userFacingUnsafeWindowsBatchArgs(plan.label) })
         return
       }
-      if (errnoCodeOrUnknown(error) === 'ENOENT') {
+      if (!privateRun && errnoCodeOrUnknown(error) === 'ENOENT') {
         resolve({
           success: false,
           ...textGenerationFailure('agentBinaryNotFound', {
@@ -205,7 +206,7 @@ export function runLocalSourceControlPlan(
       } else if (!terminal && child.exitCode == null && child.signalCode == null) {
         startTermination()
       }
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      if (!privateRun && (error as NodeJS.ErrnoException).code === 'ENOENT') {
         finalize({
           success: false,
           ...textGenerationFailure('agentBinaryNotFound', {
@@ -234,28 +235,32 @@ export function runLocalSourceControlPlan(
         finalize({ success: false, ...agentHostFailure(plan.label) })
         return
       }
-      let outputResult: InternalTextGenerationResult
+      const failed = {
+        success: false as const,
+        ...textGenerationFailure('agentReportedError', labelValue)
+      }
+      let outputResult: InternalTextGenerationResult = failed
       try {
         stdout += stdoutDecoder.end()
         stderr += stderrDecoder.end()
-        outputResult = finalizeFromAgentOutput({
-          code,
-          stdout,
-          stderr,
-          label: plan.label,
-          outputFormat: plan.outputFormat,
-          operation
-        })
+        if (!privateRun || (code === 0 && input.isProviderOutputSafe?.(stdout))) {
+          const output = finalizeFromAgentOutput({
+            code,
+            stdout,
+            stderr: privateRun ? '' : stderr,
+            label: plan.label,
+            outputFormat: plan.outputFormat,
+            operation
+          })
+          if (!privateRun || output.success) {
+            outputResult = output
+          }
+        }
       } catch {
-        // A parse error can quote the output it failed on.
         logLocalGeneratorFailure(
           '[commit-message] Failed to parse local generator output:',
           operation
         )
-        outputResult = {
-          success: false,
-          ...textGenerationFailure('agentReportedError', labelValue)
-        }
       }
       finalize(outputResult)
     }

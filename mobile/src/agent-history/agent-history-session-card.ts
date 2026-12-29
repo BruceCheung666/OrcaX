@@ -41,7 +41,10 @@ export function buildMobileAgentHistoryCard(
   const updatedAtMs = Date.parse(session.updatedAt ?? session.modifiedAt)
   return {
     agent: session.agent,
-    agentLabel: aiVaultAgentLabel(session.agent),
+    agentLabel:
+      session.codexProviderName || session.codexProviderId
+        ? `${aiVaultAgentLabel(session.agent)} · ${session.codexProviderName || session.codexProviderId}`
+        : aiVaultAgentLabel(session.agent),
     title: session.title || t('agentHistory.sessionCard.untitledSession', 'Untitled thread'),
     forked: session.forked === true,
     lastMessage: latestTurn?.text?.trim() ?? '',

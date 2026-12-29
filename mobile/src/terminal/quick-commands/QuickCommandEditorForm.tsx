@@ -1,3 +1,6 @@
+import type { CodexProvidersSettings } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { MobileCodexProviderPicker } from '../../agents/MobileCodexProviderPicker'
 import { useState } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import { concentricRadius, radii, spacing } from '../../theme/mobile-theme'
@@ -21,6 +24,7 @@ import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
 
 type Props = {
+  providerSettings?: CodexProvidersSettings
   draft: QuickCommandDraft
   error: string | null
   // A mobile session lives in one repo, so "Project" scope means the current
@@ -72,6 +76,7 @@ function ToggleGroup<T extends string>({
 
 // The editor's body; Cancel and Save live in the sheet's header.
 export function QuickCommandEditorForm({
+  providerSettings,
   draft,
   error,
   repoId,
@@ -139,6 +144,14 @@ export function QuickCommandEditorForm({
             onPress={onOpenAgentPicker}
           />
         </ListGroup>
+      ) : null}
+
+      {isAgent && draft.agent === THIRD_PARTY_CODEX ? (
+        <MobileCodexProviderPicker
+          settings={providerSettings ?? {}}
+          selected={draft.codexProviderId}
+          onSelect={(codexProviderId) => onChange({ codexProviderId })}
+        />
       ) : null}
 
       <SectionHeader

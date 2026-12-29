@@ -33,14 +33,15 @@ import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWrit
 import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
-import { pendingSwitchWords } from './HarnessPendingSwitchNotice'
 import {
+  harnessSwitchHint,
   harnessSwitchOptionsLabel,
   sessionOptionTriggerCopy
 } from './native-chat-harness-switcher-options'
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
+import { useNativeChatCodexProviderNames } from '../../../native-chat-codex-provider-names'
 import { useNativeChatShownChat } from '../../../pane/ownership/use-native-chat-shown-chat'
 
 export type NativeChatSessionOptionPickersProps = {
@@ -180,11 +181,13 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
     effort && effort.valueSource !== 'unknown' ? selectedNativeChatChoice(effort) : null
   const knownModel = model.valueSource !== 'unknown' && selectedNativeChatChoice(model)
   const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
-  const queuedSwitch = harnessSwitch?.queuedSwitch ?? null
   const shownAgent = harnessSwitch?.selectedAgent
   const fallbackAgent = model.valueSource === 'unknown' ? (props.agent ?? null) : null
+  const providerNames = useNativeChatCodexProviderNames()
+  const providerId = harnessSwitch?.selectedCodexProviderId
+  const providerName = providerId ? (providerNames?.get(providerId) ?? providerId) : undefined
   const shownAgentLabel = shownAgent
-    ? structuredAgentLabel(shownAgent)
+    ? structuredAgentLabel(shownAgent, providerId, providerNames)
     : fallbackAgent && formatAgentTypeLabel(fallbackAgent)
   const modelLabel =
     harnessSwitch?.targetModelLabel ??
@@ -205,17 +208,7 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
     pendingSwitch,
     optionsLabel
   })
-  const pendingSwitchHint = harnessSwitch?.hidePendingSwitchNotice
-    ? null
-    : pendingSwitch
-      ? pendingSwitchWords(t, { pendingSwitch, targetModelLabel: harnessSwitch?.targetModelLabel })
-      : queuedSwitch
-        ? t(
-            'components.native-chat.harnessSwitch.queuedMessageSwitchesTo',
-            'Queued message switches to {{agent}}',
-            { agent: structuredAgentLabel(queuedSwitch.agent) }
-          )
-        : null
+  const pendingSwitchHint = harnessSwitchHint(harnessSwitch, providerNames, t)
   const { accessibleName, tooltipLabel, ariaDescription } = sessionOptionTriggerCopy(
     Boolean(harnessSwitch),
     agentOnly ? modelTitle : modelLabel,
@@ -267,7 +260,11 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
         effort={effortLabel}
         agentIcon={shownAgent}
         compactAgentIcon={shownAgent ?? props.agent}
-        modelLabel={modelLabel}
+        modelLabel={
+          providerName && modelLabel !== shownAgentLabel
+            ? `${providerName} · ${modelLabel}`
+            : modelLabel
+        }
         optionsLabel={optionsLabel}
         tooltipLabel={tooltipLabel}
         pendingSwitchHint={pendingSwitchHint}

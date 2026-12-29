@@ -1,3 +1,4 @@
+import { resolveCommitMessageSettings } from '../../../text-generation/commit-message-text-generation'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -61,6 +62,23 @@ export function getRuntimeGitGenerationSettings(
     )
   }
   return mergedSettings
+}
+
+export function resolveRuntimeTextSettings(
+  host: RuntimeGitCommandHost,
+  target: RuntimeGitTarget,
+  settingsOverride: RuntimeCommitMessageSettingsOverride | undefined,
+  discoveryHostKey: string,
+  operation: 'commitMessage' | 'pullRequest'
+) {
+  return settingsOverride?.sourceControlAiResolvedParams
+    ? { ok: true as const, params: settingsOverride.sourceControlAiResolvedParams }
+    : resolveCommitMessageSettings(
+        getRuntimeGitGenerationSettings(host.getRuntimeSettings(), settingsOverride, operation),
+        discoveryHostKey,
+        operation,
+        target.repo ?? null
+      )
 }
 
 /** Discovery accepts folder workspaces that lack a repo row, so also detect Windows WSL UNC paths. */

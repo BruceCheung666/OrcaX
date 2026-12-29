@@ -72,12 +72,20 @@ type BotAgentChoicesAnswer =
       agents: string[]
       defaultAgent?: string
       newChatAgents?: BotNewChatAgent[]
+      providerInstallationId?: string
+      codexProviderChoices?: unknown
       unavailable?: Record<string, string>
       /** Answered only to a `proposedName`. */
       offer?: { botsEnabled: boolean; nameTaken: boolean; accountReady: boolean }
     }
   // Read loosely: a teammate sees only `newChatAgents`, and a host of another version may send anything.
-  | { agents?: unknown; newChatAgents?: unknown; unavailable?: unknown }
+  | {
+      agents?: unknown
+      newChatAgents?: unknown
+      providerInstallationId?: string
+      codexProviderChoices?: unknown
+      unavailable?: unknown
+    }
 
 export type BotsListAnswer = {
   bots: Bot[]

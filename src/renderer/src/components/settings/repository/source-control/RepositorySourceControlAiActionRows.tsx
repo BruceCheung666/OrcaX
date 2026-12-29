@@ -51,8 +51,6 @@ import {
 import { getRepositorySourceControlAiActionRecipeSectionId } from '../repository-settings-targets'
 import { useTranslate } from '@/i18n/use-translate'
 import { SourceControlActionOptionField } from '../../../agent/launch-settings/AgentChoiceOptionField'
-import { pickSourceControlLaunchAgent } from '../../../../../../shared/source-control/ai/source-control-launch-agent-selection'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import { captureSourceControlActionSelection } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 
 export function RepositorySourceControlAiActionRows(
@@ -64,11 +62,10 @@ export function RepositorySourceControlAiActionRows(
 
 const SelectedRepositoryActionRows = memo(
   function SelectedRepositoryActionRows({
-    repoId,
+    repo,
     repoAi,
     actionTextDrafts,
     source,
-    defaultTuiAgent,
     writeSourceControlAiSettings,
     onActionTextModelChoice,
     onActionModeChange,
@@ -83,18 +80,15 @@ const SelectedRepositoryActionRows = memo(
     onActionSave,
     draftScopes,
     observation,
-    canSaveSurface,
-    nativeDetectedAgents,
-    disabledAgents
+    canSaveSurface
   }: RepositorySourceControlAiActionRowsProps & {
     draftScopes: Map<SourceControlActionId, object>
     observation: ReturnType<typeof useAgentMenuObservation>
     canSaveSurface: boolean
-    nativeDetectedAgents: TuiAgent[] | null
-    disabledAgents: TuiAgent[] | undefined
     agentDefaultSurface: NativeChatDefaultSettings['agentDefaultSurface']
     nativeChatProviders: NativeChatDefaultSettings['nativeChatProviders']
   }): JSX.Element {
+    const repoId = repo.id
     const t = useTranslate()
     useUiLanguageRevision()
     const selections = useMemo(
@@ -104,12 +98,12 @@ const SelectedRepositoryActionRows = memo(
             actionId,
             captureSourceControlActionSelection({
               settings: { sourceControlAi: source },
-              repo: { sourceControlAi: repoAi },
+              repo: { ...repo, sourceControlAi: repoAi },
               actionId
             })
           ])
         ),
-      [source, repoAi]
+      [source, repoAi, repo]
     )
     const recipes = useMemo(
       () =>
@@ -145,26 +139,14 @@ const SelectedRepositoryActionRows = memo(
           const selectedAgent =
             effectiveAgent && !isCustomAgentId(effectiveAgent) ? effectiveAgent : null
           const isLaunchAction = !SOURCE_CONTROL_TEXT_ACTION_ID_SET.has(actionId)
-          const actual = isLaunchAction
-            ? sourceControlActionAgentPreview(observation, selectedAgent)
-            : nativeDetectedAgents === null
-              ? { status: 'pending' as const }
-              : {
-                  status: 'ready' as const,
-                  agent: pickSourceControlLaunchAgent({
-                    savedAgent: selectedAgent,
-                    defaultAgent: defaultTuiAgent,
-                    detectedAgents: nativeDetectedAgents,
-                    disabledAgents
-                  })
-                }
+          const actual = sourceControlActionAgentPreview(observation, selectedAgent)
           const pickerAgent =
             effectiveAgent || actual.status === 'pending'
               ? resolveAgentArgsPlaceholderAgent(
                   effectiveAgent,
                   source,
                   actionId,
-                  isLaunchAction ? observation.preferences.defaultTuiAgent : defaultTuiAgent
+                  observation.preferences.defaultTuiAgent
                 )
               : actual.agent
           const agentArgsPlaceholder =
@@ -252,7 +234,14 @@ const SelectedRepositoryActionRows = memo(
                       draftScope={draftScopes.get(actionId)}
                       agent={selectedAgent}
                       surface={recipe.surface}
-                      cli={observation.selectionFor(selectedAgent, recipe.surface).cli}
+                      cli={
+                        observation.selectionFor(
+                          selectedAgent,
+                          recipe.surface,
+                          undefined,
+                          recipe.codexProviderId
+                        ).cli
+                      }
                       observation={observation}
                       canSaveSurface={canSaveSurface}
                       disabled={!hasOverride || isSavingAction}
@@ -279,7 +268,7 @@ const SelectedRepositoryActionRows = memo(
                       actionId={actionId}
                       agent={effectiveAgent ?? null}
                       source={source}
-                      repoId={repoId}
+                      repo={repo}
                       repoAi={repoAi}
                       draft={{
                         ...readActionRecipeTextDraft(repoAi, actionId),
@@ -289,7 +278,13 @@ const SelectedRepositoryActionRows = memo(
                       }}
                       draftScope={draftScopes.get(actionId)}
                       disabled={!hasOverride || isSavingAction}
-                      onAgentChange={(value) => onActionAgentChange(actionId, value)}
+                      onAgentChange={(value, codexProviderId) =>
+                        onActionAgentChange(
+                          actionId,
+                          value,
+                          codexProviderId ? { codexProviderId } : undefined
+                        )
+                      }
                       onChange={(choice, agentArgs, edits) =>
                         onActionTextModelChoice?.(actionId, choice, agentArgs, edits)
                       }
@@ -373,6 +368,8 @@ const SelectedRepositoryActionRows = memo(
       x.preferencesPending === y.preferencesPending &&
       x.preferences.defaultTuiAgent === y.preferences.defaultTuiAgent &&
       x.preferences.disabledTuiAgents === y.preferences.disabledTuiAgents &&
+      x.preferences.codexProviders === y.preferences.codexProviders &&
+      x.preferences.defaultCodexProviderId === y.preferences.defaultCodexProviderId &&
       sameAgentLaunchPickerModel(x.model, y.model)
     )
   }

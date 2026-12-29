@@ -63,7 +63,12 @@ async function executeOwnerWindowAgentLaunch(
       }
       if (payload.action === 'resume') {
         void resumeAiVaultSessionInNewChat(
-          { executionHostId: hostId, sessionId: payload.sessionId, prepared: true },
+          {
+            executionHostId: hostId,
+            sessionId: payload.sessionId,
+            codexProviderId: payload.codexProviderId,
+            prepared: true
+          },
           payload.agent,
           worktreeId,
           request.requestId
@@ -93,6 +98,7 @@ async function executeOwnerWindowAgentLaunch(
         worktreeId,
         executionHostId: hostId,
         agent: request.payload.agent,
+        codexProviderId: request.payload.codexProviderId,
         prompt: request.payload.prompt,
         launchPlatform: request.payload.launchPlatform,
         activate: false

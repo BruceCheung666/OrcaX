@@ -31,6 +31,34 @@ export async function requireSupportedCodexCli(
   return check.version
 }
 
+/** Version and freshness probes must never retain a provider key or an inherited official account. */
+export function codexCliProbeEnvironment(
+  launch: Pick<ProviderProcessLaunch, 'env' | 'envToDelete'> & {
+    codexProviderId?: string
+    codexHome?: string | null
+  }
+): NodeJS.ProcessEnv {
+  if (!launch.codexProviderId) {
+    return resolveProviderChildEnv(launch, process.env)
+  }
+  const env: NodeJS.ProcessEnv = {}
+  for (const [key, value] of Object.entries(launch.env ?? {})) {
+    if (
+      /^(path|pathext|systemroot|comspec|windir|tmp|temp|tmpdir|lang|lc_all|orca_background_launch)$/i.test(
+        key
+      )
+    ) {
+      env[key] = value
+    }
+  }
+  if (launch.codexHome) {
+    env.CODEX_HOME = launch.codexHome
+    env.HOME = launch.codexHome
+    env.USERPROFILE = launch.codexHome
+  }
+  return env
+}
+
 /** Check every acquired child against the same sealed launch the app-server will use. */
 export function withSupportedCodexCli<
   L extends ProviderProcessLaunch & { prefixArgs?: readonly string[] }
@@ -45,7 +73,7 @@ export function withSupportedCodexCli<
         program: launch.command,
         prefixArgs: launch.prefixArgs,
         cwd: launch.cwd,
-        env: resolveProviderChildEnv(launch, process.env)
+        env: codexCliProbeEnvironment(launch)
       },
       readVersion
     )

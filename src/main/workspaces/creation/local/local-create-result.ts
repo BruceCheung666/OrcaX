@@ -53,7 +53,7 @@ export function buildLocalCreateResult(
       : {
           ...(stagedStartup.activationSetup
             ? { setup: stagedStartup.activationSetup }
-            : setup && !stagedStartup.didSpawnSetup
+            : setup && !stagedStartup.setupHandled
               ? { setup }
               : {}),
           ...(defaultTabs ? { defaultTabs } : {})

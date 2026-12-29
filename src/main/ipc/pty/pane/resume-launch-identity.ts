@@ -9,6 +9,7 @@ import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 export function seedResumeLaunchIdentityFromSpawn(args: {
   paneKey: string | null | undefined
   launchAgent: unknown
+  codexProviderId?: string
   resumeProviderSession: unknown
   connectionId: string | null | undefined
   worktreeId: unknown
@@ -38,6 +39,7 @@ export function seedResumeLaunchIdentityFromSpawn(args: {
 export function seedResumeLaunchIdentity(args: {
   paneKey: string
   launchAgent: unknown
+  codexProviderId?: string
   resumeProviderSession: unknown
   worktreeId: unknown
   launchedAt: number
@@ -55,6 +57,7 @@ export function seedResumeLaunchIdentity(args: {
     paneKey: args.paneKey,
     ...(typeof args.worktreeId === 'string' ? { worktreeId: args.worktreeId } : {}),
     agentType: agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     providerSession,
     launchedAt: args.launchedAt
   })

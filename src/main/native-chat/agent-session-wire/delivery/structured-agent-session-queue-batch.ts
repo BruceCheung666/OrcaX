@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import type {
   AgentSessionMutationEnvelope,
   AgentSessionMutationResult
@@ -62,7 +63,7 @@ export function captureQueuedLiveSelection(
         }
       : null,
     steering:
-      record?.provider !== 'codex'
+      !record || !isCodexAgent(record.provider)
         ? { kind: 'other' }
         : child
           ? captureCodexSteeringInputs(ctx.deps, record, child)

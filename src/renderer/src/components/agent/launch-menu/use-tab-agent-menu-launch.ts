@@ -1,3 +1,4 @@
+import { selectedCodexProviderEntry } from '#shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
@@ -98,7 +99,7 @@ export function useTabAgentMenuLaunch({
             surface: row.kind === 'chat' ? 'chat' : 'terminal',
             executionHostId: row.executionHostId
           },
-          pickerEntry
+          pickerEntry && selectedCodexProviderEntry(pickerEntry, draft.codexProviderId)
         )
       const requestId = createNonSecureContextUuid()
       const chatTarget =
@@ -118,6 +119,7 @@ export function useTabAgentMenuLaunch({
             }
           : {}),
         agent,
+        ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
         ...(chosen
           ? chosen
           : // Like the New Agent shortcut, a bot home's chat starts on the bot's saved choices.

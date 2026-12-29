@@ -28,7 +28,7 @@ import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-
 /** The part of a pane's previous status the next one may inherit its provider session from. */
 export type PreviousHookStatus = Pick<
   ResumeRecordStatus,
-  'agentType' | 'state' | 'providerSession' | 'executionHost'
+  'agentType' | 'codexProviderId' | 'state' | 'providerSession' | 'executionHost'
 > & { launchToken?: string }
 
 /** A hook status with the launch that reported its conversation. */
@@ -53,6 +53,7 @@ export function matchesHookStatusClear(
     status.updatedAt <= refused.expectedStatus.receivedAt &&
     status.stateStartedAt === refused.expectedStatus.stateStartedAt &&
     status.agentType === refused.agent &&
+    status.codexProviderId === refused.codexProviderId &&
     agentProviderSessionsEqual(status.agentType, status.providerSession, refused.providerSession)
   )
 }
@@ -100,12 +101,16 @@ export function resumeStatusFromHookRow(
     return null
   }
   const own = normalizeAgentProviderSession(row.providerSession)
-  const reused = !own && canReuseStatusProviderSession(previous, row)
+  const reused =
+    !own &&
+    previous?.codexProviderId === row.codexProviderId &&
+    canReuseStatusProviderSession(previous, row)
   const providerSession = own ?? (reused ? previous.providerSession : undefined)
   const launchToken = reused ? previous.launchToken : row.launchToken
   return {
     paneKey: row.paneKey,
     agentType: row.agentType,
+    ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
     state: row.state,
     prompt: row.prompt,
     updatedAt: row.receivedAt,

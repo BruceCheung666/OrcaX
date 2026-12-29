@@ -10,6 +10,7 @@ import type { AgentSessionResumeClaim } from './projection/agent-session-resume-
 import { trackSuccessor } from './projection/manual-pane-recovery'
 import type { PaneRestartAdmission } from './projection/pane-restart-admission'
 import type { PaneRestartCommands } from './projection/pane-restart-commands'
+import { resolvePaneRestartDestination } from './projection/restart-agent-pane-session'
 import type {
   AgentPaneRestartRefusal,
   AgentPaneRestartResult,
@@ -56,8 +57,8 @@ export class PaneRestartAttempt {
 
   /** The conversation the new terminal resumes; null starts the agent afresh. */
   private get resumed() {
-    const { agent, providerSession } = this.session
-    return providerSession ? { agent, providerSession } : null
+    const { agent, providerSession, codexProviderId } = this.session
+    return providerSession ? { agent, providerSession, codexProviderId } : null
   }
 
   captureProcess(): void {
@@ -167,6 +168,9 @@ export class PaneRestartAttempt {
     ) {
       return this.session.onHold ? 'superseded' : 'not_local'
     }
+    if (!resolvePaneRestartDestination(current, this.session)) {
+      return 'no_resume_command'
+    }
     const requiresPrep = pinDestination || (manualMove && agent === 'codex')
     if (requiresPrep && !ptyController.prepareCodexAccountRestart) {
       return 'restart_unavailable'
@@ -227,6 +231,8 @@ export class PaneRestartAttempt {
       },
       command: command.command,
       env: command.env,
+      envToDelete: command.envToDelete,
+      codexProviderId: this.session.codexProviderId,
       startupCommandDelivery: command.startupCommandDelivery,
       ...(followup && { startupFollowup: this.startupFollowup(followup) }),
       launchConfig: command.launchConfig,

@@ -34,6 +34,8 @@ export type MobileTerminalSessionTab = Partial<
   parentLayout?: { activeLeafId: string | null }
   status?: 'pending-handle' | 'ready'
   terminal: string | null
+  launchAgent?: string | null
+  codexProviderId?: string
   agentStatus?: AgentStatusEntry | null
   nativeChatIdentity?: unknown
   /** Host-provided launch context still parked as an unsent TUI-input draft. */
@@ -78,6 +80,7 @@ type MobileSessionTabFields =
       title?: string
       sessionId?: string
       agent?: string
+      codexProviderId?: string
       forked?: true
       chatStatus?: unknown
       unread?: true
@@ -156,6 +159,8 @@ function mobileSessionTabEqual(
         a.parentLayout?.activeLeafId === b.parentLayout?.activeLeafId &&
         a.status === b.status &&
         a.terminal === b.terminal &&
+        a.launchAgent === b.launchAgent &&
+        a.codexProviderId === b.codexProviderId &&
         a.launchDraft === b.launchDraft &&
         a.launchDraftCreatedAt === b.launchDraftCreatedAt &&
         // Names decide whether the title is agent evidence, so a name-only change must re-render.
@@ -206,6 +211,7 @@ function mobileSessionTabEqual(
         b.type === 'agent-session' &&
         a.sessionId === b.sessionId &&
         a.agent === b.agent &&
+        a.codexProviderId === b.codexProviderId &&
         a.forked === b.forked &&
         a.unread === b.unread &&
         JSON.stringify(a.chatStatus ?? null) === JSON.stringify(b.chatStatus ?? null)

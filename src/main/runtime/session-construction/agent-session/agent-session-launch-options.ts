@@ -7,6 +7,7 @@ export function toAgentSessionOptions(
     return undefined
   }
   const options = {
+    ...(preferences.serviceTier ? { serviceTier: preferences.serviceTier } : {}),
     ...(preferences.model ? { model: preferences.model } : {}),
     ...(preferences.effort ? { effort: preferences.effort } : {}),
     ...(preferences.mode ? { mode: preferences.mode } : {})

@@ -1,3 +1,7 @@
+import {
+  assertPaneLaunchDestination,
+  paneLaunchRequestWithProvider
+} from '../pane/launch-authority'
 import { randomUUID } from 'node:crypto'
 import { agentLaunchTokenFor } from '../../../agent-launch/agent-launch-token'
 import { beginPaneAgentLaunch } from '../../../agent-launch/pane-agent-launch-lifecycle'
@@ -15,10 +19,12 @@ function withPlannedLaunch(
     command: _command,
     launchConfig: _config,
     launchAgent: _agent,
+    codexProviderId: _provider,
     startupCommandDelivery: _delivery,
     telemetry: _telemetry,
     ...pane
   } = args
+  assertPaneLaunchDestination(args, planned)
   const launchToken = agentLaunchTokenFor(
     {
       launchConfig: planned.launchConfig,
@@ -40,6 +46,7 @@ function withPlannedLaunch(
       : {}),
     ...(launchToken ? { launchToken } : {}),
     ...(planned.launchConfig ? { launchConfig: planned.launchConfig } : {}),
+    ...(planned.codexProviderId ? { codexProviderId: planned.codexProviderId } : {}),
     ...(planned.launchAgent ? { launchAgent: planned.launchAgent } : {}),
     ...(args.connectionId && args.startupCommandDelivery
       ? { startupCommandDelivery: args.startupCommandDelivery }
@@ -61,7 +68,7 @@ export async function planPaneAgentLaunch(ctx: PtyIpcSpawnState): Promise<void> 
     store: deps.store,
     worktreeId: args.worktreeId,
     paneKey: resolveEarlyPaneKey(args),
-    request: args.agentLaunch,
+    request: paneLaunchRequestWithProvider(args.agentLaunch, args),
     onTracked: (launch) => {
       ctx.paneAgentLaunch = launch
     }

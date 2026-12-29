@@ -155,6 +155,7 @@ export async function prepareAiVaultSessionForFork(
   }
   const result = await request({
     agent: session.agent,
+    ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
     sessionId: session.sessionId,
     filePath: session.filePath,
     codexHome: session.codexHome,
@@ -198,6 +199,7 @@ async function prepareAiVaultSessionHome(
   }
   const args: AiVaultPrepareSessionResumeArgs = {
     agent: session.agent,
+    ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
     sessionId: session.sessionId,
     filePath: session.filePath,
     codexHome: session.codexHome,
@@ -206,7 +208,10 @@ async function prepareAiVaultSessionHome(
     ...(followSelectedAccount ? { followSelectedAccount: true } : {})
   }
   const result = await (terminalResume ? prepareAiVaultTerminalResumeRequest(args) : request(args))
-  return aiVaultSessionAfterResumePreparation(session, result)
+  return aiVaultSessionAfterResumePreparation(
+    session,
+    session.agent === 'codex-third-party' ? aiVaultTerminalResumeResult(args, result) : result
+  )
 }
 
 // Kimi is folder-keyed: wrong cwd rejects resume or silently opens an empty same-ID session (1.52+).

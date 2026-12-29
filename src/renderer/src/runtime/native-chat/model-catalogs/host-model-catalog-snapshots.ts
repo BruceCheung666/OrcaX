@@ -1,4 +1,5 @@
 import type { AgentSessionModelCatalogResult } from '../../../../../shared/agent-session/agent-session-wire'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 import {
   selectHostModelCatalogSnapshot,
   withHostModelCatalogAnswer,
@@ -32,18 +33,19 @@ const forgottenListeners = new Set<HostModelCatalogForgottenListener>()
 // Bumped per host and agent by each chat's answer, so an older preload never replaces it.
 const chatAnswers = new Map<string, number>()
 
-function snapshotKey(hostKey: string, agent: string): string {
-  return `${hostKey}\u0000${agent}`
+function snapshotKey(hostKey: string, agent: string, codexProviderId?: string): string {
+  return [hostKey, agent, ...(codexProviderId ? [codexProviderId] : [])].join('\u0000')
 }
 
 /** Undefined until host answers for this frame. */
 export function readHostModelCatalogSnapshot(
   target: RuntimeClientTarget,
   agent: string,
-  launch: HostModelCatalogLaunch
+  launch: HostModelCatalogLaunch,
+  codexProviderId?: string
 ): AgentSessionModelCatalogResult | undefined {
   return selectHostModelCatalogSnapshot(
-    snapshots.get(snapshotKey(structuredAgentSessionHostKey(target), agent)),
+    snapshots.get(snapshotKey(structuredAgentSessionHostKey(target), agent, codexProviderId)),
     launch
   )
 }
@@ -53,9 +55,13 @@ export function recordHostModelCatalogSnapshot(
   target: RuntimeClientTarget,
   agent: string,
   worktree: string | null,
-  catalog: AgentSessionModelCatalogResult
+  catalog: AgentSessionModelCatalogResult,
+  codexProviderId?: string
 ): void {
-  const key = snapshotKey(structuredAgentSessionHostKey(target), agent)
+  if (agent === THIRD_PARTY_CODEX && !codexProviderId) {
+    return
+  }
+  const key = snapshotKey(structuredAgentSessionHostKey(target), agent, codexProviderId)
   const next = withHostModelCatalogAnswer(snapshots.get(key), worktree, catalog)
   if (worktree !== null && next !== snapshots.get(key) && next?.byWorktree.has(worktree)) {
     chatAnswers.set(key, (chatAnswers.get(key) ?? 0) + 1)
@@ -169,7 +175,7 @@ export function subscribeHostModelCatalogForgotten(
 export function hostModelCatalogSnapshotAgents(target: RuntimeClientTarget): string[] {
   const prefix = `${structuredAgentSessionHostKey(target)}\u0000`
   return [...snapshots.keys()]
-    .filter((key) => key.startsWith(prefix))
+    .filter((key) => key.startsWith(prefix) && !key.slice(prefix.length).includes('\u0000'))
     .map((key) => key.slice(prefix.length))
 }
 
@@ -183,21 +189,26 @@ export async function preloadHostModelCatalogSnapshots(
   const generation = generations.get(hostKey) ?? nextGeneration++
   generations.set(hostKey, generation)
   await Promise.all(
-    agents.map((agent) => {
-      const key = snapshotKey(hostKey, agent)
-      const answersAtSend = chatAnswers.get(key) ?? 0
-      const dropsAtSend = agentGenerations.get(key) ?? 0
-      return callStructuredAgentSession(target, 'agentSession.modelCatalog', { agent, ...options })
-        .then((catalog) => {
-          if (
-            generations.get(hostKey) === generation &&
-            (agentGenerations.get(key) ?? 0) === dropsAtSend &&
-            (chatAnswers.get(key) ?? 0) === answersAtSend
-          ) {
-            recordHostModelCatalogSnapshot(target, agent, null, catalog)
-          }
+    agents
+      .filter((agent) => agent !== THIRD_PARTY_CODEX)
+      .map((agent) => {
+        const key = snapshotKey(hostKey, agent)
+        const answersAtSend = chatAnswers.get(key) ?? 0
+        const dropsAtSend = agentGenerations.get(key) ?? 0
+        return callStructuredAgentSession(target, 'agentSession.modelCatalog', {
+          agent,
+          ...options
         })
-        .catch(() => undefined)
-    })
+          .then((catalog) => {
+            if (
+              generations.get(hostKey) === generation &&
+              (agentGenerations.get(key) ?? 0) === dropsAtSend &&
+              (chatAnswers.get(key) ?? 0) === answersAtSend
+            ) {
+              recordHostModelCatalogSnapshot(target, agent, null, catalog)
+            }
+          })
+          .catch(() => undefined)
+      })
   )
 }

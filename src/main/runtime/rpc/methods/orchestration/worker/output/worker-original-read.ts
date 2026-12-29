@@ -26,6 +26,7 @@ import {
   sourceChanged,
   workerTranscriptReadResult
 } from './worker-output'
+import { recordedWorkerProviderMatches } from '../../../../../orchestration/workers/launch/recorded-worker-launch'
 
 export type ReleasedWorkerReadArgs = {
   db: OrchestrationDb
@@ -57,6 +58,21 @@ export async function readWorkerOutputFromReference(
       `Dispatch ${args.dispatchId} keeps its transcript only; terminal output was released.`
     )
   }
+  const attachment = args.resource.id.startsWith('remote-attachment:')
+    ? args.db.remoteAttachments.getRemoteDispatchAttachment(args.dispatchId)
+    : undefined
+  const startOptions = attachment
+    ? undefined
+    : args.db.workerDispatches.getWorkerDispatch(args.dispatchId)?.start_options
+  if (
+    !recordedWorkerProviderMatches(
+      startOptions,
+      reference,
+      attachment?.codex_provider_id ?? undefined
+    )
+  ) {
+    throw sourceChanged()
+  }
   return kind === 'structured_journal'
     ? readReleasedChatHistory(args, reference)
     : readReleasedTranscript(args, reference)
@@ -66,7 +82,7 @@ async function readReleasedTranscript(
   args: ReleasedWorkerReadArgs,
   reference: WorkerOutputReference
 ): Promise<OrchestrationWorkerReadResult> {
-  const { agent, sessionId, transcriptPath, wslDistro } = reference
+  const { agent, codexProviderId, sessionId, transcriptPath, wslDistro } = reference
   if (!agent || !sessionId) {
     throw outputUnavailable(args.dispatchId, 'its transcript was never located')
   }
@@ -78,6 +94,7 @@ async function readReleasedTranscript(
     await import('../../../../../orchestration/workers/transcripts/worker-transcript-read')
   const transcript = await readWorkerTranscript({
     agent,
+    codexProviderId,
     sessionId,
     transcriptPath,
     wslDistro,
@@ -96,6 +113,7 @@ async function readReleasedTranscript(
     args.resource.id,
     reference.processIncarnation ?? '',
     agent,
+    ...(codexProviderId ? [codexProviderId] : []),
     sessionId,
     transcript.filePath,
     transcript.sourceFingerprint
@@ -124,6 +142,7 @@ async function readReleasedTranscript(
       dispatchId: args.dispatchId,
       sourceIdentity,
       agent,
+      codexProviderId,
       transcript,
       status: releasedStatus(args)
     }),
@@ -142,7 +161,7 @@ async function readReleasedChatHistory(
   const status = releasedStatus(args)
   try {
     return await readStructuredWorkerJournal({
-      identity,
+      identity: { ...identity, codexProviderId: reference.codexProviderId },
       dispatchId: args.dispatchId,
       workerState: args.workerState,
       liveness: status.liveness,

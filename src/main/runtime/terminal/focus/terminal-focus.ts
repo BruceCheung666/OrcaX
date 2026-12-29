@@ -112,6 +112,7 @@ export class TerminalFocus {
                 ? { launchConfig: copyLaunchConfig(live.pty.launchConfig) }
                 : {}),
               ...(live.pty.launchToken ? { launchToken: live.pty.launchToken } : {}),
+              ...(live.pty.codexProviderId ? { codexProviderId: live.pty.codexProviderId } : {}),
               ...(live.pty.launchAgent ? { launchAgent: live.pty.launchAgent } : {}),
               ...(recorded.tabId !== null ? { tabId: recorded.tabId } : {}),
               ...(parsedPaneKey ? { leafId: parsedPaneKey.leafId } : {})

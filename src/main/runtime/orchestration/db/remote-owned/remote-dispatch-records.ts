@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../orchestration-db'
+import { redactString } from '#shared/observability/redactor'
 import {
   REMOTE_DISPATCH_COLUMNS,
   REMOTE_DISPATCH_RECORD_COLUMNS,
@@ -19,6 +20,7 @@ export type RemoteDispatchRow = {
   worker_state: string | null
   last_failure: string | null
   agent: string | null
+  codex_provider_id: string | null
   last_report: string | null
   dispatched_at: string | null
   completed_at: string | null
@@ -157,7 +159,7 @@ export function recordRemoteDispatchState(
     .run(
       state.status,
       state.worker_state,
-      state.last_failure,
+      state.last_failure ? redactString(state.last_failure) : state.last_failure,
       state.agent,
       terminal ? 1 : 0,
       state.dispatched_at ?? null,

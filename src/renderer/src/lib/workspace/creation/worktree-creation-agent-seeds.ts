@@ -11,7 +11,7 @@ type AppStoreSnapshot = ReturnType<typeof useAppStore.getState>
 
 type SeedRequest = Pick<
   WorktreeCreationRequest,
-  'agent' | 'startupPlan' | 'launchDraftPrompt' | 'creationStartup'
+  'agent' | 'codexProviderId' | 'startupPlan' | 'launchDraftPrompt' | 'creationStartup'
 >
 
 /** Find the actual agent tab, never tabs[0] or activation’s primary: default dev/log/shell tabs run no agent. */
@@ -19,6 +19,7 @@ function resolveLaunchAgentTabId(
   state: AppStoreSnapshot,
   args: {
     agent: TuiAgent
+    request: SeedRequest
     worktreeId: string
     primaryTabId: string | null
     startupTerminalTabId: string | null | undefined
@@ -32,7 +33,9 @@ function resolveLaunchAgentTabId(
       ? toWebTerminalSurfaceTabId(args.startupTerminalTabId)
       : args.startupTerminalTabId
   }
-  const stamped = worktreeTabs.find((tab) => tab.launchAgent === args.agent)?.id
+  const stamped = worktreeTabs.find(
+    (tab) => tab.launchAgent === args.agent && tab.codexProviderId === args.request.codexProviderId
+  )?.id
   // Renderer startup is queued on primaryTabId, making it the agent’s tab by construction.
   return stamped ?? args.primaryTabId ?? args.startupTerminalTabId ?? null
 }
@@ -46,9 +49,11 @@ function applyAgentTabSeeds(args: {
   backendSpawned: boolean
 }): void {
   const { request, tabId } = args
-  const agent =
-    args.state.tabsByWorktree[args.worktreeId]?.find((tab) => tab.id === tabId)?.launchAgent ??
-    args.agent
+  const tab = args.state.tabsByWorktree[args.worktreeId]?.find((entry) => entry.id === tabId)
+  if (tab?.launchAgent && tab.codexProviderId !== request.codexProviderId) {
+    return
+  }
+  const agent = tab?.launchAgent ?? args.agent
   seedNativeChatAppliedSessionOptions(
     tabId,
     agent,
@@ -58,7 +63,12 @@ function applyAgentTabSeeds(args: {
   )
   // Mirror draft launch context into chat composer; otherwise TUI-only input is invisible there.
   if (request.launchDraftPrompt) {
-    seedNativeChatLaunchDraftForAgentTab({ tabId, agent, text: request.launchDraftPrompt })
+    seedNativeChatLaunchDraftForAgentTab({
+      tabId,
+      agent,
+      codexProviderId: request.codexProviderId,
+      text: request.launchDraftPrompt
+    })
   }
 }
 

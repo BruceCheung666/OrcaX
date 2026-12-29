@@ -43,6 +43,7 @@ import {
 } from '../../../../../orchestration/workers/launch/worker-start-card'
 import { rebindReusedStructuredWorker } from '../../structured-workers/orchestration-structured-worker-session'
 import { placedWorkerParty } from '../follow-up/worker-follow-up-placement'
+import { assertWorkerContinuation } from '../../../../../orchestration/workers/launch/worker-codex-provider'
 
 export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<WorkerStartReceipt> {
   const { runtime, db, coordinator, callerSession, orchestrationMutation, followUp } = args
@@ -124,9 +125,16 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
   const launch = terminal
     ? {
         ...preflight.launch,
-        receipt: reusedWorkerLaunchReceipt(runtime.parts.mail, preflight.launch.receipt, terminal)
+        receipt: reusedWorkerLaunchReceipt(runtime, preflight.launch.receipt, terminal)
       }
     : preflight.launch
+  if (followUp || (terminal && params.retryOf)) {
+    assertWorkerContinuation(
+      followUp?.codexProviderId,
+      launch.receipt.effective?.agent,
+      launch.receipt.effective?.codexProviderId
+    )
+  }
   const { run, started, retained, effects } = createLocalWorkerStartDispatch(args, {
     params,
     requestedWorktree,

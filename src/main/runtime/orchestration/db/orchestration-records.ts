@@ -199,6 +199,7 @@ export type RemoteDispatchAttachmentRow = {
   home_run_id: string
   dispatch_id: string
   task_id: string
+  codex_provider_id: string | null
   home_peer_fingerprint: string
   protocol_version: number
   runtime_epoch: string

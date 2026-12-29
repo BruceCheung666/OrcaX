@@ -32,6 +32,7 @@ import { usageLimitModelFamily } from '../../../../../shared/agent-session/failu
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatFileLinkContext } from '@/components/native-chat/links/actions/native-chat-file-link-context'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+import { useNativeChatCodexProviderNames } from '../native-chat-codex-provider-names'
 import { NativeChatDock } from '@/components/native-chat/pane/dock/NativeChatDock'
 import { NativeChatUsageLimitDock } from './NativeChatUsageLimitDock'
 import { useStructuredUsageLimitDockBinding } from './native-chat-usage-limit-dock-focus'
@@ -84,6 +85,7 @@ export function NativeChatUsageLimitActionsProvider({
   children: ReactNode
 }): React.JSX.Element {
   const { messages } = recovery
+  const providerNames = useNativeChatCodexProviderNames()
   const { joinTo, scopeKey, focusController } = useStructuredUsageLimitDockBinding(
     pane,
     recovery.epoch,
@@ -112,6 +114,7 @@ export function NativeChatUsageLimitActionsProvider({
     hostId,
     pane.sessionId,
     pane.agent,
+    pane.codexProviderId,
     recovery.epoch,
     view.usageLimitTurnItemId,
     recovery.readCurrent,
@@ -257,6 +260,7 @@ export function NativeChatUsageLimitActionsProvider({
     const source = {
       sourceKind: 'chat' as const,
       sourceAgent: pane.agent,
+      ...(pane.codexProviderId ? { codexProviderId: pane.codexProviderId } : {}),
       sourceTitle:
         structuredChatDisplayName(
           chatTab?.customLabel,
@@ -295,6 +299,7 @@ export function NativeChatUsageLimitActionsProvider({
     canHandOff,
     directory,
     pane.agent,
+    pane.codexProviderId,
     pane.groupId,
     pane.sessionId,
     pane.target,
@@ -353,7 +358,7 @@ export function NativeChatUsageLimitActionsProvider({
         >
           <NativeChatUsageLimitDock
             messages={messages}
-            agentName={structuredAgentLabel(pane.agent)}
+            agentName={structuredAgentLabel(pane.agent, pane.codexProviderId, providerNames)}
             model={chatModel(recovery.optionSnapshot)}
             joinTo={joinTo}
             scopeKey={scopeKey}

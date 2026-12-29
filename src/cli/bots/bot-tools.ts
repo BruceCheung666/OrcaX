@@ -32,6 +32,7 @@ type ConnectOutput = { authorizationUrl?: string | null; attemptId?: string }
 const INHERITED_CONFIG_AGENTS: ReadonlySet<string> = new Set([
   'claude',
   'codex',
+  'codex-third-party',
   'opencode',
   'opencode2',
   'gemini',

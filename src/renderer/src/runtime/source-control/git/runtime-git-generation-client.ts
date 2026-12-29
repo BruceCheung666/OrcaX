@@ -1,4 +1,5 @@
 import type { RpcResultByMethod } from '../../../../../shared/rpc-contract/rpc-result-by-method'
+import { resolveCodexTextRoute } from './codex-text-route'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import { TEXT_GENERATION_CLIENT_TIMEOUT_MS } from '../../../../../shared/text-generation/text-generation-client-timeout'
 import { localizeTextGenerationResult } from '@/lib/text-generation/text-generation-error-copy'
@@ -23,6 +24,10 @@ export async function generateRuntimeCommitMessage(
   context: RuntimeGitContext,
   overrides?: RuntimeGenerateCommitMessageOverrides
 ): Promise<RuntimeGenerateCommitMessageResult> {
+  const { prefs, error } = await resolveCodexTextRoute(context, 'commitMessage', overrides)
+  if (error) {
+    return { success: false, error }
+  }
   const target = context.target
   if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     const result = await window.api.git.generateCommitMessage({
@@ -41,7 +46,12 @@ export async function generateRuntimeCommitMessage(
   }
   const rpcParams = {
     worktree: toRuntimeWorktreeSelector(context.worktreeId),
-    ...getRuntimeCommitMessageSettings(context.target, context.prefs, context.connectionId),
+    ...getRuntimeCommitMessageSettings(
+      context.target,
+      prefs,
+      context.connectionId,
+      context.worktreeId
+    ),
     ...(overrides?.sourceControlAiResolvedParams
       ? { sourceControlAiResolvedParams: overrides.sourceControlAiResolvedParams }
       : {}),
@@ -94,6 +104,10 @@ export async function generateRuntimePullRequestFields(
   input: RuntimePullRequestGenerationInput,
   overrides?: RuntimeGeneratePullRequestFieldsOverrides
 ): Promise<RuntimeGeneratePullRequestFieldsResult> {
+  const { prefs, error } = await resolveCodexTextRoute(context, 'pullRequest', overrides)
+  if (error) {
+    return { success: false, error }
+  }
   const target = context.target
   if (!context.worktreeId || canUsePathBasedGitIpc(context)) {
     const result = await window.api.git.generatePullRequestFields({
@@ -114,7 +128,12 @@ export async function generateRuntimePullRequestFields(
   const rpcParams = {
     worktree: toRuntimeWorktreeSelector(context.worktreeId),
     ...input,
-    ...getRuntimeCommitMessageSettings(context.target, context.prefs, context.connectionId),
+    ...getRuntimeCommitMessageSettings(
+      context.target,
+      prefs,
+      context.connectionId,
+      context.worktreeId
+    ),
     ...(overrides?.sourceControlAiResolvedParams
       ? { sourceControlAiResolvedParams: overrides.sourceControlAiResolvedParams }
       : {}),

@@ -1,15 +1,15 @@
+import { independentAgentModelCatalog } from '#shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
+import type { NativeChatHarnessSwitchControl } from '../structured/native-chat-harness-switch-contract'
+import { mergeLiveActiveCatalog } from './native-chat-harness-switcher-catalog'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { selectedCodexProviderEntry } from '#shared/agent-launch/picker/agent-launch-picker-codex-provider'
+
 import type { AgentDedicatedChoices } from '../../../../../../../shared/agent-launch/choices/agent-launch-choices'
 import type {
   AgentPickerDraft,
   AgentPickerEntry
 } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker'
-import type { AgentSessionModelOption } from '../../../../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
-import {
-  independentAgentModelCatalog,
-  usesModelSpecificAcpEfforts
-} from '../../../../../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import type { StructuredAgentId } from '../../../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { StructuredAgentSessionTargetSelection } from '../../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type {
@@ -28,6 +28,7 @@ import { pickerConfirmsOption } from './native-chat-harness-switcher-effort'
 /** Composer-side summary of a picked target agent before the next send commits the switch. */
 export type NativeChatComposerPickedSwitch = {
   agent: StructuredAgentId
+  codexProviderId?: string
   model?: string
   effort?: string
   fastMode?: string
@@ -68,7 +69,8 @@ const descriptorValue = (row: SessionOptionDescriptor): string | undefined =>
 export function harnessSwitcherValue(
   picked: StructuredAgentSessionTargetSelection | undefined,
   activeAgent: string,
-  live: readonly SessionOptionDescriptor[]
+  live: readonly SessionOptionDescriptor[],
+  activeCodexProviderId?: string
 ): AgentPickerDraft | undefined {
   const { model, ...options } = picked
     ? (picked.options ?? {})
@@ -84,7 +86,13 @@ export function harnessSwitcherValue(
   if (!isTuiAgent(agent)) {
     return undefined
   }
-  return { agent, surface: 'chat', choices: { ...(model ? { model } : {}), options } }
+  const codexProviderId = picked ? picked.codexProviderId : activeCodexProviderId
+  return {
+    agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
+    surface: 'chat',
+    choices: { ...(model ? { model } : {}), options }
+  }
 }
 
 /** Unset only until the session answers; an agent-chosen (Auto) or signed-out row never settles. */
@@ -131,91 +139,15 @@ export function liveHarnessPick(
     })
 }
 
-function mergeLiveActiveCatalog(
-  entry: AgentPickerEntry,
-  liveModel?: SessionOptionDescriptor,
-  liveOptions?: readonly SessionOptionDescriptor[]
-): AgentPickerEntry {
-  if (liveModel?.kind.type !== 'select' || liveModel.kind.choices.length === 0) {
-    return entry
-  }
-  const hasCatalog = entry.catalog.origin !== 'unknown'
-  const currentValue = liveModel.fallbackModel ?? liveModel.kind.currentValue
-  // Its own listing may lack the running model; hidden aliases lack what would fold them.
-  const own = hasCatalog && independentAgentModelCatalog(entry.agent)
-  const live = liveModel.kind.choices.filter((c) => c.value === currentValue || (!own && !c.hidden))
-  const toChoice = ({ value, label, description }: (typeof liveModel.kind.choices)[number]) => ({
-    value,
-    label,
-    ...(description ? { description } : {})
-  })
-  const liveEffortOption = liveOptions?.find((row) => row.id === 'effort')
-  const liveFastOption = liveOptions?.find((row) => row.id === 'fastMode')
-  const liveServiceTierOption = liveOptions?.find((row) => row.id === 'serviceTier')
-  const liveEfforts =
-    liveEffortOption?.kind.type === 'select' ? liveEffortOption.kind.choices.map(toChoice) : []
-  const defaultEffort =
-    liveEffortOption?.kind.type === 'select' && liveEffortOption.valueSource !== 'unknown'
-      ? liveEffortOption.kind.currentValue
-      : undefined
-  const supportsFastMode = liveFastOption?.kind.type === 'boolean' ? true : undefined
-  const defaultFastMode =
-    liveFastOption?.kind.type === 'boolean' && liveFastOption.valueSource !== 'unknown'
-      ? liveFastOption.kind.currentValue
-      : undefined
-  const serviceTiers =
-    liveServiceTierOption?.kind.type === 'select'
-      ? liveServiceTierOption.kind.choices
-          .filter((choice) => choice.value !== 'default')
-          .map(toChoice)
-      : []
-  const buildLiveOption = (
-    choice: (typeof liveModel.kind.choices)[number]
-  ): AgentSessionModelOption => {
-    const isCurrent = choice.value === currentValue
-    return {
-      id: choice.value,
-      label: choice.label,
-      ...(choice.description ? { description: choice.description } : {}),
-      isDefault: !hasCatalog && isCurrent,
-      ...(hasCatalog && isCurrent ? { runningOnly: true as const } : {}),
-      ...(isCurrent && defaultEffort ? { defaultEffort } : {}),
-      efforts: isCurrent ? liveEfforts : [],
-      ...(!isCurrent && usesModelSpecificAcpEfforts(entry.agent)
-        ? { effortsKnown: false as const }
-        : {}),
-      ...(isCurrent && supportsFastMode ? { supportsFastMode } : {}),
-      ...(isCurrent && defaultFastMode !== undefined ? { defaultFastMode } : {}),
-      ...(isCurrent && serviceTiers.length > 0 ? { serviceTiers } : {})
-    }
-  }
-  if (entry.catalog.origin !== 'unknown') {
-    const existingIds = new Set(entry.catalog.models.map((row) => row.id))
-    const extras = live
-      .filter((choice) => choice.value.length > 0 && !existingIds.has(choice.value))
-      .map(buildLiveOption)
-    return extras.length === 0
-      ? entry
-      : { ...entry, catalog: { ...entry.catalog, models: [...entry.catalog.models, ...extras] } }
-  }
-  return {
-    ...entry,
-    catalog: {
-      origin: 'live-session',
-      fetchedAt: 0,
-      models: live.map(buildLiveOption)
-    },
-    catalogRead: 'settled'
-  }
-}
-
 export function buildHarnessSwitcherChatEntries(
   entries: AgentPickerEntry[],
   activeAgent: string,
   selectedAgent: string,
   liveEffort?: string,
   liveModel?: SessionOptionDescriptor,
-  liveOptions?: readonly SessionOptionDescriptor[]
+  liveOptions?: readonly SessionOptionDescriptor[],
+  activeCodexProviderId?: string,
+  selectedCodexProviderId?: string
 ): AgentPickerEntry[] {
   const filtered = entries.filter(
     (entry) =>
@@ -228,6 +160,7 @@ export function buildHarnessSwitcherChatEntries(
       ? [
           {
             agent: activeAgent,
+            ...(activeCodexProviderId ? { codexProviderId: activeCodexProviderId } : {}),
             label: structuredAgentLabel(activeAgent),
             rows: [],
             surfaces: ['chat'],
@@ -245,10 +178,12 @@ export function buildHarnessSwitcherChatEntries(
     if (entry.agent !== activeAgent) {
       return entry.defaultSurface === 'chat' ? entry : { ...entry, defaultSurface: 'chat' }
     }
-    const merged = mergeLiveActiveCatalog(entry, liveModel, liveOptions)
+    const bound = selectedCodexProviderEntry(entry, activeCodexProviderId)
+    const merged = mergeLiveActiveCatalog(bound, liveModel, liveOptions)
     // A running session with its own model list does not need defaults for a new chat.
     const useLive =
       selectedAgent === activeAgent &&
+      selectedCodexProviderId === activeCodexProviderId &&
       entry.structuredDefaultsPending &&
       !independentAgentModelCatalog(entry.agent) &&
       liveModel?.settable &&
@@ -341,4 +276,37 @@ export function sessionOptionTriggerCopy(
         : (shownAgentLabel ?? fallback),
     ariaDescription: [fullEffort, pendingSwitchHint].filter(Boolean).join('. ') || undefined
   }
+}
+
+export function harnessSwitchHint(
+  selection:
+    | Pick<
+        NativeChatHarnessSwitchControl,
+        'pendingSwitch' | 'queuedSwitch' | 'hidePendingSwitchNotice' | 'targetModelLabel'
+      >
+    | null
+    | undefined,
+  names: ReadonlyMap<string, string> | undefined,
+  t: Translate
+): string | null {
+  const next = selection?.pendingSwitch ?? selection?.queuedSwitch
+  if (!next || selection?.hidePendingSwitchNotice) {
+    return null
+  }
+  const agent = structuredAgentLabel(next.agent, next.codexProviderId, names)
+  if (selection?.pendingSwitch) {
+    const words = t(
+      'components.native-chat.harnessSwitch.pendingNextTurn',
+      'Switches to {{agent}} for your next message',
+      { agent: selection.targetModelLabel ?? agent }
+    )
+    return selection.pendingSwitch.changedVia === 'cli'
+      ? `${words} · ${t('components.native-chat.harnessSwitch.viaCli', 'via CLI')}`
+      : words
+  }
+  return t(
+    'components.native-chat.harnessSwitch.queuedMessageSwitchesTo',
+    'Queued message switches to {{agent}}',
+    { agent }
+  )
 }

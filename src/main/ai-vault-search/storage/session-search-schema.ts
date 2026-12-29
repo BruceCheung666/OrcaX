@@ -1,4 +1,4 @@
-import { removeTree } from '../../../shared/file-write/windows-transient-lock-removal'
+import { asRecord } from '../../ai-vault/parsing/session-record-fields'
 import { randomUUID } from 'node:crypto'
 import type SyncDatabase from '../../sqlite/sync-database'
 import { openVersionedCacheDatabase } from '../../sqlite/versioned-cache-database'
@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS sessions(
   -- OpenCode sessions share a store path here; files.path holds the unique synthetic candidate.
   file_path TEXT NOT NULL,
   codex_home TEXT,
+  codex_provider_id TEXT,
   title TEXT NOT NULL,
   cwd TEXT,
   cwd_key TEXT,
@@ -266,16 +267,31 @@ export function openSessionSearchDatabase(path: string): SyncDatabase {
         PRAGMA analysis_limit = 400;
         PRAGMA optimize = 0x10002;
       `)
+      ensureProviderColumn(db)
     }
   })
 }
 
-/** Async lock retries keep scanner/server deadlines responsive after all workers have retired. */
-export async function removeSessionSearchDatabaseAsync(path: string): Promise<void> {
-  if (path === ':memory:') {
+// An upstream v9 index has the same version. Recheck under the lock since another reader may migrate first.
+function ensureProviderColumn(db: SyncDatabase): void {
+  const hasColumn = (): boolean =>
+    db
+      .prepare('PRAGMA table_info(sessions)')
+      .all()
+      .some((column) => asRecord(column)?.name === 'codex_provider_id')
+  if (hasColumn()) {
     return
   }
-  for (const suffix of ['', '-wal', '-shm', '-journal']) {
-    await removeTree(`${path}${suffix}`)
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    if (!hasColumn()) {
+      db.exec('ALTER TABLE sessions ADD COLUMN codex_provider_id TEXT')
+    }
+    db.exec('COMMIT')
+  } catch (error) {
+    if (db.isTransaction) {
+      db.exec('ROLLBACK')
+    }
+    throw error
   }
 }

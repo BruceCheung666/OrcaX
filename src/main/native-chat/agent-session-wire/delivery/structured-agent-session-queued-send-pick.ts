@@ -1,3 +1,8 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
+import {
+  providerBoundPick,
+  sessionMatchesTarget
+} from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import {
@@ -41,7 +46,10 @@ export function queuedCardPicksOtherAgent(
   picksApply: boolean
 ): boolean {
   return Boolean(
-    picksApply && row.targetSelection && record && row.targetSelection.agent !== record.provider
+    picksApply &&
+    row.targetSelection &&
+    record &&
+    !sessionMatchesTarget(record, row.targetSelection)
   )
 }
 
@@ -198,7 +206,7 @@ export async function queuedCardFit(
   const turnOpening =
     !picksOtherAgent &&
     !returned &&
-    record?.provider === 'codex' &&
+    isCodexAgent(record?.provider) &&
     work.activeTurnId() === null &&
     codexChoicesDifferFromOpeningSends(record, options, work.queueState().owedSendingSubmissions)
   const waits =
@@ -228,15 +236,32 @@ export async function prepareQueuedSendDispatch(args: {
     }
 > {
   const { context, caller, sessionId, record, row, work, journal, submissionId } = args
-  const picksApply =
+  const released =
     !row.body.command &&
     (context.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased())
+  const picksApply = released || providerBoundPick(record?.provider, row.targetSelection)
   const returned = row.state === 'returned'
   const retargeted =
-    picksApply && returned && record?.stagedTargetSelection
+    released &&
+    returned &&
+    record?.stagedTargetSelection &&
+    !(
+      row.targetSelection &&
+      providerBoundPick(row.targetSelection.agent, record.stagedTargetSelection)
+    )
       ? { ...row, targetSelection: record.stagedTargetSelection }
       : row
   const picksOtherAgent = queuedCardPicksOtherAgent(record, retargeted, picksApply)
+  if (picksOtherAgent && !released) {
+    return {
+      kind: 'refused',
+      refusal: refuse(
+        'structured_agent_session_unsupported',
+        { reason: 'hostDisabled' },
+        'In-chat agent switching is not enabled.'
+      )
+    }
+  }
   const refusal = picksOtherAgent
     ? await queuedSendPickRefusal(context, caller, sessionId, retargeted, work)
     : null

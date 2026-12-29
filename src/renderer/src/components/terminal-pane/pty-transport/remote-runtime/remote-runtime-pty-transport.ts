@@ -1,8 +1,16 @@
+import { translate } from '@/i18n/i18n'
+import {
+  assertCodexProviderReceipt,
+  pinnedCodexProviderId
+} from '#shared/agent-launch/startup/codex-provider-destination'
 import { forgetHostSleptTerminal, isHostSleptTerminal } from './attachment/host-slept-terminals'
 import type { TerminalOutputCadence } from '../../../../../../shared/terminal/stream/terminal-multiplex-flow-control'
 import { createAgentSessionTrustWorktreeOptions } from '@/runtime/hosted-terminals/creation/agent-launch/agent-session-create-request'
 import { parseTerminalAttachmentLaunchResult } from '../../../../../../shared/terminal/pty/lifecycle/terminal-attachment-launch-result'
-import { terminalLaunchFacts } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
+import {
+  terminalLaunchFacts,
+  type TerminalLaunchResult
+} from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { readTerminalSpawnDeferral } from '../../../../../../shared/terminal/pty/admission/spawn-admission-contract'
 import { remoteRestoreCapabilityParams } from '../../../../runtime/hosted-terminals/restoration/remote-restore-spawn-intent'
 import { isSshSignInPendingTerminalError } from '../../errors/terminal-ssh-sign-in-error'
@@ -276,9 +284,23 @@ export function createRemoteRuntimePtyTransport(
   let recoveringPaneHandle: string | null = null
   let hostExitProbeHandle: string | null = null
   let hostExitProbeRetry: ReturnType<typeof setTimeout> | undefined
+  let boundProvider =
+    opts.codexProviderId ??
+    opts.launchConfig?.codexProviderId ??
+    opts.freshAgentLaunch?.codexProviderId
+  const verifyProvider = (terminal: TerminalLaunchResult): void => {
+    assertCodexProviderReceipt(boundProvider, terminal)
+    const actual = pinnedCodexProviderId(
+      terminal.launchAgent,
+      terminal.codexProviderId,
+      terminal.launchConfig?.codexProviderId
+    )
+    boundProvider ??= actual
+  }
   const adoptExecutionMetadata = (
-    terminal: ExecutionHostFacts & { incarnationId?: string | null }
+    terminal: TerminalLaunchResult & ExecutionHostFacts & { incarnationId?: string | null }
   ): void => {
+    verifyProvider(terminal)
     // Why first: learning the host tells listeners, who may read the incarnation.
     bound.learnIncarnation(terminal.incarnationId ?? null)
     executionHost.learn(terminal)
@@ -589,6 +611,8 @@ export function createRemoteRuntimePtyTransport(
     }
     if (matchesHostHandle(resolvedPane)) {
       adoptExecutionMetadata(resolvedPane)
+    } else if (boundProvider) {
+      throw new Error('terminal_create_identity_conflict')
     }
 
     if (!isCurrent() || recovery.currentPhase === 'disconnected') {
@@ -631,6 +655,7 @@ export function createRemoteRuntimePtyTransport(
       id: bound.ptyId,
       replay: '',
       isReattach: true,
+      ...(matchesHostHandle(resolvedPane) ? terminalLaunchFacts(resolvedPane) : {}),
       ...(bound.incarnationId ? { incarnationId: bound.incarnationId } : {})
     } satisfies PtyConnectResult
   }
@@ -650,6 +675,7 @@ export function createRemoteRuntimePtyTransport(
     ) {
       return undefined
     }
+    verifyProvider(terminal)
     if (!notifySpawn) {
       rebindRemoteTerminalHandle(
         terminal.handle,
@@ -696,6 +722,7 @@ export function createRemoteRuntimePtyTransport(
       id: bound.ptyId,
       replay: '',
       isReattach: true,
+      ...terminalLaunchFacts(terminal),
       ...(bound.incarnationId ? { incarnationId: bound.incarnationId } : {})
     }
   }
@@ -884,6 +911,16 @@ export function createRemoteRuntimePtyTransport(
     publishedHandleWaitEpoch = null
     stopWatchingHostRebind?.()
     stopWatchingHostRebind = null
+  }
+
+  function rejectProviderAttachment(): void {
+    retireRemoteTerminalId(-1)
+    shownErrors.show(
+      translate(
+        'codexProviders.terminal.differentProvider',
+        'The running terminal belongs to a different Codex provider.'
+      )
+    )
   }
 
   function retireRemoteTerminalId(exitCode?: number): void {
@@ -1645,6 +1682,20 @@ export function createRemoteRuntimePtyTransport(
         },
         onSubscribeAcknowledged: (result) => {
           if (isCurrentSubscription()) {
+            try {
+              verifyProvider(result ?? {})
+            } catch {
+              rejectProviderAttachment()
+              return
+            }
+            if (
+              boundProvider &&
+              bound.incarnationId &&
+              result?.incarnationId !== bound.incarnationId
+            ) {
+              rejectProviderAttachment()
+              return
+            }
             if (result && (!bound.incarnationId || result.incarnationId === bound.incarnationId)) {
               bound.learnIncarnation(result.incarnationId)
               try {
@@ -1668,6 +1719,10 @@ export function createRemoteRuntimePtyTransport(
         },
         onSubscribed: () => {
           if (!isCurrentSubscription()) {
+            return
+          }
+          if (boundProvider && !streamLink.isInputOpenFor(generation)) {
+            rejectProviderAttachment()
             return
           }
           if (installedStream) {
@@ -2034,6 +2089,19 @@ export function createRemoteRuntimePtyTransport(
     let prewarmed: ReturnType<typeof prewarmRemoteRuntimeTerminalMultiplexer> | undefined
     try {
       pairing.requireCurrentRevision()
+      const asked = creation.asked(options)
+      const codexProviderId = pinnedCodexProviderId(
+        asked.launchAgent,
+        asked.codexProviderId,
+        asked.launchConfig?.codexProviderId,
+        opts.codexProviderId,
+        opts.freshAgentLaunch?.codexProviderId
+      )
+      asked.codexProviderId = codexProviderId
+      if (codexProviderId && boundProvider && boundProvider !== codexProviderId) {
+        throw new Error('terminal_create_identity_conflict')
+      }
+      boundProvider ??= codexProviderId
       if (isWebTerminalSurfaceTabId(tabId ?? '')) {
         // Commit tab/layout reattach ownership before publishing replacement as a fresh spawn.
         return await attachHostSessionMirror(
@@ -2070,7 +2138,6 @@ export function createRemoteRuntimePtyTransport(
         }
       }
 
-      const asked = creation.asked(options)
       const restoreSpawnIntent = asked.resumeProviderSession ? options.resumeSpawnIntent : undefined
       const wantsSavedOrigin = asked.resumeOrigin === 'saved'
       const probeSavedOrigin = wantsSavedOrigin && !savedOriginOptions

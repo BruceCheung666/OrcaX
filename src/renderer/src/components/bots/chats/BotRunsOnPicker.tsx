@@ -23,7 +23,10 @@ import {
 } from '../create/bot-create-hosts'
 import { useServerUpdatable } from '../create/bot-create-server-accounts'
 import { BotComputerPicker } from '../create/BotComputerPicker'
-import type { BotPermissionIntent } from '../settings-view/use-bot-agent-setup'
+import {
+  botSetupProviderReady,
+  type BotPermissionIntent
+} from '../settings-view/use-bot-agent-setup'
 import { useWslHostDistro } from '@/components/wsl-host-mark/WslHostMark'
 import { BotWslSetupCard } from '../hosts/BotWslSetupCard'
 import { BotWslNoAgentHint } from '../create/BotWslNoAgentHint'
@@ -124,7 +127,12 @@ export function BotRunsOnPicker({
     model.state === 'settled'
       ? model.rows.find((row) => isBotAgent(row.agent) && agentMenuRowTooOld(row))?.agent
       : undefined
-  const agentInvalid = showSubmitFeedback && !host.blocked && noAgents && !settingUp
+  const unavailableProvider =
+    model.state === 'settled' &&
+    chosen === 'codex-third-party' &&
+    (!botSetupProviderReady(model, setup) || !choices.includes(chosen))
+  const agentInvalid =
+    !host.blocked && !settingUp && (unavailableProvider || (showSubmitFeedback && noAgents))
   const findingAgents = showSubmitFeedback && !host.blocked && model.state === 'loading'
   const agentLabel = t('bots.new.agent', 'Agent')
   const controls = (
@@ -200,7 +208,12 @@ export function BotRunsOnPicker({
         </div>
         {agentInvalid ? (
           <p id={agentErrorId} role="alert" className="text-2xs text-destructive">
-            {t('bots.new.validation.noAgentsAvailable', 'No agents available')}
+            {unavailableProvider
+              ? t(
+                  'bots.new.validation.codexProvider',
+                  'Choose an enabled Codex provider on this host.'
+                )
+              : t('bots.new.validation.noAgentsAvailable', 'No agents available')}
           </p>
         ) : null}
         {findingAgents ? (

@@ -10,6 +10,10 @@ import type {
 import type { OwnedMobileTerminals } from '../terminal/launch/owned-mobile-terminals'
 import type { RestoredPaneTrigger } from '../terminal/recovery/restored-pane-start'
 import { claimMovedPaneHistorySession } from './projection/moved-pane-history-claim'
+import {
+  restoredPaneAgentStartup,
+  restoredPaneLaunchOptions
+} from './projection/restored-pane-agent-startup'
 import { markResumedRecordLive, trackPaneResume } from './projection/sleep-record-pane-claim'
 import type { RestoredPanesDeps } from './restored-panes-contract'
 
@@ -54,20 +58,16 @@ export async function startPendingTerminal(
   const home = `id:${holderOfTabList(worktreeId).home}`
   const resolveLaunchScope = () =>
     catalog.resolveTerminalWorkspaceLaunchScope(home, undefined, { wslUserAct })
-  const fallbackLaunchAgent = tab.launchAgent ?? trigger.fallbackLaunchAgent
-  if (resumeStartup === undefined && fallbackLaunchAgent) {
-    let workspace
-    try {
-      workspace = await resolveLaunchScope()
-      agentStartup = await launches().resolveMobileSessionTerminalCommand(workspace, {
-        agent: fallbackLaunchAgent
-      })
-    } catch {
-      // Disabled/unresolvable agents fall back to a tappable shell; runtime repair errors still refuse rather than hide failure under an agent icon.
-      if (workspace) {
-        launches().resolveAgentLaunchRuntime(workspace, fallbackLaunchAgent)
-      }
-    }
+  if (resumeStartup === undefined) {
+    agentStartup = await restoredPaneAgentStartup(
+      {
+        launchAgent: tab.launchAgent ?? trigger.fallbackLaunchAgent,
+        codexProviderId: tab.codexProviderId
+      },
+      resolveLaunchScope,
+      (workspace, options) => launches().resolveMobileSessionTerminalCommand(workspace, options),
+      (workspace, agent) => launches().resolveAgentLaunchRuntime(workspace, agent)
+    )
   }
   const hostId = sessions.sessionHostIdOf(worktreeId)
   let dispatched = false
@@ -97,7 +97,12 @@ export async function startPendingTerminal(
       }
     )
     // A worker held across this pane's restart comes back only in the conversation this start resumed.
-    recovery().terminalWorkerRestartResume.releaseReplacedPane(paneKey, paneResume.sessionId())
+    recovery().terminalWorkerRestartResume.releaseReplacedPane(
+      paneKey,
+      paneResume.sessionId(),
+      undefined,
+      paneResume.codexProviderId()
+    )
     if (created.tab.ptyId) {
       await history.persistSiblingRestoreBindings()
       if (resumedRecord) {
@@ -133,13 +138,9 @@ function pendingTerminalOptions(
   return {
     identity: { tabId: tab.parentTabId, leafId: tab.leafId, sessionId },
     cwd: tab.startupCwd,
-    command: agentStartup.command,
-    env: agentStartup.env,
-    startupCommandDelivery: agentStartup.startupCommandDelivery,
-    launchConfig: agentStartup.launchConfig,
+    ...restoredPaneLaunchOptions(tab, agentStartup),
     ...(launchToken ? { launchToken } : {}),
     ...(presentation ? { presentation } : {}),
-    launchAgent: agentStartup.launchAgent ?? tab.launchAgent,
     // Restore admission must authorize resumes too.
     ...('resumeProviderSession' in agentStartup
       ? {
@@ -148,7 +149,6 @@ function pendingTerminalOptions(
           spawnIntent: automatic ? 'automatic-restore' : 'user-resume'
         }
       : {}),
-    launchRuntime: agentStartup.launchRuntime,
     targetGroupId: trigger.targetGroupId,
     ...(wslUserAct ? { wslUserAct } : {}),
     ...(automatic ? { refuseSleptWorktree: true } : {}),

@@ -1,3 +1,14 @@
+import {
+  agentLaunchSetupState,
+  agentLaunchSetupSummaryParts,
+  usePickedAgentModel
+} from './agent-launch-setup-state'
+import { useMemo } from 'react'
+import { sayStartPageSessionOption } from '../native-chat/session/options/controls/native-chat-session-option-labels-text'
+import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+import { rowLabel } from './launch-menu/agent-menu-row-presentation'
 import type { ComponentProps, ReactElement, ReactNode, Ref } from 'react'
 import { ChevronDown, MessageSquare, SquareTerminal, Terminal } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -7,7 +18,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { AgentDefaultContextMenu } from './agent-combobox-items'
 import { cn } from '@/lib/class-names'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import type { AgentPickerSurface } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import type {
+  AgentPickerSurface,
+  AgentPickerEntry,
+  AgentPickerDraft
+} from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import { NativeChatModelPillLabel } from '../native-chat/session/options/controls/NativeChatModelPillLabel'
 import { isTypedCharacterKey } from './use-agent-launch-picker-typed-query'
 
@@ -180,4 +195,96 @@ export function AgentLaunchPickerTrigger({
       </DropdownMenuTrigger>
     </AgentDefaultContextMenu>
   )
+}
+
+export function agentPickerFieldLabel(
+  {
+    agent,
+    entry,
+    draft,
+    surface,
+    triggerLabel,
+    withIcon,
+    empty
+  }: {
+    agent: AgentPickerEntry['agent'] | null
+    entry?: AgentPickerEntry
+    draft?: AgentPickerDraft
+    surface?: AgentPickerSurface
+    triggerLabel?: string
+    withIcon: boolean
+    empty: string
+  },
+  t: Translate
+) {
+  const name = entry?.label ?? (agent ? getAgentLabel(agent) : empty)
+  const label =
+    agent && surface === 'terminal'
+      ? rowLabel({ kind: 'cli', agent }, t)
+      : agent && surface === 'chat'
+        ? `${name} ${t('agentPicker.chatTag', '(Chat)')}`
+        : name
+  const shown = triggerLabel ?? label
+  if (agent !== THIRD_PARTY_CODEX || withIcon) {
+    return shown
+  }
+  const id = draft?.codexProviderId ?? entry?.codexProviderId
+  const provider = entry?.codexProviders?.find((row) => row.id === id)?.name ?? id
+  return [shown, provider ?? t('agentPicker.chooseCodexProvider', 'Choose a provider')].join(' · ')
+}
+
+export function useAgentPickerFieldSummary(
+  entry: AgentPickerEntry | undefined,
+  draft: AgentPickerDraft | undefined,
+  enabled: boolean,
+  defaultModelLabel: string | undefined,
+  listsOnlyWhileOpen: boolean,
+  inline: boolean | 'chip' | undefined
+) {
+  const languageRevision = useUiLanguageRevision()
+  // Why keyed on the draft's content and UI language: forms re-derive an equal draft on every
+  // render, the summary rebuilds the agent's model catalog, and its labels are translated.
+  const summaryKey = entry && draft && enabled ? JSON.stringify([languageRevision, draft]) : null
+  const pickedModel = usePickedAgentModel(
+    entry?.agent,
+    entry?.rows[0]?.executionHostId,
+    draft?.choices.model,
+    draft?.codexProviderId ?? entry?.codexProviderId
+  )
+  return useMemo((): { model?: string; options: string[]; parts: string[] } => {
+    if (!entry || !summaryKey) {
+      return { options: [], parts: [] }
+    }
+    const [, parsed]: [unknown, AgentPickerDraft] = JSON.parse(summaryKey)
+    const modelId = parsed.choices.model
+    const listed =
+      entry.catalog.origin !== 'unknown' &&
+      entry.catalog.models.some((model) => model.id === modelId)
+    const state = agentLaunchSetupState(
+      pickedModel && !listed
+        ? {
+            ...entry,
+            catalog: {
+              origin: 'probe',
+              fetchedAt: 0,
+              models: [
+                ...(entry.catalog.origin === 'unknown' ? [] : entry.catalog.models),
+                pickedModel
+              ]
+            }
+          }
+        : entry,
+      parsed
+    )
+    const { model, level, fast, speedLabel } = agentLaunchSetupSummaryParts(
+      entry,
+      state,
+      defaultModelLabel,
+      listsOnlyWhileOpen,
+      inline === 'chip' ? sayStartPageSessionOption : undefined
+    )
+    const speed = fast || inline === 'chip' ? speedLabel : undefined
+    const options = [level, speed].filter((part): part is string => Boolean(part))
+    return { model, options, parts: model ? [model, ...options] : options }
+  }, [entry, summaryKey, pickedModel, defaultModelLabel, listsOnlyWhileOpen, inline])
 }

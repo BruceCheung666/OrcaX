@@ -1,39 +1,38 @@
-import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
-import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { ANTIGRAVITY_EFFORT_LEVELS } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
-import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { RuntimeOrchestrationPart } from '../../../../../orchestration/runtime-orchestration-part'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import {
+  assertWorkerProviderBinding,
+  workerProviderError
+} from '../../../../../orchestration/workers/launch/worker-codex-provider'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import { getRemoteDispatch } from '../../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { getRemoteRunLink } from '../../../../../orchestration/db/remote-owned/remote-run-links'
+import {
+  assertWorkerProviderHost,
+  federatedWorkerProviderHost,
+  type WorkerProviderHost
+} from '../../../../../orchestration/workers/launch/worker-provider-host'
 import { remoteServerName } from '../../../../../orchestration/federation/remote-owned/remote-owned-reads'
 import type { AgentWorkersPart } from '../../../../../orchestration/workers/agent-workers-part'
-import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import {
   parseRetriedWorkerLaunchOptions,
   type RecordedWorkerLaunchOptions
 } from './launch/recorded-worker-launch-options'
 import {
-  createPendingWorkerLaunchReceipt,
-  formatDroppedInheritedLaunchWarning,
-  joinWorkerStartWarnings,
-  resolveFederatedWorkerLaunchPreferences,
-  type OrchestrationWorkerLaunchReceipt
-} from './launch/worker-launch-preferences'
-import {
   retryRemoteHostMismatchError,
-  retryWorkspaceGoneError,
-  translateRemoteRetryWorkspaceError
+  retryWorkspaceGoneError
 } from './worker-start-selector-refusal'
+export {
+  prepareRemoteOwnedRetryLaunch,
+  callRemoteStartWithRetryLaunchFallback,
+  withRemoteStartWarning
+} from './worker-retry-remote-launch'
 
 type RetryServerRuntime = {
   parts: { orchestration: Pick<RuntimeOrchestrationPart, 'resolveOrchestrationWorkerServer'> }
 }
 type AgentLaunchers = Pick<AgentWorkersPart, 'resolveOrchestrationAgentLauncher'>
-
-const REMOTE_LAUNCH_PREFERENCE_MESSAGE =
-  /launch-time model selection|only supports --model and --effort in Chat mode|needs a provider\/id model|does not support effort|requested launch preferences|^--effort requires --model\.$/
 
 /** Rehydrates `--worktree`, `--agent`, `--model`, and `--effort` from a retried Dispatch when `--terminal` is absent. */
 export async function withRetryWorkerLaunchDefaults<
@@ -43,6 +42,7 @@ export async function withRetryWorkerLaunchDefaults<
     retryOf?: string
     terminal?: string
     agent?: string
+    codexProviderId?: string
     model?: string
     effort?: string
     inheritedLaunchPreferences?: boolean
@@ -53,8 +53,14 @@ export async function withRetryWorkerLaunchDefaults<
   db: OrchestrationDb,
   taskId: string | undefined,
   params: T
-): Promise<T & { inheritedLaunchPreferences?: boolean; inheritedWorktree?: boolean }> {
-  if (!params.retryOf || params.terminal) {
+): Promise<
+  T & {
+    inheritedLaunchPreferences?: boolean
+    inheritedWorktree?: boolean
+    retryProviderHost?: WorkerProviderHost
+  }
+> {
+  if (!params.retryOf) {
     return params
   }
   const priorContext = db.dispatches.getDispatchContextById(params.retryOf)
@@ -64,32 +70,62 @@ export async function withRetryWorkerLaunchDefaults<
       return params
     }
     const agent = params.agent ?? remotePrior.agent ?? undefined
+    const provider = retryWorkerProvider(params, remotePrior.agent, remotePrior.codex_provider_id)
+    const link =
+      provider || (!params.terminal && params.worktree === undefined)
+        ? getRemoteRunLink(db, remotePrior.conversation_id)
+        : undefined
+    if (provider) {
+      const target = params.on
+        ? await runtime.parts.orchestration.resolveOrchestrationWorkerServer(params.on)
+        : undefined
+      provider.retryProviderHost = assertWorkerProviderHost(link, target)
+    }
+    if (params.terminal) {
+      return params
+    }
     const inherited =
       params.worktree === undefined
         ? await inheritRemoteRetryWorktree(runtime, params.retryOf, params.on, {
             environmentId: remotePrior.environment_id,
             worktreeId: remotePrior.worktree_id,
-            recordedName: getRemoteRunLink(db, remotePrior.conversation_id)?.server_name,
+            recordedName: link?.server_name,
             peerResolvesMissing: true
           })
         : {}
-    if (agent === params.agent && inherited.worktree === undefined) {
+    if (!provider && agent === params.agent && inherited.worktree === undefined) {
       return params
     }
-    return { ...params, ...(agent !== undefined ? { agent } : {}), ...inherited }
+    return { ...params, ...(agent !== undefined ? { agent } : {}), ...provider, ...inherited }
   }
   if (taskId !== undefined && priorContext.task_id !== taskId) {
     return params
   }
   const priorWorker = db.workerDispatches.getWorkerDispatch(params.retryOf)
   if (!priorWorker) {
-    if (params.worktree === undefined && !params.on) {
+    if (params.agent === THIRD_PARTY_CODEX || params.codexProviderId !== undefined) {
+      throw workerProviderError('mismatch')
+    }
+    if (!params.terminal && params.worktree === undefined && !params.on) {
       throw retryWorkspaceGoneError(params.retryOf)
     }
     return params
   }
   const prior = parseRetriedWorkerLaunchOptions(priorWorker.start_options, priorContext)
+  const provider = retryWorkerProvider(params, prior.agent, prior.codexProviderId)
+  if (params.terminal) {
+    return params
+  }
   const federatedPrior = db.federatedDispatches.getFederatedDispatch(params.retryOf)
+  if (provider && (federatedPrior || params.on)) {
+    const target = params.on
+      ? await runtime.parts.orchestration.resolveOrchestrationWorkerServer(params.on)
+      : undefined
+    provider.retryProviderHost = assertWorkerProviderHost(
+      federatedWorkerProviderHost(federatedPrior, priorWorker.start_options),
+      target
+    )
+  }
   let inherited: { worktree?: string; inheritedWorktree?: true } = {}
   if (params.worktree === undefined) {
     if (federatedPrior) {
@@ -111,141 +147,46 @@ export async function withRetryWorkerLaunchDefaults<
   const callerSpecifiedPreferences = params.model !== undefined || params.effort !== undefined
   const { model, effort } = prior
   const inheritPreferences = !callerSpecifiedPreferences && sameAgent && Boolean(model || effort)
-  if (agent === params.agent && !inheritPreferences && inherited.worktree === undefined) {
+  if (
+    !provider &&
+    agent === params.agent &&
+    !inheritPreferences &&
+    inherited.worktree === undefined
+  ) {
     return params
   }
   return {
     ...params,
     ...inherited,
+    ...provider,
     ...(agent !== undefined ? { agent } : {}),
     ...(inheritPreferences ? { model, effort, inheritedLaunchPreferences: true } : {})
   }
 }
 
-export async function prepareRemoteOwnedRetryLaunch<
-  T extends {
-    agent?: string
-    model?: string
-    effort?: string
-    worktree?: string
-    inheritedLaunchPreferences?: boolean
-  }
->(
-  params: T,
-  serverName: string,
-  supportsLaunchPreferences: () => Promise<boolean>
-): Promise<{ params: T; warning?: string }> {
-  if (!params.model && !params.effort) {
-    return { params }
-  }
-  const capabilities = (await supportsLaunchPreferences())
-    ? [ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY]
-    : []
-  const createsWorktree = params.worktree === 'new-top-level' || params.worktree === 'new-child'
-  try {
-    const plan = resolveFederatedWorkerLaunchPreferences({
-      params,
-      createsWorktree,
-      capabilities,
-      serverName,
-      // The server's own worker-start checks the level against its listing.
-      listedEfforts: params.agent === 'antigravity' ? ANTIGRAVITY_EFFORT_LEVELS : undefined
-    })
-    return {
-      params: { ...params, model: plan.model, effort: plan.effort },
-      ...(plan.warning ? { warning: plan.warning } : {})
-    }
-  } catch (error) {
-    if (error instanceof OrchestrationError) {
-      throw new OrchestrationError(error.code, error.message, { effectsApplied: false })
-    }
-    throw error
-  }
-}
-
-export async function callRemoteStartWithRetryLaunchFallback<T>(args: {
-  inherited?: boolean
-  retryWorktree?: {
-    inheritedWorktree?: boolean
-    retryOf?: string
-    worktree?: string
-    effectsApplied?: boolean
-  }
-  model?: string
-  effort?: string
-  requestedLaunch?: OrchestrationWorkerLaunchReceipt
-  warning?: string
-  onFallback?: (dropped: {
-    warning: string
-    requestedLaunch: OrchestrationWorkerLaunchReceipt
-  }) => void
-  send: (overrides: { model: string | undefined; effort: string | undefined }) => Promise<T>
-}): Promise<{
-  result: T
-  requestedLaunch: OrchestrationWorkerLaunchReceipt
-  warning?: string
-  droppedWarning?: string
-}> {
-  const fallbackReceipt = args.requestedLaunch ?? createPendingWorkerLaunchReceipt({ agent: null })
-  const send = async (overrides: { model: string | undefined; effort: string | undefined }) => {
-    try {
-      return await args.send(overrides)
-    } catch (error) {
-      throw args.retryWorktree
-        ? translateRemoteRetryWorkspaceError(error, args.retryWorktree)
-        : error
-    }
-  }
-  try {
-    return {
-      result: await send({ model: args.model, effort: args.effort }),
-      requestedLaunch: fallbackReceipt,
-      warning: args.warning
-    }
-  } catch (error) {
-    if (!args.inherited || (!args.model && !args.effort) || !isRemoteLaunchRefusal(error)) {
-      throw error
-    }
-    const droppedWarning = formatDroppedInheritedLaunchWarning(args, error.message)
-    const nextLaunch = createPendingWorkerLaunchReceipt({ agent: fallbackReceipt.requested.agent })
-    args.onFallback?.({ warning: droppedWarning, requestedLaunch: nextLaunch })
-    return {
-      result: await send({ model: undefined, effort: undefined }),
-      requestedLaunch: nextLaunch,
-      warning: droppedWarning,
-      droppedWarning
-    }
-  }
-}
-
-export function withRemoteStartWarning<T>(answer: T, warning: string | undefined): T {
-  if (!warning || !answer || typeof answer !== 'object') {
-    return answer
-  }
-  const existing =
-    'warning' in answer && typeof answer.warning === 'string' ? answer.warning : undefined
-  const joined = joinWorkerStartWarnings(warning, existing)
-  return joined
-    ? ({ ...answer, warning: joined } satisfies AddedReplyField<WorkerStartReceipt, 'warning'>)
-    : answer
-}
-
-function isRemoteLaunchRefusal(error: unknown): error is OrchestrationError {
-  if (!(error instanceof OrchestrationError)) {
-    return false
-  }
+function retryWorkerProvider(
+  params: { terminal?: string; agent?: string; codexProviderId?: string },
+  agent?: string | null,
+  id?: string | null
+): { codexProviderId: string; retryProviderHost?: WorkerProviderHost } | undefined {
   if (
-    typeof error.data === 'object' &&
-    error.data !== null &&
-    'dispatchId' in error.data &&
-    typeof error.data.dispatchId === 'string'
+    agent !== THIRD_PARTY_CODEX &&
+    !id &&
+    params.agent !== THIRD_PARTY_CODEX &&
+    !params.codexProviderId
   ) {
-    return false
+    return undefined
   }
-  return (
-    error.code === 'capability_unsupported' ||
-    (error.code === 'invalid_argument' && REMOTE_LAUNCH_PREFERENCE_MESSAGE.test(error.message))
-  )
+  assertWorkerProviderBinding(agent, id ?? undefined)
+  if (
+    !id ||
+    params.terminal ||
+    (params.agent !== undefined && params.agent !== agent) ||
+    (params.codexProviderId !== undefined && params.codexProviderId !== id)
+  ) {
+    throw workerProviderError('mismatch')
+  }
+  return { codexProviderId: id }
 }
 
 function matchesRetriedAgent(

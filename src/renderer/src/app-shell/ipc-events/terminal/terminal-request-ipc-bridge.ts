@@ -56,6 +56,7 @@ export function registerTerminalRequestIpcBridge(unsubs: (() => void)[]): void {
           ? {
               ...(shouldActivate ? {} : { activate: false, recordInteraction: false }),
               launchAgent: data.launchAgent,
+              ...(data.codexProviderId ? { codexProviderId: data.codexProviderId } : {}),
               ...(data.viewMode ? { viewMode: data.viewMode } : {}),
               ...(data.cwd ? { startupCwd: data.cwd } : {})
             }
@@ -85,6 +86,9 @@ export function registerTerminalRequestIpcBridge(unsubs: (() => void)[]): void {
                   : {}),
                 ...(data.resumeOrigin ? { resumeOrigin: data.resumeOrigin } : {}),
                 ...(data.launchToken ? { launchToken: data.launchToken } : {}),
+                ...(data.codexProviderId !== undefined
+                  ? { codexProviderId: data.codexProviderId }
+                  : {}),
                 ...(data.launchAgent ? { launchAgent: data.launchAgent } : {}),
                 ...(data.command && data.sessionOptions
                   ? { launchSessionOptions: data.sessionOptions }

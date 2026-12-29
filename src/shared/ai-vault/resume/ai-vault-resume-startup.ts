@@ -1,3 +1,6 @@
+import { pinnedCodexProviderId } from '../../agent-launch/startup/codex-provider-destination'
+import { CodexProviderTerminalError } from '../../agent-launch/startup/codex-provider-terminal-errors'
+import { accountCodexProviderId } from '../../agent-session/lifecycle/accounts/agent-session-account-home'
 // Share desktop/mobile saved-conversation startups using host platform, actual shell and launch settings.
 
 import { isAntigravityReferenceSession } from '../../agent-session/lifecycle/provider-handles/antigravity-session-origin'
@@ -37,7 +40,7 @@ import { buildAntigravityReferenceStartup } from './ai-vault-antigravity-referen
 
 export type AiVaultResumeCommandSession = Pick<
   AiVaultSession,
-  'agent' | 'sessionId' | 'cwd' | 'codexHome'
+  'agent' | 'sessionId' | 'cwd' | 'codexHome' | 'codexProviderId' | 'accountHome'
 > &
   Partial<
     Pick<
@@ -52,6 +55,7 @@ export type AiVaultResumeCommandSession = Pick<
 
 export type AiVaultResumeStartup = {
   agent?: AiVaultSession['agent']
+  codexProviderId?: string
   command: string
   cwd?: string
   env?: Record<string, string>
@@ -115,6 +119,18 @@ function resumeCommandOverrides(
   return { ...overrides, ...(command ? { [agent]: command } : {}) }
 }
 
+function pinnedHistoryProvider(session: AiVaultResumeCommandSession): string | undefined {
+  const id = pinnedCodexProviderId(session.agent, session.codexProviderId)
+  if (
+    id &&
+    (session.codexHome !== null ||
+      (session.accountHome !== undefined && accountCodexProviderId(session.accountHome) !== id))
+  ) {
+    throw new CodexProviderTerminalError('bindingMismatch')
+  }
+  return id
+}
+
 /** A resume run on the host itself: no prebuilt remote command. */
 export function buildAiVaultLocalResumeStartup(
   args: AiVaultResumeStartupArgs & {
@@ -126,6 +142,10 @@ export function buildAiVaultLocalResumeStartup(
   }
 ): AiVaultResumeStartup {
   const { session, settings, embedCwd, clearEnvNames } = args
+  const codexProviderId = pinnedHistoryProvider(session)
+  if (codexProviderId && embedCwd) {
+    throw new CodexProviderTerminalError('directLaunchRequired')
+  }
   const { platform, codexHome, liveShell } = args.host
   const resumeFilePath = normalizeAiVaultResumeFilePath(session.filePath, platform)
   const kiroHome = session.agent === 'kiro' ? kiroHomeFromSessionFilePath(resumeFilePath) : null
@@ -153,6 +173,7 @@ export function buildAiVaultLocalResumeStartup(
   if (localProviderSession && isResumableTuiAgent(session.agent)) {
     const startupPlan = buildAgentResumeStartupPlan({
       agent: session.agent,
+      codexProviderId,
       providerSession: localProviderSession,
       cmdOverrides: resumeCommandOverrides(args),
       platform,
@@ -178,6 +199,7 @@ export function buildAiVaultLocalResumeStartup(
     })
     if (startupPlan) {
       return {
+        ...(codexProviderId ? { codexProviderId } : {}),
         command:
           session.agent === 'omp'
             ? buildAiVaultResumeCommand({
@@ -210,6 +232,9 @@ export function buildAiVaultLocalResumeStartup(
     }
   }
 
+  if (codexProviderId) {
+    throw new CodexProviderTerminalError('resumeDenied')
+  }
   return {
     command: buildAiVaultResumeCommand({
       agent: session.agent,
@@ -234,6 +259,7 @@ export function buildAiVaultForkStartup(
   args: AiVaultResumeStartupArgs
 ): AiVaultResumeStartup | null {
   const { session, settings } = args
+  const codexProviderId = pinnedHistoryProvider(session)
   const { platform, codexHome, liveShell } = args.host
   const providerSession = getAiVaultAgentProviderSession({
     ...session,
@@ -244,6 +270,7 @@ export function buildAiVaultForkStartup(
   }
   const plan = buildAgentResumeStartupPlan({
     agent: session.agent,
+    codexProviderId,
     providerSession,
     cmdOverrides: resumeCommandOverrides(args),
     platform,
@@ -263,6 +290,7 @@ export function buildAiVaultForkStartup(
     return null
   }
   return {
+    ...(codexProviderId ? { codexProviderId } : {}),
     command: buildAiVaultResumeShellCommand({
       resumeCommand: plan.launchCommand,
       cwd: null,

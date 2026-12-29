@@ -1,9 +1,28 @@
+import type { ConnectPanePtySession } from '../connect-pane-pty-session'
+import type { AppState } from '@/store/types'
 import {
   agentSuppressesOscColorQueryReplies,
   isTuiAgent
 } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { recognizeAgentLaunchCommand } from '../../../../../../shared/agent-launch/startup/agent-command-line-intent'
 import { COMMAND_TOKEN_SCAN_MAX_CHARS } from '../../../../../../shared/shell/command-resolution/command-token-scanner'
+
+export function paneForegroundAgentBinding(
+  session: Pick<ConnectPanePtySession, 'cacheKey' | 'paneStartup'>,
+  getState: () => AppState
+) {
+  return <T extends { agent: string | null }>(entry: T): T => {
+    if (entry.agent !== 'codex') {
+      return entry
+    }
+    const state = getState()
+    const provider =
+      state.agentLaunchConfigByPaneKey[session.cacheKey]?.launchConfig.codexProviderId ??
+      state.agentStatusByPaneKey.get(session.cacheKey)?.codexProviderId ??
+      session.paneStartup?.codexProviderId
+    return provider ? { ...entry, agent: 'codex-third-party' } : entry
+  }
+}
 
 /** The store slice the launch-agent ladder reads. */
 export type PaneLaunchAgentStoreSlice = {

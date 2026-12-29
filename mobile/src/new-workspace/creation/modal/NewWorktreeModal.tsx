@@ -161,6 +161,8 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     selection: composer.createSelection
   })
   const agentSelection = useNewWorkspaceAgentSelection({
+    providerOwner: JSON.stringify([hostId, formHost.executionHostId]),
+    codexProvidersSupported: repoRuntime.codexProvidersSupported,
     visible,
     runtimeSettings: runtime.runtimeSettings,
     detection: executionTarget.agentDetection
@@ -192,6 +194,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     getResourceSupport: repoRuntime.getResourceSupport,
     client,
     hostId,
+    executionHost: repoServer ?? undefined,
     repos: repoCatalog.allRepos,
     selectedRepo: groupPick.pickedName != null ? null : selectedRepo,
     selectedAgent: agentSelection.selectedAgent,
@@ -230,6 +233,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     group,
     name: composer.name,
     agent: agentSelection.selectedAgent.id,
+    codexProviderId: agentSelection.selectedAgent.codexProviderId,
     setError,
     onCreated,
     onClose
@@ -330,6 +334,8 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         sshGate={executionTarget.sshGate}
         composer={composer}
         selectedAgent={agentSelection.selectedAgent}
+        providerSettings={repoRuntime.codexProvidersSupported ? runtime.runtimeSettings : null}
+        onSelectProvider={lockWith(agentSelection.selectProvider)}
         agentDetectionNotice={agentSelection.formNotice}
         showAdvanced={showOptions}
         note={note}

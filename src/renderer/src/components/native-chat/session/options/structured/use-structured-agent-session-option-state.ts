@@ -34,6 +34,7 @@ import { firstFrameOptionState } from '@/lib/agent-session/options/structured-ag
 /** The picker's option state for one session: seeded, kept across its fences, re-read each turn. */
 export function useStructuredAgentSessionOptionState(args: {
   agent: AgentType
+  codexProviderId?: string
   transportEnabled: boolean
   optionCatalog: AgentSessionOptionCatalog | null
   identity: string
@@ -54,6 +55,7 @@ export function useStructuredAgentSessionOptionState(args: {
 }) {
   const {
     agent,
+    codexProviderId,
     fence,
     identity,
     newLaunch,
@@ -71,6 +73,7 @@ export function useStructuredAgentSessionOptionState(args: {
   const [reader] = useState(() =>
     createStructuredAgentSessionOptionsReadOwner(
       firstFrameOptionState(agent, target, {
+        codexProviderId,
         newLaunch,
         seedsModel,
         ...(worktree ? { worktree } : {})
@@ -80,7 +83,7 @@ export function useStructuredAgentSessionOptionState(args: {
   const readerSnapshot = useSyncExternalStore(reader.subscribe, reader.getSnapshot)
   const { optionState } = readerSnapshot
   const authority = structuredSessionSelectionAuthority(target)
-  const controller = structuredSessionSelectionController(target, sessionId, agent)
+  const controller = structuredSessionSelectionController(target, sessionId, agent, codexProviderId)
   const hostKey = structuredAgentSessionHostKey(target)
   const owner = useMemo(
     () => [agent, sessionId, hostKey, identity, controller],
@@ -145,6 +148,7 @@ export function useStructuredAgentSessionOptionState(args: {
         fence,
         seed: () =>
           firstFrameOptionState(agent, target, {
+            codexProviderId,
             newLaunch,
             seedsModel,
             ...(worktree ? { worktree } : {})
@@ -168,6 +172,7 @@ export function useStructuredAgentSessionOptionState(args: {
       reader,
       owner,
       agent,
+      codexProviderId,
       sessionId,
       hostKey,
       identity,

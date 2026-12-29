@@ -113,7 +113,11 @@ export function advanceAgentPickerJobModel(
 export function agentPickerCatalogJobs(entries: AgentPickerEntry[]): AgentPickerCatalogJob[] {
   const jobs = new Map<string, AgentPickerCatalogJob>()
   entries.forEach((entry, index) => {
-    if (!entry.surfaces.length || entry.catalogRead === 'unsupported') {
+    if (
+      entry.agent === 'codex-third-party' ||
+      !entry.surfaces.length ||
+      entry.catalogRead === 'unsupported'
+    ) {
       return
     }
     const owner = optionCatalogAgent(entry.agent)
@@ -170,6 +174,9 @@ export function projectAgentPickerEntries(
   reopen: boolean
 ): AgentPickerEntry[] {
   return defaults.map((entry, i) => {
+    if (entry.agent === 'codex-third-party') {
+      return entry
+    }
     const read = supports.get(i)
     const next = {
       ...entry,

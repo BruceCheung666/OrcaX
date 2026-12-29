@@ -1,3 +1,10 @@
+import { runDesktopCodexSetup } from './codex-workspace-setup'
+import {
+  CODEX_SETUP_FAILED,
+  needsCodexSetup
+} from '../../../runtime/workspaces/startup/codex-workspace-setup'
+import { pinnedCodexProviderId } from '#shared/agent-launch/startup/codex-provider-destination'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 import { createSequencedSetupAgentCommands } from '../../../../shared/agent-launch/startup/setup-agent-sequencing'
 import {
   buildSetupRunnerCommand,
@@ -18,7 +25,7 @@ import type { PreparedLocalSetup } from './local-create-setup'
 export type StagedStartupResult = {
   startupTerminal?: CreateWorktreeResult['startupTerminal']
   activationSetup?: CreateWorktreeResult['setup']
-  didSpawnSetup: boolean
+  setupHandled: boolean
   warning?: string
 }
 
@@ -42,6 +49,7 @@ export async function startLocalCreateTerminals(
   const stagedStartup = await timing.time('spawn_startup_terminal', () =>
     spawnLocalStartupAndSetupTerminals({
       launches: runtime.parts.launches,
+      workspaceCreation: runtime.parts.workspaceCreation,
       worktree,
       startup: args.startup,
       setup,
@@ -50,13 +58,16 @@ export async function startLocalCreateTerminals(
       automationCreate: Boolean(args.automationProvenance)
     })
   )
-  if (args.automationProvenance && (setup || defaultTabs?.tabs.length)) {
+  if (
+    args.automationProvenance &&
+    ((setup && !stagedStartup.setupHandled) || defaultTabs?.tabs.length)
+  ) {
     void runtime.parts.workspaceCreation.provisionManagedWorktreeTerminals(
       {
         worktreeSelector: `id:${worktree.id}`,
         worktreeId: worktree.id,
         worktreePath: worktree.path,
-        ...(setup ? { setup } : {}),
+        ...(setup && !stagedStartup.setupHandled ? { setup } : {}),
         ...(defaultTabs ? { defaultTabs } : {}),
         hasStartupTerminal: false,
         setupCommandPlatform: getSetupRunnerCommandPlatformForLaunch(setup, 'posix'),
@@ -69,6 +80,7 @@ export async function startLocalCreateTerminals(
 }
 
 async function spawnLocalStartupAndSetupTerminals(args: {
+  workspaceCreation: Parameters<typeof runDesktopCodexSetup>[0]
   launches: Pick<TerminalLaunchesPart, 'createTerminal' | 'getSetupTerminalTitle'>
   worktree: Worktree
   startup: CreateWorktreeArgs['startup']
@@ -81,8 +93,21 @@ async function spawnLocalStartupAndSetupTerminals(args: {
   const { launches, worktree, startup, defaultTabs, createdWithAgent } = args
   const userAct = args.automationCreate ? {} : { wslUserAct: true as const }
   let { setup } = args
+  const launchAgent = isTuiAgent(createdWithAgent) ? createdWithAgent : startup?.launchAgent
+  let setupHandled = false
+  if (setup && needsCodexSetup(launchAgent, setup)) {
+    if (!(await runDesktopCodexSetup(args.workspaceCreation, worktree, setup, userAct))) {
+      return {
+        setupHandled: true,
+        startupTerminal: { spawned: false },
+        warning: CODEX_SETUP_FAILED
+      }
+    }
+    setupHandled = true
+    setup = undefined
+  }
   if (!startup || defaultTabs?.tabs.length) {
-    return { didSpawnSetup: false }
+    return { setupHandled }
   }
 
   let warning: string | undefined
@@ -91,7 +116,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
 
   let sequencedStartup = startup
   let wrappedSetupCommandStr: string | undefined
-  if (startup && setup?.waitForAgentStartup === true) {
+  if (setup?.waitForAgentStartup === true) {
     const platform = getSetupRunnerCommandPlatformForLaunch(
       setup,
       process.platform === 'win32' ? 'windows' : 'posix'
@@ -99,7 +124,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
     const sequenced = createSequencedSetupAgentCommands({
       runnerScriptPath: setup.runnerScriptPath,
       startupCommand: startup.command,
-      ...(isTuiAgent(createdWithAgent) ? { launchAgent: createdWithAgent } : {}),
+      ...(launchAgent ? { launchAgent } : {}),
       platform,
       shell: setup.shell
     })
@@ -113,6 +138,11 @@ async function spawnLocalStartupAndSetupTerminals(args: {
   }
 
   try {
+    const codexProviderId = pinnedCodexProviderId(
+      launchAgent,
+      startup.codexProviderId,
+      startup.launchConfig?.codexProviderId
+    )
     // Git add and metadata registration must finish before runtime PTYs can safely resolve this workspace.
     const terminal = await launches.createTerminal(
       `id:${worktree.id}`,
@@ -121,7 +151,10 @@ async function spawnLocalStartupAndSetupTerminals(args: {
         ...(setup ? { claudeAgentTeamsSourceCommand: startup.command } : {}),
         env: sequencedStartup.env,
         ...(sequencedStartup.launchConfig ? { launchConfig: sequencedStartup.launchConfig } : {}),
-        ...(isTuiAgent(createdWithAgent) ? { launchAgent: createdWithAgent } : {}),
+        ...(launchAgent ? { launchAgent } : {}),
+        ...(codexProviderId
+          ? { codexProviderId, appliedSessionOptions: startup.sessionOptions }
+          : {}),
         ...(sequencedStartup.viewMode ? { viewMode: sequencedStartup.viewMode } : {}),
         startupCommandDelivery: sequencedStartup.startupCommandDelivery,
         telemetry: sequencedStartup.telemetry,
@@ -140,10 +173,13 @@ async function spawnLocalStartupAndSetupTerminals(args: {
     const message = readableWslDistroHoldText(errorMessage(error))
     warning = `Failed to create the startup terminal for ${worktree.path}: ${message}`
     console.warn(`[worktree-create] ${warning}`)
-    return { didSpawnSetup: false, warning }
+    return {
+      setupHandled,
+      warning,
+      ...(launchAgent === THIRD_PARTY_CODEX ? { startupTerminal: { spawned: false } } : {})
+    }
   }
 
-  let didSpawnSetup = false
   if (setup) {
     try {
       const setupCommand =
@@ -168,7 +204,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
         },
         worktree
       )
-      didSpawnSetup = true
+      setupHandled = true
     } catch (error) {
       const message = readableWslDistroHoldText(errorMessage(error))
       const nextWarning = `failed to create the setup terminal for ${worktree.path}: ${message}`
@@ -178,7 +214,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
   }
 
   return {
-    ...(setup && !didSpawnSetup
+    ...(setup && !setupHandled
       ? {
           activationSetup: {
             ...setup,
@@ -189,7 +225,7 @@ async function spawnLocalStartupAndSetupTerminals(args: {
         }
       : {}),
     ...(startupTerminal ? { startupTerminal } : {}),
-    didSpawnSetup,
+    setupHandled,
     ...(warning ? { warning } : {})
   }
 }

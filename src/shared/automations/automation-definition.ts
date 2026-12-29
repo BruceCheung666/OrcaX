@@ -51,6 +51,7 @@ export type Automation = {
   /** Hosts before v1.4.36 omit it. */
   precheck?: AutomationPrecheck | null
   agentId: TuiAgent
+  codexProviderId?: string
   surface?: 'chat' | 'terminal'
   launchSetup?: AutomationLaunchSetup
   launchPreferences?: AutomationLaunchPreferences
@@ -116,6 +117,7 @@ export type AutomationCreateInput = {
   prompt: string
   precheck?: AutomationPrecheck | null
   agentId: TuiAgent
+  codexProviderId?: string
   launchSetupPatch?: AutomationLaunchSetupPatch
   /** Empty or whitespace means no extras. */
   extraAgentArgs?: string
@@ -149,6 +151,7 @@ export type AutomationUpdateInput = { launchSetupPatch?: AutomationLaunchSetupPa
     | 'prompt'
     | 'precheck'
     | 'agentId'
+    | 'codexProviderId'
     | 'extraAgentArgs'
     | 'runContext'
     | 'sourceContext'

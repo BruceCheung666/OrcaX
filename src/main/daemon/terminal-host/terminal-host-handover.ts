@@ -77,6 +77,10 @@ export async function exportTerminalHostHandover(
   if (liveSessions.length === 0) {
     return { ok: false, reason: 'no_live_sessions' }
   }
+  // A detached PTY cannot transfer its process-local provider listener to a new daemon.
+  if (liveSessions.some((session) => session.codexProviderId)) {
+    return { ok: false, reason: 'provider_relays_active' }
+  }
   const rustClient = getActiveRustPtyHostClient()
   if (!rustClient || !rustClient.isDetachedHost || !rustClient.endpoint) {
     return { ok: false, reason: 'detached_rust_host_inactive' }

@@ -1,4 +1,8 @@
+import { useSetupModelHighlight, useSetupModelKeyHandlers } from './use-setup-model-highlight'
 import { useRef, useState, type ReactNode, type Ref } from 'react'
+import { AgentCodexProviderSelect } from './AgentCodexProviderSelect'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import { agentPickerDestinationReady } from '#shared/agent-launch/picker/agent-launch-picker-codex-provider'
 import { createPortal } from 'react-dom'
 import { AgentLaunchTextModelDefault } from './AgentLaunchTextModelDefault'
 import { piModelProviderDetail } from './agent-launch-model-label'
@@ -8,7 +12,6 @@ import {
   agentLaunchSetupModelRows
 } from './agent-launch-setup-option-rows'
 import { useAgentLaunchSetupState, useDemandSetupModelEfforts } from './agent-launch-setup-state'
-import { useSetupModelHighlight } from './use-setup-model-highlight'
 import { AgentPickerLegacyModelsToggle } from './AgentPickerLegacyModelsToggle'
 import { useLegacyModelsExpanded } from './use-legacy-models-expanded'
 import { AgentLaunchInstallPrompt } from './AgentLaunchInstallPrompt'
@@ -46,6 +49,7 @@ export type AgentLaunchSetupPanelProps = {
   entry: AgentPickerEntry
   draft: AgentPickerDraft
   getDraft: () => AgentPickerDraft | undefined
+  onProviderChange?: (id: string) => void
   disabled?: boolean
   optionWriteInFlight?: boolean
   autoFocus?: boolean
@@ -90,28 +94,10 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   const density = props.density ?? 'model'
   const isSwitcher = density === 'switcher'
   const t = useTranslate()
-  const enterPick = useRef(false)
-  const takeEnterPick = () => {
-    const close = enterPick.current
-    enterPick.current = false
-    return close
-  }
   const editDraft = (edit: AgentPickerEdit) => {
     const current = getDraft()
     if (current) {
       props.onDraftChange(applyAgentPickerEdit(entry, current, edit), edit.kind)
-    }
-  }
-  const pickModel = (edit: AgentPickerEdit) => {
-    // A live write holds model picks; the rows stay enabled so a quick write does not flash.
-    if (props.optionWriteInFlight) {
-      return
-    }
-    const current = getDraft()
-    if (current && props.onPickModel) {
-      props.onPickModel(applyAgentPickerEdit(entry, current, edit), takeEnterPick())
-    } else {
-      editDraft(edit)
     }
   }
   const [modelQuery, setModelQuery] = useState(props.initialQuery ?? '')
@@ -122,7 +108,8 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   const state = useAgentLaunchSetupState(entry, draft, disabled, props.effortDefault ?? true)
   const { models, currentModel, hasModels, catalogPending, catalogMessage, modelInArguments } =
     state
-  const modelPicksDisabled = state.modelDisabled
+  const ready = agentPickerDestinationReady(entry)
+  const modelPicksDisabled = !ready || state.modelDisabled
   useDemandSetupModelEfforts(entry, currentModel)
   const installed = entry.surfaces.length > 0
   const { searching, results, agentResults, choices, choiceResults, startKey } =
@@ -156,12 +143,35 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
     models.length,
     searching
   )
-  const use = (surface: AgentPickerSurface) => {
+  const handleUse = (surface: AgentPickerSurface) => {
     const current = getDraft()
-    return current ? props.onUse({ ...acceptAgentPickerArguments(entry, current), surface }) : false
+    return current && ready
+      ? props.onUse({ ...acceptAgentPickerArguments(entry, current), surface })
+      : false
   }
   // Enter opens the surface switched on under Open in.
   const enterSurface = offeredSurface(entry, draft.surface)
+  const { modelKeyHandlers, takeEnterPick } = useSetupModelKeyHandlers({
+    disabled: disabled || props.optionWriteInFlight,
+    installed,
+    searching,
+    choiceList,
+    hasChoices: choices.length > 0,
+    highlight,
+    onUse: () => handleUse(enterSurface)
+  })
+  const pickModel = (edit: AgentPickerEdit) => {
+    // A live write holds model picks; the rows stay enabled so a quick write does not flash.
+    if (props.optionWriteInFlight) {
+      return
+    }
+    const current = getDraft()
+    if (current && props.onPickModel) {
+      props.onPickModel(applyAgentPickerEdit(entry, current, edit), takeEnterPick())
+    } else {
+      editDraft(edit)
+    }
+  }
   const renderModelRow = (model: (typeof modelRows.rows)[number]) => {
     const current =
       !browsing && (model.unlisted || (currentModel === model.id && !modelInArguments))
@@ -196,13 +206,14 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
     />
   )
   const catalogBannerOutsideList = Boolean(isSwitcher && catalogMessage && !searching && hasModels)
-  const catalogStatus = !catalogMessage ? null : isSwitcher && catalogPending ? (
-    <AgentPickerModelSkeleton label={catalogMessage} />
-  ) : (
-    <AgentPickerCatalogStatus
-      {...{ entry, message: catalogMessage, retryable: state.catalogRetryable }}
-    />
-  )
+  const catalogStatus =
+    !catalogMessage || !ready ? null : isSwitcher && catalogPending ? (
+      <AgentPickerModelSkeleton label={catalogMessage} />
+    ) : (
+      <AgentPickerCatalogStatus
+        {...{ entry, message: catalogMessage, retryable: state.catalogRetryable }}
+      />
+    )
   return (
     <div
       className={`flex w-full flex-col ${frame === unframed ? 'min-h-0' : 'shrink-0'}`}
@@ -217,7 +228,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
           (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
         ) {
           event.preventDefault()
-          use(enterSurface)
+          handleUse(enterSurface)
         }
       }}
     >
@@ -229,53 +240,20 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
           filter={search ? undefined : agentLaunchSetupModelFilter}
           ref={modelList}
           {...highlight.command}
-          onPointerDownCapture={() => {
-            enterPick.current = false
-          }}
-          onKeyDownCapture={(event) => {
-            const enter = event.key === 'Enter' && !(event.target instanceof HTMLButtonElement)
-            enterPick.current = enter && !isImeOwnedKeyboardEvent(event)
-            if (
-              !disabled &&
-              !props.optionWriteInFlight &&
-              installed &&
-              !searching &&
-              !isImeOwnedKeyboardEvent(event) &&
-              enter &&
-              event.currentTarget.querySelector(
-                '[cmdk-item][data-selected="true"][data-current="true"]'
-              )
-            ) {
-              event.preventDefault()
-              event.stopPropagation()
-              use(enterSurface)
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowDown' && !searching && choices.length) {
-              const items = event.currentTarget.querySelectorAll(
-                '[cmdk-item]:not([data-disabled="true"])'
-              )
-              const selected = event.currentTarget.querySelector(
-                '[cmdk-item][data-selected="true"]'
-              )
-              if (!items.length || selected === [...items].at(-1)) {
-                event.preventDefault()
-                choiceList.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
-                return
-              }
-            }
-            highlight.onKeyDown(event)
-            if (event.key === 'Enter') {
-              event.stopPropagation()
-            }
-          }}
+          {...modelKeyHandlers}
         >
           {props.searchSlot ? (
             createPortal(searchInput, props.searchSlot)
           ) : (
             <div className={isSwitcher ? 'shrink-0' : 'shrink-0 px-2 pt-2 pb-1'}>{searchInput}</div>
           )}
+          {entry.agent === THIRD_PARTY_CODEX && !searching && props.onProviderChange ? (
+            <AgentCodexProviderSelect
+              entry={entry}
+              disabled={disabled || props.optionWriteInFlight}
+              onSelect={props.onProviderChange}
+            />
+          ) : null}
           {!installed && !searching ? (
             <AgentLaunchInstallPrompt entry={entry} />
           ) : (

@@ -159,6 +159,7 @@ export class PaneOwnedResume {
         record.origin === 'worktree-sleep' ||
         record.restoreOnTabOpenOnly ||
         record.agent !== reboot.agent ||
+        record.codexProviderId !== reboot.codexProviderId ||
         !agentProviderSessionsEqual(record.agent, record.providerSession, reboot.providerSession))
     ) {
       return { startup: undefined }
@@ -167,6 +168,9 @@ export class PaneOwnedResume {
       return { startup: undefined }
     }
     const sleep = record === stored ? record : null
+    if (tab.codexProviderId !== undefined && tab.codexProviderId !== record.codexProviderId) {
+      return wakeResolution({}, sleep, 'shell_other', reboot)
+    }
     const vetoed = stored ? {} : undefined
     // Records are unspent here; exclude aliases to prevent duplicate transcript writers.
     const records = this.host.getSession(worktreeId)?.sleepingAgentSessionsByPaneKey
@@ -176,6 +180,7 @@ export class PaneOwnedResume {
         other !== record &&
         !aliasSet.has(paneKey) &&
         other.agent === record.agent &&
+        other.codexProviderId === record.codexProviderId &&
         agentProviderSessionsEqual(record.agent, other.providerSession, record.providerSession)
     )
     // Claim before awaits so holder checks decide for this request.
@@ -242,7 +247,8 @@ export class PaneOwnedResume {
           row.providerSession !== undefined &&
           // Judge a hook-read record by the rows it was read from.
           (!fromHookRows || isPaneLocalHookRow(row, record.worktreeId)) &&
-          !agentProviderSessionsEqual(record.agent, row.providerSession, record.providerSession)
+          (row.codexProviderId !== record.codexProviderId ||
+            !agentProviderSessionsEqual(record.agent, row.providerSession, record.providerSession))
       )
     return (
       rowsNameAnother(this.host.getPaneRows(stablePaneKey)) ||

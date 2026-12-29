@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import type { BotOfferProviders } from '../../../../src/shared/bots/bot-offer-providers'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, View } from 'react-native'
 import { Shuffle } from 'lucide-react-native'
@@ -129,6 +131,7 @@ export function NewBotRunsOnRow(props: {
 /** Agent: the chosen agent, which opens the computer's choices; null when the computer has none. */
 export function NewBotAgentRow(props: {
   agent: BotAgent | null
+  provider?: string
   /** The computer hasn't said which agents it has yet: the row waits, as the desktop's picker does. */
   loading: boolean
   busy: boolean
@@ -141,7 +144,11 @@ export function NewBotAgentRow(props: {
     <ListRow
       title={t('bots.new.agent', 'Agent')}
       value={
-        props.loading ? undefined : agent ? botAgentLabel(agent) : t('bots.new.noAgent', 'None')
+        props.loading
+          ? undefined
+          : agent
+            ? [botAgentLabel(agent), props.provider].filter(Boolean).join(' · ')
+            : t('bots.new.noAgent', 'None')
       }
       {...(agent ? { valueIcon: <MobileAgentIcon agentId={agent} size={14} /> } : {})}
       accessory={
@@ -224,10 +231,52 @@ export function NewBotAgentSheet(props: {
   hostLabel: string
   agents: readonly BotAgent[]
   chosen: BotAgent
-  onPick: (agent: BotAgent) => void
+  providerChoices?: BotOfferProviders
+  codexProviderId?: string
+  onPick: (agent: BotAgent, codexProviderId?: string) => void
   onClose: () => void
 }) {
   const t = useMobileTranslation()
+  const [pickingProvider, setPickingProvider] = useState(false)
+  const providers = props.providerChoices?.providers ?? []
+  const close = () => {
+    setPickingProvider(false)
+    props.onClose()
+  }
+  if (pickingProvider) {
+    return (
+      <ActionSheetModal
+        visible={props.visible}
+        title={t('agents.codexProvider.title', 'Codex provider')}
+        message={
+          providers.length
+            ? props.hostLabel
+            : t(
+                'agents.codexProvider.manage',
+                'Manage Codex providers in Settings → Agents on this host’s desktop.'
+              )
+        }
+        onClose={close}
+        actions={[
+          {
+            label: t('agents.codexProvider.back', 'Back to agents'),
+            skipAutoClose: true,
+            onPress: () => setPickingProvider(false)
+          },
+          ...providers.map(({ id, name }) => ({
+            id,
+            label: name,
+            checked: id === props.codexProviderId,
+            status:
+              id === props.providerChoices?.defaultCodexProviderId
+                ? t('agents.codexProvider.default', 'Host default')
+                : undefined,
+            onPress: () => props.onPick(THIRD_PARTY_CODEX, id)
+          }))
+        ]}
+      />
+    )
+  }
   return (
     <ActionSheetModal
       visible={props.visible}
@@ -239,7 +288,9 @@ export function NewBotAgentSheet(props: {
         label: botAgentLabel(agent),
         renderIcon: () => <MobileAgentIcon agentId={agent} size={16} />,
         checked: agent === props.chosen,
-        onPress: () => props.onPick(agent)
+        skipAutoClose: agent === THIRD_PARTY_CODEX,
+        onPress: () =>
+          agent === THIRD_PARTY_CODEX ? setPickingProvider(true) : props.onPick(agent)
       }))}
     />
   )
@@ -328,7 +379,7 @@ export function keptAgent(
 ): BotAgent | undefined {
   const wanted = picked ?? seed?.agent
   const choices = answer?.agents
-  if (!wanted || !choices?.length) {
+  if (wanted === THIRD_PARTY_CODEX || !wanted || !choices?.length) {
     return wanted
   }
   return choices.includes(wanted) && (picked || !askedNotRunnable(seed, wanted, answer))
@@ -340,6 +391,7 @@ export type NewBotSeed = {
   proposal: BotProposal
   /** The card's asked-for agent, else the proposer's; absent when this build doesn't know it. */
   agent?: BotAgent
+  codexProviderId?: string
   /** The proposer, when its card asked for `agent`. */
   askedBy?: string
   fromOffer?: { botId: string; offerId: string }
@@ -378,4 +430,44 @@ export function NewBotAskedAgentNote(props: {
           )}
     </SettingsNote>
   )
+}
+
+export function useNewBotDestination(
+  seed: NewBotSeed | undefined,
+  answer: NewBotAgentChoices | null
+) {
+  const t = useMobileTranslation()
+  const choices = answer?.agents
+  // The owner's own pick; until then the seed's agent (`keptAgent`).
+  const [picked, setPicked] = useState<BotAgent | undefined>()
+  const [provider, setProvider] = useState(seed?.codexProviderId ?? seed?.proposal.codexProviderId)
+  // The kept agent moves to the computer's default (else by rank) when it lacks it, as does none
+  // kept; until it answers, the kept one shows.
+  const kept = keptAgent(picked, seed, answer)
+  const agent = kept ?? answer?.defaultAgent ?? choices?.[0] ?? 'claude'
+  const providerChoices = answer?.codexProviderChoices
+  const codexProviderId =
+    agent === THIRD_PARTY_CODEX ? (provider ?? providerChoices?.defaultCodexProviderId) : undefined
+  if (codexProviderId && !provider) {
+    setProvider(codexProviderId)
+  }
+  const selected = providerChoices?.providers.find((row) => row.id === codexProviderId)
+  const unavailable = agent === THIRD_PARTY_CODEX && (!selected || !choices?.includes(agent))
+  const providerLabel =
+    agent === THIRD_PARTY_CODEX
+      ? (selected?.name ?? codexProviderId ?? t('agents.codexProvider.choose', 'Choose a provider'))
+      : undefined
+  const pickAgent = (next: BotAgent, id?: string) => {
+    setPicked(next)
+    setProvider(id)
+  }
+  return {
+    picked,
+    agent,
+    codexProviderId,
+    providerLabel,
+    unavailable,
+    pickAgent,
+    resetProvider: () => setProvider(undefined)
+  }
 }

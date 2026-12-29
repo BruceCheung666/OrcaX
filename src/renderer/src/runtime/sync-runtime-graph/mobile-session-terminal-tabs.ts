@@ -129,6 +129,9 @@ export function buildMobileTerminalSurfaceTabs(
       ...(terminal.startupCwd ? { startupCwd: terminal.startupCwd } : {}),
       ...(inputs.terminalTheme ? { terminalTheme: inputs.terminalTheme } : {}),
       statusSuppressionTitle: agentStatusTitle,
+      ...(launchAgent === 'codex-third-party' && terminal.codexProviderId
+        ? { codexProviderId: terminal.codexProviderId }
+        : {}),
       ...(launchAgent ? { launchAgent } : {}),
       ...(publishedLaunchDraft
         ? {

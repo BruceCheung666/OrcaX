@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
 import { projectAgentLaunchInputViews } from '../../../agent-launch/choices/agent-launch-profile'
 import { reconcileAgentChoiceArgsDetailed } from '../../../agent-launch/choices/agent-choice-reconciliation'
 import type {
@@ -149,6 +150,9 @@ export function projectSelectedSourceControlActionLaunch(
   const views = selectedActionInputViews(recipe, agent, input.settings, 'settings' in input)
   const { agentArgs, ...optionViews } = views
   return {
+    ...(agent === THIRD_PARTY_CODEX && recipe.codexProviderId
+      ? { codexProviderId: recipe.codexProviderId }
+      : {}),
     commandInput: ('renderedPrompt' in input
       ? input.renderedPrompt
       : renderSourceControlActionCommandTemplate(recipe.commandInputTemplate ?? '{basePrompt}', {

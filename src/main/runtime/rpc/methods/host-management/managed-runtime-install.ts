@@ -6,10 +6,7 @@ import {
   ManagedRuntimeCancelParams
 } from '../../../../../shared/rpc-contract/host-management/managed-runtime-install-params'
 import { ACP_LAUNCH_SPECS, acpLaunchSpecFor } from '../../../../agent-acp/acp-launch-registry'
-import type { AcpLaunchSpec, ManagedCopySettings } from '../../../../acp/launch/acp-launch-contract'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import { managedRuntimeUpdatePolicy } from './managed-runtime-update-policy'
 import { findHostProgram, resolveAcpLaunchCommand } from '../../../../acp/launch/acp-launch-command'
 import { readWindowsDiscoveryPath } from '../../../../pty/environment/windows-app-path'
 import type { ManagedRuntimeProgram } from '../../../../../shared/agent-launch/installation/managed-runtime-install'
@@ -52,7 +49,7 @@ const revisionClocks = new Map<string, RevisionClock>()
 
 /** What Orca keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
 function installationPrograms(agent: string): ManagedRuntimeProgram[] {
-  const cli = isManagedAgentCli(agent)
+  const cli = isManagedAgentCli(agent) || agent === 'codex-third-party'
   const server = Boolean(acpLaunchSpecFor(agent)?.managedRuntime) || !cli
   return [...(server ? (['server'] as const) : []), ...(cli ? (['cli'] as const) : [])]
 }
@@ -62,6 +59,9 @@ function installationOf(
   program: ManagedRuntimeProgram,
   runtime: OrcaRuntimeService
 ): ManagedRuntimeInstallation {
+  if (agent === 'codex-third-party') {
+    return installationOf('codex', program, runtime)
+  }
   const key = `${program}:${agent}`
   const existing = installations.get(key)
   if (existing) {
@@ -77,6 +77,9 @@ function installationOf(
 }
 
 function revisionClockFor(agent: string): RevisionClock {
+  if (agent === 'codex-third-party') {
+    return revisionClockFor('codex')
+  }
   const clock = revisionClocks.get(agent) ?? createRevisionClock()
   revisionClocks.set(agent, clock)
   return clock
@@ -102,27 +105,6 @@ function noRuntimeError(agent: string): Error {
       ? `Orca no longer installs agy. Install it with: ${command}`
       : `Orca installs no runtime for ${agent}.`
   )
-}
-
-function managedRuntimeUpdatePolicy(
-  runtime: OrcaRuntimeService,
-  agent: TuiAgent,
-  spec?: AcpLaunchSpec
-) {
-  const allows = (
-    settings: ManagedCopySettings & Partial<Pick<GlobalSettings, 'disabledTuiAgents'>>
-  ): boolean =>
-    isTuiAgentEnabled(agent, settings.disabledTuiAgents) &&
-    spec?.managedRuntimeUpdatesAllowed?.(settings) !== false
-  return {
-    updatesEnabled: () => allows(runtime.parts.host.requireStore().getSettings()),
-    watchUpdatesEnabled: (onDisabled: () => void) =>
-      runtime.parts.host.requireStore().onSettingsChanged?.((_updates, settings) => {
-        if (!allows(settings)) {
-          onDisabled()
-        }
-      }) ?? (() => undefined)
-  }
 }
 
 function acpInstallation(
@@ -211,7 +193,13 @@ function agentCliInstallation(
     onRelease: (folder) => rememberManagedAgentRelease(agent, folder),
     ...managedRuntimeUpdatePolicy(runtime, agent),
     // No launch gate tracks these processes; stopping the agent's chats first is the closest fence.
-    fence: (work) => stopStructuredAgentChats(agent, managedRuntime.label).then(work),
+    fence: async (work) => {
+      await stopStructuredAgentChats(agent, managedRuntime.label)
+      if (agent === 'codex') {
+        await stopStructuredAgentChats('codex-third-party', managedRuntime.label)
+      }
+      return work()
+    },
     revisions
   })
 }
@@ -320,7 +308,7 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent }, ctx, emit) =>
-      streamManagedRuntimeInstall(agent, ctx, emit, {
+      streamManagedRuntimeInstall(agent, ctx, (state) => emit({ ...state, agent }), {
         selected: async () => selectedInstallation(agent, ctx.runtime),
         all: installationPrograms(agent).map((program) =>
           installationOf(agent, program, ctx.runtime)
@@ -339,7 +327,7 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     ): Promise<RpcResultByMethod['managedRuntime.install']> => {
       const installation = selectedInstallation(agent, runtime, program)
       installation.install()
-      return installation.status()
+      return { ...(await installation.status()), agent }
     }
   }),
   defineMethod({
@@ -373,7 +361,7 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
       }
       const installation = selectedInstallation(agent, runtime, program)
       installation.remove()
-      return installation.status()
+      return { ...(await installation.status()), agent }
     }
   })
 ] as const

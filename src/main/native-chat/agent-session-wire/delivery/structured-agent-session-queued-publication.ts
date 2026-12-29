@@ -153,8 +153,13 @@ function computePublishedQueuedMessages(
       ...(row.state === 'returned' ? { returnedReason: row.returnedReason } : {}),
       ...(returnedRejection ? { returnedRejection } : {}),
       ...(steers ? { steers: true as const } : {}),
-      ...(publishTargetAgent && row.targetSelection
-        ? { targetAgent: row.targetSelection.agent }
+      ...(row.targetSelection && (publishTargetAgent || row.targetSelection.codexProviderId)
+        ? {
+            targetAgent: row.targetSelection.agent,
+            ...(row.targetSelection.codexProviderId
+              ? { codexProviderId: row.targetSelection.codexProviderId }
+              : {})
+          }
         : {})
     })
   }
@@ -191,7 +196,10 @@ const batchMemos = new WeakMap<
 function publishBatchBlock(
   { list, rows }: ListMemo,
   paused: boolean,
-  record: Pick<AgentSessionRecord, 'provider' | 'providerSwitchedAtFence'> | null,
+  record: Pick<
+    AgentSessionRecord,
+    'provider' | 'codexProviderId' | 'providerSwitchedAtFence'
+  > | null,
   currentBlock: AgentSessionQueueBatchBlock | undefined
 ): AgentSessionQueuedMessage[] {
   const first = list[0]
@@ -201,7 +209,7 @@ function publishBatchBlock(
   const currentAgent = record?.provider
   const picksApply = isAgentSessionProviderSwitchReleased()
   const switchedAtFence = record?.providerSwitchedAtFence
-  const key = `${Number(paused)}:${currentAgent ?? ''}:${Number(picksApply)}:${switchedAtFence ?? ''}`
+  const key = `${Number(paused)}:${currentAgent ?? ''}:${record?.codexProviderId ?? ''}:${Number(picksApply)}:${switchedAtFence ?? ''}`
   const prior = batchMemos.get(list)
   const same = prior?.key === key
   let compatibility = prior?.compatibility
@@ -217,7 +225,8 @@ function publishBatchBlock(
       rows.filter((row) => shown.has(row.messageId)),
       currentAgent,
       picksApply,
-      switchedAtFence
+      switchedAtFence,
+      record?.codexProviderId
     ).block
   }
   const block = currentBlock ?? compatibility

@@ -38,6 +38,7 @@ import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/statu
 
 type LaunchAgentSessionContinuationArgs = {
   agent: TuiAgent
+  codexProviderId?: string
   prompt: string
   worktreeId: string
   groupId?: string | null
@@ -124,6 +125,7 @@ function resolveContinuationPromptDelivery(
 
 export async function launchAgentSessionContinuation({
   agent,
+  codexProviderId,
   prompt,
   worktreeId,
   groupId,
@@ -142,6 +144,7 @@ export async function launchAgentSessionContinuation({
   let deliveryUnconfirmed = false
   const delivery = {
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     worktreeId,
     ...(sessionOptions ? { sessionOptions: { ...sessionOptions } } : {}),
     ...(chatSessionOptions !== undefined ? { chatSessionOptions: { ...chatSessionOptions } } : {}),

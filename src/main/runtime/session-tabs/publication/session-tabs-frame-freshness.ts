@@ -41,6 +41,7 @@ export type SessionTabsFrameSliceContext = {
           conversationName?: string | null
           conversationNameSource?: string | null
           provider?: string
+          codexProviderId?: string
           forkedFrom?: { sessionId: string } | null
           location?: { workspaceId?: string; executionHostId?: string }
         }
@@ -51,6 +52,7 @@ export type SessionTabsFrameSliceContext = {
           conversationName?: string | null
           conversationNameSource?: string | null
           provider?: string
+          codexProviderId?: string
           forkedFrom?: { sessionId: string } | null
         }
       | null
@@ -218,6 +220,8 @@ export function computeSessionTabsFreshnessToken(
         resolved?.conversationName,
         resolved?.conversationNameSource,
         resolved?.provider,
+        record?.provider,
+        record?.codexProviderId,
         forkSourceId,
         source?.conversationName,
         source?.conversationNameSource,

@@ -101,6 +101,8 @@ export type TaskWorkspaceCreateRequest = {
   repoIdOverride?: string
   setupOverride?: Exclude<SetupDecision, 'inherit'>
   agentOverride?: WorkspaceAgentChoice
+  codexProviderId?: string
+  providerHostKey?: string
   workspaceNameOverride?: string
   noteOverride?: string
   baseBranchOverride?: string

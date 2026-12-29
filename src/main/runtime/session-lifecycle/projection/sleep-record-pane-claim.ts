@@ -13,7 +13,11 @@ import { track } from '../../../telemetry/client'
 export function isSavedResumeRefused(
   result: RuntimeTerminalCreate,
   expected:
-    | { launchAgent?: string; resumeProviderSession?: AgentProviderSessionMetadata }
+    | {
+        launchAgent?: string
+        codexProviderId?: string
+        resumeProviderSession?: AgentProviderSessionMetadata
+      }
     | undefined
 ): boolean {
   const decision = result.savedResumeDecision
@@ -22,6 +26,7 @@ export function isSavedResumeRefused(
     result.agentSessionDisposition !== 'adopted' &&
     decision !== undefined &&
     decision.agent === expected?.launchAgent &&
+    decision.codexProviderId === expected?.codexProviderId &&
     decision.verdict !== 'admitted' &&
     decision.verdict === result.agentResumeRefused &&
     agentProviderSessionsEqual(
@@ -48,6 +53,7 @@ function sameRecord(a: SleepingAgentSessionRecord, b: SleepingAgentSessionRecord
     a.state === b.state &&
     a.capturedAt === b.capturedAt &&
     a.agent === b.agent &&
+    a.codexProviderId === b.codexProviderId &&
     agentProviderSessionsEqual(a.agent, a.providerSession, b.providerSession)
   )
 }
@@ -122,6 +128,7 @@ export function trackPaneResume(
     throw new Error('reboot_resume_unavailable')
   }
   let sessionId: string | null = null
+  let codexProviderId: string | undefined
   function onPtyCreated(ptyId: string, result: RuntimeTerminalCreate): void {
     const fresh = !result.isReattach && result.agentSessionDisposition !== 'adopted'
     if (sleepWake && fresh) {
@@ -155,7 +162,11 @@ export function trackPaneResume(
     }
     // The start may have followed the conversation to the session it moved to, under a claim of its own.
     const started = (fresh && result.resumeProviderSession) || resume?.resumeProviderSession
-    if (started?.id === resume?.resumeProviderSession.id) {
+    codexProviderId = result.codexProviderId ?? result.launchConfig?.codexProviderId
+    if (
+      started?.id === resume?.resumeProviderSession.id &&
+      codexProviderId === resume?.codexProviderId
+    ) {
       claim.bind(ptyId)
     } else {
       claim.settleFailure(false)
@@ -168,6 +179,7 @@ export function trackPaneResume(
   return {
     claim,
     onPtyCreated: claim || sleepWake ? onPtyCreated : undefined,
-    sessionId: () => sessionId
+    sessionId: () => sessionId,
+    codexProviderId: () => codexProviderId
   }
 }

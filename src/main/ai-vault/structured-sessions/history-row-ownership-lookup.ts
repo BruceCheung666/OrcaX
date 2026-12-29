@@ -1,3 +1,7 @@
+import {
+  accountCodexProviderFields,
+  accountCodexProviderId
+} from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { ResumeInvocation } from './resume-invocations'
 import type { StructuredAgentId } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
@@ -35,7 +39,11 @@ export function rowConversationOwners(
     NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>['deps']['store'],
     'conversationsKeyedBy'
   >
-): (rowAgent: string, sessionId: string) => StructuredProviderSessionOwnership[] {
+): (
+  rowAgent: string,
+  sessionId: string,
+  codexProviderId?: string
+) => StructuredProviderSessionOwnership[] {
   // A long chain's links can fill a page, so each chat's active links are projected once.
   const projected = new Map<string, Map<string, StructuredProviderSessionOwnership[]>>()
   const activeOf = (view: AgentSessionConversationView) => {
@@ -46,18 +54,22 @@ export function rowConversationOwners(
     }
     return byKey
   }
-  return (rowAgent, sessionId) =>
+  return (rowAgent, sessionId, codexProviderId) =>
     historyRowOwners(rowAgent).flatMap((provider) => {
-      const key = ownershipKey({ provider, providerSessionId: sessionId })
+      const key = ownershipKey({ provider, providerSessionId: sessionId, codexProviderId })
       return store
         .conversationsKeyedBy(historyOwnershipKeys, key)
-        .flatMap((view) => activeOf(view).get(key) ?? pastOwnership(view, provider, sessionId))
+        .flatMap(
+          (view) =>
+            activeOf(view).get(key) ?? pastOwnership(view, provider, sessionId, codexProviderId)
+        )
     })
 }
 
 export function historyRowOwnershipLookup():
   | ((row: {
       agent: string
+      codexProviderId?: string
       sessionId: string
       filePath?: string
     }) => StructuredProviderSessionOwnership | null)
@@ -69,14 +81,19 @@ export function historyRowOwnershipLookup():
   const { store } = host.deps
   const ownersOf = rowConversationOwners(store)
   return (row) => {
+    if (row.agent === 'codex-third-party' && !row.codexProviderId) {
+      return null
+    }
     const journal = row.filePath ? splitOrcaJournalSessionPath(row.filePath) : null
     if (journal) {
       const view = store.getConversation(journal.orcaSessionId)
-      return view && view.location.executionHostId === LOCAL_EXECUTION_HOST_ID
+      return view &&
+        view.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
+        accountCodexProviderId(view.accountHome) === row.codexProviderId
         ? journalConversationOwnership(view, row.sessionId)
         : null
     }
-    const matched = bestOwnership(ownersOf(row.agent, row.sessionId))
+    const matched = bestOwnership(ownersOf(row.agent, row.sessionId, row.codexProviderId))
     if (matched || row.filePath) {
       return matched
     }
@@ -84,6 +101,7 @@ export function historyRowOwnershipLookup():
     const direct = store.getConversation(row.sessionId)
     return direct &&
       direct.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
+      accountCodexProviderId(direct.accountHome) === row.codexProviderId &&
       historyRowOwners(row.agent).includes(direct.provider)
       ? journalConversationOwnership(direct, row.sessionId)
       : null
@@ -145,6 +163,7 @@ function journalConversationOwnership(
     workspaceId: view.location.workspaceId,
     ...(view.launchDirectory ? { launchDirectory: view.launchDirectory } : {}),
     provider: view.provider,
+    ...accountCodexProviderFields(view.accountHome),
     providerSessionId,
     conversationName: view.conversationName,
     leaseNeverAcquired: view.leaseNeverAcquired,
@@ -160,7 +179,7 @@ function journalConversationOwnership(
 
 /** Whether a deleted chat held the row's conversation: Orca never lists or resumes it again. */
 export function historyRowOfDeletedChat():
-  | ((row: { agent: string; sessionId: string }) => boolean)
+  | ((row: { agent: string; sessionId: string; codexProviderId?: string }) => boolean)
   | null {
   // Absent on a store opened before any delete could be read.
   const deleted = getStructuredAgentSessionHost()?.deps.store.deletedChats
@@ -169,7 +188,11 @@ export function historyRowOfDeletedChat():
   }
   return (row) =>
     historyRowOwners(row.agent).some((provider) =>
-      deleted.hasConversation({ provider, providerSessionId: row.sessionId })
+      deleted.hasConversation({
+        provider,
+        providerSessionId: row.sessionId,
+        codexProviderId: row.codexProviderId
+      })
     )
 }
 
@@ -211,7 +234,12 @@ export function resumeCommandOwners(invocations: readonly ResumeInvocation[]) {
     return []
   }
   const [one] = invocations
-  if (invocations.length === 1 && one?.target && !one.history.resumeTargetMatches) {
+  if (
+    invocations.length === 1 &&
+    one?.target &&
+    one.provider !== 'codex-third-party' &&
+    !one.history.resumeTargetMatches
+  ) {
     const key = ownershipKey({ provider: one.provider, providerSessionId: one.target })
     return listStructuredProviderSessionOwnership(
       store.conversationsKeyedBy(activeOwnershipKeys, key.toLowerCase())

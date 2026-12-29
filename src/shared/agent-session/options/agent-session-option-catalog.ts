@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
 import { DSH_LAUNCH_OPTION_CATALOG } from './catalog-providers/agent-session-option-catalog-dsh'
 import {
   OPENCODE_LAUNCH_OPTION_CATALOG,
@@ -9,7 +10,8 @@ import type { AgentType } from '../../agent-status/contracts/agent-status-types'
 import { ANTIGRAVITY_SESSION_OPTION_CATALOG } from './catalog-providers/agent-session-option-catalog-antigravity'
 import {
   CLAUDE_SESSION_OPTION_CATALOG,
-  CODEX_SESSION_OPTION_CATALOG
+  CODEX_SESSION_OPTION_CATALOG,
+  THIRD_PARTY_CODEX_SESSION_OPTION_CATALOG
 } from './catalog-providers/agent-session-option-catalog-claude-codex'
 import {
   CURSOR_SESSION_OPTION_CATALOG,
@@ -41,7 +43,9 @@ const CATALOGS: AgentSessionOptionCatalogMap = {
 }
 
 export function getAgentSessionOptionCatalog(agent: AgentType): AgentSessionOptionCatalog | null {
-  return CATALOGS[optionCatalogAgent(agent)] ?? null
+  return agent === THIRD_PARTY_CODEX
+    ? THIRD_PARTY_CODEX_SESSION_OPTION_CATALOG
+    : (CATALOGS[optionCatalogAgent(agent)] ?? null)
 }
 
 export function findCatalogModel(

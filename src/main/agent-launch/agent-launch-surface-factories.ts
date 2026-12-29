@@ -29,6 +29,7 @@ export type AgentLaunchSurfaceFactory = {
   createStructuredSession(args: {
     worktreeId: string
     agent: StructuredAgentId
+    codexProviderId?: string
     chatOptions?: Readonly<Record<string, string>>
     options?: Readonly<Record<string, unknown>>
     /** Caller-minted ID; reject with AgentLaunchSessionAlreadyExistsError if taken. */
@@ -56,6 +57,7 @@ export type AgentLaunchSurfaceFactory = {
     paneKey?: string
     viewMode?: 'terminal' | 'chat'
     /** Account routing overrides merged over the agent environment. */
+    codexProviderId?: string
     accountEnv?: Readonly<Record<string, string>>
     /** Host-only: efforts this host's own listing offers this launch's model. */
     listedEfforts?: readonly string[]
@@ -72,6 +74,7 @@ export type AgentLaunchSurfaceFactory = {
   /** Paste into a live PTY; return false on failure without failing the running launch. */
   deliverTerminalPrompt?(args: {
     handle: string
+    codexProviderId?: string
     agent: TuiAgent
     /** False for a reused terminal; the surface still awaits the composer of a launch that is starting. */
     freshLaunch: boolean
@@ -123,6 +126,7 @@ export type AgentLaunchWorkspaceFactory = {
     paneKey?: string
     options?: Readonly<Record<string, unknown>>
     /** Account routing overrides merged over the startup agent environment. */
+    codexProviderId?: string
     accountEnv?: Readonly<Record<string, string>>
     /** Host-only: efforts this host's own listing offers this launch's model. */
     listedEfforts?: readonly string[]
@@ -192,6 +196,7 @@ export function terminalLaunchInputs(intent: AgentLaunchIntent) {
     ...(intent.cwd ? { cwd: intent.cwd } : {}),
     ...(intent.launchSource ? { launchSource: intent.launchSource } : {}),
     ...(intent.paneKey ? { paneKey: intent.paneKey } : {}),
+    ...(intent.codexProviderId ? { codexProviderId: intent.codexProviderId } : {}),
     ...(intent.accountEnv ? { accountEnv: intent.accountEnv } : {}),
     ...(intent.listedEfforts ? { listedEfforts: intent.listedEfforts } : {})
   }

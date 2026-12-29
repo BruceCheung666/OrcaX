@@ -1,3 +1,4 @@
+import { applyReattachedLaunchIdentity } from '../pane/launch-authority'
 import * as hooks from '../../../agent-hooks/installation/managed-agent-hook-status-report'
 import { takeReplacedPaneOwner, type PaneSpawnOperation } from '../pane/pane-spawn-operation'
 import { adoptedOutcome, type PtySpawnOutcome } from './spawn-outcome'
@@ -99,7 +100,8 @@ async function runTrackedPtySpawn<State extends PtySpawnOperationState>(
   const inherit = (adopted: Parameters<typeof adoptedOutcome>[0]) => {
     adapter.adoption?.().validateAttach?.(adopted.result.id)
     const outcome = adoptedOutcome(adopted)
-    Object.assign(
+    applyReattachedLaunchIdentity(
+      args,
       outcome.result,
       ctx.deps.runtime?.parts.launches.getTerminalLaunchResult(outcome.result.id)
     )
@@ -204,6 +206,10 @@ async function runTrackedPtySpawn<State extends PtySpawnOperationState>(
     // Runtime hidden P2 follows the awaited prompt-intent wrapper and never an exited result.
     if (outcome.kind !== 'registration-exited') {
       adapter.onCommitted?.()
+    }
+    if (outcome.kind === 'committed' && !ctx.result.isReattach) {
+      ctx.pluginMcp?.commit(ctx.result.id)
+      ctx.pluginMcp = undefined
     }
     return outcome
   }
@@ -310,6 +316,7 @@ async function runTrackedPtySpawn<State extends PtySpawnOperationState>(
     rejectPaneSpawnReservation(ctx.paneSpawnReservationKey, ctx.paneSpawnReservation, error)
     throw error
   } finally {
+    ctx.pluginMcp?.dispose()
     cancelRegistration(ctx)
     ctx.releaseWorktreeSpawn?.()
     ctx.finishTerminalInstall()

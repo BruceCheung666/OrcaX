@@ -111,6 +111,7 @@ export class PtyBackedSessionPublication {
       incarnationId: pty.incarnationId,
       title,
       ...(customTitle !== undefined ? { customTitle } : {}),
+      ...(pty.codexProviderId ? { codexProviderId: pty.codexProviderId } : {}),
       ...(pty.launchAgent ? { launchAgent: pty.launchAgent } : {}),
       ...(args.startupCwd ? { startupCwd: args.startupCwd } : {}),
       ...(viewMode ? { viewMode } : {}),

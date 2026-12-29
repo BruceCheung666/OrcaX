@@ -104,7 +104,8 @@ export function useAgentRowConversationNaming(agent: DashboardAgentRow): {
     agent.agentType,
     generatedTitlesEnabled,
     paneLiveTitle,
-    agent.entry.providerSession?.id
+    agent.entry.providerSession?.id,
+    agent.entry.codexProviderId
   )
   return { name, forked: false }
 }

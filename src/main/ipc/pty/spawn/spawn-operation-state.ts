@@ -12,6 +12,7 @@ import type { SessionOptionValue } from '../../../../shared/native-chat/input/na
 export type PtySpawnOperationState = Pick<
   RuntimePtySpawnState,
   | 'spawnOptions'
+  | 'pluginMcp'
   | 'applyTeamRules'
   | 'cwd'
   | 'provider'

@@ -274,6 +274,7 @@ async function projectWorkerListPageWithFilteredSnapshot(
       taskId: row.taskId,
       runId: row.runId,
       workerState: row.workerState,
+      ...(projection.codexProviderId ? { codexProviderId: projection.codexProviderId } : {}),
       dispatchStatus: row.dispatchStatus,
       agentTerminalHandle: row.agentTerminalHandle,
       terminalState: row.terminalState,

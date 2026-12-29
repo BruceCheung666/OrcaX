@@ -271,19 +271,20 @@ export function pruneMobileNativeChatTabDrafts(
   hostId: string,
   worktreeId: string,
   listedTabs: readonly MobileSessionTab[],
-  keptTabIds: readonly string[]
+  keptTabIds: readonly string[],
+  executionHost?: string
 ): void {
   const chats = listedTabs.filter((tab) => tab.type === 'agent-session')
   const retained = [
     ...listedTabs.map((tab) => tab.id),
     ...keptTabIds,
-    ...moveReopenedMobileNativeChatDrafts(hostId, worktreeId, chats)
+    ...moveReopenedMobileNativeChatDrafts(hostId, worktreeId, chats, executionHost)
   ]
   let changed = false
-  for (const scope of pruneMobileNativeChatTabInputs(hostId, worktreeId, retained)) {
+  for (const scope of pruneMobileNativeChatTabInputs(hostId, worktreeId, retained, executionHost)) {
     changed = retireTabText(scope) || changed
   }
-  retainSavedMobileNativeChatDrafts(hostId, worktreeId, retained)
+  retainSavedMobileNativeChatDrafts(hostId, worktreeId, retained, executionHost)
   if (changed) {
     notifyDrafts()
   }

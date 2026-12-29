@@ -14,6 +14,7 @@ import type { CreatedSession } from './created-session'
 /** The prompt a new agent starts with; the plan says whether its launch already carries it. */
 export type FirstPrompt = {
   agent: TuiAgent
+  codexProviderId?: string
   launch: FreshWorkspaceAgentLaunch
   plan: LaunchAgentStartupPromptPlan
   launchToken: string | undefined
@@ -24,7 +25,7 @@ export type StartedSession = CreatedSession & { firstPrompt: FirstPrompt | null 
 
 /** Types the prompt in when the launch could not carry it, then ends the launch notice. */
 export function deliverFirstPrompt(
-  { agent, launch, plan, launchToken }: FirstPrompt,
+  { agent, codexProviderId, launch, plan, launchToken }: FirstPrompt,
   created: CreatedSession,
   pane: {
     environmentId: string
@@ -50,6 +51,7 @@ export function deliverFirstPrompt(
     { outcome: { status: 'created' }, hostTabId: terminal.tabId },
     {
       agent,
+      codexProviderId,
       rendererTabId: tabId,
       ...hostedAgentPromptDelivery(plan, launch.prompt, launch.promptDelivery),
       launchPty: Promise.resolve(toRemoteRuntimePtyId(terminal.handle, environmentId)),

@@ -1,4 +1,5 @@
 import { selectedClaudeAccount } from '#shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import type { AgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
 import { useShallow } from '@/store/shallow'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
 
@@ -10,6 +11,8 @@ export function useAgentMenuSettingsSubscription(launchChoicesAreDesktop: boolea
       state.settings?.disabledTuiAgents,
       state.settings?.agentDefaultSurface,
       state.settings?.nativeChatProviders,
+      state.settings?.codexProviders,
+      state.settings?.defaultCodexProviderId,
       state.settings?.agentDefaultArgs,
       state.settings?.agentPermissionDefault,
       state.settings?.agentPermissionOverrides,
@@ -20,4 +23,16 @@ export function useAgentMenuSettingsSubscription(launchChoicesAreDesktop: boolea
       state.settings?.nativeChatPermissionMode
     ])
   )
+}
+
+export function agentMenuPreferences(
+  settings?: Partial<AgentLaunchPreferences> | null
+): AgentLaunchPreferences {
+  return {
+    defaultTuiAgent: settings?.defaultTuiAgent,
+    disabledTuiAgents: settings?.disabledTuiAgents,
+    agentLaunchChoices: settings?.agentLaunchChoices,
+    codexProviders: settings?.codexProviders,
+    defaultCodexProviderId: settings?.defaultCodexProviderId
+  }
 }

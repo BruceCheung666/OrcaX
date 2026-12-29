@@ -14,6 +14,7 @@ import {
 import { createIndexedDbNativeChatComposerDraftStorage } from './native-chat-composer-draft-indexeddb'
 import type { StructuredAgentSessionTargetSelection } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
+import { validSessionDestination } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { isStructuredAgentId } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { isNativeChatDocumentPickedSkill } from './native-chat-prompt-skill-offset'
 import { isPlainRecord } from '../../../../../shared/validation/plain-record'
@@ -32,6 +33,7 @@ export type NativeChatComposerTargetSelection = StructuredAgentSessionTargetSele
   readonly modelLabel?: string
   /** The chat's running agent when this pick was made; stale picks stop applying once the chat moves. */
   readonly pickedFromAgent?: string
+  readonly pickedFromCodexProviderId?: string
   readonly pickedOnHost?: ExecutionHostId
 }
 
@@ -225,7 +227,12 @@ function parseStringRecord(value: unknown): Record<string, string> | undefined {
 }
 
 function parseTargetSelection(value: unknown): NativeChatComposerTargetSelection | undefined {
-  if (!isPlainRecord(value) || !isStructuredAgentId(value.agent)) {
+  if (
+    !isPlainRecord(value) ||
+    !isStructuredAgentId(value.agent) ||
+    !validSessionDestination(value.agent, value.codexProviderId) ||
+    !validSessionDestination(value.pickedFromAgent, value.pickedFromCodexProviderId)
+  ) {
     return undefined
   }
   const options = parseStringRecord(value.options)
@@ -233,8 +240,22 @@ function parseTargetSelection(value: unknown): NativeChatComposerTargetSelection
     typeof value.pickedOnHost === 'string'
       ? parseExecutionHostId(value.pickedOnHost)?.id
       : undefined
+  if (
+    !pickedOnHost &&
+    (value.pickedOnHost !== undefined ||
+      value.codexProviderId !== undefined ||
+      value.pickedFromCodexProviderId !== undefined)
+  ) {
+    return undefined
+  }
   return {
     agent: value.agent,
+    ...(typeof value.codexProviderId === 'string'
+      ? { codexProviderId: value.codexProviderId }
+      : {}),
+    ...(typeof value.pickedFromCodexProviderId === 'string'
+      ? { pickedFromCodexProviderId: value.pickedFromCodexProviderId }
+      : {}),
     ...(options ? { options } : {}),
     ...(typeof value.permissionMode === 'string' ? { permissionMode: value.permissionMode } : {}),
     ...(typeof value.modelLabel === 'string' ? { modelLabel: value.modelLabel } : {}),

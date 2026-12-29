@@ -26,6 +26,7 @@ export function ensureWebRuntimeWorktreeTerminalAfterWake(
     runtimeEnvironmentId?: string | null
     startup?: WorktreeStartupPayload
     agent?: TuiAgent | null
+    codexProviderId?: string
     activate?: boolean
     /** The caller knows an unlisted workspace is empty: it just created it, or the host never answers. */
     unknownHostCountIsEmpty?: boolean
@@ -46,11 +47,17 @@ export function ensureWebRuntimeWorktreeTerminalAfterWake(
 
   const tabs = state.tabsByWorktree[worktreeId] ?? []
   const launchAgent = opts?.startup?.launchAgent ?? opts?.agent ?? undefined
+  const codexProviderId =
+    opts?.startup?.codexProviderId ??
+    opts?.startup?.launchConfig?.codexProviderId ??
+    opts?.startup?.freshAgentLaunch?.codexProviderId ??
+    opts?.codexProviderId
   if (
     launchAgent &&
     tabs.some(
       (tab) =>
         tab.launchAgent === launchAgent &&
+        tab.codexProviderId === codexProviderId &&
         (isWebTerminalSurfaceTabId(tab.id) || tabHasLivePty(state.ptyIdsByTabId, tab.id))
     )
   ) {
@@ -127,6 +134,7 @@ export function ensureWebRuntimeWorktreeTerminalAfterWake(
           ...startup.freshAgentLaunch,
           submitFollowup: true,
           agent: launchAgent,
+          ...(codexProviderId ? { codexProviderId } : {}),
           environmentId: runtimeEnvironmentId,
           worktreeId,
           activate: opts?.activate !== false,
@@ -136,6 +144,7 @@ export function ensureWebRuntimeWorktreeTerminalAfterWake(
           {
             worktreeId,
             environmentId: runtimeEnvironmentId,
+            ...(codexProviderId ? { codexProviderId } : {}),
             ...(startup
               ? {
                   command: startup.command,

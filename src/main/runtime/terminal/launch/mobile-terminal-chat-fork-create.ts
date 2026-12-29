@@ -231,6 +231,7 @@ export class MobileChatForkCreation {
           ...(pty.launchConfig ? { launchConfig: pty.launchConfig } : {}),
           ...(pty.launchToken ? { launchToken: pty.launchToken } : {}),
           ...(pty.launchAgent ? { launchAgent: pty.launchAgent } : {}),
+          ...(pty.codexProviderId ? { codexProviderId: pty.codexProviderId } : {}),
           viewMode: 'terminal',
           ...(targetGroupId ? { targetGroupId } : {}),
           ...(afterDesktopTabId ? { afterTabId: afterDesktopTabId } : {}),

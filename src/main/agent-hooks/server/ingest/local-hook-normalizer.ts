@@ -1,3 +1,4 @@
+import type { AgentStatusApplier } from './agent-status-applier'
 import type { HookListenerState } from '#shared/agent-hook-listener/listener-state'
 import { normalizeHookPayload } from '#shared/agent-hook-listener/normalization/normalize-hook-payload'
 import {
@@ -27,6 +28,7 @@ import type { OpenCodeSessionBindingLoop } from './opencode-session-binding-loop
 export class LocalHookNormalizer {
   constructor(
     private readonly parts: {
+      applier: Pick<AgentStatusApplier, 'bindCodexProvider'>
       rows: Pick<HookStatusRows, 'state'>
       run: Pick<HookServerRun, 'env'>
       paneGate: Pick<PaneStatusGate, 'decide'>
@@ -63,6 +65,7 @@ export class LocalHookNormalizer {
     if (source !== 'claude' || typeof body !== 'object' || body === null) {
       const event = normalizeHookPayload(state, source, body, env, {
         isReplay,
+        bindCodex: (incoming) => this.parts.applier.bindCodexProvider(incoming, 'hook'),
         admitOpenCodeTui: (identity) => {
           const disposition = this.parts.paneGate.decide(identity.paneKey, {
             ...identity,

@@ -258,6 +258,38 @@ describe('past conversations of a chat', () => {
     ])
   })
 
+  it('keeps past threads with the same id isolated after reopening and deleting a chat', async () => {
+    const thread = (codexProviderId: string) => ({
+      provider: 'codex-third-party',
+      nativeId: 'thread',
+      codexProviderId
+    })
+    await storeOf(
+      releasedChat('switched', 'claude', ['current'], {
+        pastConversations: [thread('alpha'), thread('beta')]
+      }),
+      releasedChat('retained', 'claude', ['other'], { pastConversations: [thread('beta')] })
+    )
+    const db = await restarted()
+    const row = (codexProviderId: string) => ({
+      agent: 'codex-third-party',
+      sessionId: 'thread',
+      codexProviderId
+    })
+    const owner = historyRowOwnershipLookup()!
+    expect(owner(row('alpha'))?.sessionId).toBe('switched')
+    expect(owner(row('beta'))?.sessionId).toBe('switched')
+    expect(owner(row('gamma'))).toBeNull()
+    expect(await deleteOrcaChat(deleteRuntime, 'switched')).toEqual({ outcome: 'deleted' })
+    expect(
+      db.deletedChats.hasConversation({ ...thread('alpha'), providerSessionId: 'thread' })
+    ).toBe(true)
+    expect(
+      db.deletedChats.hasConversation({ ...thread('beta'), providerSessionId: 'thread' })
+    ).toBe(false)
+    expect(historyRowOwnershipLookup()!(row('beta'))?.sessionId).toBe('retained')
+  })
+
   it('opens every chat when its saved links are damaged, duplicated or missing', async () => {
     await seedTestAgentSessionRecordStore(dir, {
       records: [releasedChat('chat-dup', 'claude', ['c-new'])]

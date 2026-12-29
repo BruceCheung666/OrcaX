@@ -1,11 +1,14 @@
+import {
+  botHomeSwitchKey,
+  sameBotDestination,
+  type BotAgentSetup
+} from '#shared/bots/settings/bot-agent-setup'
 // Propagate updated bot launch settings to the bot's existing home-workspace chats and group seats.
-import type { Bot } from '../../../shared/bot-types'
 import {
   isExternalStagedTarget,
   type AgentSessionChangeOrigin
 } from '../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { isBotGroupMemberSession } from '../../../shared/bots/groups/bot-group'
-import { botHomeSwitchKey } from '#shared/bots/settings/bot-agent-setup'
 import { botHomes } from '../../../shared/bots/chats/bot-home-of'
 import { botLaunchSeedOptions } from '../../../shared/bots/chats/bot-launch'
 import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
@@ -72,15 +75,18 @@ async function syncGroupSeats(
   runtime: OrcaRuntimeService,
   host: StructuredAgentSessionHost,
   botId: string,
-  committed: Pick<Bot, 'agent' | 'launch'>,
-  previousSetup: Pick<Bot, 'agent' | 'launch'> | undefined,
+  committed: BotAgentSetup,
+  previousSetup: BotAgentSetup | undefined,
   changedBy: AgentSessionChangeOrigin | undefined
 ): Promise<void> {
   const next = botLaunchSeedOptions(committed.launch)
   const previous = botLaunchSeedOptions(previousSetup?.launch)
   // A seat of this agent missed the saves made while the bot was on another one.
   const editedKeys = STRUCTURED_LAUNCH_SEED_OPTION_IDS.filter(
-    (key) => previousSetup?.agent !== committed.agent || previous?.[key] !== next?.[key]
+    (key) =>
+      !previousSetup ||
+      !sameBotDestination(previousSetup, committed) ||
+      previous?.[key] !== next?.[key]
   )
   if (editedKeys.length === 0) {
     return
@@ -94,6 +100,7 @@ async function syncGroupSeats(
   for (let i = 0; i < seatIds.length; i += SEAT_BATCH) {
     await host.mutations.applyLaunchOptionsBatch(seatIds.slice(i, i + SEAT_BATCH), {
       provider: committed.agent,
+      codexProviderId: committed.codexProviderId,
       options,
       editedKeys,
       ...(changedBy ? { changedBy } : {})
@@ -102,7 +109,7 @@ async function syncGroupSeats(
   const bot = runtime.parts.bots.records.list().find((entry) => entry.id === botId)
   // A paused bot's queued post would fail for good if its queue looked now.
   if (
-    previousSetup?.agent === committed.agent ||
+    (previousSetup && sameBotDestination(previousSetup, committed)) ||
     bot?.paused ||
     !runtime.parts.bots.records.enabled()
   ) {
@@ -119,8 +126,8 @@ async function syncGroupSeats(
 export function syncBotLaunchOptions(
   runtime: OrcaRuntimeService,
   botId: string,
-  committed: Pick<Bot, 'agent' | 'launch'>,
-  previousSetup?: Pick<Bot, 'agent' | 'launch'>,
+  committed: BotAgentSetup,
+  previousSetup?: BotAgentSetup,
   changedBy?: AgentSessionChangeOrigin
 ): Promise<BotLaunchSyncStatus> {
   return runKeyedSerializedOperation(launchSyncQueues, botId, async () => {
@@ -130,13 +137,13 @@ export function syncBotLaunchOptions(
         return 'host_unavailable'
       }
       const bot = runtime.parts.bots.records.list().find((entry) => entry.id === botId)
-      if (!bot || bot.agent !== committed.agent) {
+      if (!bot || !sameBotDestination(bot, committed)) {
         return 'superseded'
       }
       const settings = runtime.parts.host.requireStore().getSettings()
       const options = botEffectiveLaunchOptions(settings, committed)
       const previousOptions =
-        previousSetup?.agent === bot.agent
+        previousSetup && sameBotDestination(previousSetup, bot)
           ? botEffectiveLaunchOptions(settings, previousSetup)
           : undefined
       const rootOf = botHomeRootOf(host)
@@ -163,7 +170,7 @@ export function syncBotLaunchOptions(
         if (ownerHomeRoot !== null && root === ownerHomeRoot) {
           ownerHomeIds.add(sessionId)
         }
-        if (record.provider !== bot.agent) {
+        if (record.provider !== bot.agent || record.codexProviderId !== bot.codexProviderId) {
           continue
         }
         candidates.push({ sessionId, root })
@@ -175,6 +182,9 @@ export function syncBotLaunchOptions(
       const stageTargets = [...ownerHomeIds].flatMap<LaunchOptionsStageTarget>((sessionId) => {
         const rec = skip(sessionId) ? null : store.getRecord(sessionId)
         if (!rec) {
+          return []
+        }
+        if (rec.provider === 'codex-third-party' || bot.agent === 'codex-third-party') {
           return []
         }
         const expectedHomeKey = rec.confirmedHomeKey
@@ -203,6 +213,7 @@ export function syncBotLaunchOptions(
         .map((c) => c.sessionId)
       await host.mutations.applyLaunchOptionsBatch(targetIds, {
         provider: bot.agent,
+        codexProviderId: bot.codexProviderId,
         options,
         ...(previousOptions ? { previousOptions } : {}),
         ...(changedBy ? { changedBy } : {}),

@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
 import { structuredLaunchRequestedOptions } from '../../../native-chat/input/session-options/native-chat-session-option-defaults'
 import {
   commitStructuredAgentSessionOption,
@@ -171,7 +172,7 @@ export function structuredAgentSessionShownSnapshot(
       ? declaration
       : // Cursor lists each model's own default, which a saved list keeps without the declaration.
         (view.record.agent === 'cursor' ||
-            (view.record.agent === 'codex' && view.verifiedModelIds?.includes(model))) &&
+            (isCodexAgent(view.record.agent) && view.verifiedModelIds?.includes(model))) &&
           effort?.type === 'select' &&
           effort.defaultIsCliDefault
         ? effort.defaultValue
@@ -222,7 +223,7 @@ function modelOptionView(
   if (unconfirmedSeed) {
     let initial = seed
     if (
-      remembersInteractiveChatPicks(state.record.agent) &&
+      (remembersInteractiveChatPicks(state.record.agent) || isCodexAgent(state.record.agent)) &&
       seed.model &&
       held.model &&
       held.model !== seed.model

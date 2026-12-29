@@ -16,6 +16,12 @@ const OPENCODE_FORMS: readonly FullAccessForm[] = [
   ['--dangerously-skip-permissions']
 ]
 
+const CODEX_FORMS: readonly FullAccessForm[] = [
+  ['--yolo'],
+  ['-s', 'danger-full-access'],
+  ['--sandbox', 'danger-full-access']
+]
+
 // Other spellings of each agent's bypass, beside the one Orca itself passes.
 export const EXTRA_FULL_ACCESS_FORMS: Partial<Record<TuiAgent, readonly FullAccessForm[]>> = {
   claude: CLAUDE_FORMS,
@@ -27,7 +33,8 @@ export const EXTRA_FULL_ACCESS_FORMS: Partial<Record<TuiAgent, readonly FullAcce
   opencode: OPENCODE_FORMS,
   opencode2: OPENCODE_FORMS,
   kilo: [['--dangerously-skip-permissions']],
-  codex: [['--yolo'], ['-s', 'danger-full-access'], ['--sandbox', 'danger-full-access']],
+  codex: CODEX_FORMS,
+  'codex-third-party': CODEX_FORMS,
   grok: [['--always-approve'], ['--yolo'], ['--dangerously-skip-permissions']],
   gemini: [['-y'], ['--approval-mode', 'yolo']],
   'qwen-code': [['--yolo'], ['-y']],

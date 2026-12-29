@@ -14,6 +14,7 @@ import {
   isAgentSessionProviderHandleField,
   isStructuredAgentId
 } from '../provider-handles/agent-session-provider-handle-encoding'
+import { validSessionDestination } from '../provider-switch/agent-session-provider-switch'
 import { isAgentSessionLastTurn } from './agent-session-last-turn'
 import type { AgentSessionDeathEvidence } from '../leases/agent-session-death-evidence'
 import type { AgentSessionBotContextKeys, AgentSessionRecord } from '../agent-session-record'
@@ -82,6 +83,10 @@ export const isAgentSessionPastConversation = (
   value !== null &&
   'provider' in value &&
   isStructuredAgentId(value.provider) &&
+  validSessionDestination(
+    value.provider,
+    'codexProviderId' in value ? value.codexProviderId : undefined
+  ) &&
   'nativeId' in value &&
   isAgentSessionProviderHandleField(value.nativeId)
 

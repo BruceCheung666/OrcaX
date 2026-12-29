@@ -17,6 +17,8 @@ import type { GlobalSettings } from '../../../../../../shared/settings/global-se
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 
 type NormalizedSourceControlActionRecipe = {
+  codexProviderId?: string
+  codexProviderHostKey?: string
   agentId: SourceControlActionRecipe['agentId'] | null
   commandInputTemplate: string
   agentArgs: string | undefined
@@ -26,6 +28,8 @@ type NormalizedSourceControlActionRecipe = {
 }
 
 type PersistedSourceControlActionRecipe = {
+  codexProviderId?: string
+  codexProviderHostKey?: string
   agentId?: SourceControlActionRecipe['agentId']
   commandInputTemplate?: string | null
   agentArgs?: string | null
@@ -51,6 +55,9 @@ function normalizeSourceControlActionRecipeForComparison(
   }).resolvedChoiceSources
   return {
     agentId: recipe?.agentId ?? null,
+    codexProviderId: recipe?.codexProviderId,
+    codexProviderHostKey:
+      recipe?.codexProviderHostKey === 'local' ? undefined : recipe?.codexProviderHostKey,
     commandInputTemplate:
       typeof recipe?.commandInputTemplate === 'string'
         ? recipe.commandInputTemplate.trim()
@@ -79,6 +86,8 @@ function sourceControlActionRecipesMatch(
 ): boolean {
   return (
     left.agentId === right.agentId &&
+    left.codexProviderId === right.codexProviderId &&
+    left.codexProviderHostKey === right.codexProviderHostKey &&
     left.commandInputTemplate === right.commandInputTemplate &&
     left.agentArgs === right.agentArgs &&
     left.launchPreferences === right.launchPreferences &&
@@ -138,7 +147,12 @@ export function sourceControlActionRecipeMatchesTarget(input: {
   if (!savedRecipe) {
     return false
   }
-  const current = normalizeSourceControlActionRecipeForComparison(input.actionId, input.recipe)
+  const current = normalizeSourceControlActionRecipeForComparison(
+    input.actionId,
+    input.target.type === 'repo'
+      ? { ...input.recipe, codexProviderHostKey: undefined }
+      : input.recipe
+  )
   const saved = normalizeSourceControlActionRecipeForComparison(
     input.actionId,
     input.target.type === 'repo' ? resolveSourceControlActionRecipe(input) : savedRecipe

@@ -1,7 +1,10 @@
+import { assertKnownExtraAgentArgs } from './automation-draft-validation'
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../src/shared/agent-accounts/codex/codex-providers'
+import { providerUnavailableMessage } from '../agents/mobile-codex-providers'
 import { automationCreateLaunchFields, type UpdateFields } from './automation-draft-launch'
-import { translate } from '../i18n/mobile-i18n'
+export { validateAutomationDraft } from './automation-draft-validation'
 import { isTuiAgent } from '../../../src/shared/agent-launch/catalog/tui-agent-config'
-import { assertAutomationExtraAgentArgs } from '../../../src/shared/automations/launch/automation-extra-agent-args-record'
 import type { RpcSendParams } from '../../../src/shared/rpc-contract/rpc-send-params'
 import type { MobileAutomation } from './automation-reply-schema'
 import type { AutomationTargets } from './automation-target-inventory'
@@ -13,9 +16,6 @@ import {
   automationSetupKey,
   workspaceMatchesSetup
 } from './automation-target-inventory'
-import { acceptsAutomationDraftSchedule } from '../../../src/shared/automations/scheduling/automation-schedule-input-gate'
-import { isValidAutomationSchedule } from '../../../src/shared/automations/scheduling/automation-schedule-parsing'
-import { MAX_AUTOMATION_PRECHECK_TIMEOUT_SECONDS } from '../../../src/shared/automations/launch/automation-precheck'
 
 export type AutomationDraft = {
   targetEdited?: boolean
@@ -23,6 +23,7 @@ export type AutomationDraft = {
   name: string
   prompt: string
   agentId: MobileAutomation['agentId'] | null
+  codexProviderId?: string
   surface?: MobileAutomation['surface']
   setupId: string
   workspaceId: string
@@ -45,6 +46,7 @@ export function newAutomationDraft(current?: MobileAutomation): AutomationDraft 
     name: current?.name ?? '',
     prompt: current?.prompt ?? '',
     agentId: current?.agentId ?? null,
+    codexProviderId: current?.codexProviderId,
     surface: current?.surface,
     setupId: current?.runContext
       ? automationSetupKey({ ...current.runContext, id: current.runContext.projectHostSetupId })
@@ -79,108 +81,13 @@ export function automationDraftChanged(original: AutomationDraft, draft: Automat
   return automationDraftEdits(original, draft) !== null
 }
 
-// The host checks arguments for an agent or surface this build doesn't know.
-function assertKnownExtraAgentArgs(draft: AutomationDraft): void {
-  const { agentId, surface } = draft
-  if (
-    isTuiAgent(agentId) &&
-    (surface === undefined || surface === 'chat' || surface === 'terminal')
-  ) {
-    assertAutomationExtraAgentArgs({ ...draft, agentId, surface })
-  }
-}
-
-export function validateAutomationDraft(
-  draft: AutomationDraft,
-  step: number,
-  saved?: MobileAutomation
-): string | null {
-  if (!draft.name.trim() || !draft.prompt.trim() || !draft.agentId) {
-    return translate(
-      'automations.mobile.addANameInstructionsAndAnAgent',
-      'Add a name, instructions and an agent.'
-    )
-  }
-  if (draft.workspaceMode === 'existing' && !draft.workspaceId) {
-    return translate(
-      'automations.mobile.chooseAnExistingWorkspace',
-      'Choose an existing workspace.'
-    )
-  }
-  if (
-    !saved ||
-    draft.agentId !== saved.agentId ||
-    draft.extraAgentArgs !== (saved.extraAgentArgs ?? '') ||
-    draft.reuseSession !== (saved.reuseSession ?? false)
-  ) {
-    try {
-      assertKnownExtraAgentArgs(draft)
-    } catch (failure) {
-      return failure instanceof Error
-        ? failure.message
-        : translate(
-            'automations.mobile.checkTheExtraAgentArguments',
-            'Check the extra agent arguments.'
-          )
-    }
-  }
-  if (step < 2) {
-    return null
-  }
-  if (
-    !acceptsAutomationDraftSchedule({
-      customSchedule: draft.rrule,
-      savedRrule: saved?.rrule ?? null,
-      validate: isValidAutomationSchedule
-    })
-  ) {
-    return translate(
-      'automations.mobile.enterAValidCronOrRRULESchedule',
-      'Enter a valid cron or RRULE schedule.'
-    )
-  }
-  if (draft.timezone !== saved?.timezone) {
-    try {
-      new Intl.DateTimeFormat('en', { timeZone: draft.timezone }).format()
-    } catch {
-      return translate(
-        'automations.mobile.enterAValidTimeZoneSuchAsAmericaLosAngeles',
-        'Enter a valid time zone, such as America/Los_Angeles.'
-      )
-    }
-  }
-  if (
-    draft.grace !== String(saved?.missedRunGraceMinutes) &&
-    (!draft.grace.trim() || !Number.isInteger(Number(draft.grace)) || Number(draft.grace) < 0)
-  ) {
-    return translate(
-      'automations.mobile.missedRunGraceMustBeZeroOrAPositiveNumberOfMinutes',
-      'Missed-run grace must be zero or a positive number of minutes.'
-    )
-  }
-  if (
-    (draft.precheckCommand !== (saved?.precheck?.command ?? '') ||
-      draft.precheckTimeout !== String(saved?.precheck?.timeoutSeconds ?? 60)) &&
-    draft.precheckCommand.trim() &&
-    (!Number.isInteger(Number(draft.precheckTimeout)) ||
-      Number(draft.precheckTimeout) < 1 ||
-      Number(draft.precheckTimeout) > MAX_AUTOMATION_PRECHECK_TIMEOUT_SECONDS)
-  ) {
-    return translate(
-      'automations.mobile.precheckTimeoutRange',
-      'Precheck timeout must be between 1 and {{maximum}} seconds.',
-      { maximum: MAX_AUTOMATION_PRECHECK_TIMEOUT_SECONDS }
-    )
-  }
-  return null
-}
-
 function editableFields(draft: AutomationDraft): UpdateFields {
   return {
     name: draft.name.trim(),
     prompt: draft.prompt,
     // A saved agent this build doesn't know is never written back.
     ...(isTuiAgent(draft.agentId) ? { agentId: draft.agentId } : {}),
+    ...(draft.agentId === THIRD_PARTY_CODEX ? { codexProviderId: draft.codexProviderId } : {}),
     rrule: draft.rrule,
     timezone: draft.timezone,
     baseBranch: draft.baseBranch || null,
@@ -223,6 +130,20 @@ export function automationDraftPatch(
       Object.assign(patch, { [key]: fields[key] })
     }
   }
+  if (draft.agentId === THIRD_PARTY_CODEX) {
+    if (!isCodexProviderId(draft.codexProviderId)) {
+      throw new Error(providerUnavailableMessage())
+    }
+    if (
+      draft.targetEdited ||
+      draft.setupId !== original.setupId ||
+      patch.agentId ||
+      draft.codexProviderId !== original.codexProviderId
+    ) {
+      patch.agentId = draft.agentId
+    }
+    patch.codexProviderId = draft.codexProviderId
+  }
   return patch.timezone === undefined ? patch : { ...patch, timezoneExplicit: true }
 }
 
@@ -234,7 +155,11 @@ type AutomationTarget = Pick<
 // Retargeting a saved automation keeps its agent, which may be one this build doesn't know.
 function automationTarget(draft: AutomationDraft, targets: AutomationTargets): AutomationTarget {
   const setup = targets.setups.find((entry) => automationSetupKey(entry) === draft.setupId)
-  if (!setup || !draft.agentId) {
+  if (
+    !setup ||
+    !draft.agentId ||
+    (draft.agentId === THIRD_PARTY_CODEX && !isCodexProviderId(draft.codexProviderId))
+  ) {
     throw new AutomationDraftValidationError('project')
   }
   assertKnownExtraAgentArgs(draft)

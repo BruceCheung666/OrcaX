@@ -34,6 +34,7 @@ export type ExactWorkerProviderSession = {
   /** Attested distro for a local PTY whose hook session arrived over WSL. */
   wslDistro?: string
   agent: AgentType
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   /** The recipe Orca launched this worker's agent with; a reopen replays it. */
   launchConfig?: SleepingAgentLaunchConfig
@@ -52,6 +53,7 @@ export type OrchestrationWorkerReadTranscriptResult = {
   source: 'transcript'
   sourceIdentity: string
   provider: AgentType
+  codexProviderId?: string
   transcript: OrchestrationWorkerTranscriptPage
   cursor: string
   status: {
@@ -73,6 +75,7 @@ export type OrchestrationWorkerReadTranscriptResult = {
 export type OrchestrationWorkerReadTerminalResult = {
   dispatchId: string
   source: 'terminal'
+  codexProviderId?: string
   sourceIdentity: string
   terminal: RuntimeTerminalRead
   cursor: string | null

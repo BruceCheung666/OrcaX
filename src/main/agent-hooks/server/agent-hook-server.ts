@@ -96,6 +96,10 @@ export class AgentHookServer {
     this.parts.rowFiling.setResolver(resolve)
   }
 
+  setCodexProviderLookup(lookup: ((paneKey: string) => string | undefined) | undefined): void {
+    this.parts.applier.setCodexProviderLookup(lookup)
+  }
+
   setClaudePermissionHolds(holds: ClaudePermissionHolds | null): void {
     this.parts.claudePermissionHooks.set(holds)
   }

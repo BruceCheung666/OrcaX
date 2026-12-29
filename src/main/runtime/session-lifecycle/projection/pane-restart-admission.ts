@@ -15,6 +15,7 @@ import type { RuntimeTerminalViewSubscribers } from '../../terminal/view/runtime
 import type { AgentPaneRestartResult } from './restart-agent-pane-types'
 import type { AgentSessionResumeClaims } from './agent-session-resume-claims'
 import type { PaneRestartCommands } from './pane-restart-commands'
+import { resolvePaneRestartDestination } from './restart-agent-pane-session'
 import type { ProviderSessionHolders } from './provider-session-holders'
 import { indexedPaneBinding } from './stored-pane-binding'
 
@@ -133,7 +134,11 @@ export class PaneRestartAdmission {
     }
     const { tabId, leafId } = pane
     const { worktreeId } = pty
-    const resumed = { agent, providerSession: session }
+    const destination = resolvePaneRestartDestination(pty, { agent })
+    if (!destination) {
+      return 'no_resume_command'
+    }
+    const resumed = { ...destination, providerSession: session }
     const refusal = () => {
       const live = this.host.terminals.get(pty.ptyId)
       const recorded = this.host.terminals.paneOf(live)

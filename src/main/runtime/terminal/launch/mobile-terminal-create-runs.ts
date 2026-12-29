@@ -128,7 +128,8 @@ export class MobileTerminalCreateRuns {
       })
     }
     const windowId = windowOwns(list) ? this.host.getAvailableWindowId() : null
-    if (windowId === null) {
+    // Only the host may bind provider credentials.
+    if (windowId === null || startupCommand.launchAgent === 'codex-third-party') {
       return await this.parts.ownedTerminals.create(list, opts.activate !== false, afterTabId, {
         wslUserAct: true,
         command: startupCommand.command,
@@ -138,6 +139,10 @@ export class MobileTerminalCreateRuns {
         envToDelete: startupCommand.envToDelete,
         startupCommandDelivery: startupCommand.startupCommandDelivery,
         launchAgent: startupCommand.launchAgent,
+        codexProviderId: startupCommand.codexProviderId,
+        ...(startupCommand.codexProviderId
+          ? { resumeProviderSession: opts.resumeProviderSession, launchToken: opts.launchToken }
+          : {}),
         ...(opts.trustWorktreeId ? { trustWorktreeId: opts.trustWorktreeId } : {}),
         viewMode: opts.viewMode,
         targetGroupId: opts.targetGroupId,
@@ -183,6 +188,9 @@ export class MobileTerminalCreateRuns {
           ...(startupCommand.env ? { env: startupCommand.env } : {}),
           ...(startupCommand.envToDelete ? { envToDelete: startupCommand.envToDelete } : {}),
           ...(startupCommand.launchConfig ? { launchConfig: startupCommand.launchConfig } : {}),
+          ...(startupCommand.codexProviderId
+            ? { codexProviderId: startupCommand.codexProviderId }
+            : {}),
           ...(startupCommand.launchAgent ? { launchAgent: startupCommand.launchAgent } : {}),
           ...(startupCommand.sessionOptions
             ? { sessionOptions: startupCommand.sessionOptions }
@@ -260,6 +268,7 @@ export class MobileTerminalCreateRuns {
             startupCommandDelivery: startupCommand.startupCommandDelivery,
             identity: { tabId: pendingSurface.tab.parentTabId, leafId: pendingSurface.tab.leafId },
             launchAgent: startupCommand.launchAgent,
+            codexProviderId: startupCommand.codexProviderId,
             ...(opts.trustWorktreeId ? { trustWorktreeId: opts.trustWorktreeId } : {}),
             viewMode: opts.viewMode,
             targetGroupId: opts.targetGroupId,

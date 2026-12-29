@@ -32,7 +32,10 @@ import type { RuntimeMobileSessionTerminalTab } from '#shared/remote-runtime/ses
 
 const OWNED_MOBILE_DISPATCH_RECIPE_TTL_MS = 15 * 60_000
 
-type DispatchRecipe = Pick<OwnedMobileTerminalCreateOptions, 'launchConfig' | 'launchAgent'> & {
+type DispatchRecipe = Pick<
+  OwnedMobileTerminalCreateOptions,
+  'launchConfig' | 'launchAgent' | 'codexProviderId'
+> & {
   connectionId: string | null
   recordedAt: number
 }
@@ -96,6 +99,7 @@ export class OwnedMobileTerminals {
               ...(launch.launchConfig
                 ? { launchConfig: copyLaunchConfig(launch.launchConfig) }
                 : {}),
+              ...(launch.codexProviderId ? { codexProviderId: launch.codexProviderId } : {}),
               ...(launch.launchAgent ? { launchAgent: launch.launchAgent } : {})
             })
           }
@@ -115,6 +119,7 @@ export class OwnedMobileTerminals {
         ...(opts.spawnIntent ? { spawnIntent: opts.spawnIntent } : {}),
         ...(opts.wslUserAct ? { wslUserAct: true } : {}),
         ...(opts.resumeOrigin ? { resumeOrigin: opts.resumeOrigin } : {}),
+        ...(opts.codexProviderId !== undefined ? { codexProviderId: opts.codexProviderId } : {}),
         ...(opts.launchAgent ? { launchAgent: opts.launchAgent } : {}),
         ...(opts.trustWorktreeId ? { trustWorktreeId: opts.trustWorktreeId } : {}),
         ...(opts.launchRuntime ? { launchRuntime: opts.launchRuntime } : {}),
@@ -158,6 +163,13 @@ export class OwnedMobileTerminals {
     if (!livePty) {
       throw new Error('terminal_handle_stale')
     }
+    if (
+      (opts.codexProviderId ?? opts.launchConfig?.codexProviderId) !==
+        livePty.pty.codexProviderId &&
+      (opts.launchAgent || opts.command || opts.codexProviderId)
+    ) {
+      throw new Error('terminal_create_identity_conflict')
+    }
     if (opts.createMutation) {
       if (
         livePty.pty.launchAgent &&
@@ -171,6 +183,7 @@ export class OwnedMobileTerminals {
       const recipe =
         dispatchedRecipe &&
         dispatchedRecipe.connectionId === (workspace.connectionId ?? null) &&
+        dispatchedRecipe.codexProviderId === livePty.pty.codexProviderId &&
         (!livePty.pty.launchAgent || livePty.pty.launchAgent === dispatchedRecipe.launchAgent)
           ? dispatchedRecipe
           : null
@@ -241,6 +254,7 @@ export class OwnedMobileTerminals {
       ...((terminal.savedStartupCwd ?? cwd) && (terminal.savedStartupCwd ?? cwd) !== workspace.path
         ? { startupCwd: terminal.savedStartupCwd ?? cwd }
         : {}),
+      ...(livePty.pty.codexProviderId ? { codexProviderId: livePty.pty.codexProviderId } : {}),
       ...(livePty.pty.launchAgent ? { launchAgent: livePty.pty.launchAgent } : {}),
       ...(!terminal.agentResumeRefused && opts.viewMode ? { viewMode: opts.viewMode } : {}),
       parentLayout,

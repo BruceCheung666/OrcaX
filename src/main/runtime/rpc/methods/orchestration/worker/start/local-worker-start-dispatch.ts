@@ -66,7 +66,8 @@ export function createLocalWorkerStartDispatch(
         db,
         followUp.retainedChat,
         resolvedWorktreeId,
-        Boolean(params.terminal)
+        Boolean(params.terminal),
+        followUp.codexProviderId
       )
     : undefined
   refuseClaimedWorkerTerminal(
@@ -93,6 +94,9 @@ export function createLocalWorkerStartDispatch(
     baseBranch: params.baseBranch ?? null,
     terminal: params.terminal ?? null,
     agent: agent ?? null,
+    ...(launchReceipt.effective?.codexProviderId
+      ? { codexProviderId: launchReceipt.effective.codexProviderId }
+      : {}),
     launch: launchReceipt,
     timeoutMs: params.timeoutMs ?? 60_000,
     setup: createsWorktree ? (params.setup ?? 'run') : 'not_applicable',

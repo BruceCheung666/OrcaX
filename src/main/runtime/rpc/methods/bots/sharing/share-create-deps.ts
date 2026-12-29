@@ -19,6 +19,7 @@ export function botShareCreateDeps(
           name: schedule.name,
           prompt: schedule.prompt,
           agentId: bot.agent,
+          ...(bot.codexProviderId ? { codexProviderId: bot.codexProviderId } : {}),
           bot: { botId: bot.id, runsIn: 'new', resultsTo: 'chat' },
           rrule: schedule.rrule,
           dtstart: Date.now(),

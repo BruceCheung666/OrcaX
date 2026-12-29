@@ -13,6 +13,13 @@ export function toProcessExitStartup(
         resumeProviderSession: startup.resumeProviderSession,
         launchToken: startup.launchToken,
         launchAgent: startup.agent,
+        ...(startup.codexProviderId
+          ? {
+              codexProviderId: startup.codexProviderId,
+              resumeOrigin: startup.resumeOrigin,
+              resumeSource: startup.resumeSource
+            }
+          : {}),
         showSessionRestoredBanner: true
       }
     : startup

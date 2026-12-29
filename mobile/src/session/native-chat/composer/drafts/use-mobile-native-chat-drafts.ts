@@ -55,6 +55,7 @@ export function useMobileNativeChatDrafts(args: {
   hostId: string
   worktreeId: string
   tabId: string | null
+  executionHost?: string
   sessionId: string | null
   messages: readonly NativeChatMessage[]
   launchDraft?: string | null
@@ -107,7 +108,7 @@ export function useMobileNativeChatDrafts(args: {
     connected = true,
     onSendError = NO_SEND_ERROR
   } = args
-  const draftKey = mobileNativeChatScopeKey(hostId, worktreeId, tabId)
+  const draftKey = mobileNativeChatScopeKey(hostId, worktreeId, tabId, args.executionHost)
   const pendingKey = draftKey && sessionId ? `${draftKey}\0${sessionId}` : null
   const [pendingBySession, setPendingBySession] = useState<
     Record<string, MobileNativeChatPendingMessage[]>
@@ -128,8 +129,8 @@ export function useMobileNativeChatDrafts(args: {
   }, [messages, pendingBySession])
 
   useEffect(() => {
-    void loadMobileNativeChatDrafts(hostId, worktreeId)
-  }, [hostId, worktreeId])
+    void loadMobileNativeChatDrafts(hostId, worktreeId, args.executionHost)
+  }, [hostId, worktreeId, args.executionHost])
 
   const { readSeededLaunchDraft, readSeededLaunchDraftSeed } = useMobileNativeChatLaunchDraftSeed({
     draftKey,

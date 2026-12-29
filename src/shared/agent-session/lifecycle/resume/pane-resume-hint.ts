@@ -1,6 +1,7 @@
 // A client's saved conversation for a host pane (#9827): the host resumes it only when it holds no
 // record or hook row of its own, so a lost host state still restores what the client last saw.
 
+import { isCodexProviderId } from '../../../agent-accounts/codex/codex-providers'
 import { getAgentResumeArgv } from '../../../agent-launch/startup/agent-resume-argv'
 import {
   isResumableTuiAgent,
@@ -25,7 +26,12 @@ export function isHintResumableAgent(agent: unknown): agent is ResumableTuiAgent
   return isResumableTuiAgent(agent) && !PATH_RESUMED_AGENTS.has(agent)
 }
 
+export function validPaneProvider(agent: unknown, id: unknown): boolean {
+  return agent === 'codex-third-party' ? isCodexProviderId(id) : id === undefined
+}
+
 export type PaneResumeHint = {
+  codexProviderId?: string
   agent: ResumableTuiAgent
   providerSession: {
     key: 'session_id' | 'conversation_id'
@@ -48,6 +54,7 @@ export function paneResumeHintRecord(
     !providerSession ||
     !isHintSessionId(providerSession.id) ||
     !isHintResumableAgent(hint.agent) ||
+    !validPaneProvider(hint.agent, hint.codexProviderId) ||
     !getAgentResumeArgv(hint.agent, providerSession)
   ) {
     return null
@@ -57,6 +64,12 @@ export function paneResumeHintRecord(
     tabId: pane.tabId,
     worktreeId: pane.worktreeId,
     agent: hint.agent,
+    ...(hint.codexProviderId
+      ? {
+          codexProviderId: hint.codexProviderId,
+          launchConfig: { codexProviderId: hint.codexProviderId, agentArgs: '', agentEnv: {} }
+        }
+      : {}),
     providerSession,
     prompt: '',
     state: 'done',
@@ -68,7 +81,7 @@ export function paneResumeHintRecord(
 
 /** The hint a client's saved record offers its host, or undefined when it names no conversation. */
 export function paneResumeHintFromRecord(
-  record: Pick<SleepingAgentSessionRecord, 'agent' | 'providerSession'>
+  record: Pick<SleepingAgentSessionRecord, 'agent' | 'providerSession' | 'codexProviderId'>
 ): PaneResumeHint | undefined {
   const providerSession = normalizeAgentProviderSession({
     key: record.providerSession.key,
@@ -77,12 +90,14 @@ export function paneResumeHintFromRecord(
   if (
     !providerSession ||
     !isHintSessionId(providerSession.id) ||
+    !validPaneProvider(record.agent, record.codexProviderId) ||
     !isHintResumableAgent(record.agent)
   ) {
     return undefined
   }
   return {
     agent: record.agent,
+    ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {}),
     providerSession: { key: providerSession.key, id: providerSession.id }
   }
 }

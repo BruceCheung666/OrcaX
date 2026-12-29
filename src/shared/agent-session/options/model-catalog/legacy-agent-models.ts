@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
 import { groupedBy } from '../../../collections/grouped-by'
 import { optionCatalogAgent } from '../option-catalog-agent'
 
@@ -158,6 +159,9 @@ export function classifyAgentModels(
   agent: string,
   models: readonly ListedModel[]
 ): AgentModelClasses {
+  if (agent === THIRD_PARTY_CODEX) {
+    return NONE
+  }
   const catalogAgent = optionCatalogAgent(agent)
   if ((catalogAgent !== 'claude' && catalogAgent !== 'codex') || models.length === 0) {
     return NONE

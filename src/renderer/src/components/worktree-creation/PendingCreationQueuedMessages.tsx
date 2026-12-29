@@ -4,6 +4,7 @@ import { CollapsePresence } from '@/components/ui/collapse'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { useNativeChatCodexProviderNames } from '@/components/native-chat/native-chat-codex-provider-names'
 import { captureNativeChatStagedInput } from '@/store/native-chat/drafts/native-chat-draft-attachment-staging'
 import { QueuedMessageImageCount } from '@/components/native-chat/queue/NativeChatQueuedMessageImageCount'
 import { nativeChatImageLabelCopy } from '@/components/native-chat/media/images/native-chat-image-label'
@@ -36,6 +37,7 @@ export function PendingCreationQueuedMessages({
   onRemoved?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const providerNames = useNativeChatCodexProviderNames()
   const imageCopy = nativeChatImageLabelCopy(t)
   const remove = (message: PendingQueuedChatMessage): void => {
     const store = useAppStore.getState()
@@ -72,7 +74,11 @@ export function PendingCreationQueuedMessages({
                     type: 'image-ref' as const,
                     path
                   }))
-                  const line = queuedMessageCardLine({ text: message.text, images }, imageCopy)
+                  const providerId = message.targetSelection?.codexProviderId
+                  const body = queuedMessageCardLine({ text: message.text, images }, imageCopy)
+                  const line = providerId
+                    ? `${providerNames?.get(providerId) ?? providerId} · ${body}`
+                    : body
                   return (
                     <li
                       key={message.id}

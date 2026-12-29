@@ -36,6 +36,7 @@ export function sameAgentPaneConversation<Agent extends AgentType>(
   }
   return (
     left.agent === right.agent &&
+    left.codexProviderId === right.codexProviderId &&
     left.executionHostId === right.executionHostId &&
     left.refresh === right.refresh &&
     left.tabId === right.tabId &&

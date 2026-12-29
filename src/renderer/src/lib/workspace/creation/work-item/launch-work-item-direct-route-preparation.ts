@@ -1,3 +1,7 @@
+import {
+  bindAgentDestination,
+  THIRD_PARTY_CODEX
+} from '#shared/agent-launch/catalog/agent-destination'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { ensureAgentLaunchPreferences } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
@@ -93,6 +97,7 @@ export async function prepareDirectWorkItemAgentLaunch(args: {
   repoId: string
   agentLaunchPreferences?: LaunchWorkItemDirectArgs['agentLaunchPreferences']
   agentOverride?: TuiAgent
+  codexProviderId?: string
   agentArgs?: string | null
   actionAgentArgs?: string
   sessionOptions?: Readonly<Record<string, string>>
@@ -117,7 +122,7 @@ export async function prepareDirectWorkItemAgentLaunch(args: {
   preflightPlan?: AgentSessionLaunchPlan
 }): Promise<DirectWorkItemAgentLaunchPreparation> {
   const agentSelection = await resolveDirectWorkItemAgent({
-    agentOverride: args.agentOverride,
+    agentOverride: args.preflightPlan?.codexProviderId ? THIRD_PARTY_CODEX : args.agentOverride,
     preferredSurface: args.preflightInputs?.preferredSurface ?? args.launchChoice?.preferredSurface,
     agentLaunchPreferences: args.agentLaunchPreferences,
     worktreeId: args.worktreeId,
@@ -169,6 +174,15 @@ export async function prepareDirectWorkItemAgentLaunch(args: {
         : args.sessionOptions
       : undefined
   const chatSessionOptions = inputs ? inputs.chatSessionOptions : args.chatSessionOptions
+  const workspace = {
+    kind: 'git-worktree',
+    worktreeId: args.worktreeId,
+    repoId: args.repoId
+  } as const
+  const providerPreferences =
+    effectiveAgent === THIRD_PARTY_CODEX
+      ? await ensureAgentLaunchPreferences(latestStore, workspace)
+      : undefined
   const plan =
     effectiveAgent === null
       ? null
@@ -176,8 +190,12 @@ export async function prepareDirectWorkItemAgentLaunch(args: {
         ? adoptAgentSessionLaunchVerdict({ ...args.preflightPlan, worktreeId: args.worktreeId })
         : args.planLaunch(latestStore, {
             requestId: args.requestId,
-            agent: effectiveAgent,
-            workspace: { kind: 'git-worktree', worktreeId: args.worktreeId, repoId: args.repoId },
+            ...bindAgentDestination(
+              providerPreferences ?? {},
+              effectiveAgent,
+              args.codexProviderId ?? inputs?.codexProviderId ?? args.launchChoice?.codexProviderId
+            ),
+            workspace,
             prompt: args.draftContent,
             promptDelivery: args.promptDelivery,
             ...(sessionOptions ? { launchOptions: sessionOptions } : {}),
@@ -188,16 +206,13 @@ export async function prepareDirectWorkItemAgentLaunch(args: {
 
   const preferences =
     !structuredLaunch && effectiveAgent !== null
-      ? await ensureAgentLaunchPreferences(latestStore, {
-          kind: 'git-worktree',
-          worktreeId: args.worktreeId,
-          repoId: args.repoId
-        })
+      ? (providerPreferences ?? (await ensureAgentLaunchPreferences(latestStore, workspace)))
       : undefined
   const { startupPlan, draftLaunchedNatively, startupPlanFailed } = structuredLaunch
     ? { startupPlan: null, draftLaunchedNatively: false, startupPlanFailed: false }
     : buildDirectWorkItemStartup({
         agent: effectiveAgent,
+        codexProviderId: plan?.codexProviderId,
         agentArgs,
         sessionOptions,
         sessionOptionsYieldToAgentArgs: args.sessionOptionsYieldToAgentArgs,
@@ -206,6 +221,12 @@ export async function prepareDirectWorkItemAgentLaunch(args: {
         settings: latestStore.settings
           ? {
               ...latestStore.settings,
+              ...(providerPreferences
+                ? {
+                    codexProviders: providerPreferences.codexProviders,
+                    defaultCodexProviderId: providerPreferences.defaultCodexProviderId
+                  }
+                : {}),
               agentLaunchChoices:
                 preferences?.agentLaunchChoices ?? latestStore.settings.agentLaunchChoices
             }

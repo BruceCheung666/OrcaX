@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import { effectiveHandoverExecutionOptions } from '../delivery/structured-agent-session-handover-dispatch'
 import { isPickedSteer } from '../providers/structured-agent-session-dispatch-input'
 import {
@@ -29,7 +30,7 @@ export async function waitsForCodexTurnOptions(
   child: StructuredAgentSessionProviderChild,
   adapter?: Pick<StructuredAgentSessionAdapter, 'captureMessageSteeringInputs'>
 ): Promise<boolean> {
-  if (record?.provider !== 'codex') {
+  if (!record || !isCodexAgent(record.provider)) {
     return false
   }
   const message = await journal.reads.messageOptions(next.clientMessageId)
@@ -66,7 +67,7 @@ export function codexTurnOptionsDiffer(
   child: StructuredAgentSessionProviderChild,
   adapter?: Pick<StructuredAgentSessionAdapter, 'captureMessageSteeringInputs'>
 ): boolean {
-  if (record.provider !== 'codex') {
+  if (!isCodexAgent(record.provider)) {
     return false
   }
   return structuredMessageSteeringOptionsDiffer(
@@ -85,7 +86,8 @@ export async function codexSteerNeedsNewTurn(
   adapter: Pick<StructuredAgentSessionAdapter, 'captureMessageSteeringInputs'>
 ): Promise<boolean> {
   if (
-    record?.provider !== 'codex' ||
+    !record ||
+    !isCodexAgent(record.provider) ||
     !child ||
     !codexTurnOptionsDiffer(record, options, child, adapter)
   ) {

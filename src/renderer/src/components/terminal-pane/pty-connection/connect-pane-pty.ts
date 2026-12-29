@@ -18,8 +18,6 @@ import { TerminalStreamPosition } from '../pty-transport/delivery/terminal-strea
 import { writeTerminalOutput } from '@/lib/pane-manager/terminal-output/pane-terminal-output-scheduler'
 import { createTerminalStructuralReplayCoordinator } from '@/lib/pane-manager/terminal-replay/terminal-structural-replay-coordinator'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { resolveExplicitTerminalTitleAgentType } from '../../../../../shared/agent-status/title/terminal-title-agent-type'
 
 import { shouldWritePtyOutputForeground } from './output/foreground-output-visibility'
 import { ReattachLiveDataDeferral } from './output/reattach-live-data-deferral'
@@ -131,15 +129,6 @@ export function connectPanePty(
   session.handleRendererOwnedAgentStatus = () => {}
   session.remoteOutputGatedPtyId = null
   session.remoteOutputFactConsumerPtyId = null
-  session.suppressNativeWindowsIdleCodexFocusReports = false
-  session.setFocusReportSuppressionForAgentCompletion = (
-    title: string | undefined,
-    agentType: AgentType | undefined
-  ): void => {
-    const titleAgentType = resolveExplicitTerminalTitleAgentType(title ?? '')
-    session.suppressNativeWindowsIdleCodexFocusReports =
-      agentType && agentType !== 'unknown' ? agentType === 'codex' : titleAgentType === 'codex'
-  }
   // Idle callbacks precede deferred setup; switch from the shared scheduler to the PTY writer to preserve hidden-byte ordering and recovery.
   session.idleCursorReset = new TerminalIdleCursorReset()
   session.streamPosition = new TerminalStreamPosition()
@@ -268,7 +257,10 @@ export function connectPanePty(
     session.hiddenDeliveryGateActive && Boolean(ptyId) && !isRemoteRuntimePtyId(ptyId)
   installCommandCodeOutputStatusDetector(session)
 
-  session.shouldDeliverStartupViaTerminalPaste = session.paneStartup?.delivery === 'terminal-paste'
+  session.shouldDeliverStartupViaTerminalPaste =
+    session.paneStartup?.delivery === 'terminal-paste' &&
+    session.paneStartup.launchAgent !== 'codex-third-party' &&
+    !session.paneStartup.codexProviderId
   session.hadExistingPaneTransportAtConnect = session.deps.paneTransportsRef.current.size > 0
   initializeTerminalInputActivityState(session)
 

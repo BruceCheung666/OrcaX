@@ -1,3 +1,4 @@
+import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import type { MobileSessionGroups } from './mobile-session-groups'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { mapWithConcurrency } from '../../../src/shared/concurrency/map-with-concurrency'
@@ -157,6 +158,7 @@ export function MobileNativeChatForkProvider({
   const { rememberItemChat } = controller.fileActions.itemReturn
   const { worktreeId } = controller.route
   const { statusPending } = useHostProtocolGates()
+  const executionHost = useWorkspaceExecutionHost()
   const supportsPasteId = useOptionalRouteCapability(AGENT_SESSION_PHONE_IMAGE_RETRY_CAPABILITY)
   const phoneAttachments = useOptionalRouteCapability(
     AGENT_SESSION_PHONE_ATTACHMENTS_RUNTIME_CAPABILITY
@@ -184,23 +186,29 @@ export function MobileNativeChatForkProvider({
     ) {
       latestController.current.feedback.showToast(mobileCreatedChatDraftBlockedMessage(), 3500)
     }
-  }, [controller.route.hostId, worktreeId, draftTarget, tab?.id])
+  }, [controller.route.hostId, worktreeId, draftTarget, tab?.id, executionHost])
   const createFork = useCallback(
     (agent: TuiAgent, forkFrom: StructuredAgentSessionForkSource) =>
-      forkMobileStructuredChat(latestController.current, agent, forkFrom),
-    []
+      forkMobileStructuredChat(
+        latestController.current,
+        agent,
+        forkFrom,
+        chat.nativeChatCodexProviderId
+      ),
+    [chat.nativeChatCodexProviderId]
   )
   const createNewChat = useCallback(
     (agent: TuiAgent, msg: NativeChatMessage, onCopy?: (text: string) => void) => {
       const c = latestController.current
       return startMobileChatWithMessage(
-        c,
+        { ...c, chatExecutionHost: executionHost },
         agent,
         () => prepareMessageDraft(c, msg, phoneAttachments && supportsPasteId),
-        onCopy
+        onCopy,
+        chat.nativeChatCodexProviderId
       )
     },
-    [phoneAttachments, supportsPasteId]
+    [chat.nativeChatCodexProviderId, executionHost, phoneAttachments, supportsPasteId]
   )
   const fork = useMobileNativeChatFork({
     client,

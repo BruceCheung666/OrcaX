@@ -1,3 +1,4 @@
+import { chatTabBelongsTo } from '../../conversation/mobile-native-chat-scope-key'
 import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 import { resolveMovedTab } from './mobile-native-chat-persisted-draft-tracker'
 
@@ -94,7 +95,8 @@ export function rekeyWorkspaceUnsavedDrafts(
 export function retainWorkspaceUnsavedDrafts(
   hostId: string,
   worktreeId: string,
-  retained: ReadonlySet<string>
+  retained: ReadonlySet<string>,
+  executionHost?: string
 ): void {
   const existing = unsavedByWorkspace.get(workspaceKeyOf(hostId, worktreeId))
   if (!existing || existing.size === 0) {
@@ -102,7 +104,7 @@ export function retainWorkspaceUnsavedDrafts(
   }
   const next = new Set<string>()
   for (const tabId of existing) {
-    if (retained.has(tabId)) {
+    if (!chatTabBelongsTo(tabId, executionHost) || retained.has(tabId)) {
       next.add(tabId)
     }
   }

@@ -29,6 +29,7 @@ type Forwarded = {
   scope: keyof grants.RelayFolders
   folder: string
   credentialId: string
+  key: string
   normalizeForAntigravity: boolean
 }
 const credentialKey = (folder: string, credentialId: string) => `${folder}\0${credentialId}`
@@ -53,7 +54,9 @@ export class BotToolRelay {
     private readonly fetchUpstream: upstreamClient.RelayFetch,
     private readonly source: credentials.BotToolCredentialSource = credentials.botToolCredentialSource(),
     /** Read when used: the host list's processes import modules that import this one. */
-    private readonly processes: () => sharedProcesses.RelayProcesses | null = () => null
+    private readonly processes: () => sharedProcesses.RelayProcesses | null = () => null,
+    /** Private endpoints use launch-local ids. Revocation still follows the stored credential. */
+    private readonly credentialIds?: ReadonlyMap<string, string>
   ) {}
 
   /** Current host-MCP revocation generation for `owner`; pass to `grant` to guard async reads. */
@@ -197,7 +200,7 @@ export class BotToolRelay {
       // Counted before any wait for a token, so slow refreshes can't pile up calls. Every non-bot
       // session shares the host's token, so only this computer's limits bound its calls.
       const shared = grant.owner === grants.MCP_HOST_LIST_RELAY_OWNER
-      const key = credentialKey(folder, entry)
+      const key = credentialKey(folder, this.credentialIds?.get(entry) ?? entry)
       call = this.kept.admitThroughFront(req, res, () =>
         this.admission.admit(grant.owner, method, key, !shared, match.process !== undefined)
       )
@@ -214,9 +217,7 @@ export class BotToolRelay {
         }
       })
       if (match.process === undefined) {
-        const { scope, credentialId, normalizeForAntigravity } = match
-        const target = { owner: grant.owner, scope, folder, credentialId, normalizeForAntigravity }
-        await this.forward(req, res, target, abort.signal)
+        await this.forward(req, res, { owner: grant.owner, folder, key, ...match }, abort.signal)
         return
       }
       // A host list command server Orca runs once: its child answers, not an upstream address.
@@ -266,11 +267,10 @@ export class BotToolRelay {
   private async forward(
     req: IncomingMessage,
     res: ServerResponse,
-    { owner, scope, folder, credentialId, normalizeForAntigravity }: Forwarded,
+    { owner, scope, folder, credentialId, key, normalizeForAntigravity }: Forwarded,
     signal: AbortSignal
   ): Promise<void> {
     const body = req.method === 'POST' ? await readBody(req) : undefined
-    const key = credentialKey(folder, credentialId)
     const ask = async (
       refusal: { rejected?: string; refusedFresh?: string } = {}
     ): Promise<credentials.BotToolCredentialAnswer> => {
@@ -339,11 +339,13 @@ export class BotToolRelay {
   }
 }
 
+export const storedToolCredentialSource = credentials.botToolCredentialSource({
+  [COMPOSIO_HEADER_SOURCE]: composioHeaderSource(readComposioKey)
+})
+
 /** The relay for this process. */
 export const botToolRelay = new BotToolRelay(
   upstreamClient.fetchRelayUpstream,
-  credentials.botToolCredentialSource({
-    [COMPOSIO_HEADER_SOURCE]: composioHeaderSource(readComposioKey)
-  }),
+  storedToolCredentialSource,
   () => sharedProcesses.sharedMcpProcesses
 )

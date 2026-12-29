@@ -17,6 +17,9 @@ import type { StructuredAgentSessionStagedTargetSelection } from '../../../../..
 import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { NativeChatComposerPickedSwitch } from '../controls/native-chat-harness-switcher-options'
 import type { NativeChatComposerTargetSelection } from '@/store/native-chat/drafts/native-chat-composer-draft-storage'
+import { sessionMatchesTarget } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { composerPickIsCurrent } from '@/store/native-chat/drafts/native-chat-composer-draft-selection'
 
 export async function setStructuredSessionStagedTarget(args: {
   target: RuntimeClientTarget
@@ -56,6 +59,7 @@ export function pickedSwitchSummary(
   const { model, effort, fastMode, serviceTier } = picked.options ?? {}
   return {
     agent: picked.agent,
+    ...(picked.codexProviderId ? { codexProviderId: picked.codexProviderId } : {}),
     ...(model ? { model } : {}),
     ...(effort ? { effort } : {}),
     ...(fastMode ? { fastMode } : {}),
@@ -65,8 +69,9 @@ export function pickedSwitchSummary(
 
 export type OptimisticHarnessSwitchState = {
   scopeKey: string
-  hostId: string
   fromAgent: string
+  fromCodexProviderId?: string
+  hostId: ExecutionHostId
   target: NativeChatComposerTargetSelection | null
   pending: boolean
   clearingPick?: {
@@ -79,6 +84,8 @@ export type OptimisticHarnessSwitchState = {
 
 export function resolveHarnessSwitchCurrent(args: {
   activeAgent: string
+  activeCodexProviderId?: string
+  hostId: ExecutionHostId
   picked: NativeChatComposerTargetSelection | undefined
   activeOptimistic: OptimisticHarnessSwitchState | null
   stagedTargetSelection: StructuredAgentSessionStagedTargetSelection | null | undefined
@@ -90,22 +97,36 @@ export function resolveHarnessSwitchCurrent(args: {
     return activeOptimistic.target ?? undefined
   }
   const localCurrent =
-    picked && picked.agent !== activeAgent && picked.pickedFromAgent === activeAgent
+    picked && composerPickIsCurrent(picked, activeAgent, args.activeCodexProviderId, args.hostId)
       ? picked
       : undefined
   const hostStaged =
-    stagedTargetSupported && stagedTargetSelection && stagedTargetSelection.agent !== activeAgent
+    stagedTargetSupported &&
+    stagedTargetSelection &&
+    !sessionMatchesTarget(
+      {
+        provider: activeAgent,
+        codexProviderId: args.activeCodexProviderId
+      },
+      stagedTargetSelection
+    )
       ? stagedTargetSelection
       : undefined
   if (hostStaged) {
-    // The host's label names what it staged; a matching local pick's label fills in for older hosts.
-    const modelLabel =
-      hostStaged.modelLabel ??
-      (localCurrent?.agent === hostStaged.agent &&
-      localCurrent.options?.model === hostStaged.options?.model
-        ? localCurrent.modelLabel
-        : undefined)
-    return { ...hostStaged, ...(modelLabel ? { modelLabel } : {}), pickedFromAgent: activeAgent }
+    return {
+      ...hostStaged,
+      ...(localCurrent?.agent === hostStaged.agent &&
+      localCurrent.codexProviderId === hostStaged.codexProviderId &&
+      localCurrent.options?.model === hostStaged.options?.model &&
+      localCurrent.modelLabel
+        ? { modelLabel: localCurrent.modelLabel }
+        : {}),
+      pickedFromAgent: activeAgent,
+      ...(hostStaged.codexProviderId || args.activeCodexProviderId
+        ? { pickedOnHost: args.hostId }
+        : {}),
+      pickedFromCodexProviderId: args.activeCodexProviderId
+    }
   }
   return stagedTargetSupported && stagedTargetSelection !== undefined ? undefined : localCurrent
 }
@@ -115,6 +136,7 @@ export function sendableTargetSelection(
 ): StructuredAgentSessionTargetSelection {
   return {
     agent: picked.agent,
+    ...(picked.codexProviderId ? { codexProviderId: picked.codexProviderId } : {}),
     ...(picked.options ? { options: picked.options } : {}),
     ...(picked.permissionMode ? { permissionMode: picked.permissionMode } : {})
   }

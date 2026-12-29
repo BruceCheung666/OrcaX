@@ -15,7 +15,10 @@ import { defineHostQuery, useHostQuery } from '../../../../query/host-query'
 import { hostQueryKey } from '../../../../query/host-query-key'
 import { useWorkspaceExecutionHost } from '../../../../navigation/workspace-execution-host'
 
-type PickedAgentParam = Pick<StructuredAgentSessionTargetSelection, 'agent' | 'permissionMode'>
+type PickedAgentParam = Pick<
+  StructuredAgentSessionTargetSelection,
+  'agent' | 'codexProviderId' | 'permissionMode'
+>
 
 type Reported = {
   client: RpcClient
@@ -58,6 +61,7 @@ const pickedAgentRpcParam = (p?: PickedAgentParam) =>
   p
     ? {
         agent: p.agent,
+        ...(p.codexProviderId ? { codexProviderId: p.codexProviderId } : {}),
         ...(isAgentChatPermissionChoice(p.permissionMode) && { permissionMode: p.permissionMode })
       }
     : undefined
@@ -68,7 +72,7 @@ const sessionCommandsQuery = defineHostQuery({
   fetch: async (
     client,
     _target,
-    { sessionId }: { sessionId: string },
+    { sessionId }: { sessionId: string; codexProviderId?: string },
     previous: readonly AgentSessionSlashCommand[] | null | undefined
   ) => {
     const read = sessionCommandsRead.interpret(
@@ -86,6 +90,7 @@ export function useMobileStructuredSessionCommands(args: {
   sessionId: string | null
   enabled: boolean
   commandsOnRequest?: boolean
+  codexProviderId?: string
   pickedAgent?: PickedAgentParam
 }): {
   commands: readonly AgentSessionSlashCommand[] | undefined
@@ -97,30 +102,31 @@ export function useMobileStructuredSessionCommands(args: {
   const { client, hostId, sessionId, enabled, commandsOnRequest = false, pickedAgent } = args
   const rpcPickedAgent = useMemo(() => pickedAgentRpcParam(pickedAgent), [pickedAgent])
   const pickedAgentKey = rpcPickedAgent
-    ? `${rpcPickedAgent.agent}\0${rpcPickedAgent.permissionMode ?? ''}`
-    : ''
+    ? `${rpcPickedAgent.agent}\0${rpcPickedAgent.codexProviderId ?? ''}\0${rpcPickedAgent.permissionMode ?? ''}`
+    : (args.codexProviderId ?? '')
   const menu = useRef<ReturnType<typeof createSettledAgentSessionCommandMenu> | null>(null)
   const menuOpen = useRef(false)
   const [reported, setReported] = useState<Reported | null>(null)
   const exec = useWorkspaceExecutionHost() ?? 'local'
+  const queryInput = useMemo(
+    () => ({
+      sessionId: sessionId ?? '',
+      ...(args.codexProviderId && { codexProviderId: args.codexProviderId })
+    }),
+    [sessionId, args.codexProviderId]
+  )
   const reads = !!hostId && !!sessionId && enabled && !commandsOnRequest
   const queryClient = useQueryClient()
   const { data: published } = useHostQuery(
     sessionCommandsQuery,
     { hostId: hostId ?? '', client },
     { exec },
-    { sessionId: sessionId ?? '' },
+    queryInput,
     { enabled: reads }
   )
   const commandsKey = useMemo(
-    () =>
-      hostQueryKey(
-        hostId ?? '',
-        sessionCommandsQuery.family,
-        { exec },
-        { sessionId: sessionId ?? '' }
-      ),
-    [exec, hostId, sessionId]
+    () => hostQueryKey(hostId ?? '', sessionCommandsQuery.family, { exec }, queryInput),
+    [exec, hostId, queryInput]
   )
 
   useEffect(() => {

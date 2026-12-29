@@ -1,3 +1,4 @@
+import { useWorkspaceExecutionHost } from '../../navigation/workspace-execution-host'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -33,6 +34,7 @@ export function useMobileCommitFailureRecovery({
   failure
 }: Params) {
   const hostStatus = useHostProtocolGates()
+  const executionHostId = useWorkspaceExecutionHost()
   const { hostCapabilities } = hostStatus
   const [launching, setLaunching] = useState(false)
   // Guard synchronously: launching state commits next render, leaving a gap for duplicate taps.
@@ -110,6 +112,7 @@ export function useMobileCommitFailureRecovery({
     setUndelivered(null)
     try {
       const result = await launchAgentWithPrompt({
+        executionHostId,
         client,
         hostCapabilities,
         worktreeId,
@@ -145,7 +148,17 @@ export function useMobileCommitFailureRecovery({
       inFlightRef.current = false
       setLaunching(false)
     }
-  }, [client, connState, failure, hostCapabilities, launching, prompt, workspaceLabel, worktreeId])
+  }, [
+    client,
+    connState,
+    failure,
+    hostCapabilities,
+    executionHostId,
+    launching,
+    prompt,
+    workspaceLabel,
+    worktreeId
+  ])
 
   return {
     summary,

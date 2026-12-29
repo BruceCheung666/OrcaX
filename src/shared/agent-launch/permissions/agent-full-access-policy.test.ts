@@ -28,6 +28,17 @@ function launch(
     ...resolveAgentStartupPlanInputs({
       agent,
       settings: {
+        codexProviders: [
+          {
+            id: 'local',
+            name: 'Local',
+            enabled: true,
+            baseUrl: 'https://example.test/v1',
+            model: 'local/base',
+            models: ['local/base']
+          }
+        ],
+        defaultCodexProviderId: 'local',
         agentPermissionDefault: permission,
         ...(extra.args ? { agentDefaultArgs: { [agent]: extra.args } } : {}),
         ...(extra.command ? { agentCmdOverrides: { [agent]: extra.command } } : {})
@@ -181,6 +192,11 @@ describe('withoutFullAccessCommand', () => {
       "claude -- '--dangerously-skip-permissions'"
     ],
     ['codex', 'npx -- @openai/codex --yolo', 'npx -- @openai/codex'],
+    [
+      'codex-third-party',
+      'codex --yolo -s danger-full-access -c sandbox_mode="danger-full-access" resume abc',
+      'codex -a on-request -s read-only -c approvals_reviewer=user resume abc'
+    ],
     [
       'codex',
       'codex resume abc',

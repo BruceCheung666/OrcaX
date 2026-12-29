@@ -20,6 +20,7 @@ import {
 } from '../../../../src/shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
 import {
   AGENT_LAUNCH_RUNTIME_CAPABILITY,
+  AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
   AGENT_LAUNCH_TAB_CLOSED_CLIENT_CAPABILITY,
   AGENT_LAUNCH_UNSTARTED_TAB_CLIENT_CAPABILITY
 } from '../../../../src/shared/agent-launch/contracts/agent-launch-runtime-capability'
@@ -51,6 +52,7 @@ export const MOBILE_RUNTIME_CLIENT_CAPABILITIES = remoteRuntimeClientCapabilitie
   AGENT_SESSION_TURN_ITEM_CAPABILITY,
   // Advertise both structured and terminal launch support so the host may choose either outcome.
   AGENT_LAUNCH_RUNTIME_CAPABILITY,
+  AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
   // Reads a listed launch tab with no terminal yet as not started, so the host may show it early.
   AGENT_LAUNCH_UNSTARTED_TAB_CLIENT_CAPABILITY,
   // Reads `agent_launch_tab_closed` (a user closed its tab, which stopped it) as a definite answer.

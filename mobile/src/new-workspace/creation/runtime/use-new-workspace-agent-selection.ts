@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { useMobileCodexProviderSelection } from '../../../agents/use-mobile-codex-provider-selection'
+import { mobileDestinationLabel } from '../../../agents/mobile-codex-providers'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { useState } from 'react'
 import { isMobileTuiAgentEnabled } from '../../../agents/mobile-tui-agents'
@@ -21,6 +24,8 @@ export type WorkspaceAgentPicker = {
 
 export function useNewWorkspaceAgentSelection(args: {
   visible: boolean
+  providerOwner: string
+  codexProvidersSupported: boolean
   runtimeSettings: NewWorktreeRuntimeSettings | null
   detection: WorkspaceAgentDetection
 }): {
@@ -28,6 +33,7 @@ export function useNewWorkspaceAgentSelection(args: {
   setSelectedAgent: (agent: NewWorktreeAgentOption) => void
   setAgentOverridden: (overridden: boolean) => void
   selectAgent: (agent: NewWorktreeAgentOption) => void
+  selectProvider: (id: string) => void
   picker: WorkspaceAgentPicker
   canCreateWithAgent: boolean
   /** Shown on the form's Agent row while no agent can be chosen yet. */
@@ -56,6 +62,7 @@ export function useNewWorkspaceAgentSelection(args: {
   const visibleAgentOptions = NEW_WORKTREE_AGENT_OPTIONS.filter(
     (agent: NewWorktreeAgentOption) =>
       agent.id !== '__blank__' &&
+      (agent.id !== THIRD_PARTY_CODEX || args.codexProvidersSupported) &&
       ids?.has(agent.id) === true &&
       isMobileTuiAgentEnabled(agent.id, args.runtimeSettings?.disabledTuiAgents)
   )
@@ -67,10 +74,19 @@ export function useNewWorkspaceAgentSelection(args: {
   const pickedAgentUsable =
     resolution.agentOverridden &&
     (!unconfirmed || resolution.selectedAgent.id === NEW_WORKTREE_BLANK_AGENT.id)
-  const canCreateWithAgent =
+  const hasAgent =
     ids !== null ||
     pickedAgentUsable ||
     (!resolution.agentOverridden && args.runtimeSettings?.defaultTuiAgent === 'blank')
+  const thirdParty = resolution.selectedAgent.id === THIRD_PARTY_CODEX
+  const provider = useMobileCodexProviderSelection(
+    args.visible && thirdParty ? args.providerOwner : null,
+    args.runtimeSettings
+  )
+  const canCreateWithAgent =
+    hasAgent &&
+    (!thirdParty ||
+      (provider.available && visibleAgentOptions.some((agent) => agent.id === THIRD_PARTY_CODEX)))
   const notice = failed
     ? t('components.newWorktreeModal.agentDetectionFailed', 'Couldn’t check installed agents')
     : ids === null
@@ -78,7 +94,21 @@ export function useNewWorkspaceAgentSelection(args: {
       : undefined
   return {
     selectedAgent:
-      resolution.selectedAgent.id === '__blank__' ? blankAgent : resolution.selectedAgent,
+      resolution.selectedAgent.id === '__blank__'
+        ? blankAgent
+        : thirdParty
+          ? {
+              ...resolution.selectedAgent,
+              codexProviderId: provider.codexProviderId,
+              label: mobileDestinationLabel(
+                THIRD_PARTY_CODEX,
+                resolution.selectedAgent.label,
+                provider.codexProviderId,
+                args.runtimeSettings ?? {}
+              )
+            }
+          : resolution.selectedAgent,
+    selectProvider: provider.select,
     setSelectedAgent,
     setAgentOverridden,
     selectAgent: (agent) => {
@@ -87,7 +117,7 @@ export function useNewWorkspaceAgentSelection(args: {
     },
     picker: {
       options: [...visibleAgentOptions, blankAgent],
-      selectedId: canCreateWithAgent ? resolution.selectedAgent.id : '',
+      selectedId: hasAgent ? resolution.selectedAgent.id : '',
       notice,
       retry: failed ? retry : undefined
     },

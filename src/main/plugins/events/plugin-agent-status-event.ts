@@ -45,6 +45,9 @@ export function projectPluginAgentStatusChangedPayload(
           }
         }
       : {}),
+    ...(enriched.payload.codexProviderId
+      ? { codexProviderId: enriched.payload.codexProviderId }
+      : {}),
     ...(sessionId ? { sessionId } : {})
   }
 }

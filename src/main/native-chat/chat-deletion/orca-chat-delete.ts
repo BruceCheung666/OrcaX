@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 // The user's Delete chat: stop the chat, then one locked store commit forgets every session of its
 // /clear lineage and writes its tombstone. From then on nothing opens, sends to, lists or adopts it;
 // its journal rows page out in the background. Workers it started, memory, items, connector threads
@@ -77,14 +78,18 @@ function conversationsHeldOnlyBy(
       return chat ? chatConversations(chat).map((held) => [ownershipKey(held), held] as const) : []
     })
   )
-  const heldElsewhere = ({ provider, providerSessionId }: DeletedChatConversation) => {
+  const heldElsewhere = ({
+    provider,
+    providerSessionId,
+    codexProviderId
+  }: DeletedChatConversation) => {
     // Providers listed under one row agent name the same conversation.
     const rowAgents = structuredAgentRuntimeMetadata(provider)?.sessionHistory.rowAgents ?? []
     return [provider, ...rowAgents.flatMap(historyRowOwners)].some((owner) =>
       store
         .conversationIdsKeyedBy(
           historyOwnershipKeys,
-          ownershipKey({ provider: owner, providerSessionId })
+          ownershipKey({ provider: owner, providerSessionId, codexProviderId })
         )
         .some((id) => !leavingIds.includes(id))
     )
@@ -175,7 +180,7 @@ async function stopChat(
       host.tabs.isSessionTabVisible(sessionId) ||
       runtime.parts.chats.chatTabPeople(sessionId).length > 1
     ) {
-      if (record.provider === 'codex') {
+      if (isCodexAgent(record.provider)) {
         const rootThreadIds = codexRootThreadIds(host.deps.store.getRecord(sessionId) ?? record)
         await host.serialize(sessionId, async () => {
           await host.deps.adapter.prepareChatDelete?.(sessionId, rootThreadIds)

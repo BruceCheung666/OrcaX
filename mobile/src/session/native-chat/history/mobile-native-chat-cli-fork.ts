@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { validSessionDestination } from '../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
+import { supportsCodexProviders } from '../../../agents/mobile-codex-providers'
 import type { MobileSessionGroups } from '../../mobile-session-groups'
 import { SquareTerminal } from 'lucide-react-native'
 import type { ActionSheetAction } from '../../../components/sheets/ActionSheetModal'
@@ -12,6 +15,7 @@ export function canOfferMobileNativeChatCliFork(args: {
 }): boolean {
   return (
     args.workspaceOnPairedHost &&
+    (args.agent !== THIRD_PARTY_CODEX || supportsCodexProviders(args.hostCapabilities)) &&
     agentForksConversations(args.agent) &&
     hostSupportsMobileChatFork(args.hostCapabilities, args.agent)
   )
@@ -19,7 +23,7 @@ export function canOfferMobileNativeChatCliFork(args: {
 
 export function getMobileNativeChatCliForkActions(args: {
   controller: Pick<MobileSessionGroups, 'connection' | 'terminalCreate'>
-  tab: { sessionId: string; agent: string } | null
+  tab: { sessionId: string; agent: string; codexProviderId?: string } | null
   workspaceOnPairedHost: boolean
   t: Translate
 }): ActionSheetAction[] {
@@ -29,6 +33,7 @@ export function getMobileNativeChatCliForkActions(args: {
   if (
     !client ||
     !tab ||
+    !validSessionDestination(tab.agent, tab.codexProviderId) ||
     !canOfferMobileNativeChatCliFork({
       agent: tab.agent,
       hostCapabilities,
@@ -44,9 +49,14 @@ export function getMobileNativeChatCliForkActions(args: {
       label: args.t('session.nativeChatCliFork.continueInTerminal', 'Open a copy in terminal'),
       icon: SquareTerminal,
       onPress: () => {
-        void handleCreateTerminal(undefined, {
-          sourceChatFork: { sessionId: tab.sessionId, agent: tab.agent }
-        })
+        void handleCreateTerminal(
+          undefined,
+          {
+            sourceChatFork: { sessionId: tab.sessionId, agent: tab.agent }
+          },
+          undefined,
+          tab.codexProviderId
+        )
       }
     }
   ]

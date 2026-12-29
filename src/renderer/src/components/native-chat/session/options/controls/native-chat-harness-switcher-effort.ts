@@ -1,5 +1,6 @@
 import { agentPickerCatalogAuthoritative } from '#shared/agent-launch/picker/agent-launch-picker-authority'
 import type { AgentPickerEntry } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker'
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import { agentSessionEffortLevels } from '../../../../../../../shared/agent-session/options/model-catalog/agent-session-effort-levels'
 import {
   isReadOnlySessionOptionValue,
@@ -31,7 +32,7 @@ export function pickerConfirmsOption(
     if (row.id === 'model') {
       return modelPicked && row.kind.type === 'select' && row.kind.placeholder === 'Auto'
     }
-  } else if (entry.agent !== 'codex') {
+  } else if (!isCodexAgent(entry.agent)) {
     return false
   }
   if (!picked.effort || !isReadOnlySessionOptionValue(row)) {

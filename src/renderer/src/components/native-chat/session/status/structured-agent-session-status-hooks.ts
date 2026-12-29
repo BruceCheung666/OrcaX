@@ -136,6 +136,7 @@ function hostExecutionKey(summary: AgentSessionStatusSummary | undefined): strin
     summary.stopping ? 1 : 0,
     structuredAgentSessionOptionStamp(summary),
     summary.agent ?? null,
+    summary.codexProviderId ?? null,
     summary.stagedTargetSelection ?? null,
     summary.startingMcpServers ?? null
   ])
@@ -150,6 +151,7 @@ export function useStructuredAgentSessionHostExecution(
   stopping: boolean
   optionStamp: string
   agent: string | null
+  codexProviderId?: string
   stagedTargetSelection: StructuredAgentSessionTargetSelection | null | undefined
   /** The servers an agent that is still starting was handed; null once it answered, or on an older host. */
   startingMcpServers: readonly string[] | null
@@ -176,12 +178,14 @@ export function useStructuredAgentSessionHostExecution(
       stoppingRaw,
       optionStamp,
       agentRaw,
+      codexProviderId,
       stagedTargetSelection,
       startingMcpServers
     ]: [
       string | null,
       number,
       string,
+      string | null,
       string | null,
       StructuredAgentSessionTargetSelection | null,
       string[] | null
@@ -191,6 +195,7 @@ export function useStructuredAgentSessionHostExecution(
       stopping: stoppingRaw === 1,
       optionStamp: optionStamp ?? '',
       agent: agentRaw || null,
+      ...(codexProviderId ? { codexProviderId } : {}),
       stagedTargetSelection: stagedTargetSelection ?? null,
       startingMcpServers
     }

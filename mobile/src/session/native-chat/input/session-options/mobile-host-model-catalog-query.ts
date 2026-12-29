@@ -21,7 +21,7 @@ const hostModelCatalogQuery = defineHostQuery({
   fetch: async (
     client,
     _target,
-    { agent }: { agent: string },
+    { agent, codexProviderId }: { agent: string; codexProviderId?: string },
     previous: HostModelCatalogSnapshot | null | undefined
   ) =>
     withHostModelCatalogAnswer(
@@ -29,6 +29,7 @@ const hostModelCatalogQuery = defineHostQuery({
       null,
       await callAgentSession(client, 'agentSession.modelCatalog', {
         agent,
+        ...(codexProviderId ? { codexProviderId } : {}),
         savedOnly: true
       })
     ) ?? null,
@@ -41,9 +42,14 @@ export function useHostModelCatalogCache(args: {
   hostId: string | undefined
   client: RpcClient | null
   agent: string | null
+  codexProviderId?: string
   enabled: boolean
 }): HostModelCatalogCache | null {
-  const { hostId, client, agent, enabled } = args
+  const { hostId, client, agent, enabled, codexProviderId } = args
+  const destination = useMemo(
+    () => ({ agent: agent ?? '', ...(codexProviderId ? { codexProviderId } : {}) }),
+    [agent, codexProviderId]
+  )
   const queryClient = useQueryClient()
   const exec = useWorkspaceExecutionHost() ?? 'local'
   // Older hosts list (start the CLI) when nothing is saved, so only hosts that read saved-only are preloaded.
@@ -52,18 +58,15 @@ export function useHostModelCatalogCache(args: {
     enabled &&
     !!client &&
     hostReadsSavedModelCatalogsOnly(readRuntimeStatusProbe(client)?.capabilities)
-  useHostQuery(
-    hostModelCatalogQuery,
-    { hostId: hostId ?? '', client },
-    { exec },
-    { agent: agent ?? '' },
-    { enabled: preload && !!hostId && !!agent, notifyOnChangeProps: [] }
-  )
+  useHostQuery(hostModelCatalogQuery, { hostId: hostId ?? '', client }, { exec }, destination, {
+    enabled: preload && !!hostId && !!agent,
+    notifyOnChangeProps: []
+  })
   return useMemo(() => {
     if (!hostId || !agent) {
       return null
     }
-    const queryKey = hostQueryKey(hostId, hostModelCatalogQuery.family, { exec }, { agent })
+    const queryKey = hostQueryKey(hostId, hostModelCatalogQuery.family, { exec }, destination)
     return {
       seed: (launch) =>
         selectHostModelCatalogSnapshot(
@@ -88,5 +91,5 @@ export function useHostModelCatalogCache(args: {
         }
       }
     }
-  }, [agent, exec, hostId, queryClient])
+  }, [agent, destination, exec, hostId, queryClient])
 }

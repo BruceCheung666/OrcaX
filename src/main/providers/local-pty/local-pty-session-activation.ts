@@ -35,6 +35,7 @@ import {
   ptyDisposables,
   ptyExitDisposables,
   ptyIncarnations,
+  ptyCodexProviderIds,
   ptyInitialCwd,
   ptyLoadGeneration,
   ptyPhysicalExits,
@@ -93,6 +94,9 @@ export function activateLocalPtySession(args: {
   )
   ptyLoadGeneration.set(id, getLoadGeneration())
   ptyIncarnations.set(id, incarnationId)
+  if (spawn.codexProviderId) {
+    ptyCodexProviderIds.set(id, spawn.codexProviderId)
+  }
   getOptions().onSpawned?.(id, incarnationId)
 
   const emitIngressData = (emission: PtyIngressEmission): void => {
@@ -280,6 +284,9 @@ export function activateLocalPtySession(args: {
     incarnationId,
     pid,
     startupCwdSource: 'request',
+    ...(spawn.codexProviderId
+      ? { launchAgent: 'codex-third-party' as const, codexProviderId: spawn.codexProviderId }
+      : {}),
     ...(exitedBeforeSpawnReply ? { exitedBeforeSpawnReply: true, exitCause } : {}),
     ...(spawnedWslDistro !== undefined ? { wslDistro: spawnedWslDistro } : {})
   }

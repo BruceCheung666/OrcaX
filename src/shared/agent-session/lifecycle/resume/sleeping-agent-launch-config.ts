@@ -1,4 +1,5 @@
 export type SleepingAgentLaunchConfig = {
+  codexProviderId?: string
   agentCommand?: string
   agentArgs: string
   agentEnv: Record<string, string>
@@ -8,6 +9,7 @@ export type SleepingAgentLaunchConfig = {
 }
 
 export function buildSleepingAgentLaunchConfig(args: {
+  codexProviderId?: string
   agentCommand?: string | null
   agentArgs?: string | null
   agentEnv?: Record<string, string> | null
@@ -15,6 +17,7 @@ export function buildSleepingAgentLaunchConfig(args: {
   forkParentSessionId?: string | null
 }): SleepingAgentLaunchConfig {
   return {
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     ...(args.agentCommand?.trim() ? { agentCommand: args.agentCommand } : {}),
     agentArgs: args.agentArgs ?? '',
     // Startup env may contain prompt/pane transport; persist only Orca-managed launch inputs.

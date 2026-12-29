@@ -14,6 +14,7 @@ import type { SessionOptionValue } from '../../../../../../shared/native-chat/in
 
 export type HostAgentLaunchArgs = {
   agent: TuiAgent
+  codexProviderId?: string
   worktreeId: string
   groupId?: string
   /** Kept by the window: a pane whose agent could not start offers to copy it. */
@@ -44,6 +45,7 @@ function stringSessionOptions(options: Record<string, SessionOptionValue> | unde
 function launchParams(args: HostAgentLaunchArgs) {
   return {
     agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     target: { kind: 'existing' as const, worktree: `id:${args.worktreeId}` },
     ...(args.agentArgs !== undefined ? { agentArgs: args.agentArgs } : {}),
     ...(args.cwd ? { cwd: args.cwd } : {}),
@@ -66,6 +68,7 @@ export function launchAgentThroughHost(args: HostAgentLaunchArgs): {
     initialLeafId: leafId,
     agentLaunchPane: { leafId },
     launchAgent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     quickCommandLabel: args.quickCommandLabel,
     ...(args.cwd?.trim() ? { startupCwd: args.cwd } : {}),
     ...(args.activate === false ? { activate: false } : {}),
@@ -76,6 +79,7 @@ export function launchAgentThroughHost(args: HostAgentLaunchArgs): {
       ...(args.trustWorktreeId ? { trustWorktreeId: args.trustWorktreeId } : {}),
       command: '',
       launchAgent: args.agent,
+      ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
       agentLaunch: {
         launch: launchParams(args),
         ...(args.suppressStartupUpdatePrompt ? { suppressStartupUpdatePrompt: true } : {})

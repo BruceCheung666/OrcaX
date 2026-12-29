@@ -66,6 +66,7 @@ export class TerminalCreation {
       resumeProviderSession: options.resumeProviderSession ?? mounted.resumeProviderSession,
       resumeOrigin: options.resumeOrigin ?? mounted.resumeOrigin,
       launchToken: options.launchToken ?? mounted.launchToken,
+      codexProviderId: options.codexProviderId ?? mounted.codexProviderId,
       launchAgent: options.launchAgent ?? mounted.launchAgent
     }
   }
@@ -99,6 +100,7 @@ export class TerminalCreation {
       : undefined
     return runRemoteAgentSessionLaunch({
       environmentId: this.tools.environmentId,
+      codexProviderId: launch.asked.codexProviderId,
       hostAuthority: () => createFirst(launch.byHost),
       ...(hostAuthorityCapability ? { hostAuthorityCapability } : {}),
       legacy: () => createFirst(launch.inShell)

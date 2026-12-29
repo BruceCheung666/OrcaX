@@ -5,6 +5,15 @@ import { OrchestrationError } from '../orchestration-error'
 import { getOrchestrationPeerCapabilityCache } from '../federation/orchestration-peer-capability-cache'
 import type { FederatedDispatchRow } from '../db/orchestration-records'
 import type { OrcaRuntimeService } from '../../orca-runtime'
+import {
+  assertWorkerOutputProvider,
+  parseRecordedWorkerLaunchOptions
+} from '../workers/launch/recorded-worker-launch'
+import {
+  assertWorkerProviderHost,
+  federatedWorkerProviderHost
+} from '../workers/launch/worker-provider-host'
+import { workerProviderError } from '../workers/launch/worker-codex-provider'
 import { readLegacyFederatedTerminal } from './worker-legacy-federated-read'
 import type { resolvePinnedFederatedServer } from './pinned-federated-server'
 
@@ -27,6 +36,11 @@ export async function readFederatedWorkerOutput(args: {
       `Federated Worker Dispatch ${args.dispatchId} has no observation projection.`
     )
   }
+  const options = args.db.workerDispatches.getWorkerDispatch(args.dispatchId)?.start_options
+  const expected = options ? parseRecordedWorkerLaunchOptions(options).codexProviderId : undefined
+  if (expected && options) {
+    assertWorkerProviderHost(federatedWorkerProviderHost(args.federated, options), args.server)
+  }
   const capabilities = getOrchestrationPeerCapabilityCache(args.runtime)
   // Older hosts shipped federationReadOutput before its capability; downgrade only on method_not_found.
   const known = capabilities.knownSupport(
@@ -36,6 +50,9 @@ export async function readFederatedWorkerOutput(args: {
   )
   const expectedRuntimeEpoch = known?.runtimeEpoch ?? args.federated.remote_runtime_epoch
   if (known?.supported === false) {
+    if (expected) {
+      throw workerProviderError('unverified', 'capability_unsupported')
+    }
     const legacy = await readLegacy(args)
     projectRemoteRuntimeEpoch(args.db, observationFence, legacy.remoteRuntimeEpoch)
     if (legacy.remoteRuntimeEpoch !== expectedRuntimeEpoch) {
@@ -57,6 +74,7 @@ export async function readFederatedWorkerOutput(args: {
       undefined,
       { expectedEnvironmentPairingRevision: args.server.pairingRevision }
     )
+    assertWorkerOutputProvider(expected, remote.output)
     capabilities.remember(
       args.federated.peer_fingerprint,
       remote.runtimeEpoch,
@@ -73,6 +91,9 @@ export async function readFederatedWorkerOutput(args: {
   } catch (error) {
     if (!(error instanceof OrchestrationError) || error.code !== 'method_not_found') {
       throw error
+    }
+    if (expected) {
+      throw workerProviderError('unverified', 'capability_unsupported')
     }
     const legacy = await readLegacy(args)
     capabilities.remember(

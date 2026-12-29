@@ -52,6 +52,7 @@ export type NativeChatSubscribeArgs = {
   /** Unique per caller to isolate live panes sharing a renderer. */
   subscriptionId: string
   agent: AgentType
+  codexProviderId?: string
   sessionId: string
   /** Authoritative transcript path from the agent hook (providerSession). */
   transcriptPath?: string
@@ -62,6 +63,7 @@ export type NativeChatSubscribeArgs = {
 }
 
 export type NativeChatReadSessionOptions = {
+  codexProviderId?: string
   wakeWslDistro?: boolean
   /** Provider row cursor: read only rows strictly older than it. */
   beforeOffset?: number

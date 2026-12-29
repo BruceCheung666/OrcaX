@@ -7,6 +7,7 @@ import {
 import type { NativeChatMessage } from '../../../shared/native-chat/native-chat-types'
 import type { AgentStatusState } from '../../../shared/agent-status/contracts/agent-status-types'
 import { isCodexScriptItemId } from '#shared/native-chat/tools/native-chat-codex-script-rows'
+import { accountCodexProviderFields } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { NativeChatTurnEvidence } from '../../native-chat/transcript-decoding/transcript-turn-evidence'
 import type { RpcContext } from '../rpc/core'
 import {
@@ -77,7 +78,8 @@ async function readChat(
   return {
     orcaSessionId,
     kind: 'chat',
-    agent: record.provider,
+    agent: running.record.provider,
+    ...accountCodexProviderFields(running.record.accountHome),
     source: 'chat',
     entries: page.entries,
     limited: page.limited,
@@ -133,6 +135,7 @@ async function readTerminalTranscript(
   }
   const transcript = await readWorkerTranscript({
     agent: key.agent,
+    codexProviderId: key.codexProviderId,
     sessionId: providerSession.id,
     transcriptPath: providerSession.transcriptPath,
     // The key's own distro keeps a WSL agent's guest path on that guest.
@@ -165,6 +168,7 @@ async function readTerminalTranscript(
     orcaSessionId,
     kind: 'terminal',
     agent: key.agent,
+    ...(key.codexProviderId ? { codexProviderId: key.codexProviderId } : {}),
     source: 'transcript',
     entries,
     limited: transcript.limited,

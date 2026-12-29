@@ -208,6 +208,7 @@ export const gitApi = {
   }) => ipcRenderer.invoke('git:generateCommitMessage', args),
   discoverCommitMessageModels: (args: {
     agentId: string
+    codexProviderId?: string
     worktreePath?: string
     connectionId?: string
   }) => ipcRenderer.invoke('git:discoverCommitMessageModels', args),

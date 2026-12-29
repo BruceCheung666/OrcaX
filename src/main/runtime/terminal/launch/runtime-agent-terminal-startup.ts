@@ -11,7 +11,10 @@ import {
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { TerminalCreateOptions } from './terminal-create-options'
-import { resolveBareAgentLaunchCommand } from './runtime-agent-launch-resolution'
+import {
+  pinTerminalProvider,
+  resolveBareAgentLaunchCommand
+} from './runtime-agent-launch-resolution'
 import {
   buildExecutionHostAgentStartupPlan,
   planExecutionHostStartupWithPromptCandidate
@@ -78,6 +81,7 @@ export async function resolveAgentTerminalCreateOptions(
         })
       : null)
   const launchAgent = plannedAgent ?? opts.launchAgent
+  opts = pinTerminalProvider(opts, launchAgent)
   // Refuse unsupported requested shells before any return, using the runtime that will spawn this PTY.
   const shellRefusal = terminalShellOverrideRefusal({
     shellOverride: opts.shellOverride,
@@ -183,6 +187,7 @@ async function buildRuntimeAgentTerminalStartupOptions(
       await withAntigravityAgentViewOnStart(
         resolveAgentStartupPlanInputs({
           agent,
+          codexProviderId: opts.codexProviderId,
           settings,
           platform: runtime.platform,
           isRemote,
@@ -250,6 +255,7 @@ async function buildRuntimeAgentTerminalStartupOptions(
     ...opts,
     command: startupPlan.launchCommand,
     ...(env ? { env } : {}),
+    ...(startupPlan.codexProviderId ? { codexProviderId: startupPlan.codexProviderId } : {}),
     launchConfig: startupPlan.launchConfig,
     launchAgent: agent,
     ...(startupPlan.sessionOptions ? { appliedSessionOptions: startupPlan.sessionOptions } : {}),
@@ -292,7 +298,7 @@ export async function prepareHostAgentTerminalLaunch(
   accounts: Pick<RuntimeAccountController, 'prepareHostAgentLaunch' | 'hostLaunchEnvFor'>
 ): Promise<TerminalCreateOptions> {
   // An SSH workspace's shell runs on that machine, where this distro's account paths mean nothing.
-  if (workspace.connectionId) {
+  if (workspace.connectionId || resolvedLaunch.launchAgent === 'codex-third-party') {
     return applyRemoteViewerLaunchEnv(resolvedLaunch, opts.terminalImageViewerSupported)
   }
   if (resolvedLaunch.launchAgent) {

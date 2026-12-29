@@ -12,7 +12,11 @@ import type { AgentSessionSlashCommand } from '../agent-session-wire'
 const COMPACT_INSTRUCTIONS_HINT = '[instructions]'
 
 /** Structured chats where `/new` aliases host `clear` rather than being parsed by the agent runtime. */
-export const NEW_COMMAND_AGENTS: ReadonlySet<AgentType> = new Set(['codex', 'antigravity'])
+export const NEW_COMMAND_AGENTS: ReadonlySet<AgentType> = new Set([
+  'codex',
+  'codex-third-party',
+  'antigravity'
+])
 
 export const CONVERSATION_COMMANDS: readonly SlashCommandSuggestion[] = [
   { name: 'clear', description: 'Clear conversation context' },

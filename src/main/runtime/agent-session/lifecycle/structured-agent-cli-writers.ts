@@ -25,7 +25,8 @@ export async function assertCliConversationWritersExited(
   agent: StructuredAgentId,
   providerSessionId: string,
   closingPaneKeys: readonly string[] = [],
-  sourcePaneKey?: string
+  sourcePaneKey?: string,
+  codexProviderId?: string
 ): Promise<void> {
   const closing = new Set(closingPaneKeys)
   // Lazily open worker lookup only when a closing/source/matching pane is actually inspected, so
@@ -67,7 +68,10 @@ export async function assertCliConversationWritersExited(
   // Chosen in one synchronous pass, so pane identity is read at one instant, before any probe waits.
   const candidates: CliWriterObservation[] = []
   for (const row of host.rows()) {
-    if (row.structuredHost || !namesCliConversation(row, agent, providerSessionId)) {
+    if (
+      row.structuredHost ||
+      !namesCliConversation(row, agent, providerSessionId, codexProviderId)
+    ) {
       continue
     }
     assertNotActiveWorker(row.paneKey)

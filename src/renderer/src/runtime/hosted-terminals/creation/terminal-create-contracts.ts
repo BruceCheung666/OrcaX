@@ -34,6 +34,7 @@ export type CreateWebRuntimeSessionTerminalArgs = {
   launchToken?: string
   agent?: TuiAgent
   launchAgent?: TuiAgent
+  codexProviderId?: string
   /** The command already encodes the complete agent startup and prompt-delivery plan. */
   preparedAgentCommand?: boolean
   agentSessionKind?: 'fresh' | 'resume'

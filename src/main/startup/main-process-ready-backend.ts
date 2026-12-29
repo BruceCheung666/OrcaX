@@ -1,3 +1,4 @@
+import { recordDesktopProviderProfile } from '../codex-provider-access/codex-provider-paths'
 import { app, session, type BrowserWindow } from 'electron'
 import { AGENT_STATUS_BACKEND_READY } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { PR_REFRESH_BACKEND_READY } from '../../shared/github/pull-requests/refresh/pull-request-refresh-types'
@@ -125,6 +126,7 @@ export async function initializeBackendOwnedMainProcessReady(
   }
   updateGpuAccelerationAboutPanel()
   const profile = ensureActiveOrcaProfile()
+  recordDesktopProviderProfile(profile.profile.id)
   state.activeOrcaProfile = profile
   await initializeBrowserClientHostId(profile.profileDirectory)
   const nativeSettings = createDetachedNativeSettingsProjection(app.getPath('home'))

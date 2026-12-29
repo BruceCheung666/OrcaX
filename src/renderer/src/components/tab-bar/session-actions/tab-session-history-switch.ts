@@ -34,6 +34,8 @@ import { getAiVaultResumeWorkspaceExecutionHostId } from '@/lib/agent-session/re
 import { structuredAgentSessionLaunchFeasible } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import { hostCapabilitiesFrom } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import { workspaceKindForWorktreeId } from '../../../../../shared/agent-launch/contracts/workspace-launch-kind'
+import { accountCodexProviderId } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { validSessionDestination } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 
 /** Find native chats by Orca session ID and terminal tabs by their provider conversation. */
 export type TabSessionHistorySubject = {
@@ -45,6 +47,7 @@ export type TabSessionHistorySubject = {
   | {
       kind: 'cli'
       agent: CliConversationRowAgent
+      codexProviderId?: string
       providerSessionId: string
     }
 )
@@ -69,9 +72,9 @@ export function resolvePaneResumeInNewChatOffer(
   const conversation = resolvePaneLastAgentConversation(state, pane, adoptsCliConversations)
   if (
     !conversation ||
-    // The row lookup behind this offer has no floating folder.
     isFloatingWorkspaceId(conversation.worktreeId) ||
-    workerDispatchHidesChatResume(state, conversation)
+    workerDispatchHidesChatResume(state, conversation) ||
+    !validSessionDestination(conversation.agent, conversation.codexProviderId)
   ) {
     return null
   }
@@ -193,11 +196,14 @@ export function resolveTabSessionHistorySubject(
         tab: { worktreeId: args.tab.worktreeId, tabId: args.tab.id }
       })[0] ?? null)
   const target = conversation ? workspace(conversation.worktreeId) : null
-  return conversation && target
+  return conversation &&
+    target &&
+    validSessionDestination(conversation.agent, conversation.codexProviderId)
     ? {
         ...target,
         kind: 'cli',
         agent: conversation.agent,
+        ...(conversation.codexProviderId ? { codexProviderId: conversation.codexProviderId } : {}),
         providerSessionId: conversation.providerSession.id
       }
     : null
@@ -219,6 +225,7 @@ export function findTabSessionHistoryRow(
       return (
         adoptsCliConversations(session.agent) &&
         cliConversationRowsShareAgent(session.agent, subject.agent) &&
+        accountCodexProviderId(session.accountHome) === subject.codexProviderId &&
         session.sessionId === subject.providerSessionId
       )
     }) ?? null

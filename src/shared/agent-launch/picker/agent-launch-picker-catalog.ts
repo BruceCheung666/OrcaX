@@ -1,3 +1,4 @@
+import { isCodexAgent, THIRD_PARTY_CODEX } from '../catalog/agent-destination'
 import { modelMenuOptions } from '../../agent-session/options/view/model-menu-options'
 import { listedModelDescribing } from '../../agent-session/options/model-catalog/structured-agent-session-listed-model'
 import {
@@ -43,6 +44,12 @@ export function agentPickerEntryOptions(
   model: string | undefined,
   surface: AgentPickerSurface
 ): CatalogOption[] {
+  if (entry.agent === THIRD_PARTY_CODEX) {
+    const live = agentPickerModels(entry, surface).find((row) =>
+      model ? row.id === model : row.isDefault
+    )
+    return live ? discoveredModel(live, true, entry.agent).options : []
+  }
   if (entry.textGeneration) {
     const live = agentPickerModels(entry).find((row) => row.id === (model ?? entry.terminal.model))
     return live?.efforts.length
@@ -83,13 +90,13 @@ export function agentPickerEntryOptions(
         live.supportsFastMode === true && entry.catalog.fastModeSupport?.supported !== false
     })
   }
-  if (surface === 'chat' || entry.agent === 'codex') {
+  if (surface === 'chat' || isCodexAgent(entry.agent)) {
     const dynamic = discoveredModel(
       live,
       entry.catalog.fastModeSupport?.supported !== false,
       entry.agent
     ).options
-    if (entry.agent === 'codex') {
+    if (isCodexAgent(entry.agent)) {
       options = options.filter((option) => option.id !== 'serviceTier' && option.id !== 'fastMode')
     }
     for (const option of dynamic) {
@@ -162,6 +169,9 @@ export function agentPickerModels(
   entry: ModelMenuEntry,
   surface: AgentPickerSurface = entry.defaultSurface ?? 'terminal'
 ): AgentPickerModel[] {
+  if (entry.agent === THIRD_PARTY_CODEX) {
+    return entry.catalog.origin === 'unknown' ? [] : entry.catalog.models
+  }
   if (!agentPickerUsesComposerModelMenu(entry, surface)) {
     if (entry.catalog.origin !== 'unknown') {
       return withLegacyModels(entry.agent, entry.catalog.models)

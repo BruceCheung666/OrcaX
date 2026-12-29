@@ -28,8 +28,10 @@ import { readTextOrFileFlag } from '../../arguments/command-body-input'
 import { resolveRecipientReference } from '../../tab-reference/copied-tab-reference'
 import { refuseAgentServerRoute } from '../identity/agent-server-route'
 import { readWorkerStartWakeNote } from './worker-start-wake-note'
+import { listWorkerCodexProviders, resolveWorkerProviderId } from './worker-codex-providers'
 
 export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler> = {
+  'orchestration codex-providers': listWorkerCodexProviders,
   'orchestration worker-start': async (ctx) => {
     const { flags, client, cwd, json } = ctx
     // Read first, while the starting turn still runs, so a later turn this start wakes is told where
@@ -39,8 +41,10 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const terminalFlag = getPresentStringFlag(flags, 'terminal')
     const model = getOptionalStringFlag(flags, 'model')
     const effort = getOptionalStringFlag(flags, 'effort')
+    let capabilities: readonly string[] | undefined
     if (model || effort) {
       const status = await client.call('status.get')
+      capabilities = status.result.capabilities
       if (
         !status.result.capabilities?.includes(
           ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
@@ -60,7 +64,7 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
     const parent = getPresentStringFlag(flags, 'parent')
     const item = getOptionalStringFlag(flags, 'item')
     const forQuestion = getOptionalStringFlag(flags, 'for')
-    const on = getPresentStringFlag(flags, 'on')
+    const on = getPresentNonBlankStringFlag(flags, 'on')
     // With --on the terminal lives on that server, so this Orca's tabs cannot name it.
     const terminal = terminalFlag
       ? await resolveRecipientReference(client, terminalFlag, {
@@ -68,6 +72,16 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
           flag: '--terminal'
         })
       : terminalFlag
+    const retryOf = getPresentNonBlankStringFlag(flags, 'retry-of')
+    const agent = getPresentNonBlankStringFlag(flags, 'agent')
+    const codexProviderId = await resolveWorkerProviderId(client, {
+      agent,
+      terminal,
+      selector: getPresentNonBlankStringFlag(flags, 'codex-provider'),
+      on,
+      retryOf,
+      capabilities
+    })
     const params = {
       task,
       ...(spec ? { spec } : {}),
@@ -86,11 +100,12 @@ export const ORCHESTRATION_WORKER_LAUNCH_HANDLER: Record<string, CommandHandler>
       displayName: getOptionalStringFlag(flags, 'display-name'),
       comment: getOptionalStringFlag(flags, 'comment'),
       setup: getOptionalStringFlag(flags, 'setup'),
-      agent: getOptionalStringFlag(flags, 'agent'),
+      agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       model,
       effort,
       terminal,
-      retryOf: getPresentNonBlankStringFlag(flags, 'retry-of'),
+      retryOf,
       timeoutMs: getOptionalPositiveIntegerValueFlag(flags, 'timeout-ms'),
       run: getPresentNonBlankStringFlag(flags, 'run'),
       from: await resolveCoordinatorTerminalHandle(flags, client),

@@ -18,6 +18,7 @@ export type TerminalCreationExecutionFacts = {
 export type AutomaticAgentResumeClaim = {
   worktreeId: string
   launchAgent: TuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   /** The gone pane whose sleeping record this tab resumes. */
   recordPaneKey: string

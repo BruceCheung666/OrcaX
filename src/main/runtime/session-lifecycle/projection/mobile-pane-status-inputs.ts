@@ -1,3 +1,4 @@
+import { mobileSessionIdentity } from './mobile-terminal-destination'
 import { resolvePaneAgentOwnerRecord } from '#shared/agent-status/identity/pane-agent-owner'
 import { normalizeCompatibleAgentTitleForOwner } from '#shared/agent-status/title/agent-title-owner'
 import { agentStatusAuthorityObservedAt } from '#shared/agent-status/contracts/agent-status-freshness'
@@ -55,6 +56,7 @@ export type MobilePaneStatusInputs = {
     | 'terminalTitle'
     | 'stateHistory'
     | 'providerSession'
+    | 'codexProviderId'
     | 'executionHost'
     | 'orcaSessionId'
   >
@@ -131,7 +133,8 @@ export function readMobilePaneStatusInputs(
       tabId: tab.parentTabId,
       terminalTitle,
       stateHistory: [],
-      ...publishedSessionFields(hookRow.providerSession ? hookRow : retained)
+      ...publishedSessionFields(hookRow.providerSession ? hookRow : retained),
+      ...mobileSessionIdentity(hookRow, retained)
     }
   }
 }

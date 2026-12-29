@@ -1,3 +1,4 @@
+import type { IsolatedPluginMcp } from '../../../mcp-servers/terminal/isolated-plugin-mcp'
 import type { ReplacedPaneOwner } from '../pane/replaced-pane-owner'
 import type { TerminalViewAttributes } from '../../../../shared/terminal/protocol/queries/terminal-view-attributes'
 import type { TerminalMcpPaneLaunch } from '../../../mcp-servers/terminal/terminal-mcp-launch'
@@ -76,6 +77,7 @@ export type RuntimePtySpawnState = {
   antigravityLaunchSelectionRevision?: number
   launchCommand: string | undefined
   /** What the host's MCP server list gave the pane, recorded at commit. */
+  pluginMcp?: IsolatedPluginMcp
   terminalMcp?: TerminalMcpPaneLaunch | null
   claudeAuth: ClaudeRuntimeAuthPreparation | null
   shouldPersistHostSessionBinding: boolean
@@ -137,6 +139,7 @@ export type RuntimePtySpawnArgs = {
   cwd?: string
   command?: string
   launchAgent?: TuiAgent
+  codexProviderId?: string
   trustWorktreeId?: string
   launchConfig?: SleepingAgentLaunchConfig
   /** Options `command` applies, recorded for the process once it commits. */

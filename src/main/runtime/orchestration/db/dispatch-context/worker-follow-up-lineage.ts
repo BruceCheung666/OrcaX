@@ -13,6 +13,7 @@ import {
 import type { ExactWorkerProviderSession } from '../../../../../shared/orchestration/workers/orchestration-worker-output'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { validSessionDestination } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { agentProviderSessionsEqual } from '../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import { isLocalHookConnectionId } from '../../../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
 import type { DispatchContextRow } from '../orchestration-records'
@@ -27,10 +28,12 @@ import {
 import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { OrchestrationError } from '../../orchestration-error'
+import { recordedWorkerProviderMatches } from '../../workers/launch/recorded-worker-launch'
 
 /** The conversation a closed terminal worker reopens in, as the resume path takes it. */
 export type WorkerResumeSession = {
   agent: TuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   captureHostId: ExecutionHostId
   /** The recipe the worker launched with; its pane's own record is gone once it closes (#37693). */
@@ -134,6 +137,7 @@ export function readWorkerResumeSession(
       return null
     }
     const agent = 'agent' in parsed ? parsed.agent : undefined
+    const codexProviderId = 'codexProviderId' in parsed ? parsed.codexProviderId : undefined
     const connectionId = 'connectionId' in parsed ? parsed.connectionId : undefined
     const providerSession = normalizeAgentProviderSession(
       'providerSession' in parsed ? parsed.providerSession : undefined
@@ -142,10 +146,13 @@ export function readWorkerResumeSession(
       'launchConfig' in parsed ? parsed.launchConfig : undefined
     )
     return isTuiAgent(agent) &&
+      validSessionDestination(agent, codexProviderId) &&
+      (!launchConfig || launchConfig.codexProviderId === codexProviderId) &&
       providerSession &&
       (connectionId === null || typeof connectionId === 'string')
       ? {
           agent,
+          ...(typeof codexProviderId === 'string' ? { codexProviderId } : {}),
           providerSession,
           captureHostId: getConnectionExecutionHostId(connectionId),
           ...(launchConfig ? { launchConfig } : {})
@@ -162,7 +169,22 @@ export function recordWorkerResumeSession(
   resourceId: string,
   session: ExactWorkerProviderSession | null
 ): void {
-  if (!session || !isTuiAgent(session.agent)) {
+  if (
+    !session ||
+    !isTuiAgent(session.agent) ||
+    !validSessionDestination(session.agent, session.codexProviderId) ||
+    (session.launchConfig && session.launchConfig.codexProviderId !== session.codexProviderId)
+  ) {
+    return
+  }
+  const resource = db.workerTerminals.getWorkerTerminalResource(resourceId)
+  if (
+    !resource ||
+    !recordedWorkerProviderMatches(
+      db.workerDispatches.getWorkerDispatch(resource.owner_dispatch_id)?.start_options,
+      session
+    )
+  ) {
     return
   }
   // WSL relay tags are local transport; only SSH connection IDs identify remote hosts.
@@ -170,9 +192,10 @@ export function recordWorkerResumeSession(
     ? null
     : (session.connectionId ?? null)
   const launchConfig =
-    session.launchConfig ?? recordedLaunchConfigOf(db, resourceId, session, connectionId)
+    session.launchConfig ?? recordedLaunchConfigOf(resource, session, connectionId)
   const value = JSON.stringify({
     agent: session.agent,
+    ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
     providerSession: session.providerSession,
     connectionId,
     ...(launchConfig ? { launchConfig } : {})
@@ -188,14 +211,14 @@ export function recordWorkerResumeSession(
 /** The recipe this row already holds for the same conversation: a capture after the agent exited no
  *  longer reads its launch, but the conversation it reports is still the one that launch started. */
 function recordedLaunchConfigOf(
-  db: OrchestrationDb,
-  resourceId: string,
+  resource: WorkerTerminalResourceRow,
   session: ExactWorkerProviderSession,
   connectionId: string | null
 ): SleepingAgentLaunchConfig | undefined {
-  const stored = readWorkerResumeSession(db.workerTerminals.getWorkerTerminalResource(resourceId))
+  const stored = readWorkerResumeSession(resource)
   return stored &&
     stored.agent === session.agent &&
+    stored.codexProviderId === session.codexProviderId &&
     stored.captureHostId === getConnectionExecutionHostId(connectionId) &&
     agentProviderSessionsEqual(session.agent, stored.providerSession, session.providerSession)
     ? stored.launchConfig

@@ -27,12 +27,14 @@ function parseJson(raw: string | null): unknown {
 /** The agent and launch choices the worker first started with, for a fresh start of the same kind. */
 export function parseStartOptions(raw: string): {
   agent?: string
+  codexProviderId?: string
   model?: string
   effort?: string
 } {
   const parsed = parseRecordedWorkerLaunchOptions(raw)
   return {
     agent: isTuiAgent(parsed.agent) ? parsed.agent : undefined,
+    codexProviderId: parsed.codexProviderId,
     model: parsed.model,
     effort: parsed.effort
   }

@@ -58,6 +58,9 @@ export class PaneLaunch {
 
   /** The shell runs the agent's command, as every host can do. */
   readonly inShell = async (isCurrent: () => boolean): Promise<StartedSession | null> => {
+    if (this.asked.codexProviderId) {
+      throw new Error('capability_unsupported')
+    }
     const fallback = this.freshLaunch?.legacy?.()
     const plan = fallback?.startupPlan
     if (plan && this.freshLaunch?.recovery) {
@@ -174,7 +177,13 @@ export class PaneLaunch {
     const { launchAgent, launchToken } = this.asked
     const firstPrompt =
       this.freshLaunch && this.promptPlan && launchAgent
-        ? { agent: launchAgent, launch: this.freshLaunch, plan: this.promptPlan, launchToken }
+        ? {
+            agent: launchAgent,
+            codexProviderId: this.asked.codexProviderId,
+            launch: this.freshLaunch,
+            plan: this.promptPlan,
+            launchToken
+          }
         : null
     return { ...created, firstPrompt }
   }
@@ -188,6 +197,7 @@ export class PaneLaunch {
     const platform = this.tools.hostPlatform() ?? status?.hostPlatform
     return freshLaunch && launchAgent
       ? planHostedAgentPrompt(launchAgent, freshLaunch.prompt, freshLaunch.promptDelivery, {
+          codexProviderId: this.asked.codexProviderId,
           ...hostedAgentPromptHostFacts(platform, status?.terminalWindowsShell),
           submitFollowup: true
         })

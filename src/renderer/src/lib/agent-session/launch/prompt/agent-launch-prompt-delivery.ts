@@ -9,6 +9,7 @@ import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui
 export function seedNativeChatLaunchDraftForAgentTab(args: {
   tabId: string
   agent: TuiAgent
+  codexProviderId?: string
   text: string
 }): void {
   if (!canMirrorLaunchDraftToNativeChat(args.text) || !isNativeChatSupportedAgent(args.agent)) {
@@ -17,6 +18,7 @@ export function seedNativeChatLaunchDraftForAgentTab(args: {
   useAppStore.getState().seedNativeChatLaunchDraft({
     tabId: args.tabId,
     agent: args.agent,
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     text: args.text,
     createdAt: Date.now()
   })
@@ -25,6 +27,7 @@ export function seedNativeChatLaunchDraftForAgentTab(args: {
 export function deliverLaunchPromptToAgentTab(args: {
   tabId: string
   agent: TuiAgent
+  codexProviderId?: string
   content: string
   submit: boolean
   forcePaste: boolean
@@ -51,12 +54,18 @@ export function deliverLaunchPromptToAgentTab(args: {
       useAppStore.getState().seedNativeChatLaunchPrompt({
         tabId,
         agent,
+        ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
         text: content,
         createdAt: Date.now()
       })
     } else if (submit !== true) {
       // Unsubmitted TUI input is otherwise invisible in chat; seed its composer copy.
-      seedNativeChatLaunchDraftForAgentTab({ tabId, agent, text: content })
+      seedNativeChatLaunchDraftForAgentTab({
+        tabId,
+        agent,
+        codexProviderId: args.codexProviderId,
+        text: content
+      })
     }
   }
   // Chained ahead of the paste's own wait on the gate, so the copy always precedes the send.
@@ -88,13 +97,13 @@ export function deliverLaunchPromptToAgentTab(args: {
   }).then(
     (delivered) => {
       if (seeded && !delivered && !deliversViaNativePrefill) {
-        useAppStore.getState().markNativeChatLaunchPromptFailed(tabId)
+        useAppStore.getState().markNativeChatLaunchPromptFailed(tabId, args.codexProviderId)
       }
       return delivered || deliversViaNativePrefill
     },
     (error) => {
       if (seeded && !deliversViaNativePrefill) {
-        useAppStore.getState().markNativeChatLaunchPromptFailed(tabId)
+        useAppStore.getState().markNativeChatLaunchPromptFailed(tabId, args.codexProviderId)
       }
       throw error
     }

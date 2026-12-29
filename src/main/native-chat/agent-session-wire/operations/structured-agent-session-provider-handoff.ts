@@ -9,17 +9,13 @@ import {
 import {
   AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION,
   AGENT_SESSION_MODEL_SWITCHED_PRESENTATION,
-  providerSwitchDividerItemId,
-  type AgentSessionProviderHandoff
+  providerSwitchDividerItemId
 } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { getAgentSessionOptionLaunchCatalog } from '../../../../shared/agent-session/options/agent-session-option-catalog'
 import { unlistedModelLabel } from '../../../../shared/agent-session/options/model-catalog/model-id-label'
 import { listedModelDescribing } from '../../../../shared/agent-session/options/model-catalog/structured-agent-session-listed-model'
 import { savedAgentSessionCatalogModels } from '../options/structured-agent-session-pick-reply'
-import {
-  encodePersistedAgentSessionProviderHandleChain,
-  type StructuredAgentId
-} from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { isAgentSessionInteractionMode } from '../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
@@ -61,39 +57,7 @@ export function providerDisplayName(provider: StructuredAgentId): string {
   return defaultAgentChatLabel(provider)
 }
 
-export function buildProviderSwitchHandoff(args: {
-  record: AgentSessionRecord
-  previousHandoff: AgentSessionProviderHandoff | undefined
-  fromProvider: StructuredAgentId
-  targetProvider: StructuredAgentId
-  switchBoundaryOperationId: string
-  now: number
-}): AgentSessionProviderHandoff {
-  const { record, previousHandoff, fromProvider, targetProvider, now } = args
-  const preservedHandleChain =
-    previousHandoff?.previousHandleChain ??
-    (record.providerHandleChain.length > 0
-      ? encodePersistedAgentSessionProviderHandleChain(record.providerHandleChain)
-      : undefined)
-  const preservedContextBoundary =
-    previousHandoff?.previousHandleChain !== undefined
-      ? previousHandoff.previousContextBoundary
-      : record.providerContextBoundary
-  const preservedAccountHome =
-    previousHandoff?.previousHandleChain !== undefined
-      ? previousHandoff.previousAccountHome
-      : record.accountHome
-  return {
-    fromProvider,
-    toProvider: targetProvider,
-    switchedAt: now,
-    ...(preservedHandleChain ? { previousHandleChain: preservedHandleChain } : {}),
-    ...(preservedContextBoundary ? { previousContextBoundary: preservedContextBoundary } : {}),
-    ...(preservedHandleChain ? { previousAccountHome: preservedAccountHome } : {}),
-    switchBoundaryOperationId: args.switchBoundaryOperationId,
-    contextRequired: true
-  }
-}
+export { buildProviderSwitchHandoff } from '../../../runtime/agent-session/records/agent-session-record-provider-switch'
 
 export function filterSupportedSwitchOptions(
   agents: Pick<StructuredAgentRegistry, 'definition'>,

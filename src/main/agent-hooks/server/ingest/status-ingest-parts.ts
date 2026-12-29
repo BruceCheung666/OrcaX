@@ -98,6 +98,7 @@ export function createStatusIngestParts(rowParts: StatusRowParts, paneParts: Pan
     interrupts
   })
   const normalizer = new LocalHookNormalizer({
+    applier,
     rows,
     run,
     paneGate,

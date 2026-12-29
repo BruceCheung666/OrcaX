@@ -1,3 +1,4 @@
+import type { Repo } from '#shared/repository/repo-types'
 import type { SourceControlAiModelEdits } from '../../../../../../shared/source-control/ai/settings/source-control-ai-action-model-edits'
 import type { AiActionId } from '../../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
 import type {
@@ -19,7 +20,7 @@ export type TextActionPickerProps = {
   actionId: AiActionId
   agent: TuiAgent | 'custom' | null
   source?: SourceControlAiSettings
-  repoId?: string
+  repo?: Pick<Repo, 'id' | 'executionHostId' | 'connectionId'>
   repoAi?: RepoSourceControlAiOverrides
   /** Paired remote host environment ID when editing that host's global text action (#72122). */
   remoteEnvironmentId?: string
@@ -34,7 +35,7 @@ export type TextActionPickerProps = {
   defaultAgentLabel?: string
   /** Whether following this default agent runs its draft Model and Effort, so the label shows them. */
   defaultAgentRunsPick?: (agent: TuiAgent) => boolean
-  onAgentChange: (value: string) => void
+  onAgentChange: (value: string, codexProviderId?: string) => void
   onChange?: TextModelChange
   /** Saves model lists the CLI reports; without it the menu shows only saved lists. */
   writeSourceControlAiSettings?: (patch: SourceControlAiSettingsPatch) => Promise<void>

@@ -1,5 +1,6 @@
 import type { StructuredSessionLocations } from './structured-session-locations'
 import type { StructuredChatHost } from './structured-chat-host-contract'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import { structuredLaunchSeedOptions } from '#shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import type { StructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
@@ -67,14 +68,18 @@ export class StructuredSessionResumeCheck {
   async assertFolder(
     worktreeSelector: string,
     agent: StructuredAgentId,
-    providerSessionId: string
+    providerSessionId: string,
+    codexProviderId?: string
   ): Promise<void> {
     if (!adoptionChecksFolder(agent)) {
       return
     }
-    const found = await this.findTranscript(worktreeSelector, agent, providerSessionId).catch(
-      () => null
-    )
+    const found = await this.findTranscript(
+      worktreeSelector,
+      agent,
+      providerSessionId,
+      codexProviderId
+    ).catch(() => null)
     if (found) {
       await resolveAdoptedTranscriptFolder({
         agent,
@@ -87,14 +92,23 @@ export class StructuredSessionResumeCheck {
   private async findTranscript(
     worktreeSelector: string,
     agent: StructuredAgentId,
-    providerSessionId: string
+    providerSessionId: string,
+    codexProviderId?: string
   ): Promise<{ transcriptPath: string; workspaceCwd: string } | null> {
     const transcriptImport = structuredAgentRuntimeMetadata(agent)?.transcriptImport
-    const resolveAccountHome = this.host.getAccountHomeResolver(agent, worktreeSelector, 'launch')
+    const resolveAccountHome = this.host.getAccountHomeResolver(
+      agent,
+      worktreeSelector,
+      'launch',
+      undefined,
+      codexProviderId
+    )
     if (!transcriptImport || !resolveAccountHome) {
       return null
     }
-    await this.host.prepareHostAgentLaunch(agent)
+    if (agent !== THIRD_PARTY_CODEX) {
+      await this.host.prepareHostAgentLaunch(agent)
+    }
     const settings = this.host.requireStore().getSettings()
     const launchEnv = this.host.getLaunchEnv(agent, settings)
     const location = await this.host.resolveLocation(worktreeSelector)

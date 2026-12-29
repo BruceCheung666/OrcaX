@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../../src/shared/agent-launch/catalog/agent-destination'
+import type { CodexProvidersSettings } from '../../../../../src/shared/agent-accounts/codex/codex-providers'
+import { MobileCodexProviderPicker } from '../../../agents/MobileCodexProviderPicker'
 import type { useWorkspaceRepos } from './WorkspaceRepoPicker'
 import type { useWorkspaceResources } from '../runtime/use-workspace-resources'
 import { workspaceNamingIssue } from '../../../../../src/shared/workspace/naming/workspace-directory'
@@ -63,6 +66,8 @@ export function NewWorktreeFormSheet(props: {
   sshGate: WorkspaceSshGate
   composer: Composer
   selectedAgent: NewWorktreeAgentOption
+  providerSettings: CodexProvidersSettings | null
+  onSelectProvider: (id: string) => void
   agentDetectionNotice?: string
   showAdvanced: boolean
   note: string
@@ -222,6 +227,15 @@ function NewWorktreeFormContent(props: Parameters<typeof NewWorktreeFormSheet>[0
               accessibilityLabel={`${t('components.newWorktreeFormSheet.agent', 'Agent')}, ${agentLabel}`}
             />
           </ListGroup>
+
+          {!gated && props.selectedAgent.id === THIRD_PARTY_CODEX ? (
+            <MobileCodexProviderPicker
+              settings={props.providerSettings ?? {}}
+              selected={props.selectedAgent.codexProviderId}
+              onSelect={props.onSelectProvider}
+              disabled={props.creating}
+            />
+          ) : null}
 
           {props.optionsAvailable ? (
             <NewWorktreeFormOptions

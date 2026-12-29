@@ -1,6 +1,7 @@
 import type { RpcCallerScope } from '../../../../callers/rpc-caller-scope'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
+import type { WorkerProviderHost } from '../../../../../orchestration/workers/launch/worker-provider-host'
 import type {
   DispatchContextRow,
   RunRow,
@@ -22,6 +23,8 @@ export type WorkerStartInput = z.infer<typeof WorkerStartParams> & {
   inheritedWorktree?: boolean
   /** Set internally when `forQuestion` is the caller's only open question, never supplied by callers. */
   questionInferred?: boolean
+  /** The verified pairing of a provider-bound retry, kept on this computer. */
+  retryProviderHost?: WorkerProviderHost
 }
 
 export type LocalWorkerStartRequest = {

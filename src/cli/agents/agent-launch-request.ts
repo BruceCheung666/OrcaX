@@ -37,6 +37,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { withMemberSelectionCheck } from '../workspaces/worktree-create-capabilities'
+import { assertCliProviderAgent, resolveCliCodexProvider } from './codex-provider'
 import { withCliAgentLaunchRecovery } from './agent-launch-recovery'
 
 type Flags = Map<string, string | boolean>
@@ -48,6 +49,7 @@ export type CliAgentLaunchTarget =
 
 export type CliAgentLaunch = {
   agent: TuiAgent
+  codexProviderSelector?: string
   prompt?: AgentLaunchPrompt
   sessionOptions?: Record<string, string>
   operationId?: string
@@ -86,6 +88,10 @@ export function readCliAgentLaunch(
   agent: TuiAgent,
   target: { createsWorktree: boolean }
 ): CliAgentLaunch {
+  const codexProviderSelector = flags.has('codex-provider')
+    ? getRequiredStringFlag(flags, 'codex-provider')
+    : undefined
+  assertCliProviderAgent(agent, codexProviderSelector)
   const surface = readSurfaceFlag(flags)
   const checked = checkModelPreferences({
     agent,
@@ -107,6 +113,7 @@ export function readCliAgentLaunch(
   }
   return {
     agent,
+    ...(codexProviderSelector ? { codexProviderSelector } : {}),
     ...(surface ? { surface } : {}),
     ...(operationId ? { operationId } : {}),
     ...(prompt !== undefined ? { prompt: { text: prompt, delivery: 'submit' as const } } : {}),
@@ -199,9 +206,17 @@ export async function callAgentLaunch(
   const operationId = replaySupported
     ? (launch.operationId ?? createStructuredAgentSessionOperationId(randomUUID))
     : undefined
+  const { codexProviderSelector, ...intent } = launch
+  const codexProviderId = await resolveCliCodexProvider(
+    client,
+    intent.agent,
+    codexProviderSelector,
+    capabilities
+  )
   const params = {
     ...request,
-    ...launch,
+    ...intent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     ...(operationId ? { operationId } : {}),
     launchSource: 'cli'
   }
@@ -213,7 +228,7 @@ export async function callAgentLaunch(
         ? withMemberSelectionCheck(request.target.create, params)
         : undefined
     ),
-    { operationId, replayed: launch.operationId !== undefined, rawArgs, params }
+    { operationId, replayed: launch.operationId !== undefined, rawArgs, params, codexProviderId }
   )
   return { ...result, result: { ...result.result, ...(operationId ? { operationId } : {}) } }
 }

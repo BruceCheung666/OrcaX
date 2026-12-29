@@ -28,14 +28,20 @@ export function terminalSessionsNamed(
       continue
     }
     const fit = aiVaultTitleFit(entry.title, titleQuery)
-    const sessionId = key.slice(separator + 1)
+    const sessionId = key.slice(key.lastIndexOf('\0') + 1)
     // The request schema refuses longer ids, and with them the whole search.
     if (fit === AI_VAULT_TITLE_FIT.none || sessionId.length > 512) {
       continue
     }
     for (const agent of aiVaultHistoryAgents(entry.agent)) {
       if (agents.includes(agent)) {
-        named.push({ agent, sessionId, fit })
+        named.push({
+          agent,
+          ...(entry.codexProviderId ? { codexProviderId: entry.codexProviderId } : {}),
+          ...(executionHostId === null ? { executionHostId: key.slice(0, separator) } : {}),
+          sessionId,
+          fit
+        })
       }
     }
   }

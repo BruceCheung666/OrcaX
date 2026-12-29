@@ -123,6 +123,7 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
       ...(coldRestoreOverride
         ? {
             launchConfig: coldRestoreOverride.launchConfig,
+            codexProviderId: coldRestoreOverride.codexProviderId,
             resumeProviderSession: coldRestoreOverride.resumeProviderSession,
             resumeOrigin: coldRestoreOverride.resumeOrigin,
             launchToken: coldRestoreOverride.launchToken,
@@ -322,9 +323,13 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
           )
           return
         }
-        settleSpawnThatLeftPaneUnbound(session, { ownerRefused, paneClosed, retryable }, () => {
-          armPaneOwnerRetry(session, outputCallbacks.generation, retry, startupOverride)
-        })
+        settleSpawnThatLeftPaneUnbound(
+          session,
+          { ownerRefused, paneClosed, retryable, startupOverride },
+          () => {
+            armPaneOwnerRetry(session, outputCallbacks.generation, retry, startupOverride)
+          }
+        )
       })
     })
     // Key concurrent spawns by tab and pane so a remount cannot adopt its sibling’s PTY.

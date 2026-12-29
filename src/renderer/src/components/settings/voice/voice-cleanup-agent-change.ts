@@ -1,6 +1,6 @@
 import type { VoiceSettings } from '../../../../../shared/speech/speech-types'
 import type { SourceControlAiSettingsInput } from '../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
-import { resolveDictationCleanupAgent } from '../../../../../shared/speech/dictation/dictation-cleanup'
+import { resolveDictationCleanupDestination } from '../../../../../shared/speech/dictation/dictation-cleanup'
 import { normalizeSourceControlAiSettings } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings'
 import {
   setSourceControlActionDefault,
@@ -13,10 +13,14 @@ type VoiceCleanupAgentChangeInput = {
   settings: SourceControlAiSettingsInput
   voiceSettings: Pick<VoiceSettings, 'aiCleanup' | 'aiCleanupConsentAgent'>
   selection: string | null
+  codexProviderId?: string
 }
 
 type VoiceCleanupAgentChangePlan =
-  | { kind: 'confirm'; agentId: string }
+  | {
+      kind: 'confirm'
+      destination: NonNullable<ReturnType<typeof resolveDictationCleanupDestination>>
+    }
   | { kind: 'save' }
   | { kind: 'unavailable' }
 
@@ -29,7 +33,8 @@ export function dictationCleanupActionAgentId(
 export function planVoiceCleanupAgentChange({
   settings,
   voiceSettings,
-  selection
+  selection,
+  codexProviderId
 }: VoiceCleanupAgentChangeInput): VoiceCleanupAgentChangePlan {
   if (voiceSettings.aiCleanup !== true) {
     return { kind: 'save' }
@@ -39,21 +44,21 @@ export function planVoiceCleanupAgentChange({
     settings.commitMessageAi
   )
   const actionAgentId = dictationCleanupActionAgentId(selection)
-  const agentId =
-    resolveDictationCleanupAgent({
-      ...settings,
-      sourceControlAi: {
-        ...config,
-        actions: setSourceControlActionDefault(config.actions, 'dictationCleanup', {
-          agentId: actionAgentId
-        })
-      }
-    }) ?? actionAgentId
-  if (!agentId) {
+  const destination = resolveDictationCleanupDestination({
+    ...settings,
+    sourceControlAi: {
+      ...config,
+      actions: setSourceControlActionDefault(config.actions, 'dictationCleanup', {
+        ...(codexProviderId ? { codexProviderId } : {}),
+        agentId: actionAgentId
+      })
+    }
+  })
+  if (!destination) {
     return { kind: 'unavailable' }
   }
-  if (agentId !== voiceSettings.aiCleanupConsentAgent) {
-    return { kind: 'confirm', agentId }
+  if (destination.consentKey !== voiceSettings.aiCleanupConsentAgent) {
+    return { kind: 'confirm', destination }
   }
   return { kind: 'save' }
 }

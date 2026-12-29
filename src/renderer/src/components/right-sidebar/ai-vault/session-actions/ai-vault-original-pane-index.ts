@@ -1,3 +1,4 @@
+import { paneDestinationKey, historyDestinationKey } from './ai-vault-original-pane-identity'
 import type { AcceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
 import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-state'
 import { agentPaneConversationForEntry } from '@/store/slices/agent-status/conversation/agent-pane-conversation'
@@ -27,9 +28,8 @@ export type AiVaultOriginalPaneIndex = {
   sleepingByProvider: ProviderIndex<SleepingEntry>
 }
 
-function providerKey(agent: string, sessionId: string): string {
-  // NUL cannot collide with agent/session text, keeping identity pairs distinct.
-  return `${agent}\u0000${sessionId}`
+function providerKey(destination: string, sessionId: string): string {
+  return `${destination}\u0000${sessionId}`
 }
 
 function appendToIndex<T>(index: Map<string, T[]>, key: string, value: T): void {
@@ -53,9 +53,17 @@ export function buildAiVaultOriginalPaneIndex(state: OriginalPaneState): AiVault
       continue
     }
     if (entry.providerSession) {
-      appendToIndex(liveByProvider, providerKey(entry.agentType, entry.providerSession.id), entry)
+      appendToIndex(
+        liveByProvider,
+        providerKey(paneDestinationKey(state, entry.agentType, entry), entry.providerSession.id),
+        entry
+      )
     } else if (entry.providerSession === undefined) {
-      appendToIndex(liveWithoutProviderByAgent, entry.agentType, entry)
+      appendToIndex(
+        liveWithoutProviderByAgent,
+        paneDestinationKey(state, entry.agentType, entry),
+        entry
+      )
     }
   }
   for (const conversation of Object.values(state.agentConversationsByPaneKey)) {
@@ -68,18 +76,25 @@ export function buildAiVaultOriginalPaneIndex(state: OriginalPaneState): AiVault
     if (conversation.providerSession) {
       appendToIndex(
         conversationsByProvider,
-        providerKey(conversation.agent, conversation.providerSession.id),
+        providerKey(
+          paneDestinationKey(state, conversation.agent, conversation),
+          conversation.providerSession.id
+        ),
         conversation
       )
     } else {
-      appendToIndex(conversationsWithoutProviderByAgent, conversation.agent, conversation)
+      appendToIndex(
+        conversationsWithoutProviderByAgent,
+        paneDestinationKey(state, conversation.agent, conversation),
+        conversation
+      )
     }
   }
   for (const record of Object.values(state.sleepingAgentSessionsByPaneKey)) {
     if (record) {
       appendToIndex(
         sleepingByProvider,
-        providerKey(record.agent, record.providerSession.id),
+        providerKey(paneDestinationKey(state, record.agent, record), record.providerSession.id),
         record
       )
     }
@@ -138,7 +153,7 @@ export function findOriginalAiVaultSessionPaneInIndex(
 ): AiVaultOriginalPaneTarget | null {
   for (const panes of exactProviderPaneTiers(
     index,
-    providerKey(session.agent, session.sessionId)
+    providerKey(historyDestinationKey(session), session.sessionId)
   )) {
     for (const pane of panes) {
       const target = resolvePaneHint(index, session, pane)
@@ -150,7 +165,7 @@ export function findOriginalAiVaultSessionPaneInIndex(
 
   const promptMatchedTargets: AiVaultOriginalPaneTarget[] = []
   for (const panes of [
-    index.liveWithoutProviderByAgent.get(session.agent) ?? [],
+    index.liveWithoutProviderByAgent.get(historyDestinationKey(session)) ?? [],
     index.conversationsWithoutProviderByAgent.get(session.agent) ?? []
   ]) {
     for (const pane of panes) {
@@ -195,13 +210,13 @@ export function findAiVaultSessionLiveStateInIndex(
   const onSessionHost = (entry: LiveEntry): boolean =>
     !entry.worktreeId || isSessionHostWorkspace(index.state, entry.worktreeId, session)
   const direct = index.liveByProvider
-    .get(providerKey(session.agent, session.sessionId))
+    .get(providerKey(historyDestinationKey(session), session.sessionId))
     ?.find(onSessionHost)
   if (direct) {
     return agentRowDisplayDotState({ state: direct.state, entry: direct })
   }
   const promptMatchedStates: AgentDotState[] = []
-  for (const entry of index.liveWithoutProviderByAgent.get(session.agent) ?? []) {
+  for (const entry of index.liveWithoutProviderByAgent.get(historyDestinationKey(session)) ?? []) {
     if (promptsMatchSession(session, entry) && onSessionHost(entry)) {
       promptMatchedStates.push(agentRowDisplayDotState({ state: entry.state, entry }))
     }

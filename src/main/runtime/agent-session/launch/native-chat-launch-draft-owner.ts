@@ -14,12 +14,13 @@ export class NativeChatLaunchDraftOwner {
   constructor(private readonly host: NativeChatLaunchDraftOwnerHost) {}
 
   /** The tab holding a launch draft and its workspace: a teammate's terminal's is their own list. */
-  resolve(handle: string): { tabId: string; worktreeId: string } | null {
+  resolve(handle: string): { tabId: string; worktreeId: string; codexProviderId?: string } | null {
     const record = this.host.getHandle(handle)
     if (!record) {
       return null
     }
     const pty = record.ptyId ? this.host.getPty(record.ptyId) : null
+    const destination = pty?.codexProviderId ? { codexProviderId: pty.codexProviderId } : {}
     if (!record.tabId.startsWith('pty:')) {
       return {
         tabId: record.tabId,
@@ -34,6 +35,6 @@ export class NativeChatLaunchDraftOwner {
     if (!pty || !tabId || tabId.startsWith('pty:')) {
       return null
     }
-    return { tabId, worktreeId: this.host.tabWorkspaceOf(pty) }
+    return { ...destination, tabId, worktreeId: this.host.tabWorkspaceOf(pty) }
   }
 }

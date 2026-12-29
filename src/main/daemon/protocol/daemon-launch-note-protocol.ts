@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '#shared/agent-accounts/codex/codex-providers'
 import type { SleepingAgentLaunchConfig } from '../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isRecord } from '#shared/validation/record'
 
@@ -45,9 +46,17 @@ function parseDaemonLaunchNote(raw: unknown): DaemonLaunchNote | null {
   if (!isRecord(config)) {
     return null
   }
-  const { agentArgs, agentEnv, agentCommand, ompResumeFilePath, forkParentSessionId } = config
+  const {
+    agentArgs,
+    agentEnv,
+    agentCommand,
+    codexProviderId,
+    ompResumeFilePath,
+    forkParentSessionId
+  } = config
   if (
     !isString(agentArgs) ||
+    (codexProviderId !== undefined && !isCodexProviderId(codexProviderId)) ||
     !isStringRecord(agentEnv) ||
     (agentCommand !== undefined && !isString(agentCommand)) ||
     (ompResumeFilePath !== undefined && !isString(ompResumeFilePath)) ||
@@ -60,6 +69,7 @@ function parseDaemonLaunchNote(raw: unknown): DaemonLaunchNote | null {
     launchConfig: {
       agentArgs,
       agentEnv: { ...agentEnv },
+      ...(codexProviderId ? { codexProviderId } : {}),
       ...(agentCommand ? { agentCommand } : {}),
       ...(ompResumeFilePath ? { ompResumeFilePath } : {}),
       ...(forkParentSessionId ? { forkParentSessionId } : {})

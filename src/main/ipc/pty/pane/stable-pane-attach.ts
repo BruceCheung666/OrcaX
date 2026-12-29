@@ -59,6 +59,7 @@ export async function attemptStablePaneAttach(
       commandDelivery: undefined,
       startupCommandDelivery: undefined,
       launchAgent: undefined,
+      prepareCodexProcess: undefined,
       startupIngress: undefined,
       agentSessionEnsure: undefined,
       agentSessionCreateOperationId: undefined,

@@ -1,4 +1,5 @@
 import { cursorPickerModel } from './catalog-providers/agent-session-option-catalog-gemini-cursor'
+import { isCodexAgent } from '../../agent-launch/catalog/agent-destination'
 import type { AgentSessionOptionCatalog } from './catalog-providers/agent-session-option-catalog-types'
 import {
   discoveredModel,
@@ -208,7 +209,7 @@ export function applyStructuredAgentSessionOptions(
           : id === 'serviceTier' && current.defaulted !== undefined
             ? 'applied'
             : 'dispatched',
-    state.record.agent === 'codex' && current.defaulted !== undefined
+    isCodexAgent(state.record.agent) && current.defaulted !== undefined
   )
   return {
     ...state,

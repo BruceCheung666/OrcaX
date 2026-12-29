@@ -16,9 +16,10 @@ import { readCodexSessionIndexTitle } from './session-scanner-codex-title-index'
 export function createSnapshottableCodexResumeState(
   file: FileWithMtime,
   codexHome: string | null,
-  messages?: TranscriptMessageSink
+  messages?: TranscriptMessageSink,
+  codexProviderId?: string
 ): ResumableSessionParseState {
-  return snapshottable(file, codexHome, createCodexParseState(file, messages))
+  return snapshottable(file, codexHome, createCodexParseState(file, messages), codexProviderId)
 }
 
 /** A resume state rebuilt from a persisted snapshot, or null when the snapshot is unusable. */
@@ -26,23 +27,28 @@ export function restoreCodexSessionResumeState(
   file: FileWithMtime,
   codexHome: string | null,
   messages: TranscriptMessageSink,
-  snapshot: unknown
+  snapshot: unknown,
+  codexProviderId?: string
 ): ResumableSessionParseState | null {
   const state = readCodexParseStateSnapshot(snapshot, file.path, messages)
-  return state ? snapshottable(file, codexHome, state) : null
+  return state ? snapshottable(file, codexHome, state, codexProviderId) : null
 }
 
 function snapshottable(
   file: FileWithMtime,
   codexHome: string | null,
-  state: CodexSessionParseState
+  state: CodexSessionParseState,
+  codexProviderId?: string
 ): ResumableSessionParseState {
   return {
-    ...codexResumeStateFromParseState(state, codexHome, (sessionId) =>
-      readCodexSessionIndexTitle(file.path, codexHome, sessionId)
+    ...codexResumeStateFromParseState(
+      state,
+      codexHome,
+      (sessionId) => readCodexSessionIndexTitle(file.path, codexHome, sessionId, codexProviderId),
+      codexProviderId
     ),
     // Clones must stay snapshottable: the reader persists the clone it cached.
-    clone: () => snapshottable(file, codexHome, cloneCodexParseState(state)),
+    clone: () => snapshottable(file, codexHome, cloneCodexParseState(state), codexProviderId),
     snapshot: () => codexParseStateSnapshot(state)
   }
 }

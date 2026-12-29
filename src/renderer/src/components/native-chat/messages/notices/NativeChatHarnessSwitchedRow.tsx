@@ -17,8 +17,12 @@ import {
 } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-time'
 import type { NativeChatNoticeLook } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
 import { NativeChatDividerRow } from '../../NativeChatDividerRow'
+import { useNativeChatCodexProviderNames } from '../../native-chat-codex-provider-names'
 
-type HarnessSwitchedLook = Extract<NativeChatNoticeLook, { kind: 'harness-switched' }>
+type HarnessSwitchedLook = Extract<NativeChatNoticeLook, { kind: 'harness-switched' }> & {
+  fromCodexProviderId?: string
+  toCodexProviderId?: string
+}
 
 function HarnessBadge({
   agent,
@@ -69,15 +73,29 @@ export function NativeChatHarnessSwitchedRow({
   const intlLocale = useIntlLocale()
   // A bot's chat other than its Home Chat: the switch left the bot's default alone.
   const botScope = useContext(BotChatSwitchScopeContext)
+  const providerNames = useNativeChatCodexProviderNames()
   const origin = look.changedBy
   const today = useNowSnapshot(30_000, getNativeChatMessageDay, origin !== undefined)
-  // Cross-agent dividers written before changes carried an origin keep naming agents only.
-  const endpoint = (agent: string, model?: string, modelLabel?: string): string =>
-    origin || look.sameAgent
-      ? harnessSwitchModelLabel(agent, model, modelLabel)
-      : structuredAgentLabel(agent)
-  const fromLabel = endpoint(look.fromAgent, look.fromModel, look.fromModelLabel)
-  const toLabel = endpoint(look.toAgent, look.toModel, look.toModelLabel)
+  const endpoint = (
+    agent: string,
+    providerId?: string,
+    model?: string,
+    modelLabel?: string
+  ): string => {
+    const name = structuredAgentLabel(agent, providerId, providerNames)
+    if (!origin && !look.sameAgent) {
+      return name
+    }
+    const modelName = harnessSwitchModelLabel(agent, model, modelLabel)
+    return providerId ? [name, modelLabel || model].filter(Boolean).join(' · ') : modelName
+  }
+  const fromLabel = endpoint(
+    look.fromAgent,
+    look.fromCodexProviderId,
+    look.fromModel,
+    look.fromModelLabel
+  )
+  const toLabel = endpoint(look.toAgent, look.toCodexProviderId, look.toModel, look.toModelLabel)
   const label = t(
     'components.native-chat.notices.harnessSwitched',
     'Switched from {{from}} to {{to}}',

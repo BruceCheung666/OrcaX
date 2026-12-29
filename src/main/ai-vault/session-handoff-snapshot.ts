@@ -1,3 +1,5 @@
+import { resolveCodexProviderTranscript } from '../native-chat/transcript-discovery/codex-provider-transcript'
+import { validAiVaultProviderBinding } from '#shared/ai-vault/contracts/ai-vault-provider-binding'
 import { join, resolve } from 'node:path'
 import { captureForHost } from './scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn'
 import {
@@ -151,8 +153,22 @@ async function prepareTranscriptFile(
 /** Names a file on this host holding one conversation a row's own path does not: a database's in
  *  its own snapshot, so the new agent never gets a path to the account-wide database. */
 export async function writeAiVaultSessionHandoffSnapshot(
-  args: Pick<AiVaultSessionHandoffArgs, 'agent' | 'filePath' | 'sessionId'>
+  args: Pick<AiVaultSessionHandoffArgs, 'agent' | 'filePath' | 'sessionId' | 'codexProviderId'>
 ): Promise<AiVaultSessionHandoffResult> {
+  if (!validAiVaultProviderBinding(args.agent, args.codexProviderId)) {
+    return {}
+  }
+  if (args.agent === 'codex-third-party') {
+    if (!args.sessionId || !args.filePath) {
+      return {}
+    }
+    const transcriptPath = await resolveCodexProviderTranscript(args.sessionId, {
+      codexProviderId: args.codexProviderId,
+      filePath: args.filePath,
+      includeCompressedCodex: true
+    }).catch(() => null)
+    return transcriptPath ? { transcriptPath } : {}
+  }
   if (!isAiVaultDatabaseAgent(args.agent) && args.agent !== 'devin') {
     return isHostPreparedAiVaultHandoff(args) ? prepareTranscriptFile(args) : {}
   }

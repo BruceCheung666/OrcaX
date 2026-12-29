@@ -8,6 +8,7 @@ export function pasteAgentLaunchPromptOnceReady(args: {
   worktreeId: string
   tabId: string
   agent: TuiAgent
+  codexProviderId?: string
   /** What is pasted, which can differ from the prompt the user wrote. */
   content: string
   submit: boolean
@@ -28,6 +29,7 @@ export function pasteAgentLaunchPromptOnceReady(args: {
   return deliverLaunchPromptToAgentTab({
     tabId,
     content: args.content,
+    codexProviderId: args.codexProviderId,
     agent,
     submit,
     forcePaste: true,

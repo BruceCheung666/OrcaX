@@ -1,6 +1,18 @@
 import { isPlainRecord } from '../../validation/plain-record'
 
-export type WorkerSelection = { model?: string; effort?: string }
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
+import {
+  CODEX_PROVIDER_EFFORTS,
+  isCodexProviderId,
+  isCodexProviderModel
+} from '../../agent-accounts/codex/codex-providers'
+
+export type WorkerSelection = {
+  agent?: typeof THIRD_PARTY_CODEX
+  codexProviderId?: string
+  model?: string
+  effort?: string
+}
 export type WorkerRuntime = WorkerSelection & { source: 'admitted' }
 export type WorkerSettings = {
   requested?: WorkerSelection
@@ -15,11 +27,20 @@ export function workerSelection(
   if (!isPlainRecord(value)) {
     return undefined
   }
-  const { model, effort } = value
+  const { agent, codexProviderId, model, effort } = value
   const selection: WorkerSelection = {}
+  if (
+    agent === THIRD_PARTY_CODEX &&
+    isCodexProviderId(codexProviderId) &&
+    codexProviderId !== omit?.codexProviderId
+  ) {
+    selection.agent = agent
+    selection.codexProviderId = codexProviderId
+  }
   if (
     typeof model === 'string' &&
     model !== omit?.model &&
+    (agent !== THIRD_PARTY_CODEX || isCodexProviderModel(model)) &&
     /^[a-zA-Z0-9_./:@#+[\]-]{1,256}$/.test(model)
   ) {
     selection.model = model
@@ -27,11 +48,12 @@ export function workerSelection(
   if (
     typeof effort === 'string' &&
     effort !== omit?.effort &&
+    (agent !== THIRD_PARTY_CODEX || CODEX_PROVIDER_EFFORTS.includes(effort)) &&
     /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(effort)
   ) {
     selection.effort = effort
   }
-  return selection.model || selection.effort ? selection : undefined
+  return selection.codexProviderId || selection.model || selection.effort ? selection : undefined
 }
 
 export function workerSettings(startOptions: unknown): WorkerSettings | undefined {
@@ -39,7 +61,9 @@ export function workerSettings(startOptions: unknown): WorkerSettings | undefine
     return undefined
   }
   const launch = isPlainRecord(startOptions.launch) ? startOptions.launch : {}
-  const configured = workerSelection(launch.effective)
+  const configured =
+    workerSelection(launch.effective) ??
+    (startOptions.agent === THIRD_PARTY_CODEX ? workerSelection(startOptions) : undefined)
   const requested = workerSelection(launch.requested, configured)
   const runtime = startOptions.runtime
   const ran =

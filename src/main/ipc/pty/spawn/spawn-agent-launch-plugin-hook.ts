@@ -1,3 +1,9 @@
+import { IsolatedPluginMcp } from '../../../mcp-servers/terminal/isolated-plugin-mcp'
+import type { CodexProvidersSettings } from '#shared/agent-accounts/codex/codex-providers'
+import { codexProviderPlanEnv } from '#shared/agent-launch/startup/codex-provider-plan-env'
+import { CodexProviderTerminalError } from '#shared/agent-launch/startup/codex-provider-terminal-errors'
+import { pinnedCodexProviderId } from '#shared/agent-launch/startup/codex-provider-destination'
+import type { SleepingAgentLaunchConfig } from '#shared/agent-session/lifecycle/agent-session-resume'
 import { PLUGIN_HOOK_SPECS } from '../../../../shared/plugins/events/plugin-hook-payloads'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { isRestoreSpawnIntent } from '../../../../shared/terminal/pty/admission/spawn-admission-contract'
@@ -14,6 +20,8 @@ import { getWslContextFromWorktreeId } from '../../../providers/local-pty/local-
 
 type AgentSpawnArgs = {
   launchAgent?: TuiAgent
+  codexProviderId?: string
+  launchConfig?: SleepingAgentLaunchConfig
   command?: string
   cwd?: string
   shellOverride?: string
@@ -33,9 +41,35 @@ type AgentSpawnArgs = {
  */
 export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
   args: Args,
-  runtime: ChatHostRuntime | undefined
-): Promise<Args> {
+  runtime: ChatHostRuntime | undefined,
+  getSettings?: () => CodexProvidersSettings | undefined
+): Promise<{ args: Args; pluginMcp?: IsolatedPluginMcp }> {
   const { launchAgent, command } = args
+  const codexProviderId = pinnedCodexProviderId(
+    launchAgent,
+    args.codexProviderId,
+    args.launchConfig?.codexProviderId
+  )
+  if (codexProviderId) {
+    if (args.connectionId) {
+      throw new CodexProviderTerminalError('unsupportedHost')
+    }
+    const settings = getSettings?.()
+    args = {
+      ...args,
+      codexProviderId,
+      ...(args.env ? { env: codexProviderPlanEnv(args.env, settings) } : {}),
+      launchConfig: {
+        agentArgs: '',
+        ...args.launchConfig,
+        agentEnv: codexProviderPlanEnv(args.launchConfig?.agentEnv ?? {}, settings),
+        codexProviderId
+      }
+    }
+  }
+  // A fresh provider process needs the host list even when no plugin runs on this launch.
+  const pluginMcp =
+    codexProviderId && launchAgent ? new IsolatedPluginMcp(launchAgent, args.worktreeId) : undefined
   if (
     !launchAgent ||
     !command ||
@@ -44,15 +78,17 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
     args.resumeProviderSession !== undefined ||
     !pluginHookWanted('agent.launch.before')
   ) {
-    return args
+    return { args, pluginMcp }
   }
   // A teammate's own workspace is the kind of the Home it runs in; the hook runner names it so.
   const kind = args.worktreeId
     ? workspaceKindForWorktreeId(physicalWorkspaceOf(args.worktreeId))
     : null
+  const schema = PLUGIN_HOOK_SPECS['agent.launch.before'].payload
+  let override = false
   const decided = await runPluginHook(
     'agent.launch.before',
-    PLUGIN_HOOK_SPECS['agent.launch.before'].payload,
+    schema,
     {
       agent: launchAgent,
       workspaceId: kind && kind !== 'floating' ? (args.worktreeId ?? null) : null,
@@ -60,8 +96,22 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
       ...(args.preAllocatedHandle ? { terminalId: args.preAllocatedHandle } : {}),
       command,
       env: {}
-    }
+    },
+    pluginMcp
+      ? (plugin, payload, isCurrent) => {
+          const change = schema.parse(payload)
+          if (change.command !== command || !pluginMcp.capture(plugin, change.env, isCurrent)) {
+            override = true
+          }
+        }
+      : undefined
   )
+  if (
+    codexProviderId &&
+    (override || decided.command !== command || Object.keys(decided.env).length)
+  ) {
+    throw new CodexProviderTerminalError('pluginOverride')
+  }
   if (decided.command !== command) {
     // The caller checked its own command; a plugin's must not resume a chat-owned session either.
     const isKnownWsl =
@@ -75,8 +125,9 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
     const scope = args.connectionId
       ? { remote: true }
       : isKnownWsl || !args.cwd || isWslUncPath(args.cwd)
-        ? undefined
+        ? { codexProviderId }
         : {
+            codexProviderId,
             cwd: args.cwd,
             missingCwdFallback: fallbackCwd && !isWslUncPath(fallbackCwd) ? fallbackCwd : null,
             ...(process.platform !== 'win32' ? { wslDistro: null } : {})
@@ -93,5 +144,5 @@ export async function applyAgentLaunchPluginHook<Args extends AgentSpawnArgs>(
     // wsl.exe imports only the variables WSLENV names.
     addWslEnvKeys(env, addedKeys)
   }
-  return { ...args, command: decided.command, ...(env ? { env } : {}) }
+  return { args: { ...args, command: decided.command, ...(env ? { env } : {}) }, pluginMcp }
 }

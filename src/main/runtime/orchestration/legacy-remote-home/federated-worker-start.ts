@@ -1,15 +1,13 @@
 import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
 import {
   workerFederationProtocol,
+  assertFederatedWorkerCapability,
   type FederatedWorkerStartRequest
 } from './federated-worker-start-request'
-import {
-  ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY,
-  ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY,
-  ORCHESTRATION_WORKER_TURN_STOP_REPORTS_RUNTIME_CAPABILITY
-} from '../../../../shared/orchestration/orchestration-runtime-capabilities'
-import { orchestrationMigrationData } from '../../../../shared/orchestration/orchestration-rpc-contract'
+import { ORCHESTRATION_WORKER_TURN_STOP_REPORTS_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
 import { OrchestrationError } from '../orchestration-error'
+import { pinRemoteWorkerProvider } from '../workers/launch/worker-provider-host'
+import { redactString } from '#shared/observability/redactor'
 import {
   assertWorkerLaunchPreferencesCreateTerminal,
   joinWorkerStartWarnings,
@@ -41,13 +39,15 @@ import { agentOrcaCli } from '../workers/launch/orchestration-cli-command'
 import { dispatchWorkerStarted, prepareWorkerStartCard } from '../workers/launch/worker-start-card'
 import {
   recordWorkerLaunchObservation,
+  verifiedWorkerProviderReceipt,
   workerLaunchAgent
 } from '../workers/launch/worker-launch-observation'
 
 export async function startFederatedWorker(
   args: FederatedWorkerStartRequest
 ): Promise<WorkerStartReceipt> {
-  const { params, runtime, db, task, orchestrationMutation } = args
+  const { runtime, db, task, orchestrationMutation } = args
+  let { params } = args
   const { workerDispatches } = db
   const recordStart = await prepareWorkerStartCard(runtime, args.callerSession)
   if (!isWorkerStartTimeoutWithinTimerLimit(params.timeoutMs)) {
@@ -86,19 +86,8 @@ export async function startFederatedWorker(
     undefined,
     pairingFence
   )
-  if (!status.capabilities?.includes(ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY)) {
-    throw new OrchestrationError(
-      'orchestration_migration_required',
-      `Connected server ${server.name} does not support the current orchestration contract. No effects were applied.`,
-      orchestrationMigrationData('runtime_capability_missing')
-    )
-  }
-  if (!status.capabilities?.includes(ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY)) {
-    throw new OrchestrationError(
-      'capability_unsupported',
-      `Connected server ${server.name} does not support orchestration federation.`
-    )
-  }
+  assertFederatedWorkerCapability(status, server.name)
+  params = await pinRemoteWorkerProvider(runtime, server, params)
   const launchPlan = resolveFederatedWorkerLaunchPreferences({
     params,
     createsWorktree,
@@ -144,6 +133,12 @@ export async function startFederatedWorker(
       baseBranch: params.baseBranch ?? null,
       terminal: params.terminal ?? null,
       agent: params.agent ?? null,
+      ...(params.codexProviderId
+        ? {
+            codexProviderId: params.codexProviderId,
+            pairingRevision: server.pairingRevision ?? null
+          }
+        : {}),
       launch: requestedLaunch,
       timeoutMs: budgets.readinessTimeoutMs,
       setup: setupDecision,
@@ -214,6 +209,7 @@ export async function startFederatedWorker(
             setupSource: createsWorktree ? creationSetupSource : undefined,
             terminal: params.terminal,
             agent: params.agent,
+            codexProviderId: params.codexProviderId,
             model,
             effort,
             timeoutMs: budgets.readinessTimeoutMs,
@@ -224,7 +220,11 @@ export async function startFederatedWorker(
           { contractVerified: true, ...pairingFence }
         )
     })
-    const remote = parseRemoteFederatedWorkerStartReceipt(called.result)
+    const remote = parseRemoteFederatedWorkerStartReceipt(
+      params.codexProviderId
+        ? verifiedWorkerProviderReceipt(params.codexProviderId, called.result)
+        : called.result
+    )
     if (remote.dispatchId !== started.dispatch.id) {
       throw new OrchestrationError(
         'resource_server_mismatch',
@@ -296,7 +296,7 @@ export async function startFederatedWorker(
       })
     }
   } catch (error) {
-    const reason = errorMessage(error)
+    const reason = redactString(errorMessage(error))
     if (error instanceof OrchestrationError && isKnownRemoteStartFailure(error.code)) {
       const worker = workerDispatches.failWorkerStart(started.dispatch.id, 'remote_attach', reason)
       reportFailedWorkerStart(db, worker, notifyArrival)

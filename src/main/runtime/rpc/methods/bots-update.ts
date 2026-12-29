@@ -24,8 +24,12 @@ import { botToolRelay } from '../../../bots/tool-relay/bot-tool-relay'
 import { botUpdateChangeOriginOf } from '../callers/rpc-change-origin'
 import { syncBotLaunchOptions } from '../../../bots/chats/bot-launch-sync'
 import { normalizeBotProjectUpdate } from '../../../../shared/bots/workspaces/bot-project-context'
-import { sameBotAgentSetup } from '../../../../shared/bots/settings/bot-agent-setup'
-import type { Bot } from '../../../../shared/bot-types'
+import {
+  sameBotAgentSetup,
+  botAgentSetup,
+  sameBotDestination,
+  type BotAgentSetup
+} from '../../../../shared/bots/settings/bot-agent-setup'
 import { BOT_TELEGRAM_OFF } from '../../../../shared/connector-bot-telegram-contract'
 import { telegramConnectorOn } from '../../../telegram/telegram-switch'
 
@@ -82,7 +86,10 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
     )
   }
   const hasSetupMutation =
-    u.setupEdit !== undefined || u.agent !== undefined || u.launch !== undefined
+    u.setupEdit !== undefined ||
+    u.codexProviderId !== undefined ||
+    u.agent !== undefined ||
+    u.launch !== undefined
   const sw = createBotUpdateSwitchTracker(
     u.setupEdit ? 'bot_set' : 'settings',
     isAgentRpcCaller(context.caller),
@@ -102,12 +109,12 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
   // Mixed versions: older teammate clients send sidebarOrder on drag; ignore it without failing the update.
   const persistedUpdates = isTeammate ? teammateSafeUpdates : rawPersistedUpdates
   const hasNonSetupFields = Object.keys(persistedUpdates).some(
-    (key) => key !== 'agent' && key !== 'launch'
+    (key) => key !== 'agent' && key !== 'codexProviderId' && key !== 'launch'
   )
   let projectChanged = false
-  const prior: { setup: Pick<Bot, 'agent' | 'launch'> | null } = { setup: null }
+  const prior: { setup: BotAgentSetup | null } = { setup: null }
   const updatePromise = context.runtime.parts.bots.records.update(params.botId, (current) => {
-    prior.setup = { agent: current.agent, ...(current.launch ? { launch: current.launch } : {}) }
+    prior.setup = botAgentSetup(current)
     const setupFields = preparedSetup ? preparedSetup.resolve(current) : undefined
     if (
       (preparedSetup && setupFields === null && !hasNonSetupFields) ||
@@ -125,14 +132,9 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
     return normalized
   })
   const bot = await updatePromise.catch(sw.onFail)
-  const agentChanged = prior.setup !== null && prior.setup.agent !== bot.agent
+  const agentChanged = prior.setup !== null && !sameBotDestination(prior.setup, bot)
   const launchChanged =
-    prior.setup !== null &&
-    (agentChanged ||
-      !sameBotAgentSetup(prior.setup, {
-        agent: bot.agent,
-        ...(bot.launch ? { launch: bot.launch } : {})
-      }))
+    prior.setup !== null && (agentChanged || !sameBotAgentSetup(prior.setup, bot))
   if (launchChanged && prior.setup) {
     const changedBy = botUpdateChangeOriginOf(context, params)
     const status = await syncBotLaunchOptions(context.runtime, bot.id, bot, prior.setup, changedBy)

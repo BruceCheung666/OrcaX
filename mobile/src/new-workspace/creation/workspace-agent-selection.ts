@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { isMobileTuiAgentEnabled } from '../../agents/mobile-tui-agents'
@@ -44,6 +45,9 @@ export function pickWorkspaceAgent(
   settings: WorkspaceAgentSettings,
   detectedAgentIds: Set<string> | null
 ): WorkspaceAgentChoice {
+  if (settings.defaultTuiAgent === THIRD_PARTY_CODEX) {
+    return THIRD_PARTY_CODEX
+  }
   return (
     pickQuickWorkspaceAgent(
       normalizeWorkspaceAgent(settings.defaultTuiAgent),
@@ -73,7 +77,7 @@ export function resolveWorkspaceAgentSelection({
   overridden
 }: ResolveWorkspaceAgentSelectionArgs): WorkspaceAgentSelectionState {
   const current = { agent, overridden }
-  if (!selectionActive) {
+  if (!selectionActive || (overridden && agent === THIRD_PARTY_CODEX)) {
     return current
   }
   const pickedAgent = pickWorkspaceAgent(settings, detectedAgentIds)

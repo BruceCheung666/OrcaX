@@ -111,6 +111,7 @@ export function useGroupWorkspaceCreate(args: {
   group: HostProjectGroup | null
   name: string
   agent: TuiAgent | '__blank__'
+  codexProviderId?: string
   setError: (error: string) => void
   onCreated: (
     worktreeId: string,
@@ -133,7 +134,8 @@ export function useGroupWorkspaceCreate(args: {
         client: group.host.client,
         projectGroupId: group.group.id,
         name: args.name.trim(),
-        agent: args.agent === '__blank__' ? null : args.agent
+        agent: args.agent === '__blank__' ? null : args.agent,
+        codexProviderId: args.codexProviderId
       })
       if ('error' in result) {
         triggerError()

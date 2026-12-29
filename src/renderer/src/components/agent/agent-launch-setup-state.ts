@@ -1,4 +1,8 @@
 import {
+  THIRD_PARTY_CODEX,
+  agentDestinationKey
+} from '#shared/agent-launch/catalog/agent-destination'
+import {
   TEXT_ACTION_DEFAULT_MODEL,
   textActionArgumentsOwnModel
 } from '../../../../shared/agent-launch/picker/agent-launch-picker-text-action'
@@ -174,7 +178,11 @@ export function rememberPickedAgentModel(entry: AgentPickerEntry, draft: AgentPi
   if (!modelId || !listed || entry.catalog.origin === 'unknown') {
     return
   }
-  const key = pickedModelKey(entry.agent, entry.rows[0]?.executionHostId, modelId)
+  const key = pickedModelKey(
+    agentDestinationKey(entry.agent, entry.codexProviderId),
+    entry.rows[0]?.executionHostId,
+    modelId
+  )
   const kept = pickedModels.get(key)
   const unchanged = kept !== undefined && JSON.stringify(kept) === JSON.stringify(listed)
   // Kept rows stay the same object while unchanged, so their readers do not re-render.
@@ -192,9 +200,13 @@ export function rememberPickedAgentModel(entry: AgentPickerEntry, draft: AgentPi
 export function usePickedAgentModel(
   agent: string | undefined,
   executionHostId: string | undefined,
-  modelId: string | undefined
+  modelId: string | undefined,
+  codexProviderId?: string
 ): AgentPickerModel | undefined {
-  const key = agent && modelId ? pickedModelKey(agent, executionHostId, modelId) : undefined
+  const key =
+    agent && modelId
+      ? pickedModelKey(agentDestinationKey(agent, codexProviderId), executionHostId, modelId)
+      : undefined
   return useSyncExternalStore(pickedModelListeners.subscribe, () =>
     key ? pickedModels.get(key) : undefined
   )
@@ -256,11 +268,16 @@ export function agentLaunchSetupSummaryParts(
 function cachedModelCatalog(entry: AgentPickerEntry): AgentSessionModelCatalogResult | undefined {
   const target = structuredAgentSessionTargetForHost(entry.rows[0]?.executionHostId ?? 'local')
   return target
-    ? readHostModelCatalogSnapshot(target, optionCatalogAgent(entry.agent), {
-        newLaunch: true,
-        seedsModel: true,
-        ...(entry.worktreeId ? { worktree: toRuntimeWorktreeSelector(entry.worktreeId) } : {})
-      })
+    ? readHostModelCatalogSnapshot(
+        target,
+        optionCatalogAgent(entry.agent),
+        {
+          newLaunch: true,
+          seedsModel: true,
+          ...(entry.worktreeId ? { worktree: toRuntimeWorktreeSelector(entry.worktreeId) } : {})
+        },
+        entry.codexProviderId
+      )
     : undefined
 }
 
@@ -285,6 +302,9 @@ export function agentLongestLevelCount(entry: AgentPickerEntry): number {
 
 /** A model's name without its host's listing loaded: the cached listing, the release's catalog, then the id. */
 function agentLaunchModelLabel(entry: AgentPickerEntry, modelId: string): string {
+  if (entry.agent === THIRD_PARTY_CODEX) {
+    return modelId
+  }
   const catalogAgent = optionCatalogAgent(entry.agent)
   const cached = cachedModelCatalog(entry)
   const listed =

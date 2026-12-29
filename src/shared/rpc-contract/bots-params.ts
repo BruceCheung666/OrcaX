@@ -1,3 +1,5 @@
+import { isCodexProviderId } from '../agent-accounts/codex/codex-providers'
+import { sameBotDestination } from '../bots/settings/bot-agent-setup'
 import { botTidyUp, patchTidyUp } from '../bots/soul-memory/bot-tidy-up'
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
@@ -163,6 +165,7 @@ export const BotRoster = lazyZodSchema(() =>
 export const BotSessionStart = lazyZodSchema(() =>
   BotChat.extend({
     agent: z.enum(BOT_AGENTS).optional(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     newChatId: z.string().min(1).max(128).optional()
   })
 )
@@ -268,6 +271,12 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     ...(codeWork !== undefined ? { codeWork: codeWork ?? undefined } : {}),
     ...(questions !== undefined ? { questions: questions ?? undefined } : {})
   }
+  if (next.agent !== 'codex-third-party') {
+    delete next.codexProviderId
+  } else if (rest.codexProviderId === undefined && bot.codexProviderId) {
+    next.codexProviderId = bot.codexProviderId
+  }
+  const changedDestination = !sameBotDestination(bot, next)
   if (projectId === null) {
     delete next.projectId
   } else if (projectId !== undefined) {
@@ -344,10 +353,8 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
   }
   if (launch) {
     next.launch = launch
-  } else if (launch === null || (rest.agent !== undefined && rest.agent !== bot.agent)) {
+  } else if (launch === null || changedDestination) {
     delete next.launch
   }
-  return rest.agent !== undefined && rest.agent !== bot.agent
-    ? withUnrecordedBotHomeAgents(next, bot.agent)
-    : next
+  return changedDestination ? withUnrecordedBotHomeAgents(next, bot.agent) : next
 }

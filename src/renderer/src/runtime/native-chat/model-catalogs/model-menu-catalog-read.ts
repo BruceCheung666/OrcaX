@@ -7,6 +7,7 @@ import { modelMenuRequestContext, subscribeModelMenuInvalidation } from './model
 export type ModelMenuReadScope = {
   target: RuntimeClientTarget
   agent: string
+  codexProviderId?: string
   worktree?: string
   selectedModel?: string
   /** Ask the host to re-list past any cached TTL; only set when the host supports relist. */
@@ -31,6 +32,7 @@ export async function readModelMenuCatalog(
   const key = JSON.stringify([
     scope.target,
     scope.agent,
+    scope.codexProviderId,
     scope.worktree,
     scope.selectedModel,
     scope.relist === true,
@@ -56,6 +58,7 @@ export async function readModelMenuCatalog(
             'agentSession.modelCatalog',
             {
               agent: scope.agent,
+              ...(scope.codexProviderId ? { codexProviderId: scope.codexProviderId } : {}),
               ...(scope.worktree ? { worktree: scope.worktree } : {}),
               ...(scope.selectedModel ? { selectedModel: scope.selectedModel } : {}),
               ...(waited ? { waitForListing: true } : {}),

@@ -139,6 +139,7 @@ const handlerGroups: readonly HandlerGroup[] = [
       'orchestration task-create',
       'orchestration task-list',
       'orchestration task-update',
+      'orchestration codex-providers',
       'orchestration worker-start',
       'orchestration worker-show',
       'orchestration worker-read',

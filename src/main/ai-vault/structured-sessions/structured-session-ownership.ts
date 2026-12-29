@@ -1,20 +1,10 @@
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
-import {
-  agentSessionAccountHome,
-  isLegacyAgentSessionAccountHome,
-  type AgentSessionAccountHome
-} from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { acquiredAgentSessionAccount } from '../../../shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
-import { CLAUDE_STRUCTURED_AGENT } from '../../claude/structured/claude-structured-agent-definition'
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+import { projectedAccountHome, withProviderNames } from './history-account-homes'
 export {
   assertLegacyAiVaultResumeCommandAllowed,
   type ResumeCommandScope,
   type ResumeCommandScopeInput
 } from './resume-command-scope'
-import { resolveOrcaManagedCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
 import { agentSessionOwnerObservationIsLive } from '../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import { defaultAgentChatLabel } from '../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import type { AiVaultListResult } from '../../../shared/ai-vault/contracts/ai-vault-types'
@@ -62,7 +52,9 @@ export function projectStructuredAiVaultSessions(
   // Older clients size Show more by row count alone, so they keep a row per conversation.
   listsChatOnce = true
 ): AiVaultListResult {
-  const listed = listsChatOnce ? mergeCodexPaginatedSessionRows(result.sessions) : result.sessions
+  const listed = withProviderNames(
+    listsChatOnce ? mergeCodexPaginatedSessionRows(result.sessions) : result.sessions
+  )
   const owner = historyRowOwnershipLookup()
   const deleted = historyRowOfDeletedChat()
   if (!owner) {
@@ -121,7 +113,7 @@ export function finalizeUnprojectedSearchResponse(
   }
   return {
     ...response,
-    hits: response.hits
+    hits: withProviderNames(response.hits)
       .filter((hit) => !(hit.source.filePath && isOrcaJournalSessionPath(hit.source.filePath)))
       .map((hit) => redactForTransport(hit, transport))
   }
@@ -141,13 +133,18 @@ export function projectStructuredAiVaultSearchResponse(
   if (!owner) {
     return finalizeUnprojectedSearchResponse(response, transport)
   }
-  const rows = response.hits.flatMap(
+  const rows = withProviderNames(response.hits).flatMap(
     (hit): HistoryRowWithOwner<(typeof response.hits)[number]>[] => {
       if (deleted?.(hit)) {
         return []
       }
       const filePath = hit.source.filePath
-      const ownership = owner({ agent: hit.agent, sessionId: hit.sessionId, filePath })
+      const ownership = owner({
+        agent: hit.agent,
+        sessionId: hit.sessionId,
+        codexProviderId: hit.codexProviderId,
+        filePath
+      })
       if (!ownership) {
         return filePath && isOrcaJournalSessionPath(filePath)
           ? []
@@ -229,50 +226,6 @@ function ownedRow(rowAgent: string, ownership: StructuredProviderSessionOwnershi
     : { title, structuredSession, ...account }
 }
 
-function projectedAccountHome(ownership: StructuredProviderSessionOwnership) {
-  if (ownership.role === 'past') {
-    return undefined
-  }
-  const home = acquiredAccountHome(ownership.sessionId) ?? ownership.key.home
-  if (!home) {
-    return undefined
-  }
-  if (!isLegacyAgentSessionAccountHome(home)) {
-    return home
-  }
-  if (
-    ownership.provider === 'codex' &&
-    !ownership.wslDistro &&
-    normalizeRuntimePathForComparison(home.path) ===
-      normalizeRuntimePathForComparison(resolveOrcaManagedCodexHomePath())
-  ) {
-    return undefined
-  }
-  const directory =
-    ownership.provider === 'claude' && home.variable === 'CLAUDE_CONFIG_DIR'
-      ? '.claude'
-      : ownership.provider === 'codex' && home.variable === 'CODEX_HOME'
-        ? '.codex'
-        : null
-  // Only a known native default proves identity; custom and legacy shared homes do not.
-  return !ownership.wslDistro &&
-    directory &&
-    normalizeRuntimePathForComparison(home.path) ===
-      normalizeRuntimePathForComparison(join(homedir(), directory))
-    ? null
-    : home
-}
-
-/** The account the host last launched this chat under, when it observed one; the founding home otherwise. */
-function acquiredAccountHome(sessionId: string): AgentSessionAccountHome | undefined {
-  const store = getStructuredAgentSessionHost()?.deps.store
-  const record = store?.getRecord(sessionId)
-  const acquired = store && record ? acquiredAgentSessionAccount(record, store.hostId) : null
-  return acquired
-    ? agentSessionAccountHome(CLAUDE_STRUCTURED_AGENT, acquired.recipe.home)
-    : undefined
-}
-
 export function assertLegacyAiVaultResumeAllowed(args: AiVaultPrepareSessionResumeArgs): void {
   // A fork writes a new conversation, and preparing its home never writes this one.
   const blocking = args.fork ? null : resumeOwnership(args, terminalResumeBlocked)
@@ -285,11 +238,14 @@ export function findResumeOwnership(args: ResumeRow): StructuredProviderSessionO
   return resumeOwnership(args, () => true)
 }
 
-type ResumeRow = Pick<AiVaultPrepareSessionResumeArgs, 'agent' | 'sessionId' | 'filePath'>
+type ResumeRow = Pick<
+  AiVaultPrepareSessionResumeArgs,
+  'agent' | 'sessionId' | 'filePath' | 'codexProviderId'
+>
 
 /** The best accepted link naming the row: by its id, else by its path. */
 function resumeOwnership(
-  { agent, sessionId, filePath }: ResumeRow,
+  { agent, sessionId, filePath, codexProviderId }: ResumeRow,
   accepts: (ownership: StructuredProviderSessionOwnership) => boolean
 ): StructuredProviderSessionOwnership | null {
   const store = getStructuredAgentSessionHost()?.deps.store
@@ -298,17 +254,22 @@ function resumeOwnership(
     return null
   }
   const ownersOf = rowConversationOwners(store)
-  const byId = bestOwnership(sessionId ? ownersOf(agent, sessionId).filter(accepts) : [])
+  const byId = bestOwnership(
+    sessionId ? ownersOf(agent, sessionId, codexProviderId).filter(accepts) : []
+  )
   if (byId) {
     return byId
   }
   // Active links match a path loosely; past ones only by the ids it names, which the index answers.
   const named = new Set([filePath.split(/[\\/]/).at(-2) ?? '', sessionIdFromFileName(filePath)])
   const byPath = [
-    ...listStructuredProviderSessionOwnership(store.listConversations()).filter((ownership) =>
-      owners.includes(ownership.provider)
+    ...listStructuredProviderSessionOwnership(store.listConversations()).filter(
+      (ownership) =>
+        owners.includes(ownership.provider) && ownership.codexProviderId === codexProviderId
     ),
-    ...[...named].flatMap((id) => ownersOf(agent, id)).filter(({ role }) => role === 'past')
+    ...[...named]
+      .flatMap((id) => ownersOf(agent, id, codexProviderId))
+      .filter(({ role }) => role === 'past')
   ]
   return bestOwnership(
     byPath.filter((owner) => ownershipMatchesResumePath(owner, filePath) && accepts(owner))

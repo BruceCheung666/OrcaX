@@ -1,15 +1,21 @@
+import { agentDestinationKey } from '#shared/agent-launch/catalog/agent-destination'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { nextAgentSessionFence } from '../../../../shared/agent-session/lifecycle/leases/agent-session-next-fence'
 import {
+  accountCodexProviderId,
+  accountCodexProviderFields,
   agentSessionAccountHomesEqual,
   type AgentSessionAccountHome
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
   decodePersistedAgentSessionProviderHandleChain,
+  encodePersistedAgentSessionProviderHandleChain,
   type StructuredAgentId
 } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import {
+  sessionMatchesTarget,
+  validSessionDestination,
   stagedTargetSelectionsEqual,
   type AgentSessionHarnessSwitchRow,
   type AgentSessionProviderHandoff,
@@ -60,6 +66,7 @@ export function canRestorePreviousProviderHandleChain(
   if (
     !handoff ||
     handoff.fromProvider !== targetProvider ||
+    handoff.fromCodexProviderId !== accountCodexProviderId(targetAccountHome) ||
     handoff.previousHandleChain === undefined ||
     record.providerHandleChain.length > 0 ||
     !isProviderHandoffBoundaryIntact(record)
@@ -80,7 +87,12 @@ export function commitAgentSessionProviderSwitch(
   if (record.lease.ownerProcess !== null || record.lease.claimStatus !== 'released') {
     throw agentSessionRefusalError('agent_session_ownership_unknown', { reason: 'leaseMoved' })
   }
+  const binding = accountCodexProviderFields(commit.accountHome)
+  if (!validSessionDestination(commit.provider, binding.codexProviderId)) {
+    throw agentSessionRefusalError('agent_session_conflict', { reason: 'identityMismatch' })
+  }
   const {
+    codexProviderId: _previousProviderId,
     providerHandoff: previousHandoff,
     providerContextBoundary: _previousBoundary,
     launchedAccount: _launchedAccount,
@@ -100,7 +112,8 @@ export function commitAgentSessionProviderSwitch(
     delete kept.confirmedHomeKey
   }
   const keptStaged =
-    previousStaged && previousStaged.agent !== commit.provider
+    previousStaged &&
+    !sessionMatchesTarget({ provider: commit.provider, ...binding }, previousStaged)
       ? { stagedTargetSelection: previousStaged }
       : {}
   const cleanOptions =
@@ -121,6 +134,7 @@ export function commitAgentSessionProviderSwitch(
       ...kept,
       providerSwitchedAtFence: nextFence,
       provider: commit.provider,
+      ...binding,
       accountHome: commit.accountHome,
       providerHandleChain: restoredChain,
       ...(restoredBoundary ? { providerContextBoundary: restoredBoundary } : {}),
@@ -134,7 +148,9 @@ export function commitAgentSessionProviderSwitch(
   }
   // Fresh boundary so switching back to a deterministic-ID provider (e.g. Claude) never collides.
   const nextBoundary = {
-    operationId: commit.switchBoundaryOperationId ?? `switch:${commit.now}:${commit.provider}`,
+    operationId:
+      commit.switchBoundaryOperationId ??
+      `switch:${commit.now}:${agentDestinationKey(commit.provider, binding.codexProviderId)}`,
     afterFence: nextFence,
     clearedAt: commit.now
   }
@@ -142,6 +158,7 @@ export function commitAgentSessionProviderSwitch(
     ...kept,
     providerSwitchedAtFence: nextFence,
     provider: commit.provider,
+    ...binding,
     accountHome: commit.accountHome,
     providerHandleChain: [],
     providerContextBoundary: nextBoundary,
@@ -174,6 +191,7 @@ export type AgentSessionProviderSwitchCommand =
       targetSelection: StructuredAgentSessionStagedTargetSelection | null
       confirmedHomeKey?: string
       onlyIfAgent?: StructuredAgentId
+      onlyIfCodexProviderId?: string
       dismissedAt?: number | null
       now: number
     }
@@ -191,8 +209,19 @@ export function applyAgentSessionProviderSwitchCommand(
       ? clearAgentSessionProviderHandoff(record, command.now)
       : record
   }
-  const { targetSelection, now, onlyIfAgent, dismissedAt, confirmedHomeKey } = command
-  if (onlyIfAgent !== undefined && record.stagedTargetSelection?.agent !== onlyIfAgent) {
+  const {
+    targetSelection,
+    now,
+    onlyIfAgent,
+    onlyIfCodexProviderId,
+    dismissedAt,
+    confirmedHomeKey
+  } = command
+  if (
+    onlyIfAgent !== undefined &&
+    (record.stagedTargetSelection?.agent !== onlyIfAgent ||
+      record.stagedTargetSelection?.codexProviderId !== onlyIfCodexProviderId)
+  ) {
     return record
   }
   const nextDismissed =
@@ -207,7 +236,7 @@ export function applyAgentSessionProviderSwitchCommand(
       ? { ...withoutDismissed, defaultSwitchDismissedAt: nextDismissed }
       : withoutDismissed
   const moved = nextDismissed !== record.defaultSwitchDismissedAt
-  if (targetSelection === null || targetSelection.agent === record.provider) {
+  if (targetSelection === null || sessionMatchesTarget(record, targetSelection)) {
     if (!record.stagedTargetSelection && !record.confirmedHomeKey && !moved) {
       return record
     }
@@ -226,5 +255,45 @@ export function applyAgentSessionProviderSwitchCommand(
     stagedTargetSelection: targetSelection,
     ...(confirmedHomeKey && { confirmedHomeKey }),
     updatedAt: now
+  }
+}
+
+export function buildProviderSwitchHandoff(args: {
+  record: AgentSessionRecord
+  previousHandoff: AgentSessionProviderHandoff | undefined
+  fromProvider: StructuredAgentId
+  targetProvider: StructuredAgentId
+  targetCodexProviderId?: string
+  switchBoundaryOperationId: string
+  now: number
+}): AgentSessionProviderHandoff {
+  const { record, previousHandoff, fromProvider, targetProvider, now } = args
+  const fromCodexProviderId = previousHandoff
+    ? previousHandoff.fromCodexProviderId
+    : record.codexProviderId
+  const preservedHandleChain = previousHandoff
+    ? previousHandoff.previousHandleChain
+    : record.providerHandleChain.length > 0
+      ? encodePersistedAgentSessionProviderHandleChain(record.providerHandleChain)
+      : undefined
+  const preservedContextBoundary =
+    previousHandoff?.previousHandleChain !== undefined
+      ? previousHandoff.previousContextBoundary
+      : record.providerContextBoundary
+  const preservedAccountHome =
+    previousHandoff?.previousHandleChain !== undefined
+      ? previousHandoff.previousAccountHome
+      : record.accountHome
+  return {
+    fromProvider,
+    toProvider: targetProvider,
+    ...(fromCodexProviderId ? { fromCodexProviderId } : {}),
+    ...(args.targetCodexProviderId ? { toCodexProviderId: args.targetCodexProviderId } : {}),
+    switchedAt: now,
+    ...(preservedHandleChain ? { previousHandleChain: preservedHandleChain } : {}),
+    ...(preservedContextBoundary ? { previousContextBoundary: preservedContextBoundary } : {}),
+    ...(preservedHandleChain ? { previousAccountHome: preservedAccountHome } : {}),
+    switchBoundaryOperationId: args.switchBoundaryOperationId,
+    contextRequired: true
   }
 }

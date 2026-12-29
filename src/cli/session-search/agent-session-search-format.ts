@@ -23,7 +23,9 @@ function oneLine(value: string): string {
 function formatHit(hit: AiVaultSearchHit): string {
   const host = oneLine(hit.executionHostId ?? '')
   const header = [
-    aiVaultAgentLabel(hit.agent),
+    hit.agent === 'codex-third-party' && hit.codexProviderId
+      ? `${aiVaultAgentLabel(hit.agent)} · ${oneLine(hit.codexProviderName || hit.codexProviderId)}`
+      : aiVaultAgentLabel(hit.agent),
     oneLine(hit.updatedAt ?? '') || 'unknown time',
     oneLine(hit.title) || '(untitled)',
     ...(host ? [`host=${host}`] : [])

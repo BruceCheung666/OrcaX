@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 // Which installed agent can make an avatar right now: Codex, Grok, then Antigravity.
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -106,11 +107,23 @@ async function probeAntigravity(env: NodeJS.ProcessEnv | undefined): Promise<Age
 
 const AGENT_PROBES: Record<
   AvatarImageAgent,
-  (env: NodeJS.ProcessEnv | undefined) => Promise<AgentProbe>
-> = { codex: probeCodex, grok: probeGrok, antigravity: probeAntigravity }
+  (env: NodeJS.ProcessEnv | undefined, providerCommand?: string) => Promise<AgentProbe>
+> = {
+  codex: probeCodex,
+  grok: probeGrok,
+  antigravity: probeAntigravity,
+  [THIRD_PARTY_CODEX]: async (env, providerCommand) => {
+    const { codexTextBinary } =
+      await import('../text-generation/execution/codex-provider-text-process')
+    return (await codexTextBinary(env, undefined, providerCommand).catch(() => null))
+      ? 'ready'
+      : 'unavailable'
+  }
+}
 
 export async function probeAvatarGenerationCapability(
-  envFor: AvatarAgentEnv
+  envFor: AvatarAgentEnv,
+  providerCommand?: string
 ): Promise<AvatarGenerationCapability> {
   // One pass, so Codex's second call reuses its first lookup.
   const probes = await withCliCommandLookupPass(() =>
@@ -120,7 +133,7 @@ export async function probeAvatarGenerationCapability(
         if (env === null) {
           return { agent, probe: 'unavailable' as const }
         }
-        return { agent, probe: await AGENT_PROBES[agent](env) }
+        return { agent, probe: await AGENT_PROBES[agent](env, providerCommand) }
       })
     )
   )

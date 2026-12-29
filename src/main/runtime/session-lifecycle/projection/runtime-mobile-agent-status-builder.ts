@@ -1,3 +1,4 @@
+import { mobileHookRows } from './mobile-terminal-destination'
 import { normalizeCompatibleAgentStatusEntryForOwner } from '#shared/agent-status/title/agent-title-owner'
 import {
   pickHostTurnEnd,
@@ -35,8 +36,8 @@ export function buildRuntimeMobileAgentStatus(
     pty,
     tab,
     terminalHandle,
-    retained,
-    getHookRowsForPane,
+    retained?.payload.codexProviderId === tab.codexProviderId ? retained : null,
+    (key) => mobileHookRows(getHookRowsForPane(key), tab),
     host
   )
   if (!inputs) {

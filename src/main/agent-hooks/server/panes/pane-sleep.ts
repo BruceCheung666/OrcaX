@@ -43,7 +43,7 @@ export class PaneSleep {
   /** A new process took the pane: its slept row ends, or keeps the turn of the conversation it resumes. */
   endOnSpawn(
     paneKey: string,
-    resumed?: Pick<LaunchResumeIdentityEvent, 'agentType' | 'providerSession'>
+    resumed?: Pick<LaunchResumeIdentityEvent, 'agentType' | 'codexProviderId' | 'providerSession'>
   ): void {
     const resolved = this.parts.aliases.resolve(paneKey)
     const row = this.parts.rows.get(resolved)
@@ -60,6 +60,7 @@ export class PaneSleep {
     if (
       resumed &&
       row.payload.agentType === resumed.agentType &&
+      row.payload.codexProviderId === resumed.codexProviderId &&
       agentProviderSessionsEqual(resumed.agentType, row.providerSession, resumed.providerSession)
     ) {
       const {

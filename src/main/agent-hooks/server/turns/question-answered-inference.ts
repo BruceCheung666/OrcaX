@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import {
   claudeSoleAwaitedPermissionCall,
   type ClaudeToolCall
@@ -45,7 +46,8 @@ export class QuestionAnsweredInference {
       !existing ||
       existing.providerSessionOnly ||
       existing.restoredUnconfirmed ||
-      payload?.agentType !== 'codex' ||
+      !payload ||
+      !isCodexAgent(payload.agentType) ||
       payload.toolName !== CODEX_ASYNC_QUESTION_TOOL ||
       payload.state !== 'waiting' ||
       payload.prompt !== request.baselinePrompt ||

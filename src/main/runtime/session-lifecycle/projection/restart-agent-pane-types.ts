@@ -15,6 +15,7 @@ export type PaneRestartSession = {
     unconfirmed: () => void
   }
   agent: TuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata | null
   followupPrompt?: string
   followupBeforePaste?: (ptyId: string) => Promise<string | undefined>

@@ -25,8 +25,11 @@ export type MobileTerminalCreateOptions = {
   startupCommandDelivery?: WorktreeStartupLaunch['startupCommandDelivery']
   agent?: TuiAgent
   agentPrompt?: string
+  launchToken?: string
+  resumeProviderSession?: AgentProviderSessionMetadata
   launchConfig?: SleepingAgentLaunchConfig
   launchAgent?: TuiAgent
+  codexProviderId?: string
   trustWorktreeId?: string
   viewMode?: 'terminal' | 'chat'
   activate?: boolean
@@ -52,6 +55,7 @@ export type OwnedMobileTerminalCreateOptions = {
   identity?: { tabId: string; leafId: string; sessionId?: string }
   createMutation?: { clientIdentity: string; id: string }
   launchAgent?: TuiAgent
+  codexProviderId?: string
   trustWorktreeId?: string
   viewMode?: 'terminal' | 'chat'
   targetGroupId?: string

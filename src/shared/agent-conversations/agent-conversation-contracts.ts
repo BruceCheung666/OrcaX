@@ -13,6 +13,7 @@ export type AgentConversationRow = {
   orcaSessionId: string | null
   kind: AgentConversationKind
   agent: string | null
+  codexProviderId?: string
   state: AgentStatusState
   /** The lead agent's state, even when background work keeps the combined state working. */
   mainAgentState?: AgentStatusState
@@ -61,6 +62,7 @@ export type AgentReadResult = {
   orcaSessionId: string
   kind: AgentConversationKind
   agent: string | null
+  codexProviderId?: string
   /** `chat`: the chat's own history; `transcript`: the terminal agent's transcript file. */
   source: 'chat' | 'transcript'
   /** The latest turn as this read's own history records it: `working`, an unfinished turn;

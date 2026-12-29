@@ -4,7 +4,6 @@ import { useMobileChatAttentionReadState } from '../status/use-mobile-chat-atten
 import { useMobileUnresolvedFailureRows } from '../status/use-mobile-unresolved-failure-rows'
 import { structuredChatTranscriptIdentity } from '../transcript/persistence/mobile-native-chat-transcript-store'
 import { useMemo, useRef } from 'react'
-import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import {
   mobileStructuredAgentSessionWorking,
   preWorkAgent
@@ -63,7 +62,7 @@ export function useMobileStructuredAgentSession(
   const queueFollowUps = useQueueFollowUps(client, online, sessionId, paired, enabled, args.botChat)
   const sessionKey = structuredChatTranscriptIdentity(sourceIdentity, sessionId)
   const statusFeedEnabled = online && hostSupport?.statusFeed === true
-  const { effectiveAgent, stagedTargetSelection, hostStopping } =
+  const { destination, agentName, stagedTargetSelection, hostStopping } =
     useMobileStructuredSessionHostContext({
       ...args,
       enabled: statusFeedEnabled,
@@ -74,18 +73,15 @@ export function useMobileStructuredAgentSession(
   const sessionState = useMobileStructuredAgentState(stateArgs, args.showsPromptSuggestions)
   const { state, stateRef, queuedMessages, savedAt } = sessionState
   const common = { ...stateArgs, stateRef, onSendError, hostSupport }
-  const agentName = effectiveAgent
-    ? (tuiAgentDisplayName(effectiveAgent) ?? effectiveAgent)
-    : undefined
   const mutate = useMobileStructuredAgentMutate({ ...common, ...(agentName && { agentName }) })
   const turnId = runningStructuredAgentSessionTurnId(state)
   const options = useMobileStructuredAgentOptions({
     ...common,
-    agent: effectiveAgent,
+    ...destination,
     modelCatalogCache: useHostModelCatalogCache({
       hostId: args.hostId,
       client,
-      agent: effectiveAgent,
+      ...destination,
       enabled
     }),
     fence: state.fence,
@@ -113,7 +109,7 @@ export function useMobileStructuredAgentSession(
     confirmRecorded: useMobileStructuredSendRecorded(client, sessionId, hostSupport)
   })
   const optimistic = sends.optimistic
-  const transcript = useMobileStructuredTranscript(effectiveAgent, state, optimistic, sessionKey)
+  const transcript = useMobileStructuredTranscript(destination.agent, state, optimistic, sessionKey)
   const { clearing, transcriptItems, messages, receipts } = transcript
   const timing = useMobileStructuredAgentTurnTiming({ ...state, items: transcriptItems }, turnId)
   const isWorking = mobileStructuredAgentSessionWorking(state)
@@ -125,7 +121,7 @@ export function useMobileStructuredAgentSession(
     mutate
   })
   const queueSendsNext = structuredAgentSessionQueueSendsNext(state, {
-    agent: effectiveAgent ?? undefined,
+    agent: destination.agent ?? undefined,
     isWorking,
     isMonitoring: backgroundTasks.view.isMonitoring
   })
@@ -134,7 +130,8 @@ export function useMobileStructuredAgentSession(
   const harnessSwitchBase = useMobileStructuredHarnessSwitch({
     ...args,
     sessionKey,
-    activeAgent: effectiveAgent,
+    activeAgent: destination.agent,
+    activeCodexProviderId: destination.codexProviderId,
     stagedTargetSelection,
     mutate
   })
@@ -170,7 +167,7 @@ export function useMobileStructuredAgentSession(
   const sendWithOutcomeUngated = useMobileStructuredSendWithOutcome({
     ...common,
     ...sends,
-    agent: effectiveAgent,
+    ...destination,
     queueCapable,
     queueFollowUps: queueFollowUps || options.steering === 'queue',
     commandsWait: queueCapable && hostSupport?.queuedCommands === true,
@@ -215,7 +212,8 @@ export function useMobileStructuredAgentSession(
     ...queuedMessageControlHostFlags(hostSupport),
     appendComposerText: args.appendComposerText,
     sessionKey,
-    chatAgent: effectiveAgent ?? undefined,
+    chatAgent: destination.agent ?? undefined,
+    chatCodexProviderId: destination.codexProviderId,
     agentName,
     journalItems: state.items,
     transcriptShown: messages.length > 0,
@@ -236,6 +234,7 @@ export function useMobileStructuredAgentSession(
     mutate
   })
   const requestCancel = useMobileStructuredRequestCancel(common)
+  const queuedSwitch = queuedAgentSwitch(queued.cards)
 
   const attentionRead = useMobileChatAttentionReadState({
     client,
@@ -309,7 +308,8 @@ export function useMobileStructuredAgentSession(
     preWorkAgent: preWorkAgent(sessionState, transcript, busy, queued, harnessSwitchBase),
     harnessSwitch: {
       ...harnessSwitchBase,
-      queuedSwitchAgent: queuedAgentSwitch(queued.cards)?.agent ?? null
+      queuedSwitchAgent: queuedSwitch?.agent ?? null,
+      queuedCodexProviderId: queuedSwitch?.codexProviderId
     }
   }
 }

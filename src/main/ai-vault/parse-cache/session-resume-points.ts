@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import { createHash } from 'node:crypto'
 import { readTranscriptSlice } from '../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import { isZstdTranscriptPath } from '../../native-chat/transcript-streaming/transcript-zstd-decompression'
@@ -27,7 +28,7 @@ export function setResumePointMinBytesForTests(bytes?: number): void {
 export function isResumePointCandidate(candidate: SessionFileCandidate): boolean {
   const { path, sizeBytes } = candidate.file
   return (
-    (candidate.agent === 'codex' || candidate.agent === 'claude') &&
+    (isCodexAgent(candidate.agent) || candidate.agent === 'claude') &&
     !isOrcaJournalSessionPath(path) &&
     !isZstdTranscriptPath(path) &&
     typeof sizeBytes === 'number' &&
@@ -80,7 +81,13 @@ export async function restoreResumePoint(
   const state =
     candidate.agent === 'claude'
       ? restoreClaudeSessionResumeState(file, channel, snapshot.state)
-      : restoreCodexSessionResumeState(file, candidate.codexHome, channel, snapshot.state)
+      : restoreCodexSessionResumeState(
+          file,
+          candidate.codexHome,
+          channel,
+          snapshot.state,
+          candidate.codexProviderId
+        )
   return state
     ? {
         state,

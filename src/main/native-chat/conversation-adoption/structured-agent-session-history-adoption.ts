@@ -22,6 +22,7 @@ export type StructuredAgentSessionAdoptionOwnership = {
   workspaceId: string
   /** Any chat may own the conversation; only agents with importers can adopt it. */
   provider: StructuredAgentId
+  codexProviderId?: string
   providerSessionId: string
   ownerObservation: AgentSessionOwnerObservation
   role: 'head' | 'earlier'
@@ -41,6 +42,7 @@ export type CommittedStructuredAgentSessionAdoptionReplay = {
 /** Attach still validates the committed operation’s fingerprint. */
 export function findCommittedStructuredAgentSessionAdoptionReplay(input: {
   agent: StructuredAgentId
+  codexProviderId?: string
   providerSessionId?: string
   rowSessionId: (link: AgentSessionProviderHandleLink) => string
   selfSessionId: string
@@ -60,7 +62,12 @@ export function findCommittedStructuredAgentSessionAdoptionReplay(input: {
   }
   const record = input.record
   const adopted = record?.providerHandleChain[0]
-  if (!record || record.sessionId !== input.selfSessionId || record.provider !== input.agent) {
+  if (
+    !record ||
+    record.sessionId !== input.selfSessionId ||
+    record.provider !== input.agent ||
+    record.codexProviderId !== input.codexProviderId
+  ) {
     return null
   }
   if (
@@ -76,6 +83,7 @@ export function findCommittedStructuredAgentSessionAdoptionReplay(input: {
  * Exempt selfSessionId so committed-create retries can replay their own newly indexed record. */
 export function findConflictingStructuredAdoption(input: {
   agent: StructuredAgentId
+  codexProviderId?: string
   providerSessionId: string
   selfSessionId: string
   ownership: readonly StructuredAgentSessionAdoptionOwnership[]
@@ -86,6 +94,7 @@ export function findConflictingStructuredAdoption(input: {
         owner.sessionId !== input.selfSessionId &&
         owner.role === 'head' &&
         chatAgentsShareConversations(owner.provider, input.agent) &&
+        owner.codexProviderId === input.codexProviderId &&
         owner.providerSessionId === input.providerSessionId
     ) ?? null
   )

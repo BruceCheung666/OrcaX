@@ -1,6 +1,7 @@
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import * as z from 'zod'
 import { CrewParty } from '../orchestration-crew'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 
 export const WorkerDockSource = lazyZodSchema(() => z.object({ party: CrewParty }))
 export const WorkerDockSubscribe = lazyZodSchema(() =>
@@ -46,6 +47,7 @@ export const WorkerDockEntry = lazyZodSchema(() =>
     title: z.string(),
     /** The agent selected when this worker launched; absent on older hosts. */
     agent: z.string().nullable().optional(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     model: z.string().nullable(),
     state: WorkerDockState,
     changedAt: z.number().nullable(),

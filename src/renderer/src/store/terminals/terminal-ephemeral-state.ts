@@ -71,10 +71,10 @@ export function createTerminalEphemeralActions(
         }
       }))
     },
-    markNativeChatLaunchPromptFailed: (tabId) => {
+    markNativeChatLaunchPromptFailed: (tabId, codexProviderId) => {
       set((s) => {
         const current = s.nativeChatLaunchPromptByTabId[tabId]
-        if (!current || current.failed) {
+        if (!current || current.codexProviderId !== codexProviderId || current.failed) {
           return s
         }
         return {
@@ -85,9 +85,10 @@ export function createTerminalEphemeralActions(
         }
       })
     },
-    clearNativeChatLaunchPrompt: (tabId) => {
+    clearNativeChatLaunchPrompt: (tabId, codexProviderId) => {
       set((s) => {
-        if (!s.nativeChatLaunchPromptByTabId[tabId]) {
+        const current = s.nativeChatLaunchPromptByTabId[tabId]
+        if (!current || current.codexProviderId !== codexProviderId) {
           return s
         }
         const next = { ...s.nativeChatLaunchPromptByTabId }
@@ -103,10 +104,10 @@ export function createTerminalEphemeralActions(
         }
       }))
     },
-    markNativeChatLaunchDraftAdopted: (tabId) => {
+    markNativeChatLaunchDraftAdopted: (tabId, codexProviderId) => {
       set((s) => {
         const current = s.nativeChatLaunchDraftByTabId[tabId]
-        if (!current || current.adopted) {
+        if (!current || current.codexProviderId !== codexProviderId || current.adopted) {
           return s
         }
         return {
@@ -123,6 +124,7 @@ export function createTerminalEphemeralActions(
         if (
           !current ||
           current.resolved ||
+          current.codexProviderId !== resolution.codexProviderId ||
           current.createdAt !== resolution.createdAt ||
           current.text !== resolution.text
         ) {
@@ -136,9 +138,10 @@ export function createTerminalEphemeralActions(
         }
       })
     },
-    clearNativeChatLaunchDraft: (tabId) => {
+    clearNativeChatLaunchDraft: (tabId, codexProviderId) => {
       set((s) => {
-        if (!s.nativeChatLaunchDraftByTabId[tabId]) {
+        const current = s.nativeChatLaunchDraftByTabId[tabId]
+        if (!current || current.codexProviderId !== codexProviderId) {
           return s
         }
         const next = { ...s.nativeChatLaunchDraftByTabId }

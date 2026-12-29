@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ChoicePatch, OptionKey } from '../agent-launch/agent-launch-settings-params'
@@ -110,6 +111,7 @@ export const AutomationCreate = lazyZodSchema(() =>
       prompt: requiredString('Missing automation prompt'),
       precheck: AutomationPrecheck,
       agentId: TuiAgent,
+      codexProviderId: z.string().refine(isCodexProviderId).optional(),
       extraAgentArgs: ExtraAgentArgs,
       launchSetupPatch: AutomationLaunchSetupPatch.optional(),
       runContext: WorkspaceRunContext,
@@ -148,6 +150,7 @@ export const AutomationUpdateFields = lazyZodSchema(() =>
       prompt: OptionalString,
       precheck: AutomationPrecheck,
       agentId: TuiAgent.optional(),
+      codexProviderId: z.string().refine(isCodexProviderId).optional(),
       extraAgentArgs: ExtraAgentArgs,
       launchSetupPatch: AutomationLaunchSetupPatch.optional(),
       runContext: WorkspaceRunContext,

@@ -1,3 +1,9 @@
+import type { CodexOpenedThread } from '../threads/codex-structured-thread-open'
+import type {
+  CodexStructuredLaunch,
+  CodexStructuredSessionAdapterDeps
+} from '../session-lifecycle/codex-structured-session-state'
+import { extractCodexDatedPlainRolloutSuffix } from '../threads/codex-gone-run-rollout'
 import type { AgentSessionJournalIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import {
   agentSessionProviderHandleKey,
@@ -68,6 +74,7 @@ export async function codexProcessIdentity(
 
 type CodexProviderHandleLinkInput = {
   threadId: string
+  codexProviderId?: string
   fence: number
   linkId?: string
   observedAt: number
@@ -83,7 +90,7 @@ export function codexProviderHandleLink(
 ): AgentSessionProviderHandleLink {
   return {
     linkId: input.linkId ?? `codex-${input.fence}-${input.threadId}`.slice(0, 128),
-    handle: codexProviderHandle(input.threadId),
+    handle: codexProviderHandle(input.threadId, input.codexProviderId),
     origin: input.origin ?? (input.resumed ? 'resumed' : 'created'),
     mintedAtFence: input.fence,
     observedAt: input.observedAt,
@@ -91,9 +98,29 @@ export function codexProviderHandleLink(
     ...(input.supersedesThreadId
       ? {
           supersedesKey: agentSessionProviderHandleKey(
-            codexProviderHandle(input.supersedesThreadId)
+            codexProviderHandle(input.supersedesThreadId, input.codexProviderId)
           )
         }
       : {})
   }
+}
+
+export function openedCodexProviderHandleLink(
+  opened: CodexOpenedThread,
+  launch: CodexStructuredLaunch,
+  fence: number,
+  deps: Pick<CodexStructuredSessionAdapterDeps, 'mintLinkId' | 'now'>
+) {
+  const suffix = extractCodexDatedPlainRolloutSuffix(opened.thread?.path, opened.threadId)
+  return codexProviderHandleLink({
+    codexProviderId: launch.codexProviderId,
+    threadId: opened.threadId,
+    ...(suffix ? { codexRolloutSuffix: suffix } : {}),
+    ...(opened.supersededThreadId
+      ? { resumed: false, supersedesThreadId: opened.supersededThreadId }
+      : { resumed: launch.resumeThreadId !== null }),
+    fence,
+    linkId: deps.mintLinkId?.(),
+    observedAt: deps.now?.() ?? Date.now()
+  })
 }

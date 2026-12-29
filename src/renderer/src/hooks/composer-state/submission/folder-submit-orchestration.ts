@@ -200,9 +200,9 @@ export function useFolderSubmitOrchestration(
             createFolderWorkspace(input, {
               runtimeEnvironmentId: folderTargetRuntimeEnvironmentId
             }),
-          onOpenChange: (open) => {
+          onOpenChange: (open, result) => {
             if (!open) {
-              onCreated?.('created')
+              onCreated?.(result?.preserveDraft ? 'unsent' : 'created')
             }
           }
         })

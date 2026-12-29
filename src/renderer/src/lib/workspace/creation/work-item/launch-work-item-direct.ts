@@ -145,6 +145,7 @@ export async function launchWorkItemDirect(
     const preflightPlan = await planDirectWorkItemLaunch({
       requestId,
       prospectiveAgent,
+      codexProviderId: args.codexProviderId,
       projectContext: projectPreflight.context,
       repoId,
       repoOwnerHostId: context.executionHostId,
@@ -200,6 +201,7 @@ export async function launchWorkItemDirect(
       worktreePath,
       repoId,
       agentOverride,
+      codexProviderId: args.codexProviderId,
       agentLaunchPreferences: args.agentLaunchPreferences,
       agentArgs: args.agentArgs,
       actionAgentArgs: args.actionAgentArgs,

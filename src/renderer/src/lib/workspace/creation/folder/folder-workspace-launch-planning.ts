@@ -1,4 +1,3 @@
-import { ensureAgentLaunchPreferences } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import { resolveAgentStartupPlanInputs } from '#shared/agent-launch/startup/agent-startup-plan-inputs'
 import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { buildAgentStartupPlan } from '#shared/agent-launch/startup/tui-agent-startup'
@@ -17,7 +16,8 @@ import {
   buildFolderWorkspaceLinkedStartupPlan,
   getFolderWorkspaceAgentLaunchFact,
   getNewFolderWorkspaceProjectRuntime,
-  resolveFolderWorkspaceLaunchDraft
+  resolveFolderWorkspaceLaunchDraft,
+  resolveFolderWorkspaceAgentSettings
 } from './folder-workspace-agent-startup'
 import { translate } from '@/i18n/i18n'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
@@ -26,6 +26,7 @@ import type { SubmitFolderWorkspaceCreateParams } from './folder-workspace-compo
 type AgentStartupPlan = NonNullable<ReturnType<typeof buildAgentStartupPlan>>
 
 export type FolderWorkspaceLaunchPlan = {
+  codexProviderId?: string
   agentArgs: SubmitFolderWorkspaceCreateParams['agentArgs']
   sessionOptions: SubmitFolderWorkspaceCreateParams['sessionOptions']
   /** The terminal command, when this window can build one. */
@@ -61,7 +62,13 @@ export async function planFolderWorkspaceLaunch(
     launchHost,
     resolveNewTabWindowsShell(params.terminalWindowsShell, projectGroup.parentPath, projectRuntime)
   )
-  const startupPlan = await buildTerminalStartupPlan(params, launchHost, shell, {
+  const { codexProviderId, effectiveSettings } = await resolveFolderWorkspaceAgentSettings(
+    useAppStore.getState(),
+    { ...params, runtimeEnvironmentId }
+  )
+  const startupPlan = buildTerminalStartupPlan(params, launchHost, shell, {
+    codexProviderId,
+    effectiveSettings,
     agentArgs,
     sessionOptions
   })
@@ -72,6 +79,7 @@ export async function planFolderWorkspaceLaunch(
     ? {
         requestId: createBrowserUuid(),
         agent: quickAgent,
+        codexProviderId,
         ...(sessionOptions ? { launchOptions: sessionOptions } : {}),
         ...(chatSessionOptions !== undefined ? { chatLaunchOptions: chatSessionOptions } : {}),
         workspace: {
@@ -113,25 +121,31 @@ export async function planFolderWorkspaceLaunch(
   if (startupPlan && !startupPlan.launchToken) {
     startupPlan.launchToken = createBrowserUuid()
   }
-  return { agentArgs, sessionOptions, startupPlan, draftPrompt, chatPlan, hostStartsTerminal }
+  return {
+    codexProviderId,
+    agentArgs,
+    sessionOptions,
+    startupPlan,
+    draftPrompt,
+    chatPlan,
+    hostStartsTerminal
+  }
 }
 
-async function buildTerminalStartupPlan(
+function buildTerminalStartupPlan(
   params: SubmitFolderWorkspaceCreateParams,
   launchHost: ReturnType<typeof getFolderWorkspaceAgentLaunchFact>,
   shell: ReturnType<typeof resolveExecutionHostAgentStartupShell>,
-  { agentArgs, sessionOptions }: Pick<FolderWorkspaceLaunchPlan, 'agentArgs' | 'sessionOptions'>
-): Promise<AgentStartupPlan | null> {
+  {
+    agentArgs,
+    sessionOptions,
+    codexProviderId,
+    effectiveSettings
+  }: Pick<FolderWorkspaceLaunchPlan, 'agentArgs' | 'sessionOptions'> &
+    Awaited<ReturnType<typeof resolveFolderWorkspaceAgentSettings>>
+): AgentStartupPlan | null {
   const { projectGroup, quickAgent, settings, linkedWorkItem, note, agentCmdOverrides, agentEnv } =
     params
-  const preferences =
-    quickAgent && settings
-      ? await ensureAgentLaunchPreferences(useAppStore.getState(), {
-          kind: 'folder',
-          runtimeEnvironmentId: params.runtimeEnvironmentId ?? null,
-          executionHostId: getRepoExecutionHostId(projectGroup)
-        })
-      : undefined
   if (!quickAgent || launchHost.kind !== 'known' || !launchHost.platform) {
     return null
   }
@@ -141,17 +155,10 @@ async function buildTerminalStartupPlan(
     // SSH folders use the plain orca relay shim; keep the Linux-only local executable rename out of remote launches.
     isRemote: Boolean(projectGroup.connectionId)
   }
-  const effectiveSettings = settings
-    ? {
-        ...settings,
-        agentLaunchChoices: params.launchInputs
-          ? {}
-          : (preferences?.agentLaunchChoices ?? settings.agentLaunchChoices)
-      }
-    : settings
   if (linkedWorkItem) {
     return buildFolderWorkspaceLinkedStartupPlan({
       agent: quickAgent,
+      codexProviderId,
       settings: effectiveSettings,
       linkedWorkItem,
       note,
@@ -165,6 +172,7 @@ async function buildTerminalStartupPlan(
   return buildAgentStartupPlan({
     ...resolveAgentStartupPlanInputs({
       agent: quickAgent,
+      codexProviderId,
       settings: effectiveSettings ?? { agentCmdOverrides },
       agentArgs: settings ? agentArgs : (agentArgs ?? null),
       sessionOptions,

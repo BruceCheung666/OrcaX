@@ -9,6 +9,7 @@ import {
 } from '#shared/bots/settings/bot-work-choices'
 import { BotSetupEditSchema, type BotSetupEdit } from '../../shared/rpc-contract/bots-params'
 import { getPresentNonBlankStringFlag, getRequiredStringFlag } from '../arguments/flags'
+import { resolveBotAgentEdit } from '../automations/automation-agent-selection'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -100,7 +101,7 @@ async function setWorkChoices(
   { flags, client, json }: HandlerContext,
   choices: BotWorkChoicesEdit
 ): Promise<void> {
-  if (['agent', 'model', 'effort'].some((flag) => flags.has(flag))) {
+  if (['agent', 'codex-provider', 'model', 'effort'].some((flag) => flags.has(flag))) {
     invalid('Set --code-work and --questions apart from --agent, --model and --effort.')
   }
   const name = getPresentNonBlankStringFlag(flags, 'bot')
@@ -138,18 +139,27 @@ export const BOT_SET_HANDLERS: Record<string, CommandHandler> = {
     }
     const setupEdit = parseBotSetSetupEdit(flags)
     const bot = await findBot(client, getRequiredStringFlag(flags, 'bot'))
+    const edit = await resolveBotAgentEdit(
+      client,
+      flags,
+      { kind: 'set', agent: setupEdit.agent },
+      bot
+    )
+    const codexProviderId = edit?.kind === 'set' ? edit.codexProviderId : undefined
     const botToken = !client.isRemote ? readInjectedBotToken() : undefined
     const result = await onNewEnoughHost(
       callBots(client, 'bots.update', {
         botId: bot.id,
         ...(botToken ? { botToken } : {}),
-        updates: { setupEdit }
+        updates: { setupEdit, ...(codexProviderId ? { codexProviderId } : {}) }
       })
     )
     printResult(result, json, ({ bot: updated }) => {
       const model = updated.launch?.model ?? 'the default model'
       const effort = updated.launch?.options?.effort
-      return `Updated ${updated.name}'s default for future chats and automations to ${updated.agent} with ${model}${effort ? ` (effort ${effort})` : ''}. On hosts that sync bot settings to open chats, chats using its defaults switch on their next turn.`
+      const effortNote = effort ? ` (effort ${effort})` : ''
+      const destination = [updated.agent, updated.codexProviderId].filter(Boolean).join(' · ')
+      return `Updated ${updated.name} to use ${destination} · ${model}${effortNote}. Existing chats keep their saved providers.`
     })
   }
 }

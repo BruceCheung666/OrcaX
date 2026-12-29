@@ -41,6 +41,7 @@ const keyFor = (source: CliChatResumeSource) =>
   [
     source.executionHostId,
     CLI_CONVERSATION_ADOPTING_AGENTS[source.agent],
+    source.codexProviderId,
     source.providerSessionId
   ].join('\0')
 
@@ -152,7 +153,12 @@ export async function runCliChatResume(
       return
     }
     const agent = await waitForPromiseWithSignal(
-      adoptingAgentOnHost(source.agent, source.workspaceId, source.executionHostId),
+      adoptingAgentOnHost(
+        source.agent,
+        source.workspaceId,
+        source.executionHostId,
+        source.codexProviderId
+      ),
       controller.signal
     )
     if (!isCurrent()) {
@@ -175,6 +181,7 @@ export async function runCliChatResume(
       route: 'structured-native-chat',
       requestId: createNonSecureContextUuid(),
       agent,
+      ...(source.codexProviderId ? { codexProviderId: source.codexProviderId } : {}),
       worktreeId: source.workspaceId,
       executionHostId: source.executionHostId,
       resumeFrom: {

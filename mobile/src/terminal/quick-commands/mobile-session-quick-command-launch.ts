@@ -1,3 +1,4 @@
+import { normalizeExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import type { MobileSessionGroups } from '../../session/mobile-session-groups'
 import { buildMobileQuickCommandLaunch, type MobileQuickCommandLaunch } from './quick-commands'
 
@@ -9,14 +10,16 @@ import type { MobileNewTabAgentOption } from '../../session/agent-launch/mobile-
 
 type launchMobileSessionQuickCommandController = Pick<
   MobileSessionGroups,
-  'connection' | 'creation' | 'feedback'
+  'connection' | 'creation' | 'feedback' | 'workspace'
 >
 
 export function launchMobileSessionQuickCommand(
   scope: launchMobileSessionQuickCommandController,
   createTerminal: (
     agent?: MobileNewTabAgentOption['agent'],
-    options?: MobileQuickCommandLaunch['options'] & { errorToast?: string }
+    options?: MobileQuickCommandLaunch['options'] & { errorToast?: string },
+    nativeChatDefault?: boolean,
+    codexProviderId?: string
   ) => Promise<unknown>,
   command: TerminalQuickCommand,
   hostPlatform: NodeJS.Platform | undefined,
@@ -31,7 +34,12 @@ export function launchMobileSessionQuickCommand(
   ) {
     return false
   }
-  const launch = buildMobileQuickCommandLaunch(command, hostPlatform, shellFamily)
+  const launch = buildMobileQuickCommandLaunch(
+    command,
+    normalizeExecutionHostId(scope.workspace.worktreeHostId) ?? 'local',
+    hostPlatform,
+    shellFamily
+  )
   if (!launch) {
     triggerError()
     scope.feedback.showToast(
@@ -45,11 +53,16 @@ export function launchMobileSessionQuickCommand(
   }
   const label =
     command.label.trim() || translate('session.quickCommandLaunch.defaultLabel', 'Quick command')
-  void createTerminal(launch.agent, {
-    ...launch.options,
-    errorToast: translate('session.quickCommandLaunch.runFailed', "Couldn't run {{label}}", {
-      label
-    })
-  })
+  void createTerminal(
+    launch.agent,
+    {
+      ...launch.options,
+      errorToast: translate('session.quickCommandLaunch.runFailed', "Couldn't run {{label}}", {
+        label
+      })
+    },
+    undefined,
+    launch.codexProviderId
+  )
   return true
 }

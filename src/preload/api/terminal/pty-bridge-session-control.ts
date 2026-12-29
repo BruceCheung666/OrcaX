@@ -72,6 +72,7 @@ export const ptySessionControlApi = {
     resumeOrigin?: 'saved'
     launchToken?: string
     launchAgent?: TuiAgent
+    codexProviderId?: string
     trustWorktreeId?: string
     startupCommandDelivery?: StartupCommandDelivery
     connectionId?: string | null
@@ -97,6 +98,7 @@ export const ptySessionControlApi = {
     appliedCell?: PtyCellSize
     launchConfig?: SleepingAgentLaunchConfig
     launchAgent?: TuiAgent
+    codexProviderId?: string
     snapshot?: string
     snapshotCols?: number
     snapshotRows?: number

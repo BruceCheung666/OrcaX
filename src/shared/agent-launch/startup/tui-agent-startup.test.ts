@@ -86,6 +86,7 @@ describe('Windows PTY startup-command control-byte handling', () => {
       for (const agent of allAgents) {
         const plan = buildAgentStartupPlan({
           agent,
+          codexProviderId: agent === 'codex-third-party' ? 'blue' : undefined,
           prompt,
           cmdOverrides: {},
           platform: 'win32',
@@ -99,6 +100,7 @@ describe('Windows PTY startup-command control-byte handling', () => {
 
         const draftPlan = buildAgentDraftLaunchPlan({
           agent,
+          codexProviderId: agent === 'codex-third-party' ? 'blue' : undefined,
           draft: prompt,
           cmdOverrides: {},
           platform: 'win32',

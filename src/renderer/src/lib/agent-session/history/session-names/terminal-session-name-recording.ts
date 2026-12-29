@@ -67,6 +67,7 @@ export function recordTerminalTabRename(
   if (resolved === 'host-unknown' && name && options.interactive !== false && conversation) {
     pendingHostRenameByTabId.set(tabId, {
       sessionId: conversation.providerSession.id,
+      codexProviderId: conversation.codexProviderId,
       name,
       savedAt: Date.now()
     })
@@ -80,6 +81,7 @@ export function recordTerminalTabRename(
       executionHostId: binding.executionHostId,
       sessionId: binding.providerSession.id,
       agent: binding.agent,
+      codexProviderId: binding.codexProviderId,
       tabId,
       title: name
     })

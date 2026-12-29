@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
 import { useEffect, useRef, useState } from 'react'
 import type { MobileAutomation } from './automation-reply-schema'
 import { automationDraftEdits, newAutomationDraft, type AutomationDraft } from './automation-draft'
@@ -13,7 +14,7 @@ import {
 export type AutomationEditorSection = 'prompt' | 'where' | 'when'
 export const SECTION_FIELDS: Record<AutomationEditorSection, readonly string[]> = {
   prompt: ['prompt'],
-  where: ['setupId', 'workspaceMode', 'workspaceId', 'agentId', 'reuseSession'],
+  where: ['setupId', 'workspaceMode', 'workspaceId', 'agentId', 'codexProviderId', 'reuseSession'],
   when: ['rrule', 'timezone']
 }
 
@@ -38,7 +39,14 @@ export function useAutomationEditorDraft(
   }, [draftKey])
 
   useEffect(() => {
-    saveAutomationEditorDraft(draftKey, automationDraftEdits(original.current, draft))
+    const edits = automationDraftEdits(original.current, draft)
+    // Reopening a draft after the host default changes must keep the selected destination.
+    if (edits && draft.agentId === THIRD_PARTY_CODEX) {
+      edits.agentId = draft.agentId
+      edits.codexProviderId = draft.codexProviderId ?? ''
+      edits.setupId = draft.setupId
+    }
+    saveAutomationEditorDraft(draftKey, edits)
   }, [draft, draftKey])
 
   return {
