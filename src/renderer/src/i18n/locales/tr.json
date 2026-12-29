@@ -2784,6 +2784,7 @@
       "noLarkBots": "Feishu / Lark üzerinde henüz bot yok",
       "queueFollowUps": "Bot çalışırken takip mesajlarını sıraya al",
       "queueFollowUpsDescription": "Botun işini bitirmesini bekleyin. Kapalıyken takip mesajlarını bir sonraki adımda okur. Slack etkilenmez.",
+      "localQueueFollowUpsDescription": "Botun işini bitirmesini bekleyin. Kapalıyken takip mesajlarını bir sonraki adımda okur.",
       "askAgentSwitch": "Bir botun ajanını değiştirmeden önce sor",
       "askAgentSwitchDescription": "Ana sohbette ajanı değiştirmek, botun varsayılan ajanını da değiştirir."
     },
@@ -27570,8 +27571,8 @@
       "answer": "Mevcut oturumları koru.",
       "answering": "Yanıtlanan:",
       "askAnything": "İstediğinizi sorun",
-      "askIn": "Herkes ona soru sorabilir",
-      "askInPlaces": "Slack, GitHub veya Linear üzerinden",
+      "askIn": "Şuradan istek gönderin",
+      "askInPlaces": "Telegram veya Feishu / Lark",
       "checksPassed": "Kontroller geçti",
       "closed": "Kapalı",
       "cta": "Bot oluştur",
@@ -31006,8 +31007,8 @@
     },
     "wontFire": "Çalışmayacak: {{connectors}} bağlantısı gerekiyor",
     "eventsWontFire": "Yalnızca zamanlamaya göre çalışır: Olaylar için {{connectors}} bağlantısı gerekiyor",
-    "webhooksOff": "Çalışmayacak: Orca Cloud henüz webhook’ları desteklemiyor",
-    "webhooksOffScheduled": "Yalnızca zamanlamaya göre çalışır: Orca Cloud henüz webhook’ları desteklemiyor",
+    "webhooksOff": "Barındırılan etkinlikler kullanılamıyor.",
+    "webhooksOffScheduled": "Yalnızca zamanlamaya göre çalışır. Barındırılan etkinlikler kullanılamıyor.",
     "openConnectors": "Bağlayıcıları aç",
     "hostUnreachable": "{{host}} sunucusuna ulaşılamadı. Yeniden bağlandığında tekrar deneyin.",
     "once": "Bir kez",
@@ -31506,6 +31507,7 @@
       "addWorkspace": "Çalışma alanı ekle",
       "finishInBrowser": "İşlemi tarayıcınızda tamamlayın",
       "emptyNote": "Slack, GitHub ve Linear'da {{name}} botuna ulaşın. Kullanabileceği Google ve diğer uygulamaları bağlayın.",
+      "localEmptyNote": "{{name}} için bu bilgisayarda kullanılabilen mesajlaşma hizmetlerini ve diğer uygulamaları bağlayın.",
       "add": "Ekle",
       "addAnotherServer": "Başka bir sunucu ekle",
       "telegram": "Telegram gruplarından, forum konularından ve doğrudan mesajlardan botla sohbet edin.",
@@ -35296,12 +35298,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "App Secret yapıştırın",
-        "storageNote": "{{host}} üzerinde saklanır. Orca Cloud'a asla gönderilmez. Bağlandıktan sonra Orca kalan konsol adımlarını gösterir.",
+        "storageNote": "{{host}} üzerinde saklanır. Bağlandıktan sonra OrcaX kalan konsol adımlarını gösterir.",
         "connect": "Bağlan",
         "copyPairingCode": "Eşleştirme mesajını kopyala",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Uygulamanın size ait olduğunu Orca'nın bilmesi için {{service}} içinde {{name}} adlı bota bu mesajı doğrudan mesaj olarak gönderin.",
-        "updateStorageNote": "{{host}} üzerinde saklanır. Orca Cloud’a asla gönderilmez.",
+        "updateStorageNote": "{{host}} üzerinde saklanır.",
         "saveAndReconnect": "Kaydet ve yeniden bağlan",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> bölümüne gidin, ardından yeni <strong>App Secret</strong> değerini aşağıya yapıştırın. Farklı bir uygulama kullanmak için bu bağlayıcıyı kaldırıp yeniden kurun."
       },
@@ -35398,7 +35400,7 @@
     "toolOauth": {
       "callback": {
         "denied": "Erişime izin verilmedi. Bu sekmeyi kapatabilirsiniz.",
-        "expired": "Bu oturum açma işleminin süresi doldu. Orca’da yeniden başlatın."
+        "expired": "Bu oturum açma işleminin süresi doldu. OrcaX’da yeniden başlatın."
       }
     },
     "sharedAgents": {
@@ -35514,7 +35516,7 @@
       "title": "{{name}}, {{agent}} ajanına geçirilsin mi?",
       "titleWithModel": "{{name}}, {{agent}} · {{model}} modeline geçirilsin mi?",
       "action": "{{agent}} ajanına geç",
-      "body": "Ana sohbet, yeni sohbetler ve otomasyonlar {{agent}} kullanacak. Gruplar da geçiş yapar. Diğer sohbetler ve Slack yazışmaları değişmeyecek."
+      "body": "Bu sohbet, yeni sohbetler ve otomasyonlar {{agent}} kullanacak. Diğer sohbetler değişmeyecek."
     },
     "followUpsChangeNotice": {
       "title": "Yeni: botlar mesajları erken okur",

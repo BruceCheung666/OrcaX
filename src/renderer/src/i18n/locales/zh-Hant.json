@@ -2443,6 +2443,7 @@
       "noLarkBots": "Feishu / Lark 上還沒有 bots",
       "queueFollowUps": "Bot 工作時將後續訊息排入佇列",
       "queueFollowUpsDescription": "等到 bot 完成後再處理。關閉時，會在下一步讀取後續訊息。Slack 不受影響。",
+      "localQueueFollowUpsDescription": "等到 bot 完成後再處理。關閉時，會在下一步讀取後續訊息。",
       "askAgentSwitch": "切換 bot 的代理程式前先詢問",
       "askAgentSwitchDescription": "在主聊天中切換代理程式，也會變更 bot 的預設代理程式。"
     },
@@ -27604,8 +27605,8 @@
       "alwaysOnLead": "隨時待命。",
       "alwaysOn": "你不在時，也會接手工作。",
       "teamLead": "團隊的一員。",
-      "askIn": "任何人都能在這些平台向它交辦工作：",
-      "askInPlaces": "Slack、GitHub 或 Linear",
+      "askIn": "可透過以下服務交辦工作",
+      "askInPlaces": "Telegram 或飛書 / Lark",
       "learnsLead": "邊做邊學。",
       "learns": "記住你教它的事。",
       "agents": "支援你慣用的代理程式",
@@ -31117,8 +31118,8 @@
     },
     "wontFire": "不會執行：需要 {{connectors}} 連接器",
     "eventsWontFire": "僅依排程執行：需要 {{connectors}} 連接器",
-    "webhooksOff": "不會執行：Orca Cloud 尚不支援 Webhook",
-    "webhooksOffScheduled": "僅依排程執行：Orca Cloud 尚不支援 Webhook",
+    "webhooksOff": "託管事件無法使用。",
+    "webhooksOffScheduled": "僅按排程執行。託管事件無法使用。",
     "openConnectors": "開啟連接器",
     "hostUnreachable": "無法連線至 {{host}}。待其恢復後請再試一次。",
     "once": "一次",
@@ -31691,6 +31692,7 @@
       "finishInBrowser": "請在瀏覽器中完成",
       "tab": "連接器",
       "emptyNote": "在 Slack、GitHub 與 Linear 中聯絡 {{name}}。連接 Google 與其他應用程式供它使用。",
+      "localEmptyNote": "為 {{name}} 連接這台電腦上可用的通訊服務和其他應用程式。",
       "add": "新增",
       "needYou_other": "{{count}} 個需要你",
       "needYou_one": "{{count}} 個需要你",
@@ -35446,12 +35448,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "貼上 App Secret",
-        "storageNote": "儲存在 {{host}} 上，絕不會傳送至 Orca Cloud。連線後，Orca 會顯示其餘的後台設定步驟。",
+        "storageNote": "儲存在 {{host}} 上。連線後，OrcaX 會顯示其餘的後台設定步驟。",
         "connect": "連線",
         "copyPairingCode": "複製配對訊息",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "請在 {{service}} 中將此訊息私訊給 {{name}}，讓 Orca 確認你是此應用程式的擁有者。",
-        "updateStorageNote": "儲存在 {{host}} 上，絕不會傳送至 Orca Cloud。",
+        "updateStorageNote": "儲存在 {{host}} 上。",
         "saveAndReconnect": "儲存並重新連線",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong>，然後將新的 <strong>App Secret</strong> 貼到下方。若要改用其他應用程式，請移除此連接器並重新設定。"
       },
@@ -35548,7 +35550,7 @@
     "toolOauth": {
       "callback": {
         "denied": "存取未獲允許。你可以關閉此分頁。",
-        "expired": "此次登入已過期。請在 Orca 中重新開始。"
+        "expired": "此次登入已過期。請在 OrcaX 中重新開始。"
       }
     },
     "sideChats": "側邊聊天",
@@ -35631,7 +35633,7 @@
       "title": "要將 {{name}} 切換到 {{agent}} 嗎？",
       "titleWithModel": "要將 {{name}} 切換到 {{agent}} · {{model}} 嗎？",
       "action": "切換到 {{agent}}",
-      "body": "主聊天、新聊天和自動化將使用 {{agent}}。群組也會切換。其他聊天和 Slack 討論串不會變更。"
+      "body": "此聊天、新聊天和自動化將使用 {{agent}}。其他聊天不會變更。"
     },
     "followUpsChangeNotice": {
       "title": "新變化：bots 會更早讀取後續訊息",

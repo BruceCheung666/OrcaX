@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import type { OrcaProfileAuthStatus } from '../../../shared/orca-profiles/orca-profiles'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
@@ -27,7 +28,7 @@ export function getOrcaProfileAuthStatusFromProfile(
     : undefined
   const devAuthEnabled = isOrcaCloudDevAuthEnabled()
   const configured = configState.configured || devAuthEnabled
-  const cloud = active.profile.cloud
+  const cloud = orcaxServices.accounts ? active.profile.cloud : undefined
   if (!cloud) {
     return withManagedGate(
       {

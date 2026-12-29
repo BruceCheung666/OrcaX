@@ -1,6 +1,7 @@
 import { createElement, type ComponentType } from 'react'
 import { act, create } from 'react-test-renderer'
 import { expect, it, vi } from 'vitest'
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-service-policy'
 
 // What a release does more than before phone sign-in, counted at the edges of the app: nothing.
 const count = vi.hoisted(() => ({
@@ -140,7 +141,13 @@ it('reads the computers of a page once in a release, and leaves none out', async
 })
 
 it('counts all of that where sign-in is on', async () => {
-  await load(false)
+  const policy = '../../../../src/shared/app-lifecycle/identity/orcax-service-policy'
+  vi.doMock(policy, () => ({ orcaxServices: { ...orcaxServices, accounts: true } }))
+  try {
+    await load(false)
+  } finally {
+    vi.doUnmock(policy)
+  }
   expect(count.reads).toBeGreaterThan(0)
   expect(count.requests).toBeGreaterThan(0)
   expect(count.subscriptions).toBeGreaterThan(0)

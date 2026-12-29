@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { appendFeedbackImagesToFormData } from './feedback-image-attachments'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import type {
@@ -39,6 +40,9 @@ export async function postFeedback(
   timeoutMs = FEEDBACK_REQUEST_TIMEOUT_MS,
   readResponse?: (response: Response) => Promise<void>
 ): Promise<Response> {
+  if (!orcaxServices.diagnosticUploads) {
+    throw new Error('OrcaX keeps diagnostics on this device')
+  }
   const controller = new AbortController()
   // Bound IPC even when the endpoint stays silent.
   const timeout = setTimeout(() => controller.abort(), timeoutMs)

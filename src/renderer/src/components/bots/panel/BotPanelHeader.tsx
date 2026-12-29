@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // The top of a bot's Activity tab: its picture (edited in place), name, what it is doing now or does next,
 // and its settings.
 import { useMemo } from 'react'
@@ -293,7 +294,7 @@ function BotPanelHeaderActions({
             </TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end">
-            {sharingOffered ? (
+            {orcaxServices.cloudSharing && sharingOffered ? (
               <DropdownMenuItem onSelect={() => setSharing('people')}>
                 <UserPlus />
                 {t('bots.teamShare.shareWithTeammates', 'Share with teammates…')}
@@ -309,12 +310,14 @@ function BotPanelHeaderActions({
               {bot.paused ? <Play /> : <Pause />}
               {bot.paused ? t('bots.row.resume', 'Resume bot') : t('bots.row.pause', 'Pause bot')}
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setSharing('copy')}>
-              <Share2 />
-              {sharingOffered
-                ? t('bots.share.shareCopy', 'Send a copy…')
-                : t('bots.share.shareBot', 'Share bot…')}
-            </DropdownMenuItem>
+            {orcaxServices.cloudSharing ? (
+              <DropdownMenuItem onSelect={() => setSharing('copy')}>
+                <Share2 />
+                {sharingOffered
+                  ? t('bots.share.shareCopy', 'Send a copy…')
+                  : t('bots.share.shareBot', 'Share bot…')}
+              </DropdownMenuItem>
+            ) : null}
             {folderPath ? (
               <>
                 <DropdownMenuSeparator />

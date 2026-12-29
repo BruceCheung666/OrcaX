@@ -234,8 +234,7 @@
 5 src/main/node-runtime/managed-runtime-release.ts
 11 src/main/notebook/python-environments.ts
 1 src/main/observability/bounded-log-file-writer.ts
-2 src/main/observability/bundle.ts
-6 src/main/observability/local-file-sink.ts
+5 src/main/observability/local-file-sink.ts
 1 src/main/opencode/opencode-private-server.ts
 14 src/main/opencode/status-hooks/hook-service.ts
 1 src/main/opencode/status-hooks/legacy-plugin-acl-retry.ts

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import React from 'react'
 import {
   BookOpen,
@@ -203,10 +204,12 @@ export function HelpMenuItems({
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.e565171a7c', 'Keyboard Shortcuts')}
       </DropdownMenuItem>
       {innerSeparator}
-      <DropdownMenuItem onSelect={onOpenFeedback}>
-        <MessageSquareText className="size-3.5" />
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.4cf5b868d7', 'Send Feedback')}
-      </DropdownMenuItem>
+      {orcaxServices.diagnosticUploads ? (
+        <DropdownMenuItem onSelect={onOpenFeedback}>
+          <MessageSquareText className="size-3.5" />
+          {t('auto.components.sidebar.SidebarSettingsHelpMenu.4cf5b868d7', 'Send Feedback')}
+        </DropdownMenuItem>
+      ) : null}
       {milestones ? <MilestonesMenuItemContent milestones={milestones} /> : null}
       <DropdownMenuItem
         className="whitespace-nowrap"

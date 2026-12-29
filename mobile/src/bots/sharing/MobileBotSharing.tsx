@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 // The bot's Settings › Sharing on the phone: the row, and the page it opens, from which Share bot,
 // Stop sharing and Manage links go. The desktop's BotSharingGroup and BotSharingPage.
 import { useState, type ReactNode } from 'react'
@@ -53,7 +54,10 @@ export function useMobileBotSharingSettings(
   const sharingOffered = useMobileTeamSharingOffered(
     hostKey ? pairedHostIdOfBotsKey(hostKey) : undefined
   )
-  const linkState = usePhoneBotShareLink(settings.client, bot.id)
+  const linkState = usePhoneBotShareLink(
+    orcaxServices.cloudSharing ? settings.client : null,
+    bot.id
+  )
   const [steps, setSteps] = useState<Step[]>([])
   const push = (step: Step) => setSteps((current) => [...current, step])
   const back = () => {
@@ -71,6 +75,9 @@ export function useMobileBotSharingSettings(
         }
       : null
   )
+  if (!orcaxServices.cloudSharing) {
+    return { rows: [], page: null }
+  }
   const { read } = linkState
   const link = read.kind === 'read' ? read.link : undefined
   const row = (

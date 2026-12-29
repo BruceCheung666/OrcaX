@@ -1,3 +1,5 @@
+import { OrcaXPrivacyPane } from './OrcaXPrivacyPane'
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { useMountedRef } from '@/hooks/useMountedRef'
@@ -56,7 +58,11 @@ export function computeBlockedReason(consent: TelemetryConsentState | null): Blo
   return null
 }
 
-export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
+export function PrivacyPane(props: PrivacyPaneProps): React.JSX.Element {
+  return orcaxServices.diagnosticUploads ? <UpstreamPrivacyPane {...props} /> : <OrcaXPrivacyPane />
+}
+
+function UpstreamPrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
   const t = useTranslate()
   const pickedHost = usePickedSettingsHostName()
   const [consent, setConsent] = useState<TelemetryConsentState | null>(null)

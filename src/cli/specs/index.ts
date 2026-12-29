@@ -1,3 +1,4 @@
+import { orcaXCommandEnabled } from '../discovery/orcax-commands'
 import type { CommandSpec } from '../discovery/command-spec'
 import { ACCOUNT_COMMAND_SPECS } from './account'
 import { AUTH_COMMAND_SPECS } from './auth'
@@ -56,7 +57,7 @@ import { WORKSPACE_CLEANUP_COMMAND_SPECS } from './workspace-cleanup'
 import { MCP_COMMAND_SPECS } from './mcp'
 import { WINDOW_COMMAND_SPECS } from './window'
 
-export const COMMAND_SPECS: CommandSpec[] = [
+const allCommands: CommandSpec[] = [
   ...CORE_COMMAND_SPECS,
   ...REFERENCE_COMMAND_SPECS,
   ...ARTIFACT_COMMAND_SPECS,
@@ -113,3 +114,7 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...PAIR_COMMAND_SPECS,
   ...WINDOW_COMMAND_SPECS
 ]
+
+export const COMMAND_SPECS = allCommands.filter((command) =>
+  orcaXCommandEnabled(command.path.join(' '))
+)

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 export function resolveDiagnosticBuildTokenEndpoint(): string | null {
   const endpoint =
     typeof ORCA_DIAGNOSTICS_TOKEN_URL !== 'undefined'
@@ -17,6 +18,9 @@ export function resolveDiagnosticBuildIdentity(): 'stable' | 'rc' | null {
 }
 
 export function resolveDiagnosticTokenEndpoint(): string | null {
+  if (!orcaxServices.diagnosticUploads) {
+    return null
+  }
   const buildEndpoint = resolveDiagnosticBuildTokenEndpoint()
   // Pin official builds to the support endpoint named by the UI, regardless of user environment.
   if (resolveDiagnosticBuildIdentity()) {

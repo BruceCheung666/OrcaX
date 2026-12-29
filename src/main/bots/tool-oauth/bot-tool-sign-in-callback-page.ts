@@ -15,7 +15,7 @@ function failedLine(failure: BotToolSignInFailure): string {
   if (failure === 'expired') {
     return translate(
       'bots.toolOauth.callback.expired',
-      'This sign-in expired. Start again in Orca.'
+      'This sign-in expired. Start again in OrcaX.'
     )
   }
   return translate('auth.callback.returnAndTryAgain', 'Return to Orca and try again.')

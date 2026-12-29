@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import type { CloudSessionServerReply } from '../cloud-session/profile-cloud-session-owner'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-url'
@@ -197,6 +198,9 @@ async function readCloudErrorCode(response: Response): Promise<string | undefine
 }
 
 async function postJson<T>(url: string, body: unknown, options?: PostJsonOptions): Promise<T> {
+  if (!orcaxServices.accounts) {
+    throw new Error('OrcaX uses local profiles')
+  }
   const response = await mainSessionFetch(url, {
     method: 'POST',
     headers: {

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { BotIMessageCard } from '@/components/bots/imessage/BotIMessageCard'
 import React from 'react'
 import { Plus } from 'lucide-react'
@@ -117,11 +118,17 @@ function NoConnectors({ bot, onAdd }: { bot: Bot; onAdd: (() => void) | null }):
         ))}
       </div>
       <p className="max-w-64 text-xs leading-5 text-pretty text-muted-foreground [overflow-wrap:anywhere]">
-        {t(
-          'bots.connectors.emptyNote',
-          'Reach {{name}} in Slack, GitHub and Linear. Connect Google and other apps it can use.',
-          { name: bot.name }
-        )}
+        {orcaxServices.hostedConnectors
+          ? t(
+              'bots.connectors.emptyNote',
+              'Reach {{name}} in Slack, GitHub and Linear. Connect Google and other apps it can use.',
+              { name: bot.name }
+            )
+          : t(
+              'bots.connectors.localEmptyNote',
+              'Connect {{name}} to messaging services and other apps available on this computer.',
+              { name: bot.name }
+            )}
       </p>
       {onAdd ? (
         <Button size="sm" onClick={onAdd}>

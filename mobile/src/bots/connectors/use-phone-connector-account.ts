@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 // The host's Linear or GitHub link as its Orca Cloud answers it, like the desktop's bot-linear-state and
 // bot-github-state: read on the route's reads and on refresh; a host the phone can't reach keeps the last.
 // `failed` carries the host's code, linear_off and github_off included.
@@ -122,7 +123,7 @@ export function usePhoneLinearAccount(
     client,
     linearCells(connectorReadKey(hostKey, 'linear')),
     readLinear,
-    enabled,
+    orcaxServices.hostedConnectors && enabled,
     again
   )
 }
@@ -137,7 +138,7 @@ export function usePhoneGitHubAccount(
     client,
     gitHubCells(connectorReadKey(hostKey, 'github')),
     readGitHub,
-    enabled,
+    orcaxServices.hostedConnectors && enabled,
     again
   )
 }
@@ -161,7 +162,7 @@ export function usePhoneDiscordAccount(
     client,
     discordCells(connectorReadKey(hostKey, 'discord')),
     readDiscord,
-    enabled,
+    orcaxServices.hostedConnectors && enabled,
     again
   )
 }

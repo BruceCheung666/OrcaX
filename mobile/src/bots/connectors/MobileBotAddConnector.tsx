@@ -1,3 +1,4 @@
+import { orcaXConnectorAvailable } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 // Add a connector, as a page inside Connectors: the desktop's AddConnectorDialog as one grouped list, with search
 // and the category filter in the bar under the thumb, as Tasks has them. Lists what the phone can add: Orca's
 // connectors, the apps Add to <bot> lists, Composio's apps, then Add by URL. A tap adds; one already on the bot
@@ -141,7 +142,9 @@ export function MobileBotAddConnector(props: {
     design: t('bots.apps.category.design', 'Design')
   }
   const mineLabel = t('bots.apps.onBot', 'On {{bot}}', { bot: props.botName })
-  const listed = props.options.filter((option) => option.added || option.add)
+  const listed = props.options.filter(
+    (option) => orcaXConnectorAvailable(option.id) && (option.added || option.add)
+  )
   const needle = foldSearchText(query.trim())
   // In Add to <bot>'s order: by category, then as listed.
   const mcpApps = BOT_APP_CATEGORIES.flatMap((category) =>

@@ -2911,7 +2911,8 @@
       "cannotReach": "{{host}} ana bilgisayarına ulaşılamıyor",
       "cannotReachTailscale": "{{host}} ana bilgisayarına ulaşılamıyor — Tailscale'i kontrol edin",
       "invalidEndpoint": "geçersiz uç nokta"
-    }
+    },
+    "localOnly": "OrcaX tanılama verilerini yalnızca bu cihazda saklar."
   },
   "dictation": {
     "setup": {
@@ -9244,7 +9245,7 @@
       "hostOffline": "{{bot}} botunun bilgisayarı çevrimdışı",
       "errors": {
         "notFound": "Bu webhook silindi.",
-        "unavailable": "Webhook'lar şu anda kullanılamıyor."
+        "unavailable": "OrcaX’in bu sürümü webhook’ları desteklemiyor."
       },
       "calls": {
         "run": "çalıştırma #{{number}}",

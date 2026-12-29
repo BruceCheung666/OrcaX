@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import type { BackendSupervisor } from '../backend-desktop/backend-supervisor'
 import { type BrowserWindow, type Tray, app } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
@@ -83,7 +84,15 @@ export const mainProcessState = {
   pendingOpenMainView: createWebContentsTimedIntent<OpenInMainWindowRequest>(),
   // Why: a confirmed Quit Completely can open the window; its renderer pulls this one-shot on mount.
   pendingQuitAndStopAllSessions: createWebContentsTimedFlag(),
-  deepLinks: new DeepLinkState(),
+  deepLinks: new DeepLinkState(Date.now, (kind) => {
+    if (kind === 'skill-share' || kind === 'bot-share') {
+      return orcaxServices.cloudSharing
+    }
+    if (kind === 'connector-link') {
+      return orcaxServices.hostedConnectors
+    }
+    return true
+  }),
   pluginInstallLinks: new PluginInstallLinkState(),
   // Buffer OS Open With before any renderer listener exists.
   osOpenedDocuments: new OsOpenedDocumentState(),

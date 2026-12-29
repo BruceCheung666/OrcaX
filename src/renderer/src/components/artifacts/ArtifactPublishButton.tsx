@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useRef, useState, type RefObject } from 'react'
 import { Loader2, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -21,7 +22,13 @@ import {
 import { OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
 import { appStoreActions } from '@/store/actions'
 
-export function ArtifactPublishButton({
+export function ArtifactPublishButton(
+  props: React.ComponentProps<typeof HostedArtifactPublishButton>
+): React.JSX.Element | null {
+  return orcaxServices.cloudSharing ? <HostedArtifactPublishButton {...props} /> : null
+}
+
+function HostedArtifactPublishButton({
   sourceKey,
   createRequest,
   className,

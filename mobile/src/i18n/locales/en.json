@@ -888,7 +888,8 @@
       "invalidEndpoint": "invalid endpoint",
       "cannotReachTailscale": "Cannot reach {{host}} — check Tailscale",
       "cannotReach": "Cannot reach {{host}}"
-    }
+    },
+    "localOnly": "OrcaX keeps diagnostics on this device."
   },
   "dictation": {
     "setup": {
@@ -8388,7 +8389,7 @@
       "hostOffline": "{{bot}}’s computer is offline",
       "errors": {
         "notFound": "This webhook was deleted.",
-        "unavailable": "Webhooks aren’t available right now."
+        "unavailable": "This version of OrcaX doesn’t support webhooks."
       },
       "calls": {
         "run": "run #{{number}}",

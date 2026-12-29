@@ -40,6 +40,7 @@ export type MemoryApi = {
 }
 
 export type DiagnosticsApi = {
+  exportBundle: () => Promise<boolean>
   getStatus: () => Promise<DiagnosticsStatusPayload>
   collectBundle: (lookbackMinutes?: number) => Promise<DiagnosticsBundlePayload>
   openBundlePreview: (bundleSubmissionId: string) => Promise<void>

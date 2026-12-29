@@ -1,3 +1,6 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
+import { TelegramIcon } from '@/components/icons/TelegramIcon'
+import { LarkIcon } from '@/components/icons/LarkIcon'
 import { memo, type JSX, type ReactNode } from 'react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
@@ -80,36 +83,57 @@ export const TeammatePageCopy = memo(function TeammatePageCopy({
   slotStart: number
 }): JSX.Element {
   const t = useTranslate()
-  const askInLead = t('featureTips.botsTeammate.askIn', 'Anyone can ask it in')
-  const askIn = [
-    {
-      key: 'slack',
-      label: BRAND_SLACK,
-      icon: (
-        <AskChip>
-          <img src={slackLogo} alt="" />
-        </AskChip>
-      )
-    },
-    {
-      key: 'github',
-      label: BRAND_GITHUB,
-      icon: (
-        <AskChip>
-          <GitHubIcon />
-        </AskChip>
-      )
-    },
-    {
-      key: 'linear',
-      label: BRAND_LINEAR,
-      icon: (
-        <AskChip dark>
-          <LinearIcon />
-        </AskChip>
-      )
-    }
-  ]
+  const askInLead = t('featureTips.botsTeammate.askIn', 'Send requests through')
+  const askIn = orcaxServices.hostedConnectors
+    ? [
+        {
+          key: 'slack',
+          label: BRAND_SLACK,
+          icon: (
+            <AskChip>
+              <img src={slackLogo} alt="" />
+            </AskChip>
+          )
+        },
+        {
+          key: 'github',
+          label: BRAND_GITHUB,
+          icon: (
+            <AskChip>
+              <GitHubIcon />
+            </AskChip>
+          )
+        },
+        {
+          key: 'linear',
+          label: BRAND_LINEAR,
+          icon: (
+            <AskChip dark>
+              <LinearIcon />
+            </AskChip>
+          )
+        }
+      ]
+    : [
+        {
+          key: 'telegram',
+          label: t('bots.telegram.serviceName', 'Telegram'),
+          icon: (
+            <AskChip>
+              <TelegramIcon />
+            </AskChip>
+          )
+        },
+        {
+          key: 'lark',
+          label: t('bots.lark.service.combined', 'Feishu / Lark'),
+          icon: (
+            <AskChip>
+              <LarkIcon />
+            </AskChip>
+          )
+        }
+      ]
   return (
     <PageCopy
       active={active}
@@ -131,7 +155,7 @@ export const TeammatePageCopy = memo(function TeammatePageCopy({
               // Page 1 shown again starts its names over.
               key={slotStart}
               items={askIn}
-              staticLabel={t('featureTips.botsTeammate.askInPlaces', 'Slack, GitHub or Linear')}
+              staticLabel={t('featureTips.botsTeammate.askInPlaces', 'Telegram or Feishu / Lark')}
             />
             {finalSentenceStop(askInLead)}
           </>

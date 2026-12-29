@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // Guards PR #45494: every card that mounted after a paired server's account was read asked it again,
 // and each kept its own change listener.
+import '#shared/app-lifecycle/identity/upstream-accounts.test-fixture'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 

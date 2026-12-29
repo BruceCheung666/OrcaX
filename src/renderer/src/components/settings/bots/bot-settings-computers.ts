@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Settings › Bots lists computers and Orca accounts rather than one picked host: this app's own
 // computer, then each paired server that lists bots, and each Orca account those computers run as,
 // once, since Slack, Linear and GitHub belong to an account rather than a computer.
@@ -125,6 +126,9 @@ export function useBotSettingsAccounts(
     'orcaProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.email ?? null
   )
+  if (!orcaxServices.accounts) {
+    return []
+  }
   const own = computers.find((computer) => computer.local)
   const accounts = new Map<string | null, BotSettingsAccount>()
   if (own) {

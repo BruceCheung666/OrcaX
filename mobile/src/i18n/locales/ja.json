@@ -2975,7 +2975,8 @@
       "cannotReach": "{{host}} に接続できません",
       "cannotReachTailscale": "{{host}} に接続できません — Tailscale を確認してください",
       "invalidEndpoint": "無効なエンドポイント"
-    }
+    },
+    "localOnly": "OrcaX の診断データはこの端末にのみ保存されます。"
   },
   "dictation": {
     "setup": {
@@ -8854,7 +8855,7 @@
       "hostOffline": "{{bot}} のコンピュータはオフラインです",
       "errors": {
         "notFound": "この Webhook は削除されました。",
-        "unavailable": "Webhook は現在利用できません。"
+        "unavailable": "このバージョンの OrcaX は Webhook に対応していません。"
       },
       "calls": {
         "run": "実行 #{{number}}",

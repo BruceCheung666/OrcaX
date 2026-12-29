@@ -1,3 +1,5 @@
+import { translate } from '../i18n/mobile-i18n'
+import { orcaxServices } from '../../../src/shared/app-lifecycle/identity/orcax-services'
 const PRODUCTION_ENDPOINT = 'https://orca.dev/v1/feedback'
 // A build can point at a capture server on its own machine, so a release build is checked without
 // posting to production. Only loopback: no build can send a user's report to another party.
@@ -26,6 +28,12 @@ export async function postMobileFeedback(
   post: MobileFeedbackPost,
   fetchImpl: (url: string, init: RequestInit) => Promise<Response> = fetch
 ): Promise<MobileFeedbackPostResult> {
+  if (!orcaxServices.diagnosticUploads) {
+    return {
+      ok: false,
+      error: translate('diagnostics.localOnly', 'OrcaX keeps diagnostics on this device.')
+    }
+  }
   if (FEEDBACK_ENDPOINT === null) {
     return REFUSED_OVERRIDE
   }

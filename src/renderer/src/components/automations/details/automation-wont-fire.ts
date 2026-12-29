@@ -69,9 +69,9 @@ export function automationWontFire<B extends ListedBot>(
     const label = scheduled
       ? translate(
           'automations.webhooksOffScheduled',
-          'Runs on its schedule only: Orca Cloud doesn’t support webhooks yet'
+          'Runs only on its schedule. Hosted events are unavailable.'
         )
-      : translate('automations.webhooksOff', 'Won’t run: Orca Cloud doesn’t support webhooks yet')
+      : translate('automations.webhooksOff', 'Hosted events are unavailable.')
     return { bot, label, needsConnector: false }
   }
   const connectors = new Intl.ListFormat(getIntlLocale(), { type: 'disjunction' }).format(names)

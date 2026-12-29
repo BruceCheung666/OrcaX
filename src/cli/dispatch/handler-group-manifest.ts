@@ -1,3 +1,4 @@
+import { orcaXCommandEnabled } from '../discovery/orcax-commands'
 import type { CommandHandler } from './dispatch'
 import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
@@ -18,7 +19,7 @@ export type HandlerGroup = {
   load: () => Promise<Record<string, CommandHandler>>
 }
 
-export const HANDLER_GROUPS: readonly HandlerGroup[] = [
+const handlerGroups: readonly HandlerGroup[] = [
   JIRA_HANDLER_GROUP,
   LINEAR_HANDLER_GROUP,
   REFERENCE_HANDLER_GROUP,
@@ -285,3 +286,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       (await import('../windows/tab-window-move-command.js')).TAB_WINDOW_MOVE_HANDLERS
   }
 ]
+
+export const HANDLER_GROUPS: readonly HandlerGroup[] = handlerGroups
+  .map((group) => ({ ...group, keys: group.keys.filter(orcaXCommandEnabled) }))
+  .filter((group) => group.keys.length > 0)

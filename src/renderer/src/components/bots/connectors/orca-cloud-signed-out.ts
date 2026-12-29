@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Whether a bot's Orca Cloud features wait on this window's Orca sign-in.
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -10,7 +11,9 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 
 function signedOut(status: OrcaProfileAuthStatus | null): boolean {
-  return status?.state === 'local' || status?.state === 'reconnect-required'
+  return (
+    orcaxServices.accounts && (status?.state === 'local' || status?.state === 'reconnect-required')
+  )
 }
 
 /** `useOrcaCloudSignedOut` for code outside React. */
@@ -39,5 +42,5 @@ export function useOrcaCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_
 export function useOrcaCloudNeedsSignIn(): boolean {
   const signedOut = useOrcaCloudSignedOut(LOCAL_EXECUTION_HOST_ID)
   const connector = useBotHostConnectorStatus(LOCAL_EXECUTION_HOST_ID)
-  return signedOut || orcaCloudNeedsSignIn(connector)
+  return orcaxServices.accounts && (signedOut || orcaCloudNeedsSignIn(connector))
 }

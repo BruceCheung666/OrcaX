@@ -1,3 +1,4 @@
+import { orcaxServices } from '../app-lifecycle/identity/orcax-services'
 // Public artifact URLs require a user-granted capability; main/CLI/Settings share this gate.
 import type { GlobalSettings } from '../settings/global-settings-types'
 
@@ -57,7 +58,7 @@ export class ArtifactSharingDisabledError extends Error {
 export function isArtifactSharingEnabled(
   settings: Pick<GlobalSettings, 'artifactSharingEnabled'> | null | undefined
 ): boolean {
-  return settings?.artifactSharingEnabled === true
+  return orcaxServices.cloudSharing && settings?.artifactSharingEnabled === true
 }
 
 export function assertArtifactSharingAllowed(

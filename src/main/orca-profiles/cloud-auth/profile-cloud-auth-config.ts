@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import {
   cleanCloudServiceUrl as cleanUrl,
   cleanCloudServiceOrigin as cleanOrigin
@@ -43,6 +44,9 @@ export function getOrcaCloudAuthConfig(
   managed: boolean = isDeviceManaged()
 ): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
   // Packaged managed builds pin first-party endpoints so local env vars cannot spoof orca-cloud.
+  if (!orcaxServices.accounts) {
+    return { configured: false, setupMessage: 'OrcaX uses local profiles.' }
+  }
   const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : env
   // Plain HTTP token endpoints are development-only.
   const allowLoopbackHttp = !packaged
@@ -114,6 +118,9 @@ export function getOrcaPushGatewayUrl(
   env: NodeJS.ProcessEnv = process.env,
   packaged: boolean = isPackagedOrcaBuild()
 ): string {
+  if (!orcaxServices.hostedPush) {
+    return ''
+  }
   return resolvePushGatewayOrigin(env, packaged)
 }
 
@@ -130,5 +137,8 @@ export function isOrcaCloudDevAuthEnabled(
   env: NodeJS.ProcessEnv = process.env,
   packaged: boolean = isPackagedOrcaBuild()
 ): boolean {
+  if (!orcaxServices.accounts) {
+    return false
+  }
   return env.ORCA_CLOUD_DEV_AUTH === '1' && env.NODE_ENV !== 'production' && !packaged
 }

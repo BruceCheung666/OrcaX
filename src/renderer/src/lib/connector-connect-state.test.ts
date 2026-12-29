@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import '#shared/app-lifecycle/identity/upstream-connectors.test-fixture'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type {

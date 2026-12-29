@@ -2975,7 +2975,8 @@
       "cannotReach": "{{host}}에 연결할 수 없음",
       "cannotReachTailscale": "{{host}}에 연결할 수 없음 — Tailscale을 확인하세요",
       "invalidEndpoint": "잘못된 엔드포인트"
-    }
+    },
+    "localOnly": "OrcaX는 진단 데이터를 이 기기에만 저장합니다."
   },
   "dictation": {
     "setup": {
@@ -9398,7 +9399,7 @@
       "hostOffline": "{{bot}}의 컴퓨터가 오프라인입니다",
       "errors": {
         "notFound": "이 웹훅은 삭제되었습니다.",
-        "unavailable": "지금은 웹훅을 사용할 수 없습니다."
+        "unavailable": "이 버전의 OrcaX는 웹훅을 지원하지 않습니다."
       },
       "calls": {
         "run": "실행 #{{number}}",

@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-accounts.test-fixture'
 import { afterEach, describe, expect, it } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import {

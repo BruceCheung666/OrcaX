@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import type { HandlerContext } from '../dispatch/dispatch'
 
 // Guides wrap feature-specific text in these blocks so agents only learn features the host has on.
@@ -28,6 +29,9 @@ export async function readEnabledHostCapabilities(
   ctx: HandlerContext
 ): Promise<ReadonlySet<GuideHostCapability>> {
   const enabled = new Set<GuideHostCapability>()
+  if (!orcaxServices.cloudSharing) {
+    return enabled
+  }
   try {
     const response = await ctx.client.call<{ settings?: SharingSettings }>(
       'settings.get',

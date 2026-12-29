@@ -1,3 +1,4 @@
+import { orcaXCommandEnabled } from './orcax-commands'
 import type { CommandSpec } from './command-spec'
 import { ROOT_HELP_SECTIONS, type RootHelpRow } from './root-help-row'
 import { ROOT_HELP_TEXT_SECONDARY } from './root-help-text-secondary'
@@ -96,16 +97,16 @@ export const ROOT_HELP_GROUP_ROWS: LabeledRow[] = [
 ]
 
 export function formatRootHelp(specs: CommandSpec[]): string {
-  const rows = [...specs.flatMap(specRow), ...ROOT_HELP_GROUP_ROWS].sort(
-    (a, b) => (a.order ?? 0) - (b.order ?? 0)
-  )
-  const sections = ROOT_HELP_SECTIONS.flatMap((section) => [
-    '',
-    `${section}:`,
-    ...rows
-      .filter((row) => row.section === section)
-      .map((row) => `  ${row.label.padEnd(25)} ${row.summary}`)
-  ])
+  const rows = [
+    ...specs.flatMap(specRow),
+    ...ROOT_HELP_GROUP_ROWS.filter(({ label }) => orcaXCommandEnabled(label))
+  ].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  const sections = ROOT_HELP_SECTIONS.flatMap((section) => {
+    const items = rows.filter((row) => row.section === section)
+    return items.length
+      ? ['', `${section}:`, ...items.map((row) => `  ${row.label.padEnd(25)} ${row.summary}`)]
+      : []
+  })
   return [
     'orca',
     '',

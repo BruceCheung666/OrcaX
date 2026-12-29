@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Each bot's Slack app as Orca Cloud reports it, read on demand and shared by every Slack surface.
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import {
@@ -126,6 +127,9 @@ async function askBotSlack(
   stamp: ConnectionReadStamp,
   background: boolean
 ): Promise<BotSlackView> {
+  if (!orcaxServices.hostedConnectors) {
+    return { status: 'failed', error: BOT_SLACK_DESKTOP_ERRORS.failed }
+  }
   const key = readKey(bot)
   const request = (latestRequest.get(key) ?? 0) + 1
   latestRequest.set(key, request)
@@ -262,7 +266,7 @@ function useShownBotSlack(ref: BotRef | null): BotSlackView {
 
 // The bot's ref, kept while its host and id stay the same, so effects follow the bot, not each re-read.
 function useStableBotRefOrNull(bot: BotRef | null): BotRef | null {
-  const hostId = bot?.hostId
+  const hostId = orcaxServices.hostedConnectors ? bot?.hostId : undefined
   const id = bot?.id
   return useMemo(() => (hostId && id ? { hostId, id } : null), [hostId, id])
 }

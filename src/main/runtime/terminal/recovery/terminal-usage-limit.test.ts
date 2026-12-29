@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-analytics.test-fixture'
 import { withTimeoutResult } from '#shared/concurrency/promise-timeout-fallback'
 import { tmpdir } from 'node:os'
 import { describe, expect, it, vi } from 'vitest'

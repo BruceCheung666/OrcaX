@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-sharing.test-fixture'
 import { describe, expect, it } from 'vitest'
 import { COMMAND_SPECS } from '../specs'
 import { buildSaveIssueRequest } from '../linear/linear-save-issue-request'

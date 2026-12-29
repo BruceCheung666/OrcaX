@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // A group room whose tab, or whose whole home, another desktop window holds, from the window that
 // opens it. Main's answers here are the ones group-room-tab-windows.test.ts gets from the real main.
+import '#shared/app-lifecycle/identity/upstream-sharing.test-fixture'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { BotGroup } from '../../../shared/bots/groups/bot-group'

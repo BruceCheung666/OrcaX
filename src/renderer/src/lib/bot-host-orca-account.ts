@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Each bot host's own Orca sign-in as that host reports it (`orcaAccount.*`), and the one
 // "Sign <server> in to Orca" per host: the host starts an approve-in-browser sign-in, this window
 // opens its page where that host's own pages open, and the host finishes on its own.
@@ -61,7 +62,7 @@ export function refreshBotHostOrcaAccount(
   hostId: ExecutionHostId,
   { fresh = false, signal }: { fresh?: boolean; signal?: AbortSignal } = {}
 ): Promise<void> {
-  if (signal?.aborted) {
+  if (!orcaxServices.accounts || signal?.aborted) {
     return Promise.resolve()
   }
   const entry = entryOf(hostId)
@@ -124,6 +125,9 @@ onBotHostCameBack((hostId) => {
 
 // While a view follows the host's changes, one that mounts later keeps the last good read.
 function followBotHostOrcaAccount(hostId: ExecutionHostId): () => void {
+  if (!orcaxServices.accounts) {
+    return () => {}
+  }
   const entry = entryOf(hostId)
   // `fresh`: a read already out when the host changes may answer from before the change.
   entry.stopListening ??= onBotHostSignInMayHaveChanged(
@@ -235,6 +239,9 @@ function setSignIn(hostId: ExecutionHostId, view: BotHostSignInView): void {
  * refused while one is signed in.
  */
 export async function startBotHostSignIn(hostId: ExecutionHostId, _bot?: BotRef): Promise<void> {
+  if (!orcaxServices.accounts) {
+    return
+  }
   const entry = entryOf(hostId)
   const attempt = ++entry.startAttempt
   const switchAccount = entry.status?.state === 'signed-in'

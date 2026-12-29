@@ -1157,8 +1157,8 @@
       "answer": "Manter as sessões atuais.",
       "answering": "Respondendo:",
       "askAnything": "Pergunte qualquer coisa",
-      "askIn": "Qualquer pessoa pode pedir a ele no",
-      "askInPlaces": "Slack, GitHub ou Linear",
+      "askIn": "Envie solicitações pelo",
+      "askInPlaces": "Telegram ou Feishu / Lark",
       "checksPassed": "Verificações aprovadas",
       "closed": "Fechado",
       "cta": "Criar um bot",
@@ -3895,6 +3895,7 @@
       "noLarkBots": "Ainda não há bots no Feishu / Lark",
       "queueFollowUps": "Enfileirar mensagens enquanto o bot trabalha",
       "queueFollowUpsDescription": "Aguarde o bot terminar. Quando desativado, ele lê as mensagens seguintes na próxima etapa. Não afeta o Slack.",
+      "localQueueFollowUpsDescription": "Aguarde o bot terminar. Quando desativado, ele lê as mensagens seguintes na próxima etapa.",
       "askAgentSwitch": "Perguntar antes de trocar o agente de um bot",
       "askAgentSwitchDescription": "Trocar de agente no Chat da Página Inicial também muda o agente padrão do bot."
     },
@@ -31597,8 +31598,8 @@
     },
     "wontFire": "Não será executada: precisa do conector {{connectors}}",
     "eventsWontFire": "Só é executada no horário agendado: precisa do conector {{connectors}}",
-    "webhooksOff": "Não será executada: o Orca Cloud ainda não oferece suporte a webhooks",
-    "webhooksOffScheduled": "Só é executada no horário agendado: o Orca Cloud ainda não oferece suporte a webhooks",
+    "webhooksOff": "Eventos hospedados indisponíveis.",
+    "webhooksOffScheduled": "Só executa conforme a programação. Eventos hospedados indisponíveis.",
     "openConnectors": "Abrir conectores",
     "hostUnreachable": "Não foi possível acessar {{host}}. Tente novamente quando ele voltar.",
     "botEvents": {
@@ -32269,6 +32270,7 @@
       "addWorkspace": "Adicionar workspace",
       "finishInBrowser": "Finalizar no navegador",
       "emptyNote": "Fale com {{name}} no Slack, GitHub e Linear. Conecte o Google e outros apps que ele pode usar.",
+      "localEmptyNote": "Conecte {{name}} aos serviços de mensagens e outros aplicativos disponíveis neste computador.",
       "add": "Adicionar",
       "addAnotherServer": "Adicionar outro servidor",
       "telegram": "Converse com o bot em grupos do Telegram, tópicos de fórum e mensagens diretas.",
@@ -36079,12 +36081,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "Cole o App Secret",
-        "storageNote": "Armazenado em {{host}}. Nunca enviado ao Orca Cloud. Após conectar, o Orca mostra as etapas restantes no console.",
+        "storageNote": "Armazenado em {{host}}. Após conectar, o OrcaX mostra as etapas restantes no console.",
         "connect": "Conectar",
         "copyPairingCode": "Copiar mensagem de pareamento",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Envie esta mensagem em uma mensagem direta para {{name}} no {{service}} para que o Orca saiba que o app pertence a você.",
-        "updateStorageNote": "Armazenado em {{host}}. Nunca enviado ao Orca Cloud.",
+        "updateStorageNote": "Armazenado em {{host}}.",
         "saveAndReconnect": "Salvar e reconectar",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> e cole o novo <strong>App Secret</strong> abaixo. Para usar outro app, remova este conector e configure-o novamente."
       },
@@ -36181,7 +36183,7 @@
     "toolOauth": {
       "callback": {
         "denied": "O acesso não foi permitido. Você pode fechar esta aba.",
-        "expired": "Este login expirou. Comece novamente no Orca."
+        "expired": "Este login expirou. Comece novamente no OrcaX."
       }
     },
     "sharedAgents": {
@@ -36303,7 +36305,7 @@
       "title": "Trocar {{name}} para {{agent}}?",
       "titleWithModel": "Trocar {{name}} para {{agent}} · {{model}}?",
       "action": "Trocar para {{agent}}",
-      "body": "O Home Chat, os novos chats e as automações usarão {{agent}}. Os grupos também mudam. Os outros chats e threads do Slack não mudarão."
+      "body": "Este chat, os novos chats e as automações usarão {{agent}}. Os outros chats não mudarão."
     },
     "followUpsChangeNotice": {
       "title": "Novo: bots leem mais cedo",

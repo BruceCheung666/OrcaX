@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import React from 'react'
 import { Globe, Loader2, LogIn, LogOut, MessageSquareText, Settings } from 'lucide-react'
 import { appStoreActions } from '@/store/actions'
@@ -54,7 +55,7 @@ export function AppRailAccountMenuContent({
   const t = useTranslate()
   const canSignIn = useAppStoreKey(
     'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.configured === true
+    (orcaProfileAuthStatus) => orcaxServices.accounts && orcaProfileAuthStatus?.configured === true
   )
   const reconnect = useAppStoreKey(
     'orcaProfileAuthStatus',
@@ -68,7 +69,7 @@ export function AppRailAccountMenuContent({
   )
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
   // Orca Account is a desktop-only Settings section; keep the identity row static on paired Web.
-  const canOpenOrcaAccount = !isWebClientLocation()
+  const canOpenOrcaAccount = orcaxServices.accounts && !isWebClientLocation()
 
   const openOrcaAccount = (): void => {
     appStoreActions.openSettingsTarget({ pane: 'orca-account', repoId: null })
@@ -160,13 +161,15 @@ export function AppRailAccountMenuContent({
         {settingsLabel}
         {settingsShortcut ? <DropdownMenuShortcut>{settingsShortcut}</DropdownMenuShortcut> : null}
       </DropdownMenuItem>
-      <DropdownMenuItem
-        className={ACCOUNT_ACTION_ROW_CLASS}
-        onSelect={help.itemProps.onOpenFeedback}
-      >
-        <MessageSquareText className="size-3.5" />
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.4cf5b868d7', 'Send Feedback')}
-      </DropdownMenuItem>
+      {orcaxServices.diagnosticUploads ? (
+        <DropdownMenuItem
+          className={ACCOUNT_ACTION_ROW_CLASS}
+          onSelect={help.itemProps.onOpenFeedback}
+        >
+          <MessageSquareText className="size-3.5" />
+          {t('auto.components.sidebar.SidebarSettingsHelpMenu.4cf5b868d7', 'Send Feedback')}
+        </DropdownMenuItem>
+      ) : null}
       <DropdownMenuSub>
         <DropdownMenuSubTrigger className={ACCOUNT_ACTION_ROW_CLASS}>
           <Globe className="size-3.5" />

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Keep diagnostics isolated from product telemetry, including duplicated CI detection.
 // DNT/ORCA_TELEMETRY_DISABLED disable uploads but retain local logs;
 // ORCA_DIAGNOSTICS_DISABLED and CI disable both.
@@ -92,7 +93,7 @@ export function resolveObservabilityConsent(): ObservabilityConsent {
 
   return {
     localFileEnabled: true,
-    bundleEnabled: true
+    bundleEnabled: orcaxServices.diagnosticUploads
   }
 }
 
@@ -172,8 +173,12 @@ export type DiagnosticsStatus = {
   readonly disabledReason?: ObservabilityConsent['disabledReason']
 }
 
+export function currentObservabilityConsent(): ObservabilityConsent {
+  return consent ?? resolveObservabilityConsent()
+}
+
 export function getDiagnosticsStatus(): DiagnosticsStatus {
-  const c = consent ?? resolveObservabilityConsent()
+  const c = currentObservabilityConsent()
   const traceFilePath = getTraceFilePath()
   const traceFamilySize = c.localFileEnabled ? getRotatedFamilySize(traceFilePath) : 0
   return {

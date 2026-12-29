@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { ConnectorBotPurposes } from './connector-bot-purposes'
 import { onTeamSharingSwitched, teamSharingOn } from '../bots/team-share/team-sharing-switch'
 import type { ConnectorBotGoogle } from './connector-bot-google'
@@ -82,6 +83,9 @@ export function createConnectorCloud({
   google,
   onHelloAnswered
 }: ConnectorCloudHost): ConnectorCloud | null {
+  if (!orcaxServices.hostedConnectors) {
+    return null
+  }
   const auth = getOrcaCloudAuthConfig()
   if (!auth.configured) {
     return null

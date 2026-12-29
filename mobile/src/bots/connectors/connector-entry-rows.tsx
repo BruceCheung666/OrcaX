@@ -1,3 +1,4 @@
+import { orcaXConnectorAvailable } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 // Connectors' rows: the shared list's entries (the desktop's BotConnectorsSection rows), each with the
 // status the owner acts on, as the phone's reads give it.
 import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
@@ -62,9 +63,13 @@ export function connectorNames(bot: PhoneBot, hasHooks: boolean, t: Translate): 
     github: bot.github ? [BOT_CONNECTOR_NAMES.github] : []
   }
   return [
-    ...new Set(Object.values(names).flat()),
+    ...new Set(
+      Object.entries(names).flatMap(([id, labels]) => (orcaXConnectorAvailable(id) ? labels : []))
+    ),
     ...(bot.google === true ? [BOT_CONNECTOR_NAMES.google] : []),
-    ...(hasHooks ? [t('bots.webhooks.name', 'Webhooks')] : [])
+    ...(hasHooks && orcaXConnectorAvailable('webhooks')
+      ? [t('bots.webhooks.name', 'Webhooks')]
+      : [])
   ]
 }
 

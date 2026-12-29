@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import {
   getRuntimeEnvironmentsSearchEntry,
   getWebRuntimeEnvironmentsSearchEntry
@@ -131,14 +132,24 @@ export function buildSettingsNavigationMetadata(
     // Directly above Projects, as bots sit above the projects in the sidebar.
     ...buildBotSettingsSections(options),
     ...buildProjectSettingsSections(options, reposById, t)
-  ].map((section) => {
-    const page = getSettingsPageDefinition(section.id)
-    const pageTitle =
-      page &&
-      (page.id !== 'skills-mcp' || skillsPageAvailable) &&
-      t(page.titleKey, page.titleDefault)
-    return pageTitle && pageTitle !== section.title
-      ? { ...section, searchKeywords: [...(section.searchKeywords ?? []), pageTitle] }
-      : section
-  })
+  ]
+    .filter(({ id }) => {
+      if (id === 'orca-account') {
+        return orcaxServices.accounts
+      }
+      if (id === 'artifacts' || id === 'share-skills') {
+        return orcaxServices.cloudSharing
+      }
+      return true
+    })
+    .map((section) => {
+      const page = getSettingsPageDefinition(section.id)
+      const pageTitle =
+        page &&
+        (page.id !== 'skills-mcp' || skillsPageAvailable) &&
+        t(page.titleKey, page.titleDefault)
+      return pageTitle && pageTitle !== section.title
+        ? { ...section, searchKeywords: [...(section.searchKeywords ?? []), pageTitle] }
+        : section
+    })
 }

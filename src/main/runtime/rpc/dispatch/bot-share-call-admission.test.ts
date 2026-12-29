@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-sharing.test-fixture'
 import { mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

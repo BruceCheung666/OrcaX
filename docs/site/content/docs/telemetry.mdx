@@ -7,13 +7,13 @@ OrcaX keeps diagnostic reports on your device. It does not send product analytic
 
 ## Export desktop logs
 
-1. Open **Settings → Privacy & diagnostics**. The panel shows the trace file location and the total size of its rotated files.
+1. Open **Settings → Privacy & security** and find **Export diagnostics**. The panel shows the trace file location and the total size of its rotated files.
 2. Choose **Export diagnostics** and select a file in the system save dialog. Canceling leaves no export.
 3. Review the saved file before sharing it. A folder synchronized by another application may copy the file off your device.
 
 The export is an NDJSON file of up to 4 MiB. It includes app and OS versions, up to 30 minutes of recent trace and daemon entries, and the latest available macOS freeze capture. The exporter filters known secrets, installation identifiers, and local paths. Redaction cannot guarantee that every sensitive detail is removed.
 
-Use **Help → Crash Diagnostics** to review recent crash details and copy them with your notes. The mobile connection diagnostics page also offers **Copy report**. Clipboard contents follow your system's clipboard settings. The GitHub Issues link opens a blank form without attaching a report.
+When OrcaX opens the crash dialog, you can review and copy the report locally. The mobile connection diagnostics page also offers **Copy report**. Clipboard contents follow your system's clipboard settings. The GitHub Issues link opens a blank form without attaching a report.
 
 Set `ORCA_DIAGNOSTICS_DISABLED=1` before startup to disable the local trace sink and its export. This setting does not disable every log written by the app or operating system.
 

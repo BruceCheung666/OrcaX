@@ -54,19 +54,27 @@ export class DeepLinkState {
   private readonly pendingConnectorLinks = new Map<ConnectorLinkSource, ConnectorLinkDeepLink>()
   private pendingAccessRequest: BotAccessRequestDeepLink | null = null
 
-  constructor(now?: () => number) {
+  constructor(
+    now?: () => number,
+    private readonly acceptsKind?: (kind: DeepLink['kind']) => boolean
+  ) {
     this.skillShares = new PendingDeepLinkState(([shareId]) => shareId ?? null, now)
     this.botShares = new PendingDeepLinkState(([shareId]) => shareId ?? null, now)
   }
 
+  private routedLink(value: string): DeepLink | null {
+    const link = deepLinkOf(value)
+    return link && this.acceptsKind?.(link.kind) !== false ? link : null
+  }
+
   /** Whether macOS `open-url` should claim this URL. */
   accepts(url: string): boolean {
-    return deepLinkOf(url) !== null
+    return this.routedLink(url) !== null
   }
 
   /** True when argv held a link; a handoff can carry one of each kind. */
   capture(argv: readonly string[], publish?: (link: DeepLink) => void): boolean {
-    const links = argv.flatMap((value) => deepLinkOf(value) ?? [])
+    const links = argv.flatMap((value) => this.routedLink(value) ?? [])
     for (const link of links) {
       if (link.kind === 'skill-share') {
         this.skillShares.capture([link.shareId], () => publish?.(link))

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { SkillCloudOwnedShare } from '../../../../../shared/skills/sharing/skill-cloud-contract'
@@ -42,7 +43,7 @@ type SharedLinksError = { generation: number; message: string; needsSignIn: bool
 
 export function useOwnedSkillShares(): OwnedSkillShares {
   const [shares, setShares] = useState<SkillCloudOwnedShare[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState<boolean>(orcaxServices.cloudSharing)
   const [busyShareIds, setBusyShareIds] = useState<ReadonlySet<string>>(() => new Set())
   const [error, setError] = useState<SharedLinksError | null>(null)
   const generation = useRef(0)
@@ -50,6 +51,9 @@ export function useOwnedSkillShares(): OwnedSkillShares {
   const pendingRevokes = useRef(new Set<string>())
 
   const load = useCallback(async (): Promise<void> => {
+    if (!orcaxServices.cloudSharing) {
+      return
+    }
     const current = ++generation.current
     const revokedIds = new Set<string>()
     revokedDuringLoad.current = revokedIds

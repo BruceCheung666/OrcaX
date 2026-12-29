@@ -1,4 +1,5 @@
 // Microsoft Teams on this computer: nothing of it without the cloud's switch, and what is saved with it.
+import '#shared/app-lifecycle/identity/upstream-sharing.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

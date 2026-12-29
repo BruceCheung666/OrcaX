@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { requireLoadedBotSubsystems } from '../runtime/construction/bot-subsystems-slot'
 import type { Store } from '../persistence/loading-store/store'
@@ -30,7 +31,9 @@ export function installOrcadConnector(
         // Records of which Slack drawing each bot shows get one bounded last try before exit.
         await runtime.bots.slackIcons.shownRecords.finalSave()
       })
-      runtime.getConnectorCloud()?.connect()
+      if (orcaxServices.hostedConnectors) {
+        runtime.getConnectorCloud()?.connect()
+      }
     }
   }
 }

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { URL } from 'node:url'
 import { MAX_BUNDLE_BYTES } from './diagnostic-bundle-limits'
 import { postBodyForJson, postJsonForJson } from './diagnostic-upload-http'
@@ -34,6 +35,9 @@ type TokenResponse = {
 }
 
 export async function uploadBundle(opts: UploadBundleOptions): Promise<UploadBundleResult> {
+  if (!orcaxServices.diagnosticUploads) {
+    throw new Error('Diagnostic uploads are disabled in OrcaX')
+  }
   const bytes = Buffer.byteLength(opts.payload)
   if (bytes > MAX_BUNDLE_BYTES) {
     throw new Error(`bundle exceeds 4 MiB cap (${bytes} bytes)`)
@@ -86,6 +90,9 @@ export async function uploadBundle(opts: UploadBundleOptions): Promise<UploadBun
 }
 
 export async function deleteBundle(opts: DeleteBundleOptions): Promise<void> {
+  if (!orcaxServices.diagnosticUploads) {
+    throw new Error('Diagnostic uploads are disabled in OrcaX')
+  }
   const endpoint = resolveDeleteEndpoint(opts.tokenEndpoint, opts.ticketId)
   await postJsonForJson(endpoint, {}, TOKEN_REQUEST_TIMEOUT_MS)
 }

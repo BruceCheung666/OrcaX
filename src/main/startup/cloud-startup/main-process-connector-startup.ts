@@ -1,4 +1,5 @@
 import { teamSharingOn } from '../../bots/team-share/team-sharing-switch'
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { app } from 'electron'
 import { SharedBotHostStore } from '../../bots/shared-with-me/shared-bot-host-store'
 import { keptSharedHostRegistry } from '../../bots/shared-with-me/shared-bot-host-key'
@@ -65,6 +66,9 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
         )),
     keyStagingDir: join(userDataPath, 'google-setup-keys')
   })
+  if (!orcaxServices.cloudSharing) {
+    return
+  }
   if (serve) {
     // Its profile's kept shares, read only, so their mail is never taken for a share that ended.
     const kept = new SharedBotHostStore(userDataPath)
@@ -132,6 +136,9 @@ function connectWhenProxyReady(): void {
 
 // Registered with the relay; like it, the first request waits for the persisted proxy.
 export function connectMainProcessConnectorCloud(): void {
+  if (!orcaxServices.hostedConnectors) {
+    return
+  }
   connectAsked = true
   connectWhenProxyReady()
 }

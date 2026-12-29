@@ -1,3 +1,4 @@
+import '../../../src/shared/app-lifecycle/identity/upstream-connectors.test-fixture'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

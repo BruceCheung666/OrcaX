@@ -17,11 +17,11 @@ async function startApp(file: string) {
 
 type Entry = { at: string; event: string; code?: string; count?: number; firstAt?: string }
 
-function bundledHistory(
+async function bundledHistory(
   record: Record<string, unknown> | null,
   directory: string
-): { status: unknown; entries: Entry[] } {
-  const { payload } = collectBundle({
+): Promise<{ status: unknown; entries: Entry[] }> {
+  const { payload } = await collectBundle({
     traceFilePath: join(directory, 'none.ndjson'),
     maxFiles: 1,
     appVersion: '1.0.0',
@@ -47,12 +47,12 @@ it('keeps the last drops with their times across a restart, bounded and free of 
     first.recordRelayHistory('reconnect-failed', 'director_token_exchange_503')
   }
   first.recordRelayHistory('reconnect-failed', 'no route to https://person@host.example/?token=abc')
-  const { status } = bundledHistory(first.relayHistoryRecord(), directory)
+  const { status } = await bundledHistory(first.relayHistoryRecord(), directory)
   expect(status).toEqual({ code: 'offline', since: '2026-01-02T04:00:00.000Z' })
   await first.flushRelayHistory()
 
   const second = await startApp(file)
-  const { entries } = bundledHistory(second.relayHistoryRecord(), directory)
+  const { entries } = await bundledHistory(second.relayHistoryRecord(), directory)
   expect(entries.map(({ event, code, count }) => [event, code, count])).toEqual([
     ['app-started', undefined, undefined],
     ['status', 'registered', undefined],
@@ -69,7 +69,7 @@ it('keeps the last drops with their times across a restart, bounded and free of 
     second.recordRelayHistory('status', 'registered')
     second.recordRelayHistory('status', 'offline')
   }
-  expect(bundledHistory(second.relayHistoryRecord(), directory).entries).toHaveLength(50)
+  expect((await bundledHistory(second.relayHistoryRecord(), directory)).entries).toHaveLength(50)
 })
 
 it('keeps no made-up name, neither when written nor when read back', async () => {
@@ -90,7 +90,7 @@ it('keeps no made-up name, neither when written nor when read back', async () =>
     ])
   )
   const second = await startApp(file)
-  const { entries } = bundledHistory(second.relayHistoryRecord(), directory)
+  const { entries } = await bundledHistory(second.relayHistoryRecord(), directory)
   expect(entries.slice(0, 2)).toEqual([
     { at, event: 'other', code: '1006' },
     { at, event: 'reconnect-failed', code: 'other' }

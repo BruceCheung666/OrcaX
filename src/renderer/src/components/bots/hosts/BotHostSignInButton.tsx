@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -25,6 +26,9 @@ export function BotHostSignInButton({
   const openSettingsTarget = appStoreActions.openSettingsTarget
   const openSettingsPage = appStoreActions.openSettingsPage
   const signInFromHere = useBotHostSignInFromHere(bot.hostId)
+  if (!orcaxServices.accounts) {
+    return null
+  }
   if (host && signInFromHere !== 'start') {
     return signInFromHere === null ? null : (
       <div className="flex flex-col gap-1 text-sm text-muted-foreground">

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { botQueueFollowUps } from '../../../../../shared/bots/settings/bot-follow-up-behavior'
@@ -76,10 +77,17 @@ export function BotsSettingsPane({
         {enabled ? (
           <SettingsSwitchRow
             label={t('settings.bots.queueFollowUps', 'Queue follow-ups while a bot works')}
-            description={t(
-              'settings.bots.queueFollowUpsDescription',
-              'Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.'
-            )}
+            description={
+              orcaxServices.hostedConnectors
+                ? t(
+                    'settings.bots.queueFollowUpsDescription',
+                    'Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.'
+                  )
+                : t(
+                    'settings.bots.localQueueFollowUpsDescription',
+                    'Wait until the bot finishes. When off, it reads follow-ups at its next step.'
+                  )
+            }
             checked={botQueueFollowUps(settings)}
             onChange={() =>
               updateSettings({ botFollowUps: botQueueFollowUps(settings) ? 'steer' : 'queue' })

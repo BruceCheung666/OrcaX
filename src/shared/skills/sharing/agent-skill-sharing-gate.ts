@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../app-lifecycle/identity/orcax-services'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 
 export const AGENT_SKILL_SHARING_DISABLED_CODE = 'agent_skill_sharing_disabled'
@@ -41,7 +42,7 @@ export class AgentSkillSharingDisabledError extends Error {
 export function isAgentSkillSharingEnabled(
   settings: Pick<GlobalSettings, 'agentSkillSharingEnabled'> | null | undefined
 ): boolean {
-  return settings?.agentSkillSharingEnabled === true
+  return orcaxServices.cloudSharing && settings?.agentSkillSharingEnabled === true
 }
 
 export function assertAgentSkillSharingAllowed(

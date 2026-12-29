@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 // The agents shared with the accounts of the computers this phone is paired to. The phone reaches each
 // agent's host on its own, over Orca Relay with its own key, so they keep working while the computer is
 // off; a message to a host that is away is held in Orca Cloud with the phone's share credential.
@@ -96,6 +97,9 @@ export class PhoneSharedAgents {
 
   /** Follows the computer's list: new shares get a key, gone ones are forgotten, the rest dial. */
   async syncComputer(pairedHostId: string, client: UnvalidatedRpcRequestPort): Promise<void> {
+    if (!orcaxServices.cloudSharing) {
+      return
+    }
     this.computers.set(pairedHostId, client)
     await this.follows.run(pairedHostId, client)
   }

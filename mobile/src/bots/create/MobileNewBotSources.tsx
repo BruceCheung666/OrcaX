@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 import { FolderInput, LayoutTemplate, Link2 } from 'lucide-react-native'
 import { botImportNudge } from '../../../../src/shared/bots/create/bot-import'
 import { botTemplateWord } from '../../../../src/shared/bots/create/bot-template-text'
@@ -80,7 +81,7 @@ export function MobileNewBotSources(props: {
           onPress={props.onImport}
         />
       ) : null}
-      {props.onReceive ? (
+      {orcaxServices.cloudSharing && props.onReceive ? (
         <ListRow
           key="link"
           leading={<Link2 size={18} color={colors.textSecondary} />}

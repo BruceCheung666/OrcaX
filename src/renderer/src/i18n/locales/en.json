@@ -2573,6 +2573,7 @@
       "askAgentSwitchDescription": "Switching agents in Home Chat also changes the bot’s default agent.",
       "queueFollowUps": "Queue follow-ups while a bot works",
       "queueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.",
+      "localQueueFollowUpsDescription": "Wait until the bot finishes. When off, it reads follow-ups at its next step.",
       "permissionDefaultTooltipTeamDisabled": "{{configured}} is turned off by your team, so it starts in {{mode}}."
     },
     "windowMaterial": {
@@ -27619,8 +27620,8 @@
       "alwaysOnLead": "Always on.",
       "alwaysOn": "Picks up work while you’re away.",
       "teamLead": "Part of the team.",
-      "askIn": "Anyone can ask it in",
-      "askInPlaces": "Slack, GitHub or Linear",
+      "askIn": "Send requests through",
+      "askInPlaces": "Telegram or Feishu / Lark",
       "learnsLead": "Learns as it goes.",
       "learns": "Remembers what you teach it.",
       "agents": "Works with the agents you use",
@@ -31217,8 +31218,8 @@
     },
     "wontFire": "Won’t run: needs the {{connectors}} connector",
     "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
-    "webhooksOff": "Won’t run: Orca Cloud doesn’t support webhooks yet",
-    "webhooksOffScheduled": "Runs on its schedule only: Orca Cloud doesn’t support webhooks yet",
+    "webhooksOff": "Hosted events are unavailable.",
+    "webhooksOffScheduled": "Runs only on its schedule. Hosted events are unavailable.",
     "openConnectors": "Open connectors",
     "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back.",
     "editor": {
@@ -32189,6 +32190,7 @@
       "finishInBrowser": "Finish in your browser",
       "tab": "Connectors",
       "emptyNote": "Reach {{name}} in Slack, GitHub and Linear. Connect Google and other apps it can use.",
+      "localEmptyNote": "Connect {{name}} to messaging services and other apps available on this computer.",
       "add": "Add",
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you",
@@ -35545,12 +35547,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "Paste App Secret",
-        "storageNote": "Stored on {{host}}. Never sent to Orca Cloud. After connecting, Orca shows the remaining console steps.",
+        "storageNote": "Stored on {{host}}. After connecting, OrcaX shows the remaining console steps.",
         "connect": "Connect",
         "copyPairingCode": "Copy pairing message",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.",
-        "updateStorageNote": "Stored on {{host}}. Never sent to Orca Cloud.",
+        "updateStorageNote": "Stored on {{host}}.",
         "saveAndReconnect": "Save & reconnect",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong>, then paste the new <strong>App Secret</strong> below. To use a different app, remove this connector and set it up again."
       },
@@ -35647,7 +35649,7 @@
     "toolOauth": {
       "callback": {
         "denied": "Access wasn’t allowed. You can close this tab.",
-        "expired": "This sign-in expired. Start again in Orca."
+        "expired": "This sign-in expired. Start again in OrcaX."
       }
     },
     "sideChats": "Side chats",
@@ -35730,7 +35732,7 @@
       "title": "Switch {{name}} to {{agent}}?",
       "titleWithModel": "Switch {{name}} to {{agent}} · {{model}}?",
       "action": "Switch to {{agent}}",
-      "body": "Home Chat, new chats, and automations will use {{agent}}. Groups switch too. Other chats and Slack threads won't change."
+      "body": "Home Chat, new chats, and automations will use {{agent}}. Groups switch too. Other chats won't change."
     },
     "chatAgentSwitch": {
       "thisChatOnly": "This chat only",
