@@ -3930,7 +3930,15 @@
       "signInFailedDetail": "O navegador abriu o console mesmo assim. Entre lá para continuar."
     },
     "mobile": {
-      "teamDisabledRelay": "O Orca Relay foi desativado pela sua equipe. Use a LAN."
+      "teamDisabledRelay": "O Orca Relay foi desativado pela sua equipe. Use a LAN.",
+      "directPairing": "Conecte os dois dispositivos à mesma rede ou ao Tailscale.",
+      "pushTitle": "Serviço push auto-hospedado",
+      "pushDescription": "Insira a URL do servidor para notificações móveis. Deixe em branco para desativar o envio.",
+      "pushInvalid": "Insira um endereço HTTPS sem caminho, credenciais, consulta ou fragmento. HTTP só é permitido no localhost.",
+      "pushFailed": "Não foi possível salvar o endereço do serviço push.",
+      "pushOff": "Desativar",
+      "pushKeyword": "notificações push",
+      "pushUrlKeyword": "URL"
     },
     "computerUse": {
       "teamDisabled": "O Uso do Computador foi desativado pela sua equipe."
@@ -8351,7 +8359,6 @@
               "671eb4173c": "Controle terminais e agentes a partir do seu celular.",
               "ffd52a96e4": "Mobile",
               "682293cadf": "Mostra o botão do Orca Mobile no topo da barra lateral esquerda.",
-              "e4f4daea0e": "relay",
               "5d5af8e041": "iphone",
               "74618577c7": "mobile",
               "5e5b8878bf": "celular",

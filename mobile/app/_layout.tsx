@@ -1,3 +1,4 @@
+import { InAppNotificationBanner } from '../src/notifications/foreground-delivery/InAppNotificationBanner'
 import { startAndroidForegroundPushPresentation } from '../src/notifications/foreground-delivery/android-foreground-push'
 import { registerPushDismissalTask } from '../src/notifications/dismissal/push-background-dismissal'
 import { readNativeNotificationData } from '../src/notifications/payload-identity/native-notification-data'
@@ -346,6 +347,7 @@ export default function RootLayout() {
                       }}
                     />
                   </Stack>
+                  <InAppNotificationBanner />
                 </SideSafeArea>
                 {/* Last, so its waiting drawer sits above whatever screen the link landed on. */}
                 <BotLinkRouter />

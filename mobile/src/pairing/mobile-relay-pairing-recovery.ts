@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../src/shared/app-lifecycle/identity/orcax-services'
 import { Platform } from 'react-native'
 import type {
   DeviceCredentialInstalled,
@@ -75,6 +76,9 @@ export function recoverMobileRelayPairing(
   overrides: Partial<RecoveryDependencies> = {},
   onlyJournalId?: string
 ): Promise<MobileRelayPairingRecoveryResult> {
+  if (!orcaxServices.publicRelay) {
+    return Promise.resolve('none')
+  }
   if (recoveryPromise) {
     // That one may have passed over a newer pairing.
     return recoversOneOnly && onlyJournalId === undefined

@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../src/shared/app-lifecycle/identity/orcax-services'
 import { Platform } from 'react-native'
 import * as z from 'zod'
 import type { DeviceCredentialInstalled } from '../../../src/shared/remote-runtime/relay/mobile-relay-credential-contract'
@@ -167,6 +168,9 @@ export async function readMobileRelayCredentialBundle(
   hostId: string,
   signal?: AbortSignal
 ): Promise<MobileRelayCredentialBundle | null> {
+  if (!orcaxServices.publicRelay) {
+    return null
+  }
   requireNativeSecretStore()
   if (signal?.aborted) {
     return null

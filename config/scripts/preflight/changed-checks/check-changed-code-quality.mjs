@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -8,6 +8,7 @@ import { scanAddedLineRules } from '../../static-analysis/structural-scan/ast-gr
 import {
   isRegularFile,
   listChangedFiles,
+  readBaseSources,
   readChangedSources,
   resolveComparisonBase,
   runGit
@@ -338,7 +339,7 @@ export function diagnosticTouchesAddedLines(
         const source = readFileSync(absolute)
         if (offset + length <= source.length) {
           const fragment = source.subarray(offset, offset + length).toString('utf8')
-          if (existingAssertionMatcher(fragment)) {
+          if (existingAssertionMatcher(fragment, file)) {
             return false
           }
         }
@@ -502,6 +503,30 @@ function modelListDateFailures(change) {
   return 1
 }
 
+// Verify every generated file before attributing its existing assertions to its exact upstream source.
+function pushAssertionMatchers(root, comparisonBase, files) {
+  if (!files.some((file) => file.startsWith('push/'))) {
+    return new Map()
+  }
+  const origins = JSON.parse(
+    execFileSync(
+      process.execPath,
+      ['config/scripts/release/fork/sync-push-sources.mjs', '--origins'],
+      {
+        cwd: root,
+        encoding: 'utf8'
+      }
+    )
+  )
+  const outputs = new Map(origins.map(([output, source]) => [source, output]))
+  return new Map(
+    readBaseSources(root, comparisonBase, [...outputs.keys()]).map((record) => [
+      outputs.get(record.file),
+      createExistingTypeAssertionMatcher([record])
+    ])
+  )
+}
+
 export function main(
   root = process.cwd(),
   requestedBase = process.argv.slice(2).find((argument) => argument !== '--')
@@ -530,7 +555,10 @@ export function main(
     source.split(/\r?\n/).map(normalizeSourceLine).filter(Boolean)
   )
   const movedCodeMatcher = createMovedCodeMatcher(baseBlocks)
-  const existingAssertionMatcher = createExistingTypeAssertionMatcher(baseSources)
+  const movedAssertion = createExistingTypeAssertionMatcher(baseSources)
+  const generatedAssertions = pushAssertionMatchers(root, comparisonBase, files)
+  const existingAssertionMatcher = (fragment, file) =>
+    movedAssertion(fragment) || generatedAssertions.get(file)?.(fragment)
 
   for (const scan of OXLINT_SCANS) {
     const groups = scan.args.includes('--type-aware')

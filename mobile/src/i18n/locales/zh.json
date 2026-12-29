@@ -171,7 +171,7 @@
       "stepProgress": "第 {{step}} 步，共 {{total}} 步"
     },
     "notifications": {
-      "description": "即使应用已关闭，也能收到智能体提醒。提醒通过 Orca 的推送服务及 Apple 或 Google 送达"
+      "description": "应用关闭后，自托管网关仍可通过 Apple 或 Google 发送提醒。"
     },
     "pair": {
       "backToHome": "返回首页",
@@ -3725,12 +3725,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "仅在智能体需要我时",
-      "pauseFooter": "7 天未打开此应用后会暂停提醒",
-      "onlyWhenAwayFromComputer": "仅在我离开时",
+      "pauseFooter": "连续 7 天未打开应用后，系统推送将暂停。",
+      "onlyWhenAwayFromComputer": "仅在我离开电脑时推送",
       "awayHint": "闲置 3 分钟或已锁屏",
       "needsMeHint": "仅限权限请求和提问",
       "notWhileViewing": "不提醒我正在查看的工作区",
-      "sound": "通知声音"
+      "sound": "推送提示音"
+    },
+    "inApp": {
+      "title": "应用内提醒",
+      "description": "应用在前台且已连接电脑时显示提醒。无需系统通知权限或推送网关。"
     }
   },
   "onboarding": {
@@ -3750,7 +3754,7 @@
       "sessionViewTitle": "以何种方式打开对话？",
       "skipNotifications": "暂不启用通知",
       "sessionViewLine": "你可以随时在“设置” → “聊天”中更改。",
-      "notificationsLine": "电脑空闲时，如果智能体已完成或需要你处理，Orca 的推送服务会通知这部手机",
+      "notificationsLine": "电脑空闲时，如果智能体已完成任务或需要你处理，自托管推送网关可以通知这部手机。",
       "useChatUi": "使用聊天界面"
     }
   },
@@ -5288,15 +5292,15 @@
       "needsNewerOrca": "在此手机上接收通知需要更新的版本。"
     },
     "notificationDisplayTest": {
-      "accepted": "Orca 推送服务已接受请求。请查看通知",
+      "accepted": "推送网关已接受请求。请查看通知",
       "connectDesktop": "请先连接桌面，然后重试",
       "description": "测试推送送达；推送不可用时，测试本地通知",
       "desktopUnreachable": "无法连接到桌面。请重试",
       "loadFailed": "无法加载已配对的桌面",
       "pairDesktop": "请先配对桌面，然后重试",
-      "pushServiceFailed": "无法通过 Orca 推送服务发送。请重试",
-      "hostClockSkew": "{{host}} 的时钟偏差了 {{seconds}} 秒，因此 Orca 的推送服务拒绝了它。请将时钟设为正确时间后重试",
-      "hostClockSkewDuration": "{{host}} 的时钟偏差了 {{duration}}，因此 Orca 的推送服务拒绝了它。请将时钟设为正确时间后重试",
+      "pushServiceFailed": "无法通过 推送网关发送。请重试",
+      "hostClockSkew": "{{host}} 的时钟偏差了 {{seconds}} 秒，因此 推送网关拒绝了它。请将时钟设为正确时间后重试",
+      "hostClockSkewDuration": "{{host}} 的时钟偏差了 {{duration}}，因此 推送网关拒绝了它。请将时钟设为正确时间后重试",
       "rateLimited": "通知发送过于频繁。请稍后重试",
       "sendButton": "发送测试通知",
       "sendFailed": "无法发送测试推送",
@@ -5315,9 +5319,9 @@
     },
     "notificationSettingsScreen": {
       "description": "智能体需要你提供输入或已完成任务时，在此设备上接收通知",
-      "enableNotifications": "启用通知",
+      "enableNotifications": "系统推送通知",
       "loadFailed": "无法加载通知设置。请重试",
-      "notificationsBlocked": "系统设置中已禁用通知",
+      "notificationsBlocked": "系统设置已禁用推送通知。",
       "openSettings": "打开设置",
       "openSettingsFailed": "无法打开系统设置。请重试",
       "saveFailed": "无法保存通知设置。请重试",

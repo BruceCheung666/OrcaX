@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { resolvePushGatewayOrigin } from '../network/cloud-service-url'
 import type { GlobalSettings } from './global-settings-types'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
@@ -201,6 +202,10 @@ const HOST_OWNED_SETTINGS = {
   antigravityServerAutoUpdateEnabled: hostSwitch(true),
   artifactSharingEnabled: hostSwitch(false),
   agentSkillSharingEnabled: hostSwitch(false),
+  selfHostedPushUrl: hostSetting(
+    () => z.string().refine((url) => !url || !!resolvePushGatewayOrigin(url)),
+    ''
+  ),
   nestedWorkerMaxDepth: hostSetting(() => z.number().int().min(1), NESTED_WORKER_MAX_DEPTH_DEFAULT),
   orchestrationWorkerAutoReleaseEnabled: hostSwitch(true),
   // The host that runs a worker answers its permission prompts, so the value must live there.
@@ -254,6 +259,8 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'codexTerminalServerIsolation',
   'artifactSharingEnabled',
   'agentSkillSharingEnabled',
+  // The gateway receives notification content and device tokens.
+  'selfHostedPushUrl',
   'nestedWorkerMaxDepth',
   'orchestrationWorkerAutoReleaseEnabled',
   // Lets an agent allow a worker's permission prompt, so no agent, CLI, phone or browser may turn it on.

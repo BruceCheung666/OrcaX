@@ -19,7 +19,7 @@ export const getMobileOverviewSearchEntry = createLocalizedCatalog((): SettingsS
     ['auto.components.settings.mobile.settings.search.59b1d75fd1', 'code'],
     ['auto.components.settings.mobile.settings.search.0b7e585cb9', 'scan'],
     ['auto.components.settings.mobile.settings.search.7e801801ac', 'remote'],
-    ['auto.components.settings.mobile.settings.search.e4f4daea0e', 'relay'],
+    ['settings.mobile.directKeyword', 'direct'],
     ['auto.components.settings.mobile.settings.search.a7eececc1d', 'android'],
     ['auto.components.settings.mobile.settings.search.6bfa001752', 'apk'],
     ['auto.components.settings.mobile.settings.search.8d4ba0ef09', 'beta'],
@@ -48,10 +48,23 @@ export const getMobileSidebarShortcutSearchEntry = createLocalizedCatalog(
   })
 )
 
-export const getMobileSettingsPaneSearchEntries = createLocalizedCatalog(
-  (): SettingsSearchEntry[] => [
+export const getSelfHostedPushSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  title: translate('settings.mobile.pushTitle', 'Self-hosted push service'),
+  description: translate(
+    'settings.mobile.pushDescription',
+    'Enter your server URL for mobile notifications. Leave blank to turn off push.'
+  ),
+  keywords: searchKeywords([
+    ['settings.mobile.pushKeyword', 'push'],
+    ['settings.mobile.pushUrlKeyword', 'URL']
+  ])
+}))
+
+export function getMobileSettingsPaneSearchEntries(local = true): SettingsSearchEntry[] {
+  return [
     getMobileOverviewSearchEntry(),
     getMobileSidebarShortcutSearchEntry(),
+    ...(local ? [getSelfHostedPushSearchEntry()] : []),
     ...getMobilePaneSearchEntries()
   ]
-)
+}

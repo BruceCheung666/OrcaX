@@ -10,7 +10,6 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { RelayHost } from '../runtime/mobile-cloud-relay/relay-host-install'
-import type { DesktopPushService } from '../runtime/push/desktop-push-service'
 import type { StarNagService } from '../star-nag/service'
 import type { AutomationServiceHandle } from './deferred-automation-service'
 import type { PluginService } from '../plugins/plugin-service'
@@ -49,7 +48,7 @@ export class DesktopCore {
   installRemoteManagedAgentHooks?: () => void
   readonly serveReadinessPublisher = new ServeReadinessPublisher()
   relayHost: RelayHost | null = null
-  desktopPushService: DesktopPushService | null = null
+  stopDesktopPush: (() => void) | null = null
   desktopRelayStatus: MobileRelayStatusDetail = { status: 'offline' }
   pendingUnpairedDeviceAuthFailure = false
   pendingDesktopPairingNotifications: DesktopPairingNotification[] = []

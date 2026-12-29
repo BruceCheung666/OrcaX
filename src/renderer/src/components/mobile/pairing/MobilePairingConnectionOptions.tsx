@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useRef } from 'react'
 import { Badge } from '../../ui/badge'
 import { translate } from '../../../i18n/i18n'
@@ -103,6 +104,16 @@ export function MobilePairingConnectionOptions({
         )
 
   useOrcaProfileAuthStatusRefresh()
+  if (!orcaxServices.publicRelay) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        {t(
+          'settings.mobile.directDescription',
+          'Connect directly over the same network or Tailscale.'
+        )}
+      </p>
+    )
+  }
 
   return (
     <div className={cn('space-y-2', compact && 'space-y-1.5')}>

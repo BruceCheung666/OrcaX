@@ -74,6 +74,7 @@ desktop.ini
 /.cache/vite.lock/
 /.cache/typecheck/
 /cloud/.cache/typecheck/
+/push/.cache/typecheck/
 /.cache/fixtures/
 /.cache/e2e-electron/
 /.cache/check-changed.json

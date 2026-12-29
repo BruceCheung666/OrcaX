@@ -34,7 +34,6 @@ import {
   type DeviceKeyLookup,
   withPushRegistration
 } from './device-entry'
-import type { MobilePushRegistration } from '../../../../../shared/notifications/mobile-push-contract'
 
 type Store = DeviceRegistryStore
 type Offers = DeviceRegistryOffers
@@ -158,7 +157,10 @@ export class DeviceRegistry {
     )
   }
 
-  setPushRegistration(deviceId: string, registration: MobilePushRegistration | null): boolean {
+  setPushRegistration(
+    deviceId: string,
+    registration: NonNullable<DeviceEntry['pushRegistration']> | null
+  ): boolean {
     return (
       this.getDevice(deviceId)?.scope === 'mobile' &&
       this.store.replaceRow(deviceId, (device) => withPushRegistration(device, registration))

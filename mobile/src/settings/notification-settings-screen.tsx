@@ -103,7 +103,7 @@ export default function NotificationsScreen({
   const hint = notificationsBlocked
     ? t(
         'settings.notificationSettingsScreen.notificationsBlocked',
-        'Notifications are disabled in system settings.'
+        'Native push notifications are disabled in system settings.'
       )
     : (description ??
       t(
@@ -134,7 +134,7 @@ export default function NotificationsScreen({
           key="enabled"
           title={t(
             'settings.notificationSettingsScreen.enableNotifications',
-            'Enable notifications'
+            'Native push notifications'
           )}
           accessory={
             <MobileSwitch
@@ -142,7 +142,7 @@ export default function NotificationsScreen({
               testID="notification-enabled"
               accessibilityLabel={t(
                 'settings.notificationSettingsScreen.enableNotifications',
-                'Enable notifications'
+                'Native push notifications'
               )}
               disabled={notificationsBlocked || saving}
               onValueChange={(v) => void togglePush(v)}

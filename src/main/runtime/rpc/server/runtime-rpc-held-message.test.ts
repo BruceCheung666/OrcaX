@@ -1,6 +1,7 @@
 // A teammate's held message runs through the real dispatcher as their share device: the share
 // allowlist, chat guard and structured-session gates admit it, and it reaches the chat's send. A
 // held new chat and a live New chat naming the same id open one chat, whichever comes first.
+import '#shared/app-lifecycle/identity/upstream-relay.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -93,9 +94,10 @@ beforeEach(async () => {
   const bot = {
     id: 'bot-1',
     folderWorkspaceId: 'home-1',
+    agent: 'claude',
     shares: [share('acct-alice', 'Alice'), share('acct-bob', 'Bob')]
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the share checks, guard and start read only a bot's id, home folder and shares.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the share checks, guard and start read only a bot's id, agent, home folder and shares.
   vi.spyOn(runtime.parts.bots.records, 'list').mockReturnValue([bot] as unknown as Bot[])
   db.botConversationActsFor.recordBotConversationActsFor(OWN_CHAT, {
     actsFor: [person('acct-alice')]
@@ -114,6 +116,7 @@ beforeEach(async () => {
         }
       },
       reads: { sessionAgent: () => 'claude' },
+      subscribeStatus: () => () => {},
       historyItem: async () => null,
       send: async (_caller: unknown, params: (typeof sends)[number]) => {
         sends.push(params)

@@ -242,7 +242,7 @@
       "stepProgress": "{{total}}단계 중 {{step}}단계"
     },
     "notifications": {
-      "description": "앱을 닫아도 에이전트 알림을 받을 수 있습니다. 알림은 Orca의 푸시 서비스와 Apple 또는 Google을 통해 전달됩니다."
+      "description": "앱이 닫혀 있어도 직접 호스팅하는 게이트웨이가 Apple 또는 Google을 통해 알림을 보냅니다."
     },
     "pair": {
       "backToHome": "홈으로 돌아가기",
@@ -3796,12 +3796,16 @@
     },
     "notificationDeliverySection": {
       "onlyWhenAgentNeedsInput": "에이전트가 내 응답을 기다릴 때만",
-      "pauseFooter": "7일 동안 이 앱을 열지 않으면 알림이 일시 중지됩니다.",
-      "onlyWhenAwayFromComputer": "자리를 비웠을 때만",
+      "pauseFooter": "7일 동안 앱을 열지 않으면 푸시 알림이 일시 중지됩니다.",
+      "onlyWhenAwayFromComputer": "자리 비울 때만 푸시 알림 받기",
       "awayHint": "3분 동안 사용하지 않았거나 잠긴 경우",
       "needsMeHint": "권한 요청과 질문만",
       "notWhileViewing": "보고 있는 워크스페이스는 제외",
-      "sound": "알림음"
+      "sound": "푸시 알림 소리"
+    },
+    "inApp": {
+      "title": "앱 내 알림",
+      "description": "앱을 열어 컴퓨터에 연결한 동안 알림이 표시됩니다. 시스템 알림 권한이나 푸시 게이트웨이가 필요하지 않습니다."
     }
   },
   "onboarding": {
@@ -3821,7 +3825,7 @@
       "sessionViewTitle": "스레드를 어떻게 열까요?",
       "skipNotifications": "지금은 알림 설정 건너뛰기",
       "sessionViewLine": "설정 → 채팅에서 언제든지 변경할 수 있습니다.",
-      "notificationsLine": "컴퓨터가 유휴 상태일 때 에이전트가 작업을 마치거나 확인이 필요하면 Orca 푸시 서비스가 이 휴대폰에 알려 줍니다.",
+      "notificationsLine": "컴퓨터를 사용하지 않는 동안 에이전트가 작업을 마치거나 입력이 필요할 때 자체 호스팅 푸시 게이트웨이에서 알림을 받을 수 있습니다.",
       "useChatUi": "채팅 사용"
     }
   },
@@ -5359,15 +5363,15 @@
       "needsNewerOrca": "이 휴대폰에서 알림을 받으려면 더 최신 버전이 필요합니다."
     },
     "notificationDisplayTest": {
-      "accepted": "Orca 푸시 서비스에서 요청을 접수했습니다. 알림이 도착했는지 확인하세요.",
+      "accepted": "푸시 게이트웨이에서 요청을 접수했습니다. 알림이 도착했는지 확인하세요.",
       "connectDesktop": "데스크톱에 연결한 후 다시 시도하세요.",
       "description": "푸시 알림 전달을 테스트하거나, 푸시를 사용할 수 없으면 로컬 알림을 테스트합니다.",
       "desktopUnreachable": "데스크톱에 연결하지 못했습니다. 다시 시도하세요.",
       "loadFailed": "페어링된 데스크톱 목록을 불러오지 못했습니다.",
       "pairDesktop": "데스크톱을 페어링한 후 다시 시도하세요.",
-      "pushServiceFailed": "Orca 푸시 서비스를 통해 전송하지 못했습니다. 다시 시도하세요.",
-      "hostClockSkew": "{{host}}의 시계가 {{seconds}}초 어긋나 있어 Orca 푸시 서비스가 거부했습니다. 시계를 정확한 시간으로 맞춘 후 다시 시도하세요.",
-      "hostClockSkewDuration": "{{host}}의 시계가 {{duration}} 어긋나 있어 Orca 푸시 서비스가 거부했습니다. 시계를 정확한 시간으로 맞춘 후 다시 시도하세요.",
+      "pushServiceFailed": "푸시 게이트웨이를 통해 전송하지 못했습니다. 다시 시도하세요.",
+      "hostClockSkew": "{{host}}의 시계가 {{seconds}}초 어긋나 있어 푸시 게이트웨이가 거부했습니다. 시계를 정확한 시간으로 맞춘 후 다시 시도하세요.",
+      "hostClockSkewDuration": "{{host}}의 시계가 {{duration}} 어긋나 있어 푸시 게이트웨이가 거부했습니다. 시계를 정확한 시간으로 맞춘 후 다시 시도하세요.",
       "rateLimited": "알림이 너무 많습니다. 나중에 다시 시도하세요.",
       "sendButton": "테스트 알림 보내기",
       "sendFailed": "테스트 푸시 알림을 전송하지 못했습니다.",
@@ -5386,9 +5390,9 @@
     },
     "notificationSettingsScreen": {
       "description": "에이전트가 입력을 요청하거나 작업을 완료하면 이 기기에서 알림을 받으세요.",
-      "enableNotifications": "알림 활성화",
+      "enableNotifications": "시스템 푸시 알림",
       "loadFailed": "알림 설정을 불러오지 못했습니다. 다시 시도하세요.",
-      "notificationsBlocked": "시스템 설정에서 알림이 비활성화되어 있습니다.",
+      "notificationsBlocked": "시스템 설정에서 푸시 알림이 꺼져 있습니다.",
       "openSettings": "설정 열기",
       "openSettingsFailed": "시스템 설정을 열지 못했습니다. 다시 시도하세요.",
       "saveFailed": "알림 설정을 저장하지 못했습니다. 다시 시도하세요.",

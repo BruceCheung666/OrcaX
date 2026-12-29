@@ -2242,7 +2242,15 @@
       "signInFailedDetail": "Tarayıcınız konsolu yine de açtı. Devam etmek için orada oturum açın."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay ekibiniz tarafından kapatıldı. LAN kullanın."
+      "teamDisabledRelay": "Orca Relay ekibiniz tarafından kapatıldı. LAN kullanın.",
+      "directPairing": "İki cihazı da aynı ağa veya Tailscale’e bağlayın.",
+      "pushTitle": "Kendi sunucunuzdaki anlık bildirim hizmeti",
+      "pushDescription": "Mobil bildirimler için sunucu URL’nizi girin. Kapatmak için boş bırakın.",
+      "pushInvalid": "Yol, kimlik bilgileri, sorgu veya parça tanımlayıcısı içermeyen bir HTTPS sunucu adresi girin. HTTP yalnızca yerel makinede kullanılabilir.",
+      "pushFailed": "Bildirim hizmeti adresi kaydedilemedi.",
+      "pushOff": "Kapat",
+      "pushKeyword": "anlık bildirim",
+      "pushUrlKeyword": "URL"
     },
     "computerUse": {
       "teamDisabled": "Computer Use ekibiniz tarafından kapatıldı."
@@ -13929,7 +13937,6 @@
               "671eb4173c": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
               "ffd52a96e4": "Mobil",
               "682293cadf": "Sol kenar çubuğunun üstünde Orca Mobile düğmesini gösterin.",
-              "e4f4daea0e": "aktarım",
               "5d5af8e041": "iphone",
               "74618577c7": "mobil",
               "5e5b8878bf": "telefon",

@@ -1,4 +1,5 @@
 import { pairedPeerFingerprint } from '../encryption/paired-peer-fingerprint'
+import { subscribeToDesktopNotifications } from '../../notifications/mobile-notifications'
 import { attachPushRegistration } from '../../notifications/push-registration'
 import { recordHostDescriptorFromStatus } from '../../host-descriptors/host-descriptor-recorder'
 import { startRuntimeStatusProbe } from './runtime-status-probe'
@@ -128,12 +129,16 @@ export async function openHostClientEntry(
       client.close()
       return state.store.get(hostId) ?? null
     }
-    const { deviceToken } = host
+    const { deviceToken, publicKeyB64 } = host
+    let stopNotifications: (() => void) | null = null
     let detachPushRegistration: (() => void) | null = null
-    const syncPushRegistration = (next: ConnectionState): void => {
+    const syncNotifications = (next: ConnectionState): void => {
       if (next === 'connected') {
+        stopNotifications ??= subscribeToDesktopNotifications(client, hostId, publicKeyB64)
         detachPushRegistration ??= attachPushRegistration(hostId, client)
       } else {
+        stopNotifications?.()
+        stopNotifications = null
         detachPushRegistration?.()
         detachPushRegistration = null
       }
@@ -161,7 +166,7 @@ export async function openHostClientEntry(
         state.previouslyConnectedHosts.add(hostId)
         current.clientId = hostClientIdOf(client, deviceToken)
       }
-      syncPushRegistration(next)
+      syncNotifications(next)
       syncDescriptorProbe(next)
       current.state = next
       state.notifyHostState(hostId, next)
@@ -182,6 +187,8 @@ export async function openHostClientEntry(
       refCount: state.pendingAcquisitions.get(hostId) ?? 0,
       unsubState: () => {
         unsubscribeState()
+        stopNotifications?.()
+        stopNotifications = null
         detachPushRegistration?.()
         detachPushRegistration = null
         stopDescriptorProbe?.()
@@ -196,7 +203,7 @@ export async function openHostClientEntry(
     if (entry.state === 'connected') {
       state.previouslyConnectedHosts.add(hostId)
     }
-    syncPushRegistration(entry.state)
+    syncNotifications(entry.state)
     syncDescriptorProbe(entry.state)
     settle()
     const priorFailureCount = state.retryScheduler.recordSuccess(hostId)

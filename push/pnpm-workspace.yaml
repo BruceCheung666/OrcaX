@@ -1,0 +1,6 @@
+packages: []
+minimumReleaseAge: 4320
+allowBuilds:
+  esbuild: false
+patchedDependencies:
+  picomatch@4.0.7: patches/picomatch@4.0.7.patch

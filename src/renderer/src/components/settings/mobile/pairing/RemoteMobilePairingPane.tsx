@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useCallback, useRef, useState } from 'react'
 import { CircleAlert, Loader2, QrCode, RefreshCw } from 'lucide-react'
 import { Button } from '../../../ui/button'
@@ -136,61 +137,74 @@ export function RemoteMobilePairingPane({
             </div>
           ) : (
             <>
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-foreground">
-                  {t('auto.components.settings.MobilePairingSetupSection.step1Title', 'Connection')}
-                </p>
-                <div
-                  role="radiogroup"
-                  aria-label={t(
-                    'components.settings.mobile.remote.pathGroup',
-                    'How the phone reaches {{host}}',
+              {orcaxServices.publicRelay ? (
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-foreground">
+                    {t(
+                      'auto.components.settings.MobilePairingSetupSection.step1Title',
+                      'Connection'
+                    )}
+                  </p>
+                  <div
+                    role="radiogroup"
+                    aria-label={t(
+                      'components.settings.mobile.remote.pathGroup',
+                      'How the phone reaches {{host}}',
+                      h
+                    )}
+                    onKeyDown={handleArrowKeys}
+                    className="overflow-hidden rounded-md border border-border"
+                  >
+                    <MobilePairingPathOption
+                      optionRef={(el) => {
+                        optionRefs.current.automatic = el
+                      }}
+                      selected={connectionMode === 'automatic'}
+                      tabIndex={connectionMode === 'automatic' ? 0 : -1}
+                      positionInSet={1}
+                      setSize={2}
+                      onSelect={() => remote.changeConnectionMode('automatic')}
+                      title={t(
+                        'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
+                        'Orca Relay'
+                      )}
+                      description={t(
+                        'components.settings.mobile.remote.relayDescription',
+                        'Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Orca account.',
+                        h
+                      )}
+                    />
+                    <div className="border-t border-border" />
+                    <MobilePairingPathOption
+                      optionRef={(el) => {
+                        optionRefs.current['local-only'] = el
+                      }}
+                      selected={connectionMode === 'local-only'}
+                      tabIndex={connectionMode === 'local-only' ? 0 : -1}
+                      positionInSet={2}
+                      setSize={2}
+                      onSelect={() => remote.changeConnectionMode('local-only')}
+                      title={t(
+                        'auto.components.settings.MobilePairingConnectionOptions.localTitle',
+                        'LAN'
+                      )}
+                      description={t(
+                        'components.settings.mobile.remote.localDescription',
+                        'Phone must be on the same network or Tailscale as {{host}}.',
+                        h
+                      )}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {t(
+                    'components.settings.mobile.remote.localDescription',
+                    'Phone must be on the same network or Tailscale as {{host}}.',
                     h
                   )}
-                  onKeyDown={handleArrowKeys}
-                  className="overflow-hidden rounded-md border border-border"
-                >
-                  <MobilePairingPathOption
-                    optionRef={(el) => {
-                      optionRefs.current.automatic = el
-                    }}
-                    selected={connectionMode === 'automatic'}
-                    tabIndex={connectionMode === 'automatic' ? 0 : -1}
-                    positionInSet={1}
-                    setSize={2}
-                    onSelect={() => remote.changeConnectionMode('automatic')}
-                    title={t(
-                      'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
-                      'Orca Relay'
-                    )}
-                    description={t(
-                      'components.settings.mobile.remote.relayDescription',
-                      'Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Orca account.',
-                      h
-                    )}
-                  />
-                  <div className="border-t border-border" />
-                  <MobilePairingPathOption
-                    optionRef={(el) => {
-                      optionRefs.current['local-only'] = el
-                    }}
-                    selected={connectionMode === 'local-only'}
-                    tabIndex={connectionMode === 'local-only' ? 0 : -1}
-                    positionInSet={2}
-                    setSize={2}
-                    onSelect={() => remote.changeConnectionMode('local-only')}
-                    title={t(
-                      'auto.components.settings.MobilePairingConnectionOptions.localTitle',
-                      'LAN'
-                    )}
-                    description={t(
-                      'components.settings.mobile.remote.localDescription',
-                      'Phone must be on the same network or Tailscale as {{host}}.',
-                      h
-                    )}
-                  />
-                </div>
-              </div>
+                </p>
+              )}
               <Button
                 onClick={() => void generateOffer({ rotate: qrDataUrl != null })}
                 disabled={loading || !verified}
@@ -289,7 +303,7 @@ export function RemoteMobilePairingPane({
                     h
                   )}
                 </p>
-              ) : noLanRoute ? (
+              ) : noLanRoute && orcaxServices.publicRelay ? (
                 <>
                   <p>{unavailable.guidance}</p>
                   <Button
@@ -321,7 +335,7 @@ export function RemoteMobilePairingPane({
           </div>
         ) : null}
 
-        {ready && pairingUrl != null && !direct ? (
+        {orcaxServices.publicRelay && ready && pairingUrl != null && !direct ? (
           <p className="text-xs text-muted-foreground" data-testid="remote-mobile-relay-only-note">
             {t(
               'components.settings.mobile.remote.relayOnlyNote',
