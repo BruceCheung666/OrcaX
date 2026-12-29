@@ -30,6 +30,10 @@ import type { UsageWindow } from './usage-window'
 /** Reads due providers on a timer and when usage comes into view, while someone is watching. */
 export class UsagePolling {
   private pollInterval: number = DEFAULT_POLL_MS
+
+  get intervalMs(): number {
+    return this.pollInterval
+  }
   private readonly scheduler = new UsagePollScheduler()
   private deferredStartupTimer: ReturnType<typeof setTimeout> | null = null
 

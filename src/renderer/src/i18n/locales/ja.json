@@ -244,7 +244,7 @@
         "opencodeGoToggleDescription": "アクティブなワークスペースのトークン数とコスト。",
         "kimiToggleDescription": "アクティブなワークスペースのサブスクリプション使用量。",
         "minimaxToggleDescription": "アクティブなワークスペースのサブスクリプション使用量。",
-        "sshToggleDescription": "SSH とリモート Orca ホストの接続状態。",
+        "sshToggleDescription": "SSH とリモート OrcaX ホストの接続状態。",
         "resourceUsageToggleDescription": "リソースマネージャーを開き、CPU、メモリ、セッションの確認やデーモン操作、ディスクスキャンを行います。",
         "portsToggleDescription": "ワークスペースのポートと外部リスナーを確認します。",
         "grokToggleDescription": "Grok CLI アカウントで使用した週間クレジット。",

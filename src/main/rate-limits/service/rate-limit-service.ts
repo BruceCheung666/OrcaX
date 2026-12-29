@@ -116,6 +116,21 @@ export class RateLimitService {
     return this.getState()
   }
 
+  sub2ApiAccountChanged(id: string, removed: boolean): void {
+    this.parts.gate.clearSuspendedReading('sub2api')
+    this.parts.sub2api.invalidate(id)
+    if (!removed) {
+      void this.refreshSub2Api(id)
+    }
+  }
+
+  async refreshSub2Api(id?: string): Promise<void> {
+    const { cycles, sub2api, gate } = this.parts
+    if (gate.isEnabled('sub2api')) {
+      await cycles.run((signal) => sub2api.refresh(gate.fetchSignal('sub2api', signal), true, id))
+    }
+  }
+
   refreshGrok = (): Promise<RateLimitState> =>
     this.refreshAndRead(this.parts.queue.fetchGrok({ force: true, allowDisabled: true }))
   refreshKimi = (): Promise<RateLimitState> =>

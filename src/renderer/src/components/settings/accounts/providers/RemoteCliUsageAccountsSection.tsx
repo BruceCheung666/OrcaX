@@ -1,3 +1,4 @@
+import { hostAccountsSnapshot } from '@/runtime/provider-accounts/observations/provider-accounts-stream-payload'
 import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, Loader2, RefreshCw, ShieldCheck } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -59,7 +60,7 @@ export async function refreshRemoteCliUsage(args: {
       'accounts.list',
       { refreshUsage: true, refreshProvider: args.provider },
       { timeoutMs: REMOTE_REFRESH_TIMEOUT_MS }
-    )
+    ).then(hostAccountsSnapshot)
     applyOwnerAccountsSnapshot(args.environmentId, snapshot, startedOn)
     if (args.isActive()) {
       args.onRefreshed(snapshot.rateLimits)

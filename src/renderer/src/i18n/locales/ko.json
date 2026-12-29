@@ -222,7 +222,7 @@
         "opencodeGoToggleDescription": "활성 워크스페이스의 토큰 및 비용입니다.",
         "kimiToggleDescription": "활성 워크스페이스의 구독 사용량입니다.",
         "minimaxToggleDescription": "활성 워크스페이스의 구독 사용량입니다.",
-        "sshToggleDescription": "SSH 및 원격 Orca 호스트의 연결 상태입니다.",
+        "sshToggleDescription": "SSH 및 원격 OrcaX 호스트의 연결 상태입니다.",
         "resourceUsageToggleDescription": "리소스 관리자에서 CPU, 메모리, 세션, 데몬 제어 및 디스크 스캔을 확인합니다.",
         "portsToggleDescription": "워크스페이스 포트와 외부 리스너를 확인합니다.",
         "grokToggleDescription": "Grok CLI 계정의 주간 크레딧 사용량입니다.",

@@ -1400,7 +1400,7 @@
         "opencodeGoToggleDescription": "Tokens und Kosten für den aktiven Arbeitsbereich.",
         "kimiToggleDescription": "Abonnementnutzung für den aktiven Arbeitsbereich.",
         "minimaxToggleDescription": "Abonnementnutzung für den aktiven Arbeitsbereich.",
-        "sshToggleDescription": "Verbindungsstatus von SSH- und entfernten Orca-Hosts.",
+        "sshToggleDescription": "Verbindungsstatus von SSH- und entfernten OrcaX-Hosts.",
         "resourceUsageToggleDescription": "Öffne die Ressourcenverwaltung für CPU, Arbeitsspeicher, Sitzungen, Daemon-Steuerung und Speicherplatzanalysen.",
         "portsToggleDescription": "Ports des Arbeitsbereichs und externe lauschende Dienste anzeigen.",
         "grokToggleDescription": "Wöchentlich verbrauchte Credits deines Grok-CLI-Kontos.",

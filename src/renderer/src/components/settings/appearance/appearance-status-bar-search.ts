@@ -9,6 +9,13 @@ export const getStatusBarToggles = createLocalizedCatalog((): readonly StatusBar
   ...getTokenUsageStatusBarToggles(),
   ...getPlanUsageStatusBarToggles(),
   {
+    id: 'sub2api',
+    title: translate('sub2api.title', 'Sub2API usage'),
+    description: translate('sub2api.toggle', 'Show Sub2API balances and quotas in the status bar.'),
+    keywords: translate('sub2api.barKeywords', 'Sub2API,usage,balance,quota,status bar').split(','),
+    toggleDescription: translate('sub2api.toggleHelp', 'Wallet, key and subscription limits.')
+  },
+  {
     id: 'ssh',
     title: translate('auto.components.settings.appearance.search.20b33a61c8', 'Remote hosts'),
     description: translate(
@@ -24,7 +31,7 @@ export const getStatusBarToggles = createLocalizedCatalog((): readonly StatusBar
     ]),
     toggleDescription: translate(
       'settings.appearance.statusBar.sshToggleDescription',
-      'Connection status for SSH and remote Orca hosts.'
+      'Connection status for SSH and remote OrcaX hosts.'
     )
   },
   {

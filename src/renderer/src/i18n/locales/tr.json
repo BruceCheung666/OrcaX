@@ -1400,7 +1400,7 @@
         "opencodeGoToggleDescription": "Etkin çalışma alanının token ve maliyet kullanımı.",
         "kimiToggleDescription": "Etkin çalışma alanının abonelik kullanımı.",
         "minimaxToggleDescription": "Etkin çalışma alanının abonelik kullanımı.",
-        "sshToggleDescription": "SSH ve uzak Orca ana makinelerinin bağlantı durumu.",
+        "sshToggleDescription": "SSH ve uzak OrcaX ana makinelerinin bağlantı durumu.",
         "resourceUsageToggleDescription": "CPU, bellek, oturumlar, arka plan hizmeti kontrolleri ve disk taramaları için Kaynak Yöneticisini açın.",
         "portsToggleDescription": "Çalışma alanı portlarını ve dış dinleyicileri görün.",
         "grokToggleDescription": "Grok CLI hesabınız üzerinden kullanılan haftalık krediler.",

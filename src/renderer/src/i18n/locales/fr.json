@@ -904,7 +904,7 @@
         "opencodeGoToggleDescription": "Tokens et coûts de l’espace de travail actif.",
         "kimiToggleDescription": "Utilisation de l’abonnement pour l’espace de travail actif.",
         "minimaxToggleDescription": "Utilisation de l’abonnement pour l’espace de travail actif.",
-        "sshToggleDescription": "État de connexion des hôtes SSH et Orca distants.",
+        "sshToggleDescription": "État de connexion des hôtes SSH et OrcaX distants.",
         "resourceUsageToggleDescription": "Ouvrez le gestionnaire de ressources pour le processeur, la mémoire, les sessions, les commandes du démon et les analyses disque.",
         "portsToggleDescription": "Consultez les ports de l’espace de travail et les services externes à l’écoute.",
         "grokToggleDescription": "Crédits hebdomadaires utilisés avec votre compte Grok CLI.",

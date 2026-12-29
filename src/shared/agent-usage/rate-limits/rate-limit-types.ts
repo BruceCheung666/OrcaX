@@ -1,3 +1,4 @@
+import type { Sub2ApiReading } from './sub2api-usage'
 export type RateLimitWindow = {
   /** Percentage of the window consumed (0–100). */
   usedPercent: number
@@ -157,6 +158,7 @@ export type ProviderRateLimits = {
     | 'zcode'
     | 'muse'
     | 'deepseek'
+    | 'sub2api'
     | 'mistral-vibe'
   /** 5-hour session window, null if not available. */
   session: RateLimitWindow | null
@@ -170,6 +172,7 @@ export type ProviderRateLimits = {
   extraUsage?: ExtraUsageBalance | null
   /** Prepaid monetary account balance for providers without percentage windows (DeepSeek). */
   prepaidBalance?: PrepaidAccountBalance | null
+  sub2apiAccounts?: Sub2ApiReading[]
   /** Named per-model buckets (Gemini models, Cursor plan pools). */
   buckets?: RateLimitBucket[]
   /** Available earned rate-limit reset credits (Codex). */
@@ -290,6 +293,7 @@ export type RateLimitState = {
   zcode: ProviderRateLimits | null
   muse: ProviderRateLimits | null
   deepseek: ProviderRateLimits | null
+  sub2api: ProviderRateLimits | null
   mistralVibe: ProviderRateLimits | null
   /** Cookie is stored outside GlobalSettings; this durable flag keeps MiniMax visible across reloads/snapshot refreshes. */
   minimaxCookieConfigured: boolean

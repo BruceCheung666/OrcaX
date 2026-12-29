@@ -1,3 +1,4 @@
+import type { MayLack } from '../older-host-reply'
 import type {
   AntigravityAccountRenameResult,
   AntigravityAccountSelectResult,
@@ -34,8 +35,7 @@ type AccountsSnapshot = {
   opencode?: ManagedDataAccountsState
   devin?: ManagedDataAccountsState
   muse?: ManagedDataAccountsState
-  /** Older hosts leave out the providers added since, which this type does not say. */
-  rateLimits: RateLimitState
+  rateLimits: MayLack<RateLimitState, 'sub2api'>
 }
 
 export type AccountRpcResults = {

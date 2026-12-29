@@ -30,6 +30,8 @@ export function getUsageProviderAccountsSectionId(
       return 'accounts-muse'
     case 'zcode':
       return 'accounts-zcode'
+    case 'sub2api':
+      return 'accounts-sub2api'
     case 'deepseek':
       return 'accounts-deepseek'
     case 'mistral-vibe':
