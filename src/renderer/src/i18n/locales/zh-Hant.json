@@ -29515,7 +29515,9 @@
     "remoteUpdateBusy": "此伺服器已在更新中。請在更新完成後再檢查一次。",
     "releaseNotReady": {
       "title": "尚無更新"
-    }
+    },
+    "installManually": "手動安裝",
+    "manualInstallHint": "請前往 GitHub 發布頁下載適用於你裝置的安裝程式。"
   },
   "jira": {
     "connect": {

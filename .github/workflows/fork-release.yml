@@ -1,0 +1,193 @@
+# See .github/FORK_RELEASE.md for tagging, installation and draft recovery.
+name: Release OrcaX
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: fork-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+
+jobs:
+  validate:
+    if: github.repository == 'BruceCheung666/OrcaX' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - run: node config/scripts/release/fork/fork-version.mjs
+      - run: node config/scripts/release/fork/publish.mjs check
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  template:
+    needs: validate
+    uses: ./.github/workflows/node-server-tests.yml
+    with:
+      ref: ${{ github.sha }}
+      build_template: true
+      use_fork_tag: true
+      disable_cache: true
+
+  server:
+    needs: template
+    uses: ./.github/workflows/orca-server-artifact.yml
+    with:
+      ref: ${{ github.sha }}
+      template_artifact: orcad-template
+      use_fork_tag: true
+
+  desktop:
+    needs: template
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, platform: mac, arch: arm64 }
+          - { os: macos-15-intel, platform: mac, arch: x64 }
+          - { os: windows-2022, platform: win, arch: x64 }
+          - { os: ubuntu-24.04, platform: linux, arch: x64 }
+          - { os: ubuntu-24.04-arm, platform: linux, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      ORCA_BUILD_COMMIT: ${{ github.sha }}
+      ORCA_WINDOWS_SIGNING_PROVIDER: unsigned
+      ORCA_LINUX_ARM64_RELEASE: ${{ matrix.os == 'ubuntu-24.04-arm' && '1' || '' }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-pnpm
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - run: node config/scripts/release/fork/fork-version.mjs
+      - name: Prepare Linux packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core xclip xdotool rpm
+          npm install -g node-gyp@11.5.0
+          echo "npm_config_node_gyp=$(npm root -g)/node-gyp/bin/node-gyp.js" >> "$GITHUB_ENV"
+      - if: runner.os != 'Windows'
+        run: pnpm install --frozen-lockfile
+      - name: Prepare Windows dependencies
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null; then
+            rustup toolchain install stable --profile minimal
+            rustup default stable
+          fi
+          pnpm install --frozen-lockfile --ignore-scripts
+          if [[ -d node_modules/bun ]]; then pnpm rebuild bun; fi
+          pnpm run build:packages
+      - uses: ./.github/actions/install-mobile-dependencies
+      - if: runner.os == 'Linux'
+        uses: ./.github/actions/prepare-wayland-clipboard
+      - run: pnpm run build:release
+      - uses: actions/download-artifact@v8
+        with:
+          name: orcad-template
+          path: out/orcad-template
+      - run: pnpm run ensure:electron-runtime
+      - name: Package without publishing
+        env:
+          ORCA_REQUIRE_ORCAD_TEMPLATE: '1'
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          set -euo pipefail
+          builder=(pnpm exec electron-builder --config config/electron-builder.config.cjs --publish never)
+          case "$RUNNER_OS" in
+            macOS)
+              node config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs "darwin-$ARCH"
+              "${builder[@]}" --mac dmg zip "--$ARCH" -c.mac.identity=-
+              app=dist/mac/OrcaX.app
+              if [[ "$ARCH" == arm64 ]]; then app=dist/mac-arm64/OrcaX.app; fi
+              codesign --verify --deep --strict "$app"
+              codesign -dv "$app" 2>&1 | grep -Fx 'Signature=adhoc'
+              node config/scripts/desktop-distribution/macos/gate-mac-update-manifests.mjs dist
+              ;;
+            Windows) "${builder[@]}" --win nsis --x64 ;;
+            Linux) "${builder[@]}" --linux AppImage deb rpm "--$ARCH" ;;
+            *) exit 1 ;;
+          esac
+      - name: Verify packaged diagnostics stay local
+        run: node config/scripts/desktop-build/telemetry-contracts/verify-telemetry-constants.mjs
+      - name: Confirm the Windows installer is unsigned
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if ((Get-AuthenticodeSignature -LiteralPath dist/orcax-windows-setup.exe).Status -ne 'NotSigned') {
+            throw 'Unexpected Windows signing state'
+          }
+      - name: Stage installers and update metadata
+        run: node config/scripts/release/fork/desktop.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fork-${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist/fork-release
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: [server, desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: fork-release-publish
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - if: needs.server.outputs.packed != 'true'
+        run: echo "::error::Server smoke tests did not confirm a complete build" && exit 1
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: fork-*
+          path: incoming
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: orcax-server-linux-*
+          path: incoming
+      - name: Verify all packages and generate checksums
+        id: verify
+        run: node config/scripts/release/fork/assemble.mjs
+      - name: Publish only a complete, verified draft
+        run: node config/scripts/release/fork/publish.mjs publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_CHECKSUMS: ${{ steps.verify.outputs.sha256 }}

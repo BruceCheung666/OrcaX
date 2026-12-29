@@ -21,6 +21,7 @@ export type UpdateStatusActionKind =
   | 'check'
   | 'skip-delay'
   | 'download'
+  | 'manual-install'
   | 'progress'
   | 'restart'
   | 'retry-install'
@@ -73,6 +74,7 @@ function notesFor(status: UpdateStatus, version: string): string | null {
 const SECONDARY_CHECK_PRIMARIES = new Set<UpdateStatusActionKind>([
   'skip-delay',
   'download',
+  'manual-install',
   'restart',
   'retry-install',
   'quit'
@@ -165,7 +167,9 @@ function getPrimaryModel(
       return {
         line: { kind: 'available', version: status.version },
         // A package manager owns this install, so the only useful action is another check.
-        action: act(status.externallyManaged ? 'check' : 'download'),
+        action: act(
+          status.externallyManaged ? 'check' : status.manualInstall ? 'manual-install' : 'download'
+        ),
         details: status.externallyManaged ? 'externally-managed' : null,
         notesVersion: notesFor(status, status.version)
       }

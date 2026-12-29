@@ -1,5 +1,10 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import {
+  SERVER_BUNDLE_DIR,
+  SERVER_BUN_PACKAGE_FILES,
+  SERVER_NODE_PACKAGE_FILES
+} from '#shared/remote-runtime/orcad-distribution/server-package'
+import { link, mkdir, mkdtemp, readdir, readFile, rm, stat, unlink } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { compareAppVersions, isValidAppVersion } from '#shared/app-lifecycle/identity/app-version'
 import {
   ORCAD_NODE_RUNTIME_DIR_PREFIX,
@@ -94,7 +99,7 @@ async function readExtractedNodeOrcad(
     await readReleaseMarker(join(orcadDir, ORCAD_NODE_RUNTIME_MARKER_FILENAME), signal)
   ).trim()
   if (!SHA256_PATTERN.test(nodeSha256)) {
-    throw new Error('Release archive has an invalid orcad/.runtime-node digest.')
+    throw new Error('Release archive has an invalid server runtime digest.')
   }
   const bundledNodeExecutablePath = join(
     topDir,
@@ -120,10 +125,22 @@ async function readSlotVersion(orcadDir: string, expected: string, signal?: Abor
   const found = (await readReleaseMarker(join(orcadDir, ORCAD_VERSION_FILENAME), signal)).trim()
   if (found !== expected || !FULL_VERSION_PATTERN.test(found)) {
     throw new Error(
-      `Release archive orcad/.version (${found}) does not match VERSION (${expected}).`
+      `Release archive ${basename(orcadDir)}/.version (${found}) does not match VERSION (${expected}).`
     )
   }
   return found
+}
+
+// Link first so an archive carrying both the public and slot names cannot overwrite either file.
+async function restoreSlotFilenames(
+  directory: string,
+  files: readonly (readonly [string, string])[]
+): Promise<void> {
+  for (const [slotName, packageName] of files) {
+    const source = join(directory, packageName)
+    await link(source, join(directory, slotName))
+    await unlink(source)
+  }
 }
 
 export async function downloadAndExtractOrcadRelease(options: {
@@ -205,15 +222,16 @@ export async function downloadAndExtractOrcadRelease(options: {
     ) {
       throw new Error(`Release archive ${release.assetName} has incompatible target metadata.`)
     }
-    const orcadDir = join(topDir, 'orcad')
+    const orcadDir = join(topDir, SERVER_BUNDLE_DIR)
     const fullVersion = await readSlotVersion(orcadDir, versionInfo.orcadVersion, signal)
     if (versionInfo.runtime === 'standalone-bun') {
-      for (const rel of ['orcad', 'bin/orca-terminal-host', 'bin/orca-sidecar']) {
-        const entryStat = await stat(join(orcadDir, ...rel.split('/')))
+      for (const [, rel] of SERVER_BUN_PACKAGE_FILES) {
+        const entryStat = await stat(join(orcadDir, rel))
         if (!entryStat.isFile() || !(entryStat.mode & 0o111)) {
-          throw new Error(`Release archive is missing executable orcad/${rel}.`)
+          throw new Error(`Release archive is missing executable ${SERVER_BUNDLE_DIR}/${rel}.`)
         }
       }
+      await restoreSlotFilenames(orcadDir, SERVER_BUN_PACKAGE_FILES)
       const { bunVersion, fallback } = versionInfo
       const fallbackDir = join(topDir, ORCAD_RELEASE_FALLBACK_DIRNAME)
       const node = fallback
@@ -243,6 +261,7 @@ export async function downloadAndExtractOrcadRelease(options: {
       { topDir, orcadDir, fullVersion, nodeVersion: versionInfo.nodeVersion },
       signal
     )
+    await restoreSlotFilenames(orcadDir, SERVER_NODE_PACKAGE_FILES)
     signal?.throwIfAborted()
     return { ...node, stagingDir, topDir, appVersion: versionInfo.appVersion }
   } catch (error) {

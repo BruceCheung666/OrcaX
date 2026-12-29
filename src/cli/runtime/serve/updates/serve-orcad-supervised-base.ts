@@ -1,5 +1,9 @@
 import { readFile, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
+import {
+  isServerBundle,
+  SERVER_BUNDLE_DIR
+} from '#shared/remote-runtime/orcad-distribution/server-package'
 import { isValidAppVersion } from '../../../../shared/app-lifecycle/identity/app-version'
 import { ORCAD_TEMPLATE_MANIFEST_FILENAME } from '../../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import {
@@ -9,7 +13,7 @@ import {
 import { SERVE_RUNTIME_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
 import {
   ORCAD_REMOTE_DIRNAME,
-  parseOrcadServerTarballManifest,
+  readBaseTarballManifest,
   type OrcadServerTarballManifest
 } from '../../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import { resolveForegroundOrcaExecutable } from '../../orca-app-executable'
@@ -32,21 +36,14 @@ export async function readSupervisedOrcadBase(
   appRoot: string,
   userDataPath: string
 ): Promise<SupervisedOrcadBase | null> {
-  // A compiled server's CLI names its own `orcad` folder as the app root; an install may have that name too.
-  const roots = basename(appRoot) === 'orcad' ? [appRoot, dirname(appRoot)] : [appRoot]
+  // The installation root may itself have the runtime directory's name.
+  const roots = isServerBundle(appRoot) ? [appRoot, dirname(appRoot)] : [appRoot]
   for (const root of roots) {
-    try {
-      await stat(join(root, 'bin', 'orca-ide'))
-      const manifest = parseOrcadServerTarballManifest(
-        await readFile(join(root, 'VERSION'), 'utf8')
-      )
-      if (manifest) {
-        const build = { orcadVersion: manifest.orcadVersion, dir: join(root, 'orcad') }
-        const { appVersion, runtime } = manifest
-        return { kind: 'tarball', appVersion, runtime, build: async () => build }
-      }
-    } catch {
-      // Not a server tarball; it may be the desktop package.
+    const manifest = await readBaseTarballManifest(root)
+    if (manifest) {
+      const build = { orcadVersion: manifest.orcadVersion, dir: join(root, SERVER_BUNDLE_DIR) }
+      const { appVersion, runtime } = manifest
+      return { kind: 'tarball', appVersion, runtime, build: async () => build }
     }
   }
   return basename(appRoot) === PACKAGED_APP_ROOT_NAME
@@ -64,7 +61,7 @@ export function readBootBase(
     code: 'orcad_boot_base_unreadable',
     slot: null,
     retry: true,
-    diagnostic: `The installed Orca package could not be read, so nothing was started: ${errorMessage(error)}`
+    diagnostic: `The installed OrcaX package could not be read, so nothing was started: ${errorMessage(error)}`
   }))
 }
 
@@ -76,7 +73,7 @@ async function readPackageBase(
   const pkg: unknown = JSON.parse(await readFile(join(appRoot, 'out', 'package.json'), 'utf8'))
   const appVersion = pkg && typeof pkg === 'object' && 'version' in pkg ? pkg.version : null
   if (typeof appVersion !== 'string' || !isValidAppVersion(appVersion)) {
-    throw new Error(`the installed Orca package names no valid version (${String(appVersion)}).`)
+    throw new Error(`the installed OrcaX package names no valid version (${String(appVersion)}).`)
   }
   const manifest = await readFile(
     join(dirname(appRoot), 'orcad-template', ORCAD_TEMPLATE_MANIFEST_FILENAME),

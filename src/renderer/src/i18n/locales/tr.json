@@ -29507,7 +29507,9 @@
       "deadline": "{{deadline}} öncesinde yeniden başlatın. Orca yeniden başlatmadan önce oturumlarınızı kaydeder.",
       "download": "İndirmeleri aç"
     },
-    "remoteUpdateBusy": "Bu sunucu zaten güncelleniyor. Güncelleme tamamlandığında yeniden kontrol edin."
+    "remoteUpdateBusy": "Bu sunucu zaten güncelleniyor. Güncelleme tamamlandığında yeniden kontrol edin.",
+    "installManually": "Elle yükle",
+    "manualInstallHint": "Cihazınıza uygun yükleyiciyi GitHub Releases sayfasından indirin."
   },
   "jira": {
     "connect": {

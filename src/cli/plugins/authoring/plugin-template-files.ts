@@ -56,7 +56,7 @@ orcax plugin dev watch .    # loads this folder into OrcaX and prints its logs a
 
 OrcaX names the publisher after where the plugin is installed from: the GitHub or GitLab owner of
 its repository, or \`local\` for a folder. See
-https://github.com/BruceCheung666/orca/blob/main/docs/reference/plugin-authoring.md.
+https://github.com/BruceCheung666/OrcaX/blob/main/docs/reference/plugin-authoring.md.
 `
 }
 

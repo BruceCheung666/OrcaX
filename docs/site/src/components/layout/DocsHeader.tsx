@@ -13,7 +13,7 @@ const SITE_ORIGIN = siteChrome.brand.siteOrigin
 
 async function getGithubStars(): Promise<number | undefined> {
   try {
-    const response = await fetch('https://api.github.com/repos/stablyai/orca', {
+    const response = await fetch('https://api.github.com/repos/BruceCheung666/OrcaX', {
       headers: { Accept: 'application/vnd.github+json' },
       next: { revalidate: 3600 }
     })
@@ -48,7 +48,9 @@ export async function DocsHeader() {
             className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-80"
           >
             <Image src="/docs/logo.svg" alt="" width={32} height={20} preload />
-            <span className="text-[15px] font-semibold tracking-[-0.02em]">Orca</span>
+            <span className="text-[15px] font-semibold tracking-[-0.02em]">
+              {siteChrome.brand.name}
+            </span>
           </a>
 
           <nav className="hidden items-center gap-1 sm:flex" aria-label="Primary">
@@ -65,7 +67,7 @@ export async function DocsHeader() {
               ) : (
                 <a
                   key={item.path}
-                  href={`${SITE_ORIGIN}${item.path}`}
+                  href={new URL(item.path, SITE_ORIGIN).href}
                   className={`${item.responsiveClass} h-8 items-center px-2.5 text-[13.5px] font-medium tracking-[-0.005em] text-white/65 transition-colors hover:text-white`}
                 >
                   {item.label}
@@ -96,7 +98,7 @@ export async function DocsHeader() {
               <XIcon className="size-3.5" />
             </a>
             <a
-              href="https://github.com/stablyai/orca"
+              href={siteChrome.header.social.github}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-white/90 transition-colors hover:bg-white/[0.05] hover:text-white"
@@ -122,7 +124,7 @@ export async function DocsHeader() {
           </a>
 
           <a
-            href={`${SITE_ORIGIN}/download`}
+            href={`${siteChrome.header.social.github}/releases/latest`}
             className="hidden h-8 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md bg-primary px-3.5 text-[13px] font-medium tracking-[-0.005em] text-primary-foreground transition-colors hover:bg-white/90 sm:inline-flex"
           >
             <Download className="size-4 shrink-0" aria-hidden="true" />

@@ -167,7 +167,11 @@ export async function resolveDefaultReleaseFeed(
     return { kind: 'not-available', delayedUpdate }
   }
 
-  const { tag: stableTag, daemonProtocolHeldTag } = params.signal
+  const {
+    tag: stableTag,
+    daemonProtocolHeldTag,
+    noStableRelease
+  } = params.signal
     ? await fetchLatestStableReleaseTag(params.currentVersion, undefined, { signal: params.signal })
     : await fetchLatestStableReleaseTag(params.currentVersion)
   if (isCancelled()) {
@@ -175,6 +179,9 @@ export async function resolveDefaultReleaseFeed(
   }
   if (daemonProtocolHeldTag) {
     return { kind: 'not-available', delayedUpdate, daemonProtocolHeldTag }
+  }
+  if (noStableRelease && releaseTagsResult.state === 'no-newer') {
+    return { kind: 'not-available', delayedUpdate }
   }
   if (stableTag && releaseDelay && !releaseDelay.isTagOldEnough(stableTag)) {
     console.info(`[updater] stable fallback ${stableTag} held by ${delayDays}-day update delay`)

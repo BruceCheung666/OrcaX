@@ -190,6 +190,7 @@ export function UpdateCardStateContent({
     : (status.releaseUrl ?? getReleaseNotesUrlForVersion(status.version))
   return changelog?.release ? (
     <UpdateAvailableRichContent
+      version={status.version}
       release={changelog.release}
       releasesBehind={changelog.releasesBehind}
       prefersReducedMotion={prefersReducedMotion}
@@ -200,9 +201,11 @@ export function UpdateCardStateContent({
       onUpdate={onUpdate}
       onClose={onDismiss}
       externallyManaged={status.externallyManaged}
+      manualInstall={status.manualInstall}
     />
   ) : (
     <UpdateAvailableSimpleContent
+      manualInstall={status.manualInstall}
       version={status.version}
       releaseUrl={releaseUrl}
       onUpdate={onUpdate}

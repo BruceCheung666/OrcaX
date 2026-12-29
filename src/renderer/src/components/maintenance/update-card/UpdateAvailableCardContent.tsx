@@ -1,3 +1,4 @@
+import { ManualUpdateButton } from './ManualUpdateButton'
 import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
 import { Button } from '../../ui/button'
 import { NoticeCloseButton } from '../../ui/notice-close-button'
@@ -23,6 +24,7 @@ function ExternallyManagedNote(): React.JSX.Element {
 }
 
 export function UpdateAvailableRichContent({
+  version,
   release,
   releasesBehind,
   prefersReducedMotion,
@@ -32,8 +34,10 @@ export function UpdateAvailableRichContent({
   onMediaLoad,
   onUpdate,
   onClose,
+  manualInstall = false,
   externallyManaged = false
 }: {
+  version: string
   release: NonNullable<ChangelogData['release']>
   releasesBehind: number | null
   prefersReducedMotion: boolean
@@ -43,6 +47,7 @@ export function UpdateAvailableRichContent({
   onMediaLoad: () => void
   onUpdate: () => void
   onClose: () => void
+  manualInstall?: boolean
   externallyManaged?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -103,6 +108,8 @@ export function UpdateAvailableRichContent({
       </button>
       {externallyManaged ? (
         <ExternallyManagedNote />
+      ) : manualInstall ? (
+        <ManualUpdateButton version={version} />
       ) : (
         <Button variant="default" size="sm" onClick={onUpdate} className="w-full cursor-pointer">
           {t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
@@ -113,6 +120,7 @@ export function UpdateAvailableRichContent({
 }
 
 export function UpdateAvailableSimpleContent({
+  manualInstall = false,
   version,
   releaseUrl,
   onUpdate,
@@ -121,6 +129,7 @@ export function UpdateAvailableSimpleContent({
 }: {
   version: string
   releaseUrl?: string
+  manualInstall?: boolean
   onUpdate: () => void
   onClose: () => void
   externallyManaged?: boolean
@@ -138,13 +147,14 @@ export function UpdateAvailableSimpleContent({
         {t('auto.components.UpdateCard.9abc59f814', 'Update Available')}
       </h3>
       <p className="text-sm text-muted-foreground">
-        {t('auto.components.UpdateCard.05ad78a6d1', 'Orca v{{value0}} is ready.', {
+        {t('auto.components.UpdateCard.05ad78a6d1', 'OrcaX v{{value0}} is ready.', {
           value0: version
         })}
       </p>
       {externallyManaged ? (
         <ExternallyManagedNote />
       ) : (
+        !manualInstall &&
         reassuranceSeen && (
           <p className="text-xs leading-relaxed text-muted-foreground">
             {t(
@@ -163,16 +173,19 @@ export function UpdateAvailableSimpleContent({
           {t('auto.components.UpdateCard.44324ef542', 'Release notes')}
         </button>
       )}
-      {!externallyManaged && (
-        <Button
-          variant="default"
-          size="sm"
-          onClick={onUpdate}
-          className="mt-0.5 w-full cursor-pointer"
-        >
-          {t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
-        </Button>
-      )}
+      {!externallyManaged &&
+        (manualInstall ? (
+          <ManualUpdateButton version={version} />
+        ) : (
+          <Button
+            variant="default"
+            size="sm"
+            onClick={onUpdate}
+            className="mt-0.5 w-full cursor-pointer"
+          >
+            {t('auto.components.UpdateCard.ec8fe71cfc', 'Update')}
+          </Button>
+        ))}
     </div>
   )
 }

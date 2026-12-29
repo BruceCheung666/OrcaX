@@ -1,3 +1,4 @@
+import siteChrome from '@/components/layout/site-chrome.json'
 import type { FaqItem } from './docs-metadata'
 
 const SITE_URL = 'https://orca.dev'
@@ -91,14 +92,14 @@ export function buildDocJsonLd({
   if (isIndexPage) {
     graph.push({
       '@type': 'SoftwareApplication',
-      name: 'Orca',
+      name: siteChrome.brand.name,
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'macOS, Windows, Linux',
-      url: SITE_URL,
-      downloadUrl: `${SITE_URL}/download`,
-      license: 'https://github.com/stablyai/orca/blob/main/LICENSE',
+      url: siteChrome.header.social.github,
+      downloadUrl: `${siteChrome.header.social.github}/releases/latest`,
+      license: `${siteChrome.header.social.github}/blob/main/LICENSE`,
       description:
-        'Orca is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents in parallel across isolated git worktrees.',
+        'OrcaX is the open-source Agent Development Environment (ADE) for running Claude Code, Codex, Gemini CLI, Cursor CLI, and other coding agents in parallel across isolated git worktrees.',
       offers: {
         '@type': 'Offer',
         price: '0',

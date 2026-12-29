@@ -1,19 +1,23 @@
 {
   "brand": {
-    "name": "Orca",
+    "name": "OrcaX",
     "siteOrigin": "https://orca.dev"
   },
   "header": {
     "nav": [
       { "label": "Bots", "path": "/bots", "responsiveClass": "hidden md:inline-flex" },
       { "label": "Docs", "path": "/docs", "responsiveClass": "hidden sm:inline-flex" },
-      { "label": "Changelog", "path": "/changelog", "responsiveClass": "hidden sm:inline-flex" },
+      {
+        "label": "Changelog",
+        "path": "https://github.com/BruceCheung666/OrcaX/releases",
+        "responsiveClass": "hidden sm:inline-flex"
+      },
       { "label": "Enterprise", "path": "/enterprise", "responsiveClass": "hidden lg:inline-flex" }
     ],
     "social": {
       "discord": "https://discord.gg/fzjDKHxv8Q",
       "x": "https://x.com/orca_build",
-      "github": "https://github.com/stablyai/orca"
+      "github": "https://github.com/BruceCheung666/OrcaX"
     }
   },
   "footer": {
@@ -24,8 +28,16 @@
       {
         "title": "Product",
         "links": [
-          { "label": "Download", "path": "/download" },
-          { "label": "Changelog", "path": "/changelog" },
+          {
+            "label": "Download",
+            "href": "https://github.com/BruceCheung666/OrcaX/releases/latest",
+            "external": true
+          },
+          {
+            "label": "Changelog",
+            "href": "https://github.com/BruceCheung666/OrcaX/releases",
+            "external": true
+          },
           { "label": "Plugins", "path": "/plugins" },
           { "label": "Enterprise", "path": "/enterprise" },
           { "label": "Docs", "path": "/docs" }
@@ -34,7 +46,11 @@
       {
         "title": "Community",
         "links": [
-          { "label": "GitHub", "href": "https://github.com/stablyai/orca", "external": true },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/BruceCheung666/OrcaX",
+            "external": true
+          },
           { "label": "Discord", "href": "https://discord.gg/fzjDKHxv8Q", "external": true },
           { "label": "X", "href": "https://x.com/orca_build", "external": true }
         ]

@@ -5,6 +5,7 @@ import {
   WINDOWS_ARM64_UPDATE_CHANNEL,
   WINDOWS_X64_UPDATE_CHANNEL
 } from '../../../shared/updater/release-channel'
+import { getReleaseDownloadUrl, isReleaseAssetPath } from '#shared/updater/release-repository'
 import type { RemoteServerUpdateInstallMode } from '../../../shared/remote-runtime/host-catalog/remote-server-update'
 import { readManifestDaemonProtocolVersion } from '../../../shared/updater/daemon-protocol-downgrade'
 import { answerProxyLoginOnce } from '../../network/electron-proxy-credentials'
@@ -19,12 +20,8 @@ import { raceWithAbort } from './updater-release-delay'
 
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
-
-export function getReleaseDownloadUrl(tag: string): string {
-  return `${RELEASES_DOWNLOAD_BASE}/${encodeURIComponent(tag)}`
-}
+export { getReleaseDownloadUrl }
 
 export function getPlatformManifestName(): string {
   if (process.platform === 'darwin') {
@@ -173,18 +170,17 @@ async function getReleaseAssetReadiness(
   if (existing) {
     return (await raceWithAbort(existing, signal)) ?? 'unavailable'
   }
+  if (!isReleaseAssetPath(assetName)) {
+    return 'not-ready'
+  }
   const isRelativeAsset = !/^https?:\/\//i.test(assetName)
-  const isGitHubReleaseAsset =
-    forceManualRedirect ||
-    isRelativeAsset ||
-    /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)
   const pathname = isRelativeAsset ? manifestAssetPathname(assetName) : assetName
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, pathname.split('/').findLast(Boolean) ?? pathname)
     : assetName
   const load = (async (): Promise<ReleaseReadiness> => {
     // Why: net.fetch HEAD leaves its response without an error listener, so a proxy 407 would crash main.
-    const response = await requestReleaseHead(assetUrl, isGitHubReleaseAsset ? 'manual' : 'follow')
+    const response = await requestReleaseHead(assetUrl, 'manual')
     if (!response) {
       return 'unavailable'
     }
@@ -205,7 +201,7 @@ async function getReleaseAssetReadiness(
   return (await raceWithAbort(load, signal)) ?? 'unavailable'
 }
 
-export const ORCA_SERVER_SHA256SUMS_ASSET = 'orca-server-sha256sums.txt'
+export const ORCA_SERVER_SHA256SUMS_ASSET = 'orcax-server-sha256sums.txt'
 
 export function isLinuxHeadlessServerTarget(target: {
   hostPlatform?: NodeJS.Platform

@@ -6,7 +6,7 @@ import type { UpdateCheckVariant } from '../lifecycle/updater-types'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import {
   getVersionChannel,
-  hasDedicatedReleaseRepo,
+  isDevReleaseChannel,
   normalizeTagToVersion,
   type ReleaseChannel
 } from '../../../shared/updater/release-channel'
@@ -216,7 +216,7 @@ export function validatePinnedInstallPolicy(
   const channel = getVersionChannel(expected)
   if (
     !channel ||
-    hasDedicatedReleaseRepo(channel) ||
+    isDevReleaseChannel(channel) ||
     isPerfPrereleaseAppVersion(expected) ||
     (effectiveTeam?.updateChannel === 'stable' && channel !== 'stable')
   ) {

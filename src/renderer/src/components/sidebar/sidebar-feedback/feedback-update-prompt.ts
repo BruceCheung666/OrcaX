@@ -12,7 +12,7 @@ export function getKnownNewerUpdate(status: UpdateStatus): KnownNewerUpdate | nu
     return null
   }
   if (status.state === 'available') {
-    return status.externallyManaged ? null : status
+    return status.externallyManaged || status.manualInstall ? null : status
   }
   return status.state === 'downloading' || status.state === 'downloaded' ? status : null
 }

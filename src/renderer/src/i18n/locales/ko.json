@@ -29601,7 +29601,9 @@
       "deadline": "{{deadline}}까지 다시 시작하세요. Orca는 다시 시작하기 전에 세션을 저장합니다.",
       "download": "다운로드 페이지 열기"
     },
-    "remoteUpdateBusy": "이 서버는 이미 업데이트 중입니다. 끝난 뒤 다시 확인하세요."
+    "remoteUpdateBusy": "이 서버는 이미 업데이트 중입니다. 끝난 뒤 다시 확인하세요.",
+    "installManually": "수동 설치",
+    "manualInstallHint": "GitHub Releases에서 기기에 맞는 설치 파일을 다운로드하세요."
   },
   "onboarding": {
     "language": {
