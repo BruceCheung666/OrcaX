@@ -17,6 +17,7 @@ import type { SetupDecision as WorkspaceCreateSetupDecision } from '../../../../
 export async function createBlankWorkspace(args: {
   client: RpcClient
   repoId: string
+  workspacePlan?: WorkspaceCreateParams['workspacePlan']
   baseName: string
   createdWithAgentId: TuiAgent | undefined
   comment: string | undefined
@@ -44,6 +45,7 @@ export async function createBlankWorkspace(args: {
     buildParams: (name) => {
       const params: WorkspaceCreateParams = {
         repo: `id:${args.repoId}`,
+        ...(args.workspacePlan ? { workspacePlan: args.workspacePlan } : {}),
         setupDecision: args.setupDecision,
         name,
         ...(args.nameWasGenerated

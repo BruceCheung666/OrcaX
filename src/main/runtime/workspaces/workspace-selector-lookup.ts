@@ -1,3 +1,4 @@
+import { managedWorkspaceLocator } from '../../workspaces/catalog/managed-workspace-rows'
 import type { ResolvedWorktreeCatalog } from './catalog/resolved-worktree-catalog'
 import type { RepoWorktreeScans } from './catalog/repo-worktree-scans'
 import type { RuntimeResolvedWorktreeCache } from './catalog/runtime-resolved-worktree-cache'
@@ -41,6 +42,28 @@ import {
   runtimeRepoSelectorHostId
 } from './catalog/runtime-repo-selector'
 import { matchTypedOrRealPath } from './catalog/local-checkout-owner'
+
+function matchesWorktreePath(
+  worktree: Pick<ResolvedWorktree, 'path' | 'workspaceId' | 'taskFolderRoot' | 'taskFolderMembers'>,
+  targetPath: string
+): boolean {
+  if (runtimePathsEqual(worktree.path, targetPath)) {
+    return true
+  }
+  if (!worktree.workspaceId) {
+    return false
+  }
+  const taskFolderRoot = worktree.taskFolderRoot?.trim()
+  return Boolean(
+    (taskFolderRoot && runtimePathsEqual(taskFolderRoot, targetPath)) ||
+    worktree.taskFolderMembers?.some(
+      (member) =>
+        member.kind === 'git' &&
+        member.mode !== 'existing' &&
+        runtimePathsEqual(member.checkoutPath, targetPath)
+    )
+  )
+}
 
 export type WorkspaceSelectorLookupHost = {
   getStore(): RuntimeStore | null
@@ -106,11 +129,13 @@ export class WorkspaceSelectorLookup {
     /** One batch's owner-repo reads, shared by its lookups. */
     reads?: ScopedWorktreeReads
   ): Promise<ResolvedWorktree> {
-    const explicitWorktreeId = this.host.validateExplicitWorktreeId(selector)
-    // Only id selectors name a repo; scoping other selectors would hide fleet-wide ambiguity.
+    const managedId = selector.startsWith('workspace:') ? selector.slice('workspace:'.length) : null
+    const explicitWorktreeId = managedId
+      ? managedWorkspaceLocator(this.store?.getAllWorktreeMeta?.(), managedId)
+      : this.host.validateExplicitWorktreeId(selector)
     if (explicitWorktreeId && !this.catalog.isFresh()) {
       const scoped = await this.catalog.resolveScopedId(explicitWorktreeId, requiredHostId, reads)
-      if (scoped) {
+      if (scoped && (!managedId || scoped.workspaceId === managedId)) {
         return scoped
       }
     }
@@ -161,7 +186,12 @@ export class WorkspaceSelectorLookup {
       return []
     }
 
-    if (selector.startsWith('identity:')) {
+    if (selector.startsWith('workspace:')) {
+      const id = selector.slice('workspace:'.length)
+      candidates = worktrees.filter(
+        (row) => (row.workspaceId ?? row.taskFolderId ?? row.instanceId ?? row.id) === id
+      )
+    } else if (selector.startsWith('identity:')) {
       const identityKey = selector.slice('identity:'.length)
       // Folder rows, and rows whose metadata lacked a stamped host, carry no identity; derive it as the reference catalog does
       candidates = worktrees.filter(
@@ -179,9 +209,7 @@ export class WorkspaceSelectorLookup {
         candidates = resolveSshWorktreeIdFallback(this.store, worktreeId, requiredHostId, reads)
       }
     } else if (selector.startsWith('path:')) {
-      candidates = worktrees.filter((worktree) =>
-        runtimePathsEqual(worktree.path, selector.slice(5))
-      )
+      candidates = worktrees.filter((worktree) => matchesWorktreePath(worktree, selector.slice(5)))
       if (candidates.length > 1) {
         const repos = this.store?.getRepos() ?? []
         const lookup = createRepoRowExecutionHostLookup(repos)
@@ -220,7 +248,7 @@ export class WorkspaceSelectorLookup {
       candidates = worktrees.filter(
         (worktree) =>
           worktree.id === selector ||
-          runtimePathsEqual(worktree.path, selector) ||
+          matchesWorktreePath(worktree, selector) ||
           branchSelectorMatches(worktree.branch, selector)
       )
     }

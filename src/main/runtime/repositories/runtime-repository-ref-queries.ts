@@ -11,7 +11,10 @@ import {
   isRepoSearchRefsRequestLimit
 } from '../../../shared/git/refs/repo-search-limits'
 import type { RepoSearchRefSelectorForm } from '../../git/refs/resolution/legacy-ref-selectors'
-import { getRepoRoutingConnectionId } from '../../../shared/execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  getRepoRoutingConnectionId
+} from '../../../shared/execution-host/execution-host'
 import {
   blockedWslGitForPath,
   guardWslUncPathAccess,
@@ -22,13 +25,40 @@ import {
   isLocalGitRuntimeRouterInstalled,
   WslGitSkippedError
 } from '../../git/command-runner/host-routing/local-git-runtime-route'
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
+import type { RuntimeStore } from '../construction/runtime-store-contract'
+import type { ResolvedWorktree } from '../workspaces/catalog/runtime-worktree-path-identity'
 
 type RuntimeRepositoryRefQueryDependencies = {
   resolveRepo: (selector: string) => Promise<Repo>
+  getStore: () => RuntimeStore | null
+  resolveWorktree: (
+    selector: string,
+    host: typeof LOCAL_EXECUTION_HOST_ID
+  ) => Promise<ResolvedWorktree>
 }
 
 export class RuntimeRepositoryRefQueries {
   constructor(private readonly deps: RuntimeRepositoryRefQueryDependencies) {}
+
+  private async resolveRefSource(
+    selector: string
+  ): Promise<Pick<Repo, 'path' | 'connectionId' | 'executionHostId' | 'kind'>> {
+    if (!isWorkspaceGitMemberId(selector)) {
+      return this.deps.resolveRepo(selector)
+    }
+    const { getStore, resolveWorktree } = this.deps
+    const store = getStore()
+    if (!store) {
+      throw new Error('Workspace repository lookup unavailable.')
+    }
+    const { resolveWorkspaceMemberGitTarget } =
+      await import('../workspaces/source-control/workspace-member-git-target')
+    const { worktree } = await resolveWorkspaceMemberGitTarget(store, selector, (id) =>
+      resolveWorktree(`id:${id}`, LOCAL_EXECUTION_HOST_ID)
+    )
+    return { path: worktree.path, kind: 'git', executionHostId: LOCAL_EXECUTION_HOST_ID }
+  }
 
   async search(
     repoSelector: string,
@@ -44,7 +74,7 @@ export class RuntimeRepositoryRefQueries {
     }
     const effectiveLimit = clampRepoSearchRefsLimit(limit)
     const probeLimit = getRepoSearchRefsProbeLimit(effectiveLimit)
-    const repo = await this.deps.resolveRepo(repoSelector)
+    const repo = await this.resolveRefSource(repoSelector)
     if (isFolderRepo(repo)) {
       return { refs: [], truncated: false }
     }
@@ -95,7 +125,7 @@ export class RuntimeRepositoryRefQueries {
     options: { wakeWslDistro?: boolean } = {}
   ): Promise<BaseRefDefaultResult> {
     const wake = options.wakeWslDistro === true
-    const repo = await this.deps.resolveRepo(repoSelector)
+    const repo = await this.resolveRefSource(repoSelector)
     if (isFolderRepo(repo)) {
       return { defaultBaseRef: null, remoteCount: 0 }
     }

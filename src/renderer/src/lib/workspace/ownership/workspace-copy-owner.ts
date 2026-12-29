@@ -3,6 +3,7 @@
  * id, so a retained resource and each listed record are resolved from their own evidence: neither
  * borrows the current selection, and a route to one copy never vouches for another copy's record.
  */
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
 import {
   parseExecutionHostId,
   toRuntimeExecutionHostId,
@@ -172,6 +173,10 @@ function soleKnownCopy(
   workspaceId: string,
   fits: (authority: HostAuthority) => boolean
 ): OwnerMatch {
+  if (isWorkspaceGitMemberId(workspaceId)) {
+    const copy = resolveOwner(state, { workspaceId })
+    return copy.kind === 'resolved' && !fits(copy.owner) ? { kind: 'missing' } : copy
+  }
   for (const records of [
     findIndexedWorktreeOwners(selectWorktreesByRepo(state), workspaceId),
     findIndexedDetectedWorktrees(selectDetectedWorktreesByRepo(state), workspaceId)

@@ -1,4 +1,11 @@
-import { defineMethod } from '../../core'
+import { defineMethod, notShared } from '../../core'
+import { withWorkspaceMutation } from '../../../workspaces/task-folder/workspace-mutation'
+import {
+  ProjectResourcesParams,
+  ProjectSetDirectoryParams,
+  ProjectResourceChangeParams,
+  WorkspaceProjectCreateParams
+} from '#shared/rpc-contract/workspaces/workspace-params'
 import { projectRemovalRpcCaller } from '../../callers/rpc-caller-identity'
 import { ownerOnly } from '../bots/access/caller-gates'
 import { refuseWindowsDriveGitMembers } from '../../../repositories/windows-drive-folder-exemption'
@@ -24,6 +31,68 @@ import {
 } from '../../workspace-client-views/deferred-catalog-icons'
 
 export const PROJECT_RUNTIME_METHODS = [
+  defineMethod({
+    name: 'project.create',
+    ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: WorkspaceProjectCreateParams,
+    handler: async (params, context) => {
+      if (params.directory && /[\\/]/.test(params.directory)) {
+        ownerOnly(
+          context,
+          'Use a single project directory name under the configured workspace root.'
+        )
+      }
+      return {
+        project: await context.runtime.parts.workspaceCreation.projects.createWorkspaceProject(
+          params.name,
+          params.repoIds,
+          params.directory
+        )
+      }
+    }
+  }),
+  defineMethod({
+    name: 'project.setDirectory',
+    ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: ProjectSetDirectoryParams,
+    handler: async ({ projectId, directory }, context) => {
+      ownerOnly(context, 'Only the host owner can change the project directory.')
+      const { setProjectDirectory } =
+        await import('../../../workspaces/creation/project-workspace-host')
+      const { runtime } = context
+      return setProjectDirectory(
+        runtime.parts.host.requireStore(),
+        projectId,
+        directory,
+        (repoId, worktreeBasePath) => runtime.updateRepo(`id:${repoId}`, { worktreeBasePath })
+      )
+    }
+  }),
+  defineMethod({
+    name: 'project.resources',
+    ...notShared('workspace'),
+    callers: { phone: 'execution-host', teammate: 'refused' },
+    params: ProjectResourcesParams,
+    handler: ({ projectId }, { runtime }) =>
+      runtime.parts.workspaceCreation.projects.getProjectResources(projectId)
+  }),
+  defineMethod({
+    name: 'project.changeResource',
+    ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: ProjectResourceChangeParams,
+    // Limit CLI edits to registered resources. General project config and path changes remain owner-only.
+    handler: (params, { runtime }) =>
+      withWorkspaceMutation(`project:${params.projectId}`, async () => {
+        const { planProjectResourceChange } =
+          await import('../../../workspaces/creation/project-workspace-host')
+        const updates = await planProjectResourceChange(runtime.parts.host.requireStore(), params)
+        runtime.updateProject(params.projectId, updates)
+        return runtime.parts.workspaceCreation.projects.getProjectResources(params.projectId)
+      })
+  }),
   defineMethod({
     name: 'project.list',
     permission: 'workspace',

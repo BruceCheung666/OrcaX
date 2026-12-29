@@ -1,3 +1,7 @@
+import {
+  resolveManagedWorkspaceSetup,
+  type ManagedWorkspaceSetup
+} from '../task-folder/managed-workspace-setup'
 import type {
   CreateWorktreeResult,
   SetupDecision,
@@ -57,6 +61,7 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   store?: RuntimeStore
   /** Required for folder workspaces, whose shared directory can't name the workspace. */
   identity?: HookWorkspaceIdentity
+  workspace?: ManagedWorkspaceSetup
 }): Promise<{
   setup?: CreateWorktreeResult['setup']
   defaultTabs?: CreateWorktreeResult['defaultTabs']
@@ -71,16 +76,30 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   const { request, repo, worktreePath, settings } = args
   let warning = args.warning
   let setup: CreateWorktreeResult['setup']
-  const yamlHooks = scopeHooksToRepoKind(repo, await loadHooksAsync(worktreePath))
-  // One parse feeds both the trust check and the runner, so approved bytes are the bytes that run.
-  const hooks = getEffectiveHooksFromConfig(repo, yamlHooks)
   const effectiveDecision = resolveRuntimeSetupDecision(request)
-  const setupTrustMismatch = checkCreatedWorktreeSetupTrust(
-    repo,
-    yamlHooks,
-    effectiveDecision,
-    request
-  )
+  const setupShell = args.workspace
+    ? await resolveSetupRunnerShellAsync(settings, process.platform, {
+        gitBashProbe: args.gitBashProbe
+      })
+    : undefined
+  const managed = args.workspace
+    ? await resolveManagedWorkspaceSetup({
+        project: repo,
+        rootPath: worktreePath,
+        runtimeTarget: args.runtimeTarget,
+        workspace: args.workspace,
+        setupShell,
+        decision: effectiveDecision,
+        approved: request
+      })
+    : undefined
+  const yamlHooks = managed ? null : scopeHooksToRepoKind(repo, await loadHooksAsync(worktreePath))
+  // One parse feeds both the trust check and the runner, so approved bytes are the bytes that run.
+  const hooks = managed
+    ? { scripts: { setup: managed.script } }
+    : getEffectiveHooksFromConfig(repo, yamlHooks)
+  const setupTrustMismatch =
+    managed?.mismatch ?? checkCreatedWorktreeSetupTrust(repo, yamlHooks, effectiveDecision, request)
   const trust = args.trust ?? (args.store ? storeSetupTrustContext(args.store) : undefined)
   const lacksApproval = sharedSetupLacksApproval(repo, yamlHooks, effectiveDecision, request, trust)
   // Only approved content may run; unapproved shared setup fails closed.
@@ -91,8 +110,8 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   }
   if (lacksApproval) {
     const skipped = isFolderRepo(repo)
-      ? 'orca.yaml setup skipped for this folder workspace because it was not approved; approve it in Orca or pass --setup run to run it.'
-      : 'orca.yaml setup skipped because it was not approved; approve it in Orca or pass --setup run to run it.'
+      ? 'orcax.yaml setup skipped for this folder workspace because it was not approved; approve it in Orca or pass --setup run to run it.'
+      : 'orcax.yaml setup skipped because it was not approved; approve it in Orca or pass --setup run to run it.'
     warning = warning ? `${warning} Also ${skipped}` : skipped
   }
   let defaultTabs: CreateWorktreeResult['defaultTabs']
@@ -109,7 +128,7 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   let shouldRunSetup = false
   if (hooks?.scripts.setup) {
     try {
-      shouldRunSetup = shouldRunSetupForCreate(repo, runDecision)
+      shouldRunSetup = managed ? runDecision !== 'skip' : shouldRunSetupForCreate(repo, runDecision)
     } catch {
       // A new branch may introduce an unapproved hook; worktree already exists, so skip/warn below rather than fail the create.
     }
@@ -123,16 +142,17 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
           worktreePath,
           hooks.scripts.setup,
           args.runtimeTarget,
-          await resolveSetupRunnerShellAsync(settings, process.platform, {
-            gitBashProbe: args.gitBashProbe
-          }),
-          yamlHooks?.setupAgentStartupPolicy,
+          setupShell ??
+            (await resolveSetupRunnerShellAsync(settings, process.platform, {
+              gitBashProbe: args.gitBashProbe
+            })),
+          managed?.setupAgentStartupPolicy ?? yamlHooks?.setupAgentStartupPolicy,
           args.identity
         )
       } catch (error) {
         console.error(`[hooks] Failed to prepare setup runner for ${worktreePath}:`, error)
-        if (isFolderRepo(repo)) {
-          const failed = `Setup did not run: Orca could not write its setup file in ${worktreePath}.`
+        if (managed || isFolderRepo(repo)) {
+          const failed = `Setup did not run: Orca could not write its setup file in ${managed ? repo.path : worktreePath}.`
           warning = warning ? `${warning} Also ${failed}` : failed
         }
       }
@@ -148,7 +168,7 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
       })
     }
   } else if (hooks?.scripts.setup && runDecision !== 'skip') {
-    const skipped = `orca.yaml setup hook skipped for ${worktreePath}; pass --setup run to run it.`
+    const skipped = `orcax.yaml setup hook skipped for ${worktreePath}; pass --setup run to run it.`
     warning = warning ? `${warning} Also ${skipped}` : skipped
     console.warn(`[hooks] ${skipped}`)
   }

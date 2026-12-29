@@ -34,6 +34,7 @@ import {
   setWorktreeMetaBatchForHost as setWorktreeMetaBatchForHostOperation,
   setWorktreeMetaForHost as setWorktreeMetaForHostOperation
 } from '../worktree-metadata/worktree-identity-metadata'
+import { getManagedWorkspaceKeys } from '../worktree-metadata/worktree-meta-structure-index'
 import type { WorktreeMetaUpdateInput } from '../worktree-metadata/worktree-meta-write-normalization'
 import * as saved from '../../profile-save-domains'
 import { notifyWorkspaceOwnershipGone } from '../../window-ownership-item-gone'
@@ -72,6 +73,10 @@ export class MetadataLineageOperations {
   ): WorktreeMeta | undefined {
     const { runtime, scheduling } = this
     return getWorktreeMetaForHostOperation(runtime, scheduling, worktreeId, executionHostId)
+  }
+
+  getManagedWorkspaceKeys(): readonly string[] {
+    return getManagedWorkspaceKeys(this.runtime.state.worktreeMeta)
   }
 
   /** Read-only: never migrates a legacy row or schedules a save. */

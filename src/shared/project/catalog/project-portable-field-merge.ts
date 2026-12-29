@@ -29,6 +29,18 @@ function mergeProjectConfigFieldWise(
     return base
   }
   const merged: ProjectConfig = {}
+  if (base.workspaceMode || overlay.workspaceMode) {
+    merged.workspaceMode = 'managed'
+  }
+  const templates = pickNewerPortableField(
+    base.workspaceTemplates,
+    overlay.workspaceTemplates,
+    baseAt,
+    overlayAt
+  )
+  if (templates !== undefined) {
+    merged.workspaceTemplates = templates
+  }
   const mcpServers = pickNewerPortableField(base.mcpServers, overlay.mcpServers, baseAt, overlayAt)
   const disabledSkills = pickNewerPortableField(
     base.disabledSkills,

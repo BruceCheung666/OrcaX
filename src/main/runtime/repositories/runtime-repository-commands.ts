@@ -20,6 +20,9 @@ type RepositorySettingsDependencies = ConstructorParameters<
 export type RuntimeRepositoryCommandHost = {
   getStore: () => RuntimeStore | null
   resolveRepo: (selector: RuntimeRepoSelector) => Promise<Repo>
+  resolveWorktree: ConstructorParameters<
+    typeof LazyRuntimeRepositoryRefQueries
+  >[0]['resolveWorktree']
   invalidateResolvedWorktrees: () => void
   invalidateWorktreeScan: (repoId: string) => void
   notifyReposChanged: () => void
@@ -79,7 +82,11 @@ export class RuntimeRepositoryCommands {
       notifyWorktreesChanged: host.notifyWorktreesChanged
     })
     this.sparsePresets = new LazyRuntimeRepositorySparsePresets({ getStore, resolveRepo })
-    this.refQueries = new LazyRuntimeRepositoryRefQueries({ resolveRepo })
+    this.refQueries = new LazyRuntimeRepositoryRefQueries({
+      resolveRepo,
+      resolveWorktree: host.resolveWorktree,
+      getStore
+    })
     this.forkBackfill = new LazyRuntimeRepositoryForkBackfill(getStore, host.notifyReposChanged)
   }
 }

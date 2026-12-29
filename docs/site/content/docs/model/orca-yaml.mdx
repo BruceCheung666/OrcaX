@@ -94,14 +94,15 @@ In a multi-repository batch, each repository runs as a subroutine. Use unique la
 
 The setup runner receives:
 
-| Variable                                                        | Value                                                                   |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `ORCA_ROOT_PATH`                                                | Primary checkout path for the repository running setup.                 |
-| `ORCA_WORKTREE_PATH`                                            | New checkout path for that repository.                                  |
-| `ORCA_WORKSPACE_NAME`                                           | Worktree directory basename, or the display name of a folder workspace. |
-| `CONDUCTOR_ROOT_PATH`, `GHOSTX_ROOT_PATH`, `SUPERSET_ROOT_PATH` | Aliases for `ORCA_ROOT_PATH`.                                           |
-| `CONDUCTOR_WORKSPACE_PATH`, `SUPERSET_WORKSPACE_PATH`           | Aliases for `ORCA_WORKTREE_PATH`.                                       |
-| `CONDUCTOR_WORKSPACE_NAME`, `SUPERSET_WORKSPACE_NAME`           | Aliases for `ORCA_WORKSPACE_NAME`.                                      |
+| Variable                                                        | Value                                                                                                                           |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `ORCA_ROOT_PATH`                                                | Primary checkout path for the repository running setup.                                                                         |
+| `ORCA_WORKTREE_PATH`                                            | New checkout path for that repository.                                                                                          |
+| `ORCA_WORKSPACE_NAME`                                           | Worktree directory basename, or the display name of a folder workspace.                                                         |
+| `CONDUCTOR_ROOT_PATH`, `GHOSTX_ROOT_PATH`, `SUPERSET_ROOT_PATH` | Aliases for `ORCA_ROOT_PATH`.                                                                                                   |
+| `CONDUCTOR_WORKSPACE_PATH`, `SUPERSET_WORKSPACE_PATH`           | Aliases for `ORCA_WORKTREE_PATH`.                                                                                               |
+| `CONDUCTOR_WORKSPACE_NAME`, `SUPERSET_WORKSPACE_NAME`           | Aliases for `ORCA_WORKSPACE_NAME`.                                                                                              |
+| `ORCA_WORKSPACE_ROOT`                                           | Workspace root, shared by all steps in a [multi-repo workspace](/docs/model/multi-repo-projects#run-setup-across-repositories). |
 
 Paths and shell syntax differ by platform. Use `$ORCA_WORKTREE_PATH` in Bash and `%ORCA_WORKTREE_PATH%` in `.cmd` scripts. `wait-for-setup` waits for successful setup before agent startup; either the YAML or local wait setting enables it. This controls startup order, not whether setup runs.
 

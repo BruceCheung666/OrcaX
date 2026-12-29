@@ -1,3 +1,4 @@
+import type { ProjectResources } from '../../project/project-resources'
 import type { FolderWorkspaceCreateResult } from '../../folder-workspaces/folder-workspace-create'
 import type { FolderWorkspacePathStatus } from '../../folder-workspaces/folder-workspace-path-status'
 import type { FolderWorkspace } from '../../folder-workspaces/folder-workspace-types'
@@ -50,11 +51,14 @@ export type ProjectRpcResults = {
   'folderWorkspace.getPathStatus': { status: FolderWorkspacePathStatus }
   'folderWorkspace.list': { folderWorkspaces: FolderWorkspace[] }
   'folderWorkspace.update': { folderWorkspace: FolderWorkspace | null }
+  'project.changeResource': ProjectResources
+  'project.create': { project: Project }
   'project.checkSecretsReadiness': ProjectSecretsReadinessResponse
   'project.deleteSecretBinding': { deleted: boolean }
   'project.list': { projects: Project[] } & DeferredCatalogIcons
   'project.listSecretBindings': { bindings: ProjectSecretBindingSummary[] }
   'project.readInlineIcons': CatalogIconReply
+  'project.resources': ProjectResources
   'project.setSecretBinding': { binding: ProjectSecretBindingSummary }
   'project.update': { project: Project }
   'projectGroup.checkHooks': GroupHookCheckResult

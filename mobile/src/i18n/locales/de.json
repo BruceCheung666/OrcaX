@@ -2275,7 +2275,9 @@
       "runOn": "Ausführen auf",
       "selectProject": "Projekt auswählen",
       "selectRunTarget": "Ausführungsziel auswählen",
-      "where": "Ort"
+      "where": "Ort",
+      "resources": "Ressourcen",
+      "shared": "Änderungen wirken sich auf die Originaldateien aus."
     },
     "prSidebar": {
       "loading": "Pull Request wird geladen…",
@@ -3785,6 +3787,13 @@
     },
     "projectTargets": {
       "hostsConfigured": "{{count}} Hosts konfiguriert"
+    },
+    "naming": {
+      "directory": "Arbeitsbereichsordner",
+      "branch": "Standard für neue Branches",
+      "invalid": "Gib einen gültigen Ordnernamen ohne Pfad ein.",
+      "invalidBranch": "Gib einen gültigen Git-Branch-Namen ein.",
+      "forMember": "Neuer Branch für {{name}}"
     }
   },
   "notifications": {

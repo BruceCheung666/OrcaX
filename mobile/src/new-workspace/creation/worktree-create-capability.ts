@@ -1,3 +1,4 @@
+import type { WorkspacePlan } from '../../../../src/shared/workspace/workspace'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   readAgentLaunchSupport,
@@ -9,6 +10,10 @@ import { readMobileRuntimeHostPlatform } from '../../transport/connection/mobile
 import { worktreeCreateCapabilityRead } from './mobile-workspace-create-operations'
 import { MOBILE_TASKS_CAPABILITY } from '../../tasks/screen-state/mobile-tasks-capability'
 import {
+  WORKSPACE_NAMING_RUNTIME_CAPABILITY,
+  WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY,
+  WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY,
+  WORKSPACE_RESOURCES_RUNTIME_CAPABILITY,
   WORKTREE_CREATE_REPLAY_ONLY_RUNTIME_CAPABILITY,
   WORKTREE_OPEN_EXISTING_BRANCH_V2_RUNTIME_CAPABILITY,
   WORKTREE_OPEN_EXISTING_BRANCH_V2_REQUEST_RUNTIME_CAPABILITY
@@ -26,6 +31,10 @@ const STATUS_CUTOVER_MAX_RETRIES = 5
 
 export type NewWorktreeRuntimeCapabilities = {
   taskFoldersSupported: boolean
+  resourcesSupported: boolean
+  memberWorktreesSupported: boolean
+  memberExistingBranchSupported: boolean
+  namingSupported: boolean
   tasksSupported: boolean
   worktreeCreateIdempotency: WorktreeCreateIdempotencySupport | false
   agentLaunch: AgentLaunchSupport | false
@@ -69,6 +78,14 @@ export async function readNewWorktreeRuntimeCapabilities(
             : { dedupeTtlMs: 0 }
       return {
         taskFoldersSupported: capabilities.includes('mobile.task-folders.v1'),
+        resourcesSupported: capabilities.includes(WORKSPACE_RESOURCES_RUNTIME_CAPABILITY),
+        memberWorktreesSupported: capabilities.includes(
+          WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY
+        ),
+        memberExistingBranchSupported: capabilities.includes(
+          WORKSPACE_MEMBER_EXISTING_BRANCH_RUNTIME_CAPABILITY
+        ),
+        namingSupported: capabilities.includes(WORKSPACE_NAMING_RUNTIME_CAPABILITY),
         tasksSupported: capabilities.includes(MOBILE_TASKS_CAPABILITY),
         agentLaunch: readAgentLaunchSupport(capabilities),
         branchIntentV2: capabilities.includes(WORKTREE_OPEN_EXISTING_BRANCH_V2_RUNTIME_CAPABILITY),
@@ -95,8 +112,12 @@ export function useNewWorktreeRuntimeCapabilities(
   enabled: boolean
 ): {
   taskFoldersSupported: boolean | undefined
+  resourcesSupported: boolean
+  memberExistingBranchSupported: boolean
+  namingSupported: boolean
   tasksSupported: boolean
   hostPlatform: NodeJS.Platform | null
+  getResourceSupport: (plan: WorkspacePlan) => Promise<boolean>
   getWorktreeCreateCutoverSupport: () => Promise<WorktreeCreateIdempotencySupport | false>
   getAgentLaunchSupport: () => Promise<AgentLaunchSupport | false>
   getBranchIntentSupport: (intent: 'open-existing-v2' | 'create-new') => Promise<boolean>
@@ -233,6 +254,19 @@ export function useNewWorktreeRuntimeCapabilities(
       : null
   return {
     taskFoldersSupported: capabilities?.taskFoldersSupported,
+    resourcesSupported: capabilities?.resourcesSupported ?? false,
+    memberExistingBranchSupported: capabilities?.memberExistingBranchSupported ?? false,
+    namingSupported: capabilities?.namingSupported ?? false,
+    getResourceSupport: (plan) =>
+      getCapabilities().then(
+        (latest) =>
+          latest?.resourcesSupported === true &&
+          (!(plan.directory || plan.branch) || latest.namingSupported) &&
+          (!plan.resources?.some((entry) => entry.mode === 'existing-branch') ||
+            latest.memberExistingBranchSupported) &&
+          (!plan.resources?.some((entry) => entry.sparsePresetId) ||
+            latest.memberWorktreesSupported)
+      ),
     tasksSupported: capabilities?.tasksSupported ?? false,
     hostPlatform: capabilities?.hostPlatform ?? null,
     getWorktreeCreateCutoverSupport,

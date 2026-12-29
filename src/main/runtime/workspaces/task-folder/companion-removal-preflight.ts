@@ -83,6 +83,7 @@ export async function assertCompanionMembersCleanForRemoval(args: {
   for (const member of args.members) {
     if (
       member.kind !== 'git' ||
+      member.mode === 'existing' ||
       (normalizedAnchor !== null && path.resolve(member.checkoutPath) === normalizedAnchor)
     ) {
       continue

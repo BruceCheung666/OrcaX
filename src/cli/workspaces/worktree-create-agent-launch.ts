@@ -1,3 +1,4 @@
+import { requireWorkspaceResources } from './workspace-plan'
 // Use agent.launch for surface/model/effort; older hosts fall back to the create startup terminal.
 
 import {
@@ -57,6 +58,9 @@ export async function createWorktreeWithAgent(args: {
       capabilities,
       launch.operationId ? { operationId: launch.operationId } : undefined
     )
+  }
+  if (create.workspacePlan) {
+    requireWorkspaceResources(capabilities, flags)
   }
   if (
     !capabilities?.includes(AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY) ||

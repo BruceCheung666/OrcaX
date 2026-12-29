@@ -111,6 +111,7 @@ export function firstWorkRenameDeps(
       // A creature-like name alone cannot prove Orca owns the branch.
       return (
         !!meta?.orcaCreationSource &&
+        !meta.workspaceId &&
         meta.preserveBranchOnDelete !== true &&
         meta.branchNameIsUserChosen !== true
       )
@@ -142,7 +143,11 @@ export function firstWorkRenameDeps(
     getTaskFolder: (worktreeId) => {
       const meta = localMeta(worktreeId)
       return meta?.taskFolderRoot && meta.taskFolderMembers
-        ? { root: meta.taskFolderRoot, members: meta.taskFolderMembers }
+        ? {
+            root: meta.taskFolderRoot,
+            workspaceId: meta.workspaceId,
+            members: meta.taskFolderMembers
+          }
         : undefined
     },
     // Renames run on this host only, so write this host's row.

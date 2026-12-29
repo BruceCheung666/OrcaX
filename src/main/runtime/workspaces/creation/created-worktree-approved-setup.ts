@@ -1,3 +1,4 @@
+import { resolveManagedWorkspaceSetup } from '../task-folder/managed-workspace-setup'
 import { projectGroupIdFromRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
 import { projectGroupHookOwner } from '#shared/workspace-setup/hooks/workspace-hook-owner'
 import { isFolderRepo } from '#shared/repository/repo-kind'
@@ -52,23 +53,53 @@ export async function runApprovedCreatedWorktreeSetup(
   if (!repo || !hooksRoot || (isFolderRepo(repo) && !isRepoOnCatalogHost(repo))) {
     return { status: 'not_configured' }
   }
-  const yamlHooks = scopeHooksToRepoKind(repo, await loadHooksAsync(hooksRoot))
-  const mismatch = checkCreatedWorktreeSetupTrust(repo, yamlHooks, 'run', { approvedSetupHash })
+  const runtimeTarget = storedRepo
+    ? getLocalProjectWorktreeGitOptions(store, storedRepo)
+    : undefined
+  const settings = store.getSettings()
+  const gitBashProbe = await refreshGitBashForConfiguredShell(settings.terminalWindowsShell)
+  const setupShell = await resolveSetupRunnerShellAsync(settings, process.platform, {
+    gitBashProbe
+  })
+  const managed = worktree.workspaceId
+    ? await resolveManagedWorkspaceSetup({
+        project: repo,
+        rootPath: hooksRoot,
+        runtimeTarget,
+        setupShell,
+        workspace: {
+          workspaceId: worktree.workspaceId,
+          members: worktree.taskFolderMembers ?? [],
+          getRegisteredMemberRepo: (id) => store.getRepo(id)
+        },
+        decision: 'run',
+        approved: { approvedScriptHash: approvedSetupHash }
+      })
+    : undefined
+  const yamlHooks = managed ? null : scopeHooksToRepoKind(repo, await loadHooksAsync(hooksRoot))
+  const mismatch =
+    managed?.mismatch ??
+    checkCreatedWorktreeSetupTrust(repo, yamlHooks, 'run', { approvedSetupHash })
   if (mismatch) {
     return { status: 'mismatch', setupTrustMismatch: mismatch }
   }
-  const setupScript = getEffectiveHooksFromConfig(repo, yamlHooks)?.scripts.setup
-  const settings = store.getSettings()
-  const gitBashProbe = await refreshGitBashForConfiguredShell(settings.terminalWindowsShell)
+  const setupScript = managed
+    ? managed.script
+    : getEffectiveHooksFromConfig(repo, yamlHooks)?.scripts.setup
   const setup = setupScript
     ? await createSetupRunnerScript(
         repo,
         hooksRoot,
         setupScript,
-        storedRepo ? getLocalProjectWorktreeGitOptions(store, storedRepo) : undefined,
-        await resolveSetupRunnerShellAsync(settings, process.platform, { gitBashProbe }),
-        yamlHooks?.setupAgentStartupPolicy,
-        { worktreeId: worktree.id, displayName: worktree.displayName, workspacePath: worktree.path }
+        runtimeTarget,
+        setupShell,
+        managed?.setupAgentStartupPolicy ?? yamlHooks?.setupAgentStartupPolicy,
+        {
+          worktreeId: worktree.id,
+          displayName: worktree.displayName,
+          workspacePath: worktree.path,
+          managed: !!managed
+        }
       )
     : undefined
   // The create already opened the command-less default tabs.

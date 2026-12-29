@@ -1,3 +1,6 @@
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
+import { memberRoute } from './workspace-git-member-row'
+import type { Worktree } from '#shared/worktree/types'
 import type { AppState } from '@/store/types'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -16,7 +19,6 @@ import {
 import {
   findIndexedDetectedWorktrees,
   findIndexedWorktrees,
-  findIndexedWorktrees as findIndexedWorktreeOwners,
   hasIndexedDetectedWorktree,
   resolveIndexedWorktreeOwner
 } from './worktree-runtime-owner-index'
@@ -42,14 +44,11 @@ export type WorktreeOperationRouteResolution =
   | { kind: 'ambiguous' }
   | { kind: 'missing' }
 
-export type WorktreeOperationOwnerRecord = {
-  id: string
-  repoId: string
-  hostId?: ExecutionHostId
-  runtimeOwnerEnvironmentId?: string
-}
+export type WorktreeOperationOwnerRecord = Pick<
+  Worktree,
+  'id' | 'repoId' | 'hostId' | 'runtimeOwnerEnvironmentId'
+>
 
-// settings/runtimeEnvironments come from FolderWorkspaceRuntimeOwnerState's legacy-owner base.
 export type WorktreeOperationRouteState = Omit<FolderWorkspaceRuntimeOwnerState, 'repos'> & {
   repos?: readonly (Pick<AppState['repos'][number], 'id' | 'connectionId' | 'executionHostId'> &
     Partial<Pick<AppState['repos'][number], 'path' | 'projectGroupId'>>)[]
@@ -77,6 +76,9 @@ export function resolveWorktreeOperationRouteResultForHost(
   worktreeId: string,
   executionHostId: ExecutionHostId
 ): WorktreeOperationRouteResolution {
+  if (isWorkspaceGitMemberId(worktreeId)) {
+    return memberRoute(state, worktreeId, executionHostId)
+  }
   const view = teammateViewOperationRoute(worktreeId)
   if (view) {
     return { kind: 'resolved', route: view }
@@ -243,7 +245,7 @@ export function getWorktreeOperationOwnerHostIds(
   worktreeId: string
 ): ExecutionHostId[] {
   const hostIds = new Set<ExecutionHostId>()
-  for (const worktree of findIndexedWorktreeOwners(state.worktreesByRepo, worktreeId)) {
+  for (const worktree of findIndexedWorktrees(state.worktreesByRepo, worktreeId)) {
     const hostId = parseExecutionHostId(catalogRemovalHostId(state, worktree))?.id
     if (hostId) {
       hostIds.add(hostId)
@@ -272,6 +274,9 @@ export function resolveWorktreeOperationRouteResult(
   state: WorktreeOperationRouteState,
   worktreeId: string
 ): WorktreeOperationRouteResolution {
+  if (isWorkspaceGitMemberId(worktreeId)) {
+    return memberRoute(state, worktreeId)
+  }
   const resolution = resolveOwnerRouteResult(state, worktreeId)
   return resolution.kind === 'resolved'
     ? { kind: 'resolved', route: onPairedWebClientHost(state, resolution.route) }

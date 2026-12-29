@@ -1,3 +1,5 @@
+import { createResourceWorkspace } from './runtime-resource-workspace-creation'
+import { resolveManagedWorkspacePlan } from '../task-folder/workspace-plan'
 import { fetchMissingCreateBase } from '../../../workspaces/creation/missing-create-base-fetch'
 import { withLineageProvenance } from '../lineage/runtime-worktree-lineage-resolution'
 import { RuntimeLineageError, LINEAGE_PARENT_AMBIGUOUS } from '../lineage/runtime-lineage-error'
@@ -120,7 +122,8 @@ export class ManagedWorktreeCreation {
       args.lineage || args.comment ? { ...args.lineage, comment: args.comment } : undefined
     // Match IPC routing: executionHostId-only SSH repos must not create locally.
     const createRoute = resolveWorktreeCreateRoute(repo)
-    if (isFolderRepo(repo)) {
+    const plan = resolveManagedWorkspacePlan(store, repo, args)
+    if (isFolderRepo(repo) && !plan) {
       const folderLineage =
         !args.botOwner || (!args.orchestrationProvenance && lineageInput?.orchestrationContext)
           ? await this.host.lineage.resolve(lineageInput, repo).catch(() => undefined)
@@ -167,6 +170,21 @@ export class ManagedWorktreeCreation {
         throw error
       })
     const stampedArgs = withLineageProvenance(args, lineageResolution)
+    if (plan) {
+      return createResourceWorkspace(this.host, this.terminals, {
+        args: stampedArgs,
+        repo,
+        plan,
+        startup,
+        activationCallbacks,
+        events,
+        onWorkspaceCreated,
+        lineageResolution
+      })
+    }
+    if (!lineageResolution) {
+      throw new Error('Missing workspace lineage resolution')
+    }
     if (createRoute.kind === 'runtime') {
       throw new ExecutionHostNotDispatchableError(createRoute.hostId)
     }

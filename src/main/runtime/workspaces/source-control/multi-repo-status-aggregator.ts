@@ -209,6 +209,7 @@ async function queryRepoStatus(
         'status',
         '--porcelain=v2',
         '--branch',
+        '--ahead-behind',
         '-uall',
         '-z'
       ],

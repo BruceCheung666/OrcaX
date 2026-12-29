@@ -1,3 +1,5 @@
+import { escapeWindowsDeviceName } from '../../file-names/windows-device-name'
+export { escapeWindowsDeviceName } from '../../file-names/windows-device-name'
 import { type ExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../../execution-host/execution-host'
 import {
   type FilenameLimit,
@@ -5,9 +7,6 @@ import {
 } from '../../file-names/bounded-filename-suffix'
 
 const WINDOWS_RESERVED_FILENAME_CHARS = new Set(['<', '>', ':', '"', '|', '?', '*'])
-const WINDOWS_RESERVED_FILENAME =
-  /^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|com[1-9\u00B9\u00B2\u00B3]|lpt[1-9\u00B9\u00B2\u00B3])(?:\.|$)/iu
-
 export const MAX_BROWSER_DOWNLOAD_COLLISION_ATTEMPTS = 1_000
 const COMPRESSED_EXTENSION = /^(?:bz|bz2|gz|lz|lzma|lzo|xz|z|zst)$/i
 
@@ -77,15 +76,6 @@ function trimFilenameEnd(filename: string): string {
     end -= 1
   }
   return filename.slice(0, end)
-}
-
-/** Windows reads names like `NUL.txt` or `COM1 .log` as devices, so most tools can't open them. */
-export function escapeWindowsDeviceName(filename: string, platform: NodeJS.Platform): string {
-  if (platform !== 'win32') {
-    return filename
-  }
-  const stem = filename.split('.', 1)[0].trimEnd()
-  return WINDOWS_RESERVED_FILENAME.test(stem) ? `_${filename}` : filename
 }
 
 /** The workspace host's own limit; the portable one only while its OS is unknown (runtime hosts, SSH before the handshake). */

@@ -36,6 +36,8 @@ export type MultiRepoRepositoryStatus = {
 
 export type MultiRepoWorkspaceStatusSnapshot = {
   workspaceRoot: string
+  /** Only hosts that resolve member IDs for Git actions advertise this. */
+  memberGit?: true
   repositories: MultiRepoRepositoryStatus[]
   totalChangedFiles: number
   scannedAt: number

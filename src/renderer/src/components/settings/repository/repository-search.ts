@@ -1,3 +1,4 @@
+import type { Project } from '#shared/project/project-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepositoryPresenceSearchEntries } from './repository-project-presence-search'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
@@ -13,14 +14,27 @@ import {
   getRepositoryGitWorktreeSearchEntries,
   getRepositoryGitWorktreeSearchMetadata
 } from './worktrees/repository-git-worktree-search-entries'
+import { worktreeSettingsMembers } from './worktrees/worktree-settings-members'
 import { getRepositoryFormatterSearchEntry } from './RepositoryFormatterSection'
 import { getRepositoryAgentTrustSearchEntry } from './RepositoryAgentTrustSection'
 import { getRepositoryBrowserProfileSearchEntry } from './RepositoryBrowserProfileSection'
 import { getRepositoryWorkspaceCleanupSearchEntries } from './workspace-cleanup/repository-workspace-cleanup-search'
 
 type RepositoryPaneSearchOptions = {
+  project?: Project | null
   isLocalWindowsProject?: boolean
   windowsRuntimeSupported?: boolean
+}
+
+export function projectDirectoryEntry(repo: Repo, t: Translate) {
+  return {
+    title: t('newWorkspace.naming.projectDirectory', 'Project directory'),
+    description: t(
+      'newWorkspace.naming.futureOnly',
+      'New workspaces use this directory. Existing workspaces stay in place.'
+    ),
+    keywords: [repo.displayName, repo.path, repo.worktreeBasePath ?? '']
+  }
 }
 
 function getRepositorySearchParts(
@@ -160,6 +174,7 @@ function getRepositorySearchParts(
     browserProfile: getRepositoryBrowserProfileSearchEntry(t),
     jira,
     displayName,
+    directory: repo.workspaceProjectId ? projectDirectoryEntry(repo, t) : undefined,
     icon,
     github,
     fork,
@@ -191,12 +206,15 @@ export function getRepositoryPaneSearchEntries(
   }
   add('worktrees', getRepositoryFormatterSearchEntry(t))
   add('agents', parts.agentTrust, parts.browserProfile)
-  add('general', parts.jira, parts.displayName, parts.icon)
+  add('general', parts.jira, parts.displayName, parts.directory, parts.icon)
   add('source-control', parts.github, parts.fork)
   add('hosts', parts.projectRuntime)
   if (!isFolderRepo(repo)) {
     add('worktrees', ...getRepositoryGitWorktreeSearchEntries(repo, t))
     add('hooks', ...getRepositoryWorkspaceCleanupSearchEntries(repo, t))
+  } else if (worktreeSettingsMembers(repo, options.project).length > 0) {
+    const { sharedPaths, sparsePresets } = getRepositoryGitWorktreeSearchMetadata(repo, t)
+    add('worktrees', ...sharedPaths, ...sparsePresets)
   }
   add('general', parts.sidebarVisibility)
   entries.push(parts.removeProject)
@@ -212,7 +230,10 @@ export function getRepositoryPaneSearchMetadata(
   t: Translate = translate
 ) {
   const parts = getRepositorySearchParts(repo, options, t)
-  const worktrees = isFolderRepo(repo) ? undefined : getRepositoryGitWorktreeSearchMetadata(repo, t)
+  const worktrees =
+    !isFolderRepo(repo) || worktreeSettingsMembers(repo, options.project).length > 0
+      ? getRepositoryGitWorktreeSearchMetadata(repo, t)
+      : undefined
   const identity = [
     parts.agentTrust,
     parts.browserProfile,
@@ -220,6 +241,9 @@ export function getRepositoryPaneSearchMetadata(
     parts.displayName,
     parts.icon
   ]
+  if (parts.directory) {
+    identity.push(parts.directory)
+  }
   if (parts.github) {
     identity.push(parts.github)
   }
@@ -229,7 +253,7 @@ export function getRepositoryPaneSearchMetadata(
   if (parts.projectRuntime) {
     identity.push(parts.projectRuntime)
   }
-  if (worktrees) {
+  if (worktrees && !isFolderRepo(repo)) {
     identity.push(...worktrees.identity)
   }
   return {

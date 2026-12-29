@@ -1,3 +1,5 @@
+import type { WorkspaceGitReviews } from '../workspace/workspace-git-review'
+import type { WorkspaceFailure } from '../workspace/workspace'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { WorktreeCatalogVersion } from './catalog/catalog-version'
 import type { AutomationExecutionTargetType } from '../automations/automation-definition'
@@ -176,8 +178,12 @@ export type Worktree = {
   botOwner?: WorkspaceBotOwner
   /** Multi-repo TaskFolder root directory when created from a multi-member Project. */
   taskFolderId?: string
+  /** Independent managed workspace, whose root is not a Git checkout. */
+  workspaceId?: string
+  workspaceFailures?: WorkspaceFailure[]
   taskFolderRoot?: string
   taskFolderMembers?: TaskFolderMemberCheckout[]
+  workspaceGitReviews?: WorkspaceGitReviews
   /** This window has not listed the row yet: fit to show, not to judge a branch switch or start work from. */
   unverified?: true
 } & GitWorktreeInfo

@@ -1,3 +1,5 @@
+import { assertNoManagedWorkspaces } from '../../../workspaces/catalog/managed-workspace-rows'
+import { assertNoProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
 import { invalidateWorktreeMetaStructureIndex } from '../worktree-metadata/worktree-meta-structure-index'
 import { cancelPendingSshProjectCleanup } from '../../leasing-ssh-ptys/ssh-target-state'
 import { notifyOwnershipItemGone } from '../../window-ownership-item-gone'
@@ -119,16 +121,18 @@ export class RepoLifecycleOperations {
     const hostId = getRepoExecutionHostId(target)
     const { runtime, scheduling } = this
     const { state } = runtime
+    assertNoProjectWorktreeCreate(target)
+    assertNoManagedWorkspaces(target, state.worktreeMeta)
     const wasTwinRepo = state.repos.filter((repo) => repo.id === id).length > 1
     const prevLocal = state.workspaceSession
     const prevByHost = state.workspaceSessionsByHostId
       ? { ...state.workspaceSessionsByHostId }
       : undefined
-    const repoRemoved = state.repos.some(
+    const removedRepo = state.repos.find(
       (repo) => repo.id === id && getRepoExecutionHostId(repo) === hostId
     )
     state.repos = state.repos.filter((r) => !(r.id === id && getRepoExecutionHostId(r) === hostId))
-    if (repoRemoved) {
+    if (removedRepo) {
       startSpan('project.removed', {
         attributes: { caller, projectsLeft: state.repos.length }
       }).end()
@@ -147,6 +151,14 @@ export class RepoLifecycleOperations {
       delete state.retiredWorktreeNamesByRepo?.[id]
     }
     this.catalog.syncProjectHostSetups()
+    if (
+      removedRepo?.workspaceProjectId &&
+      !state.projectHostSetups.some((setup) => setup.projectId === removedRepo.workspaceProjectId)
+    ) {
+      state.projects = state.projects.filter(
+        (project) => project.id !== removedRepo.workspaceProjectId || !project.isStandalone
+      )
+    }
     // Paired repos may be absent locally while same-ID rows remain on another host; prune only this host.
     const pairedHost = parseExecutionHostId(hostId)?.kind === 'runtime'
     const pruneHostId = idStillPresent || pairedHost ? hostId : null

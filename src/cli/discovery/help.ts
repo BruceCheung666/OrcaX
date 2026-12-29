@@ -114,6 +114,7 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
   const command = commandPath.join(' ')
   return (
     formatCommandScopedFlagHelp(command, flag) ??
+    formatWorkspaceFlagHelp(command, flag) ??
     formatCommandGroupFlagHelp(command, flag) ??
     formatFlagHelp(flag)
   )
@@ -121,4 +122,55 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
 
 export function formatFlagHelp(flag: string): string {
   return FLAG_HELP_TEXT[flag] ?? `--${flag}`
+}
+
+function formatWorkspaceFlagHelp(command: string, flag: string): string | undefined {
+  if (command === 'project member' && flag === 'action') {
+    return '--action <action>      add or remove a project resource'
+  }
+  if (command === 'project member' && flag === 'member') {
+    return '--member <id>          Resource ID from orcax project resources'
+  }
+  if (command === 'project member' && flag === 'repo') {
+    return '--repo <id>            Registered repository or folder ID'
+  }
+  if (command === 'workspace member') {
+    const help: Record<string, string> = {
+      action: '--action <action>      attach, detach or retry a resource',
+      member: '--member <id>          Project resource ID',
+      mode: '--mode <mode>          worktree, existing-branch, existing or shared',
+      branch: '--branch <name>        Branch to create or check out with --mode existing-branch'
+    }
+    if (Object.hasOwn(help, flag)) {
+      return help[flag]
+    }
+  }
+  if (command === 'project create' && flag === 'repo') {
+    return '--repo <id>            Registered repository or folder ID. Repeat to include more.'
+  }
+  if (
+    (command.startsWith('workspace ') ||
+      command === 'project member' ||
+      command === 'project resources') &&
+    flag === 'project'
+  ) {
+    return '--project <id>         Project ID from orcax project list'
+  }
+  if (command === 'workspace create' && flag === 'template') {
+    return '--template <name>      Apply a resource template saved in this project'
+  }
+  if (command === 'workspace create' && flag === 'branch') {
+    return '--branch <name>        Default new branch for repositories without a member override'
+  }
+  if (command === 'workspace create' || command === 'project create') {
+    if (flag === 'name') {
+      return '--name <name>          Display name'
+    }
+    if (flag === 'directory') {
+      return command === 'project create'
+        ? '--directory <folder>   New project folder under the host workspace root'
+        : '--directory <folder>   New workspace folder inside the project directory'
+    }
+  }
+  return undefined
 }

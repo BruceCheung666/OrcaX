@@ -94,6 +94,11 @@ export function applyProjectRecordUpdates(
     } else {
       project.members = [...updates.members]
     }
+    if (project.isStandalone) {
+      project.sourceRepoIds = [
+        ...new Set((project.members ?? []).flatMap((member) => member.repoId?.trim() || []))
+      ]
+    }
     touchedPortableConfig = true
   }
   if ('config' in updates) {
@@ -133,6 +138,9 @@ export function removeStandaloneProjectRecord(
   const project = state.projects[index]!
   if (!project.isStandalone) {
     throw new Error(`Cannot delete repo-derived project directly: ${projectId}`)
+  }
+  if (state.projectHostSetups.some((entry) => entry.projectId === projectId && entry.repoId)) {
+    throw new Error('Remove this project from its workspace hosts before deleting it.')
   }
   state.projects.splice(index, 1)
   const remainingSetups = state.projectHostSetups.filter(

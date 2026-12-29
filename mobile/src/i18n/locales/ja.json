@@ -2269,7 +2269,9 @@
       "runOn": "実行先",
       "selectProject": "プロジェクトを選択",
       "selectRunTarget": "実行先を選択",
-      "where": "場所"
+      "where": "場所",
+      "resources": "リソース",
+      "shared": "編集内容は元のファイルにも反映されます。"
     },
     "prSidebar": {
       "loading": "PR を読み込み中…",
@@ -3778,6 +3780,13 @@
     },
     "projectTargets": {
       "hostsConfigured": "{{count}} 台のホストを設定済み"
+    },
+    "naming": {
+      "directory": "ワークスペースのディレクトリ",
+      "branch": "既定の新規ブランチ",
+      "invalid": "パスを含まない有効なフォルダー名を 1 つ入力してください。",
+      "invalidBranch": "有効な Git ブランチ名を入力してください。",
+      "forMember": "{{name}} の新規ブランチ"
     }
   },
   "notifications": {

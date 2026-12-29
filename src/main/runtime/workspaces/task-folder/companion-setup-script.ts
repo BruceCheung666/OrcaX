@@ -1,3 +1,4 @@
+import { projectYamlPath } from '#shared/workspace-setup/project-yaml-path'
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -60,7 +61,7 @@ function windowsCmdQuote(value: string): string {
 
 async function readCompanionHooks(checkoutPath: string) {
   try {
-    const file = path.join(checkoutPath, 'orca.yaml')
+    const file = await projectYamlPath(checkoutPath)
     const entry = await fs.lstat(file)
     if (!entry.isFile()) {
       return null
@@ -106,7 +107,11 @@ export async function resolveTrustedCompanionSetupSteps(args: {
 
   const candidates: { member: TaskFolderMemberCheckout; script: string; hash: string }[] = []
   for (const member of args.members) {
-    if (member.kind !== 'git' || path.resolve(member.checkoutPath) === normalizedAnchor) {
+    if (
+      member.kind !== 'git' ||
+      member.mode === 'existing' ||
+      path.resolve(member.checkoutPath) === normalizedAnchor
+    ) {
       continue
     }
     const hooks = await readCompanionHooks(member.checkoutPath)

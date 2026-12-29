@@ -1,3 +1,4 @@
+import { workspaceCatalogRows } from '../../../workspaces/catalog/managed-workspace-rows'
 import { wslBridgeOfflineRefusalDistro } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import {
   projectPendingWorktreeRemovals,
@@ -168,10 +169,9 @@ export async function listDetectedWorktreesForCapturedRepo(
           return supersedeOrStop()
         }
         const { gitWorktrees, fresh: freshScan, sideEffectToken, metadataPrune, hygieneDue } = scan
-        const localRows = await withUnregisteredRemovalCheckouts(
-          activeRepo.id,
-          withoutInFlightWorktreeCreates(activeRepo.id, gitWorktrees)
-        )
+        const available = withoutInFlightWorktreeCreates(activeRepo.id, gitWorktrees)
+        const rows = workspaceCatalogRows(store, activeRepo, available)
+        const localRows = await withUnregisteredRemovalCheckouts(activeRepo.id, rows)
         const keptWorktreeIds = await keptUnlistedWorktreeIds(store, activeRepo, localRows)
         const aborted = abortedResult()
         if (aborted || !isCurrent()) {

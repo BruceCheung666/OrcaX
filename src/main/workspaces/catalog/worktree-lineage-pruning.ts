@@ -115,6 +115,7 @@ export function pruneLineageForMissingRepoWorktrees(
     if (
       liveIds.has(worktreeId) ||
       preservedMetadataCandidateIds?.has(worktreeId) ||
+      store.getWorktreeMeta(worktreeId)?.workspaceId ||
       store.getWorktreeMeta(worktreeId)?.archivedCheckout
     ) {
       return true

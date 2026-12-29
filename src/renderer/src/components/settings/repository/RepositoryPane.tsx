@@ -15,11 +15,9 @@ import { useFolderSetupSupport } from '@/lib/workspace/creation/setup/folder-set
 // oxfmt-ignore
 import { getRepoExecutionHostId, type ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { useShallow } from '@/store/shallow'
-import { getRepoHostIdentity } from '#shared/repository/repo-host-identity'
 import { RepositoryHooksSection } from './hooks/RepositoryHooksSection'
 import { RepositoryMcpSection } from './mcp/RepositoryMcpSection'
-import { WorktreeSymlinksSection } from './worktrees/WorktreeSymlinksSection'
-import { SparsePresetSettingsSection } from './worktrees/SparsePresetSettingsSection'
+import { ProjectWorktreeFiles } from './worktrees/ProjectWorktreeFiles'
 import { RepositorySourceControlAiSection } from './source-control/RepositorySourceControlAiSection'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { RepositorySidebarVisibilitySection } from './RepositorySidebarVisibilitySection'
@@ -174,7 +172,7 @@ export function RepositoryPane({
     projectRuntime: projectRuntimeEntries,
     removeProject: removeProjectEntry,
     sidebarVisibility: sidebarVisibilityEntry
-  } = getRepositoryPaneSearchMetadata(repo, { isLocalWindowsProject }, t)
+  } = getRepositoryPaneSearchMetadata(repo, { isLocalWindowsProject, project }, t)
 
   const hooksSection =
     hooksSupported &&
@@ -209,9 +207,13 @@ export function RepositoryPane({
             )}
             <span className="block">
               {t('auto.components.settings.RepositoryPane.323debba71', 'Type:')}{' '}
-              <span className="text-foreground">{getRepoKindLabel(repo)}</span>
+              <span className="text-foreground">
+                {repo.workspaceProjectId
+                  ? t('newWorkspace.naming.standalone', 'Standalone project')
+                  : getRepoKindLabel(repo)}
+              </span>
             </span>
-            {isFolder ? (
+            {isFolder && !repo.workspaceProjectId ? (
               <span className="block">
                 {t(
                   'auto.components.settings.RepositoryPane.ee5a290616',
@@ -275,18 +277,17 @@ export function RepositoryPane({
         writeSourceControlAiSettings={writeSourceControlAiSettings}
       />
     ) : null,
-    !isFolder &&
-    !repo.connectionId &&
-    (forceFullPaneForRepoMatch || matchesSettingsSearch(searchQuery, symlinkEntries)) ? (
-      <WorktreeSymlinksSection key="symlinks" repo={repo} updateRepo={updateSelectedRepo} />
-    ) : null,
-    !isFolder &&
-    (forceFullPaneForRepoMatch || matchesSettingsSearch(searchQuery, sparsePresetEntries)) ? (
-      <SparsePresetSettingsSection
-        key={`sparse-presets:${getRepoHostIdentity(repo)}`}
-        repo={repo}
-      />
-    ) : null,
+    <ProjectWorktreeFiles
+      key={`worktree-files:${selectedHostId}:${repo.id}`}
+      repo={repo}
+      project={project}
+      updateProject={updateProject}
+      updateRepo={updateSelectedRepo}
+      showPaths={forceFullPaneForRepoMatch || matchesSettingsSearch(searchQuery, symlinkEntries)}
+      showPresets={
+        forceFullPaneForRepoMatch || matchesSettingsSearch(searchQuery, sparsePresetEntries)
+      }
+    />,
     forceFullPaneForRepoMatch || matchesSettingsSearch(searchQuery, mcpEntries) ? (
       <RepositoryMcpSection key={`mcp-configs:${selectedHostId}:${repo.id}`} repo={repo} />
     ) : null,

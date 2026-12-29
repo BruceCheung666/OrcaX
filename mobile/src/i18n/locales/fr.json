@@ -2338,7 +2338,9 @@
       "runOn": "Exécuter sur",
       "selectProject": "Choisir un projet",
       "selectRunTarget": "Choisir une cible d'exécution",
-      "where": "Où"
+      "where": "Où",
+      "resources": "Ressources",
+      "shared": "Les modifications affectent les fichiers d’origine."
     },
     "prSidebar": {
       "loading": "Chargement de la pull request…",
@@ -3874,6 +3876,13 @@
     },
     "projectTargets": {
       "hostsConfigured": "{{count}} hôtes configurés"
+    },
+    "naming": {
+      "directory": "Répertoire de l’espace de travail",
+      "branch": "Nouvelle branche par défaut",
+      "invalid": "Saisissez un seul nom de dossier valide sans chemin.",
+      "invalidBranch": "Saisissez un nom de branche Git valide.",
+      "forMember": "Nouvelle branche pour {{name}}"
     }
   },
   "notifications": {

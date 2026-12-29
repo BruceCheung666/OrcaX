@@ -1,4 +1,7 @@
 import type { useWorkspaceRepos } from './WorkspaceRepoPicker'
+import type { useWorkspaceResources } from '../runtime/use-workspace-resources'
+import { workspaceNamingIssue } from '../../../../../src/shared/workspace/naming/workspace-directory'
+import { WorkspaceResourcePicker } from './WorkspaceResourcePicker'
 import type { AddProjectFlow } from '../../../project-admission/use-add-project-flow'
 import {
   AddProjectView,
@@ -50,6 +53,7 @@ export function NewWorktreeFormSheet(props: {
   /** Set when this computer takes new projects from the phone: the empty state offers the ways. */
   onAddProject: ((way: AddProjectWay) => void) | null
   repoSelection: ReturnType<typeof useWorkspaceRepos>
+  resourcePicker?: ReturnType<typeof useWorkspaceResources>
   project: Selection | null
   runTarget: (Selection & { hostId: string }) | null
   projectBadgeColor: string | null
@@ -169,6 +173,13 @@ function NewWorktreeFormContent(props: Parameters<typeof NewWorktreeFormSheet>[0
             onOpenRunTarget={props.onOpenRunTarget}
           />
 
+          {props.resourcePicker ? (
+            <WorkspaceResourcePicker
+              picker={props.resourcePicker}
+              disabled={gated || props.creating}
+            />
+          ) : null}
+
           {props.selectedRepoConnectionId ? (
             <NewWorkspaceSshConnectionField
               repoName={props.selectedRepoName}
@@ -257,7 +268,7 @@ function NewWorktreeFormContent(props: Parameters<typeof NewWorktreeFormSheet>[0
                   : t('components.newWorktreeFormSheet.create', 'Create')
               }
               busy={props.creating}
-              disabled={!props.canCreate}
+              disabled={!props.canCreate || !!workspaceNamingIssue(props.resourcePicker?.plan)}
               onPress={props.onCreate}
             />
           </View>

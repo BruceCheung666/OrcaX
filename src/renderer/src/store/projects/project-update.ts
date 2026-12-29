@@ -1,6 +1,12 @@
+import type { Project } from '#shared/project/project-types'
 import { toast } from 'sonner'
 import type { AppStoreGet, AppStoreSet } from '../types'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
+import { runtimeEnvironmentSupportsCapabilities } from '../../runtime/rpc/compatibility/runtime-capability-proof'
+import {
+  WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY,
+  workspacePlanCapabilities
+} from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import { notifyInstalledAgentSkillsChanged } from '@/hooks/skills/discovery/installed-agent-skill-discovery'
 import type { RepoSlice } from '../repos/repo-state'
 import { getProjectSetupRuntimeTarget } from './project-host-routing'
@@ -20,6 +26,33 @@ import {
 } from '../../../../shared/project/catalog/endpoint-catalog-adoption'
 import { translate } from '@/i18n/i18n'
 
+async function checkWorkspaceConfigSupport(
+  target: ReturnType<typeof getProjectSetupRuntimeTarget>,
+  config: Project['config'],
+  members?: Project['members']
+): Promise<void> {
+  if (target.kind !== 'environment') {
+    return
+  }
+  const memberWorktrees = members?.some(
+    (member) => member.sparsePresets || member.worktreeSharedPaths
+  )
+  if (!memberWorktrees && !config?.workspaceMode && !config?.workspaceTemplates) {
+    return
+  }
+  const resources = config?.workspaceTemplates?.flatMap((template) => template.resources)
+  const required = new Set(workspacePlanCapabilities({ resources }))
+  if (memberWorktrees) {
+    required.add(WORKSPACE_MEMBER_WORKTREES_RUNTIME_CAPABILITY)
+  }
+  const supported = await runtimeEnvironmentSupportsCapabilities(target.environmentId, [
+    ...required
+  ])
+  if (supported.includes(false)) {
+    throw new Error('Update OrcaX on the project host to save workspace settings.')
+  }
+}
+
 export function createProjectUpdateActions(
   set: AppStoreSet,
   get: AppStoreGet
@@ -29,6 +62,9 @@ export function createProjectUpdateActions(
       try {
         // Why: the caller names the host whose project row it edits; focus never picks it.
         const target = getProjectSetupRuntimeTarget(hostId)
+        if (target.kind === 'environment') {
+          await checkWorkspaceConfigSupport(target, updates.config, updates.members)
+        }
         const outboundUpdates =
           target.kind !== 'local' && updates.members
             ? { ...updates, members: translateProjectMembersForEndpoint(target, updates.members) }
@@ -89,8 +125,9 @@ export function createProjectUpdateActions(
           if (siblingHostIds.size > 0) {
             const siblingList = [...siblingHostIds]
             const mirrorResults = await Promise.allSettled(
-              siblingList.map((siblingHostId) => {
+              siblingList.map(async (siblingHostId) => {
                 const siblingTarget = getProjectSetupRuntimeTarget(siblingHostId)
+                await checkWorkspaceConfigSupport(siblingTarget, updates.config)
                 return siblingTarget.kind === 'local'
                   ? window.api.projects.update({ projectId, updates: { config: updates.config } })
                   : callRuntimeRpc(
