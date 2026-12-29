@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { useRouteHandoff } from '../../navigation/route-handoff'
@@ -28,7 +29,11 @@ export function MobileHomeNavigation(props: {
   const { agentsBadge, botsBadge, activityBadge, connectedHosts, onSelect } = props
   const t = useMobileTranslation()
   const router = useRouteHandoff()
-  const order = useHomeTabOrder()
+  const savedOrder = useHomeTabOrder()
+  const order = useMemo(
+    () => (orcaxServices.cloudSharing ? savedOrder : savedOrder.filter((id) => id !== 'artifacts')),
+    [savedOrder]
+  )
   const [moreOpen, setMoreOpen] = useState(false)
   const afterMore = useRef<{
     id: 'tasks' | 'settings' | 'artifacts'
@@ -37,9 +42,9 @@ export function MobileHomeNavigation(props: {
   } | null>(null)
   const openTasks = useOpenMobileTasks()
   const tasksPicker = useConnectedHostPicker(connectedHosts)
-  const artifactsInBar = order.indexOf('artifacts') < HOME_BAR_SLOTS
+  const artifactsInBar = orcaxServices.cloudSharing && order.indexOf('artifacts') < HOME_BAR_SLOTS
   const navigationRequest = useRef(0)
-  const artifacts = useArtifactHosts(connectedHosts, moreOpen)
+  const artifacts = useArtifactHosts(orcaxServices.cloudSharing ? connectedHosts : [], moreOpen)
   const currentOffer = useRef(artifacts.offer)
   useLayoutEffect(() => {
     currentOffer.current = artifacts.offer

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { app } from 'electron'
 import { keepServerSharedBotHosts } from '../../bots/shared-with-me/server-shared-bot-hosts'
 import { join } from 'node:path'
@@ -63,6 +64,9 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
         )),
     keyStagingDir: join(userDataPath, 'google-setup-keys')
   })
+  if (!orcaxServices.cloudSharing) {
+    return
+  }
   if (serve) {
     const shared = keepServerSharedBotHosts(
       userDataPath,
@@ -126,6 +130,9 @@ function connectWhenProxyReady(): void {
 
 // Registered with the relay; like it, the first request waits for the persisted proxy.
 export function connectMainProcessConnectorCloud(): void {
+  if (!orcaxServices.hostedConnectors) {
+    return
+  }
   connectAsked = true
   connectWhenProxyReady()
 }

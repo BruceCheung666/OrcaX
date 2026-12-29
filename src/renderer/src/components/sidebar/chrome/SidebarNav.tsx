@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { UnifiedNewButton } from './UnifiedNewButton'
 import React from 'react'
 import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
@@ -42,7 +43,7 @@ export function shouldShowAutomationsButton(
 export function shouldShowArtifactsButton(
   settings: Partial<Pick<GlobalSettings, 'showArtifactsButton'>> | null | undefined
 ): boolean {
-  return settings?.showArtifactsButton === true
+  return orcaxServices.cloudSharing && settings?.showArtifactsButton === true
 }
 
 export function shouldShowSkillsButton(

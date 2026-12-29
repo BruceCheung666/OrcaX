@@ -3064,7 +3064,8 @@
       "cannotReach": "Не удаётся подключиться к {{host}}",
       "cannotReachTailscale": "Не удаётся подключиться к {{host}} — проверьте Tailscale",
       "invalidEndpoint": "недопустимая конечная точка"
-    }
+    },
+    "localOnly": "OrcaX хранит диагностические данные только на этом устройстве."
   },
   "dictation": {
     "setup": {
@@ -8991,7 +8992,7 @@
       "hostOffline": "Компьютер {{bot}} не в сети",
       "errors": {
         "notFound": "Этот вебхук удалён.",
-        "unavailable": "Вебхуки сейчас недоступны."
+        "unavailable": "Эта версия OrcaX не поддерживает вебхуки."
       },
       "calls": {
         "run": "запуск №{{number}}",

@@ -1,3 +1,5 @@
+import { LocalCrashReportDialog } from './LocalCrashReportDialog'
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { CopyActionButton } from '@/components/clipboard/CopyActionButton'
@@ -44,7 +46,15 @@ type CrashReportDialogSurfaceProps = {
   onReportChange: (report: CrashReportRecord | null) => void
 }
 
-export function CrashReportDialogSurface({
+export function CrashReportDialogSurface(props: CrashReportDialogSurfaceProps): React.JSX.Element {
+  return orcaxServices.diagnosticUploads ? (
+    <HostedCrashReportDialog {...props} />
+  ) : (
+    <LocalCrashReportDialog {...props} />
+  )
+}
+
+function HostedCrashReportDialog({
   open,
   report,
   loading,

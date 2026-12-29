@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Each host account's GitHub link and installs as Orca Cloud reports them, read on demand and shared
 // by every GitHub surface for that host (createConnectorHostState).
 import {
@@ -27,6 +28,9 @@ export type GitHubWait = ConnectorWait
 export type AwaitGitHubOptions = AwaitConnectorOptions
 
 async function askGitHub(hostId: ExecutionHostId): Promise<BotGitHubView> {
+  if (!orcaxServices.hostedConnectors) {
+    return { status: 'off' }
+  }
   try {
     const result = await botGitHubCalls(hostId).state()
     return result.ok

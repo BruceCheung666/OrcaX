@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-analytics.test-fixture'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { gunzipSync } from 'node:zlib'
 import { getDefaultSettings } from '../../shared/orca-profiles/constants'

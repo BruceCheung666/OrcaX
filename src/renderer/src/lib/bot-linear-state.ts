@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Each host account's Linear links as Orca Cloud reports them, read on demand and shared by every
 // Linear surface for that host (createConnectorHostState).
 import {
@@ -20,6 +21,9 @@ export type BotLinearView =
   | { status: 'failed'; error: string }
 
 async function askLinear(hostId: ExecutionHostId): Promise<BotLinearView> {
+  if (!orcaxServices.hostedConnectors) {
+    return { status: 'off' }
+  }
   try {
     const result = await botLinearCalls(hostId).state()
     return result.ok

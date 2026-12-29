@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 // Settings' View original, for an agent made from a copy link: whose copy it is and when, and the original it was
 // made from, read-only while the link still serves it. The desktop's BotSharedFromLine.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -48,7 +49,7 @@ export function useBotSharedFromSettings(
   const sharingOffered = useMobileTeamSharingOffered(
     settings.routeBot.hostKey ? pairedHostIdOfBotsKey(settings.routeBot.hostKey) : undefined
   )
-  const from = settings.routeBot.bot.sharedFrom
+  const from = orcaxServices.cloudSharing ? settings.routeBot.bot.sharedFrom : null
   if (!from) {
     return { rows: [], page: null }
   }

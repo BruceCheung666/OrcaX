@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Whether a computer's Orca account has Microsoft Teams, asked once for all of its bots, and then each
 // bot's companies as Orca Cloud reports them. `off`: it doesn't, so no surface asks more or offers it.
 import { useEffect, useSyncExternalStore } from 'react'
@@ -97,6 +98,9 @@ export async function askOfTeams<T>(
 const offer = createConnectorHostState<TeamsOffer>({
   loading: { status: 'loading' },
   ask: async (hostId): Promise<TeamsOffer> => {
+    if (!orcaxServices.hostedConnectors) {
+      return REFUSED
+    }
     const result = await askOfTeams(
       hostId,
       () => botTeamsCalls(hostId).offered(),
@@ -134,6 +138,9 @@ export const readTeamsOffer = (hostId: ExecutionHostId): Promise<TeamsOffer> =>
   offer.readOnShow(hostId)
 
 async function askTeams({ hostId, id }: BotRef): Promise<BotTeamsView> {
+  if (!orcaxServices.hostedConnectors) {
+    return OFF
+  }
   const known = offer.read(hostId)
   const offered = known.status === 'on' ? known : await offer.readOnShow(hostId)
   if (offered.status === 'off' || offered.status === 'failed') {

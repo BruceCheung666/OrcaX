@@ -1,3 +1,5 @@
+import { useClipboardWriter } from '../../platform/clipboard/clipboard'
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Platform, Pressable, ScrollView, Text, View } from 'react-native'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
@@ -29,6 +31,7 @@ import {
 
 /** Asks once about each saved crash, as the desktop's crash dialog does; nothing is sent without the tap. */
 export function MobileCrashReportPrompt() {
+  const clipboard = useClipboardWriter()
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -165,12 +168,17 @@ export function MobileCrashReportPrompt() {
               }
             />
             <SettingsNote>
-              {contained
+              {!orcaxServices.diagnosticUploads
                 ? t(
-                    'crashReport.uiErrorDescription',
-                    'Send a privacy-safe diagnostic report to help us understand the failed UI surface.'
+                    'crashReport.localReview',
+                    'Review the report before copying it. It stays on this device.'
                   )
-                : t('crashReport.closedSummary', 'Send a privacy-safe report so we can fix it.')}
+                : contained
+                  ? t(
+                      'crashReport.uiErrorDescription',
+                      'Send a privacy-safe diagnostic report to help us understand the failed UI surface.'
+                    )
+                  : t('crashReport.closedSummary', 'Send a privacy-safe report so we can fix it.')}
             </SettingsNote>
             <MessageBox
               value={notes}
@@ -217,12 +225,32 @@ export function MobileCrashReportPrompt() {
             {/* The two answers at the foot, as the desktop's dialog has them; a header has no room for the words. */}
             <View style={styles.foot}>
               <SheetPrimaryButton
-                label={t('crashReport.sendReport', 'Send report')}
-                onPress={send}
+                label={
+                  orcaxServices.diagnosticUploads
+                    ? t('crashReport.sendReport', 'Send report')
+                    : t('diagnostics.connectionDiagnosticsView.copyReport', 'Copy report')
+                }
+                onPress={
+                  orcaxServices.diagnosticUploads
+                    ? send
+                    : () => {
+                        void clipboard.writeText(formatMobileCrashReportText(report, notes)).then(
+                          () => toast.showToast(t('crashReport.localCopied', 'Report copied')),
+                          () =>
+                            toast.showToast(
+                              t('crashReport.localCopyError', 'Could not copy report')
+                            )
+                        )
+                      }
+                }
                 busy={sending}
               />
               <SheetSecondaryButton
-                label={t('crashReport.dontSend', 'Don’t send')}
+                label={
+                  orcaxServices.diagnosticUploads
+                    ? t('crashReport.dontSend', 'Don’t send')
+                    : t('common.close', 'Close')
+                }
                 onPress={dontSend}
                 disabled={sending}
               />

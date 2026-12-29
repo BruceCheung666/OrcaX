@@ -1,12 +1,20 @@
+import { open } from 'node:fs/promises'
+import {
+  cleanupLocalTransferPath,
+  createSiblingTransferPath,
+  inspectDownloadDestination,
+  promoteDownloadedFile
+} from './filesystem/downloads/filesystem-download-promotion'
 // Main owns redacted payloads and upload endpoints; validate renderer requests and enforce consent here.
 
-import { app, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { arch as osArch, platform as osPlatform, release as osRelease, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   collectDiagnosticBundle,
+  currentObservabilityConsent,
   deleteDiagnosticBundle,
   getDiagnosticsStatus,
   uploadDiagnosticBundle,
@@ -212,6 +220,53 @@ async function confirmBundleUpload(bundle: CollectedBundle): Promise<boolean> {
 export function registerDiagnosticsHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle('diagnostics:getStatus', (): DiagnosticsStatus => {
     return getDiagnosticsStatus()
+  })
+
+  ipc.handle('diagnostics:exportBundle', async (event): Promise<boolean> => {
+    if (!currentObservabilityConsent().localFileEnabled) {
+      throw new Error('Local diagnostics are disabled')
+    }
+    const parent = BrowserWindow.fromWebContents(event.sender)
+    const options = {
+      defaultPath: `orcax-diagnostics-${new Date().toISOString().replace(/[:.]/g, '-')}.ndjson`,
+      filters: [{ name: 'NDJSON', extensions: ['ndjson'] }]
+    }
+    const { canceled, filePath } = parent
+      ? await dialog.showSaveDialog(parent, options)
+      : await dialog.showSaveDialog(options)
+    if (
+      canceled ||
+      !filePath ||
+      event.sender.isDestroyed() ||
+      !currentObservabilityConsent().localFileEnabled
+    ) {
+      return false
+    }
+
+    // The renderer supplies neither the destination nor the contents of the export.
+    const version = await inspectDownloadDestination(filePath)
+    const { payload } = await collectDiagnosticBundle({
+      appVersion: app.getVersion(),
+      platform: osPlatform(),
+      arch: osArch(),
+      osRelease: osRelease(),
+      orcaChannel: resolveDiagnosticOrcaChannel(),
+      lookbackMinutes: 30
+    })
+    const staging = createSiblingTransferPath(filePath, 'ndjson')
+    const file = await open(staging, 'wx', 0o600)
+    try {
+      try {
+        await file.writeFile(payload, 'utf8')
+      } finally {
+        await file.close()
+      }
+      await promoteDownloadedFile(staging, filePath, version)
+      return true
+    } catch (error) {
+      await cleanupLocalTransferPath(staging)
+      throw error
+    }
   })
 
   ipc.handle(

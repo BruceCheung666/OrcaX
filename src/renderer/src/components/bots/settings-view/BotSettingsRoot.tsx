@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // The settings view's root: the bot's card, then Agent, how it works, Schedule, Soul and memory, Access and Notifications, then Delete.
 import { useContext, useState } from 'react'
 import {
@@ -320,27 +321,29 @@ export function BotSettingsRoot({
                 className="text-sm font-semibold leading-5"
               />
             </fieldset>
-            <BotSharedFromLine bot={bot} />
+            {orcaxServices.cloudSharing ? <BotSharedFromLine bot={bot} /> : null}
           </div>
           <div data-slot="bot-settings-actions" className="flex shrink-0 items-center gap-0.5">
-            <Tooltip>
-              {/* The span keeps the tooltip on hover while the button is off (its host is offline). */}
-              <TooltipTrigger asChild>
-                <span className="inline-flex">
-                  <Button
-                    variant="muted-field-icon"
-                    size="icon-sm"
-                    className="size-7"
-                    aria-label={shareLabel}
-                    disabled={controlsOff}
-                    onClick={() => (sharingOffered ? open('sharing') : setSharingCopy(true))}
-                  >
-                    <Share2 className="size-3.5" />
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">{shareLabel}</TooltipContent>
-            </Tooltip>
+            {orcaxServices.cloudSharing ? (
+              <Tooltip>
+                {/* The span keeps the tooltip on hover while the button is off (its host is offline). */}
+                <TooltipTrigger asChild>
+                  <span className="inline-flex">
+                    <Button
+                      variant="muted-field-icon"
+                      size="icon-sm"
+                      className="size-7"
+                      aria-label={shareLabel}
+                      disabled={controlsOff}
+                      onClick={() => (sharingOffered ? open('sharing') : setSharingCopy(true))}
+                    >
+                      <Share2 className="size-3.5" />
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{shareLabel}</TooltipContent>
+              </Tooltip>
+            ) : null}
           </div>
         </div>
       </div>
@@ -388,7 +391,7 @@ export function BotSettingsRoot({
       {tidyUpSupported(bot.agent) ? <ScheduleGroup bot={bot} update={update} open={open} /> : null}
       {home ? <SoulAndMemoryGroup home={home} open={open} /> : null}
       <AccessGroup bot={bot} open={open} />
-      <BotSharingGroup bot={bot} open={open} />
+      {orcaxServices.cloudSharing ? <BotSharingGroup bot={bot} open={open} /> : null}
       <NotificationsGroup bot={bot} update={update} />
       <div>
         <Button

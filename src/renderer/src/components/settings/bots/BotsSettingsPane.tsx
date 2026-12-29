@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { toast } from 'sonner'
 import { errorMessage } from '#shared/errors/error-message'
@@ -80,10 +81,17 @@ export function BotsSettingsPane({
         {enabled ? (
           <SettingsSwitchRow
             label={t('settings.bots.queueFollowUps', 'Queue follow-ups while a bot works')}
-            description={t(
-              'settings.bots.queueFollowUpsDescription',
-              'Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.'
-            )}
+            description={
+              orcaxServices.hostedConnectors
+                ? t(
+                    'settings.bots.queueFollowUpsDescription',
+                    'Wait until the bot finishes. When off, it reads follow-ups at its next step. Slack is unaffected.'
+                  )
+                : t(
+                    'settings.bots.localQueueFollowUpsDescription',
+                    'Wait until the bot finishes. When off, it reads follow-ups at its next step.'
+                  )
+            }
             checked={botQueueFollowUps(settings)}
             onChange={() =>
               updateSettings({ botFollowUps: botQueueFollowUps(settings) ? 'steer' : 'queue' })

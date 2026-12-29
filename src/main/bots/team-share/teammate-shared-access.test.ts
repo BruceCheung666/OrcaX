@@ -1,4 +1,5 @@
 // One file so these suites load the runtime once instead of once each.
+import '#shared/app-lifecycle/identity/upstream-sharing.test-fixture'
 import { afterEach, expect, it, vi, describe } from 'vitest'
 import { z } from 'zod'
 import { rig, settleTeammateRig, TEAMMATE, OTHER, SCOPE } from './teammate-tabs.test-support'

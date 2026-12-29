@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-analytics.test-fixture'
 import { EventEmitter } from 'node:events'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { platform, tmpdir } from 'node:os'

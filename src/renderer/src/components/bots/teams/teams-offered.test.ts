@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 // Microsoft Teams is switched on account by account: everyone else must see nothing of it.
+import '#shared/app-lifecycle/identity/upstream-connectors.test-fixture'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Bot } from '#shared/bot-types'

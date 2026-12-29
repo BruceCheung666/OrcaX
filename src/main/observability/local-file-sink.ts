@@ -138,14 +138,12 @@ export function getRotatedFamilySize(
   return total
 }
 
-/** Newest to oldest. */
+/** Candidate paths, newest to oldest. The async reader skips missing rotations. */
 export function listRotatedFiles(filePath: string, maxFiles: number = DEFAULT_MAX_FILES): string[] {
   const out: string[] = []
   for (let i = 0; i < maxFiles; i++) {
     const path = i === 0 ? filePath : `${filePath}.${i}`
-    if (existsSync(path)) {
-      out.push(path)
-    }
+    out.push(path)
   }
   return out
 }

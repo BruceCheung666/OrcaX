@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Centralize runtime consent precedence. Environment/CI overrides never mutate persisted preference, so removing them restores user intent.
 
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
@@ -61,6 +62,7 @@ export function resolveTelemetryDisableEnv(): ConsentState | null {
 
 function resolveEnvOverride(): ConsentState | null {
   if (
+    !orcaxServices.usageAnalytics ||
     getActiveManagedPolicy()?.disableTelemetry === true ||
     getActiveTeamCapabilities()?.teamPolicy?.disableTelemetry === true
   ) {

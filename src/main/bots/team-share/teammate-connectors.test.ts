@@ -1,5 +1,6 @@
 // A teammate's Connectors tab lists what the owner's lists: the rows come from the agent as
 // `bots.list` gives it and from its tools and Composio sign-ins, each read through the real dispatcher.
+import '#shared/app-lifecycle/identity/upstream-sharing.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

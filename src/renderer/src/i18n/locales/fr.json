@@ -2151,6 +2151,7 @@
       "noLarkBots": "Aucun bot sur Feishu / Lark pour le moment",
       "queueFollowUps": "Mettre les messages en attente pendant le travail du bot",
       "queueFollowUpsDescription": "Les messages suivants restent en file d’attente jusqu’à ce que le bot ait terminé. Si cette option est désactivée, le bot les lit à sa prochaine étape. Slack n’est pas concerné.",
+      "localQueueFollowUpsDescription": "Les messages suivants restent en file d’attente jusqu’à ce que le bot ait terminé. Si cette option est désactivée, le bot les lit à sa prochaine étape.",
       "askAgentSwitch": "Demander avant de changer l’agent d’un bot",
       "askAgentSwitchDescription": "Changer d’agent dans Home Chat modifie aussi l’agent par défaut du bot."
     },
@@ -27573,8 +27574,8 @@
       "alwaysOnLead": "Toujours actif.",
       "alwaysOn": "Se met au travail pendant votre absence.",
       "teamLead": "Fait partie de l’équipe.",
-      "askIn": "Tout le monde peut lui faire une demande dans",
-      "askInPlaces": "Slack, GitHub ou Linear",
+      "askIn": "Envoyez vos demandes via",
+      "askInPlaces": "Telegram ou Feishu / Lark",
       "learnsLead": "Apprend au fur et à mesure.",
       "learns": "Retient ce que vous lui apprenez.",
       "agents": "Travaille avec les agents que vous utilisez",
@@ -31795,8 +31796,8 @@
     },
     "wontFire": "Exécution impossible. Accès requis : {{connectors}}",
     "eventsWontFire": "Exécution planifiée uniquement. Accès requis : {{connectors}}",
-    "webhooksOff": "Ne s'exécutera pas : Orca Cloud ne prend pas encore en charge les webhooks",
-    "webhooksOffScheduled": "S'exécute uniquement selon sa planification : Orca Cloud ne prend pas encore en charge les webhooks",
+    "webhooksOff": "Les événements hébergés sont indisponibles.",
+    "webhooksOffScheduled": "Exécution selon le calendrier uniquement. Les événements hébergés sont indisponibles.",
     "openConnectors": "Ouvrir les connecteurs",
     "hostUnreachable": "Impossible de joindre {{host}}. Réessayez une fois la connexion rétablie.",
     "once": "Une fois",
@@ -32374,6 +32375,7 @@
       "finishInBrowser": "Terminez dans votre navigateur",
       "tab": "Connecteurs",
       "emptyNote": "Joignez {{name}} dans Slack, GitHub et Linear. Connectez Google et les autres applications qu’il peut utiliser.",
+      "localEmptyNote": "Connectez {{name}} aux services de messagerie et aux autres applications disponibles sur cet ordinateur.",
       "add": "Ajouter",
       "needYou_one": "{{count}} à traiter",
       "needYou_other": "{{count}} à traiter",
@@ -36178,12 +36180,12 @@
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "Collez l’App Secret",
-        "storageNote": "Stocké sur {{host}}. Jamais envoyé à Orca Cloud. Après la connexion, Orca affiche les étapes restantes dans la console.",
+        "storageNote": "Stocké sur {{host}}. Après la connexion, OrcaX affiche les étapes restantes dans la console.",
         "connect": "Connecter",
         "copyPairingCode": "Copier le message d’appairage",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Envoyez ce message en message privé à {{name}} dans {{service}} afin qu’Orca sache que vous êtes propriétaire de l’application.",
-        "updateStorageNote": "Stocké sur {{host}}. Jamais envoyé à Orca Cloud.",
+        "updateStorageNote": "Stocké sur {{host}}.",
         "saveAndReconnect": "Enregistrer et reconnecter",
         "updateSecretTail": "→ <strong>Credentials & Basic Info</strong>, puis collez le nouvel <strong>App Secret</strong> ci-dessous. Pour utiliser une autre application, supprimez ce connecteur et configurez-le à nouveau."
       },
@@ -36282,7 +36284,7 @@
     "toolOauth": {
       "callback": {
         "denied": "L'accès n'a pas été autorisé. Vous pouvez fermer cet onglet.",
-        "expired": "Cette connexion a expiré. Recommencez dans Orca."
+        "expired": "Cette connexion a expiré. Recommencez dans OrcaX."
       }
     },
     "workIntro": {
@@ -36410,7 +36412,7 @@
       "title": "Passer {{name}} à {{agent}} ?",
       "titleWithModel": "Passer {{name}} à {{agent}} · {{model}} ?",
       "action": "Passer à {{agent}}",
-      "body": "Le Home Chat, les nouveaux chats et les automatisations utiliseront {{agent}}. Les groupes changent aussi. Les autres chats et fils Slack ne changeront pas."
+      "body": "Ce chat, les nouveaux chats et les automatisations utiliseront {{agent}}. Les autres chats ne changeront pas."
     },
     "followUpsChangeNotice": {
       "title": "Nouveau : les bots lisent les messages suivants plus tôt",

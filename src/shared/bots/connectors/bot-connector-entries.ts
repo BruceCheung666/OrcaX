@@ -1,3 +1,4 @@
+import { orcaXConnectorAvailable } from '../../app-lifecycle/identity/orcax-services'
 import { slackRows } from './bot-slack-setup-teams'
 import type { IMessageCard } from '../../connector-imessage-contract'
 // A bot's connectors as one list: each Slack workspace, Linear workspace and GitHub org it is in,
@@ -189,6 +190,9 @@ export function botConnectorEntries<Connection extends ComposioSignIn, Tool exte
     entry: UntitledEntry<Connection, Tool>,
     title: Omit<BotConnectorTitleParts, 'key'>
   ) => {
+    if (!orcaXConnectorAvailable(entry.kind)) {
+      return
+    }
     entries.push(entry)
     parts.push({ key: entry.key, ...title })
   }

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import os from 'node:os'
 import { app } from 'electron'
 import type { CrashReportDiagnosticBundle } from '#shared/crash-reporting/crash-reporting-diagnostic-bundle'
@@ -45,6 +46,9 @@ export async function submitCrashReport(
   store: CrashReportStore,
   args: CrashReportSubmitArgs
 ): Promise<CrashReportSubmitResult> {
+  if (!orcaxServices.diagnosticUploads) {
+    throw new Error('OrcaX keeps diagnostics on this device')
+  }
   // Keep feedback.ts out of the boot module graph; crash submission is the only eager importer.
   const { submitFeedback } = await import('../feedback/feedback')
   const report = await getRequestedCrashReport(store, args)

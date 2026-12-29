@@ -2910,7 +2910,8 @@
       "invalidEndpoint": "無效的端點",
       "cannotReachTailscale": "無法連線至 {{host}}。請檢查 Tailscale。",
       "cannotReach": "無法連線至 {{host}}"
-    }
+    },
+    "localOnly": "OrcaX 只會在此裝置上保留診斷資料。"
   },
   "dictation": {
     "setup": {
@@ -8893,7 +8894,7 @@
       "hostOffline": "{{bot}} 的電腦已離線",
       "errors": {
         "notFound": "此 Webhook 已刪除。",
-        "unavailable": "Webhook 目前無法使用。"
+        "unavailable": "目前的 OrcaX 版本不支援 Webhook。"
       },
       "calls": {
         "run": "第 {{number}} 次執行",

@@ -1,3 +1,5 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
+import { TelegramIcon } from '@/components/icons/TelegramIcon'
 import { memo, type JSX } from 'react'
 import { Bookmark, Check, UserRound } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -64,7 +66,7 @@ export const BotsTipSlackVisual = memo(function BotsTipSlackVisual({
     <div className="relative flex h-full flex-col items-center justify-center overflow-hidden p-6">
       <div className="bt-slack">
         <div className="bt-slack-head">
-          <SlackIcon />
+          {orcaxServices.hostedConnectors ? <SlackIcon /> : <TelegramIcon />}
           {t('featureTips.botsTeammate.slackThread', 'Thread')}
           <small>{t('featureTips.botsTeammate.slackChannel', '# mobile')}</small>
         </div>

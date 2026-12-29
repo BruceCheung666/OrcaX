@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // The one notice above a server bot's connectors: why Slack, Linear and GitHub aren't reaching it
 // and how to fix that from here. A bot on this computer keeps its own sign-in notice.
 import React from 'react'
@@ -230,7 +231,7 @@ export function useServerNoticeState(
     own,
     settled
   })
-  return { state, account, connector }
+  return { state: orcaxServices.accounts ? state : null, account, connector }
 }
 
 /**

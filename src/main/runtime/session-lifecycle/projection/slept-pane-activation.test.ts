@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-analytics.test-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   AgentProviderSessionMetadata,

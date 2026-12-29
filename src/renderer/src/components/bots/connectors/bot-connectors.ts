@@ -1,3 +1,4 @@
+import { orcaXConnectorAvailable } from '#shared/app-lifecycle/identity/orcax-services'
 import { useTranslate } from '@/i18n/use-translate'
 import { botHostHas, useBotHostHas } from '@/lib/bot-host-status'
 import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
@@ -62,7 +63,7 @@ export type BotConnector = {
 }
 
 /** Where people can reach a bot, in the order every connector list shows them. */
-export const BOT_CONNECTORS: readonly BotConnector[] = [
+const ALL_BOT_CONNECTORS: readonly BotConnector[] = [
   { id: 'slack', label: 'Slack', Icon: SlackIcon, available: true, add: 'link' },
   { id: 'teams', label: 'Microsoft Teams', Icon: TeamsIcon, available: true, add: 'link' },
   { id: 'discord', label: 'Discord', Icon: DiscordIcon, available: true, add: 'link' },
@@ -98,6 +99,10 @@ export const BOT_CONNECTORS: readonly BotConnector[] = [
   }
 ]
 
+export const BOT_CONNECTORS: readonly BotConnector[] = ALL_BOT_CONNECTORS.filter((connector) =>
+  orcaXConnectorAvailable(connector.id)
+)
+
 /** The connectors that link an account, for lists of linked accounts across bots. */
 export const ACCOUNT_CONNECTORS = BOT_CONNECTORS.filter((connector) => connector.add === 'link')
 
@@ -128,6 +133,7 @@ export function useBotConnectorAvailable(
     lark: teammate ? lark.status === 'ready' : localConnectorAvailable(lark)
   }
   return (connector) =>
+    orcaXConnectorAvailable(connector.id) &&
     connector.available &&
     connector.add === 'link' &&
     (connector.id === 'linear' ||
@@ -218,7 +224,7 @@ export function useBotConnectorState(bot: Bot): {
     ),
     available: (connector) =>
       connector.id === 'webhooks'
-        ? webhooks !== null
+        ? orcaXConnectorAvailable('webhooks') && webhooks !== null
         : accountAvailable(connector) && (setUpHere || connector.id === 'google'),
     added: (connector) =>
       connector.id === 'webhooks'

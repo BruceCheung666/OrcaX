@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import type { IpcMainInvokeEvent } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
@@ -35,6 +36,9 @@ export function handleMainWindowSkillIpc<Args extends unknown[], Result>(
   ipc.handle(channel, (event, ...args) => {
     if (!isTrustedSender(event.sender)) {
       throw new Error('Unauthorized skill IPC sender')
+    }
+    if (!orcaxServices.cloudSharing && /^skills:.*Share/.test(channel)) {
+      throw new Error('Hosted skill sharing is disabled in OrcaX')
     }
     return listener(event, ...(args as Args))
   })

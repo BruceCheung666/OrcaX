@@ -1,3 +1,4 @@
+import { orcaXConnectorAvailable } from '#shared/app-lifecycle/identity/orcax-services'
 // What "Add to <bot>" lists: each app once, under the route that reaches it directly (Orca's own
 // connector, later an official server), in its natural category; Composio's apps in a section of
 // their own. A new MCP app is one BOT_MCP_APPS entry and its logo in BotAppBrandLogo.
@@ -57,7 +58,7 @@ export type BotDirectApp = { category: BotAppCategory; composio?: readonly strin
     }
 )
 
-export const DIRECT_APPS: readonly BotDirectApp[] = [
+const directApps: readonly BotDirectApp[] = [
   { route: 'connector', connector: 'github', category: 'coding', composio: ['github'] },
   { route: 'connector', connector: 'slack', category: 'chat', composio: ['slack'] },
   { route: 'connector', connector: 'teams', category: 'chat' },
@@ -83,6 +84,10 @@ export const DIRECT_APPS: readonly BotDirectApp[] = [
 ]
 
 /** A row's one line: what the app does for the bot, before it is added. */
+export const DIRECT_APPS = directApps.filter(
+  (app) => app.route !== 'connector' || orcaXConnectorAvailable(app.connector)
+)
+
 export function directAppLine(app: BotDirectApp): string {
   if (app.route === 'mcp') {
     return botMcpAppLine(app, translate)

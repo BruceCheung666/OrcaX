@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Hook state read from the execution host while shown and Orca is visible; after an owner action, or
 // the host's botsChanged (a call's run started or ended), every reader reads again.
 import { useCallback, useSyncExternalStore } from 'react'
@@ -31,6 +32,8 @@ export type WebhookRead<T> =
   | { status: 'failed'; error: WebhookErrorCode }
 
 const LOADING: WebhookRead<never> = { status: 'loading' }
+const UNAVAILABLE_CODE: WebhookErrorCode = 'webhooks_unavailable'
+const UNAVAILABLE: WebhookRead<never> = { status: 'failed', error: UNAVAILABLE_CODE }
 
 // One read per key, shared by every card and row showing it, polled only while Orca is visible.
 type Entry<T> = {
@@ -90,6 +93,9 @@ function hostReads<T>(
   }
 
   function subscribe(key: string, load: () => Promise<T>, listener: () => void): () => void {
+    if (!orcaxServices.hostedConnectors) {
+      return () => {}
+    }
     let entry = entries.get(key)
     if (!entry) {
       const created: Entry<T> = {
@@ -143,7 +149,7 @@ function hostReads<T>(
     return useSyncExternalStore(
       // oxlint-disable-next-line react-hooks/exhaustive-deps -- SAFETY: the key names everything `read` reads, so a new key alone resubscribes.
       useCallback((listener: () => void) => subscribe(key, read, listener), [key]),
-      () => entries.get(key)?.read ?? LOADING
+      () => (orcaxServices.hostedConnectors ? (entries.get(key)?.read ?? LOADING) : UNAVAILABLE)
     )
   }
 }

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { requireLoadedBotSubsystems } from '../runtime/construction/bot-subsystems-slot'
 import type { ServerSharedBotHosts } from '../bots/shared-with-me/server-shared-bot-hosts'
@@ -36,7 +37,9 @@ export function installOrcadConnector(
         await runtime.parts.bots.records.slackIcons.shownRecords.finalSave()
       })
       runtime.parts.bots.getConnectorCloud()?.connect()
-      sharedHosts?.start(runtime, () => stopping)
+      if (orcaxServices.cloudSharing) {
+        sharedHosts?.start(runtime, () => stopping)
+      }
     }
   }
 }

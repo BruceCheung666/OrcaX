@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import { join } from 'node:path'
 import { app } from 'electron'
 import { resolveObservabilityConsent } from '../../observability/index'
@@ -15,6 +16,9 @@ import { isMainProcessCloudFenced } from './cloud-lifecycle'
  * reach it without a direct path. Register before proxy readiness; the install waits for it.
  */
 export function startMainProcessRelayService(runtimeRpc: OrcaRuntimeRpcServer): void {
+  if (!orcaxServices.publicRelay) {
+    return
+  }
   if (isMainProcessCloudFenced()) {
     return
   }

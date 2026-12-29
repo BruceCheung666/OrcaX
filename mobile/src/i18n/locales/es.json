@@ -3060,7 +3060,8 @@
       "cannotReach": "No se puede conectar con {{host}}",
       "cannotReachTailscale": "No se puede conectar con {{host}}: comprueba Tailscale",
       "invalidEndpoint": "punto de conexión no válido"
-    }
+    },
+    "localOnly": "OrcaX conserva los datos de diagnóstico solo en este dispositivo."
   },
   "dictation": {
     "setup": {
@@ -9073,7 +9074,7 @@
       "hostOffline": "El equipo de {{bot}} está sin conexión",
       "errors": {
         "notFound": "Este webhook se eliminó.",
-        "unavailable": "Los webhooks no están disponibles ahora mismo."
+        "unavailable": "Esta versión de OrcaX no admite webhooks."
       },
       "calls": {
         "run": "ejecución n.º {{number}}",

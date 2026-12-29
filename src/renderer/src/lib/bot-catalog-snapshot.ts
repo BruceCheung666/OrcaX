@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Each listed host's last bot list, held apart from bot-catalog so store code can read it without importing the store.
 import { askSet, publishAttention } from './bot-catalog-attention'
 import type { Bot } from '../../../shared/bot-types'
@@ -324,7 +325,7 @@ export function readBotThreadReplies(hostId: ExecutionHostId): boolean {
 }
 
 export function readConnectorNeedsSignIn(hostId: ExecutionHostId): boolean {
-  return entryOf(hostId)?.connectorNeedsSignIn ?? false
+  return orcaxServices.hostedConnectors && (entryOf(hostId)?.connectorNeedsSignIn ?? false)
 }
 
 export function readBotHostConnectorStatus(
@@ -358,7 +359,7 @@ export function readBotWorkIntros(): ReadonlyMap<ExecutionHostId, BotWorkIntro> 
 }
 
 export function readBotWebhooks(hostId: ExecutionHostId): boolean | undefined {
-  return entryOf(hostId)?.webhooks
+  return orcaxServices.hostedConnectors ? entryOf(hostId)?.webhooks : false
 }
 
 /** The bot's waits still waiting, soonest deadline first. */

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 import React from 'react'
 import { Download, FolderPlus, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
 import { BotFaceIcon } from '@/components/icons/BotFaceIcon'
@@ -102,10 +103,12 @@ export function BotSidebarNewMenu({
           <LayoutTemplate />
           {t('bots.templates.browse', 'Browse templates')}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => openBotShareLink(null)}>
-          <Link2 />
-          {t('bots.share.receive.fromLinkMenu', 'From a link…')}
-        </DropdownMenuItem>
+        {orcaxServices.cloudSharing ? (
+          <DropdownMenuItem onSelect={() => openBotShareLink(null)}>
+            <Link2 />
+            {t('bots.share.receive.fromLinkMenu', 'From a link…')}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem onSelect={onImport}>
           <Download />
           {t('bots.import.menu', 'Import from another app…')}

@@ -1,6 +1,7 @@
 // A team Member uses a shared agent and cannot change it or reach the owner's computer, through the
 // host's real sockets, dispatcher, runtime and stores. What this catches is somebody getting access
 // their team took away.
+import '#shared/app-lifecycle/identity/upstream-sharing.test-fixture'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-accounts.test-fixture'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { OrcaCloudCapabilities } from '../../../shared/orca-profiles/orca-cloud-capabilities'
 import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'

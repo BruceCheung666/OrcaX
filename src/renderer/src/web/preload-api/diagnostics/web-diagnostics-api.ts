@@ -24,6 +24,7 @@ export function createWebDiagnosticsApi(): Partial<PreloadApi> {
       readHeapStatistics: () => null
     },
     diagnostics: {
+      exportBundle: async () => false,
       getStatus: () =>
         Promise.resolve({
           localFileEnabled: false,

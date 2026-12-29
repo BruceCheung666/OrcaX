@@ -1,3 +1,4 @@
+import '#shared/app-lifecycle/identity/upstream-analytics.test-fixture'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearHostQuitPending } from '../../../host/host-shutdown-state'
 import { Store } from '../../../persistence/loading-store/store'

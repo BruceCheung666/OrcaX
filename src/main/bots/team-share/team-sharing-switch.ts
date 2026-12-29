@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Whether this account shares agents with teammates: Orca Cloud's per-account switch, read from the
 // signed-in session (its last saved copy at launch, so nothing pops in late). Off, before sign-in
 // loads, signed out or offline with no saved session: nothing of sharing shows or runs, and what
@@ -12,11 +13,17 @@ import {
 const TEAM_SHARING_TEST_SWITCH = 'ORCA_TEST_TEAM_SHARING'
 
 export function teamSharingOn(): boolean {
+  if (!orcaxServices.cloudSharing) {
+    return false
+  }
   return isActiveCloudFlagOn(ORCA_CLOUD_TEAM_SHARING_FLAG) || teamSharingForcedForRigs()
 }
 
 /** A dev build's forced switch: a rig has no Orca Cloud to answer that it takes shares. */
 export function teamSharingForcedForRigs(): boolean {
+  if (!orcaxServices.cloudSharing) {
+    return false
+  }
   return unshippedTestSwitchOn(TEAM_SHARING_TEST_SWITCH)
 }
 

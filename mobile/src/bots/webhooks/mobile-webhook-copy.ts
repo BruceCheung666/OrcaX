@@ -153,7 +153,10 @@ export function webhookErrorMessage(
         'This webhook was deleted or isn’t shared with you.'
       )
     case 'webhooks_unavailable':
-      return t('bots.webhooks.errors.unavailable', 'Webhooks aren’t available right now.')
+      return t(
+        'bots.webhooks.errors.unavailable',
+        'This version of OrcaX doesn’t support webhooks.'
+      )
     case 'host_offline':
       return webhookHostLine(code, botName, t) ?? ''
     case 'host_needs_update':

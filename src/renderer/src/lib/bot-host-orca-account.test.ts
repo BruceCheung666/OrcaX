@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import '#shared/app-lifecycle/identity/upstream-accounts.test-fixture'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { OrcaAccountServerStatus } from '../../../shared/orca-account-server-sign-in'

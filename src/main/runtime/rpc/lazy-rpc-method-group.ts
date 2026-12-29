@@ -1,3 +1,4 @@
+import { isOrcaXRpcAvailable } from '#shared/app-lifecycle/identity/orcax-services'
 import {
   buildRegistry,
   type RpcAnyMethodDeclaration,
@@ -36,7 +37,11 @@ export class LazyRpcMethodLoader {
     methods: readonly RpcAnyMethodDeclaration[],
     private readonly groups: readonly LazyRpcMethodGroup[]
   ) {
-    this.registry = new Map(buildRegistry(withoutMethodsThisHostDoesNotServe(methods)))
+    this.registry = new Map(
+      buildRegistry(
+        withoutMethodsThisHostDoesNotServe(methods).filter(({ name }) => isOrcaXRpcAvailable(name))
+      )
+    )
   }
 
   /** The registered method after loading its lazy group; null when no group or registry has it. */
@@ -47,6 +52,9 @@ export class LazyRpcMethodLoader {
 
   /** Returns a load promise if an unregistered method belongs to a lazy group, else null. */
   ensureMethodLoaded(methodName: string): Promise<void> | null {
+    if (!isOrcaXRpcAvailable(methodName)) {
+      return null
+    }
     if (this.registry.has(methodName) || this.groups.length === 0) {
       return null
     }
@@ -61,7 +69,11 @@ export class LazyRpcMethodLoader {
     const loading = group
       .load()
       .then((methods) => {
-        const built = buildRegistry(withoutMethodsThisHostDoesNotServe(methods))
+        const built = buildRegistry(
+          withoutMethodsThisHostDoesNotServe(methods).filter(({ name }) =>
+            isOrcaXRpcAvailable(name)
+          )
+        )
         for (const [name, method] of built) {
           if (this.registry.has(name)) {
             throw new Error(`duplicate_rpc_method:${name}`)

@@ -1,3 +1,4 @@
+import { orcaxServices } from '#shared/app-lifecycle/identity/orcax-services'
 // Each host account's Discord links and servers as Orca Cloud reports them, read on demand and
 // shared by every Discord surface for that host (createConnectorHostState).
 import { useEffect, useState } from 'react'
@@ -42,6 +43,9 @@ export function rememberDiscordInstallReturnUrl(authorizeUrl: string): void {
 }
 
 async function askDiscord(hostId: ExecutionHostId): Promise<BotDiscordView> {
+  if (!orcaxServices.hostedConnectors) {
+    return { status: 'off' }
+  }
   try {
     const result = await botDiscordCalls(hostId).state()
     return result.ok

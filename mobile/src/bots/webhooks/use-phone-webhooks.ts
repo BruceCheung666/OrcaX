@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 // A bot's hooks and one hook's recent calls, read from the host the route reaches: again on the route's
 // reads and after each owner change (the open page also asks every 30 s); a failed re-read keeps the last answer.
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -86,7 +87,7 @@ export function usePhoneWebhooks(
   reads: number
 ): { read: PhoneWebhookRead<PhoneWebhook[]>; changed: () => void; version: number } {
   // A read fails at once while the host is down instead of queueing a poll for the reconnect.
-  const reader = client && hostReadClient(client)
+  const reader = orcaxServices.hostedConnectors && client && hostReadClient(client)
   const [version, setVersion] = useState(0)
   const changed = useCallback(() => setVersion((value) => value + 1), [])
   const read = useHostRead(
@@ -105,7 +106,7 @@ export function usePhoneWebhookCalls(
   hookId: string,
   again: number
 ): PhoneWebhookRead<PhoneWebhookCall[]> {
-  const reader = client && hostReadClient(client)
+  const reader = orcaxServices.hostedConnectors && client && hostReadClient(client)
   return useHostRead(
     reader ? hookId : null,
     reader ? () => webhookCallsRead.request(reader, { hookId }) : null,

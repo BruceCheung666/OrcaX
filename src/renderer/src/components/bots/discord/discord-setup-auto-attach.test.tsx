@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import '#shared/app-lifecycle/identity/upstream-connectors.test-fixture'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
@@ -284,7 +285,7 @@ async function stepAsideToOrcaBrowser() {
   fireEvent.pointerDown(openInTrigger)
   fireEvent.click(openInTrigger)
   await flush()
-  fireEvent.click(screen.getByRole('menuitem', { name: /Orca browser on this computer/ }))
+  fireEvent.click(screen.getByRole('menuitem', { name: /OrcaX browser on this computer/ }))
   await flush(12)
   return runtime
 }

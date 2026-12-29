@@ -1,3 +1,4 @@
+import { orcaxServices } from '../../../../src/shared/app-lifecycle/identity/orcax-services'
 // The bot's Slack as its host's Orca Cloud answers it, like the desktop's bot-slack-state: read again on the
 // route's reads and on refresh, one answer for every surface; a failed re-read keeps the last unless signed out.
 import { useCallback, useEffect, useRef } from 'react'
@@ -71,7 +72,7 @@ export function usePhoneBotSlack(
   const view = useConnectorRead(slackCells(key))
   const refresh = useCallback(async (): Promise<PhoneSlackView> => {
     const cell = slackCells(key)
-    if (!client) {
+    if (!orcaxServices.hostedConnectors || !client) {
       return cell.value
     }
     cell.asked = Date.now()
