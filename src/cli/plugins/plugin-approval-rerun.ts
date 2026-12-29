@@ -1,3 +1,4 @@
+import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { CLI_BOOLEAN_FLAGS, findCliCommandIndex } from '#shared/cli/cli-argument-boundary'
@@ -42,7 +43,13 @@ const withoutApprovalArgs = (rawArgs: readonly string[]): string[] =>
 function formatApprovalRerunCommand(args: readonly string[], fingerprint: string): string {
   const delimiter = args.indexOf('--')
   const optionEnd = delimiter === -1 ? args.length : delimiter
-  return ['orca', ...args.slice(0, optionEnd), '--approve', fingerprint, ...args.slice(optionEnd)]
+  return [
+    resolveInvokedCliCommand(),
+    ...args.slice(0, optionEnd),
+    '--approve',
+    fingerprint,
+    ...args.slice(optionEnd)
+  ]
     .map(quoteCliCommandArgument)
     .join(' ')
 }
@@ -120,7 +127,7 @@ export function perPluginApprovalCommands(
 export function perPluginFailureCommands(ctx: HandlerContext, failed: UpdateFailure[]): string[] {
   const args = withoutApprovalArgs(ctx.rawArgs ?? [])
   return failed.map((failure) => {
-    const command = ['orca', ...perPluginArgs(args, failure.pluginKey)]
+    const command = [resolveInvokedCliCommand(), ...perPluginArgs(args, failure.pluginKey)]
     return `To retry ${failure.pluginKey} and see how to fix it, run: ${command.map(quoteCliCommandArgument).join(' ')}`
   })
 }

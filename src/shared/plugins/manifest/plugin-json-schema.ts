@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { pluginManifestV2Object } from './plugin-manifest'
+import { PLUGIN_MANIFEST_FILENAME, pluginManifestV2Object } from './plugin-manifest'
 import { PLUGIN_CATALOG_FILENAME, pluginCatalogDocumentSchema } from '../catalog/plugin-catalog'
 import { renderPluginSchemaReference } from './plugin-schema-reference-doc'
 import { renderPluginHostApiReference } from '../workers/plugin-host-api-reference-doc'
@@ -63,17 +63,17 @@ export function pluginSchemaGeneratedFiles(): Record<string, string> {
     [`${PLUGIN_SCHEMA_DIRECTORY}/${PLUGIN_MANIFEST_SCHEMA_FILE}`]: manifestJson,
     [`${PLUGIN_SCHEMA_DIRECTORY}/${PLUGIN_CATALOG_SCHEMA_FILE}`]: `${JSON.stringify(catalog, null, 2)}\n`,
     'docs/reference/plugin-manifest.md': renderPluginSchemaReference(manifest, {
-      file: 'orca-plugin.json',
+      file: PLUGIN_MANIFEST_FILENAME,
       schemaFile: PLUGIN_MANIFEST_SCHEMA_FILE,
       sinceNote:
-        '`Since` is the first Orca release that reads the field; raise `engines.orca` when you use a newer one.',
+        '`Since` is the first plugin engine version that reads the field. Raise `engines.orca` when you use a newer one.',
       appendix: PLUGIN_MANIFEST_POLICY_NOTES
     }),
     'docs/reference/plugin-catalog.md': renderPluginSchemaReference(catalog, {
       file: PLUGIN_CATALOG_FILENAME,
       schemaFile: PLUGIN_CATALOG_SCHEMA_FILE,
       sinceNote:
-        '`Since` is the first Orca release that reads the field. Older releases ignore fields they do not know.',
+        '`Since` is the first plugin engine version that reads the field. Older engines ignore fields they do not know.',
       appendix: PLUGIN_CATALOG_POLICY_NOTES
     }),
     'docs/reference/plugin-host-api.md': renderPluginHostApiReference(),

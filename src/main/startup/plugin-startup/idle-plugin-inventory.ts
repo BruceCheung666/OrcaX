@@ -38,7 +38,6 @@ export async function hasInstalledUserPlugins(userDataPath: string): Promise<boo
 /** Shared read-only inventory for desktop IPC and RPC while plugins are disabled and unloaded. */
 export async function listIdlePluginsWhileDisabled(input: {
   userDataPath: string
-  appVersion: string
   settings: GlobalSettings
 }): Promise<PluginHostListEntry[]> {
   const devPaths = input.settings.devPluginPaths
