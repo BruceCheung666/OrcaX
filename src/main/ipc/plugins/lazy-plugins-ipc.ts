@@ -170,7 +170,6 @@ export function registerLazyPluginHandlers(options: LazyPluginHandlersOptions): 
         if (channel === 'plugins:list') {
           return listIdlePluginsWhileDisabled({
             userDataPath: app.getPath('userData'),
-            appVersion: app.getVersion(),
             settings: store.getSettings()
           })
         }
@@ -190,7 +189,6 @@ export function registerLazyPluginHandlers(options: LazyPluginHandlersOptions): 
             await import('../../plugins/discovery/plugin-client-list')
           return readInstalledPluginManifestWhileDisabled({
             userDataPath: app.getPath('userData'),
-            appVersion: app.getVersion(),
             settings: store.getSettings(),
             pluginKey
           })

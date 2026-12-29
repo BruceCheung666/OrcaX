@@ -1,7 +1,8 @@
+import { ORCA_PLUGIN_SDK } from '#shared/plugins/compatibility/orca-plugin-sdk'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
+import { readOrcaPluginManifest } from '#shared/plugins/compatibility/orca-plugin-adapter'
 import { foldLatinAccents } from '../../../shared/text/latin-accent-folding'
 import { pluginDisplayNameFromId } from './plugin-display-name'
 import type { PluginTemplateName } from './plugin-template-names'
@@ -56,7 +57,10 @@ export async function createPluginFromTemplate(input: {
   const templateInput = { publisher: input.publisher, id, name }
   const pluginKey = pluginTemplateKey(templateInput)
   const template = renderPluginTemplate(input.template, templateInput)
-  const manifest = parsePluginManifest(JSON.parse(template.files['orca-plugin.json']))
+  const manifest = readOrcaPluginManifest(
+    JSON.parse(template.files[ORCA_PLUGIN_SDK.manifest]),
+    'authoring'
+  )
   if (!manifest.ok) {
     throw new PluginCreateError(
       `cannot create ${pluginKey}: ${manifest.error}. Pass --id (and --publisher, if set) using lowercase letters, numbers and dashes.`

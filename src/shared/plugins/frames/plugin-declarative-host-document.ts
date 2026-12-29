@@ -1,3 +1,4 @@
+import { orcaSdkImports } from '../compatibility/orca-plugin-sdk'
 import { PLUGIN_DECLARATIVE_MESSAGES } from '../declarative/plugin-declarative-message-names'
 import { normalizePluginManifestEntryPath } from '../installation/plugin-path-safety'
 import {
@@ -15,11 +16,7 @@ const scriptJson = (value: unknown): string => JSON.stringify(value).replaceAll(
  * declared manifest path, so it always resolves inside the plugin's own origin.
  */
 export function buildPluginDeclarativeHostBody(entry: string): string {
-  const imports = {
-    orca: RUNTIME_PATH,
-    'orca/jsx-runtime': RUNTIME_PATH,
-    'orca/jsx-dev-runtime': RUNTIME_PATH
-  }
+  const imports = orcaSdkImports(RUNTIME_PATH)
   const entryPath = `/${normalizePluginManifestEntryPath(entry).split('/').map(encodeURIComponent).join('/')}`
   return (
     `<script type="importmap">${scriptJson({ imports })}</script>\n` +

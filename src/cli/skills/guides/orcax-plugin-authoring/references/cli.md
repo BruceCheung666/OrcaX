@@ -4,8 +4,8 @@
 
 `ORCAX` is the orcax executable you resolved. Every command takes `--json`; branch on `error.code`. Exit codes: 0 ok, 1 error, 2 the plugin is invalid (plugin_invalid), 3 approval is needed (approval_required or approval_stale). Except `plugin check`: 0 ok, 1 a panel failed to render or an editor failed its static check (plugin_check_failed), 2 the plugin is invalid (plugin_invalid). Run `ORCAX <command> --help` for a command's notes.
 
-- `ORCAX plugin create <dir> --template <theme|terminal-theme|icon-theme|syntax|language-pack|editor|panel|components|worker-panel|hook> [--publisher <name>] [--id <id>] [--name <display name>] [--json]`: Scaffold a new OrcaX plugin from a template
-- `ORCAX plugin types <dir> [--json]`: Write the TypeScript typings for OrcaX plugins into a plugin folder
+- `ORCAX plugin create <dir> --template <theme|terminal-theme|icon-theme|syntax|language-pack|editor|panel|components|worker-panel|hook> [--publisher <name>] [--id <id>] [--name <display name>] [--json]`: Create a plugin from a template
+- `ORCAX plugin types <dir> [--json]`: Write the bundled SDK typings into a plugin folder
 - `ORCAX plugin test [dir] [--json]`: Run a plugin's own tests on this machine, unsandboxed: only for code you trust
 - `ORCAX plugin check [dir] [--json]`: Validate a plugin, render each components panel once on this machine (unsandboxed: only for code you trust), and statically check each custom editor
 - `ORCAX plugin validate <dir|plugin-manifest|catalog-manifest> [--json]`: Check a plugin folder, manifest or catalog the way OrcaX will load it

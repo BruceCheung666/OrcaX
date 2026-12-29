@@ -1,16 +1,17 @@
+import { readOrcaPluginManifest } from '#shared/plugins/compatibility/orca-plugin-adapter'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { quoteCliCommandArgument } from '../../arguments/shell-command-quote'
 import type { HandlerContext } from '../../dispatch/dispatch'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
 import {
-  parsePluginManifest,
+  PLUGIN_MANIFEST_FILENAME,
   qualifiedPluginKey,
   type PluginManifest
 } from '../../../shared/plugins/manifest/plugin-manifest'
-import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
+import { readPluginManifestText } from '../../../main/plugins/artifacts/plugin-manifest-file'
 import {
   localPluginPublisher,
   withPluginPublisher
@@ -52,14 +53,14 @@ function requireLocal(ctx: HandlerContext): void {
 async function readManifest(dir: string): Promise<PluginManifest> {
   let raw: unknown
   try {
-    raw = parseJsonWithoutByteOrderMark(await readFile(join(dir, 'orca-plugin.json'), 'utf8'))
+    raw = JSON.parse(await readPluginManifestText(dir))
   } catch (error) {
     throw refuse(
       'invalid_argument',
-      `${dir} has no readable orca-plugin.json: ${errorMessage(error)}`
+      `${dir} has no readable ${PLUGIN_MANIFEST_FILENAME}: ${errorMessage(error)}`
     )
   }
-  const parsed = parsePluginManifest(raw)
+  const parsed = readOrcaPluginManifest(raw, 'authoring')
   if (!parsed.ok) {
     throw refuse('plugin_invalid', `${dir}: ${parsed.error}`, [
       `\`orcax plugin validate ${quoteCliCommandArgument(dir)}\` lists every problem.`

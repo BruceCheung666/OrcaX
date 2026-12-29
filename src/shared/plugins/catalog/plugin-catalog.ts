@@ -1,3 +1,4 @@
+import { ORCA_PLUGIN_SDK } from '../compatibility/orca-plugin-sdk'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { safePluginDisplayText } from '../manifest/plugin-display-text'
@@ -24,7 +25,7 @@ import {
  * whatever it can understand instead of losing the whole catalog. CI and `validate` are the
  * strict checks.
  */
-export const PLUGIN_CATALOG_FILENAME = 'orca-catalog.json'
+export const PLUGIN_CATALOG_FILENAME = ORCA_PLUGIN_SDK.catalog
 export const PLUGIN_CATALOG_VERSION = 2
 export const PLUGIN_CATALOG_RELEASE_LIMIT = 32
 
@@ -80,7 +81,10 @@ export const pluginCatalogEntrySchema = lazyZodSchema(() =>
         .transform((releases) =>
           releases.filter((release) => release !== undefined).slice(0, PLUGIN_CATALOG_RELEASE_LIMIT)
         )
-        .refine((releases) => releases.length > 0, 'needs at least one release this Orca can read')
+        .refine(
+          (releases) => releases.length > 0,
+          'needs at least one release the plugin engine can read'
+        )
         .meta({
           ...pluginFieldDoc(
             `Installable releases, newest first. Orca installs the first one whose \`minimumOrca\` it meets, so keep older releases listed when you raise \`engines.orca\`. At most ${PLUGIN_CATALOG_RELEASE_LIMIT}.`,
@@ -165,12 +169,12 @@ export function pluginCatalogVersionError(raw: unknown): string | null {
   return typeof version === 'number' &&
     Number.isInteger(version) &&
     version > PLUGIN_CATALOG_VERSION
-    ? `uses catalog format ${version}; update Orca to browse this catalog`
+    ? `requires catalog format ${version} (this host supports up to ${PLUGIN_CATALOG_VERSION})`
     : null
 }
 
 /** The release this host should offer: the first (newest) it can install, else the one needing
- *  the least newer Orca, so the listing can say "Needs Orca X" with the smallest X. */
+ *  the lowest engine version, so the listing shows the smallest required upgrade. */
 export function selectPluginCatalogRelease(
   releases: readonly PluginCatalogRelease[],
   hostVersion: string

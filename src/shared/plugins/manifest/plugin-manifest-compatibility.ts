@@ -1,8 +1,14 @@
 import type { PluginCatalogRelease } from '../catalog/plugin-catalog-release'
-import { satisfiesOrcaEngineRange } from './plugin-manifest'
+import { satisfiesOrcaEngineRange } from './plugin-manifest-engine-range'
 
 /** Newest manifest format this build reads. */
 export const PLUGIN_MANIFEST_VERSION_CURRENT = 2
+
+export function pluginEngineCompatibilityError(range: string, hostVersion: string): string | null {
+  return satisfiesOrcaEngineRange(hostVersion, range)
+    ? null
+    : `requires plugin engine ${range} (this host supports ${hostVersion})`
+}
 
 /** Lenient pre-read of a manifest the strict schema rejected. A plugin built for a newer Orca
  *  fails on fields this build has never heard of; naming the version gap is the useful fix. */
@@ -15,8 +21,11 @@ export function pluginManifestCompatibilityError(raw: unknown, hostVersion: stri
     typeof engines === 'object' && engines !== null && 'orca' in engines ? engines.orca : undefined
   // Why only the leading floor: a later range grammar (`>=1.6.0 <2`) must still name the gap here.
   const floor = typeof range === 'string' ? /^\s*(>=\d+\.\d+\.\d+)/.exec(range)?.[1] : undefined
-  if (typeof range === 'string' && floor && !satisfiesOrcaEngineRange(hostVersion, floor)) {
-    return `requires OrcaX ${range} (this is ${hostVersion})`
+  if (floor) {
+    const error = pluginEngineCompatibilityError(floor, hostVersion)
+    if (error) {
+      return error
+    }
   }
   const version = 'manifestVersion' in raw ? raw.manifestVersion : undefined
   if (
@@ -24,7 +33,7 @@ export function pluginManifestCompatibilityError(raw: unknown, hostVersion: stri
     Number.isInteger(version) &&
     version > PLUGIN_MANIFEST_VERSION_CURRENT
   ) {
-    return `requires OrcaX support for manifest format ${version} (this is ${hostVersion})`
+    return `requires manifest format ${version} (this host supports up to ${PLUGIN_MANIFEST_VERSION_CURRENT})`
   }
   return null
 }
@@ -35,7 +44,5 @@ export function pluginCatalogReleaseCompatibilityError(
   release: PluginCatalogRelease,
   hostVersion: string
 ): string | null {
-  return satisfiesOrcaEngineRange(hostVersion, `>=${release.minimumOrca}`)
-    ? null
-    : `requires OrcaX >=${release.minimumOrca} (this is ${hostVersion})`
+  return pluginEngineCompatibilityError(`>=${release.minimumOrca}`, hostVersion)
 }
