@@ -57,7 +57,7 @@ const STANDALONE_COMMON_FILES: readonly string[] = [
   'ripgrep/licenses/SLJIT-LICENSE',
   'ripgrep/licenses/UNLICENSE',
   'native-chat-visuals/.claude-plugin/plugin.json',
-  'native-chat-visuals/skills/orca-chat-visuals/SKILL.md',
+  'native-chat-visuals/skills/orcax-chat-visuals/SKILL.md',
   'resources/plugins/declarative/orca-components-data.d.ts',
   'resources/plugins/declarative/orca-components-layout.d.ts',
   'resources/plugins/declarative/orca-components.d.ts',

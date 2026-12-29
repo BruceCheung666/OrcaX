@@ -1,3 +1,5 @@
+import { APP_LINK_PREFIX, hasAppLinkPrefix } from '../../app-lifecycle/identity/app-links'
+import { extractPairingCodeFromUrl } from './mobile-pairing-url'
 import {
   PAIRING_OFFER_VERSION,
   PairingOfferSchema,
@@ -39,7 +41,7 @@ export function encodePairingOffer(offer: PairingOffer, now?: () => number): str
     throw new Error('Pairing offer exceeds safe size')
   }
   // Android camera intents and Expo Router retain custom-scheme query parameters more reliably than fragments.
-  return `orca://pair?code=${base64url}`
+  return `${APP_LINK_PREFIX}pair?code=${base64url}`
 }
 
 export function decodePairingOffer(url: string): PairingOffer {
@@ -48,30 +50,9 @@ export function decodePairingOffer(url: string): PairingOffer {
   }
   const code = extractPairingCodeFromUrl(url)
   if (!code) {
-    throw new Error('Invalid pairing URL: must start with orca://pair and include a pairing code')
+    throw new Error('Invalid pairing URL: must start with orcax://pair and include a pairing code')
   }
   return decodePairingBase64(code)
-}
-
-function extractPairingCodeFromUrl(url: string): string | null {
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    return null
-  }
-  // Exact pairing host prevents prefix matches such as orca://pairing from carrying runtime credentials.
-  if (parsed.protocol !== 'orca:' || parsed.hostname !== 'pair') {
-    return null
-  }
-  if (parsed.pathname !== '' && parsed.pathname !== '/') {
-    return null
-  }
-  const code = parsed.searchParams.get('code')
-  if (code) {
-    return code
-  }
-  return parsed.hash ? parsed.hash.slice(1) || null : null
 }
 
 // Mobile paste accepts either the copied deep link or bare base64 code.
@@ -84,7 +65,7 @@ export function parsePairingCode(input: string): PairingOffer | null {
     return null
   }
   try {
-    if (trimmed.toLowerCase().startsWith('orca://')) {
+    if (hasAppLinkPrefix(trimmed)) {
       return decodePairingOffer(trimmed)
     }
     return decodePairingBase64(trimmed)
@@ -105,9 +86,9 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return { ok: false, reason: 'extra-text-or-quotes' }
   }
 
-  const isOrcaUrl = trimmed.toLowerCase().startsWith('orca://')
+  const isAppUrl = hasAppLinkPrefix(trimmed)
   let code: string
-  if (isOrcaUrl) {
+  if (isAppUrl) {
     const extracted = extractPairingCodeFromUrl(trimmed)
     if (!extracted) {
       return { ok: false, reason: 'invalid-input' }
@@ -124,7 +105,7 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return {
       ok: false,
       reason:
-        isOrcaUrl || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(code) ? 'whitespace-in-code' : 'invalid-input'
+        isAppUrl || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(code) ? 'whitespace-in-code' : 'invalid-input'
     }
   }
 
@@ -135,7 +116,7 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return {
       ok: false,
       reason:
-        isOrcaUrl || /^eyJ[A-Za-z0-9+/_-]+={0,2}$/.test(code) ? 'incomplete-code' : 'invalid-input'
+        isAppUrl || /^eyJ[A-Za-z0-9+/_-]+={0,2}$/.test(code) ? 'incomplete-code' : 'invalid-input'
     }
   }
 
@@ -147,7 +128,7 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
   } catch {
     return {
       ok: false,
-      reason: isOrcaUrl || json.trimStart().startsWith('{') ? 'incomplete-code' : 'invalid-input'
+      reason: isAppUrl || json.trimStart().startsWith('{') ? 'incomplete-code' : 'invalid-input'
     }
   }
 
@@ -172,7 +153,7 @@ function stripOuterWrappers(value: string): string {
 
 function hasSurroundingQuotesOrExtraText(trimmed: string): boolean {
   const lower = trimmed.toLowerCase()
-  const pairIndex = lower.indexOf('orca://pair')
+  const pairIndex = lower.search(/orcax?:\/\/pair/)
   if (pairIndex > 0) {
     return true
   }
@@ -182,7 +163,7 @@ function hasSurroundingQuotesOrExtraText(trimmed: string): boolean {
   const unwrapped = stripOuterWrappers(trimmed).trim()
   if (
     unwrapped !== trimmed &&
-    (unwrapped.toLowerCase().startsWith('orca://') || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(unwrapped))
+    (hasAppLinkPrefix(unwrapped) || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(unwrapped))
   ) {
     return true
   }

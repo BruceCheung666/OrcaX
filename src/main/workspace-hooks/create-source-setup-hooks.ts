@@ -5,6 +5,7 @@ import { scopeHooksToRepoKind } from '#shared/folder-workspaces/folder-workspace
 import { isFolderRepo } from '#shared/repository/repo-kind'
 import { resolveWorktreeAddBaseRef } from '#shared/worktree/base-refs/base-ref'
 import type { SetupHooksCreateSource } from '#shared/worktree/setup-hooks-create-source'
+import { PROJECT_YAML_NAMES } from '#shared/workspace-setup/project-yaml-names'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import {
   getDefaultBaseRefAsync,
@@ -132,15 +133,18 @@ async function readOrcaYamlAtRef(
   gitOptions: LocalGitExecOptions
 ): Promise<{ hooks: OrcaHooks | null } | undefined> {
   const { stdout: entry } = await gitExecFileAsync(
-    ['ls-tree', '--end-of-options', ref, '--', 'orca.yaml'],
+    ['ls-tree', '--end-of-options', ref, '--', ...PROJECT_YAML_NAMES],
     {
       cwd: repo.path,
       ...gitOptions
     }
   )
-  const trimmed = entry.trim()
+  const entries = entry.trim().split('\n')
+  const trimmed = PROJECT_YAML_NAMES.map((name) =>
+    entries.find((line) => line.endsWith(`\t${name}`))
+  ).find(Boolean)
   if (!trimmed) {
-    return { hooks: null }
+    return entry.trim() ? undefined : { hooks: null }
   }
   // A symlink's blob is its target path; the checkout follows it, so read the checkout instead.
   if (!trimmed.startsWith('100')) {

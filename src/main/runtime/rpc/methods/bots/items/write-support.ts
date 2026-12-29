@@ -78,7 +78,7 @@ export async function resolveItem(
     throw new BotItemError(
       'not_found',
       /^\d+$/.test(trimmed)
-        ? `No item ${trimmed} on this computer. \`orca bot item list --all\` lists them.`
+        ? `No item ${trimmed} on this computer. \`orcax bot item list --all\` lists them.`
         : `Item ${trimmed} was never made: a request named it, but making it failed. ${lostItem()}`
     )
   }

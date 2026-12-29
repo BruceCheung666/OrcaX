@@ -155,7 +155,7 @@ export function requireUnchangedRun(
     homeChanged
   ) {
     throw new InvalidArgumentError(
-      'This Google setup changed while Orca checked it. Run `orca bot google-setup show` and carry on from there.'
+      'This Google setup changed while OrcaX checked it. Run `orcax bot google-setup show` and carry on from there.'
     )
   }
 }

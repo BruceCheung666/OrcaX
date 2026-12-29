@@ -7,6 +7,10 @@ import {
   getHostContextLabel,
   type HostContextLabelSources
 } from '../../../../src/shared/worktree/row-display/host-context-labels'
+import {
+  PROJECT_YAML,
+  LEGACY_PROJECT_YAML
+} from '../../../../src/shared/workspace-setup/project-yaml-names'
 import { translate, type Translate } from '../../i18n/mobile-i18n'
 import type { TaskItem } from '../mobile-tasks-project-workspace-types'
 import type { RepoSummary } from '../mobile-tasks-provider-detail-types'
@@ -54,8 +58,8 @@ export function setupSourceLabel(
   source: string | null | undefined,
   t: Translate = translate
 ): string {
-  if (source === 'orca.yaml') {
-    return 'orca.yaml'
+  if (source === LEGACY_PROJECT_YAML || source === PROJECT_YAML) {
+    return PROJECT_YAML
   }
   if (source === 'legacy') {
     return t('tasks.repositories.localHooks', 'local hooks')

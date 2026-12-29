@@ -10,10 +10,10 @@ import {
 import net from 'node:net'
 import path from 'node:path'
 
-export const SHARED_DEV_PROFILE_DIR_NAME = 'orca-dev'
-// Why the "orca-dev" prefix: CLI/orchestration dev-mode checks match "orca-dev" in ORCA_USER_DATA_PATH.
+export const SHARED_DEV_PROFILE_DIR_NAME = 'orcax-dev'
+// Why the "orcax-dev" prefix: CLI/orchestration dev-mode checks match "orcax-dev" in ORCA_USER_DATA_PATH.
 // Why short: runtime sockets live in userData and macOS caps socket paths at 104 bytes.
-export const WORKTREE_DEV_PROFILES_DIR_NAME = 'orca-dev-wt'
+export const WORKTREE_DEV_PROFILES_DIR_NAME = 'orcax-dev-wt'
 export const WORKTREE_PROFILE_MARKER_FILE = 'orca-dev-worktree.json'
 export const WORKTREE_PROFILE_NAME_PATTERN = /^[\da-f]{10}$/
 export const DEV_PROFILE_MODES = ['shared', 'worktree']
@@ -134,7 +134,7 @@ export function resolveDevProfile({
   if (env.ORCA_DEV_USER_DATA_PATH) {
     return { kind: 'custom', userDataPath: path.resolve(env.ORCA_DEV_USER_DATA_PATH) }
   }
-  // Why the main checkout keeps orca-dev: it is the long-lived profile developers already use.
+  // Why the main checkout keeps orcax-dev: it is the long-lived profile developers already use.
   const kind = requested ?? (isLinkedWorktree(repoRoot) ? 'worktree' : 'shared')
   return kind === 'shared'
     ? { kind, userDataPath: getSharedDevUserDataPath(env, platform) }

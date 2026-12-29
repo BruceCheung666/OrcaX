@@ -95,8 +95,7 @@ export async function runEnvironmentDoctor(
     root,
     runSetup: options.runSetup === true,
     checkout,
-    impliesInstall: requirements.length > 0,
-    readRepoFile
+    impliesInstall: requirements.length > 0
   })
 
   return buildResult(root, [

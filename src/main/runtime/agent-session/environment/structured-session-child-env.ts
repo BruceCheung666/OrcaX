@@ -112,6 +112,9 @@ function childIdentity(
 
 /** Without an installed app environment, no user-data root is known; inventing one would write the CLI shim into the wrong directory. */
 function applyThisAppCli(env: Record<string, string>): Record<string, string> {
+  delete env.ORCAX_TERMINAL_HANDLE
+  delete env.ORCAX_USER_DATA_PATH
+  delete env.ORCAX_CLI_COMMAND
   delete env.ORCA_CLI_COMMAND
   if (!hasAppEnvironment()) {
     return {}
@@ -130,6 +133,8 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
     resourcesPath: process.resourcesPath ?? null
   })
   if (launcher) {
+    set.ORCAX_CLI_COMMAND = launcher
+    env.ORCAX_CLI_COMMAND = launcher
     set.ORCA_CLI_COMMAND = launcher
     env.ORCA_CLI_COMMAND = launcher
   } else {

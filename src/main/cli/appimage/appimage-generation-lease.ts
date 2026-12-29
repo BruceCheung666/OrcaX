@@ -13,6 +13,7 @@ import { ORCA_APP_RESOURCES_PATH_ENV } from '#shared/runtime/desktop-bun-aot-run
 import { APPIMAGE_NODE_RUNTIME_SEGMENTS } from '#shared/desktop-distribution/appimage/appimage-node-runtime'
 import {
   resolveAppImageGenerationOfExecutable,
+  LINUX_EXECUTABLE_NAME,
   type AppImageGenerationLocation,
   isAppImageCacheKey
 } from '#shared/desktop-distribution/appimage/appimage-cache-identity'
@@ -80,7 +81,7 @@ function ownExecPath(): string {
   // A daemon outside the copy still starts its terminal hosts from it.
   const boundRoot = process.env[ORCA_APPIMAGE_GENERATION_ROOT_ENV]
   if (boundRoot) {
-    return join(boundRoot, 'orca-ide')
+    return join(boundRoot, LINUX_EXECUTABLE_NAME)
   }
   const resourcesPath = isBunStandaloneRuntime() ? process.env[ORCA_APP_RESOURCES_PATH_ENV] : null
   return resourcesPath ? join(resourcesPath, ...APPIMAGE_NODE_RUNTIME_SEGMENTS) : process.execPath

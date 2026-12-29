@@ -23,7 +23,7 @@ import { basename, isAbsolute, join, resolve } from 'node:path'
 const argv = process.argv.slice(2)
 const archiveArg = argv[argv.indexOf('--archive') + 1]
 if (!argv.includes('--archive') || !archiveArg) {
-  fail('Usage: smoke-orcad-server-artifact.mjs --archive <orca-server-*.tar.gz>')
+  fail('Usage: smoke-orcad-server-artifact.mjs --archive <orcax-server-*.tar.gz>')
 }
 const archive = resolve(archiveArg)
 /** A Chromium for the server to drive, which it can do only with the bundled driver. */
@@ -35,13 +35,12 @@ if (
   fail(`--browser needs the full path of a browser program, not ${JSON.stringify(browser ?? '')}`)
 }
 const BROWSER_START_LIMIT_MS = 60_000
-const work = realpathSync(mkdtempSync(join(tmpdir(), 'orca-server-smoke-')))
+const work = realpathSync(mkdtempSync(join(tmpdir(), 'orcax-server-smoke-')))
 const install = join(work, 'install')
 const projectRoot = join(work, 'project')
 const serverProfile = join(work, 'server-profile')
 const clientProfile = join(work, 'client-profile')
-// Linux names the CLI orca-ide, like the desktop package.
-const orca = join(install, 'bin', 'orca-ide')
+const orca = join(install, 'bin', 'orcax')
 
 try {
   verifyChecksum()
@@ -52,16 +51,17 @@ try {
     stdio: 'inherit'
   })
   const version = run([orca, '--version'], serverProfile)
-  assert(version.status === 0, `orca --version failed:\n${version.stderr}`)
+  assert(version.status === 0, `orcax --version failed:\n${version.stderr}`)
   console.log(`installed ${version.stdout.trim()}`)
 
-  const serverTargetPath = join(install, 'orcad', '.server-target')
+  const serverTargetPath = join(install, 'orcax-runtime', '.server-target')
   const serverTarget = existsSync(serverTargetPath)
     ? readFileSync(serverTargetPath, 'utf8').trim()
     : ''
   const expectsTerminalHost =
-    /^linux-.*-glibc$/.test(serverTarget) || existsSync(join(install, 'orcad', '.build-hash'))
-  const terminalHost = join(install, 'orcad', 'bin', 'orca-terminal-host')
+    /^linux-.*-glibc$/.test(serverTarget) ||
+    existsSync(join(install, 'orcax-runtime', '.build-hash'))
+  const terminalHost = join(install, 'orcax-runtime', 'bin', 'orcax-terminal-host')
   if (expectsTerminalHost) {
     const hostVersion = spawnSync(terminalHost, ['--version'], {
       encoding: 'utf8',
@@ -69,8 +69,8 @@ try {
     })
     assert(
       hostVersion.status === 0 &&
-        /^orca-terminal-host \d+\.\d+\.\d+/.test((hostVersion.stdout ?? '').trim()),
-      `orca-terminal-host --version failed (status=${hostVersion.status}): ${hostVersion.stdout}${hostVersion.stderr}`
+        /^orcax-terminal-host \d+\.\d+\.\d+/.test((hostVersion.stdout ?? '').trim()),
+      `orcax-terminal-host --version failed (status=${hostVersion.status}): ${hostVersion.stdout}${hostVersion.stderr}`
     )
     console.log(`PASS ${hostVersion.stdout.trim()}`)
   }
@@ -143,8 +143,8 @@ try {
   assert(typeof handle === 'string' && handle.length > 0, `no terminal handle: ${term.stdout}`)
   if (expectsTerminalHost && process.platform === 'linux') {
     const hostPid = findRunningTerminalHostPid(terminalHost)
-    assert(hostPid !== null, `no running orca-terminal-host under ${install}`)
-    console.log(`PASS smoke terminal ${handle} running on orca-terminal-host pid ${hostPid}`)
+    assert(hostPid !== null, `no running orcax-terminal-host under ${install}`)
+    console.log(`PASS smoke terminal ${handle} running on orcax-terminal-host pid ${hostPid}`)
   }
   if (browser) {
     const ask = (...args) => {

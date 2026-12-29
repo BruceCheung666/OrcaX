@@ -41,7 +41,7 @@ function parseDraftRef(ref: string): string {
   const id = /^gmail:draft:([A-Za-z0-9_-]+)$/.exec(trimmed)?.[1] ?? trimmed
   if (!/^[A-Za-z0-9_-]+$/.test(id)) {
     throw new GoogleToolError(
-      `"${sliceAtCodeUnitLimit(trimmed, 80)}" isn't a draft id. Use the gmail:draft:… ref \`orca gmail draft\` prints.`
+      `"${sliceAtCodeUnitLimit(trimmed, 80)}" isn't a draft id. Use the gmail:draft:… ref \`orcax gmail draft\` prints.`
     )
   }
   return id
@@ -183,7 +183,7 @@ export async function sendGmailDraft(api: GoogleApi, ref: string): Promise<Gmail
   const mail = mailOf(message)
   if (mail.to.length + mail.cc.length + mail.bcc.length === 0) {
     throw new GoogleToolError(
-      'That draft has no recipients. Add them with `orca gmail draft --draft <ref> --to …`.'
+      'That draft has no recipients. Add them with `orcax gmail draft --draft <ref> --to …`.'
     )
   }
   const sent = await api.send(

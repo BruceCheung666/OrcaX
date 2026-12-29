@@ -12,12 +12,12 @@ function serverSuffix(serverFlag: string | undefined): string {
 }
 
 export function positionedMouseButtonIncompatibleMessage(serverFlag?: string): string {
-  return `This Orca runtime is too old for positioned mouse down/up. Update Orca on it or run \`orca browser mouse move${serverSuffix(serverFlag)}\` first.`
+  return `This OrcaX runtime is too old for positioned mouse down/up. Update OrcaX on it or run \`orcax browser mouse move${serverSuffix(serverFlag)}\` first.`
 }
 
 export function atomicMouseClickIncompatibleMessage(serverFlag?: string): string {
   const suffix = serverSuffix(serverFlag)
-  return `This Orca runtime is too old for atomic \`orca browser mouse click\`. Update Orca on it or use \`orca browser mouse move${suffix}\`, \`orca browser mouse down${suffix}\`, and \`orca browser mouse up${suffix}\`.`
+  return `This OrcaX runtime is too old for atomic \`orcax browser mouse click\`. Update OrcaX on it or use \`orcax browser mouse move${suffix}\`, \`orcax browser mouse down${suffix}\`, and \`orcax browser mouse up${suffix}\`.`
 }
 
 export async function dispatchPositionedMouseButton(options: {

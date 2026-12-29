@@ -307,6 +307,9 @@ importers:
       '@monaco-editor/react':
         specifier: ^4.7.0
         version: 4.7.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(monaco-editor@0.55.1(patch_hash=682720a01031206c4326e65c20355b6205ea02f3abd5617dd76c8e4b9c759b65))(react-dom@19.3.1(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
+      '@napi-rs/canvas':
+        specifier: 1.0.3
+        version: 1.0.3
       '@noble/hashes':
         specifier: 1.8.2
         version: 1.8.2
@@ -9114,7 +9117,6 @@ snapshots:
       '@napi-rs/canvas-linux-x64-musl': 1.0.3
       '@napi-rs/canvas-win32-arm64-msvc': 1.0.3
       '@napi-rs/canvas-win32-x64-msvc': 1.0.3
-    optional: true
 
   '@noble/hashes@1.4.0': {}
 

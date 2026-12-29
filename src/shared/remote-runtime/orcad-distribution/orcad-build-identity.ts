@@ -1,3 +1,4 @@
+import { SERVER_ENTRY, SERVER_LAUNCHER, SERVER_PACKAGE_NAME } from './server-package'
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
@@ -38,12 +39,15 @@ export function hashOrcadLauncher(entryPath: string): string {
   }
   const entryName = basename(entry)
   const isStandalone =
+    entryName === SERVER_PACKAGE_NAME ||
     entryName === ORCAD_STANDALONE_POSIX_EXECUTABLE ||
     entryName === ORCAD_STANDALONE_WINDOWS_EXECUTABLE
   const launcher =
-    entryName === ORCAD_SERVER_ENTRY_FILENAME
-      ? join(dirname(entry), ORCAD_LAUNCHER_FILENAME)
-      : entry
+    entryName === SERVER_ENTRY
+      ? join(dirname(entry), SERVER_LAUNCHER)
+      : entryName === ORCAD_SERVER_ENTRY_FILENAME
+        ? join(dirname(entry), ORCAD_LAUNCHER_FILENAME)
+        : entry
   const hashFile = join(dirname(entry), ORCAD_BUILD_HASH_FILENAME)
   const filesToRead = isStandalone ? [hashFile, launcher] : [launcher]
   for (const file of filesToRead) {

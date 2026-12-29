@@ -1,3 +1,4 @@
+import { readAgentPromptLabels } from '#shared/agent-session/requests/agent-prompt-labels'
 import {
   CONTINUE_OPENING,
   NEXT_MESSAGE_OPENING
@@ -5,7 +6,6 @@ import {
 
 /** How the text Orca puts ahead of a person's words can open. */
 const ORCA_CONTEXT_OPENINGS = [
-  '[Orca: ',
   '[Orca rules update: ',
   '[Orca sent this ',
   '[Your MEMORY.md changed outside this chat',
@@ -21,5 +21,8 @@ const ORCA_CONTEXT_OPENINGS = [
 
 /** Some agents title a chat with the start of its first prompt, which is Orca's context when any rode ahead. */
 export function isOrcaContextTitle(title: string): boolean {
-  return ORCA_CONTEXT_OPENINGS.some((opening) => title.startsWith(opening))
+  return (
+    readAgentPromptLabels(title) !== null ||
+    ORCA_CONTEXT_OPENINGS.some((opening) => title.startsWith(opening))
+  )
 }

@@ -1,5 +1,6 @@
 // What a look-around run may do: read. Enforced where tools are called and where Orca's own
 // commands are answered, never by asking the model. Anything not listed is refused.
+import { APP_CLI_NAME } from '#shared/app-lifecycle/identity/app-identity'
 import type { ConnectorActionArgs } from '../../shared/connector-action-contract'
 import { CLI_GLOBAL_VALUE_FLAGS, cliPositionalWords } from '../../shared/cli/cli-argument-boundary'
 import { availableChatAppCommands } from '../../shared/connectors/chat-app-registry'
@@ -34,7 +35,7 @@ export const REPLY_ONLY_REFUSAL = 'A tidy-up only replies: everything it needs i
 
 /** Read-only commands, by program then subcommand words; the subcommand must come first. */
 const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
-  orca: [
+  [APP_CLI_NAME]: [
     ...availableChatAppCommands().flatMap((app) =>
       (['find', 'read', 'check'] as const)
         .filter((verb) => !app.verbs || app.verbs.includes(verb))
@@ -72,7 +73,7 @@ const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
 /** Arguments that make an otherwise-read command write, run something, or send something. */
 const REFUSED_ARGUMENTS: Record<string, (word: string) => boolean> = {
   // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another Orca.
-  orca: (word) =>
+  [APP_CLI_NAME]: (word) =>
     /^--(join|download|out|offer)/.test(word) ||
     CLI_GLOBAL_VALUE_FLAGS.some((flag) => word === `--${flag}` || word.startsWith(`--${flag}=`)),
   // Bundled short flags (`-iXPOST`, `-if`) count: any single-dash word naming X, f or F.
@@ -119,8 +120,13 @@ function notARead(what: string): string {
   return `Looking around can only read: ${what}. Suggest this as a next step instead.`
 }
 
+function policyProgram(program: string): string {
+  return program === 'orca' ? APP_CLI_NAME : program
+}
+
 function readCommands(program: string): readonly (readonly string[])[] | undefined {
-  return Object.hasOwn(READ_COMMANDS, program) ? READ_COMMANDS[program] : undefined
+  const key = policyProgram(program)
+  return Object.hasOwn(READ_COMMANDS, key) ? READ_COMMANDS[key] : undefined
 }
 
 const BARE_PROGRAM = /^[A-Za-z][A-Za-z0-9._-]*$/
@@ -188,13 +194,19 @@ function partRefusal(part: string, shell: LookAroundShell): string | null {
   }
   const name = [program, ...path].join(' ')
   const args = rest.slice(path.length)
-  const refused = args.find((word) => REFUSED_ARGUMENTS[program]?.(word) === true)
+  const key = policyProgram(program)
+  const refused = args.find((word) => REFUSED_ARGUMENTS[key]?.(word) === true)
   if (refused !== undefined) {
     const label = refused.startsWith('--') ? refused.split('=', 1)[0] : refused
     return notARead(`"${label}" makes "${name}" more than a read`)
   }
-  if (name === 'orca bot chats' && cliPositionalWords(args).some((w) => /^(open|close)$/.test(w))) {
-    return notARead('"orca bot chats open" or "close" changes which tabs are open')
+  if (
+    key === APP_CLI_NAME &&
+    path[0] === 'bot' &&
+    path[1] === 'chats' &&
+    cliPositionalWords(args).some((w) => /^(open|close)$/.test(w))
+  ) {
+    return notARead(`"${name} open" or "close" changes which tabs are open`)
   }
   if (program === 'gh' && !ghStaysOnGitHub(args)) {
     return notARead(`"${name}" may only read github.com, without --web`)
@@ -226,7 +238,7 @@ export function lookAroundCommandRefusal(
       const selector = SELECTOR_FLAG.exec(part)?.[0]
       if (selector) {
         // Named by the flag alone: no refusal may echo the part, or the word a shell check quotes.
-        return notARead(`"${selector}" makes this more than a read of this Orca`)
+        return notARead(`"${selector}" makes this more than a read of this instance`)
       }
       return parts.length > 1 ? `${refusal} Refused part: ${part || '(empty)'}` : refusal
     }

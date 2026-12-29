@@ -113,7 +113,7 @@ const CODE_WORK: Readonly<Record<BotWorkChoices['codeWork'], CodeWorkTexts>> = {
     filesOutsideHome: 'files outside your home',
     linkedSkills: 'use them when they fit your work in that project.',
     guideNotes: {
-      'orca-cli/automations': `Your owner wants you to do code work yourself. For a pull request you opened, give \`watch-pr\` this prompt, not the one with a worker: ${OWN_PULL_REQUEST_PROMPT}`,
+      'orcax-cli/automations': `Your owner wants you to do code work yourself. For a pull request you opened, give \`watch-pr\` this prompt, not the one with a worker: ${OWN_PULL_REQUEST_PROMPT}`,
       orchestration:
         'Your owner wants you to do code work yourself: start a worker only when they ask for one or the project is on another computer.'
     }
@@ -172,7 +172,7 @@ const QUESTIONS: Readonly<Record<BotWorkChoices['questions'], QuestionsTexts>> =
     lostItem: 'If it is still wanted, say so in your chat.',
     keepsFinishedChats: true,
     guideNotes: {
-      'orca-cli/items':
+      'orcax-cli/items':
         'Your owner wants questions in the chat, not on items: add no items and set none to Needs you. Use this guide only for items that are already open.',
       orchestration: 'Your owner wants no items: say where your work stands in your chat instead.'
     }

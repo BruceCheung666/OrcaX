@@ -59,7 +59,7 @@ export function driveIdOf(ref: string): string | null {
       return id
     }
     throw new GoogleToolError(
-      'That Google link has no file id Orca can use. Use the id `orca drive search` prints.'
+      'That Google link has no file id OrcaX can use. Use the id `orcax drive search` prints.'
     )
   }
   return ID.test(trimmed) ? trimmed : null
@@ -70,7 +70,7 @@ export function requireDriveId(ref: string, what = 'file'): string {
   const id = driveIdOf(ref)
   if (!id) {
     throw new GoogleToolError(
-      `"${sliceAtCodeUnitLimit(ref.trim(), 80)}" isn't a Google ${what} id or link. \`orca drive search <words>\` finds one.`
+      `"${sliceAtCodeUnitLimit(ref.trim(), 80)}" isn't a Google ${what} id or link. \`orcax drive search <words>\` finds one.`
     )
   }
   return id
@@ -223,7 +223,7 @@ export async function resolveFolder(
       throw unseenDriveFile(api, id)
     }
     throw new GoogleToolError(
-      `No folder named "${inlineName(trimmed)}" in ${api.email}'s Drive. \`orca drive search\` finds it; \`orca drive mkdir\` makes one.`
+      `No folder named "${inlineName(trimmed)}" in ${api.email}'s Drive. \`orcax drive search\` finds it; \`orcax drive mkdir\` makes one.`
     )
   }
   return only

@@ -120,6 +120,10 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     'recent_chats_title_rows_version',
     `instr(rows.session, '"title":"[Orca: your other chats active') > 0 OR instr(rows.session, '"title":"[Orca: Worker status') > 0`
   ],
+  [
+    'orcax_context_title_rows_version',
+    `instr(rows.session, '"title":"[OrcaX: your other chats active') > 0 OR instr(rows.session, '"title":"[OrcaX: Worker status') > 0`
+  ],
   // Claude and Qoder rows that previewed injected turns as the user's.
   [
     'claude_harness_preview_rows_version',

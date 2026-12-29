@@ -29,6 +29,7 @@ export type WorkerThreadRole =
   | 'orca-plugin-worker-parent-watchdog'
   | 'orca-page-metadata'
   | 'orca-port-scan'
+  | 'orcax-profile-import'
   | 'orca-profile-state-backup'
   | 'orca-profile-state-writer'
   | 'orca-row-cache-checkpoint'

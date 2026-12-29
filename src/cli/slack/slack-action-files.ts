@@ -39,7 +39,7 @@ export function refuseForwardedShell(): void {
   if (process.env.ORCA_CLI_CWD && !getWslCallerDistro()) {
     throw new RuntimeClientError(
       'invalid_environment',
-      "This shell forwards orca to another machine, whose files this command can't reach. Run it from a shell on the machine that has them."
+      "This shell forwards orcax to another machine, whose files this command can't reach. Run it from a shell on the machine that has them."
     )
   }
 }
@@ -169,7 +169,7 @@ async function downloadRefusal(
   return response.status === 401 || response.status === 403
     ? new RuntimeClientError(
         'download_expired',
-        `The link to ${name} expired; run the same \`orca ${source.command} read --download\` again.`
+        `The link to ${name} expired; run the same \`orcax ${source.command} read --download\` again.`
       )
     : new RuntimeClientError(
         'unavailable',
@@ -203,7 +203,7 @@ export async function saveDownload(
   if (file.data === undefined && !storedPath && !link) {
     throw new RuntimeClientError(
       'cloud_lacks_direct_files',
-      "Orca Cloud didn't send a link to the file; update Orca and try again."
+      "OrcaX Cloud didn't send a link to the file; update OrcaX and try again."
     )
   }
   const { path, handle } = await openDownload(cwd, out, file)
@@ -250,7 +250,7 @@ async function streamDownload(
       }
       throw new RuntimeClientError(
         'unavailable',
-        "Orca Cloud didn't answer; nothing was saved. Try again in a moment."
+        "OrcaX Cloud didn't answer; nothing was saved. Try again in a moment."
       )
     }
     if (!response.ok || !response.body) {

@@ -163,7 +163,7 @@ export function WorktreeListSlide({ tapping }: { tapping: boolean }): React.JSX.
           repoColor="#3b82f6"
           repo="orca"
           branch="feat/ssh-mux"
-          preview="$ ssh -O check orca-relay"
+          preview="$ ssh -O check orcax-relay"
           tcount={2}
         />
         <div className="mp-wl-sep" />

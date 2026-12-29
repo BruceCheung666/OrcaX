@@ -247,7 +247,7 @@ export class RuntimeLinearSaveCommands extends RuntimeLinearCommandBase {
           'Linear may have applied the issue save, but Orca could not confirm it.',
           {
             nextSteps: [
-              `Run \`orca linear issue ${target.issue.identifier} --workspace ${target.workspaceId} --json\` before retrying.`
+              `Run \`orcax linear issue ${target.issue.identifier} --workspace ${target.workspaceId} --json\` before retrying.`
             ],
             ...(cause ? { cause } : {})
           }

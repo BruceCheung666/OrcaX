@@ -1,3 +1,4 @@
+import { REPOSITORY_URL } from '#shared/updater/release-repository'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ExternalLink, FolderPlus, GitBranchPlus, Star } from 'lucide-react'
 import { cn } from '../../../lib/class-names'
@@ -21,7 +22,6 @@ import {
 import { appStoreActions } from '@/store/actions'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
-const ORCA_GITHUB_URL = 'https://github.com/stablyai/orca'
 
 type StarButtonProps = {
   hasRepos: boolean
@@ -58,7 +58,7 @@ function GitHubStarButton({
       return
     }
     if (state === 'web-fallback') {
-      await window.api.shell.openUrl(ORCA_GITHUB_URL)
+      await window.api.shell.openUrl(REPOSITORY_URL)
       return
     }
     if (state !== 'not-starred') {

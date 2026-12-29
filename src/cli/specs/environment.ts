@@ -64,7 +64,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'A code for a server that is already saved updates that server in place, keeping its name and id, once the server answers and accepts the code. Use this to pick up a new grant such as `orca pair --grant-desktop-control`.'
     ],
-    examples: ['orca environment add --name work-laptop --pairing-code orca://pair?code=...']
+    examples: ['orca environment add --name work-laptop --pairing-code orcax://pair?code=...']
   },
   {
     path: ['environment', 'list'],

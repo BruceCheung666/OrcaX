@@ -69,8 +69,8 @@ export function matchesCatalogSelector(
 
 function catalogNextSteps(): string[] {
   return [
-    '`orca plugin catalog list` shows the catalogs on this Orca host.',
-    'Install straight from the repository instead: `orca plugin install <owner>/<repo>`.'
+    '`orcax plugin catalog list` shows the catalogs on this OrcaX host.',
+    'Install straight from the repository instead: `orcax plugin install <owner>/<repo>`.'
   ]
 }
 
@@ -90,7 +90,7 @@ async function findListing(
       {
         catalog: selector,
         nextSteps: [
-          '`orca plugin catalog list` shows the catalogs; `orca plugin catalog add <url>` adds one.'
+          '`orcax plugin catalog list` shows the catalogs; `orcax plugin catalog add <url>` adds one.'
         ]
       }
     )

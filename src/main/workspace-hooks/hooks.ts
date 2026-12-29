@@ -1,9 +1,12 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, lstatSync } from 'node:fs'
+import { join } from 'node:path'
 import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access } from 'node:fs/promises'
 import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
 import { MAX_ORCA_YAML_BYTES } from '../../shared/workspace-setup/orca-yaml-file-limit'
+import { PROJECT_YAML_NAMES } from '#shared/workspace-setup/project-yaml-names'
+import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 import { isENOENT } from '../filesystem/local-file-io/filesystem-path-containment'
 import { parseOrcaYaml, parseOrcaYamlFile } from '../../shared/workspace-setup/orca-yaml'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
@@ -72,20 +75,21 @@ export function loadHooks(repoPath: string): OrcaHooks | null {
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }
-  const yamlPath = orcaYamlPath(repoPath)
-  if (!existsSync(yamlPath)) {
-    return null
-  }
-
+  const directory = windowsFsPath(repoPath)
   try {
-    const content = readFileSync(yamlPath, 'utf-8')
-    return parseOrcaYaml(content)
+    for (const name of PROJECT_YAML_NAMES) {
+      const path = join(directory, name)
+      if (lstatSync(path, { throwIfNoEntry: false })) {
+        return parseOrcaYaml(readFileSync(path, 'utf-8'))
+      }
+    }
+    return null
   } catch {
     return null
   }
 }
 
-/** Single async read returning both presence and parsed hooks; only ENOENT means no file. */
+/** Async read returning both presence and parsed hooks; only ENOENT means no file. */
 export async function readHooksFileAsync(
   repoPath: string,
   beforeOpen?: () => void,
@@ -97,7 +101,7 @@ export async function readHooksFileAsync(
   try {
     const options = { regularFileOnly: true, beforeOpen }
     const { buffer, stats } = await readNodeFileWithinLimit(
-      orcaYamlPath(repoPath),
+      await orcaYamlPath(repoPath),
       MAX_ORCA_YAML_BYTES,
       options
     )
@@ -117,10 +121,6 @@ export async function readHooksFileAsync(
 /** `loadHooks` off the main thread's sync fs: a missing or unreadable file is no hooks either way. */
 export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null> {
   return (await readHooksFileAsync(repoPath)).hooks
-}
-
-export function hasHooksFile(repoPath: string): boolean {
-  return existsSync(orcaYamlPath(repoPath))
 }
 
 export async function getEffectiveHooksAsync(

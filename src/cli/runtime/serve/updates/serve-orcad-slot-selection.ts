@@ -1,3 +1,7 @@
+import {
+  isServerBundle,
+  serverPackageFile
+} from '#shared/remote-runtime/orcad-distribution/server-package'
 /** Chooses what a supervised standalone server boots. A committed slot never falls through to the base tarball unproven. */
 import { join } from 'node:path'
 import {
@@ -169,8 +173,11 @@ async function rollBackUnusableSlot(
         base.runtime === 'standalone-bun'
           ? ORCAD_STANDALONE_TARBALL_CORE_ARTIFACTS
           : ORCAD_TARBALL_CORE_ARTIFACTS
+      const packaged = isServerBundle(baseDir)
       const present = await Promise.all([
-        ...baseArtifacts.map((artifact) => isFile(join(baseDir, artifact))),
+        ...baseArtifacts.map((artifact) =>
+          isFile(join(baseDir, packaged ? serverPackageFile(artifact) : artifact))
+        ),
         resolveOrcadSlotRuntime(options, baseDir).then((runtime) => runtime !== null)
       ])
       return present.every(Boolean)

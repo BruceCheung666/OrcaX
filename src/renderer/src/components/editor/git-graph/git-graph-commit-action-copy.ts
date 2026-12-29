@@ -13,7 +13,7 @@ export function gitGraphActionMessage(result: GitCommitActionResult): string | u
   const message = result.message && displayIpcErrorMessage(result.message)
   if (
     message ===
-    "Orca couldn't create the branch. Check this repository in a terminal, then try again."
+    "OrcaX couldn't create the branch. Check this repository in a terminal, then try again."
   ) {
     return translate(
       'gitGraph.createBranchFailed',

@@ -12,6 +12,7 @@ dist/
 /android/
 /ios/
 *.jks
+/google-services.json
 *.p8
 *.p12
 *.key

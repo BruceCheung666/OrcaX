@@ -34,7 +34,7 @@ describe('cross-drive refusal put-back', () => {
           : join(dirname(home.claude), alias)
       await writeCopy(home.shared, OLD_TEXT)
       await writeCopy(former, OLD_TEXT)
-      const backups = join(home.home, '.agents', '.orca-skill-backups')
+      const backups = join(home.home, '.agents', '.orcax-skill-backups')
       const late = lateEditingFilesystem(backups, former)
       const input = {
         ...serviceInput(home, { agents: ['claude'] }),
@@ -80,7 +80,7 @@ describe('cross-drive refusal put-back', () => {
     const former = join(home.home, '.gemini', 'skills', NAME)
     await writeCopy(home.shared, OLD_TEXT)
     await writeCopy(former, OLD_TEXT)
-    const backups = join(home.home, '.agents', '.orca-skill-backups')
+    const backups = join(home.home, '.agents', '.orcax-skill-backups')
     // An empty directory is one a native rename could silently replace.
     const late = lateEditingFilesystem(backups, former, () => mkdir(former))
     let renamesOntoFormer = 0

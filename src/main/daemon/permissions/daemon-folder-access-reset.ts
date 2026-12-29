@@ -31,7 +31,7 @@ const TCC_SERVICE_BY_CWD_CLASS: Record<MacTccFolderClass, string> = {
   downloads: 'SystemPolicyDownloadsFolder'
 }
 
-/** Orca.app/Contents/MacOS/Orca → Orca.app, whose bundle ID identifies its TCC grants. */
+/** OrcaX.app/Contents/MacOS/OrcaX → OrcaX.app, whose bundle ID identifies its TCC grants. */
 function runningAppBundlePath(): string {
   return resolve(dirname(app.getPath('exe')), '..', '..')
 }

@@ -149,7 +149,7 @@ export function getScheduleFlag(
     const serverFlag = followUpServerFlag(flags)
     throw new RuntimeClientError(
       'invalid_argument',
-      `Manual-only automations are not supported yet. Create a scheduled automation with --disabled and run it with \`orca automations run <id>${serverFlag ? ` ${serverFlag}` : ''}\` when needed.`
+      `Manual-only automations are not supported yet. Create a scheduled automation with --disabled and run it with \`orcax automations run <id>${serverFlag ? ` ${serverFlag}` : ''}\` when needed.`
     )
   }
   validateScheduleModifierApplicability(flags, raw)

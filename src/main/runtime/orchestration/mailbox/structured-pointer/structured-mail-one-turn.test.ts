@@ -206,12 +206,15 @@ describe('structured mail: one turn per wake', () => {
     await drain()
     expect(chat.handed()).toEqual([ids])
     expect(ids.map((id) => db.inbox.getMessageById(id)?.read)).toEqual([1, 1, 1, 1, 1])
-    const card = [...chat.cards.values()][0]!.body
-    expect(card.blocks[0]).toMatchObject({
-      text: expect.stringMatching(
-        /^\[Orca: 5 messages, oldest first; a later message from the same sender may supersede/
-      )
-    })
+    const [block] = [...chat.cards.values()][0]!.body.blocks
+    const text = block?.type === 'text' ? block.text : ''
+    expect([...text.matchAll(/^Subject: (.+)$/gm)].map((match) => match[1])).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+      'e'
+    ])
   })
 
   it('lists an urgent message after the older mail it supersedes in one card', async () => {

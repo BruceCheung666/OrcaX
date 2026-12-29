@@ -10,7 +10,7 @@ import {
 import type { NativeChatSkillRoot } from '../native-chat-skill-roots'
 
 const PLUGIN_DIR_NAME = 'native-chat-visuals'
-export const NATIVE_CHAT_VISUALS_SKILL_NAME = 'orca-chat-visuals'
+export const NATIVE_CHAT_VISUALS_SKILL_NAME = 'orcax-chat-visuals'
 
 /** Its pluginDir contains .claude-plugin/plugin.json and skills/<name>/SKILL.md. */
 export type NativeChatVisualsSkillLocation = NativeChatSkillRoot

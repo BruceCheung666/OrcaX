@@ -29,7 +29,7 @@ import { errorMessage } from '#shared/errors/error-message'
 const NICE_PROGRAM_PATHS = ['/usr/bin/nice', '/bin/nice'] as const
 // electron-updater keeps a custom AppImage name unless it carries a version (AppImageUpdater.doInstall).
 const VERSIONED_NAME = /\d+\.\d+\.\d+/
-const GENERATION_EXECUTABLE_NAME = 'orca-ide'
+const GENERATION_EXECUTABLE_NAME = 'orcax'
 
 type AppImageCopyPreExtractionOptions = {
   /** The running AppImage; defaults to this process's validated one. */

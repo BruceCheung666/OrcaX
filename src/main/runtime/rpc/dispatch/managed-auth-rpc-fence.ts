@@ -19,14 +19,14 @@ export function managedAuthGateErrorMessage(gate: OrcaManagedAuthGateState): str
     case 'policy-invalid':
       return `Orca is locked because the device's organization policy is invalid (${gate.error ?? 'unknown error'}). Contact your IT administrator.`
     case 'org-switch-required':
-      return 'Switch to an organization approved for this device before using Orca (`orca auth login`).'
+      return 'Switch to an organization approved for this device before using OrcaX (`orcax auth login`).'
     case 'org-mismatch':
-      return 'Orca is managed by your organization. Sign in with an account belonging to an approved organization (`orca auth login`).'
+      return 'OrcaX is managed by your organization. Sign in with an account belonging to an approved organization (`orcax auth login`).'
     case 'offline-grace-expired':
-      return 'Your organization session needs to be refreshed online. Reconnect to the internet and sign in again (`orca auth login`).'
+      return 'Your organization session needs to be refreshed online. Reconnect to the internet and sign in again (`orcax auth login`).'
     case 'sign-in-required':
     case undefined:
-      return 'Sign in is required by your organization before using Orca (`orca auth login`).'
+      return 'Sign in is required by your organization before using OrcaX (`orcax auth login`).'
   }
 }
 

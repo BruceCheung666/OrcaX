@@ -47,7 +47,7 @@ function rejectForwardedSkillFilesystem(ctx: HandlerContext, command: string): v
   }
   throw new RuntimeClientError(
     'invalid_environment',
-    `orca skills ${command} must run on the machine whose installed skills you want to use. Run the command from an Orca terminal on that machine.`
+    `orcax skills ${command} must run on the machine whose installed skills you want to use. Run the command from an OrcaX terminal on that machine.`
   )
 }
 
@@ -137,7 +137,7 @@ async function callShare(
     if (error instanceof RuntimeRpcFailureError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'update_required',
-        'The connected Orca runtime does not support agent skill sharing yet. Update Orca on that machine and try again.'
+        'The connected OrcaX runtime does not support agent skill sharing yet. Update OrcaX on that machine and try again.'
       )
     }
     throw error
@@ -161,7 +161,7 @@ export const SKILL_SHARING_HANDLERS: Record<string, CommandHandler> = {
     if (skillSelectors.length === 0) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Select at least one installed skill with --skill. Run `orca skills installed` to list them.'
+        'Select at least one installed skill with --skill. Run `orcax skills installed` to list them.'
       )
     }
     const bundleLabel = stringFlag(ctx, 'bundle-name')

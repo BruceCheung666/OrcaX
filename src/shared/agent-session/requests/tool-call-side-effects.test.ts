@@ -12,6 +12,7 @@ describe('toolCallHasSideEffects', () => {
       ['Bash', { command: 'git log --oneline -5 && rg -n foo src | head' }],
       ['Bash', { command: 'gh pr view 12 --json state 2>&1' }],
       ['Bash', { command: '"${ORCA_CLI_COMMAND:-orca}" bot item show 4' }],
+      ['Bash', { command: '"${ORCAX_CLI_COMMAND:-orcax}" bot item show 4' }],
       ['Bash', { command: '/Applications/Orca.app/Contents/Resources/bin/orca bot list' }],
       ['shell', { command: "/bin/zsh -lc '/d/cli/bin/orca-dev bot item list 2>&1 | head'" }],
       ['shell', { command: "/bin/zsh -lc 'cat a.txt'" }],
@@ -43,6 +44,7 @@ describe('toolCallHasSideEffects', () => {
       ['Bash', { command: 'git -c core.pager=x log' }],
       ['Bash', { command: 'git push' }],
       ['Bash', { command: '"${ORCA_CLI_COMMAND:-orca}" bot reply --text hi' }],
+      ['Bash', { command: '"${ORCAX_CLI_COMMAND:-orcax}" bot reply --text hi' }],
       [
         'Bash',
         { command: '/Applications/Orca.app/Contents/Resources/bin/orca bot reply --text hi' }

@@ -19,7 +19,10 @@ import { RecheckButton } from './cli-source-control-integration-cards'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 // Why: placeholders keep env var names verbatim in every language; tags let translators move them.
-const GITEA_ENV_NAMES = { tokenEnv: 'ORCA_GITEA_TOKEN', baseUrlEnv: 'ORCA_GITEA_API_BASE_URL' }
+const GITEA_ENV_NAMES = {
+  tokenEnv: 'ORCAX_GITEA_TOKEN',
+  baseUrlEnv: 'ORCAX_GITEA_API_BASE_URL'
+}
 const GITEA_ENV_COMPONENTS = {
   tokenEnv: <span className="font-mono text-[11px]" />,
   baseUrlEnv: <span className="font-mono text-[11px]" />

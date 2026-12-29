@@ -1,3 +1,10 @@
 {
-  "orca-computer-use": ["computer-use"]
+  "orcax-cli": ["orca-cli"],
+  "orcax-computer-use": ["orca-computer-use", "computer-use"],
+  "orcax-emulator": ["orca-emulator"],
+  "orcax-emulator-android": ["orca-emulator-android"],
+  "orcax-jira": ["orca-jira"],
+  "orcax-linear": ["orca-linear"],
+  "orcax-per-workspace-env": ["orca-per-workspace-env"],
+  "orcax-plugin-authoring": ["orca-plugin-authoring"]
 }

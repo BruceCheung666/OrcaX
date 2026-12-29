@@ -1,10 +1,9 @@
+import { integrationEnvValue } from '../source-control/integration-environment'
+
 import {
   captureLoginShellEnvironment,
   type LoginShellEnvironmentCapture
 } from '../shell-environment/login-shell-environment'
-
-const TOKEN_VARIABLE = 'ORCA_GITEA_TOKEN'
-const SERVER_URL_VARIABLE = 'ORCA_GITEA_API_BASE_URL'
 
 export type GiteaAuthConfig = {
   apiBaseUrl: string | null
@@ -19,20 +18,11 @@ export function setGiteaApiBaseUrlResolver(resolver: (() => unknown) | null): vo
   giteaApiBaseUrlResolver = resolver
 }
 
-function environmentValue(environment: NodeJS.ProcessEnv, name: string): string | null {
-  const value = environment[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
-}
-
-/**
- * The one environment to read the token and server URL from, so they stay a pair: Orca's own, else the login shell's, whose exports a Dock start lacks.
- * Never waits for the shell; `firstRun` is set while it has not answered yet.
- */
 async function credentialEnvironment(): Promise<
   Pick<LoginShellEnvironmentCapture, 'env' | 'firstRun'>
 > {
   // Windows starts desktop apps with the user's variables, so it needs no shell profile.
-  if (process.platform === 'win32' || environmentValue(process.env, TOKEN_VARIABLE) !== null) {
+  if (process.platform === 'win32' || integrationEnvValue('GITEA', 'TOKEN') !== null) {
     return { env: process.env }
   }
   // Runs the shell only if nothing has yet: no other startup step is sure to.
@@ -81,11 +71,11 @@ export async function getGiteaAuthSnapshot(): Promise<{
 }
 
 function giteaAuthConfigFrom(environment: NodeJS.ProcessEnv): GiteaAuthConfig {
-  const envUrl = environmentValue(environment, SERVER_URL_VARIABLE)
+  const envUrl = integrationEnvValue('GITEA', 'API_BASE_URL', environment)
   return {
     apiBaseUrl: validApiBaseUrl(envUrl ?? readResolvedGiteaApiBaseUrl()),
     apiBaseUrlFromEnv: envUrl !== null,
-    token: environmentValue(environment, TOKEN_VARIABLE)
+    token: integrationEnvValue('GITEA', 'TOKEN', environment)
   }
 }
 
@@ -104,7 +94,7 @@ export async function configuredGiteaApiBaseUrlForHost(
   const { apiBaseUrl } = await getGiteaAuthConfig()
   // An environment URL for another host must not hide the Settings URL of this one.
   const candidates = [
-    validApiBaseUrl(environmentValue(process.env, SERVER_URL_VARIABLE)),
+    validApiBaseUrl(integrationEnvValue('GITEA', 'API_BASE_URL')),
     apiBaseUrl,
     validApiBaseUrl(readResolvedGiteaApiBaseUrl())
   ]
@@ -112,7 +102,7 @@ export async function configuredGiteaApiBaseUrlForHost(
 }
 
 /**
- * ORCA_GITEA_API_BASE_URL in Orca's own environment keeps its documented process-wide
+ * ORCAX_GITEA_API_BASE_URL in Orca's own environment keeps its documented process-wide
  * reach for uninferable remotes. A server URL from the login shell or Settings only
  * reroutes same-host repos whose SSH/scp remote could not state scheme, port, or
  * subpath, so neither a repo on another host (STA-21656) nor an explicit HTTP(S)
@@ -123,7 +113,7 @@ export async function giteaApiBaseUrlForRepo(repo: {
   apiBaseUrl: string
   explicitHttpRemote?: boolean
 }): Promise<string> {
-  const ownUrl = environmentValue(process.env, SERVER_URL_VARIABLE)
+  const ownUrl = integrationEnvValue('GITEA', 'API_BASE_URL')
   if (ownUrl) {
     return validApiBaseUrl(ownUrl) ?? repo.apiBaseUrl
   }
@@ -155,7 +145,7 @@ function giteaInstanceBasePath(pathname: string): string {
   return pathname.replace(/\/+$/, '').replace(/\/api\/v1$/i, '')
 }
 
-// Require a configured Gitea server URL (ORCA_GITEA_API_BASE_URL or Settings) matching both origin and base-path prefix so untrusted remotes cannot harvest ORCA_GITEA_TOKEN.
+// Require a configured Gitea server URL (ORCAX_GITEA_API_BASE_URL or Settings) matching both origin and base-path prefix so untrusted remotes cannot harvest ORCAX_GITEA_TOKEN.
 export function giteaAuthHeadersForBaseUrl(
   baseUrl: string,
   config: GiteaAuthConfig

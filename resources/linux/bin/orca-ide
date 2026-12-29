@@ -12,7 +12,7 @@ function real_file() {
 	done
 	echo "$(cd -P "$(dirname "$source")" >/dev/null 2>&1 && pwd)/$(basename "$source")"
 }
-SESSION_CLI="${ORCA_CLI_COMMAND:-}"
+SESSION_CLI="${ORCAX_CLI_COMMAND:-}"
 if [[ $SESSION_CLI == /* ]] && [ "${ORCA_CLI_HANDOFF:-}" != "$SESSION_CLI" ] &&
 	[ -f "$SESSION_CLI" ] && [ -x "$SESSION_CLI" ] &&
 	[ "$(real_file "$SESSION_CLI")" != "$(real_file "${BASH_SOURCE[0]}")" ]; then
@@ -32,14 +32,10 @@ SCRIPT_DIR="$(cd "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
 RESOURCES_DIR="$(cd "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd)"
 APP_DIR="$(cd "$RESOURCES_DIR/.." >/dev/null 2>&1 && pwd)"
 
-# orca-ide avoids the GNOME Orca name; -f excludes executable directories.
 ELECTRON=""
-for candidate in orca-ide orca Orca; do
-	if [ -f "$APP_DIR/$candidate" ] && [ -x "$APP_DIR/$candidate" ]; then
-		ELECTRON="$APP_DIR/$candidate"
-		break
-	fi
-done
+if [ -f "$APP_DIR/orcax" ] && [ -x "$APP_DIR/orcax" ]; then
+	ELECTRON="$APP_DIR/orcax"
+fi
 
 if [ -z "$ELECTRON" ] && [[ ${ORCA_APP_EXECUTABLE:-} == /* ]] &&
 	[ -f "$ORCA_APP_EXECUTABLE" ] && [ -x "$ORCA_APP_EXECUTABLE" ]; then
@@ -70,7 +66,7 @@ if [ -z "$ELECTRON" ] && [ -n "${PATH:-}" ]; then
 fi
 
 if [ -z "$ELECTRON" ]; then
-	echo "Unable to locate the Orca executable next to $RESOURCES_DIR or a system Electron binary on PATH" >&2
+	echo "Unable to locate the OrcaX executable next to $RESOURCES_DIR or a system Electron binary on PATH" >&2
 	exit 1
 fi
 
@@ -108,9 +104,9 @@ case "${1-}" in
 esac
 
 if [ "$USE_ELECTRON_ONLY" -eq 0 ] && [ "${ORCA_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ]; then
-	AOT_CANDIDATES=("${ORCA_USER_DATA_PATH:-}")
+	AOT_CANDIDATES=("${ORCAX_USER_DATA_PATH-${ORCA_USER_DATA_PATH:-}}")
 	if [ -n "${XDG_CONFIG_HOME:-}${HOME:-}" ]; then
-		AOT_CANDIDATES+=("${XDG_CONFIG_HOME:-$HOME/.config}/orca" "${XDG_CONFIG_HOME:-$HOME/.config}/Orca")
+		AOT_CANDIDATES+=("${XDG_CONFIG_HOME:-$HOME/.config}/orcax")
 	fi
 	AOT_ROOTS=()
 	for AOT_USER_DATA in "${AOT_CANDIDATES[@]}"; do

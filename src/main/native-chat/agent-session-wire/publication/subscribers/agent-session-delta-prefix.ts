@@ -1,6 +1,6 @@
 // Byte-bounded streamed text: appends in place, or truncates at a UTF-8 boundary with a marker.
 
-export const AGENT_SESSION_STREAMED_TEXT_TRUNCATION_MARKER = '\n[Orca: streamed output truncated]'
+export const AGENT_SESSION_STREAMED_TEXT_TRUNCATION_MARKER = '\n[OrcaX: streamed output truncated]'
 
 export function appendWithinUtf8ByteLimit(
   current: string[],
@@ -38,21 +38,24 @@ function truncateStreamPrefix(
         ...current.map((chunk) => Buffer.from(chunk, 'utf8')),
         Buffer.from(delta, 'utf8')
       ])
-  let end = boundedHead
+  const end = boundedHead
     ? writeStreamPrefix(combined, current, delta)
-    : Math.min(combined.byteLength, headBytes)
-  if (!boundedHead) {
-    while (end > 0 && (combined[end] & 0b1100_0000) === 0b1000_0000) {
-      end -= 1
-    }
-  }
-  const visibleMarker = marker.subarray(0, Math.min(marker.byteLength, maxBytes - end))
-  const text = combined.subarray(0, end).toString('utf8') + visibleMarker.toString('utf8')
+    : utf8PrefixEnd(combined, headBytes)
+  const markerEnd = utf8PrefixEnd(marker, maxBytes - end)
+  const text = combined.toString('utf8', 0, end) + marker.toString('utf8', 0, markerEnd)
   return {
     chunks: text ? [text] : [],
     retainedBytes: Buffer.byteLength(text, 'utf8'),
     truncated: true
   }
+}
+
+function utf8PrefixEnd(buffer: Buffer, limit: number): number {
+  let end = Math.min(buffer.length, Math.max(0, limit))
+  while (end > 0 && end < buffer.length && (buffer[end] & 0xc0) === 0x80) {
+    end -= 1
+  }
+  return end
 }
 
 function writeStreamPrefix(buffer: Buffer, chunks: string[], delta: string): number {

@@ -1,4 +1,5 @@
 // How a bot reads the thread its message came from, named from the message's ref.
+import { APP_CLI_NAME } from '../app-lifecycle/identity/app-identity'
 import type { ConnectorAsker } from './connector-cloud-contract'
 import type { ConnectorSource } from './external-conversation-link'
 
@@ -23,11 +24,11 @@ export function discordPlaceOf(asker: ConnectorAsker): string | null {
 export function threadReadCommand(source: ConnectorSource, asker: ConnectorAsker): string | null {
   if (source === 'slack') {
     const thread = slackThreadOf(asker)
-    return thread ? `orca slack read ${thread.thread}` : null
+    return thread ? `${APP_CLI_NAME} slack read ${thread.thread}` : null
   }
   if (source === 'discord') {
     const place = discordPlaceOf(asker)
-    return place ? `orca discord read ${place}` : null
+    return place ? `${APP_CLI_NAME} discord read ${place}` : null
   }
   const issue = source === 'github' ? /^([\w.-]+\/[\w.-]+)#(\d+)$/.exec(asker.place.id) : null
   return issue

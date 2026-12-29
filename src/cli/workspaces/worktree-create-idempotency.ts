@@ -71,7 +71,7 @@ export async function createWorktreeIdempotently(args: {
             if (capabilities === null) {
               throw new RuntimeClientError(
                 'invalid_runtime_response',
-                'The Orca host returned an invalid status response.',
+                'The OrcaX host returned an invalid status response.',
                 { effectsApplied: false, requestSent: false }
               )
             }
@@ -82,14 +82,14 @@ export async function createWorktreeIdempotently(args: {
                 : 'the worktree list on the same paired server'
               throw new RuntimeClientError(
                 'incompatible_runtime',
-                `This Orca host cannot enforce replay-only --retry-request for worktree create. This attempt created nothing. The earlier create may still have succeeded. Check ${check} before starting a new one.`,
+                `This OrcaX host cannot enforce replay-only --retry-request for worktree create. This attempt created nothing. The earlier create may still have succeeded. Check ${check} before starting a new one.`,
                 {
                   effectsApplied: false,
                   requestSent: false,
                   requires: WORKTREE_CREATE_REPLAY_ONLY_RUNTIME_CAPABILITY,
                   nextSteps: [
                     `Check ${check} for the earlier worktree.`,
-                    'Update Orca on the execution host before relying on --retry-request for worktree create.'
+                    'Update OrcaX on the execution host before relying on --retry-request for worktree create.'
                   ]
                 }
               )

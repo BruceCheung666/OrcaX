@@ -1,3 +1,4 @@
+import { SERVER_CLI_NAME } from '#shared/remote-runtime/orcad-distribution/server-package'
 import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -20,6 +21,7 @@ import { orcadCompileCacheEnv } from '../runtime-launch/orcad-compile-cache'
 // The native Windows launcher selects server mode when this sibling config exists.
 export const ORCAD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME = 'orca-launcher.cfg'
 const RETIRED_LAUNCHER_SUFFIX = '.retired'
+const WINDOWS_CLI_NAMES = [`${SERVER_CLI_NAME}.exe`, 'orca.exe'] as const
 
 let launcherPath: string | null = null
 
@@ -51,8 +53,9 @@ export async function prepareOrcadCliLauncher(): Promise<void> {
     orcadCompileCacheEnv(installRoot).NODE_COMPILE_CACHE
   )
   await mkdir(binDir, { recursive: true })
-  // Older clients type the Linux desktop `orca-ide claude-teams` into server terminals.
-  const names = process.platform === 'linux' ? ['orca', 'orca-ide'] : ['orca']
+  // Keep the terminal aliases older clients use for agent commands.
+  const names =
+    process.platform === 'linux' ? [SERVER_CLI_NAME, 'orca', 'orca-ide'] : [SERVER_CLI_NAME, 'orca']
   for (const name of names) {
     const path = join(binDir, name)
     const current = await readFile(path, 'utf8').catch(() => null)
@@ -61,7 +64,7 @@ export async function prepareOrcadCliLauncher(): Promise<void> {
     }
     await chmod(path, 0o700)
   }
-  launcherPath = join(binDir, 'orca')
+  launcherPath = join(binDir, names[0])
 }
 
 export function buildWindowsCliLauncherConfig(
@@ -90,17 +93,19 @@ async function prepareWindowsLauncher(
   if (!existsSync(source)) {
     return null
   }
-  const path = join(binDir, 'orca.exe')
   await mkdir(binDir, { recursive: true })
   await removeRetiredLaunchers(binDir)
   const binary = await readFile(source)
-  if (!(await nodeFileContentsEqual(path, binary).catch(() => false))) {
-    try {
-      writeFileAtomically(path, binary)
-    } catch {
-      // Windows locks running images against overwrite but allows retirement by rename.
-      await rename(path, `${path}.${randomUUID()}${RETIRED_LAUNCHER_SUFFIX}`)
-      writeFileAtomically(path, binary)
+  for (const name of WINDOWS_CLI_NAMES) {
+    const path = join(binDir, name)
+    if (!(await nodeFileContentsEqual(path, binary).catch(() => false))) {
+      try {
+        writeFileAtomically(path, binary)
+      } catch {
+        // Windows locks running images against overwrite but allows retirement by rename.
+        await rename(path, `${path}.${randomUUID()}${RETIRED_LAUNCHER_SUFFIX}`)
+        writeFileAtomically(path, binary)
+      }
     }
   }
   const configPath = join(binDir, ORCAD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME)
@@ -113,14 +118,18 @@ async function prepareWindowsLauncher(
   if ((await readFile(configPath, 'utf8').catch(() => null)) !== config) {
     writeFileAtomically(configPath, config)
   }
-  return path
+  return join(binDir, WINDOWS_CLI_NAMES[0])
 }
 
 async function removeRetiredLaunchers(binDir: string): Promise<void> {
   const names = await readdir(binDir).catch(() => [])
   await Promise.all(
     names
-      .filter((name) => name.startsWith('orca.exe.') && name.endsWith(RETIRED_LAUNCHER_SUFFIX))
+      .filter(
+        (name) =>
+          WINDOWS_CLI_NAMES.some((launcher) => name.startsWith(`${launcher}.`)) &&
+          name.endsWith(RETIRED_LAUNCHER_SUFFIX)
+      )
       // Running retired images remain until a later cleanup.
       .map((name) => rm(join(binDir, name), { force: true }).catch(() => {}))
   )

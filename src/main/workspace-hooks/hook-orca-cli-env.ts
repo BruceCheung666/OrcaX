@@ -10,6 +10,11 @@ import { WSL_MANAGED_CLI_PATH_RESTORE } from '../wsl/execution/wsl-managed-cli-p
 
 // A hook isn't a pane: an Orca started from an Orca terminal must not lend that pane's identity.
 const INHERITED_PANE_IDENTITY_KEYS = [
+  'ORCAX_WORKSPACE_ID',
+  'ORCAX_WORKTREE_ID',
+  'ORCAX_USER_DATA_PATH',
+  'ORCAX_TERMINAL_HANDLE',
+  'ORCAX_CLI_COMMAND',
   'ORCA_TERMINAL_HANDLE',
   'ORCA_PANE_KEY',
   ORCA_SCRUB_SAFE_PANE_ENV,
@@ -34,11 +39,14 @@ export function applyHostHookOrcaCliEnv(env: Record<string, string | undefined>)
     Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined)
   )
   childEnv.ORCA_USER_DATA_PATH = userDataPath
-  prependOrcaCliDirToChildPath(childEnv, {
+  const launcher = prependOrcaCliDirToChildPath(childEnv, {
     isPackaged: app.isPackaged(),
     userDataPath,
     resourcesPath: process.resourcesPath ?? null
   })
+  if (launcher) {
+    childEnv.ORCAX_CLI_COMMAND = launcher
+  }
   for (const key of Object.keys(env)) {
     if (!(key in childEnv)) {
       delete env[key]
@@ -70,6 +78,7 @@ export function wslHookOrcaCliEnv(): { env: Record<string, string>; scriptPrefix
     env: {
       ...blankedIdentity,
       ORCA_WSL_CLI_DIR: toLinuxPath(managedCliDir),
+      ORCAX_CLI_COMMAND: getWslCliCommandName(app.isPackaged()),
       ORCA_CLI_COMMAND: getWslCliCommandName(app.isPackaged()),
       ORCA_USER_DATA_PATH: toLinuxPath(userDataPath)
     },

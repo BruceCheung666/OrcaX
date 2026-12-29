@@ -97,7 +97,7 @@ export function TaskSourceLinearSetup({
           )}
           description={t(
             'auto.components.settings.TaskSourceLinearSetup.skillDescription',
-            'Let agents use /orca-linear to read and update tickets and link pull or merge requests.'
+            'Let agents use /orcax-linear to read and update tickets and link pull or merge requests.'
           )}
           className={skillInstallBlocked ? 'opacity-60' : undefined}
         >

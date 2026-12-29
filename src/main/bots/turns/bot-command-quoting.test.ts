@@ -144,7 +144,7 @@ it.each(['claude', 'codex', 'antigravity'] as const)(
     expect(named.filter(([, commands]) => commands)).toEqual([
       ['rules', ['worker-start']], // when the owner asks, or for a project on another computer
       ['idleItem', ['worker-start']], // links an agent that already runs
-      ['orca-cli/takeover', ['worker-start', 'worker-start']] // says itself for whom it is
+      ['orcax-cli/takeover', ['worker-start', 'worker-start']] // says itself for whom it is
     ])
   }
 )

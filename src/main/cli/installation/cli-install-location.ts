@@ -1,3 +1,4 @@
+import { APP_CLI_NAME } from '#shared/app-lifecycle/identity/app-identity'
 import { basename, join } from 'node:path'
 import {
   isExecutableFile,
@@ -5,10 +6,7 @@ import {
   splitPathEntries,
   uniquePathEntries
 } from '../command-paths/cli-install-path-format'
-import {
-  getBundledLauncherPath,
-  LINUX_CLI_COMMAND_NAME
-} from '../packaged-assets/bundled-cli-launcher-path'
+import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { isSameDirectoryEntry } from './cli-command-filesystem-transaction'
 import type { CliCommandInspection } from './cli-command-inspection'
 import { DEV_COMMAND_NAME } from './cli-install-constants'
@@ -128,7 +126,7 @@ export class CliInstallLocation {
         return join(
           this.environment.localAppDataPath,
           'Programs',
-          'Orca Dev',
+          'OrcaX Dev',
           'bin',
           `${DEV_COMMAND_NAME}.cmd`
         )
@@ -141,7 +139,7 @@ export class CliInstallLocation {
 
     if (this.environment.platform === 'linux') {
       // Linux registration stays user-scoped; it has no privileged global install flow.
-      return join(this.environment.homePath, '.local', 'bin', LINUX_CLI_COMMAND_NAME)
+      return join(this.environment.homePath, '.local', 'bin', APP_CLI_NAME)
     }
 
     if (this.environment.platform === 'win32') {

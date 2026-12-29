@@ -104,7 +104,7 @@ async function putBackRefusedCopy(
 
 /** Backups stay outside skill roots (agents would load them) and projects (they would pollute repos). */
 export function bundledSkillBackupDirectory(homeDirectory: string): string {
-  return join(homeDirectory, '.agents', '.orca-skill-backups')
+  return join(homeDirectory, '.agents', '.orcax-skill-backups')
 }
 
 export function bundledSkillBackupPath(homeDirectory: string, name: string): string {

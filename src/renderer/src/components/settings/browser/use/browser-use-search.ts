@@ -21,7 +21,7 @@ export const getBrowserUsePaneSearchEntries = createLocalizedCatalog(() => [
       ['auto.components.settings.browser.use.search.a2d489263e', 'skill'],
       ['auto.components.settings.browser.use.search.9d97446873', 'agent'],
       ['auto.components.settings.browser.use.search.e5a784bc54', 'install'],
-      ['auto.components.settings.browser.use.search.f5b8fdddf5', 'orca-cli'],
+      ['auto.components.settings.browser.use.search.f5b8fdddf5', 'orcax-cli'],
       ['auto.components.settings.browser.use.search.a57c2172dc', 'agent-browser'],
       ['auto.components.settings.browser.use.search.cee44fb442', 'automation']
     ])

@@ -181,7 +181,7 @@ const HARD_ERROR_COPY: Record<
     body: {
       key: 'auto.components.right.sidebar.checks.panel.review.cli.body',
       fallback:
-        'Orca could not run {{provider}} CLI in this environment. Set it up here, then retry.'
+        'OrcaX could not run {{provider}} CLI in this environment. Set it up here, then retry.'
     }
   }
 }
@@ -219,7 +219,7 @@ const SKIPPED_COPY: Partial<
     body: {
       key: 'auto.components.right.sidebar.checks.panel.review.skipped.disconnected.body',
       fallback:
-        "This repository's execution host is disconnected, so Orca cannot refresh {{reviewLabel}} status."
+        "This repository's execution host is disconnected, so OrcaX cannot refresh {{reviewLabel}} status."
     },
     recovery: ['retry']
   },
@@ -264,7 +264,7 @@ const SKIPPED_COPY: Partial<
     body: {
       key: 'auto.components.right.sidebar.checks.panel.review.skipped.host_off.body',
       fallback:
-        'Orca refreshes {{reviewLabel}} status through this project’s WSL host, which is off. Reconnect it to refresh.'
+        'OrcaX refreshes {{reviewLabel}} status through this project’s WSL host, which is off. Reconnect it to refresh.'
     },
     recovery: []
   },
@@ -276,7 +276,7 @@ const SKIPPED_COPY: Partial<
     body: {
       key: 'auto.components.right.sidebar.checks.panel.review.skipped.remote.body',
       fallback:
-        'Orca could not refresh {{reviewLabel}} status for this remote context. Retry after the host is available.'
+        'OrcaX could not refresh {{reviewLabel}} status for this remote context. Retry after the host is available.'
     },
     recovery: ['retry']
   }

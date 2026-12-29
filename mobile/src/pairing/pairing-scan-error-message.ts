@@ -1,3 +1,4 @@
+import { MAIN_RELEASE_REPO } from '../../../src/shared/updater/release-repository'
 import type { Translate } from '../i18n/mobile-i18n'
 
 function isOrcaInstallUrl(data: string): boolean {
@@ -17,6 +18,12 @@ function isOrcaInstallUrl(data: string): boolean {
       case 'https://testflight.apple.com':
         return path === '/join/YjeGMQBA'
       case 'https://github.com':
+        if (
+          path === `/${MAIN_RELEASE_REPO}/releases` ||
+          path === `/${MAIN_RELEASE_REPO}/blob/main/mobile/README.md`
+        ) {
+          return true
+        }
         return /^\/stablyai\/orca\/releases\/download\/mobile-android-v[^/]+\/app-release\.apk$/.test(
           path
         )

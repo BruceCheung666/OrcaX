@@ -14,7 +14,7 @@ import { formatActionResult, formatSlackFindLine } from './slack-action-format'
 import { slackReadRefusal } from './slack-read-refusal'
 
 const FIND_FORMS =
-  "Look a channel or person up with `orca slack find <#channel, link or @name>`, or search messages with `orca slack find --search '<words>' [--workspace <name>]`."
+  "Look a channel or person up with `orcax slack find <#channel, link or @name>`, or search messages with `orcax slack find --search '<words>' [--workspace <name>]`."
 
 /** A search runs in a workspace, named by --workspace when no place is given; with neither, the host
  *  searches the workspace of the conversation the run answers. */

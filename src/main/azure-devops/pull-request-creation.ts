@@ -1,3 +1,4 @@
+import { integrationEnvValue } from '../source-control/integration-environment'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
 import {
@@ -38,16 +39,11 @@ type AzureDevOpsCreateAuthConfig = {
   username: string | null
 }
 
-function envValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
-}
-
 function getAuthConfig(): AzureDevOpsCreateAuthConfig {
   return {
-    pat: envValue('ORCA_AZURE_DEVOPS_TOKEN') ?? envValue('ORCA_AZURE_DEVOPS_PAT'),
-    accessToken: envValue('ORCA_AZURE_DEVOPS_ACCESS_TOKEN'),
-    username: envValue('ORCA_AZURE_DEVOPS_USERNAME')
+    pat: integrationEnvValue('AZURE_DEVOPS', 'TOKEN') ?? integrationEnvValue('AZURE_DEVOPS', 'PAT'),
+    accessToken: integrationEnvValue('AZURE_DEVOPS', 'ACCESS_TOKEN'),
+    username: integrationEnvValue('AZURE_DEVOPS', 'USERNAME')
   }
 }
 
@@ -112,7 +108,7 @@ function classifyCreateError(error: unknown): CreatePullRequestFailure {
       ok: false,
       code: 'auth_required',
       error:
-        'Create PR failed: Azure DevOps is not authenticated. Next step: set ORCA_AZURE_DEVOPS_TOKEN in this environment (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).',
+        'Create PR failed: Azure DevOps is not authenticated. Next step: set ORCAX_AZURE_DEVOPS_TOKEN in this environment (and ORCAX_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).',
       reason: 'auth_required'
     }
   }

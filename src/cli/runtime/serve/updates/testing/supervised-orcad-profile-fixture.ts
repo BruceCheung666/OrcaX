@@ -89,21 +89,29 @@ export async function createProfile(
 ) {
   const root = await mkdtemp(join(tmpdir(), 'orca-boot-selection-'))
   tempDirs.push(root)
-  const appRoot = join(root, 'orca-server')
+  const appRoot = join(root, 'orcax-server')
   const userDataPath = join(root, 'profile')
-  await mkdir(join(appRoot, 'orcad'), { recursive: true })
+  await mkdir(join(appRoot, 'orcax-runtime'), { recursive: true })
   await mkdir(join(appRoot, 'bin'), { recursive: true })
   await writeFile(
     join(appRoot, 'VERSION'),
     options.versionFile ??
-      `orca ${options.baseAppVersion ?? '1.4.290'}\norcad 0.1.0+111111111111\nnode 22.14.0\ntarget linux-x64-glibc\n`
+      `orcax ${options.baseAppVersion ?? '1.4.290'}\nserver 0.1.0+111111111111\nnode 22.14.0\ntarget linux-x64-glibc\n`
   )
-  await writeFile(join(appRoot, 'bin', 'orca-ide'), '#!/bin/sh\n')
+  await writeFile(join(appRoot, 'bin', 'orcax'), '#!/bin/sh\n')
   // A whole base build: every file it needs to run, its launcher, and its own pinned Node.
-  for (const artifact of ORCAD_TARBALL_CORE_ARTIFACTS) {
-    await mkdir(join(appRoot, 'orcad', artifact, '..'), { recursive: true })
+  for (const artifact of [
+    'launcher.js',
+    'server.js',
+    'out/cli/index.js',
+    'out/package.json',
+    'daemon-entry.js',
+    '.version',
+    '.runtime-node'
+  ]) {
+    await mkdir(join(appRoot, 'orcax-runtime', artifact, '..'), { recursive: true })
     await writeFile(
-      join(appRoot, 'orcad', artifact),
+      join(appRoot, 'orcax-runtime', artifact),
       artifact === '.runtime-node' ? `${NODE_SHA}\n` : '// base launcher\n'
     )
   }
@@ -169,7 +177,7 @@ export async function createProfile(
     select: (transport: OrcadHostTransport = conn, log?: (line: string) => void) =>
       selectSupervisedOrcadBoot({ appRoot, userDataPath, conn: transport, host: HOST, log }),
     baseHashCommands: () =>
-      commands.filter((command) => command.includes(join(appRoot, 'orcad', 'orcad.js')))
+      commands.filter((command) => command.includes(join(appRoot, 'orcax-runtime', 'launcher.js')))
   }
 }
 

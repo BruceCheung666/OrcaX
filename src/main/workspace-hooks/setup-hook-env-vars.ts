@@ -14,7 +14,9 @@ export type HookWorkspaceIdentity = {
 // Only these values follow a companion checkout and need shell-specific path conversion.
 export function getSetupPathEnv(rootPath: string, worktreePath: string): Record<string, string> {
   return {
+    ORCAX_ROOT_PATH: rootPath,
     ORCA_ROOT_PATH: rootPath,
+    ORCAX_WORKTREE_PATH: worktreePath,
     ORCA_WORKTREE_PATH: worktreePath,
     CONDUCTOR_ROOT_PATH: rootPath,
     CONDUCTOR_WORKSPACE_PATH: worktreePath,
@@ -39,12 +41,18 @@ export function getSetupEnvVars(
       : getRuntimePathBasename(worktreePath)
   return {
     ...getSetupPathEnv(toShellPath(repo.path), toShellPath(worktreePath)),
+    ORCAX_WORKSPACE_NAME: workspaceName,
     ORCA_WORKSPACE_NAME: workspaceName,
     CONDUCTOR_WORKSPACE_NAME: workspaceName,
     SUPERSET_WORKSPACE_NAME: workspaceName,
-    // Same values a pane sets, so `orca worktree create` in the hook attaches to this workspace.
+    // Same values a pane sets, so `orcax worktree create` in the hook attaches to this workspace.
     ...(identity
-      ? { ORCA_WORKSPACE_ID: identity.worktreeId, ORCA_WORKTREE_ID: identity.worktreeId }
+      ? {
+          ORCAX_WORKTREE_ID: identity.worktreeId,
+          ORCAX_WORKSPACE_ID: identity.worktreeId,
+          ORCA_WORKSPACE_ID: identity.worktreeId,
+          ORCA_WORKTREE_ID: identity.worktreeId
+        }
       : {})
   }
 }
