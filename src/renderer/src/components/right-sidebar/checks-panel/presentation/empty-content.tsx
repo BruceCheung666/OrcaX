@@ -1,3 +1,4 @@
+import { CodeCommitTargetDetails } from '../../hosted-review/creation/CodeCommitTargetDetails'
 import { githubCreationImageUploadAddress } from '@/components/github/github-creation-image-upload-address'
 import React from 'react'
 import { Button } from '@/components/ui/button'
@@ -234,6 +235,13 @@ export function ChecksPanelEmptyContent({
         {!refreshFailure && reviewStateAutoRetryText ? (
           <div className="mt-1 text-xs text-muted-foreground">{reviewStateAutoRetryText}</div>
         ) : null}
+        {!createComposerOpen &&
+        hostedReviewCreation?.codeCommitTarget &&
+        !hostedReviewCreation.review ? (
+          <div className="mt-3">
+            <CodeCommitTargetDetails target={hostedReviewCreation.codeCommitTarget} />
+          </div>
+        ) : null}
         {!operationInProgress && createComposerOpen ? (
           <div className="mt-4 border-t border-border pt-3">
             <CreateHostedReviewComposer
@@ -247,6 +255,7 @@ export function ChecksPanelEmptyContent({
                 composer.onPrImageUploadPending
               )}
               provider={hostedReviewCreateProvider}
+              codeCommitTarget={hostedReviewCreation?.codeCommitTarget}
               branch={branch}
               base={prBase}
               repoDefaultBase={prRepoDefaultBaseRef}

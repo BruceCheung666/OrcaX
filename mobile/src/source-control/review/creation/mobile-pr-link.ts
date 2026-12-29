@@ -1,6 +1,10 @@
 import { translate } from '../../../i18n/mobile-i18n'
 import type { RpcSendParams } from '../../../../../src/shared/rpc-contract/rpc-send-params'
-import { CLEARED_HOSTED_REVIEW_SELECTION_UPDATES } from '../../../../../src/shared/worktree/hosted-review/hosted-review-links'
+import { supportsHostedReviewCreation } from '../../../../../src/shared/source-control/hosted-review/hosted-review-creation-providers'
+import {
+  HOSTED_REVIEW_LINK_FIELDS,
+  CLEARED_HOSTED_REVIEW_SELECTION_UPDATES
+} from '../../../../../src/shared/worktree/hosted-review/hosted-review-links'
 import { refusedRpcMessageOrFallback } from '../../../transport/rpc/rpc-refusal-message'
 import type { UnvalidatedRpcRequestPort } from '../../../transport/rpc/unvalidated-rpc-request-port'
 import {
@@ -36,20 +40,9 @@ export function buildWorktreeSetHostedReviewLinkParams(
     worktree: `id:${worktreeId}`,
     ...(trimmedBaseRef ? { baseRef: trimmedBaseRef } : {})
   }
-  switch (provider) {
-    case 'github':
-      return { ...base, linkedPR: number }
-    case 'gitlab':
-      return { ...base, linkedGitLabMR: number }
-    case 'bitbucket':
-      return { ...base, linkedBitbucketPR: number }
-    case 'azure-devops':
-      return { ...base, linkedAzureDevOpsPR: number }
-    case 'gitea':
-      return { ...base, linkedGiteaPR: number }
-    default:
-      return base
-  }
+  return supportsHostedReviewCreation(provider)
+    ? { ...base, [HOSTED_REVIEW_LINK_FIELDS[provider]]: number }
+    : base
 }
 
 // Refusal without a message uses screen copy; transport errors retain their own message.

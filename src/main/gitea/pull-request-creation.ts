@@ -67,7 +67,7 @@ export function classifyCreateError(error: unknown): CreatePullRequestFailure {
       ok: false,
       code: 'auth_required',
       error:
-        'Create PR failed: Gitea is not authenticated. Next step: set ORCAX_GITEA_TOKEN in this environment (on macOS and Linux, in your shell profile) and restart Orca. In Settings > Integrations, enter only your Gitea server URL (or set ORCAX_GITEA_API_BASE_URL).',
+        'Create PR failed: Gitea is not authenticated. Next step: set ORCAX_GITEA_TOKEN in this environment (on macOS and Linux, in your shell profile) and restart OrcaX. In Settings > Integrations, enter only your Gitea server URL (or set ORCAX_GITEA_API_BASE_URL).',
       reason: 'auth_required'
     }
   }

@@ -10812,5 +10812,11 @@
       "spam": "{{author}} 的评论已被标记为垃圾内容",
       "hidden": "{{author}} 的已隐藏评论"
     }
+  },
+  "codeCommit": {
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "unresolved": "未能确定",
+    "targetChanged": "CodeCommit 目标已更改。请重新打开创建 PR 页面，核对 AWS Profile 和 Region。"
   }
 }

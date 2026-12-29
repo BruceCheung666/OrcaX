@@ -10813,5 +10813,11 @@
       "spam": "Comment by {{author}} marked as spam",
       "hidden": "Hidden comment by {{author}}"
     }
+  },
+  "codeCommit": {
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "unresolved": "Unresolved",
+    "targetChanged": "The CodeCommit target changed. Reopen the pull request form to check the profile and region."
   }
 }

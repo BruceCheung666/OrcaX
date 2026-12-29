@@ -1,18 +1,11 @@
 import type { AppState, AppStoreGet, AppStoreSet } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
-import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
-import { normalizeGhAccountBinding } from '../../../../shared/github/accounts/account-binding'
-import { normalizeJiraProjectReference } from '../../../../shared/jira/jira-project-reference'
-import { sanitizeAgentWorkspaceTrustDecision } from '../../../../shared/agent-launch/permissions/agent-workspace-trust-decision'
+import { sanitizeRepoUpdate } from './repo-update-sanitization'
 import { findRepoForHost, isSameRepoTarget, repoMatchesHostIdentity } from './repo-host-identity'
+import { evictRepoCacheEntries, repoCacheEviction } from '../github/cache/cache-identity'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import {
-  normalizeCustomWorktreeVisibilitySources,
-  normalizeWorktreeVisibilitySourcePreferences
-} from '../../../../shared/worktree/visibility/visibility-sources'
 import type { RepoSlice, RepoUpdate } from './repo-state'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getProjectSetupRuntimeTarget } from '../projects/project-host-routing'
@@ -27,80 +20,7 @@ import {
   getRepoSetupAgentStartupPolicy
 } from '#shared/workspace-setup/repo-hook-settings-defaults'
 
-export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
-  const sanitized = { ...updates }
-  if ('defaultJiraProject' in sanitized) {
-    const reference = normalizeJiraProjectReference(sanitized.defaultJiraProject)
-    if (reference === undefined) {
-      delete sanitized.defaultJiraProject
-    } else {
-      sanitized.defaultJiraProject = reference
-    }
-  }
-  if ('badgeColor' in sanitized) {
-    const badgeColor = normalizeRepoBadgeColor(sanitized.badgeColor)
-    if (!badgeColor) {
-      delete sanitized.badgeColor
-    } else {
-      sanitized.badgeColor = badgeColor
-    }
-  }
-  if ('repoIcon' in sanitized) {
-    const repoIcon = sanitizeRepoIcon(sanitized.repoIcon)
-    if (repoIcon === undefined) {
-      delete sanitized.repoIcon
-    } else {
-      sanitized.repoIcon = repoIcon
-    }
-  }
-  if ('worktreeBasePath' in sanitized && sanitized.worktreeBasePath !== undefined) {
-    sanitized.worktreeBasePath = sanitized.worktreeBasePath.trim() || undefined
-  }
-  if (
-    'forkSyncMode' in sanitized &&
-    sanitized.forkSyncMode !== undefined &&
-    sanitized.forkSyncMode !== 'ask' &&
-    sanitized.forkSyncMode !== 'safe-auto' &&
-    sanitized.forkSyncMode !== 'off'
-  ) {
-    delete sanitized.forkSyncMode
-  }
-  if (
-    'agentWorkspaceTrust' in sanitized &&
-    sanitizeAgentWorkspaceTrustDecision(sanitized.agentWorkspaceTrust) === undefined
-  ) {
-    delete sanitized.agentWorkspaceTrust
-  }
-  if ('ghAccount' in sanitized && sanitized.ghAccount != null) {
-    const normalized = normalizeGhAccountBinding(sanitized.ghAccount)
-    if (!normalized) {
-      delete sanitized.ghAccount
-    } else {
-      sanitized.ghAccount = normalized
-    }
-  }
-  if ('customWorktreeVisibilitySources' in sanitized) {
-    const sources = normalizeCustomWorktreeVisibilitySources(
-      sanitized.customWorktreeVisibilitySources
-    )
-    if (!sources) {
-      delete sanitized.customWorktreeVisibilitySources
-    } else {
-      sanitized.customWorktreeVisibilitySources = sources
-    }
-  }
-  if ('worktreeVisibilitySourcePreferences' in sanitized) {
-    const preferences = normalizeWorktreeVisibilitySourcePreferences(
-      sanitized.worktreeVisibilitySourcePreferences
-    )
-    if (!preferences) {
-      delete sanitized.worktreeVisibilitySourcePreferences
-    } else {
-      sanitized.worktreeVisibilitySourcePreferences = preferences
-    }
-  }
-  return sanitized
-}
+export { sanitizeRepoUpdate }
 
 /** Servers without this capability may ignore the policy-only field, so they get the row's whole settings. */
 function repoUpdateForOwner(
@@ -207,6 +127,14 @@ export function createRepoUpdateActions(
           ) {
             return false
           }
+          if (
+            sanitizedUpdates.codeCommit !== undefined &&
+            (!updatedRepo ||
+              updatedRepo.codeCommit?.profile !== sanitizedUpdates.codeCommit?.profile ||
+              updatedRepo.codeCommit?.region !== sanitizedUpdates.codeCommit?.region)
+          ) {
+            return false
+          }
           // A host from before dictionaries drops the field and still answers with its row.
           if (
             sanitizedUpdates.dictationTerms !== undefined &&
@@ -254,6 +182,7 @@ export function createRepoUpdateActions(
                 externalWorktreeDiscoverySuppressedAt,
                 hiddenAt,
                 ghAccount,
+                codeCommit: _codeCommit,
                 externalWorktreeVisibility,
                 agentWorktreeVisibility,
                 workspaceCleanupPolicy,
@@ -320,6 +249,12 @@ export function createRepoUpdateActions(
             })
             return {
               repos: nextRepos,
+              ...(sanitizedUpdates.codeCommit !== undefined && {
+                hostedReviewCache: evictRepoCacheEntries(
+                  s.hostedReviewCache ?? {},
+                  repoCacheEviction(s.repos, projectId, ownerRepo.path, ownerHostId)
+                ).cache
+              }),
               ...mergeProjectCompatibilityForHostRepoChange({
                 previous: { projects: s.projects, projectHostSetups: s.projectHostSetups },
                 nextRepos,

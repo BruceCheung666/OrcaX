@@ -39,6 +39,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     openPullRequestGenerationDialog,
     operationStore,
     provisionalHostedReviewProvider,
@@ -71,6 +72,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     operationStore,
     refreshActiveGitStatusAfterMutation,
     setRightSidebarOpen,
@@ -130,6 +132,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
   } = createReviewComposer.reviewForm
 
   useSourceControlHostedReviewEligibility({
+    codeCommit: activeRepo?.codeCommit,
     activeRepoConnectionId,
     activeRepoExecutionHostId,
     activeRepoId,
@@ -151,6 +154,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedGitHubPR,
     linkedGitLabMR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     prGenerating,
     provisionalHostedReviewProvider,
     remoteStatus,

@@ -103,7 +103,7 @@ export async function resolveWorkspaceMemberReviewTarget(
   }
   // Only the project runtime belongs to the parent. A disk member uses its own remote's account.
   return {
-    repo: { ...owner, path: worktree.path, ghAccount: undefined },
+    repo: { ...owner, path: worktree.path, ghAccount: undefined, codeCommit: undefined },
     repoPath: worktree.path
   }
 }

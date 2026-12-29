@@ -90,6 +90,7 @@ export async function executeWorktreeCreation(
       linkedBitbucketPR: preparedRequest.linkedBitbucketPR,
       linkedAzureDevOpsPR: preparedRequest.linkedAzureDevOpsPR,
       linkedGiteaPR: preparedRequest.linkedGiteaPR,
+      linkedCodeCommitPR: preparedRequest.linkedCodeCommitPR,
       compareBaseRef: preparedRequest.compareBaseRef,
       options: {
         ...setupCreateArgs(preparedRequest),

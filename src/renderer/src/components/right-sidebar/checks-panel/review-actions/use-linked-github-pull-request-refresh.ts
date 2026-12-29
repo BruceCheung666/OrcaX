@@ -32,8 +32,14 @@ export function useLinkedGitHubPullRequestRefresh({
     readPRComments: fetchPRComments,
     fetchPRForBranch
   } = appStoreActions
-  const { linkedAzureDevOpsPR, linkedBitbucketPR, linkedGiteaPR, linkedGitLabMR, prCacheKey } =
-    review
+  const {
+    linkedAzureDevOpsPR,
+    linkedBitbucketPR,
+    linkedGiteaPR,
+    linkedCodeCommitPR,
+    linkedGitLabMR,
+    prCacheKey
+  } = review
   const { isCurrentAsyncResult, stateRequestKey } = activeRead
   // Read outside the callback so its deps name exactly what it uses.
   const activeWorktreeHead = activeWorktree?.head ?? null
@@ -78,7 +84,8 @@ export function useLinkedGitHubPullRequestRefresh({
               linkedGitLabMR,
               linkedBitbucketPR,
               linkedAzureDevOpsPR,
-              linkedGiteaPR
+              linkedGiteaPR,
+              linkedCodeCommitPR
             }).catch(() => null)
             if (!isCurrentRequestContext()) {
               return
@@ -202,6 +209,7 @@ export function useLinkedGitHubPullRequestRefresh({
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       linkedGitLabMR,
       panelContextKey,
       prCacheKey,

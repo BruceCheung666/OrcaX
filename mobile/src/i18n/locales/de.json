@@ -10815,5 +10815,11 @@
       "spam": "Kommentar von {{author}} als Spam markiert",
       "hidden": "Ausgeblendeter Kommentar von {{author}}"
     }
+  },
+  "codeCommit": {
+    "profile": "AWS-Profil",
+    "region": "AWS-Region",
+    "unresolved": "Nicht ermittelt",
+    "targetChanged": "Das CodeCommit-Ziel hat sich geändert. Öffne das Pull-Request-Formular erneut und prüfe Profil und Region."
   }
 }

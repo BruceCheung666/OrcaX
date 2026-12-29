@@ -134,6 +134,7 @@ export class RepoUpdatePersistenceOperations {
       externalWorktreeDiscoverySuppressedAt?: Repo['externalWorktreeDiscoverySuppressedAt'] | null
       hiddenAt?: Repo['hiddenAt'] | null
       ghAccount?: GhAccountBinding | null
+      codeCommit?: Repo['codeCommit'] | null
       browserProfileId?: string | null
     } & ExternalWorktreeImportBase
   ): Repo | null {
@@ -222,6 +223,10 @@ export class RepoUpdatePersistenceOperations {
     if ('browserProfileId' in sanitizedUpdates && sanitizedUpdates.browserProfileId == null) {
       delete repo.browserProfileId
       delete sanitizedUpdates.browserProfileId
+    }
+    if (sanitizedUpdates.codeCommit === null) {
+      delete repo.codeCommit
+      delete sanitizedUpdates.codeCommit
     }
     if ('ghAccount' in sanitizedUpdates && sanitizedUpdates.ghAccount == null) {
       delete repo.ghAccount

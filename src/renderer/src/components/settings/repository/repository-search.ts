@@ -7,6 +7,10 @@ import type { SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { searchKeywords } from '../search/settings-search-keywords'
+import {
+  codeCommitEntry,
+  hasCodeCommitRepositories
+} from './source-control/repository-forge-search'
 import { getRepositoryGitAuthorSearchEntries } from './source-control/repository-git-author-search-entries'
 import { getRepositoryMcpConfigSearchEntries } from './mcp/mcp-config-search'
 import { getRepositoryGitHooksSearchEntries } from './hooks/repository-git-hooks-search-entries'
@@ -177,6 +181,9 @@ function getRepositorySearchParts(
     directory: repo.workspaceProjectId ? projectDirectoryEntry(repo, t) : undefined,
     icon,
     github,
+    codeCommit: hasCodeCommitRepositories(repo, options.project)
+      ? codeCommitEntry(repo, t)
+      : undefined,
     fork,
     projectRuntime,
     sidebarVisibility,
@@ -207,7 +214,7 @@ export function getRepositoryPaneSearchEntries(
   add('worktrees', getRepositoryFormatterSearchEntry(t))
   add('agents', parts.agentTrust, parts.browserProfile)
   add('general', parts.jira, parts.displayName, parts.directory, parts.icon)
-  add('source-control', parts.github, parts.fork)
+  add('source-control', parts.github, parts.codeCommit, parts.fork)
   add('hosts', parts.projectRuntime)
   if (!isFolderRepo(repo)) {
     add('worktrees', ...getRepositoryGitWorktreeSearchEntries(repo, t))
@@ -246,6 +253,9 @@ export function getRepositoryPaneSearchMetadata(
   }
   if (parts.github) {
     identity.push(parts.github)
+  }
+  if (parts.codeCommit) {
+    identity.push(parts.codeCommit)
   }
   if (parts.fork) {
     identity.push(parts.fork)

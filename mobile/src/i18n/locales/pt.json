@@ -11024,5 +11024,11 @@
       "spam": "Comentário de {{author}} marcado como spam",
       "hidden": "Comentário oculto de {{author}}"
     }
+  },
+  "codeCommit": {
+    "profile": "Perfil da AWS",
+    "region": "Região da AWS",
+    "unresolved": "Indefinido",
+    "targetChanged": "O destino do CodeCommit mudou. Reabra o formulário do pull request para conferir o perfil e a região."
   }
 }

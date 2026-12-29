@@ -230,7 +230,7 @@ export async function resolveCandidateBranchConflict(args: {
 }
 
 async function getSelectedHostedReviewForBranch(
-  repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId'>,
+  repo: Pick<Repo, 'path' | 'connectionId' | 'executionHostId' | 'codeCommit'>,
   branchName: string,
   args: SelectedReviewBranchInput,
   executionOptions: HostedReviewExecutionOptions
@@ -245,6 +245,9 @@ async function getSelectedHostedReviewForBranch(
     executionHostId: getStoredRepoExecutionHostId(repo),
     branch: branchName,
     ...executionOptions,
+    ...(repo.codeCommit && {
+      localGitExecOptions: { ...executionOptions.localGitExecOptions, codeCommit: repo.codeCommit }
+    }),
     ...getSelectedReviewLookupHints(args)
   })
   return review

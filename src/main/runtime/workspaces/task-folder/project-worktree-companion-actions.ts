@@ -1,3 +1,4 @@
+import { memberReviewKey } from '#shared/workspace/workspace-git-review'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { withWorkspaceMutation } from './workspace-mutation'
 import { runWithGitWorktreeOperationLock } from '#shared/git/worktrees/git-worktree-operation-lock'
@@ -129,12 +130,24 @@ export async function pushCompanionMember(args: {
 }): Promise<{ branch: string; remote: string; compareUrl: string | null }> {
   return runCompanionMutation(args.store, args.worktreeId, args.memberRootPath, (member) =>
     onMember(member, true, () => {
+      const overrides = readWorktreeMetaForHost(
+        args.store,
+        args.worktreeId,
+        LOCAL_EXECUTION_HOST_ID
+      )?.workspaceGitReviews?.[memberReviewKey(member)]
+      const repo = member.repoId
+        ? args.store.getRepoForHost?.(member.repoId, LOCAL_EXECUTION_HOST_ID)
+        : undefined
       return pushFoundCompanionMember(
         member,
         args.expectedStatus,
         args.pushTarget,
         args.forceWithLease,
-        args.setUpstream
+        args.setUpstream,
+        {
+          baseRef: overrides?.baseRef === undefined ? member.baseRef : overrides.baseRef,
+          codeCommit: repo?.path === member.sourcePath ? repo.codeCommit : undefined
+        }
       )
     })
   )

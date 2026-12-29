@@ -3490,7 +3490,7 @@
         "worktreesDesc": "Shared paths, sparse checkout presets, and formatter",
         "hostsDesc": "Host setups and local runtime preferences",
         "agentsDesc": "Folder trust policy and shared browser profile",
-        "sourceControlDesc": "Fork sync, GitHub account, and AI commit settings"
+        "sourceControlDesc": "GitHub, AWS CodeCommit and AI commit settings"
       },
       "general": {
         "identityDesc": "Name, icon, and project-wide defaults."
@@ -27872,7 +27872,11 @@
       "baseHeadTitleRequired": "base branch, head branch, and title are required.",
       "baseAndTitleRequired": "base branch and title are required.",
       "authRequiredAzureDevOps": "Azure DevOps is not authenticated. Next step: set ORCA_AZURE_DEVOPS_TOKEN in this environment (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).",
-      "signInHintAzureDevOps": "Set ORCA_AZURE_DEVOPS_TOKEN (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)"
+      "signInHintAzureDevOps": "Set ORCA_AZURE_DEVOPS_TOKEN (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)",
+      "authRequiredCodeCommit": "Check AWS CLI v2, the active AWS profile and CodeCommit permissions on this host.",
+      "signInHintCodeCommit": "Configure AWS CLI v2 for CodeCommit on this host",
+      "codeCommitBranchMismatch": "the CodeCommit branch differs from your local commit. Check the AWS profile, push your branch and refresh.",
+      "codeCommitTextLimit": "CodeCommit allows up to 150 characters in the title and 10,240 in the description."
     },
     "variables": {
       "basePrompt": "Orca’s built-in prompt for this action, including the context Orca knows how to gather safely.",
@@ -29402,7 +29406,8 @@
         "jira_task_url": "Jira task (URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "AWS CodeCommit PR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -37384,5 +37389,19 @@
   },
   "distribution": {
     "githubReleases": "GitHub Releases"
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "Use these settings for CodeCommit pull requests in this repository. Leave either field blank to use origin, then the runtime environment and AWS CLI defaults.",
+    "repository": "Repository",
+    "profile": "AWS Profile",
+    "region": "AWS Region",
+    "automatic": "Automatic",
+    "useAutomatic": "Use automatic settings",
+    "invalidProfile": "Enter an AWS CLI profile name, such as team-dev.",
+    "invalidRegion": "Enter a region code, such as us-west-2.",
+    "saveFailed": "Could not save CodeCommit settings. Check the runtime version and retry.",
+    "unresolved": "Unresolved",
+    "targetChanged": "the CodeCommit repository, AWS profile or region changed. Refresh and check the target before creating the pull request."
   }
 }

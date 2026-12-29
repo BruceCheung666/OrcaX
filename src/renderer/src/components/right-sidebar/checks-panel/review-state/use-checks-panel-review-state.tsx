@@ -65,6 +65,7 @@ export function useChecksPanelReviewState({
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     linkedGitLabMR,
     linkedPR,
     linkedReviewNumber,
@@ -114,6 +115,7 @@ export function useChecksPanelReviewState({
       ? JSON.stringify({
           repoId: repo.id,
           repoPath: repo.path,
+          codeCommit: repo.codeCommit,
           worktreeId: activeWorktreeId ?? null,
           worktreePath: activeWorktreePath,
           runtimeEnvironmentId,
@@ -141,7 +143,8 @@ export function useChecksPanelReviewState({
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
-          linkedGiteaPR
+          linkedGiteaPR,
+          linkedCodeCommitPR
         })
       : ''
   const gitStatusInputs = readChecksPanelGitStatusSnapshot(gitStatusSnapshot, panelContextKey)
@@ -190,7 +193,8 @@ export function useChecksPanelReviewState({
     activeWorktree?.linkedGitLabMR != null ||
     activeWorktree?.linkedBitbucketPR != null ||
     activeWorktree?.linkedAzureDevOpsPR != null ||
-    activeWorktree?.linkedGiteaPR != null
+    activeWorktree?.linkedGiteaPR != null ||
+    activeWorktree?.linkedCodeCommitPR != null
   const isGitHubReviewContext = hostedReviewCreation
     ? hostedReviewCreation.provider === 'github'
     : !hasNonGitHubLinkedReview

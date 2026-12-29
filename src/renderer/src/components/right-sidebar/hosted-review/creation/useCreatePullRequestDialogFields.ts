@@ -20,31 +20,33 @@ import {
   type PullRequestDraftFields,
   type UseCreatePullRequestDialogFieldsOptions
 } from './create-pull-request-dialog-field-model'
+import { useCodeCommitComposer } from './use-codecommit-composer'
 import { useCreatePullRequestFieldSeeding } from './use-create-pull-request-field-seeding'
 import { useCreatePullRequestBaseRefDiscovery } from './use-create-pull-request-base-ref-discovery'
 import { useCreatePullRequestFieldGeneration } from './use-create-pull-request-field-generation'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 
-export function useCreatePullRequestDialogFields({
-  open,
-  repoId,
-  worktreeId,
-  worktreePath,
-  branch,
-  workspace,
-  eligibility,
-  currentBaseRef,
-  repo,
-  settings,
-  target: targetInput,
-  operationStore,
-  submitting,
-  prCreationDefaults,
-  sourceControlAiActionsVisible = true,
-  retainDraftWhenClosed = false,
-  onBranchChangedByGeneration,
-  generation
-}: UseCreatePullRequestDialogFieldsOptions) {
+export function useCreatePullRequestDialogFields(options: UseCreatePullRequestDialogFieldsOptions) {
+  const {
+    open,
+    repoId,
+    worktreeId,
+    worktreePath,
+    branch,
+    workspace,
+    eligibility,
+    currentBaseRef,
+    repo,
+    settings,
+    target: targetInput,
+    operationStore,
+    submitting,
+    prCreationDefaults,
+    sourceControlAiActionsVisible = true,
+    retainDraftWhenClosed = false,
+    onBranchChangedByGeneration,
+    generation
+  } = options
   // Key effects by host identity so fresh target objects cannot loop them.
   const images = useGitHubImagePending()
   const hasTarget = targetInput !== null
@@ -87,8 +89,16 @@ export function useCreatePullRequestDialogFields({
   const [generating, setGenerating] = useState(false)
   const [generateError, setGenerateError] = useState<string | null>(null)
   const hasExternalGeneration = Boolean(generation)
+  const { store: codeCommitStore, remember } = useCodeCommitComposer(options)
   const currentEligibilityKey =
-    open && eligibility ? `${repoId}:${worktreeId ?? worktreePath}:${branch}` : null
+    open && eligibility
+      ? JSON.stringify([
+          repoId,
+          codeCommitStore?.getState().draftKey ?? worktreeId ?? worktreePath,
+          branch,
+          eligibility.provider
+        ])
+      : null
   const initializedFromEligibility =
     currentEligibilityKey !== null && initializedEligibilityKey === currentEligibilityKey
   const jiraIssueKey =
@@ -113,26 +123,29 @@ export function useCreatePullRequestDialogFields({
     (value: string): void => {
       baseEditedByUserRef.current = true
       const revisions = markFieldDirty('base')
+      remember({ base: value })
       setBase(value)
       keepCreateReviewFields(operationStore, branch, { base: value }, { base: revisions.base })
     },
-    [branch, markFieldDirty, operationStore]
+    [branch, markFieldDirty, operationStore, remember]
   )
   const setUserTitle = useCallback(
     (value: string): void => {
       const revisions = markFieldDirty('title')
+      remember({ title: value })
       setTitle(value)
       keepCreateReviewFields(operationStore, branch, { title: value }, { title: revisions.title })
     },
-    [branch, markFieldDirty, operationStore]
+    [branch, markFieldDirty, operationStore, remember]
   )
   const setUserBody = useCallback(
     (value: string): void => {
       const revisions = markFieldDirty('body')
+      remember({ body: value })
       setBody(value)
       keepCreateReviewFields(operationStore, branch, { body: value }, { body: revisions.body })
     },
-    [branch, markFieldDirty, operationStore]
+    [branch, markFieldDirty, operationStore, remember]
   )
   const setUserDraft = useCallback(
     (value: boolean): void => {
@@ -180,12 +193,14 @@ export function useCreatePullRequestDialogFields({
         ...(nextFields.body !== body ? { body: nextFields.body } : {}),
         ...(nextFields.draft !== draft ? { draft: nextFields.draft } : {})
       })
+      remember({ base: nextFields.base, title: nextFields.title, body: nextFields.body })
       return nextFields
     },
-    [base, body, branch, draft, jiraIssueKey, operationStore, title]
+    [base, body, branch, draft, jiraIssueKey, operationStore, title, remember]
   )
 
   useCreatePullRequestFieldSeeding({
+    codeCommitStore,
     open,
     repoId,
     worktreeId,
@@ -270,6 +285,7 @@ export function useCreatePullRequestDialogFields({
   })
 
   return {
+    codeCommitStore,
     imageUploadPending: images.pending,
     imageUploadPendingRef: images.pendingRef,
     onImageUploadPending: images.onPending,

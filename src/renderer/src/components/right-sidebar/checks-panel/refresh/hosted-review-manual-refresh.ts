@@ -22,9 +22,11 @@ export function checksPanelManualRefreshProvider({
         ? 'bitbucket'
         : review.linkedAzureDevOpsPR != null
           ? 'azure-devops'
-          : review.linkedGiteaPR != null
-            ? 'gitea'
-            : eligibility.hostedReviewCreateProvider)
+          : review.linkedCodeCommitPR != null
+            ? 'codecommit'
+            : review.linkedGiteaPR != null
+              ? 'gitea'
+              : eligibility.hostedReviewCreateProvider)
   )
 }
 
@@ -86,7 +88,8 @@ export function refreshHostedReviewForClick(
     linkedGitLabMR: review.linkedGitLabMR,
     linkedBitbucketPR: review.linkedBitbucketPR,
     linkedAzureDevOpsPR: review.linkedAzureDevOpsPR,
-    linkedGiteaPR: review.linkedGiteaPR
+    linkedGiteaPR: review.linkedGiteaPR,
+    linkedCodeCommitPR: review.linkedCodeCommitPR
   })
 }
 

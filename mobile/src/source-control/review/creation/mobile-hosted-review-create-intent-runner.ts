@@ -17,6 +17,7 @@ type RunInput = {
   title: string
   /** What the user chose in the Create PR sheet; without it the host's prefill decides. */
   fields?: { title: string; body: string; base: string; draft: boolean }
+  expectedCodeCommitTarget?: string
   status: MobileGitStatusResult | null
   commitMessage?: string
   readCommitMessage?: () => string
@@ -62,6 +63,18 @@ export async function runMobileHostedReviewCreateIntent(
     return prepared
   }
 
+  const target = prepared.prefill.codeCommitTarget
+  if (input.expectedCodeCommitTarget && input.expectedCodeCommitTarget !== target?.key) {
+    return {
+      ok: false,
+      error: translate(
+        'codeCommit.targetChanged',
+        'The CodeCommit target changed. Reopen the pull request form to check the profile and region.'
+      ),
+      committed: prepared.committed,
+      status: prepared.status
+    }
+  }
   const blockedMessage = getMobilePrCreateBlockMessage(prepared.prefill, translate)
   if (blockedMessage) {
     return {
@@ -75,6 +88,7 @@ export async function runMobileHostedReviewCreateIntent(
   input.onProgress?.('creating_review')
   const created = await createMobilePr(client, worktreeId, {
     provider: prepared.prefill.provider,
+    expectedCodeCommitTarget: target?.key,
     base: input.fields?.base || prepared.prefill.base,
     head: input.branch,
     title: input.fields?.title.trim() || prepared.prefill.title,

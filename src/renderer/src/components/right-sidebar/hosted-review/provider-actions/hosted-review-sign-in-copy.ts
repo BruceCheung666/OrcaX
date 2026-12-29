@@ -16,6 +16,12 @@ export function authRequiredDetail(
   copy: LocalizedHostedReviewCopy,
   t: Translate = translate
 ): string {
+  if (provider === 'codecommit') {
+    return t(
+      'sourceControl.createReviewFailure.authRequiredCodeCommit',
+      'Check AWS CLI v2, the active AWS profile and CodeCommit permissions on this host.'
+    )
+  }
   if (provider === 'bitbucket') {
     return t(
       'sourceControl.createReviewFailure.authRequiredBitbucket',
@@ -33,13 +39,13 @@ export function authRequiredDetail(
     // Token alone no longer authenticates: the token is only sent to the configured server origin.
     return t(
       'sourceControl.createReviewFailure.authRequiredGitea',
-      'Gitea is not authenticated. Next step: set ORCAX_GITEA_TOKEN in this environment (on macOS and Linux, in your shell profile) and restart OrcaX. In Settings > Integrations, enter only your Gitea server URL (or set ORCA_GITEA_API_BASE_URL).'
+      'Gitea is not authenticated. Next step: set ORCAX_GITEA_TOKEN in this environment (on macOS and Linux, in your shell profile) and restart OrcaX. In Settings > Integrations, enter only your Gitea server URL (or set ORCAX_GITEA_API_BASE_URL).'
     )
   }
   if (provider === 'azure-devops') {
     return t(
       'sourceControl.createReviewFailure.authRequiredAzureDevOps',
-      'Azure DevOps is not authenticated. Next step: set ORCA_AZURE_DEVOPS_TOKEN in this environment (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).'
+      'Azure DevOps is not authenticated. Next step: set ORCAX_AZURE_DEVOPS_TOKEN in this environment (and ORCAX_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).'
     )
   }
   return t(
@@ -55,6 +61,12 @@ export function hostedReviewSignInHint(
   t: Translate = translate
 ): string {
   const supported = resolveSupportedHostedReviewCopyProvider(provider)
+  if (supported === 'codecommit') {
+    return t(
+      'sourceControl.createReviewFailure.signInHintCodeCommit',
+      'Configure AWS CLI v2 for CodeCommit on this host'
+    )
+  }
   if (supported === 'bitbucket') {
     return t(
       'sourceControl.createReviewFailure.signInHintBitbucket',
@@ -77,7 +89,7 @@ export function hostedReviewSignInHint(
   if (supported === 'azure-devops') {
     return t(
       'sourceControl.createReviewFailure.signInHintAzureDevOps',
-      'Set ORCA_AZURE_DEVOPS_TOKEN (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)'
+      'Set ORCAX_AZURE_DEVOPS_TOKEN (and ORCAX_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)'
     )
   }
   return t(

@@ -132,6 +132,7 @@ export function useWorktreeCardReviewDetails({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     cachedBranchFallbackGitHubPRNumber,
     prDisplay: branchPrDisplay,
     prDisplayFetchedAt
@@ -173,6 +174,7 @@ export function useWorktreeCardReviewDetails({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     cachedBranchFallbackGitHubPRNumber,
     prDisplay
   }

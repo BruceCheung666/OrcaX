@@ -17,6 +17,7 @@ const NON_GITHUB_REVIEW_LINK_KEY: Record<HostedReviewProvider, HostedReviewLinkK
   bitbucket: 'linkedBitbucketPR',
   'azure-devops': 'linkedAzureDevOpsPR',
   gitea: 'linkedGiteaPR',
+  codecommit: 'linkedCodeCommitPR',
   unsupported: null
 }
 
@@ -174,7 +175,8 @@ export function useChecksPanelReviewLinkActions(
           linkedGitLabMR: nextMR,
           linkedBitbucketPR: null,
           linkedAzureDevOpsPR: null,
-          linkedGiteaPR: null
+          linkedGiteaPR: null,
+          linkedCodeCommitPR: null
         })
       }
     })

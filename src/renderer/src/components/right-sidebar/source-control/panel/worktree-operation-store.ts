@@ -102,6 +102,8 @@ export type WorktreeOperationRecord = {
   /** The run that owns this copy's Create PR intent; null when idle or invalidated. */
   createPrIntentRun: CreatePrIntentRunToken | null
   createPrIntentNotice: CreatePrIntentNotice | null
+  codeCommitTargetKey?: string
+  codeCommitDraft?: { branch: string; base?: string; title?: string; body?: string }
   createPrIntentTarget: CreatePrIntentCurrentTarget
   observedConflictOperation: GitConflictOperation
   // This copy's own last answers; the store's status slots may hold a same-id twin's.
@@ -324,6 +326,12 @@ export function forgetCreateReviewDraft(store: WorktreeOperationStore, branch: s
 export function clearLandedBranchSwitchError(store: WorktreeOperationStore): void {
   if (store.getState().remoteActionError) {
     store.setState({ remoteActionError: null })
+  }
+}
+
+export function clearCodeCommitDraft(store: WorktreeOperationStore | null, branch: string): void {
+  if (store && store.getState().codeCommitDraft?.branch === branch) {
+    store.setState({ codeCommitDraft: undefined })
   }
 }
 

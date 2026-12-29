@@ -56,7 +56,8 @@ it('retains the workspace and its exact checkouts after restart without checking
     })
     const repo = makeRepo({
       id: 'source',
-      path: join(root, 'source')
+      path: join(root, 'source'),
+      codeCommit: { profile: 'parent-only', region: 'us-east-1' }
     })
     await mkdir(repo.path)
     store.addRepo(repo)
@@ -130,6 +131,7 @@ it('retains the workspace and its exact checkouts after restart without checking
       }))
     const target = await webReview()
     expect(target.repoPath).toBe(checkouts[1].checkoutPath)
+    expect(target.repo.codeCommit).toBeUndefined()
     const listedByGit = [{ ...rows[0], path: checkouts[1].checkoutPath }]
     const webRepo = makeRepo({ id: 'web', path: members[1].sourcePath })
     expect(workspaceCatalogRows(reopened, webRepo, listedByGit)).toEqual([])

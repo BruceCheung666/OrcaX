@@ -26,6 +26,7 @@ export function useChecksPanelCreatedReview({
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodeCommitPR,
     linkedGitLabMR,
     linkedPR
   } = review
@@ -63,6 +64,7 @@ export function useChecksPanelCreatedReview({
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
           linkedGiteaPR,
+          linkedCodeCommitPR,
           ...createdLink.lookup
         }
         if (result.provider === 'gitlab') {
@@ -113,6 +115,7 @@ export function useChecksPanelCreatedReview({
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodeCommitPR,
       linkedGitLabMR,
       linkedPR,
       operationStore,

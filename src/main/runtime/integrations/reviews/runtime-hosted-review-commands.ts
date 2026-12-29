@@ -36,6 +36,7 @@ import type { GitAdmissionTier } from '#shared/rpc-contract/source-control/git-a
 import { detectHostedReviewProvider } from '../../../source-control/forge-provider-detection'
 import { getStoredRepoExecutionHostId } from '../../../workspaces/execution-host/repo-execution-host'
 import { hostedReviewSshConnectionId } from '../../../source-control/hosted-review-execution-host'
+import { hostedReviewCreateInput } from '../../../source-control/hosted-review-create-input'
 import {
   createHostedReview,
   getHostedReviewCreationEligibility
@@ -247,6 +248,7 @@ export class RuntimeHostedReviewCommands {
               linkedBitbucketPR: args.linkedBitbucketPR ?? null,
               linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
               linkedGiteaPR: args.linkedGiteaPR ?? null,
+              linkedCodeCommitPR: args.linkedCodeCommitPR ?? null,
               currentHeadOid: args.currentHeadOid ?? null,
               ...executionOptions
             })
@@ -289,15 +291,7 @@ export class RuntimeHostedReviewCommands {
     args: CreateHostedReviewInput & HostedReviewTargetArgs
   ): Promise<CreateHostedReviewResult> {
     const { repo, repoPath, executionOptions } = await this.resolveCreationTarget(args)
-    const input = {
-      provider: args.provider,
-      base: args.base,
-      head: args.head,
-      title: args.title,
-      body: args.body,
-      draft: args.draft,
-      ...(args.useTemplate !== undefined ? { useTemplate: args.useTemplate } : {})
-    }
+    const input = hostedReviewCreateInput(args)
     const executionHostId = getStoredRepoExecutionHostId(repo)
     const result = await createHostedReview(repoPath, input, executionHostId, executionOptions)
     if (result.ok) {

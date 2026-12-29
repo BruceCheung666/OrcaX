@@ -3696,7 +3696,7 @@
         "worktreesDesc": "Общие пути, наборы частичной выгрузки и средство форматирования",
         "hostsDesc": "Настройка серверов и локальные параметры среды выполнения",
         "agentsDesc": "Политика доверия к папкам и общий профиль браузера",
-        "sourceControlDesc": "Синхронизация форка, учётная запись GitHub и настройки коммитов с помощью ИИ"
+        "sourceControlDesc": "Настройки GitHub, AWS CodeCommit и коммитов с ИИ"
       },
       "general": {
         "identityDesc": "Имя, значок и общие параметры проекта по умолчанию."
@@ -28801,7 +28801,11 @@
       "baseHeadTitleRequired": "обязательны базовая ветка, исходная ветка и заголовок.",
       "baseAndTitleRequired": "необходимо указать базовую ветку и заголовок.",
       "authRequiredAzureDevOps": "Azure DevOps не авторизован. Следующий шаг: задайте ORCA_AZURE_DEVOPS_TOKEN в этом окружении (и ORCA_AZURE_DEVOPS_API_BASE_URL для локальных серверов).",
-      "signInHintAzureDevOps": "Задайте ORCA_AZURE_DEVOPS_TOKEN (и ORCA_AZURE_DEVOPS_API_BASE_URL для локальных серверов)"
+      "signInHintAzureDevOps": "Задайте ORCA_AZURE_DEVOPS_TOKEN (и ORCA_AZURE_DEVOPS_API_BASE_URL для локальных серверов)",
+      "authRequiredCodeCommit": "Проверьте AWS CLI v2, активный профиль AWS и права доступа к CodeCommit на этом хосте.",
+      "signInHintCodeCommit": "Настройте AWS CLI v2 для CodeCommit на этом хосте",
+      "codeCommitBranchMismatch": "ветка CodeCommit не совпадает с локальным коммитом. Проверьте профиль AWS, отправьте ветку и обновите данные.",
+      "codeCommitTextLimit": "В CodeCommit заголовок может содержать до 150 символов, а описание — до 10 240."
     },
     "model": {
       "auto": "Автоматически",
@@ -30413,7 +30417,8 @@
         "jira_task_url": "Задача Jira (URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codecommit_pr": "PR в AWS CodeCommit"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -38712,5 +38717,19 @@
   },
   "distribution": {
     "githubReleases": "GitHub Releases"
+  },
+  "codeCommit": {
+    "title": "AWS CodeCommit",
+    "description": "Эти настройки применяются к пул-реквестам CodeCommit в этом репозитории. Для пустых полей по очереди проверяются origin, среда выполнения и настройки AWS CLI.",
+    "repository": "Репозиторий",
+    "profile": "Профиль AWS",
+    "region": "Регион AWS",
+    "automatic": "Автоматически",
+    "useAutomatic": "Использовать автонастройки",
+    "invalidProfile": "Укажите имя профиля AWS CLI, например team-dev.",
+    "invalidRegion": "Укажите код региона, например us-west-2.",
+    "saveFailed": "Не удалось сохранить настройки CodeCommit. Проверьте версию среды выполнения и повторите попытку.",
+    "unresolved": "Не определено",
+    "targetChanged": "изменился репозиторий CodeCommit, профиль AWS или регион. Обновите данные и проверьте параметры перед созданием пул-реквеста."
   }
 }

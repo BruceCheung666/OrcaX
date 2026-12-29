@@ -1,3 +1,4 @@
+import { parseCodeCommitHelper } from './codecommit-endpoint'
 import {
   isUnresolvedSshHostAlias,
   normalizeBitbucketRemoteHost,
@@ -216,6 +217,13 @@ export function normalizeGitRemoteUrl(
   }
   if (isLocalFilesystemRemote(trimmed)) {
     return null
+  }
+
+  if (trimmed.startsWith('codecommit:')) {
+    const target = parseCodeCommitHelper(trimmed)
+    return target
+      ? ['codecommit', target.profile ?? '', target.region ?? '', target.repositoryName].join('/')
+      : null
   }
 
   const scp = parseScpRemoteUrl(trimmed, { allowSpacesInPath: true })

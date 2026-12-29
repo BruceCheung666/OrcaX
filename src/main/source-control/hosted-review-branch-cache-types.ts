@@ -20,7 +20,9 @@ export type HostedReviewBranchCacheIdentity = {
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
   linkedGiteaPR?: number | null
+  linkedCodeCommitPR?: number | null
   localGitExecOptions?: unknown
+  codeCommitTargetKey?: string
 }
 
 export type HostedReviewBranchCacheOptions = {
