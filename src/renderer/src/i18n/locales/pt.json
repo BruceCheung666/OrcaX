@@ -54,7 +54,12 @@
       "missingMember": "{{name}} está indisponível",
       "loadingOverview": "Verificando repositórios…",
       "selectRepo": "Selecionar repositório",
-      "repoNotLoaded": "O checkout deste repositório ainda não foi carregado no Orca."
+      "repoNotLoaded": "O checkout deste repositório ainda não foi carregado no Orca.",
+      "stageByHunk": "Preparar por bloco",
+      "unstageByHunk": "Remover da preparação por bloco",
+      "stageHunk": "Preparar bloco",
+      "unstageHunk": "Remover bloco da preparação",
+      "noHunks": "Nenhum bloco de texto disponível. Atualize ou use a ação para o arquivo inteiro."
     },
     "sectionAgentStarted": "Iniciado em {{value0}}",
     "unlinkedPr": {
@@ -4573,7 +4578,7 @@
         "hosts": "Hosts e runtime",
         "agents": "Confiança de agentes e navegador",
         "mcp": "Servidores MCP",
-        "sourceControl": "Controle de código-fonte e GitHub",
+        "sourceControl": "Controle de código-fonte",
         "memberCount_one": "{{count}} membro",
         "memberCount_other": "{{count}} membros",
         "envCount": "{{count}} env",
@@ -36605,7 +36610,8 @@
   },
   "checks": {
     "rerunUnsuccessful": "Executar novamente as verificações malsucedidas",
-    "gitlabAllowedFailure": "Falha permitida"
+    "gitlabAllowedFailure": "Falha permitida",
+    "noMemberReview": "Nenhum PR ou MR encontrado para esta branch"
   },
   "nestedImport": {
     "error": {

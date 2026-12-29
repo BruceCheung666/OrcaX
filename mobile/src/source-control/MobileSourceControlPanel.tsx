@@ -112,7 +112,8 @@ export function MobileSourceControlPanel({
     branchCompareResult
   } = state
   const ioBusy = busyAction !== null
-  const ready = screenState.kind === 'ready'
+  const managedId = status?.managedWorkspaceId
+  const ready = screenState.kind === 'ready' && !managedId
 
   // Retain branch/head through status unloads so the PR controller does not reset to a cold start.
   const lastPrBranchRef = useRef<string | null>(null)
@@ -137,7 +138,7 @@ export function MobileSourceControlPanel({
   // The hub always shows the PR's summary; its body and comments load once the PR tab or Comments is up.
   const prController = useMobilePrSidebarController({
     hostId,
-    client,
+    client: managedId ? null : client,
     connState,
     worktreeId,
     branch: prBranch,

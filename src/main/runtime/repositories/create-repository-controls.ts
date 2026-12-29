@@ -1,3 +1,6 @@
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
+import { resolveWorkspaceMemberReviewTarget } from '../workspaces/source-control/workspace-member-git-target'
 import { projectGroupHookOwner } from '#shared/workspace-setup/hooks/workspace-hook-owner'
 import type { HostPRCache } from '../../github/pull-requests/refresh/host-pr-cache-backfill'
 import { getWorktreeCreatePrefetchGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
@@ -24,7 +27,12 @@ export function createRepositoryControls(
       getStore: () => host.store,
       resolveRepo: (selector) => catalog.resolveRepoSelector(selector),
       getLocalGitArgs: (repo) => catalog.getLocalGitExecutionOptionArgs(repo),
-      resolveTarget: (args) => catalog.resolveHostedReviewTarget(args),
+      resolveTarget: (args) =>
+        isWorkspaceGitMemberId(args.repoSelector)
+          ? resolveWorkspaceMemberReviewTarget(host.requireStore(), args, (parentId) =>
+              catalog.showManagedWorktree(`id:${parentId}`, LOCAL_EXECUTION_HOST_ID)
+            )
+          : catalog.resolveHostedReviewTarget(args),
       getExecutionOptions: (repo, admissionTier) =>
         catalog.getHostedReviewExecutionOptions(repo, admissionTier),
       getStats: () => host.inputs.stats,

@@ -1,3 +1,7 @@
+import {
+  GitIndexHunks,
+  GitApplyIndexHunk
+} from '#shared/rpc-contract/source-control/git-core-params'
 import { defineMethod } from '../../../core'
 import {
   remoteRpcContentBudget,
@@ -20,6 +24,24 @@ function remoteDiffContentBudget(
 }
 
 export const GIT_DIFF_METHODS = [
+  defineMethod({
+    name: 'git.indexHunks',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: GitIndexHunks,
+    handler: async (params, { runtime }) =>
+      runtime.parts.commands.gitCommands.getRuntimeGitIndexHunks(params.worktree, params)
+  }),
+  defineMethod({
+    name: 'git.applyIndexHunk',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: GitApplyIndexHunk,
+    handler: async (params, { runtime }) =>
+      runtime.parts.commands.gitCommands.applyRuntimeGitIndexHunk(params.worktree, params)
+  }),
   defineMethod({
     name: 'git.diff',
     permission: 'workspace',

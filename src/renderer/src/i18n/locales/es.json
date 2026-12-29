@@ -2371,7 +2371,7 @@
         "hosts": "Hosts y entorno de ejecución",
         "agents": "Confianza de agentes y navegador",
         "mcp": "Servidores MCP",
-        "sourceControl": "Control de código fuente y GitHub",
+        "sourceControl": "Control de código fuente",
         "memberCount_one": "{{count}} miembro",
         "memberCount_other": "{{count}} miembros",
         "envCount": "{{count}} env",
@@ -29056,7 +29056,12 @@
       "missingMember": "{{name}} no está disponible",
       "loadingOverview": "Comprobando repositorios…",
       "selectRepo": "Seleccionar repositorio",
-      "repoNotLoaded": "El checkout de este repositorio aún no está cargado en Orca."
+      "repoNotLoaded": "El checkout de este repositorio aún no está cargado en Orca.",
+      "stageByHunk": "Preparar por bloques",
+      "unstageByHunk": "Quitar de preparación por bloques",
+      "stageHunk": "Preparar bloque",
+      "unstageHunk": "Quitar bloque de preparación",
+      "noHunks": "No hay bloques de texto disponibles. Actualiza o actúa sobre todo el archivo."
     },
     "sectionAgentStarted": "Iniciado en {{value0}}",
     "actionSaveFailed": "No se pudo guardar esta acción. Intenta guardarla de nuevo en Ajustes.",
@@ -36567,7 +36572,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "Se permite que falle",
-    "rerunUnsuccessful": "Volver a ejecutar los fallidos"
+    "rerunUnsuccessful": "Volver a ejecutar los fallidos",
+    "noMemberReview": "No se encontró ningún PR ni MR para esta rama"
   },
   "speechModelUpdate": {
     "update": "Actualizar",

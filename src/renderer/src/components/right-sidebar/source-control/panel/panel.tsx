@@ -4,11 +4,13 @@ import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-wor
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { WorkspaceResources } from './WorkspaceResources'
+import { IndexHunksProvider } from './IndexHunks'
+import { taskFolderSourceControlTarget } from '@/runtime/source-control/git/runtime-task-folder-client'
 import { useOriginalFolderProject } from '../../folder-workspaces/use-original-folder-project'
 import { OriginalFolderOverview } from '../../folder-workspaces/OriginalFolderOverview'
 import { SourceControlPanelReady } from './panel-ready'
-import { TaskFolderRepoSourceControl } from './task-folder-repo-source-control'
+import { TaskFolderRepositoryPanel } from './task-folder-repo-source-control'
 import { useSourceControlPanelModel } from './use-panel-model'
 import { useSourceControlScope } from './worktree-scope'
 
@@ -38,13 +40,20 @@ function SourceControlSingleRepoPanel(): React.JSX.Element {
     )
   }
   return (
-    <SourceControlPanelReady
-      activeRepo={activeRepo}
-      activeWorktree={activeWorktree}
-      currentWorktreeId={activeWorktree.id}
-      model={model}
-      worktreePath={worktreePath}
-    />
+    <IndexHunksProvider
+      key={JSON.stringify([activeWorktree.hostId, activeWorktree.id, activeWorktree.instanceId])}
+      worktreeId={activeWorktree.id}
+      refresh={model.refreshActiveGitStatusAfterMutation}
+      target={model.activeConnectionId ? null : model.activeRepoTarget}
+    >
+      <SourceControlPanelReady
+        activeRepo={activeRepo}
+        activeWorktree={activeWorktree}
+        currentWorktreeId={activeWorktree.id}
+        model={model}
+        worktreePath={worktreePath}
+      />
+    </IndexHunksProvider>
   )
 }
 
@@ -52,39 +61,42 @@ function SourceControlActiveWorkspacePanel(): React.JSX.Element {
   const activeWorktree = useActiveWorktree()
   const activeRepo = useRepoById(activeWorktree?.repoId ?? null)
   const originalProject = useOriginalFolderProject(activeRepo, activeWorktree)
-  if (activeRepo && activeWorktree && originalProject) {
+  if (activeRepo && activeWorktree && !activeWorktree.workspaceId && originalProject) {
     return (
       <OriginalFolderOverview key={activeWorktree.id} repo={activeRepo} project={originalProject} />
     )
   }
 
   const panel = <SourceControlSingleRepoPanel />
-  if (!activeRepo || !activeWorktree?.taskFolderRoot || !activeWorktree.path) {
+  if (!activeRepo || !activeWorktree?.path) {
     return panel
   }
-  const members = activeWorktree.taskFolderMembers?.filter((member) => member.kind === 'git')
-  const anchorPath = isFolderRepo(activeRepo) ? null : activeWorktree.path
-  if (!members?.length || (anchorPath && members.length === 1)) {
-    return panel
-  }
-  const taskKey = JSON.stringify([
-    activeWorktree.runtimeOwnerEnvironmentId,
-    activeWorktree.hostId ?? getRepoExecutionHostId(activeRepo),
-    activeWorktree.id,
-    activeWorktree.instanceId,
-    activeWorktree.taskFolderId
-  ])
-  return (
-    <TaskFolderRepoSourceControl
-      key={taskKey}
-      taskKey={taskKey}
+  const body = (
+    <TaskFolderRepositoryPanel
       activeRepo={activeRepo}
       activeWorktree={activeWorktree}
-      members={members}
-      anchorPath={anchorPath}
+      view="source-control"
     >
       {panel}
-    </TaskFolderRepoSourceControl>
+    </TaskFolderRepositoryPanel>
+  )
+  if (!activeWorktree.workspaceId) {
+    return body
+  }
+  const hostId = activeWorktree.hostId ?? getRepoExecutionHostId(activeRepo)
+  const target = taskFolderSourceControlTarget(hostId)
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      {target && (
+        <WorkspaceResources
+          key={JSON.stringify([hostId, activeWorktree.id])}
+          repo={activeRepo}
+          worktree={activeWorktree}
+          route={{ target, worktreeId: activeWorktree.id, hostId }}
+        />
+      )}
+      <div className="min-h-0 flex-1">{body}</div>
+    </div>
   )
 }
 

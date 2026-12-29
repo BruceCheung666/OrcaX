@@ -1,3 +1,8 @@
+import { findWorkspaceGitMember } from '#shared/workspace/workspace-git-member'
+import { DiskMemberChecks } from './workspace/DiskMemberChecks'
+import { useSourceControlScopeOwner } from '../source-control/panel/worktree-scope'
+import { TaskFolderRepositoryPanel } from '../source-control/panel/task-folder-repo-source-control'
+import { useRepoById } from '@/store/repos/use-repository-catalog'
 import React from 'react'
 import {
   useChecksPanelControllerState,
@@ -263,8 +268,53 @@ export function PullRequestTab({
   )
 }
 
-export default function ChecksPanel(): React.JSX.Element {
-  const target = useSidebarChecksPanelHostTarget()
+function SelectedRepositoryChecks({ target }: { target: ChecksPanelHostTarget }) {
+  const owner = useSourceControlScopeOwner()
+  const workspace = target.activeWorktree
+  if (owner && workspace?.workspaceId) {
+    const member = findWorkspaceGitMember(workspace, owner.worktreeId)
+    if (member && !member.repoId) {
+      return (
+        <DiskMemberChecks
+          key={owner.worktreeId}
+          workspace={workspace}
+          owner={owner}
+          member={member}
+          visible={target.isPanelVisible}
+        />
+      )
+    }
+  }
+  return (
+    <SingleRepositoryChecks
+      target={
+        owner
+          ? {
+              ...target,
+              activeWorktree: owner.worktree,
+              activeWorktreeId: owner.worktreeId
+            }
+          : target
+      }
+    />
+  )
+}
+
+function SingleRepositoryChecks({ target }: { target: ChecksPanelHostTarget }) {
   const groups = useChecksPanelGroups(target)
   return <ChecksPanelBody groups={groups} />
+}
+
+export default function ChecksPanel(): React.JSX.Element {
+  const target = useSidebarChecksPanelHostTarget()
+  const worktree = target.activeWorktree
+  const repo = useRepoById(worktree?.repoId ?? null)
+  const panel = <SelectedRepositoryChecks target={target} />
+  return repo && worktree?.taskFolderRoot ? (
+    <TaskFolderRepositoryPanel activeRepo={repo} activeWorktree={worktree} view="checks">
+      {panel}
+    </TaskFolderRepositoryPanel>
+  ) : (
+    panel
+  )
 }

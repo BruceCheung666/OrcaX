@@ -2320,7 +2320,7 @@
         "hosts": "ホストとランタイム",
         "agents": "Agent の信頼とブラウザ",
         "mcp": "MCP サーバー",
-        "sourceControl": "ソース管理と GitHub",
+        "sourceControl": "ソース管理",
         "memberCount_one": "{{count}} 件のメンバー",
         "memberCount_other": "{{count}} 件のメンバー",
         "envCount": "{{count}} 個の環境変数",
@@ -27669,7 +27669,12 @@
       "missingMember": "{{name}} は利用できません",
       "loadingOverview": "リポジトリを確認中…",
       "selectRepo": "リポジトリを選択",
-      "repoNotLoaded": "このリポジトリのチェックアウトはまだ Orca に読み込まれていません。"
+      "repoNotLoaded": "このリポジトリのチェックアウトはまだ Orca に読み込まれていません。",
+      "stageByHunk": "ハンクごとにステージ",
+      "unstageByHunk": "ハンクごとにステージ解除",
+      "stageHunk": "このハンクをステージ",
+      "unstageHunk": "このハンクをステージ解除",
+      "noHunks": "対象のテキストハンクがありません。更新するか、ファイル全体を操作してください。"
     },
     "sectionAgentStarted": "{{value0}} で開始しました",
     "actionSaveFailed": "この操作を保存できませんでした。設定でもう一度保存してください。",
@@ -31675,7 +31680,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "失敗を許可",
-    "rerunUnsuccessful": "成功しなかったチェックを再実行"
+    "rerunUnsuccessful": "成功しなかったチェックを再実行",
+    "noMemberReview": "このブランチに対応する PR または MR はありません"
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} がブラウザのタブを操作しています",

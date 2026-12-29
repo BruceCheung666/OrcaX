@@ -1,3 +1,5 @@
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
+import { recordMemberPushRemote } from '../../workspaces/source-control/workspace-member-review'
 import { isWslMoveWorktreeBlocked } from '../../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import { worktreeRowTarget } from '../../../persistence/host-qualified-worktree-meta'
 import type { RuntimeCommandsDeps } from '../../construction/runtime-commands-contract'
@@ -70,6 +72,11 @@ function pushTargetSave({
 }: GitCommandDeps): GitHost['persistMaterializedPushTarget'] {
   return (worktree, pushTarget) => {
     const store = host.store
+    if (store && isWorkspaceGitMemberId(worktree.id)) {
+      recordMemberPushRemote(store, worktree.id, pushTarget)
+      catalog.invalidateResolvedWorktreeCache()
+      return
+    }
     const target = store ? worktreeRowTarget(store, worktree) : undefined
     if (!store || !target || isWslMoveWorktreeBlocked(target.id, target.hostId)) {
       return

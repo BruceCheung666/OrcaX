@@ -81,6 +81,9 @@ export type RuntimeGitRoute =
   | { kind: 'ssh'; connectionId: string }
 
 export function runtimeGitRouteForTarget(target: RuntimeGitTarget): RuntimeGitRoute {
+  if (target.worktree.workspaceId) {
+    throw new Error('Choose a repository in the workspace for this Git operation.')
+  }
   const route = resolveGitRouteForHost(target.executionHostId)
   switch (route.kind) {
     case 'local':

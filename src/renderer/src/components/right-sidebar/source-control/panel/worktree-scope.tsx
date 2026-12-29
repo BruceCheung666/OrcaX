@@ -15,6 +15,7 @@ import type { AttachedWorktreeOwner } from '../../folder-workspaces/folder-works
 export type SourceControlScopePresentation = 'card' | 'panel'
 
 export type SourceControlScope = AttachedWorktreeOwner & {
+  recoverMemberBase?: boolean
   repo: Repo
   placementWorkspaceId: string
   /** Stacked folder cards ('card', default) vs full-height single-repo panel ('panel'). */

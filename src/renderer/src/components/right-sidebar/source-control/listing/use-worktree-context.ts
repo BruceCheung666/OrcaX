@@ -220,7 +220,8 @@ export function useSourceControlWorktreeContext() {
     activeRepoTarget?.kind === 'environment' ? activeRepoTarget.environmentId : null
   const rightSidebarOpen = useSourceControlState((s) => s.rightSidebarOpen)
 
-  const isFolder = activeRepo ? isFolderRepo(activeRepo) : false
+  const isFolder =
+    Boolean(activeWorktree?.workspaceId) || (activeRepo ? isFolderRepo(activeRepo) : false)
   const worktreePath = activeWorktree?.path ?? null
   const activeConnectionId = activeWorktreeId
     ? scope

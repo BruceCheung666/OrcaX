@@ -1,3 +1,6 @@
+import type { GitSetMemberReviewRequest } from '#shared/rpc-contract/source-control/git-task-folder-params'
+import { setWorkspaceMemberReview } from './source-control/workspace-member-review'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import {
   LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId,
@@ -200,6 +203,17 @@ export class RuntimeWorkspacesPart implements RuntimeWorkspaces {
     ...args: Parameters<ManagedWorktreeMetadataUpdates['update']>
   ): ReturnType<ManagedWorktreeMetadataUpdates['update']> {
     return this.metadataUpdates.update(...args)
+  }
+
+  async setMemberReview(request: GitSetMemberReviewRequest) {
+    const result = await setWorkspaceMemberReview(this.deps.host.requireStore(), request, (id) =>
+      this.deps.catalog.showManagedWorktree(`id:${id}`, LOCAL_EXECUTION_HOST_ID)
+    )
+    this.deps.catalog.invalidateResolvedWorktreeCache()
+    this.deps.events.notifyWorktreesChanged(getRepoIdFromWorktreeId(result.parentId), {
+      invalidateGitScans: false
+    })
+    return result
   }
 
   async setWorkspaceArchived(workspaceId: string, archived: boolean, writer?: RpcCallerScope) {

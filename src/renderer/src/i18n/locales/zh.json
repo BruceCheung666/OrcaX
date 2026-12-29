@@ -2320,7 +2320,7 @@
         "hosts": "主机与运行时",
         "agents": "智能体信任与浏览器",
         "mcp": "MCP 服务器",
-        "sourceControl": "源代码管理与 GitHub",
+        "sourceControl": "源代码管理",
         "memberCount_one": "{{count}} 项",
         "memberCount_other": "{{count}} 项",
         "envCount": "{{count}} 个环境变量",
@@ -27698,7 +27698,12 @@
       "missingMember": "{{name}} 不可用",
       "loadingOverview": "正在检查仓库…",
       "selectRepo": "选择仓库",
-      "repoNotLoaded": "此仓库的检出尚未在 Orca 中加载。"
+      "repoNotLoaded": "此仓库的检出尚未在 Orca 中加载。",
+      "stageByHunk": "按代码块暂存",
+      "unstageByHunk": "按代码块取消暂存",
+      "stageHunk": "暂存此代码块",
+      "unstageHunk": "取消暂存此代码块",
+      "noHunks": "没有可单独操作的文本块。请刷新或对整个文件操作。"
     },
     "sectionAgentStarted": "已在 {{value0}} 中启动",
     "actionSaveFailed": "无法保存此操作。请在设置中重试保存",
@@ -35978,7 +35983,8 @@
   },
   "checks": {
     "gitlabAllowedFailure": "允许失败",
-    "rerunUnsuccessful": "重新运行未成功的检查"
+    "rerunUnsuccessful": "重新运行未成功的检查",
+    "noMemberReview": "当前分支未找到 PR 或 MR"
   },
   "usage": {
     "failure": {

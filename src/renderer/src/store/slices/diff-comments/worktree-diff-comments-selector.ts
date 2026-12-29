@@ -1,3 +1,4 @@
+import { workspaceGitMemberRow } from '@/lib/workspace/ownership/workspace-git-member-row'
 import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
 import {
   authorityKey,
@@ -60,6 +61,10 @@ export function findListedCopyRows(
   worktreeId: string,
   authority: HostAuthority
 ): Worktree[] {
+  const member = workspaceGitMemberRow(state, worktreeId)
+  if (member) {
+    return [member].filter(isRowOfCopy(state, authority))
+  }
   return findIndexedWorktreeRows(
     selectWorktreesByRepo(state),
     getRepoIdFromWorktreeId(worktreeId),

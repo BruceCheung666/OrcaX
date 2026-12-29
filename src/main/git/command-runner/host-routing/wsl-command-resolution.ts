@@ -25,7 +25,10 @@ import {
 } from '../process-capture/wsl-process-group-termination'
 import { translateUncArgForWsl } from './wsl-path-translation'
 import { wslGuestShellPaths } from '../../../wsl/filesystem/wsl-guest-drive-path'
-import { resolveWslInteropSpawnCwd } from '../../../wsl/execution/wsl-interop-spawn-directory'
+import {
+  resolveWslInteropSpawnCwd,
+  resolveWslInteropSpawnCwdAsync
+} from '../../../wsl/execution/wsl-interop-spawn-directory'
 import { noteWslDistroLaunched } from '../../../wsl/discovery/wsl-background-distro-gate'
 import {
   CHECKPOINT_IDENTITY_GIT_ENV,
@@ -125,8 +128,14 @@ export async function defaultWslCliDistroAsync(): Promise<string | null> {
   return defaultWslDistroOverride ?? (await listWslDistrosAsync())[0] ?? null
 }
 
+// Never inherit a deletable UNC cwd when starting wsl.exe.
+export function resolveCommand(...args: Parameters<typeof planCommand>): ResolvedCommand {
+  const command = planCommand(...args)
+  return command.wsl ? { ...command, cwd: resolveWslInteropSpawnCwd() } : command
+}
+
 /** Use shell cd for WSL cwd: wsl.exe --cd can fail with ERROR_PATH_NOT_FOUND under Node spawning. */
-export function resolveCommand(
+function planCommand(
   command: string,
   args: string[],
   cwd: string | undefined,
@@ -214,7 +223,6 @@ export function resolveCommand(
     : ''
   const shellCmd = `${guest.prelude}${enterCwd}${invocation}`
 
-  const wslSpawnCwd = resolveWslInteropSpawnCwd()
   if (command === 'git' && options.wslGitReadEnvironment) {
     const directArgv = [
       '/usr/bin/env',
@@ -250,7 +258,7 @@ export function resolveCommand(
       {
         binary: wslExe,
         args: ['-d', wsl.distro, '--exec', ...guestArgv],
-        cwd: wslSpawnCwd,
+        cwd: undefined,
         wsl,
         wslMode: 'direct-git'
       },
@@ -258,7 +266,7 @@ export function resolveCommand(
     )
   }
 
-  const base = { binary: wslExe, cwd: wslSpawnCwd, wsl }
+  const base = { binary: wslExe, cwd: undefined, wsl }
   if (options.useWslLoginShell) {
     // Fence only buffered reads: login rc output contaminates stdout, but markers would corrupt streaming records.
     if (options.captureLoginShellOutput) {
@@ -301,13 +309,15 @@ export async function resolveCommandAsync(
   wslDistroOverride?: string,
   options: Parameters<typeof resolveCommand>[4] = {}
 ): Promise<ResolvedCommand> {
-  const resolved = resolveCommand(command, args, cwd, wslDistroOverride, {
+  const resolved = planCommand(command, args, cwd, wslDistroOverride, {
     ...options,
     skipWindowsPathResolution: true
   })
+  if (resolved.wsl) {
+    return { ...resolved, cwd: await resolveWslInteropSpawnCwdAsync() }
+  }
   if (
     process.platform !== 'win32' ||
-    resolved.wsl !== null ||
     options.skipWindowsPathResolution ||
     !isBareWindowsExecutable(resolved.binary)
   ) {

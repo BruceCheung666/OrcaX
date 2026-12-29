@@ -13,7 +13,7 @@ export function clearHostedReviewConflictingPrCache(args: {
   repoId: string | undefined
   branch: string
   settings: AppState['settings']
-  repo: Repo | undefined
+  repo: Pick<Repo, 'connectionId' | 'executionHostId'> | undefined
 }): NonNullable<AppState['prCache']> {
   if (!args.review || args.review.provider === 'github') {
     return args.cache

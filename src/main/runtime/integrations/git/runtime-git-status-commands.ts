@@ -68,6 +68,14 @@ export class RuntimeGitStatusCommands {
     } = {}
   ): Promise<GitStatusResult> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
+    if (target.worktree.workspaceId) {
+      return {
+        entries: [],
+        conflictOperation: 'unknown',
+        managedWorkspaceId: target.worktree.workspaceId,
+        readError: FOLDER_PROJECT_STATUS_READ_ERROR
+      }
+    }
     // Git would report an enclosing repo's changes, with ../ paths, for a folder project inside it;
     // answer as Git does for a plain folder so clients keep skipping repository-only reads.
     // The repo row may be another host's fallback; only this host's folder row proves the target is a folder.

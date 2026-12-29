@@ -11,6 +11,7 @@ import {
   isRepoSearchRefsRequestLimit
 } from '../../../shared/git/refs/repo-search-limits'
 import type { RepoSearchRefSelectorForm } from '../../git/refs/resolution/legacy-ref-selectors'
+import type { WorkspaceMember } from '#shared/workspace/workspace'
 import {
   LOCAL_EXECUTION_HOST_ID,
   getRepoRoutingConnectionId
@@ -43,7 +44,9 @@ export class RuntimeRepositoryRefQueries {
 
   private async resolveRefSource(
     selector: string
-  ): Promise<Pick<Repo, 'path' | 'connectionId' | 'executionHostId' | 'kind'>> {
+  ): Promise<
+    Pick<Repo, 'path' | 'connectionId' | 'executionHostId' | 'kind'> & { member?: WorkspaceMember }
+  > {
     if (!isWorkspaceGitMemberId(selector)) {
       return this.deps.resolveRepo(selector)
     }
@@ -54,10 +57,10 @@ export class RuntimeRepositoryRefQueries {
     }
     const { resolveWorkspaceMemberGitTarget } =
       await import('../workspaces/source-control/workspace-member-git-target')
-    const { worktree } = await resolveWorkspaceMemberGitTarget(store, selector, (id) =>
+    const { worktree, member } = await resolveWorkspaceMemberGitTarget(store, selector, (id) =>
       resolveWorktree(`id:${id}`, LOCAL_EXECUTION_HOST_ID)
     )
-    return { path: worktree.path, kind: 'git', executionHostId: LOCAL_EXECUTION_HOST_ID }
+    return { path: worktree.path, kind: 'git', executionHostId: LOCAL_EXECUTION_HOST_ID, member }
   }
 
   async search(
@@ -162,7 +165,8 @@ export class RuntimeRepositoryRefQueries {
         throw error
       }
     }
-    const read = (): Promise<[string | null, string[]]> =>
+    const member = repo.member
+    const read = (): Promise<[string | null, string[], string | undefined]> =>
       Promise.all([
         readDefaultBaseRefWithLocalGit(gitExecOptions(repo.path, git)).catch((error) => {
           rethrowSkip(error)
@@ -172,16 +176,25 @@ export class RuntimeRepositoryRefQueries {
           rethrowSkip(error)
           console.warn('[getRemoteCount] git remote failed', { path: repo.path, err: error })
           return []
-        })
+        }),
+        member
+          ? import('../workspaces/source-control/member-creation-base').then(
+              ({ readMemberCreationBase }) => readMemberCreationBase(member)
+            )
+          : undefined
       ])
     try {
-      const [defaultBaseRef, remoteNames] = wake
+      const [defaultBaseRef, remoteNames, memberCreationBaseRef] = wake
         ? await guardWslUncPathAccess(repo.path, read, {
             wake: true,
             wslDistro: wslGitRuntimeDistro(repo.path)
           })
         : await read()
-      return { defaultBaseRef, remoteCount: remoteNames.length }
+      return {
+        defaultBaseRef,
+        remoteCount: remoteNames.length,
+        ...(memberCreationBaseRef ? { memberCreationBaseRef } : {})
+      }
     } catch (error) {
       if (error instanceof WslGitSkippedError) {
         // Admission can't tell a stopped distro from one WSL gave no answer about.

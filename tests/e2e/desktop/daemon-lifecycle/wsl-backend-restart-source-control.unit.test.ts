@@ -295,11 +295,11 @@ it('re-asks git:status and repos:getBaseRefDefault after initial backend_unavail
   })
   // React shows a new hook value only once act returns.
   await waitUntil(
-    () => baseRef.result.current === 'main',
+    () => baseRef.result.current?.defaultBaseRef === 'main',
     () => act(turn)
   )
   expect(s.sent).toContainEqual(['preflight:wslDistroRunning', 'orca-qa'])
-  expect(baseRef.result.current).toBe('main')
+  expect(baseRef.result.current?.defaultBaseRef).toBe('main')
 })
 
 it('keeps a refused paired host quiet when a focus re-check fails with backend_unavailable', async () => {

@@ -1592,6 +1592,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'folderWorkspace.update': { phone: 'refused', teammate: 'refused' },
   'git.abortMerge': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.abortRebase': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+  'git.applyIndexHunk': { phone: 'refused', teammate: 'refused' },
   'git.atRiskLocalFiles': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -1650,6 +1651,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'git.history': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+  'git.indexHunks': { phone: 'refused', teammate: 'refused' },
   'git.localBaseBranchSyncStatus': {
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -1680,6 +1682,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'git.revert': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.sequencerAbort': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.sequencerContinue': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+  'git.setMemberReview': { phone: 'refused', teammate: 'refused' },
   'git.stage': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.status': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.submoduleStatus': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
@@ -1708,6 +1711,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'git.taskFolderSyncMember': { phone: 'refused', teammate: 'refused' },
   'git.undoLocalBaseBranchSync': {
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }

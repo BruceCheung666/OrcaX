@@ -1,3 +1,4 @@
+import { PickerModal } from '../components/sheets/PickerModal'
 import {
   composeWorktreeId,
   getRepoIdFromWorktreeId,
@@ -50,7 +51,13 @@ const snapshot = z.object({
 type Repo = z.infer<typeof snapshot>['repositories'][number]
 type Change = Repo['changes'][number]
 
-type TaskStatus = { repositories: Repo[]; anchor: string | undefined } | null
+type Choice = { value: string; label: string; subtitle: string }
+type TaskStatus = {
+  repositories: Repo[]
+  anchor: string | undefined
+  choices: Choice[]
+  root?: string
+} | null
 type Member = { kind: string; repoId?: string; checkoutPath: string }
 
 // The cache entry's key is shared by the fetch and event router, even across observers.
@@ -61,7 +68,7 @@ const taskStatusRefreshKey = (worktreeId: string) => userOpenKey('task-folder-st
 const taskDiffOpenKey = (worktreeId: string, root = '', path = '') =>
   userOpenKey('task-folder-diff', worktreeId, JSON.stringify([root, path]))
 
-const taskStatus = defineHostQuery<Record<string, never>, TaskStatus>({
+const taskStatus = defineHostQuery<{ picked: string | null }, TaskStatus>({
   family: 'git.taskFolderStatus',
   staleTime: 3000,
   refetchOnWindowFocus: true,
@@ -89,7 +96,7 @@ const taskStatus = defineHostQuery<Record<string, never>, TaskStatus>({
   },
   retry: false,
   gcTime: 0,
-  fetch: async (client, target, _input, _previous, { queryKey }) => {
+  fetch: async (client, target, { picked }, _previous, { queryKey }) => {
     const worktree = `id:${target.worktree}`
     // Only the user's Refresh or Retry may start a member's stopped WSL distro.
     const wake = takeUserOpen(taskStatusRefreshKey(target.worktree ?? ''))
@@ -101,11 +108,15 @@ const taskStatus = defineHostQuery<Record<string, never>, TaskStatus>({
       .object({
         worktree: z.looseObject({
           taskFolderRoot: z.string().nullish(),
+          workspaceId: z.string().nullish(),
           path: z.string(),
           taskFolderMembers: z
             .array(
               z.object({
                 kind: z.string(),
+                mode: z.string().optional(),
+                displayName: z.string().optional(),
+                relativePath: z.string().optional(),
                 repoId: z.string().optional(),
                 checkoutPath: z.string()
               })
@@ -114,45 +125,56 @@ const taskStatus = defineHostQuery<Record<string, never>, TaskStatus>({
         })
       })
       .parse(info.result)
-    if (!row.taskFolderRoot) {
+    if (!row.taskFolderRoot && !row.workspaceId) {
       if (queryKey) {
         reviewMembers.delete(queryKey)
       }
       return null
     }
+    const members =
+      row.taskFolderMembers?.filter((entry) => entry.kind === 'git' && entry.mode !== 'shared') ??
+      []
+    const choices = members.map((member) => ({
+      value: member.checkoutPath,
+      label: member.displayName ?? member.relativePath ?? member.checkoutPath,
+      subtitle: member.relativePath ?? member.checkoutPath
+    }))
+    const anchorMember = row.workspaceId
+      ? undefined
+      : members.find(
+          (member) =>
+            normalizeRuntimePathForComparison(member.checkoutPath) ===
+            normalizeRuntimePathForComparison(row.path)
+        )
+    const member =
+      members.find((entry) => entry.checkoutPath === picked) ?? anchorMember ?? members[0]
     if (queryKey) {
-      reviewMembers.set(queryKey, row.taskFolderMembers ?? [])
+      reviewMembers.set(queryKey, member ? [member] : [])
     }
+    if (!member) {
+      return { repositories: [], anchor: undefined, choices }
+    }
+    const root = member.checkoutPath
     const reply = await client.sendRequest('git.taskFolderStatus', {
       worktree,
+      memberRootPath: root,
       ...(wake ? { wakeWslDistro: true } : {})
     })
     if (!reply.ok) {
       throw new Error(reply.error.message)
     }
-    const { repositories } = snapshot.parse(reply.result)
-    const anchor = repositories.find(
-      (r) =>
-        normalizeRuntimePathForComparison(r.rootPath) ===
-        normalizeRuntimePathForComparison(row.path)
-    )?.rootPath
-    // A temporarily unavailable companion may be missing from the status snapshot.
-    if (
-      anchor &&
-      repositories.length === 1 &&
-      !row.taskFolderMembers?.some(
-        (member) =>
-          member.kind === 'git' &&
-          normalizeRuntimePathForComparison(member.checkoutPath) !==
-            normalizeRuntimePathForComparison(anchor)
-      )
-    ) {
+    // Older hosts can still return every checkout.
+    const repositories = snapshot
+      .parse(reply.result)
+      .repositories.filter((repo) => repo.rootPath === root)
+    const anchor = member === anchorMember ? root : undefined
+    if (anchor && members.length === 1 && repositories.length === 1) {
       if (queryKey) {
         reviewMembers.delete(queryKey)
       }
       return null
     }
-    return { repositories, anchor }
+    return { repositories, anchor, choices, root }
   }
 })
 
@@ -165,13 +187,15 @@ export function MobileTaskFolderReview(props: MobileSourceControlPanelProps) {
   const colors = useMobileColors()
   const [open, setOpen] = useState<{ root: string; path: string } | null>(null)
   const [anchorOpen, setAnchorOpen] = useState(false)
+  const [picked, setPicked] = useState<string | null>(null)
+  const [choosing, setChoosing] = useState(false)
   const worktree = `id:${worktreeId}`
   const key = ['task-review', hostId, exec, worktreeId]
   const query = useHostQuery(
     taskStatus,
     { hostId, client: state === 'connected' ? client : null },
     { exec: exec ?? 'local', worktree: worktreeId },
-    {}
+    { picked }
   )
   const selected = query.data?.repositories.find((r) => r.rootPath === open?.root)
   const change = selected?.changes.find((c) => c.path === open?.path)
@@ -208,8 +232,7 @@ export function MobileTaskFolderReview(props: MobileSourceControlPanelProps) {
   if (
     query.data === null ||
     (query.data?.anchor &&
-      (query.data.repositories.length === 1 ||
-        (props.initialTab && props.initialTab !== 'changes')))
+      (query.data.choices.length === 1 || (props.initialTab && props.initialTab !== 'changes')))
   ) {
     return <MobileSourceControlPanel {...props} />
   }
@@ -247,7 +270,7 @@ export function MobileTaskFolderReview(props: MobileSourceControlPanelProps) {
       }
     })
   }
-  const count = rows?.reduce((sum, r) => sum + r.changes.length, 0) ?? 0
+  const choice = query.data?.choices.find((item) => item.value === query.data?.root)
   const label = (c: Change) =>
     c.unmerged
       ? t('taskReview.conflict', 'Conflict')
@@ -327,14 +350,31 @@ export function MobileTaskFolderReview(props: MobileSourceControlPanelProps) {
         ) : query.isPending ? (
           <ActivityIndicator />
         ) : null}
-        {rows && (
+        {choice && query.data && query.data.choices.length > 1 && (
+          <ListGroup>
+            <ListRow
+              title={reposLabel}
+              value={choice.label}
+              navigates
+              onPress={() => setChoosing(true)}
+            />
+            <PickerModal
+              visible={choosing}
+              title={reposLabel}
+              selected={choice.value}
+              options={query.data.choices}
+              onClose={() => setChoosing(false)}
+              onSelect={(value) => {
+                setOpen(null)
+                setPicked(value)
+                setChoosing(false)
+              }}
+            />
+          </ListGroup>
+        )}
+        {rows && !rows.length && (
           <Text style={{ ...type.sectionHeader, color: colors.textSecondary }}>
-            {rows.length
-              ? t('taskReview.summary', 'Repos {{repos}} · Changes {{files}}', {
-                  repos: rows.length,
-                  files: count
-                })
-              : t('taskReview.unavailable', 'No checkouts available')}
+            {t('taskReview.unavailable', 'No checkouts available')}
           </Text>
         )}
         {rows?.map((r) => (

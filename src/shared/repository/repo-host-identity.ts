@@ -28,3 +28,11 @@ export function getRepoRegistrationHostIds(
 ): Set<ExecutionHostId> {
   return new Set(repos.filter((repo) => repo.id === repoId).map(getRepoExecutionHostId))
 }
+
+export function repoMatchesHostIdentity(
+  repo: RepoHostTarget,
+  repoId: string,
+  hostId: string
+): boolean {
+  return repo.id === repoId && getRepoExecutionHostId(repo) === hostId
+}
