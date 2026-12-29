@@ -1,3 +1,4 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import {
   PausedAccountsSchema,
   type PausedAccounts
@@ -17,6 +18,22 @@ export type ProviderAccountsSnapshot = {
   failedProviders?: ('claude' | 'codex')[]
 }
 
+type HostRateLimits = RpcResultByMethod['accounts.list']['rateLimits']
+type HostAccountsSnapshot = Omit<ProviderAccountsSnapshot, 'rateLimits'> & {
+  rateLimits: HostRateLimits | null
+}
+
+export function hostRateLimits(state: HostRateLimits): RateLimitState {
+  return { ...state, sub2api: state.sub2api ?? null }
+}
+
+export function hostAccountsSnapshot(snapshot: HostAccountsSnapshot): ProviderAccountsSnapshot {
+  return {
+    ...snapshot,
+    rateLimits: snapshot.rateLimits ? hostRateLimits(snapshot.rateLimits) : null
+  }
+}
+
 export type ProviderAccountsHandlers = {
   onSnapshot: (snapshot: ProviderAccountsSnapshot, pausedAccounts?: PausedAccounts | null) => void
   onSwitching?: (pausedAccounts: PausedAccounts | null) => void
@@ -27,7 +44,7 @@ export type ProviderAccountsHandlers = {
 
 export type ProviderAccountsSubscriptionMessage = {
   type: 'ready' | 'snapshot' | 'switching' | 'end'
-  snapshot?: ProviderAccountsSnapshot
+  snapshot?: HostAccountsSnapshot
   switching?: unknown
 }
 

@@ -1,3 +1,4 @@
+import { Sub2ApiUsageCache } from './sub2api-usage-cache'
 import type { RateLimitState } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { ClaudeUsageProxySettings } from '../providers/claude/claude-settings-proxy'
 import { AccountUsageRequests } from './account-usage-requests'
@@ -122,11 +123,43 @@ export function createRateLimitServiceParts(host: {
     siblings,
     requeueFull: (...args) => queue.requeueFull(...args)
   })
+  const sub2api = new Sub2ApiUsageCache((reading) => {
+    if (isStopped()) {
+      return
+    }
+    const previous = readings.current.sub2api
+    const accounts = reading.sub2apiAccounts
+    if (
+      previous?.status === reading.status &&
+      accounts &&
+      accounts.length === previous.sub2apiAccounts?.length &&
+      accounts.every((item, index) => previous.sub2apiAccounts?.[index] === item)
+    ) {
+      return
+    }
+    if (reading.status !== 'fetching') {
+      backoff.track('sub2api', reading)
+    }
+    readings.set('sub2api', reading)
+  })
+
   const fullCycle = new FullUsageCycle({ ...shared, siblings }, preparation)
   const queue: SharedFetchQueue = new SharedFetchQueue({
     ...shared,
     runners: {
-      full: (...args) => fullCycle.run(...args),
+      full: async (signal, options) => {
+        await Promise.all([
+          fullCycle.run(signal, options),
+          gate.isEnabled('sub2api')
+            ? sub2api.refresh(
+                gate.fetchSignal('sub2api', signal),
+                options?.force,
+                undefined,
+                polling.intervalMs
+              )
+            : undefined
+        ])
+      },
       claude: (...args) => claudeCycle.run(...args),
       codex: (...args) => codexCycle.run(...args),
       kimi: (...args) => siblings.kimi.runCycle(...args),
@@ -175,6 +208,7 @@ export function createRateLimitServiceParts(host: {
 
   const parts = {
     ...shared,
+    sub2api,
     siblings,
     antigravity,
     preparation,

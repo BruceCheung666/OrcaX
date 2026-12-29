@@ -15,7 +15,8 @@ import {
   readPausedAccounts,
   type ProviderAccountsHandlers,
   type ProviderAccountsSnapshot,
-  type ProviderAccountsSubscriptionMessage
+  type ProviderAccountsSubscriptionMessage,
+  hostAccountsSnapshot
 } from './provider-accounts-stream-payload'
 import { translate } from '@/i18n/i18n'
 
@@ -160,7 +161,7 @@ export function watchProviderAccounts(
           }
           if ((message.type === 'ready' || message.type === 'snapshot') && message.snapshot) {
             receivedReady ||= message.type === 'ready'
-            latest = message.snapshot
+            latest = hostAccountsSnapshot(message.snapshot)
             rosterRevision = readAccountsRosterRevision(message)
             handlers.onSnapshot(
               latest,

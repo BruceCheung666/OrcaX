@@ -55,7 +55,8 @@ const USAGE_PROVIDER_IDS: Record<UsageProviderKey, ProviderRateLimits['provider'
   zcode: 'zcode',
   muse: 'muse',
   deepseek: 'deepseek',
-  mistralVibe: 'mistral-vibe'
+  mistralVibe: 'mistral-vibe',
+  sub2api: 'sub2api'
 }
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the keys of a Record<UsageProviderKey, …>.
@@ -194,6 +195,9 @@ export function isSignInSavedHereOnly(local: RateLimitState, key: UsageProviderK
   if (key === 'zcode') {
     return local.zcodePlanApiKeyConfigured === true
   }
+  if (key === 'sub2api') {
+    return Boolean(local.sub2api?.sub2apiAccounts?.length)
+  }
   return key === 'deepseek' && local.deepseekApiKeyConfigured === true
 }
 
@@ -211,7 +215,8 @@ const NOT_SET_UP_NEEDS_REASON: ReadonlySet<UsageProviderKey> = new Set([
   'copilot',
   'muse',
   'deepseek',
-  'mistralVibe'
+  'mistralVibe',
+  'sub2api'
 ])
 
 /** Null may mean an unfinished or skipped fetch; only positive absence can establish missing host setup. */

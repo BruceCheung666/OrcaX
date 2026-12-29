@@ -2,6 +2,7 @@ import React from 'react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { UsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
+import { sub2ApiSummary } from '#shared/agent-usage/display/sub2api-display'
 import { formatBalanceOnlyLabel } from './format-compact-extra-usage'
 import {
   formatHeadlineWindowLabel,
@@ -63,6 +64,13 @@ export function UsageRosterRowSummary({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const headline = getUsageHeadlineSection(p, t)
+  if (p.sub2apiAccounts?.length) {
+    return (
+      <span className="ml-auto text-xs font-medium tabular-nums">
+        {sub2ApiSummary(p.sub2apiAccounts, t)}
+      </span>
+    )
+  }
   const showSpend = isSpendWithoutLimit(p.extraUsage)
   if (!headline && (p.prepaidBalance || showSpend)) {
     const scoped = showSpend ? getTopScopedSection(p, t) : null

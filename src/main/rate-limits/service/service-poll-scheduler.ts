@@ -36,10 +36,12 @@ export function collectActiveProviderStates(
     zcode: state.zcode,
     muse: state.muse,
     deepseek: state.deepseek,
-    'mistral-vibe': state.mistralVibe
+    'mistral-vibe': state.mistralVibe,
+    sub2api: state.sub2api
   }
   return Object.entries(byProvider)
     .filter(([provider]) => isProviderActive(provider as ActiveRateLimitProvider))
+    .filter(([provider, limits]) => provider !== 'sub2api' || limits?.sub2apiAccounts?.length)
     .filter(([provider]) => provider !== 'claude' || claudeOAuthEnabled)
     .map(([provider, limits]) => ({ provider: provider as ActiveRateLimitProvider, limits }))
 }

@@ -1,3 +1,8 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import {
+  hostAccountsSnapshot,
+  hostRateLimits
+} from '@/runtime/provider-accounts/observations/provider-accounts-stream-payload'
 import type { PreloadApi } from '../../../../../preload/api-types'
 import type { ExplicitUsageRefreshProvider } from '../../../../../shared/rpc-contract/accounts/accounts-params'
 import type {
@@ -28,7 +33,7 @@ export function fetchAccountsSnapshot(
   refreshProvider?: ExplicitUsageRefreshProvider,
   displayedAccounts?: readonly RuntimeTargetUsageProvider[]
 ): Promise<ProviderAccountsSnapshot> {
-  return callRuntimeResult<ProviderAccountsSnapshot>(
+  return callRuntimeResult<RpcResultByMethod['accounts.list']>(
     'accounts.list',
     {
       refreshUsage,
@@ -36,7 +41,7 @@ export function fetchAccountsSnapshot(
       ...(displayedAccounts?.length ? { displayedAccounts } : {})
     },
     ACCOUNTS_REFRESH_TIMEOUT_MS
-  )
+  ).then(hostAccountsSnapshot)
 }
 
 const listeners = new Set<(state: RateLimitState) => void>()
@@ -91,10 +96,12 @@ function readSnapshotRateLimits(result: unknown): RateLimitState | null {
   if (typeof snapshot !== 'object' || snapshot === null || !('rateLimits' in snapshot)) {
     return null
   }
-  return isRateLimitState(snapshot.rateLimits) ? snapshot.rateLimits : null
+  return isRateLimitState(snapshot.rateLimits) ? hostRateLimits(snapshot.rateLimits) : null
 }
 
-function isRateLimitState(value: unknown): value is RateLimitState {
+function isRateLimitState(
+  value: unknown
+): value is RpcResultByMethod['accounts.list']['rateLimits'] {
   return typeof value === 'object' && value !== null && 'claude' in value && 'codex' in value
 }
 
@@ -325,6 +332,7 @@ export function createRateLimitsApi(): NonNullable<Partial<PreloadApi>['rateLimi
     refreshCopilot: () => readRateLimits(true, 'copilot'),
     refreshOpenCodeGo: () => readRateLimits(true, 'opencode-go'),
     refreshZcode: () => readRateLimits(true, 'zcode'),
+    refreshSub2Api: () => readRateLimits(true, 'sub2api'),
     refreshDeepSeek: () => readRateLimits(true, 'deepseek'),
     refreshAntigravity: () => readRateLimits(true, 'antigravity'),
     // Why: the server's snapshot is its own fetch target, never a WSL distro's, so fail closed (#42644).

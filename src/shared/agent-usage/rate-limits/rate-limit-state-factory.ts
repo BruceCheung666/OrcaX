@@ -16,6 +16,7 @@ export function createEmptyRateLimitState(overrides: Partial<RateLimitState> = {
     zcode: null,
     muse: null,
     deepseek: null,
+    sub2api: null,
     mistralVibe: null,
     minimaxCookieConfigured: false,
     minimaxApiKeyConfigured: false,

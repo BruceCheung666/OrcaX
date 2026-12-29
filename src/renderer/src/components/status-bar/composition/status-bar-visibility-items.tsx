@@ -1,4 +1,4 @@
-import { Activity, GitCommitHorizontal, Plug, Server } from 'lucide-react'
+import { Activity, Gauge, GitCommitHorizontal, Plug, Server } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import type { Translate } from '@/i18n/use-translate'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
@@ -109,6 +109,12 @@ export function statusBarVisibilityItems(
       id: 'deepseek',
       icon: <AgentIcon agent="dsh" size={14} />,
       label: t('auto.components.status.bar.StatusBar.deepseekUsageMenu', 'DeepSeek Balance'),
+      feature: 'usage-tracking'
+    },
+    {
+      id: 'sub2api',
+      icon: <Gauge className="size-3.5" />,
+      label: t('sub2api.title', 'Sub2API usage'),
       feature: 'usage-tracking'
     },
     {

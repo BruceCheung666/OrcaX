@@ -1,3 +1,4 @@
+import { hostAccountsSnapshot } from '@/runtime/provider-accounts/observations/provider-accounts-stream-payload'
 import type { RpcResultByMethod } from '../../../../../shared/rpc-contract/rpc-result-by-method'
 import { visibleAccountHostId } from '@/lib/workspace/ownership/visible-account-surface'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -68,7 +69,7 @@ async function requestRemoteAccountsRefresh(
         ...(displayedAccounts?.length ? { displayedAccounts } : {})
       },
       { timeoutMs: REMOTE_USAGE_REFRESH_TIMEOUT_MS }
-    )
+    ).then(hostAccountsSnapshot)
   try {
     return await send(explicitProvider)
   } catch (error) {

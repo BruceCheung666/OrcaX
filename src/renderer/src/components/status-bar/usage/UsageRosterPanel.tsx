@@ -32,6 +32,7 @@ import { UsageMachineSwitcher } from './UsageMachineSwitcher'
 import { DetailMetric } from './usage-roster-metrics'
 import { formatBlockedUsageReason } from './usage-blocked-reason'
 import { getBlockedUsageWindows } from '../../../../../shared/agent-usage/rate-limits/rate-limit-spent-windows'
+import { Sub2ApiRosterSummary } from './Sub2ApiUsage'
 import { PrepaidBalanceRosterSummary } from './PrepaidBalanceDetails'
 import { UsageRosterRowSummary } from './UsageRosterRowSummary'
 import { UsageNoteInfo } from './UsageNoteInfo'
@@ -68,7 +69,8 @@ export function UsageRow({
   const intlLocale = useIntlLocale()
   const sections = usedSections(p, t)
   const showSpend = isSpendWithoutLimit(p.extraUsage)
-  const hasUsage = sections.length > 0 || Boolean(p.prepaidBalance) || showSpend
+  const hasUsage =
+    sections.length > 0 || Boolean(p.prepaidBalance || p.sub2apiAccounts?.length) || showSpend
   const name = getUsageRowProviderName(p)
   const plan = formatPlanLabel(p.planType, p.provider)
   const isCompact = mode === 'compact'
@@ -215,6 +217,8 @@ export function UsageRow({
             )
           })}
         </div>
+      ) : showDetails && p.sub2apiAccounts?.length ? (
+        <Sub2ApiRosterSummary accounts={p.sub2apiAccounts} />
       ) : showDetails && p.prepaidBalance ? (
         <div className={pulseClass}>
           <PrepaidBalanceRosterSummary balance={p.prepaidBalance} />

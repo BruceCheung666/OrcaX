@@ -2303,7 +2303,7 @@
         "opencodeGoToggleDescription": "Tokens e custo do espaço de trabalho ativo.",
         "kimiToggleDescription": "Uso da assinatura no espaço de trabalho ativo.",
         "minimaxToggleDescription": "Uso da assinatura no espaço de trabalho ativo.",
-        "sshToggleDescription": "Status da conexão de hosts SSH e Orca remotos.",
+        "sshToggleDescription": "Status da conexão de hosts SSH e OrcaX remotos.",
         "resourceUsageToggleDescription": "Abra o Gerenciador de Recursos para ver CPU, memória, sessões, controles do daemon e análises de disco.",
         "portsToggleDescription": "Veja portas do espaço de trabalho e serviços externos escutando.",
         "grokToggleDescription": "Créditos semanais usados pela sua conta da Grok CLI.",

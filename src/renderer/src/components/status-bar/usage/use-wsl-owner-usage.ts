@@ -287,6 +287,7 @@ export function useWslOwnerUsage(
 
   const { claudeTarget, codexTarget } = local
   // Why: these chips show this desktop's saved-key reading; a disabled one stays unfetched.
+  const refreshSub2Api = isProviderConfigured(local.sub2api)
   const refreshGlm = local.zcodePlanApiKeyConfigured === true && isProviderConfigured(local.zcode)
   const refreshDeepSeek =
     local.deepseekApiKeyConfigured === true && isProviderConfigured(local.deepseek)
@@ -326,6 +327,9 @@ export function useWslOwnerUsage(
           ? window.api.rateLimits.refreshClaudeForTarget(claudeTarget)
           : null,
         codexLive && showCodex ? window.api.rateLimits.refreshCodexForTarget(codexTarget) : null,
+        (all || refreshProvider === 'sub2api') && refreshSub2Api
+          ? window.api.rateLimits.refreshSub2Api()
+          : null,
         (all || refreshProvider === 'zcode') && refreshGlm
           ? window.api.rateLimits.refreshZcode()
           : null,
@@ -347,6 +351,7 @@ export function useWslOwnerUsage(
       claudeTarget,
       codexTarget,
       refreshAntigravity,
+      refreshSub2Api,
       refreshGlm,
       refreshDeepSeek
     ]

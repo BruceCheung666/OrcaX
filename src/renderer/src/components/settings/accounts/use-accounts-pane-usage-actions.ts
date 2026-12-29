@@ -1,3 +1,4 @@
+import { hostAccountsSnapshot } from '@/runtime/provider-accounts/observations/provider-accounts-stream-payload'
 import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -39,7 +40,7 @@ async function requestRemoteProviderUsage(
         displayedAccounts: [provider]
       },
       { timeoutMs: REMOTE_USAGE_REFRESH_TIMEOUT_MS }
-    )
+    ).then(hostAccountsSnapshot)
   try {
     return await send(true)
   } catch (error) {

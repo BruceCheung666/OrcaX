@@ -103,6 +103,7 @@ export const LOCALIZATION_SURFACES = {
         'native-chat-bot-update-line.ts'
       ),
       USAGE_STATUS_COPY_ROOT,
+      path.join('src', 'shared', 'agent-usage', 'display', 'sub2api-display.ts'),
       QUEUE_BATCH_COPY,
       GOOGLE_HOST_COPY,
       TOOL_INPUT_HOST_COPY,
@@ -186,6 +187,7 @@ export const LOCALIZATION_SURFACES = {
         'native-chat-bot-update-line.ts'
       ),
       USAGE_STATUS_COPY_ROOT,
+      path.join('src', 'shared', 'agent-usage', 'display', 'sub2api-display.ts'),
       QUEUE_BATCH_COPY,
       GOOGLE_HOST_COPY,
       TOOL_INPUT_HOST_COPY,

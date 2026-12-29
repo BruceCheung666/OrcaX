@@ -21,6 +21,7 @@ const RATE_LIMIT_IPC_CHANNELS = [
   'rateLimits:refreshOpenCodeGo',
   'rateLimits:refreshZcode',
   'rateLimits:refreshDeepSeek',
+  'rateLimits:refreshSub2Api',
   'rateLimits:refreshAntigravity',
   'rateLimits:readUsageForRuntimeTarget',
   'rateLimits:readAntigravityUsageForTarget'
