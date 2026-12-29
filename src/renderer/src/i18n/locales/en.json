@@ -2853,7 +2853,9 @@
       "pushFailed": "Could not save the push service address.",
       "pushOff": "Turn off",
       "pushKeyword": "push",
-      "pushUrlKeyword": "URL"
+      "pushUrlKeyword": "URL",
+      "directDescription": "Connect directly over the same network or Tailscale.",
+      "directKeyword": "direct"
     },
     "computerUse": {
       "teamDisabled": "Computer Use is turned off by your team."
@@ -3242,7 +3244,7 @@
         "retryLoad": "Retry"
       },
       "azureDevOps": {
-        "selfHostedBaseUrlHint": "For self-hosted Azure DevOps Server, also set ORCA_AZURE_DEVOPS_API_BASE_URL."
+        "selfHostedBaseUrlHint": "For self-hosted Azure DevOps Server, also set ORCAX_AZURE_DEVOPS_API_BASE_URL."
       }
     },
     "deleteAccount": {
@@ -3528,7 +3530,7 @@
         "copy": "Download Bun AOT (~88 MB) to start background helpers faster and use less memory. Restart to apply. Turn off to switch back to Electron.",
         "active": "Active in this session.",
         "toggleLabel": "Toggle Bun AOT runtime",
-        "restartBanner": "Restart Orca to apply the runtime change.",
+        "restartBanner": "Restart OrcaX to apply the runtime change.",
         "restarting": "Restarting…",
         "restartNow": "Restart now",
         "dialog": {
@@ -3671,6 +3673,18 @@
       "newChatsStartIn": "New chats start in",
       "newChatsStartInDescription": "Last workspace opens where you were. New workspace always starts with its own copy.",
       "lastWorkspace": "Last workspace"
+    },
+    "localDiagnostics": {
+      "saved": "Diagnostics saved",
+      "failed": "Could not export diagnostics",
+      "log": "Local diagnostic logs",
+      "details": "Export up to 30 minutes of redacted logs and the latest freeze report, if available.",
+      "disabled": "Local diagnostics are disabled by the environment.",
+      "unavailable": "Local diagnostics are unavailable here.",
+      "exporting": "Exporting…",
+      "export": "Export diagnostics",
+      "title": "Privacy & diagnostics",
+      "description": "Logs stay on this device. No usage statistics or diagnostic reports are uploaded."
     }
   },
   "menu": {
@@ -6310,7 +6324,7 @@
         "f58b5c57a6": "New:",
         "ec8fe71cfc": "Update",
         "44324ef542": "Release notes",
-        "05ad78a6d1": "Orca v{{value0}} is ready.",
+        "05ad78a6d1": "OrcaX v{{value0}} is ready.",
         "318d3b4bc7": "Dismiss update",
         "9abc59f814": "Update Available",
         "aad383aecc": "Release notes",
@@ -8746,7 +8760,7 @@
           "66270286ac": "· You can retry safely.",
           "157de228b4": "Inspect skill",
           "69236de8d6": "Checking…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "https://example.com/skills/share/…",
           "93eb0fe8c7": "Orca skill link",
           "releaseNotes": "Release notes:",
           "targetHeader": "Installation Target",
@@ -25817,6 +25831,23 @@
       "movedProjectChat": {
         "text": "This project moved to the {{distro}} host, so new chats start there.",
         "open": "New chat there"
+      },
+      "activity": {
+        "draftingResponse": "Drafting a response",
+        "updatingPlan": "Updating the plan",
+        "thinkingThroughRequest": "Thinking through the request",
+        "runningCommand": "Running a command",
+        "editingFiles": "Editing files",
+        "usingExternalTool": "Using an external tool",
+        "reviewingToolResults": "Reviewing tool results",
+        "coordinating": "Coordinating with another agent",
+        "searchingWeb": "Searching the web",
+        "inspectingImage": "Inspecting an image",
+        "generatingImage": "Generating an image",
+        "reviewingChanges": "Reviewing changes",
+        "processingGuidance": "Processing workspace guidance",
+        "waiting": "Waiting",
+        "waitingDuration": "Waiting for {{duration}}"
       }
     },
     "tab": {
@@ -27821,11 +27852,11 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} is not authenticated. Next step: run {{command}} in this environment.",
       "authRequiredVariable": "{{providerName}} is not authenticated. Next step: set {{variable}} in this environment.",
-      "authRequiredGitea": "Gitea is not authenticated. Next step: set ORCA_GITEA_TOKEN in this environment (on macOS and Linux, in your shell profile) and restart Orca. In Settings > Integrations, enter only your Gitea server URL (or set ORCA_GITEA_API_BASE_URL).",
+      "authRequiredGitea": "Gitea is not authenticated. Next step: set ORCAX_GITEA_TOKEN in this environment (on macOS and Linux, in your shell profile) and restart OrcaX. In Settings > Integrations, enter only your Gitea server URL (or set ORCAX_GITEA_API_BASE_URL).",
       "authRequiredBitbucket": "Bitbucket is not authenticated. Next step: connect Bitbucket in Settings > Integrations, or set ORCAX_BITBUCKET_* in this environment.",
       "signInHintCommand": "Run {{command}} in this environment",
       "signInHintVariable": "Set {{variable}} in this environment",
-      "signInHintGitea": "Set ORCA_GITEA_TOKEN in this environment and your Gitea server URL in Settings > Integrations",
+      "signInHintGitea": "Set ORCAX_GITEA_TOKEN in this environment and your Gitea server URL in Settings > Integrations",
       "signInHintBitbucket": "Connect Bitbucket in Settings > Integrations",
       "dirty": "commit or discard local changes before creating a {{reviewLabel}}.",
       "detachedHead": "switch to a branch before creating a {{reviewLabel}}.",
@@ -27840,7 +27871,7 @@
       "baseNotOnRemote": "the base branch hasn't been pushed to the remote. Choose a pushed base or push it first.",
       "branchChanged": "switch back to the selected branch before creating a {{reviewLabel}}.",
       "branchStatusUnverified": "could not verify branch status. Refresh source control and try again.",
-      "reviewLookupUnavailable": "Orca could not confirm whether this branch already has a {{reviewLabel}}. Retry once the {{providerName}} lookup succeeds.",
+      "reviewLookupUnavailable": "OrcaX could not confirm whether this branch already has a {{reviewLabel}}. Retry once the {{providerName}} lookup succeeds.",
       "sameBaseBranch": "choose a different base branch before creating a {{reviewLabel}}.",
       "rejected": "{{providerName}} rejected the {{reviewLabel}}. Check the base branch and branch state, then try again.",
       "repositoryNotFound": "{{providerName}} could not find the repository. Check that the credential has write access to it.",
@@ -27856,14 +27887,14 @@
         "stackGithubComOnly": "GitHub stacked pull requests are available only on GitHub.com.",
         "stackSameParent": "Choose a different parent branch before creating a stacked pull request.",
         "stackParentWithoutReview": "The parent branch {{base}} does not have an open pull request. Create that pull request first.",
-        "stackParentAmbiguous": "Orca found multiple open pull requests for the parent branch {{base}}.",
-        "stackHeadAmbiguous": "Orca found multiple open pull requests for the current branch {{head}}.",
+        "stackParentAmbiguous": "OrcaX found multiple open pull requests for the parent branch {{base}}.",
+        "stackHeadAmbiguous": "OrcaX found multiple open pull requests for the current branch {{head}}.",
         "stackParentMultipleStacks": "The selected parent pull request belongs to multiple stacks.",
         "stackParentClosed": "The selected parent belongs to a closed stack.",
         "stackParentNotTop": "Choose the top pull request in the stack as the base branch before adding another layer.",
         "stackConflict": "The pull request already belongs to a different GitHub stack.",
         "stacksUnavailable": "GitHub stacked pull requests are not available for this repository.",
-        "stackParentUnverified": "Orca could not verify the parent pull request. Retry in a moment.",
+        "stackParentUnverified": "OrcaX could not verify the parent pull request. Retry in a moment.",
         "stackExistingReviewOtherBase": "An open pull request already exists for this branch but does not target the selected parent branch.",
         "stackCreationUnconfirmed": "Pull request creation may have completed. Retry to finish stack registration.",
         "stackRegistrationUnavailable": "The pull request was created, but GitHub stacks are not available for this repository.",
@@ -27871,8 +27902,8 @@
       },
       "baseHeadTitleRequired": "base branch, head branch, and title are required.",
       "baseAndTitleRequired": "base branch and title are required.",
-      "authRequiredAzureDevOps": "Azure DevOps is not authenticated. Next step: set ORCA_AZURE_DEVOPS_TOKEN in this environment (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).",
-      "signInHintAzureDevOps": "Set ORCA_AZURE_DEVOPS_TOKEN (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)",
+      "authRequiredAzureDevOps": "Azure DevOps is not authenticated. Next step: set ORCAX_AZURE_DEVOPS_TOKEN in this environment (and ORCAX_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).",
+      "signInHintAzureDevOps": "Set ORCAX_AZURE_DEVOPS_TOKEN (and ORCAX_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)",
       "authRequiredCodeCommit": "Check AWS CLI v2, the active AWS profile and CodeCommit permissions on this host.",
       "signInHintCodeCommit": "Configure AWS CLI v2 for CodeCommit on this host",
       "codeCommitBranchMismatch": "the CodeCommit branch differs from your local commit. Check the AWS profile, push your branch and refresh.",
@@ -28131,7 +28162,8 @@
       "unstageByHunk": "Unstage by hunk",
       "stageHunk": "Stage hunk",
       "unstageHunk": "Unstage hunk",
-      "noHunks": "No text hunks are available. Refresh or use the whole-file action."
+      "noHunks": "No text hunks are available. Refresh or use the whole-file action.",
+      "loadingDiff": "Loading diff..."
     },
     "projectSecrets": {
       "checkFailedTitle": "Could not check required secrets on this host",
@@ -28386,7 +28418,8 @@
     "save": "Save",
     "undo": "Undo",
     "deleteNamed": "Delete “{{name}}”?",
-    "back": "Back"
+    "back": "Back",
+    "refresh": "Refresh"
   },
   "terminal": {
     "codexRestart": {
@@ -34128,7 +34161,7 @@
         "origin": "From {{who}}'s link",
         "originAnonymous": "From a shared link",
         "back": "Back",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://example.com/bots/share/…"
       },
       "review": {
         "reviewAgain": "Review again",
@@ -36272,7 +36305,11 @@
     "copyDetails": "Copy details",
     "dontSend": "Don’t send",
     "sending": "Sending…",
-    "sendReport": "Send report"
+    "sendReport": "Send report",
+    "local": {
+      "description": "Reports stay on this device. You can copy the details and your notes.",
+      "empty": "No recent report was found. You can copy system information and your notes."
+    }
   },
   "tabBar": {
     "createRow": {

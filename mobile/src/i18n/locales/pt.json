@@ -2353,10 +2353,8 @@
     "protocolBlockScreen": {
       "backToHosts": "Voltar para hosts",
       "getVersion": "Baixar o Orca {{version}}",
-      "mobileTooOldAppStore": "Este host precisa de uma versão mais recente do Orca Mobile. Atualize o Orca Mobile pela App Store e tente se conectar a este host novamente.",
       "mobileTooOldGooglePlay": "Este host precisa de uma versão mais recente do Orca Mobile. Atualize o Orca Mobile pelo Google Play e tente se conectar a este host novamente.",
       "mobileTooOldGitHubReleases": "Este host precisa de uma versão mais recente do Orca Mobile. Atualize o Orca Mobile pelo GitHub Releases e tente se conectar a este host novamente.",
-      "openAppStore": "Abrir a App Store",
       "openGooglePlay": "Abrir o Google Play",
       "openGitHubReleases": "Abrir GitHub Releases",
       "refreshRecoveryNote": "Se esta mensagem persistir, remova este host e faça o pareamento novamente.",
@@ -2365,7 +2363,6 @@
       "refreshWorkspaceTitle": "Atualizar o espaço de trabalho mobile",
       "updateMobileTitle": "Atualizar o Orca Mobile",
       "updateRecoveryNote": "Já atualizou? Volte para Hosts e atualize a conexão. Se esta mensagem persistir, remova este host e faça o pareamento novamente.",
-      "workspaceNeedsUpdateAppStore": "O espaço de trabalho mobile deste host precisa de uma versão mais recente do Orca Mobile. Atualize o Orca Mobile pela App Store e tente se conectar a este host novamente.",
       "workspaceNeedsUpdateGooglePlay": "O espaço de trabalho mobile deste host precisa de uma versão mais recente do Orca Mobile. Atualize o Orca Mobile pelo Google Play e tente se conectar a este host novamente.",
       "workspaceNeedsUpdateGitHubReleases": "O espaço de trabalho mobile deste host precisa de uma versão mais recente do Orca Mobile. Atualize o Orca Mobile pelo GitHub Releases e tente se conectar a este host novamente."
     },
@@ -2762,6 +2759,23 @@
       },
       "usageLimitActions": {
         "statusUnknown": "Horário de redefinição desconhecido."
+      },
+      "activity": {
+        "draftingResponse": "Redigindo uma resposta",
+        "updatingPlan": "Atualizando o plano",
+        "thinkingThroughRequest": "Analisando a solicitação",
+        "runningCommand": "Executando um comando",
+        "editingFiles": "Editando arquivos",
+        "usingExternalTool": "Usando uma ferramenta externa",
+        "reviewingToolResults": "Analisando os resultados da ferramenta",
+        "coordinating": "Coordenando com outro agente",
+        "searchingWeb": "Pesquisando na web",
+        "inspectingImage": "Examinando uma imagem",
+        "generatingImage": "Gerando uma imagem",
+        "reviewingChanges": "Revisando alterações",
+        "processingGuidance": "Processando as orientações do espaço de trabalho",
+        "waiting": "Aguardando",
+        "waitingDuration": "Aguardando {{duration}}"
       }
     },
     "hostOfflineBanner": {
@@ -5390,11 +5404,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Não foi possível abrir o link. Tente novamente.",
-      "socialProfile": "Orca no X",
       "sourceCode": "Código-fonte do Orca",
       "tagline": "IDE de código aberto com agentes para quem cria 100x mais",
-      "title": "Sobre",
-      "website": "Site do Orca"
+      "title": "Sobre"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Falha ao verificar",
@@ -5497,8 +5509,8 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "Não foi possível carregar as configurações de entrega. Reabra esta tela para tentar novamente.",
       "saveFailed": "Não foi possível salvar as configurações de entrega. Tente novamente.",
-      "updateDesktopHint": "Pareie um host atualizado para receber notificações neste celular.",
-      "needsNewerOrca": "As notificações neste celular requerem uma versão mais recente."
+      "updateDesktopHint": "Conecte-se a um computador com um gateway auto-hospedado para receber notificações push nativas.",
+      "needsNewerOrca": "As notificações push nativas precisam de uma versão mais recente do aplicativo para computador."
     },
     "notificationDisplayTest": {
       "accepted": "O gateway de notificações push aceitou o teste. Verifique se a notificação chegou.",
@@ -10901,7 +10913,6 @@
     "modified": "Não preparado",
     "noDiff": "Nenhuma prévia de texto disponível",
     "retry": "Tentar novamente",
-    "summary": "Repos: {{repos}} · Alterações: {{files}}",
     "unavailable": "Nenhum checkout disponível",
     "clean": "Sem alterações"
   },

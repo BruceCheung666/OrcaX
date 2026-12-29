@@ -10,6 +10,7 @@ export type NativeChatLiveLine = {
   /** The person's Stop is ending the turn: the label reads "Stopping…" and discloses no block. */
   stopping: boolean
   activityText: string | null
+  activityVerbatim?: boolean
   /** Structured provider retry state when the model provider is being retried. */
   retry?: AgentSessionTurnRetryActivity | null
   /** The agent the turn still waits on: nothing of its reply has arrived since the person's message. */
@@ -30,6 +31,7 @@ export function nativeChatLiveLine(input: {
   thinking: boolean
   stopping?: boolean
   activityText?: string | null
+  activityVerbatim?: boolean
   retry?: AgentSessionTurnRetryActivity | null
   waitingFor?: string | null
   delivering?: boolean
@@ -46,6 +48,7 @@ export function nativeChatLiveLine(input: {
     thinking: input.thinking,
     stopping,
     activityText: input.activityText ?? null,
+    ...(input.activityVerbatim ? { activityVerbatim: true } : {}),
     retry,
     waitingFor: input.waitingFor ?? null,
     ...(input.delivering ? { delivering: true } : {}),

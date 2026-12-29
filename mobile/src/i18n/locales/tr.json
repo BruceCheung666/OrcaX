@@ -2219,10 +2219,8 @@
     "protocolBlockScreen": {
       "backToHosts": "Sunucular bölümüne dön",
       "getVersion": "Orca {{version}} Sürümünü İndir",
-      "mobileTooOldAppStore": "Bu sunucu, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı App Store üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
       "mobileTooOldGooglePlay": "Bu sunucu, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı Google Play üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
       "mobileTooOldGitHubReleases": "Bu sunucu, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı GitHub Releases üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
-      "openAppStore": "App Store'u Aç",
       "openGooglePlay": "Google Play'i Aç",
       "openGitHubReleases": "GitHub Releases Sayfasını Aç",
       "refreshRecoveryNote": "Bu mesaj görünmeye devam ederse bu sunucuyu kaldırıp yeniden eşleştirin.",
@@ -2231,7 +2229,6 @@
       "refreshWorkspaceTitle": "Mobil çalışma alanını yenileyin",
       "updateMobileTitle": "Orca Mobile'ı güncelleyin",
       "updateRecoveryNote": "Zaten güncellediniz mi? Sunucular bölümüne dönüp bağlantıyı yenileyin. Bu mesaj görünmeye devam ederse bu sunucuyu kaldırıp yeniden eşleştirin.",
-      "workspaceNeedsUpdateAppStore": "Bu sunucunun mobil çalışma alanı, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı App Store üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
       "workspaceNeedsUpdateGooglePlay": "Bu sunucunun mobil çalışma alanı, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı Google Play üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
       "workspaceNeedsUpdateGitHubReleases": "Bu sunucunun mobil çalışma alanı, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı GitHub Releases üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin."
     },
@@ -2619,6 +2616,23 @@
       },
       "usageLimitActions": {
         "statusUnknown": "Sınırın ne zaman sıfırlanacağı bilinmiyor."
+      },
+      "activity": {
+        "draftingResponse": "Yanıt hazırlanıyor",
+        "updatingPlan": "Plan güncelleniyor",
+        "thinkingThroughRequest": "İstek değerlendiriliyor",
+        "runningCommand": "Komut çalıştırılıyor",
+        "editingFiles": "Dosyalar düzenleniyor",
+        "usingExternalTool": "Harici araç kullanılıyor",
+        "reviewingToolResults": "Araç sonuçları inceleniyor",
+        "coordinating": "Başka bir ajanla iş birliği yapılıyor",
+        "searchingWeb": "Web’de arama yapılıyor",
+        "inspectingImage": "Görsel inceleniyor",
+        "generatingImage": "Görsel oluşturuluyor",
+        "reviewingChanges": "Değişiklikler inceleniyor",
+        "processingGuidance": "Çalışma alanı yönergeleri işleniyor",
+        "waiting": "Bekleniyor",
+        "waitingDuration": "{{duration}} bekleniyor"
       }
     },
     "pullDownMenu": {
@@ -5194,11 +5208,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Bağlantı açılamadı. Yeniden deneyin.",
-      "socialProfile": "X'te Orca",
       "sourceCode": "Orca kaynak kodu",
       "tagline": "100 kat daha üretken geliştiriciler için açık kaynaklı ajan IDE'si",
-      "title": "Hakkında",
-      "website": "Orca web sitesi"
+      "title": "Hakkında"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Kontrol edilemedi",
@@ -5279,8 +5291,8 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "İletim ayarları yüklenemedi. Yeniden denemek için bu ekranı tekrar açın.",
       "saveFailed": "İletim ayarları kaydedilemedi. Yeniden deneyin.",
-      "updateDesktopHint": "Bu telefonda bildirim almak için güncel bir sunucuyla eşleştirin.",
-      "needsNewerOrca": "Bu telefondaki bildirimler daha yeni bir sürüm gerektirir."
+      "updateDesktopHint": "Yerel anlık bildirimleri almak için kendi barındırdığınız ağ geçidini kullanan bir masaüstüne bağlanın.",
+      "needsNewerOrca": "Yerel anlık bildirimler için daha yeni bir masaüstü sürümü gerekir."
     },
     "notificationDisplayTest": {
       "accepted": "Anlık bildirim ağ geçidi tarafından kabul edildi. Bildirimin gelip gelmediğini kontrol edin.",
@@ -10672,7 +10684,6 @@
     "modified": "Hazırlanmamış",
     "noDiff": "Metin önizlemesi yok",
     "retry": "Yeniden dene",
-    "summary": "Repo'lar {{repos}} · Değişiklikler {{files}}",
     "unavailable": "Kullanılabilir çalışma kopyası yok",
     "clean": "Temiz"
   },
