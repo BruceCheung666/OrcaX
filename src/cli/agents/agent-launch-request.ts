@@ -56,7 +56,7 @@ export type CliAgentLaunch = {
   surface?: AgentLaunchSurface
 }
 
-function readSurfaceFlag(flags: Flags): AgentLaunchSurface | undefined {
+export function readSurfaceFlag(flags: Flags): AgentLaunchSurface | undefined {
   if (!flags.has('surface')) {
     return undefined
   }
@@ -66,6 +66,17 @@ function readSurfaceFlag(flags: Flags): AgentLaunchSurface | undefined {
     throw new RuntimeClientError('invalid_argument', '--surface must be one of: chat, terminal')
   }
   return known
+}
+
+export function readRetryLaunchFlag(flags: Flags): string | undefined {
+  if (!flags.has('retry-launch')) {
+    return undefined
+  }
+  const operationId = getRequiredStringFlagAllowingEmpty(flags, 'retry-launch')
+  if (parseAgentSessionOperationTimestamp(operationId) === null) {
+    throw new RuntimeClientError('invalid_argument', 'Malformed --retry-launch operation ID')
+  }
+  return operationId
 }
 
 export function parseCliAgent(value: string): TuiAgent {
@@ -105,12 +116,7 @@ export function readCliAgentLaunch(
     listedEfforts: agent === 'antigravity' ? ANTIGRAVITY_EFFORT_LEVELS : undefined
   })
   const prompt = getOptionalPromptFlag(flags)
-  const operationId = flags.has('retry-launch')
-    ? getRequiredStringFlagAllowingEmpty(flags, 'retry-launch')
-    : undefined
-  if (operationId !== undefined && parseAgentSessionOperationTimestamp(operationId) === null) {
-    throw new RuntimeClientError('invalid_argument', 'Malformed --retry-launch operation ID')
-  }
+  const operationId = readRetryLaunchFlag(flags)
   return {
     agent,
     ...(codexProviderSelector ? { codexProviderSelector } : {}),

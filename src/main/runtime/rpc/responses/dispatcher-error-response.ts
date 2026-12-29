@@ -72,10 +72,11 @@ function mapErrorByKind(request: RpcRequest, meta: RpcEnvelopeMeta, error: unkno
       outcome: 'landed-with-warning'
     })
   }
+  // Fork refusals, including replays, carry a code the CLI needs to distinguish them from a lost reply.
   if (
-    request.method === 'orchestration.workerStart' &&
     error instanceof OrchestrationError &&
-    error.code === 'runtime_unavailable'
+    (request.method === 'agent.fork' ||
+      (request.method === 'orchestration.workerStart' && error.code === 'runtime_unavailable'))
   ) {
     return errorResponse(request.id, meta, error.code, error.message, error.data)
   }

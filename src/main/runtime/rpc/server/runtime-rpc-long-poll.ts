@@ -24,8 +24,8 @@ export function classifyRuntimeLongPoll(request: RpcRequest): RuntimeLongPollCla
   ) {
     return 'wait'
   }
-  // Worker readiness plus prompt verification can take 90–110s; keep Unix and Windows pipe connections alive.
-  if (request.method === 'orchestration.workerStart') {
+  // A native conversation copy and prompt readiness can each take a minute.
+  if (request.method === 'agent.fork' || request.method === 'orchestration.workerStart') {
     return 'wait'
   }
   // Prompts wait for readiness; workspace creates can also wait a minute for setup without a prompt.

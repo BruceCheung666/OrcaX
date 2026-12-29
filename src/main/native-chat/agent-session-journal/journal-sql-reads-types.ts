@@ -62,7 +62,7 @@ export type JournalSqlReads = AgentSessionJournalReads & {
   /** The account the item's turn launched under; undefined when the item has no turn or it was not recorded. */
   itemLaunchAccount(itemId: string): Promise<AgentSessionLaunchedAccount | undefined>
   forkBoundary(
-    itemId: string,
+    itemId: string | null,
     inheritedAnchor: string | undefined,
     compareSubmissions: boolean
   ): Promise<JournalForkBoundary>

@@ -6,6 +6,8 @@ import {
   AGENT_WAIT_MAX_MS
 } from '../agent-conversations/agent-conversation-contracts'
 import { isOrchestrationRetryRequestId } from '../orchestration/orchestration-retry-request-id'
+import { AGENT_LAUNCH_SURFACES } from '../agent-launch/contracts/agent-launch-surface'
+import { parseAgentSessionOperationTimestamp } from '../agent-session/lifecycle/operations/agent-session-host-authority'
 import { requiredString } from './rpc-param-primitives'
 
 // Not strict: a newer CLI's filters must not break an older host's list.
@@ -28,6 +30,21 @@ export const AgentReadParams = lazyZodSchema(() =>
     limit: z.number().int().positive().max(AGENT_READ_MAX_LIMIT).optional()
   })
 )
+
+export const AgentForkParams = lazyZodSchema(() =>
+  z.strictObject({
+    id: z.string().trim().min(1),
+    operationId: z.string().refine((id) => parseAgentSessionOperationTimestamp(id) !== null),
+    throughItemId: z.string().trim().min(1).optional(),
+    prompt: z
+      .string()
+      .refine((text) => text.trim().length > 0)
+      .optional(),
+    surface: z.enum(AGENT_LAUNCH_SURFACES).optional()
+  })
+)
+
+export type AgentForkRequest = z.infer<typeof AgentForkParams>
 
 export const AgentSendParams = lazyZodSchema(() =>
   z.object({

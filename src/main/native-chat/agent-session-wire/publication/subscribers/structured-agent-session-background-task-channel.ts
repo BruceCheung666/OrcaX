@@ -87,7 +87,7 @@ export class StructuredAgentSessionBackgroundTaskChannel {
 
   forkBoundary = async (
     sessionId: string,
-    itemId: string,
+    itemId: string | null,
     inheritedAnchor: string | undefined,
     compareSubmissions: boolean
   ) =>

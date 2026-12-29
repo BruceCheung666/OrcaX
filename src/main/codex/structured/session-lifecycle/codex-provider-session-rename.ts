@@ -4,6 +4,7 @@ import { isCodexAgent, THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/ag
 import type { CodexProvidersSettings } from '#shared/agent-accounts/codex/codex-providers'
 import { structuredCodexHome } from '../launch/codex-structured-launch-account'
 import { thirdPartyCodexProcess } from '../launch/codex-third-party-process'
+import type { ConversationCopyLaunch } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-conversation-copy-input'
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import {
   runCodexAppServerSession,
@@ -43,7 +44,7 @@ export type CodexProviderInvocationDeps = CodexStructuredInvocationDeps & {
 
 /** The chat's pinned launch directory when it still exists, else the hidden probe directory. */
 export async function codexProviderProbeCwd(
-  record: AgentSessionRecord,
+  record: ConversationCopyLaunch,
   deps: CodexProviderInvocationDeps,
   passive = false
 ): Promise<string> {
@@ -145,7 +146,7 @@ export async function renameCodexProviderSession(input: {
 /** Runs one short-lived app-server for a chat at rest, launched as the chat is (configured
  *  command, arguments and environment, pinned home and directory) without resuming its thread. */
 export async function runCodexProviderAppServer<T>(
-  record: AgentSessionRecord,
+  record: ConversationCopyLaunch,
   invocation: CodexProviderInvocationDeps,
   options: {
     timeoutMs: number

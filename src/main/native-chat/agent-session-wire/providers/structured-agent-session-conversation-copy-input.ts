@@ -15,8 +15,21 @@ export type CopyStructuredAgentSessionConversation = (
   }
 >
 
+/** A terminal source has the same launch facts without an Orca chat record. */
+export type ConversationCopyLaunch = Pick<
+  AgentSessionRecord,
+  | 'provider'
+  | 'accountHome'
+  | 'launchedAccount'
+  | 'codexProviderId'
+  | 'location'
+  | 'options'
+  | 'launchDirectory'
+  | 'launchArgs'
+>
+
 export type StructuredAgentSessionConversationCopyInput = {
-  record?: AgentSessionRecord
+  record?: ConversationCopyLaunch
   checkpoint?: {
     selectedItemId: string
     settled: boolean

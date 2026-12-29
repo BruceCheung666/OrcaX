@@ -3,7 +3,8 @@ name: orcax-cli
 description: >-
   Operate OrcaX-managed worktrees, folder contexts, terminals, repos, automations, worktree
   comments, and OrcaX's embedded browser through the `orcax` CLI. Use when the user says
-  "$orcax-cli", "OrcaX worktree", "child worktree", "spawn codex/claude in a worktree",
+  "$orcax-cli", "fork an agent session", "branch from an earlier reply", "OrcaX worktree",
+  "child worktree", "spawn codex/claude in a worktree",
   "read/wait/send OrcaX terminal", "handoff" / "handover" / "give this to another agent",
   "ask/tell/message another agent" (including an agent on a paired OrcaX server), or
   "OrcaX browser". Also use for opening, testing, screenshotting, or checking how a local or
@@ -58,6 +59,13 @@ ORCA agent read <orca_session_id:id> --json
 - For an agent on a paired server, find it with `ORCA agent list --environment <server> --json`, for a terminal agent take its handle from `ORCA terminal list --environment <server> --json`, and send with `--on <server>`, not `--environment`.
 - `ORCA agent read` gives what an agent said, not its screen. No `state` means unknown, not done. To put a message in a chat and follow its turn: `ORCA agent send <id> '<text>' --json`, then `ORCA agent wait <requestId> --json`. Only outcome `success` means it answered; after `timed_out`, wait again.
 - Mail comes from you, not the user. When an agent needs its user's decision, ask the user to answer that agent directly. If mail is refused, follow the refusal or tell the user; never fall back to `terminal send`.
+
+## Fork a conversation
+
+- `ORCA agent fork <id> --json` creates an independent background chat in the same workspace through the latest completed reply. Wait for the source to finish first. The original stays unchanged. Use `result.orcaSessionId` to continue in the copy.
+  - To branch from an earlier chat reply, get the assistant's `itemId` from `ORCA agent read <id> --json`, then run `ORCA agent fork <id> --through <item-id> --prompt 'Try a different approach' --json`. The optional `--prompt` goes only to the copy.
+  - `--surface terminal` returns a new terminal handle in `result.outcome.handle`. A terminal source requires a single open, idle Claude or Codex pane with a verifiable transcript. If either side is a terminal, only the latest turn is supported. Omit `--through`.
+  - If the source runs on a paired host, add `--environment <host>` to each command. If the response is lost, repeat the same command on the same host with `--retry-launch <operationId>` to avoid creating or prompting a second copy.
 
 ## Worktrees
 

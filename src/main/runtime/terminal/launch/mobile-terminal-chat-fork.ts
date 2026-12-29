@@ -22,6 +22,7 @@ import { getAiVaultResumeCodexHome } from '../../../../shared/ai-vault/resume/ai
 /** One native execution fact builds the line and chooses the shell that receives it. */
 export function buildMobileTerminalChatFork(args: {
   prepared: AiVaultPrepareSessionResumeResult
+  sessionOptions?: Record<string, string>
   settings: AiVaultResumeLaunchSettings
   runtime: AgentLaunchRuntime
 }): MobileTerminalCommand & {
@@ -47,6 +48,7 @@ export function buildMobileTerminalChatFork(args: {
   const liveShell = agentLaunchQuotingShell(runtime)
   const startupArgs = {
     session: source,
+    sessionOptions: args.sessionOptions,
     host: {
       platform: runtime.platform,
       codexHome: getAiVaultResumeCodexHome(source.codexHome, runtime.platform),

@@ -1,5 +1,8 @@
 import type { AgentReadEntry } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
-import { agentChatEntryOf } from '../../../../../shared/agent-conversations/agent-chat-entries'
+import {
+  agentChatEntryOf,
+  isCompletedAgentReplyTurn
+} from '../../../../../shared/agent-conversations/agent-chat-entries'
 import {
   AGENT_SESSION_HISTORY_MAX_LIMIT,
   type AgentSessionLatestTurn
@@ -11,7 +14,10 @@ import {
   type AgentJournalCardSubmission
 } from '../../../../../shared/agent-session/requests/agent-session-queued-submission'
 import type { AgentStatusState } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { readAgentJournalTurnOutcome } from '../../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+import {
+  readAgentJournalTurn,
+  readAgentJournalTurnOutcome
+} from '../../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { SqlAgentSessionJournal } from '../../../agent-session-journal/store/journal-sql-store'
 import type { LiveTextRead } from '../../journal-ingress/structured-agent-session-event-sink'
 import { withSubscriberLiveText } from '../subscribers/agent-session-subscriber-live-text'
@@ -59,7 +65,14 @@ export async function readAgentJournalPage(
           null
         )
       : page.items
-  const shown = pageEntries(items, page.submissions, page.hasOlder, request.limit, waiting)
+  const shown = pageEntries(
+    items,
+    page.submissions,
+    page.hasOlder,
+    request.limit,
+    waiting,
+    page.latestTurn
+  )
   const state = journalTurnState(
     page.latestTurn,
     frame.acceptedUnopened === true,
@@ -80,10 +93,21 @@ function pageEntries(
   submissions: readonly AgentJournalCardSubmission[],
   hasOlder: boolean,
   limit: number,
-  waiting: (itemId: string) => boolean
+  waiting: (itemId: string) => boolean,
+  latest: AgentSessionLatestTurn | null | undefined
 ): ShownEntries {
   const returned = agentJournalCardReturnedItemIds(submissions)
   const page = new PageBudget(limit)
+  const incomplete = new Set<string>()
+  if (latest && !isCompletedAgentReplyTurn(latest.turn)) {
+    incomplete.add(latest.itemId)
+  }
+  for (const item of items) {
+    const turn = readAgentJournalTurn(item.body)
+    if (turn && !isCompletedAgentReplyTurn(turn)) {
+      incomplete.add(item.itemId)
+    }
+  }
   const newestFirst: AgentReadEntry[] = []
   let newest: AgentJournalRenderItem | undefined
   let omitted = false
@@ -96,7 +120,10 @@ function pageEntries(
     if (returned.has(item.itemId)) {
       continue
     }
-    const entry = entryOf(item, waiting)
+    const scoped = item.turnScope?.kind === 'turn' ? item.turnScope.turnItemId : undefined
+    const ineligible =
+      (scoped && incomplete.has(scoped)) || (!scoped && latest?.turn.state === 'running')
+    const entry = entryOf(item, waiting, !ineligible)
     if (entry) {
       if (!page.admit(entry)) {
         return shown(true)
@@ -143,7 +170,8 @@ function journalTurnState(
  *  too-large marker, said by Orca rather than the agent. */
 function entryOf(
   item: AgentJournalRenderItem,
-  waiting: (itemId: string) => boolean
+  waiting: (itemId: string) => boolean,
+  includeReplyId: boolean
 ): AgentReadEntry | null {
   const entry: AgentReadEntry | null =
     item.body.kind === 'status' && item.body.presentation === 'history-item-too-large'
@@ -151,6 +179,9 @@ function entryOf(
       : agentChatEntryOf(item, waiting)
   if (!entry) {
     return null
+  }
+  if (includeReplyId && entry.kind === 'message' && entry.role === 'assistant') {
+    entry.itemId = item.itemId
   }
   const shown: AgentReadEntry = item.shortened ? { ...entry, shortened: true } : entry
   if (entryBytes(shown) <= HISTORY_PAGE_CONTENT_BUDGET_BYTES) {

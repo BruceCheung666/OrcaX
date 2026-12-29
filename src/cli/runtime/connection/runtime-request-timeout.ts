@@ -121,7 +121,7 @@ export function botUpdateTimeoutMs(method: string, params: unknown): number {
 
 /** Worktree creation and metadata writes over WSL2/SSH can exceed 60s under load. */
 export function workspaceMutationTimeoutMs(method: string, params: unknown): number {
-  if (method === 'worktree.create') {
+  if (method === 'agent.fork' || method === 'worktree.create') {
     return WORKTREE_CREATE_TIMEOUT_MS
   }
   if (

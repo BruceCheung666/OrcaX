@@ -77,6 +77,7 @@ export type AiVaultResumeHostShell = {
 }
 
 type AiVaultResumeStartupArgs = {
+  sessionOptions?: Record<string, string>
   session: AiVaultResumeCommandSession
   host: AiVaultResumeHostShell
   settings: AiVaultResumeLaunchSettings | null | undefined
@@ -173,6 +174,9 @@ export function buildAiVaultLocalResumeStartup(
       agent: session.agent,
       codexProviderId,
       providerSession: localProviderSession,
+      sessionOptions: args.sessionOptions,
+      sessionOptionsOverrideAgentArgs: !!args.sessionOptions,
+      sessionOptionsOverrideRecordedCommand: !!args.sessionOptions,
       cmdOverrides: resumeCommandOverrides(args),
       platform,
       agentHostPlatform: args.host.agentHostPlatform,
@@ -182,7 +186,7 @@ export function buildAiVaultLocalResumeStartup(
         resolveTuiAgentLaunchRawArgs(
           session.agent,
           settings,
-          undefined,
+          args.sessionOptions ? 'own' : undefined,
           resolveStartupShell(platform, liveShell)
         ),
       agentEnv: {
@@ -270,6 +274,9 @@ export function buildAiVaultForkStartup(
     agent: session.agent,
     codexProviderId,
     providerSession,
+    sessionOptions: args.sessionOptions,
+    sessionOptionsOverrideAgentArgs: !!args.sessionOptions,
+    sessionOptionsOverrideRecordedCommand: !!args.sessionOptions,
     cmdOverrides: resumeCommandOverrides(args),
     platform,
     agentHostPlatform: args.host.agentHostPlatform,
@@ -277,7 +284,7 @@ export function buildAiVaultForkStartup(
     agentArgs: resolveTuiAgentLaunchRawArgs(
       session.agent,
       settings,
-      undefined,
+      args.sessionOptions ? 'own' : undefined,
       resolveStartupShell(platform, liveShell)
     ),
     agentEnv: resolveTuiAgentLaunchEnv(session.agent, settings, platform),

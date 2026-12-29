@@ -36,16 +36,16 @@
     {
       "name": "orcax-cli",
       "sourcePath": "skills/orcax-cli",
-      "packageDigest": "e76e7de895d0531e3e2749b33f19497ac80ce1efc0a44d4f724134ebee1e65b4",
+      "packageDigest": "5c151af5b304b29b3c47940d28bb6798f635fd5d1e03898dea0567c9c405a0ca",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3549,
+          "size": 3608,
           "executable": false,
           "classification": "text",
-          "exactSha256": "3d2fd84d6918edd02130663396513f53008e8247af16fca01ceeb68825a27b51",
-          "textNormalizedSha256": "3d2fd84d6918edd02130663396513f53008e8247af16fca01ceeb68825a27b51",
-          "identitySha256": "3d2fd84d6918edd02130663396513f53008e8247af16fca01ceeb68825a27b51"
+          "exactSha256": "df907b6c2e5740c079d99d13387b8e93343e7f77f55d5c13ab4a9bdcf2bafba8",
+          "textNormalizedSha256": "df907b6c2e5740c079d99d13387b8e93343e7f77f55d5c13ab4a9bdcf2bafba8",
+          "identitySha256": "df907b6c2e5740c079d99d13387b8e93343e7f77f55d5c13ab4a9bdcf2bafba8"
         }
       ]
     },
