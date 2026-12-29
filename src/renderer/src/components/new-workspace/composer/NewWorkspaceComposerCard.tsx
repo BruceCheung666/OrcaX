@@ -155,6 +155,7 @@ export default function NewWorkspaceComposerCard(
   const sparseDraftState =
     sparseDraft && heldDraftState?.key === sparseDraftKey ? heldDraftState.state : 'idle'
   // A thread in a workspace that is there already checks nothing out.
+  const [invalidWorkspaceNaming, setInvalidWorkspaceNaming] = React.useState(false)
   const sparseHasUnsavedChanges = sparseDraftState === 'unsaved' && !startPage?.startsThread
   const [addRemoteHostMode, setAddRemoteHostMode] = React.useState<AddRemoteHostMode | null>(null)
   const [addWslDistro, setAddWslDistro] = React.useState<string>()
@@ -347,6 +348,9 @@ export default function NewWorkspaceComposerCard(
       ])}
       isVm={Boolean(props.selectedEphemeralVmRecipeId)}
       form={startPage?.draftScopeKey ?? null}
+      name={props.name}
+      branchNameOverride={props.branchNameOverride}
+      onInvalidChange={setInvalidWorkspaceNaming}
       projectId={selectedProjectId ?? selectedRepoProjectId}
       repoId={repoId}
       executionHostId={selectedRepoExecutionHostId}
@@ -402,7 +406,7 @@ export default function NewWorkspaceComposerCard(
           nameSection={nameSection}
           memberBranchesSection={memberBranchesSection}
           advancedSection={advancedSection}
-          createDisabled={props.createDisabled || sparseHasUnsavedChanges}
+          createDisabled={props.createDisabled || sparseHasUnsavedChanges || invalidWorkspaceNaming}
         />
       ) : (
         <>
@@ -412,7 +416,9 @@ export default function NewWorkspaceComposerCard(
             {memberBranchesSection}
             <NewWorkspaceComposerAgentSection
               {...props}
-              createDisabled={props.createDisabled || sparseHasUnsavedChanges}
+              createDisabled={
+                props.createDisabled || sparseHasUnsavedChanges || invalidWorkspaceNaming
+              }
               setupFailed={Boolean(
                 import.meta.env.DEV && setupControlsEnabled && setupConfig && props.setupFailure
               )}
@@ -422,7 +428,9 @@ export default function NewWorkspaceComposerCard(
           <div className="shrink-0 space-y-1 pt-2.5">
             <NewWorkspaceComposerFooter
               {...props}
-              createDisabled={props.createDisabled || sparseHasUnsavedChanges}
+              createDisabled={
+                props.createDisabled || sparseHasUnsavedChanges || invalidWorkspaceNaming
+              }
               createDisabledReason={
                 sparseHasUnsavedChanges
                   ? t(

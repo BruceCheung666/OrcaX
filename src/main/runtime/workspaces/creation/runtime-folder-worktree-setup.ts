@@ -42,7 +42,8 @@ export async function prepareFolderWorktreeSetup(args: {
     wslUserAct?: true
   }
   repo: Repo
-  worktree: Pick<Worktree, 'id' | 'path' | 'displayName'>
+  worktree: Pick<Worktree, 'id' | 'path' | 'displayName' | 'workspaceId' | 'taskFolderMembers'>
+  getRegisteredMemberRepo?: (id: string) => Repo | undefined
   settings: ReturnType<RuntimeStore['getSettings']>
   runtimeTarget: () => { wslDistro?: string } | undefined
   gitBashProbe?: SetupGitBashProbe
@@ -64,13 +65,26 @@ export async function prepareFolderWorktreeSetup(args: {
       request: args.request,
       repo,
       worktreePath: worktree.path,
+      ...(worktree.workspaceId
+        ? {
+            workspace: {
+              workspaceId: worktree.workspaceId,
+              members: worktree.taskFolderMembers ?? [],
+              getRegisteredMemberRepo: args.getRegisteredMemberRepo ?? (() => undefined)
+            }
+          }
+        : {}),
       settings: args.settings,
       runtimeTarget: args.runtimeTarget(),
       gitBashProbe: args.gitBashProbe,
       shouldUseSetupRunner: args.shouldUseSetupRunner,
       store: args.store,
       trust: args.trust,
-      identity: { worktreeId: worktree.id, displayName: worktree.displayName }
+      identity: {
+        worktreeId: worktree.id,
+        displayName: worktree.displayName,
+        managed: !!worktree.workspaceId
+      }
     })
   } catch (error) {
     console.error(`[hooks] setup preparation failed for ${worktree.path}:`, error)

@@ -152,7 +152,12 @@ export async function resolveSelectedProjectGitMemberIds(
   setup: ProjectHostSetup
 ): Promise<string[] | undefined> {
   const selectors = getPresentNonBlankRepeatedStringFlag(flags, 'member')
-  if (selectors.length === 0) {
+  // Explicit resource options use the workspace plan, which also preserves per-member branches.
+  if (
+    selectors.length === 0 ||
+    selectors.some((selector) => selector.includes('=')) ||
+    ['member-base', 'existing-member', 'checkout-member'].some((key) => flags.has(key))
+  ) {
     return undefined
   }
   const resolvedHostId = setupHostId(setup)
@@ -169,6 +174,9 @@ export async function resolveSelectedProjectGitMemberIds(
       'invalid_argument',
       `Project not found for setup ${setup.id} (${setup.projectId}).`
     )
+  }
+  if (project.isStandalone || project.config?.workspaceMode === 'managed') {
+    return undefined
   }
   const repos = project.members?.some((member) => member.repoId)
     ? (await client.call<Extract<RpcResultByMethod['repo.list'], { repos: unknown }>>('repo.list'))

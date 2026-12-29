@@ -1,3 +1,4 @@
+import { localizedBranchStatus } from '@/lib/source-control/remote/localized-branch-status'
 import { WORKSPACE_ATTACHMENT_NUMBER_SLOTS } from '#shared/workspace-attachments/workspace-attachment-legacy'
 import { isFolderRepo } from '#shared/repository/repo-kind'
 import type { AcceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
@@ -147,33 +148,7 @@ function getBranchStatus(
   ) {
     return null
   }
-  const status = gitStatus.upstreamStatus
-  if (!status?.hasUpstream) {
-    return null
-  }
-  if (status.ahead === 0 && status.behind === 0) {
-    return t(
-      'auto.components.status.bar.workspaceSpaceDecision.syncedWithUpstream',
-      'Synced with upstream'
-    )
-  }
-  if (status.ahead > 0 && status.behind > 0) {
-    return t(
-      'auto.components.status.bar.workspaceSpaceDecision.aheadAndBehind',
-      '{{ahead}} ahead, {{behind}} behind',
-      {
-        ahead: status.ahead,
-        behind: status.behind
-      }
-    )
-  }
-  return status.ahead > 0
-    ? t('auto.components.status.bar.workspaceSpaceDecision.ahead', '{{ahead}} ahead', {
-        ahead: status.ahead
-      })
-    : t('auto.components.status.bar.workspaceSpaceDecision.behind', '{{behind}} behind', {
-        behind: status.behind
-      })
+  return localizedBranchStatus(gitStatus.upstreamStatus, t)
 }
 
 function getReviewLabel(

@@ -1,3 +1,4 @@
+import { workspaceCatalogRows } from '../../../workspaces/catalog/managed-workspace-rows'
 import { preserveFolderUpgradeWorktreePathAsync } from '../../../workspaces/catalog/folder-upgrade-worktree-path'
 import { composeWorktreeId, splitWorktreeId } from '../../../../shared/worktree/id'
 // oxfmt-ignore
@@ -180,7 +181,8 @@ export async function scanRepoWorktreeRows(
       )
     })
   }
-  return { ok: scan.ok, worktrees: gitWorktrees, removals, projectedRemovals: removals }
+  const worktrees = workspaceCatalogRows(store, repo, gitWorktrees)
+  return { ok: scan.ok, worktrees, removals, projectedRemovals: removals }
 }
 
 /** The join half: a repo's rows from a scan and the metadata as it is now. Synchronous. */

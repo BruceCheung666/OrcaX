@@ -2349,7 +2349,11 @@
       },
       "worktrees": {
         "defaultsTitle": "工作树默认值",
-        "defaultsDesc": "新工作树的默认分支、目录和可见性。"
+        "defaultsDesc": "新工作树的默认分支、目录和可见性。",
+        "member": "成员仓库",
+        "scope": "以下设置仅应用于本项目中新建的工作树。",
+        "single": "单仓库检出",
+        "invalidPath": "请输入仓库内的相对路径。"
       },
       "search": {
         "connector": "连接器",
@@ -36667,11 +36671,52 @@
       "include": "包含 {{name}}",
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
-      "selected_other": "{{count}} / {{total}}"
+      "selected_other": "{{count}} / {{total}}",
+      "checkoutPreset": "{{name}} 的检出预设",
+      "missingPreset": "预设不可用",
+      "templates": "模板",
+      "saveTemplate": "存为模板",
+      "templateName": "模板名称",
+      "all": "全部资源",
+      "none": "空工作区",
+      "templateHint": "保存资源、挂载方式、基线分支和稀疏检出预设。每次创建时单独设置新分支名。",
+      "projectTitle": "新建独立项目",
+      "projectName": "项目名称",
+      "projectDescription": "选择当前主机上的仓库和文件夹，也可以先留空。每个工作区都能单独选择资源。",
+      "projectSubmit": "创建项目",
+      "mode": "{{name}} 的检出方式",
+      "existing": "复用现有目录",
+      "sharedWrites": "编辑会直接修改原仓库目录。",
+      "base": "基线分支",
+      "attach": "添加",
+      "detach": "移除",
+      "retry": "重试",
+      "removeCheckout": "将移除此工作树并保留分支。有未提交的修改时无法移除。",
+      "removeLink": "从工作区移除此资源。原始文件会保留。",
+      "addTo": "将此资源添加到「{{name}}」。",
+      "resources": "资源",
+      "shared": "共享文件夹",
+      "newBranch": "新分支",
+      "branchAria": "{{name}} 的新分支",
+      "empty": "未选择仓库或共享文件夹。"
     },
     "looseFilesAcrossDrives": "由于驱动器不同，Orca 无法为部分未由 Git 管理的文件创建链接。请在项目文件夹中打开这些文件，或在项目所在的驱动器上创建工作区。",
     "looseFilesUnavailable": "Orca 无法在此工作区中为部分未由 Git 管理的文件创建链接。请在项目文件夹中打开这些文件。",
-    "memberOnOtherFilesystem": "“{{member}}”位于 {{memberPlace}}，但此工作区的文件夹位于 {{rootPlace}}，其检出在那里无法正常工作。请在此项目的设置中选择 {{memberPlace}} 上的工作区文件夹，或不包含“{{member}}”，然后重试。"
+    "memberOnOtherFilesystem": "“{{member}}”位于 {{memberPlace}}，但此工作区的文件夹位于 {{rootPlace}}，其检出在那里无法正常工作。请在此项目的设置中选择 {{memberPlace}} 上的工作区文件夹，或不包含“{{member}}”，然后重试。",
+    "naming": {
+      "directory": "工作区目录",
+      "branch": "默认新分支",
+      "invalid": "请填写有效的单个文件夹名称，不含路径。",
+      "invalidBranch": "请输入有效的 Git 分支名。",
+      "taken": "此目录已被占用，请换一个名称。",
+      "auto": "留空时根据工作区名称自动生成。",
+      "projectDirectory": "项目目录",
+      "projectInvalid": "请输入文件夹名或新目录的绝对路径。",
+      "projectHint": "填写文件夹名以使用默认项目位置，或输入此主机上的绝对路径。",
+      "futureOnly": "新工作区会建在此目录下，已有工作区保留在原处。",
+      "standalone": "独立项目",
+      "general": "显示名称、项目目录、图标、Jira 项目和侧边栏可见性"
+    }
   },
   "orchestration": {
     "progressNote": {

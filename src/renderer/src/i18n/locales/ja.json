@@ -2349,7 +2349,11 @@
       },
       "worktrees": {
         "defaultsTitle": "ワークツリーのデフォルト",
-        "defaultsDesc": "新しいワークツリーのデフォルトブランチ、ディレクトリ、表示設定。"
+        "defaultsDesc": "新しいワークツリーのデフォルトブランチ、ディレクトリ、表示設定。",
+        "member": "メンバーリポジトリ",
+        "scope": "このプロジェクトで新規作成するワークツリーに適用されます。",
+        "single": "単一リポジトリのチェックアウト",
+        "invalidPath": "リポジトリ内の相対パスを入力してください。"
       },
       "search": {
         "connector": "コネクター",
@@ -36635,11 +36639,52 @@
       "include": "{{name}} を含める",
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
-      "selected_other": "{{count}} / {{total}}"
+      "selected_other": "{{count}} / {{total}}",
+      "checkoutPreset": "{{name}} のチェックアウトプリセット",
+      "missingPreset": "プリセットを利用できません",
+      "templates": "テンプレート",
+      "saveTemplate": "テンプレートとして保存",
+      "templateName": "テンプレート名",
+      "all": "すべてのリソース",
+      "none": "空のワークスペース",
+      "templateHint": "リソース、モード、ベースブランチ、スパースチェックアウトのプリセットを保存します。新しいブランチ名は毎回設定します。",
+      "projectTitle": "独立したプロジェクトを作成",
+      "projectName": "プロジェクト名",
+      "projectDescription": "このホストのリポジトリとフォルダーを選択するか、空の状態で始めます。ワークスペースごとに異なるリソースを選べます。",
+      "projectSubmit": "プロジェクトを作成",
+      "mode": "{{name}} のチェックアウト方法",
+      "existing": "既存の作業ディレクトリ",
+      "sharedWrites": "元の作業ディレクトリも変更されます。",
+      "base": "ベースブランチ",
+      "attach": "追加",
+      "detach": "削除",
+      "retry": "再試行",
+      "removeCheckout": "ブランチを残してワークツリーを削除します。未コミットの変更がある場合は削除できません。",
+      "removeLink": "ワークスペースからリソースを削除します。元のファイルは保持されます。",
+      "addTo": "このリソースを「{{name}}」に追加します。",
+      "resources": "リソース",
+      "shared": "共有フォルダー",
+      "newBranch": "新しいブランチ",
+      "branchAria": "{{name}} の新しいブランチ",
+      "empty": "リポジトリまたは共有フォルダーが選択されていません。"
     },
     "looseFilesAcrossDrives": "ドライブが異なるため、Orca は Git 管理外の一部のファイルをリンクできませんでした。プロジェクトフォルダーで開くか、プロジェクトと同じドライブにワークスペースを作成してください。",
     "looseFilesUnavailable": "Orca は Git 管理外の一部のファイルをこのワークスペースにリンクできませんでした。プロジェクトフォルダーで開いてください。",
-    "memberOnOtherFilesystem": "「{{member}}」は {{memberPlace}} にありますが、このワークスペースのフォルダーは {{rootPlace}} にあり、そこではチェックアウトが動作しません。このプロジェクトの設定で {{memberPlace}} 上のワークスペースフォルダーを選択するか、「{{member}}」を除外してから、もう一度お試しください。"
+    "memberOnOtherFilesystem": "「{{member}}」は {{memberPlace}} にありますが、このワークスペースのフォルダーは {{rootPlace}} にあり、そこではチェックアウトが動作しません。このプロジェクトの設定で {{memberPlace}} 上のワークスペースフォルダーを選択するか、「{{member}}」を除外してから、もう一度お試しください。",
+    "naming": {
+      "directory": "ワークスペースのディレクトリ",
+      "branch": "既定の新規ブランチ",
+      "invalid": "パスを含まない有効なフォルダー名を 1 つ入力してください。",
+      "invalidBranch": "有効な Git ブランチ名を入力してください。",
+      "taken": "このディレクトリは使用中です。別の名前を選択してください。",
+      "auto": "空欄の場合はワークスペース名から生成されます。",
+      "projectDirectory": "プロジェクトのディレクトリ",
+      "projectInvalid": "フォルダー名または新しいフォルダーの絶対パスを入力してください。",
+      "projectHint": "既定のプロジェクトディレクトリ内のフォルダー名、またはこのホスト上の絶対パスを入力してください。",
+      "futureOnly": "新しいワークスペースはこのディレクトリに作成されます。既存のワークスペースは移動しません。",
+      "standalone": "独立したプロジェクト",
+      "general": "表示名、プロジェクトディレクトリ、アイコン、Jira プロジェクト、サイドバーの表示設定"
+    }
   },
   "orchestration": {
     "progressNote": {

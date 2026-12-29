@@ -15,6 +15,21 @@ export const WORKTREE_HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('./worktree.js')).WORKTREE_HANDLERS
   },
   {
+    name: 'workspace',
+    keys: [
+      'project create',
+      'project resources',
+      'project member',
+      'workspace create',
+      'workspace list',
+      'workspace show',
+      'workspace archive',
+      'workspace restore',
+      'workspace member'
+    ],
+    load: async () => (await import('./workspace-commands.js')).WORKSPACE_HANDLERS
+  },
+  {
     name: 'worktree-activate',
     keys: ['worktree activate'],
     load: async () => (await import('./worktree-activate.js')).WORKTREE_ACTIVATE_HANDLERS

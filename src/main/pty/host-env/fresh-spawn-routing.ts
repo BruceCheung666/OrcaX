@@ -1,5 +1,5 @@
 import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
-import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
+import { isFolderWorkspaceInstanceId, splitWorktreeIdForFilesystem } from '#shared/worktree/id'
 import type { IPtyProvider } from '../../providers/pty/provider-contract'
 import { beginTerminalInstall } from '../../workspaces/removal/watcher-removal-gate'
 
@@ -28,12 +28,22 @@ export function recoverFreshSpawnProviderRouting(
 }
 
 export function beginPtySpawnForWorktree(
-  worktreeId: string | undefined,
+  { worktreeId, connectionId }: { worktreeId?: string; connectionId?: string | null },
   cwd: string | undefined,
-  connectionId: string | null | undefined
+  resolveStartupCwd: (
+    worktreeId: string,
+    cwd: '.',
+    missingDirFallback: undefined,
+    connectionId?: string | null
+  ) => string | undefined
 ): () => void {
+  // A folder instance ID encodes the shared project path, even when it owns a separate directory.
+  const folderRoot =
+    worktreeId && isFolderWorkspaceInstanceId(worktreeId)
+      ? resolveStartupCwd(worktreeId, '.', undefined, connectionId)
+      : undefined
   const worktreePath = worktreeId
-    ? splitWorktreeIdForFilesystem(worktreeId)?.worktreePath
+    ? (folderRoot ?? splitWorktreeIdForFilesystem(worktreeId)?.worktreePath)
     : undefined
   const installPaths = new Map<string, string>()
   for (const candidate of [worktreePath, cwd]) {

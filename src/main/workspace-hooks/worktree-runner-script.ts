@@ -31,8 +31,11 @@ import {
   type HookRuntimeTarget
 } from './hook-runtime-target'
 import { getSetupRunnerEnvVars, type HookWorkspaceIdentity } from './setup-hook-env-vars'
-import { ignoreFolderSetupRunners, newFolderSetupRunnerPath } from './folder-setup-runner-files'
-import { isFolderRepo } from '../../shared/repository/repo-kind'
+import {
+  prepareFolderSetupRunnerDirectory,
+  newFolderSetupRunnerPath
+} from './folder-setup-runner-files'
+import { isFolderRepo } from '#shared/repository/repo-kind'
 import { devcontainerSetup } from './devcontainer-setup'
 import { buildPosixRunnerScript, buildWindowsRunnerScript } from './setup-runner-script-text'
 
@@ -142,9 +145,11 @@ async function createWorktreeRunnerScript(args: {
       ? { family: 'posix', executable: 'wsl.exe' }
       : undefined
   const runnerExtension = runner.family === 'cmd' ? 'cmd' : 'sh'
-  const runnerScriptPath = isFolderRepo(repo)
+  // Managed roots have no .git. Keep per-workspace runners with the project where removal looks.
+  const folderRunner = isFolderRepo(repo) || identity?.managed
+  const runnerScriptPath = folderRunner
     ? newFolderSetupRunnerPath(
-        worktreePath,
+        identity?.managed ? repo.path : worktreePath,
         requireFolderIdentity(identity).worktreeId,
         runnerExtension
       )
@@ -152,10 +157,10 @@ async function createWorktreeRunnerScript(args: {
 
   // Keep the Windows path for writing. Only the shell receives the guest spelling.
   const runnerFsPath = windowsFsPath(runnerScriptPath)
-  await mkdir(dirname(runnerFsPath), { recursive: true })
-  if (isFolderRepo(repo)) {
-    await ignoreFolderSetupRunners(dirname(dirname(runnerFsPath)))
-  }
+  const runnerDir = dirname(runnerFsPath)
+  await (folderRunner
+    ? prepareFolderSetupRunnerDirectory(runnerDir)
+    : mkdir(runnerDir, { recursive: true }))
 
   const steps = devcontainerSetup(repo, script)
   if (runner.family === 'cmd') {

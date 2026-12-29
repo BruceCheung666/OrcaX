@@ -1,13 +1,37 @@
 import type { ProjectMember } from '../../../../shared/project/project-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { memberWorktreePath } from '#shared/workspace/member-worktree-path'
+import type { WorkspaceResourceChoice } from '#shared/workspace/workspace'
+import { normalizeSparsePresetDirectories } from '../../../workspaces/creation/sparse-preset-validation'
 
-/** A submitted selection names exact Git members. A changed project must never silently expand it. */
+export function memberWorktreeFiles(member: ProjectMember, choice?: WorkspaceResourceChoice) {
+  const { sparsePresetId, mode } = choice ?? {}
+  if (member.kind !== 'git' || mode === 'existing' || mode === 'shared') {
+    if (sparsePresetId !== undefined) {
+      throw new Error('Sparse checkout requires a new Git worktree.')
+    }
+    return {}
+  }
+  const paths = member.worktreeSharedPaths?.length
+    ? { worktreeSharedPaths: member.worktreeSharedPaths }
+    : {}
+  if (sparsePresetId === undefined) {
+    return paths
+  }
+  const preset = member.sparsePresets?.find((entry) => entry.id === sparsePresetId)
+  if (!preset || preset.directories.some((dir) => memberWorktreePath(dir) !== dir)) {
+    throw new Error(`Choose an available sparse checkout preset for ${member.displayName}.`)
+  }
+  return {
+    ...paths,
+    sparsePresetId,
+    sparseDirectories: normalizeSparsePresetDirectories(preset.directories)
+  }
+}
+
 export function selectTaskMembers(
-  repo: Repo,
-  members: readonly ProjectMember[] | undefined,
+  members: readonly ProjectMember[],
   selectedIds?: readonly string[]
-): readonly ProjectMember[] | undefined {
+): readonly ProjectMember[] {
   if (selectedIds === undefined) {
     return members
   }
@@ -15,23 +39,11 @@ export function selectTaskMembers(
     throw new Error('Select at least one repository for this workspace.')
   }
   const selected = new Set(selectedIds)
-  const known = members?.filter((member) => member.kind === 'git' && selected.has(member.id))
-  if (known?.length !== selected.size || selected.size !== selectedIds.length) {
+  const known = members.filter((member) => member.kind === 'git' && selected.has(member.id))
+  if (known.length !== selected.size || selected.size !== selectedIds.length) {
     throw new Error(
       'The repository selection changed. Reopen the workspace dialog and choose repositories again.'
     )
   }
-  const anchorPath = normalizeRuntimePathForComparison(repo.path)
-  return members?.filter((member) => {
-    if (member.kind !== 'git' || selected.has(member.id)) {
-      return true
-    }
-    if (
-      member.repoId === repo.id ||
-      (member.sourcePath && normalizeRuntimePathForComparison(member.sourcePath) === anchorPath)
-    ) {
-      throw new Error('The initial repository is required for this workspace.')
-    }
-    return false
-  })
+  return members.filter((member) => member.kind !== 'git' || selected.has(member.id))
 }

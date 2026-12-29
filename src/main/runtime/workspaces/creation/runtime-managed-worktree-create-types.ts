@@ -1,3 +1,4 @@
+import type { WorkspacePlan } from '#shared/workspace/workspace'
 import type { SetupAgentStartupPolicy } from '#shared/workspace-setup/orca-yaml-hook-types'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
@@ -38,6 +39,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   navigation?: RuntimeNavigationTarget
   baseBranch?: string
   memberBaseBranches?: Record<string, string>
+  workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
   compareBaseRef?: string
   branchNameOverride?: string

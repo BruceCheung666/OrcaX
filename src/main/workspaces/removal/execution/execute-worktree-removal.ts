@@ -47,12 +47,15 @@ export async function executeWorktreeRemoval(
   worktreePath: string,
   removalHostId: ExecutionHostId
 ): Promise<RemoveWorktreeResult> {
-  if (isFolderRepo(repo)) {
-    // Removing a plain folder workspace touches no files, so it works offline too.
+  // Removing a plain folder workspace touches no files, so it works offline too.
+  const folder = isFolderRepo(repo)
+  if (!folder) {
+    assertWorktreeRemovalOnline(repo, worktreePath)
+  }
+  const { store } = context
+  if (folder || store.getWorktreeMetaForHost?.(args.worktreeId, removalHostId)?.workspaceId) {
     return removeFolderWorkspace(context, args, repo, repoId, removalHostId)
   }
-  assertWorktreeRemovalOnline(repo, worktreePath)
-  const { store } = context
   assertLocalWorktreeRemovalServed(repo, repoId, removalHostId)
   const localWorktreeGitOptions = getWorktreeRemovalGitOptions(store, repo, worktreePath)
   const hasLocalWorktreeGitOptions = Object.keys(localWorktreeGitOptions).length > 0

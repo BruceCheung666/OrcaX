@@ -16,7 +16,10 @@ function sanitizeSegment(name: string, fallback: string): string {
         .replaceAll(/[^a-zA-Z0-9._-]+/g, '-')
         .replace(/^\.+/, '')
         .replace(/^-+|-+$/g, '')
-  return !cleaned || cleaned === '.git' ? fallback : cleaned
+  const safe = cleaned.replace(/\.+$/, '')
+  return !safe || safe === '.git' || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(safe)
+    ? fallback
+    : safe
 }
 
 /** Two names with one key share a folder on disks that ignore letter case or Unicode form. */

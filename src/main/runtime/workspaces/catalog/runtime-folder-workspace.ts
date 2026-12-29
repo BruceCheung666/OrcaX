@@ -33,8 +33,10 @@ export function mergeRuntimeFolderWorkspace(
   meta: Partial<WorktreeMeta>
 ): Worktree {
   const creatorProvenance = normalizeWorkspaceCreatorProvenance(meta.creatorProvenance)
-  const taskFolderBranch =
-    meta.taskFolderMembers?.find((member) => member.kind === 'git' && member.branch)?.branch ?? ''
+  const taskFolderBranch = meta.workspaceId
+    ? ''
+    : (meta.taskFolderMembers?.find((member) => member.kind === 'git' && member.branch)?.branch ??
+      '')
   return {
     id: worktreeId,
     ...(meta.instanceId !== undefined ? { instanceId: meta.instanceId } : {}),
@@ -44,9 +46,14 @@ export function mergeRuntimeFolderWorkspace(
     ...(meta.projectHostSetupId !== undefined
       ? { projectHostSetupId: meta.projectHostSetupId }
       : {}),
+    ...(meta.workspaceId ? { workspaceId: meta.workspaceId } : {}),
+    ...(meta.workspaceFailures?.length ? { workspaceFailures: meta.workspaceFailures } : {}),
     ...(meta.taskFolderId !== undefined ? { taskFolderId: meta.taskFolderId } : {}),
     ...(meta.taskFolderRoot !== undefined ? { taskFolderRoot: meta.taskFolderRoot } : {}),
     ...(meta.taskFolderMembers !== undefined ? { taskFolderMembers: meta.taskFolderMembers } : {}),
+    ...(meta.workspaceGitReviews !== undefined
+      ? { workspaceGitReviews: meta.workspaceGitReviews }
+      : {}),
     ...(creatorProvenance ? { creatorProvenance } : {}),
     path: meta.taskFolderRoot || repo.path,
     head: '',

@@ -1,3 +1,4 @@
+import { WorkspaceResourceOptions } from './WorkspaceResourceOptions'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { ChevronRight, GitBranch } from 'lucide-react'
 import { normalizeRuntimePathForComparison } from '../../../../../shared/file-access/cross-platform-path'
@@ -12,7 +13,10 @@ import {
   getRepoExecutionHostId,
   parseRoutableExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import { WORKTREE_CREATE_MEMBER_SELECTION_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
+import {
+  WORKSPACE_RESOURCES_RUNTIME_CAPABILITY,
+  WORKTREE_CREATE_MEMBER_SELECTION_RUNTIME_CAPABILITY
+} from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import { useRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/use-runtime-environment-capability'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -26,6 +30,9 @@ import {
 } from '@/lib/workspace/creation/composer-member-base-branches-draft'
 
 type ComposerMemberBaseBranchesSectionProps = {
+  name?: string
+  branchNameOverride?: string
+  onInvalidChange?: (invalid: boolean) => void
   /** The start page's draft scope; null in the dialog. */
   form: string | null
   projectId: string | null | undefined
@@ -45,6 +52,9 @@ function defaultPlaceholderForMember(member: ProjectMember, defaultLabel: string
 
 export function ComposerMemberBaseBranchesSection({
   form,
+  name,
+  branchNameOverride,
+  onInvalidChange,
   projectId,
   repoId,
   executionHostId,
@@ -119,6 +129,25 @@ export function ComposerMemberBaseBranchesSection({
     offersSelection && host?.kind === 'runtime' ? host.environmentId : null,
     WORKTREE_CREATE_MEMBER_SELECTION_RUNTIME_CAPABILITY
   )
+
+  const supportsPlan = useRuntimeEnvironmentCapability(
+    !isVm && host?.kind === 'runtime' ? host.environmentId : null,
+    WORKSPACE_RESOURCES_RUNTIME_CAPABILITY
+  )
+
+  if (!isVm && resolvedProject && anchorRepo && (host?.kind === 'local' || supportsPlan)) {
+    return (
+      <WorkspaceResourceOptions
+        form={form}
+        project={resolvedProject}
+        repo={anchorRepo}
+        drafts={drafts}
+        name={name}
+        branchNameOverride={branchNameOverride}
+        onInvalidChange={onInvalidChange}
+      />
+    )
+  }
 
   if (!activeProjectId || gitMembers.length === 0) {
     return null

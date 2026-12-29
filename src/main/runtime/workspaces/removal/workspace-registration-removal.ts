@@ -1,9 +1,10 @@
+import { withWorkspaceMutation } from '../task-folder/workspace-mutation'
+import type { RuntimeWorktreeRemovalTarget } from '../catalog/runtime-worktree-selection'
 import { assertWslBridgePathOnline } from '../../../wsl/host-lifecycle/wsl-bridge-offline'
 import { assertWorktreeRemovalOnline } from '../../../workspaces/removal/local-worktree-removal-admission'
 import type { RuntimeHostPart } from '../../construction/runtime-host-part'
 import type { RuntimeCommands } from '../../construction/runtime-commands-contract'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import type { RuntimeWorktreeRemovalTarget } from '../catalog/runtime-worktree-selection'
 import type { WorkspaceLookups } from '../catalog/workspace-lookups-contract'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -27,6 +28,7 @@ import {
 } from '../../../workspaces/removal/folder-workspace-archive-hook'
 import {
   assertCompanionMembersCleanForRemoval,
+  assertWorkspaceRootForRemoval,
   cleanupCompanionMembersForWorktree
 } from '../task-folder/project-worktree-companion-cleanup'
 import { invalidateAuthorizedRootsCache } from '../../../workspaces/authorized-roots/registered-worktree-roots-cache'
@@ -61,7 +63,22 @@ export type WorkspaceRemovalRecords = Pick<
   'preservedBranchCleanup' | 'removeWorktreeMetadataAndHistory'
 >
 
-export async function removeOrphanOrFolderWorktree({
+export async function removeOrphanOrFolderWorktree(
+  args: Parameters<typeof removeRegistration>[0] & {
+    requiresGitCheckout: boolean
+  }
+) {
+  const { removalHostId, removalTarget, store } = args
+  const workspaceId =
+    removalHostId && store.getWorktreeMetaForHost?.(removalTarget.id, removalHostId)?.workspaceId
+  if (workspaceId && args.requiresGitCheckout) {
+    throw new Error('A managed workspace is not a single Git checkout.')
+  }
+  const remove = () => removeRegistration(args)
+  return workspaceId ? withWorkspaceMutation(workspaceId, remove) : remove()
+}
+
+async function removeRegistration({
   runtime,
   removal,
   store,
@@ -72,6 +89,8 @@ export async function removeOrphanOrFolderWorktree({
   force = false,
   allowUnverifiedPtyStop = false,
   keepCompanionChanges,
+  deleteBranch,
+  beforePtyStop,
   archive,
   beforeCallerStop
 }: {
@@ -85,6 +104,8 @@ export async function removeOrphanOrFolderWorktree({
   force?: boolean
   allowUnverifiedPtyStop?: boolean
   keepCompanionChanges?: boolean
+  deleteBranch?: boolean
+  beforePtyStop?: () => Promise<void>
   /** Same opt-in as worktree removal: archive runs only when the caller asked for hooks. */
   archive: { runHooks: boolean; allowFailedArchiveHook: boolean }
   /** Replies to a caller inside the target after every refusal, just before the PTY teardown. */
@@ -152,7 +173,7 @@ export async function removeOrphanOrFolderWorktree({
     return { warning: forgotten }
   }
 
-  if (!isFolderRepo(repo)) {
+  if (!isFolderRepo(repo) && !readWorktreeMetaForRepo(store, removalTarget.id, repo)?.workspaceId) {
     // Every runtime git removal passes here first: forced or not, an offline workspace's files are never read, which could start its distro.
     assertWorktreeRemovalOnline(repo, removalTarget.path)
     return undefined
@@ -164,6 +185,9 @@ export async function removeOrphanOrFolderWorktree({
   const existingMeta =
     readWorktreeMetaForRepo(store, removalTarget.id, repo) ??
     store.getWorktreeMeta(removalTarget.id)
+  if (existingMeta?.workspaceId) {
+    await assertWorkspaceRootForRemoval(existingMeta)
+  }
   if (existingMeta?.taskFolderRoot) {
     // A Task Folder rooted in an offline distro is read below even when forced.
     assertWslBridgePathOnline(existingMeta.taskFolderRoot)
@@ -187,7 +211,7 @@ export async function removeOrphanOrFolderWorktree({
     worktreeId: removalTarget.id,
     displayName: existingMeta?.displayName ?? repo.displayName,
     ...(existingMeta?.taskFolderRoot ? { workspacePath: existingMeta.taskFolderRoot } : {}),
-    runArchive: archive.runHooks,
+    runArchive: !existingMeta?.workspaceId && archive.runHooks,
     allowFailure: archive.allowFailedArchiveHook,
     // The archive script could have written since the check above; nothing is stopped yet.
     ...(keepCompanionChanges ? { afterArchive: assertCompanionsClean } : {}),
@@ -195,6 +219,7 @@ export async function removeOrphanOrFolderWorktree({
   })
   // Without --run-hooks, look at the folder only to warn, and never start its stopped WSL distro for that.
   const archiveSkipped =
+    !existingMeta?.workspaceId &&
     !archive.runHooks &&
     isRepoOnCatalogHost(repo) &&
     (await hasEffectiveArchiveScriptAsync(repo, undefined, {
@@ -214,10 +239,11 @@ export async function removeOrphanOrFolderWorktree({
       : {})
   }
   const gate = await runtime.parts.commands.acquireFileWatcherRemoval(
-    repo.path,
+    existingMeta?.taskFolderRoot ?? repo.path,
     folderConnectionId ?? undefined
   )
   try {
+    await beforePtyStop?.()
     await beforeCallerStop?.(accepted)
     await teardownFolderWorkspacePtys(
       {
@@ -231,13 +257,14 @@ export async function removeOrphanOrFolderWorktree({
     if (existingMeta?.taskFolderRoot && existingMeta.taskFolderMembers) {
       cancelLocalNaming(existingMeta.taskFolderRoot)
       await cleanupCompanionMembersForWorktree({
+        workspaceId: existingMeta.workspaceId,
         taskFolderRoot: existingMeta.taskFolderRoot,
         members: existingMeta.taskFolderMembers,
         anchorCheckoutPath: '',
         discardSubmoduleWork: allowUnverifiedPtyStop,
         keepCompanionChanges,
         force,
-        deleteBranch: existingMeta.preserveBranchOnDelete !== true,
+        deleteBranch: deleteBranch ?? existingMeta.preserveBranchOnDelete !== true,
         onRemainingMembers: (taskFolderMembers) => {
           store.setWorktreeMeta(hostWorktreeTargetForRepo(removalTarget.id, repo), {
             taskFolderMembers
@@ -249,6 +276,7 @@ export async function removeOrphanOrFolderWorktree({
     removeFolderWorkspaceRunnerFiles(repo, removalTarget.id)
     removal.preservedBranchCleanup.delete(removalTarget.id, cleanupHostId)
     runtime.parts.catalog.invalidateResolvedWorktreeCache()
+    invalidateAuthorizedRootsCache()
     runtime.parts.events.notifyWorktreesChanged(repo.id)
     return accepted
   } finally {

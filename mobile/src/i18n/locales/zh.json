@@ -2200,7 +2200,9 @@
       "runOn": "运行于",
       "selectProject": "选择项目",
       "selectRunTarget": "选择运行目标",
-      "where": "位置"
+      "where": "位置",
+      "resources": "资源",
+      "shared": "修改会同步到原始文件。"
     },
     "prSidebar": {
       "loading": "正在加载 PR…",
@@ -3716,6 +3718,13 @@
     },
     "projectTargets": {
       "hostsConfigured": "已配置 {{count}} 台主机"
+    },
+    "naming": {
+      "directory": "工作区目录",
+      "branch": "默认新分支",
+      "invalid": "请填写有效的单个文件夹名称，不含路径。",
+      "invalidBranch": "请输入有效的 Git 分支名。",
+      "forMember": "{{name}} 的新分支"
     }
   },
   "notifications": {

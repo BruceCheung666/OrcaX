@@ -1,5 +1,6 @@
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { ProjectExecutionRuntimeResolution } from '#shared/execution-host/project-execution-runtime'
+import type { Workspace } from '#shared/workspace/workspace'
 import type { RepoRowExecutionHostLookup } from '#shared/execution-host/worktree-execution-host-resolution'
 import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
 import type { Repo } from '#shared/repository/repo-types'
@@ -128,6 +129,7 @@ export type WorkspaceLookups = {
     options?: { matchFolders?: boolean }
   ): Promise<
     ResolvedWorktree & {
+      workspace?: Workspace
       linkedItems: WorkspaceAttachment[]
       workspaceLineage: WorkspaceLineage | null
       crossStoreLineage?: CrossStoreWorkspaceLineage

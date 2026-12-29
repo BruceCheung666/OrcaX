@@ -1,4 +1,5 @@
 import type { ProjectRemovalCaller } from '../../persistence/tracking-repos/project-removal-caller'
+import { assertNoManagedWorkspaces } from '../../workspaces/catalog/managed-workspace-rows'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { isRepoHidden } from '../../../shared/project/catalog/hidden-projects'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -216,6 +217,7 @@ export class RuntimeRepositorySettingsController {
       assertNoProjectWorktreeCreate(repo)
     }
     assertRemovable()
+    assertNoManagedWorkspaces(repo, store.getAllWorktreeMeta?.() ?? {})
     // Host owns all shells; clients may stop only loaded workspaces or none. Bound teardown inside repo.rm timeout.
     let deadline = Date.now() + PROJECT_TERMINAL_STOP_BUDGET_MS
     const stopProjectTerminals = async (closeStructuredSessions: boolean): Promise<void> => {
@@ -228,6 +230,7 @@ export class RuntimeRepositorySettingsController {
     await stopProjectTerminals(false)
     // The project may have been replaced or a create started while stopping terminals.
     assertRemovable()
+    assertNoManagedWorkspaces(repo, store.getAllWorktreeMeta?.() ?? {})
     releaseWorktreeCreatePreparationsForRepo(store, repo)
     // A re-add of this project during the teardown below waits for it before taking its chats.
     const removalSettled = beginProjectRemoval(repo)

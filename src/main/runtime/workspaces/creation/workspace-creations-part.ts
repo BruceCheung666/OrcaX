@@ -16,6 +16,7 @@ import {
   type WorktreeTerminalProvisioningHost
 } from '../startup/runtime-worktree-terminal-provisioning'
 import { GroupFolderCreation } from './group-folder-creation'
+import { RuntimeProjectWorkspaces } from './runtime-project-workspaces'
 import { ManagedWorktreeCreation } from './managed-worktree-creation'
 import type { RuntimeManagedWorktreeCreateArgs } from './runtime-managed-worktree-create-types'
 import type { WorkspaceCreations, WorkspaceCreationsDeps } from './workspace-creations-contract'
@@ -55,9 +56,11 @@ export class WorkspaceCreationsPart implements WorkspaceCreations {
     this.createdWorktreeTerminals
   )
 
+  readonly projects: RuntimeProjectWorkspaces
   private readonly worktreeCreation: ManagedWorktreeCreation
 
   constructor(private readonly deps: WorkspaceCreationsDeps) {
+    this.projects = new RuntimeProjectWorkspaces(deps, (args) => this.createManagedWorktree(args))
     this.worktreeCreation = new ManagedWorktreeCreation(
       {
         requireStore: () => deps.host.requireStore(),

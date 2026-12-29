@@ -1,5 +1,6 @@
 import type { SetupAgentStartupPolicy } from '#shared/workspace-setup/orca-yaml-hook-types'
 import type { StaleWorktreeBase } from './base-refs/stale-worktree-base'
+import type { WorkspacePlan } from '../workspace/workspace'
 import type { WorktreeCatalogVersion } from './catalog/catalog-version'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { ArchiveHookOverride, ArchiveHookSkipped } from './removal/archive-hook-removal-gate'
@@ -107,6 +108,7 @@ export type CreateWorktreeArgs = {
   baseBranch?: string
   /** Optional per-member base branch overrides for multi-repo TaskFolders, keyed by ProjectMember.id. */
   memberBaseBranches?: Record<string, string>
+  workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
   /** Source Control compare target when it differs from the checkout start point. */
   compareBaseRef?: string

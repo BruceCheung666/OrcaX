@@ -1,3 +1,4 @@
+import { withWorkspaceMutation } from '../../../runtime/workspaces/task-folder/workspace-mutation'
 import { assertWslBridgePathOnline } from '../../../wsl/host-lifecycle/wsl-bridge-offline'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
@@ -31,10 +32,24 @@ import { hasEffectiveArchiveScriptAsync } from '../../../workspace-hooks/archive
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import {
   assertCompanionMembersCleanForRemoval,
+  assertWorkspaceRootForRemoval,
   cleanupCompanionMembersForWorktree
 } from '../../../runtime/workspaces/task-folder/project-worktree-companion-cleanup'
 
 export async function removeFolderWorkspace(
+  ...args: Parameters<typeof removeRegistration>
+): Promise<RemoveWorktreeResult> {
+  const [context, request, , , hostId] = args
+  const workspaceId = context.store.getWorktreeMetaForHost?.(
+    request.worktreeId,
+    hostId
+  )?.workspaceId
+  return workspaceId
+    ? withWorkspaceMutation(workspaceId, () => removeRegistration(...args))
+    : removeRegistration(...args)
+}
+
+async function removeRegistration(
   context: WorktreeRemovalContext,
   args: RemoveWorktreeArgs,
   repo: Repo,
@@ -47,9 +62,15 @@ export async function removeFolderWorkspace(
   }
   const existingMeta =
     readWorktreeMetaForRepo(store, args.worktreeId, repo) ?? store.getWorktreeMeta(args.worktreeId)
+  if (existingMeta?.workspaceId && args.requireMissingCheckout) {
+    throw new Error('A managed workspace is not a stale Git registration.')
+  }
   if (existingMeta?.taskFolderRoot) {
     // A Task Folder rooted in an offline distro is read below even when forced.
     assertWslBridgePathOnline(existingMeta.taskFolderRoot)
+  }
+  if (existingMeta?.workspaceId) {
+    await assertWorkspaceRootForRemoval(existingMeta)
   }
   if (existingMeta?.taskFolderRoot && existingMeta.taskFolderMembers) {
     await assertCompanionMembersCleanForRemoval({
@@ -66,12 +87,13 @@ export async function removeFolderWorkspace(
     worktreeId: args.worktreeId,
     displayName: existingMeta?.displayName ?? repo.displayName,
     ...(existingMeta?.taskFolderRoot ? { workspacePath: existingMeta.taskFolderRoot } : {}),
-    runArchive: !args.skipArchive,
+    runArchive: !existingMeta?.workspaceId && !args.skipArchive,
     allowFailure: args.allowFailedArchiveHook === true,
     runtimeTarget: () => getLocalProjectWorktreeGitOptions(store, repo)
   })
   // When skipped, check for a configured archive script without starting a stopped WSL distro.
   const archiveSkipped =
+    !existingMeta?.workspaceId &&
     args.skipArchive === true &&
     isRepoOnCatalogHost(repo) &&
     (await hasEffectiveArchiveScriptAsync(repo, undefined, {
@@ -79,7 +101,7 @@ export async function removeFolderWorkspace(
     }))
   const ownerHost = parseExecutionHostId(removalHostId)
   const gate = await runtime.parts.commands.acquireFileWatcherRemoval(
-    repo.path,
+    existingMeta?.taskFolderRoot ?? repo.path,
     ownerHost?.kind === 'ssh' ? ownerHost.targetId : undefined
   )
   try {
@@ -106,6 +128,7 @@ export async function removeFolderWorkspace(
     if (existingMeta?.taskFolderRoot && existingMeta.taskFolderMembers) {
       cancelLocalNaming(existingMeta.taskFolderRoot)
       await cleanupCompanionMembersForWorktree({
+        workspaceId: existingMeta.workspaceId,
         taskFolderRoot: existingMeta.taskFolderRoot,
         members: existingMeta.taskFolderMembers,
         anchorCheckoutPath: '',

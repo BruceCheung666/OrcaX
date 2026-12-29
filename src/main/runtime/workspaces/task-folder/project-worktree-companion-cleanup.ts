@@ -19,6 +19,7 @@ import {
   removeMissingWorktreeRegistration
 } from '../../../git/worktrees/removal/missing-worktree-registration-removal'
 import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
+export { assertWorkspaceRootForRemoval } from './workspace-removal-preflight'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { rethrowWslBridgeOfflineRefusal } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import { removeCompanionCheckout } from './companion-checkout-removal'
@@ -104,6 +105,7 @@ export async function cleanupStoredWorktreeCompanions(
   }
   await cleanupCompanionMembersForWorktree({
     taskFolderRoot: meta.taskFolderRoot,
+    workspaceId: meta.workspaceId,
     members: meta.taskFolderMembers,
     anchorCheckoutPath,
     force: options?.force,
@@ -128,6 +130,7 @@ export async function cleanupStoredWorktreeCompanions(
 }
 
 export async function cleanupCompanionMembersForWorktree(args: {
+  workspaceId?: string
   taskFolderRoot: string
   members: readonly TaskFolderMemberCheckout[]
   anchorCheckoutPath: string
@@ -135,6 +138,7 @@ export async function cleanupCompanionMembersForWorktree(args: {
   discardSubmoduleWork?: boolean
   keepCompanionChanges?: boolean
   forceBranchDelete?: boolean
+  detachOnly?: boolean
   deleteBranch?: boolean
   isRetry?: boolean
   onRemainingMembers?: (remaining: TaskFolderMemberCheckout[]) => void
@@ -144,6 +148,9 @@ export async function cleanupCompanionMembersForWorktree(args: {
   const manifestPath = path.join(args.taskFolderRoot, '.orca-task-folder.json')
   // On retry after partial failure, only revisit members still pending in the manifest.
   const manifestState = rootIdentity ? await readPendingManifestState(manifestPath) : null
+  if (args.workspaceId && args.workspaceId !== manifestState?.workspaceId) {
+    throw new Error('Workspace directory changed before removal')
+  }
   const targetMembers = (
     args.isRetry && manifestState?.cleanupPending
       ? args.members.filter((member) => manifestState.pendingIds.has(member.memberId))
@@ -160,15 +167,28 @@ export async function cleanupCompanionMembersForWorktree(args: {
       continue
     }
     try {
-      if (member.kind === 'folder') {
+      if (member.kind === 'folder' || member.mode === 'existing') {
+        const mount =
+          member.mode === 'existing'
+            ? path.join(args.taskFolderRoot, member.relativePath)
+            : member.checkoutPath
         if (
           rootIdentity &&
-          path.resolve(member.checkoutPath) !== path.resolve(member.sourcePath) &&
-          (await assertPathContainedWithoutIntermediateSymlinks(rootIdentity, member.checkoutPath))
+          path.resolve(mount) !== path.resolve(member.sourcePath) &&
+          (await assertPathContainedWithoutIntermediateSymlinks(rootIdentity, mount))
         ) {
-          const stat = await fs.lstat(member.checkoutPath).catch(() => null)
+          const stat = await fs.lstat(mount).catch(() => null)
           if (stat?.isSymbolicLink()) {
-            await removeSymlinkOrJunction(member.checkoutPath)
+            const linked = path.resolve(path.dirname(mount), await fs.readlink(mount))
+            if (
+              path.toNamespacedPath(linked) !==
+              path.toNamespacedPath(path.resolve(member.sourcePath))
+            ) {
+              throw new Error('The shared resource link changed')
+            }
+            await removeSymlinkOrJunction(mount)
+          } else if (stat && args.workspaceId) {
+            throw new Error('The shared resource link has been replaced')
           }
         }
       } else {
@@ -269,6 +289,18 @@ export async function cleanupCompanionMembersForWorktree(args: {
     }
   }
 
+  if (args.detachOnly) {
+    if (failedMembers.length) {
+      throw new Error(`Could not detach ${failedMembers.join(', ')}`)
+    }
+    await cleanupLinkedRootEntriesAndEmptyParents(
+      rootIdentity,
+      args.taskFolderRoot,
+      [],
+      args.members.map((member) => path.join(args.taskFolderRoot, member.relativePath))
+    )
+    return
+  }
   if (failedMembers.length > 0) {
     args.onRemainingMembers?.(remainingMembers)
     if (rootIdentity) {
@@ -299,7 +331,11 @@ export async function cleanupCompanionMembersForWorktree(args: {
     rootIdentity,
     args.taskFolderRoot,
     manifestState?.linkedRootEntries ?? [],
-    args.members.map((member) => member.checkoutPath)
+    args.members.map((member) =>
+      member.mode === 'existing'
+        ? path.join(args.taskFolderRoot, member.relativePath)
+        : member.checkoutPath
+    )
   )
 
   await finalizeTaskFolderRootRemoval(rootIdentity, args.taskFolderRoot, manifestPath)

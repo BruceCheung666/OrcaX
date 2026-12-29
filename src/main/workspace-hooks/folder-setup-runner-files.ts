@@ -1,7 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { lstat, readFile, readdir, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { FOLDER_WORKSPACE_INSTANCE_SEPARATOR } from '#shared/worktree/id'
+import { lstat, mkdir, readFile, readdir, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import {
+  FOLDER_WORKSPACE_INSTANCE_SEPARATOR,
+  isFolderWorkspaceInstanceId
+} from '#shared/worktree/id'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 
 const FOLDER_RUNNER_DIR = '.orca'
@@ -9,15 +12,13 @@ const RUNNER_DIR_PREFIX = 'setup-runner-'
 
 // One directory per workspace, so removal deletes it without listing its siblings' runners.
 function runnerDirName(worktreeId: string): string {
-  if (worktreeId.startsWith('folder:')) {
+  // Git-backed managed workspaces have a path-based ID, with no folder instance suffix.
+  if (worktreeId.startsWith('folder:') || !isFolderWorkspaceInstanceId(worktreeId)) {
     return `${RUNNER_DIR_PREFIX}group-${createHash('sha256').update(worktreeId).digest('hex')}`
   }
   const separatorIdx = worktreeId.lastIndexOf(FOLDER_WORKSPACE_INSTANCE_SEPARATOR)
-  const instance =
-    separatorIdx === -1
-      ? 'root'
-      : worktreeId.slice(separatorIdx + FOLDER_WORKSPACE_INSTANCE_SEPARATOR.length)
-  return `${RUNNER_DIR_PREFIX}${instance.replace(/[^A-Za-z0-9-]/g, '_')}`
+  const instance = worktreeId.slice(separatorIdx + FOLDER_WORKSPACE_INSTANCE_SEPARATOR.length)
+  return `${RUNNER_DIR_PREFIX}${instance}`
 }
 
 /** A fresh file per launch: workspaces share the folder, and bash/cmd re-read a runner by offset while it runs. */
@@ -41,6 +42,18 @@ export async function ignoreFolderSetupRunners(orcaDirFsPath: string): Promise<v
   await writeFile(join(orcaDirFsPath, '.gitignore'), RUNNER_GITIGNORE, {
     flag: 'wx'
   }).catch(() => undefined)
+}
+
+export async function prepareFolderSetupRunnerDirectory(runnerDir: string): Promise<void> {
+  const orcaDirFsPath = dirname(runnerDir)
+  // A checkout can supply a symlink at either level. Never follow it to write a runner.
+  for (const dir of [orcaDirFsPath, runnerDir]) {
+    await mkdir(dir, { recursive: true })
+    if (!(await lstat(dir)).isDirectory()) {
+      throw new Error(`Expected a real setup directory at ${dir}`)
+    }
+  }
+  await ignoreFolderSetupRunners(orcaDirFsPath)
 }
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
@@ -79,6 +92,9 @@ export async function removeFolderSetupRunnerFiles(
   worktreeId: string
 ): Promise<void> {
   const dir = windowsFsPath(join(folderPath, FOLDER_RUNNER_DIR, runnerDirName(worktreeId)))
+  if (!(await lstat(dirname(dir)).catch(() => null))?.isDirectory()) {
+    return
+  }
   await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
     console.warn(`[hooks] could not remove setup runners in ${dir}:`, error)
   })

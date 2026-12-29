@@ -37,9 +37,13 @@ export async function materializeTaskFolderAroundAnchor(
 
 export async function rollBackMaterializedTaskFolder(
   anchor: AnchorCheckout,
-  { taskFolderRoot, members }: MaterializedTaskFolder
+  folder: MaterializedTaskFolder | null
 ): Promise<void> {
   await removeAnchorCheckout(anchor)
+  if (!folder) {
+    return
+  }
+  const { taskFolderRoot, members } = folder
   await cleanupCompanionMembersForWorktree({
     taskFolderRoot,
     members,

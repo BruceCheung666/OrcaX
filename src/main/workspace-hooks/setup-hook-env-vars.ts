@@ -9,6 +9,7 @@ export type HookWorkspaceIdentity = {
   /** Names a folder workspace; a worktree's name is its directory's. */
   displayName?: string
   workspacePath?: string
+  managed?: boolean
 }
 
 // Only these values follow a companion checkout and need shell-specific path conversion.
@@ -26,7 +27,11 @@ export function getSetupPathEnv(rootPath: string, worktreePath: string): Record<
   }
 }
 
-export const SETUP_RUNNER_PATH_ENV_KEYS = Object.keys(getSetupPathEnv('', ''))
+export const SETUP_RUNNER_PATH_ENV_KEYS = [
+  ...Object.keys(getSetupPathEnv('', '')),
+  'ORCAX_WORKSPACE_ROOT',
+  'ORCA_WORKSPACE_ROOT'
+]
 
 export function getSetupEnvVars(
   repo: Pick<WorkspaceHookOwner, 'path' | 'kind'>,
@@ -36,12 +41,13 @@ export function getSetupEnvVars(
 ): Record<string, string> {
   worktreePath = identity?.workspacePath ?? worktreePath
   const workspaceName =
-    identity?.displayName && isFolderRepo(repo)
+    identity?.displayName && (identity.managed || isFolderRepo(repo))
       ? identity.displayName
       : getRuntimePathBasename(worktreePath)
   return {
     ...getSetupPathEnv(toShellPath(repo.path), toShellPath(worktreePath)),
     ORCAX_WORKSPACE_NAME: workspaceName,
+    ORCA_WORKSPACE_ROOT: worktreePath,
     ORCA_WORKSPACE_NAME: workspaceName,
     CONDUCTOR_WORKSPACE_NAME: workspaceName,
     SUPERSET_WORKSPACE_NAME: workspaceName,

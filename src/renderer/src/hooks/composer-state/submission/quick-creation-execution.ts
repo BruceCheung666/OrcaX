@@ -11,7 +11,8 @@ import type { ComposerCreateHandoff } from '@/lib/workspace/creation/composer-cr
 import { loadQuickStartupPlan } from './load-quick-startup-plan'
 import {
   clearComposerMemberBaseBranches,
-  getComposerMemberDraft
+  getComposerMemberDraft,
+  type MemberDraft
 } from '@/lib/workspace/creation/composer-member-base-branches-draft'
 import {
   buildEphemeralVmRecipeRequest,
@@ -73,7 +74,7 @@ export function useQuickCreationExecution(
       repoId: string,
       options?: QuickSubmitOptions,
       handoff?: ComposerCreateHandoff,
-      memberDraft?: Pick<WorktreeCreationRequest, 'memberBaseBranches' | 'selectedGitMemberIds'>,
+      memberDraft?: MemberDraft,
       submittedActiveWorkspace?: WorktreeCreationRequest['submittedActiveWorkspace']
     ): Promise<void> => {
       const activeProjectId =
@@ -81,7 +82,7 @@ export function useQuickCreationExecution(
         (selectedWorkspaceTarget.status === 'ready'
           ? selectedWorkspaceTarget.target.projectId
           : null)
-      const { memberBaseBranches, selectedGitMemberIds } =
+      const { memberBaseBranches, selectedGitMemberIds, workspacePlan } =
         memberDraft ?? getComposerMemberDraft(draftScopeKey, activeProjectId)
       const prepared = await prepareQuickSubmit(
         smartGitHubResolution,
@@ -206,6 +207,7 @@ export function useQuickCreationExecution(
         baseBranch: submitBaseBranch,
         memberBaseBranches,
         selectedGitMemberIds,
+        workspacePlan,
         compareBaseRef: submitCompareBaseRef,
         setupDecision: effectiveSetupDecision,
         sparseCheckout,

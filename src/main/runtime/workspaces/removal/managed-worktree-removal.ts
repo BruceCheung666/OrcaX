@@ -117,6 +117,13 @@ export class ManagedWorktreeRemoval {
           cleanupHostId,
           removalHostId: cleanupHostId,
           repo,
+          requiresGitCheckout: !!(
+            options.requireMissingCheckout ||
+            options.archive ||
+            options.verifiedMergedBranch
+          ),
+          deleteBranch: options.deleteBranch,
+          beforePtyStop: options.beforePtyStop,
           ...removalPolicy,
           archive: { runHooks, allowFailedArchiveHook },
           beforeCallerStop: options.beforeCallerStop

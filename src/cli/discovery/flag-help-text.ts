@@ -1,4 +1,11 @@
 export const FLAG_HELP_TEXT: Record<string, string> = {
+  'workspace-id': '--workspace-id <id>    Stable ID from orca workspace list',
+  'member-base': '--member-base <id>=<ref>  Base for a selected member. Repeat for other members.',
+  'checkout-member':
+    '--checkout-member <id>=<branch>  Check out an existing local or remote branch in a new worktree. Repeat for other members.',
+  'existing-member':
+    '--existing-member <id>  Share edits with a registered checkout. Repeat to include more.',
+  empty: '--empty                Create without any resources',
   org: '--org <id|name>        Organization to use when your Orca account has more than one',
   switch: '--switch               Replace the Orca account this host is already signed in to',
   'external-worktree-visibility':
@@ -59,8 +66,7 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   local: '--local                Target the current project instead of the global install',
   skill: '--skill <name>         Bundled skill to act on; repeat for several',
   'max-elements': '--max-elements <n>    Show at most n elements of the accessibility tree',
-  member:
-    '--member <id-or-name>  Git repository member to include in a Multi-Repo Project workspace; repeat for several',
+  member: '--member <id-or-name>[=<branch>]  Include a project resource. Repeat to include more.',
   mode: '--mode <mode>          Mode such as edit, diff, or both',
   model: '--model <id>          Provider model id for a new agent launch',
   effort: '--effort <level>      Reasoning effort for the selected model',

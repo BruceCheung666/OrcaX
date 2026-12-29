@@ -9,6 +9,7 @@ import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
 import { PATH_OUTSIDE_ALLOWED_DIRECTORIES } from '#shared/file-access/local-file-access'
 import type { DeferredRootsRefresh } from './allowed-roots-cache'
 import { getAllowedRoots } from './filesystem-allowed-roots'
+import { sharedFolderRootForMount } from '../../workspaces/catalog/managed-workspace-rows'
 import { assertWslBridgePathOnline } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { passiveReadBlockedByLink } from '../../wsl/filesystem/wsl-passive-link-read'
 import {
@@ -81,7 +82,11 @@ export async function resolveAuthorizedPath(
   // An offline bridge project's files aren't read or written through the bridge.
   assertWslBridgePathOnline(resolvedTarget)
   // Reuse store-derived roots while fully checking each candidate.
-  const allowedRoots = createAllowedRootsSnapshot(store, options)
+  const shared = sharedFolderRootForMount(store.getAllWorktreeMeta?.(), resolvedTarget)
+  const allowedRoots = createAllowedRootsSnapshot(
+    store,
+    shared ? { ...options, exactRoots: [...(options.exactRoots ?? []), shared] } : options
+  )
   if (!(await isPathAllowedIncludingRegisteredWorktrees(resolvedTarget, store, { allowedRoots }))) {
     throw new Error(PATH_ACCESS_DENIED_MESSAGE)
   }

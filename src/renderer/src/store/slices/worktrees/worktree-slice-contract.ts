@@ -287,6 +287,7 @@ export type WorktreeSlice = {
     options?: { stateTransition?: ActiveWorktreeStateTransition; fromOwnerRouting?: boolean }
   ) => boolean
   setRenamingWorktreeId: (request: string | WorktreeRenameRequest | null) => void
+  gitMemberViews?: Record<string, Pick<Worktree, 'branch' | 'head'>>
   allWorktrees: () => Worktree[]
   getKnownWorktreeById: (
     worktreeId: string,

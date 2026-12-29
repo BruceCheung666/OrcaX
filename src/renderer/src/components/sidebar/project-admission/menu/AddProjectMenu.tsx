@@ -17,6 +17,10 @@ const LazyAddProjectMenuOpenContent = lazyWithRetry(
   { reloadKey: 'add-project-menu-open-content' }
 )
 
+const CreateWorkspaceProjectDialog = lazyWithRetry(() => import('./CreateWorkspaceProjectDialog'), {
+  reloadKey: 'create-workspace-project'
+})
+
 type AddProjectMenuProps = {
   children: React.ReactNode
   open?: boolean
@@ -58,6 +62,7 @@ export function AddProjectMenu({
   preserveWorkspaceBoardOpen = false,
   rowVariant = 'default'
 }: AddProjectMenuProps): React.JSX.Element {
+  const [workspaceHost, setWorkspaceHost] = useState<ExecutionHostId | null>(null)
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const open = controlledOpen ?? uncontrolledOpen
   const [addRemoteHostMode, setAddRemoteHostMode] = useState<AddRemoteHostMode | null>(null)
@@ -99,6 +104,7 @@ export function AddProjectMenu({
           <React.Suspense fallback={null}>
             <LazyAddProjectMenuOpenContent
               defaultHostId={defaultHostId}
+              onCreateWorkspaceProject={setWorkspaceHost}
               onOpenEntryRequest={onOpenEntryRequest}
               onBeforeLaunchAction={onBeforeLaunchAction}
               onOpenRemoteHostDialog={onOpenRemoteHostDialog ?? handleRemoteHostModeChange}
@@ -115,6 +121,14 @@ export function AddProjectMenu({
           </React.Suspense>
         ) : null}
       </DropdownMenu>
+      {workspaceHost && (
+        <React.Suspense fallback={null}>
+          <CreateWorkspaceProjectDialog
+            hostId={workspaceHost}
+            onClose={() => setWorkspaceHost(null)}
+          />
+        </React.Suspense>
+      )}
       {!onOpenRemoteHostDialog ? (
         <AddRemoteHostDialog mode={addRemoteHostMode} onOpenChange={handleRemoteHostModeChange} />
       ) : null}

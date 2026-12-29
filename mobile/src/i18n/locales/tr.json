@@ -2204,7 +2204,9 @@
       "runOn": "Çalıştırma yeri",
       "selectProject": "Bir proje seçin",
       "selectRunTarget": "Çalıştırma yerini seçin",
-      "where": "Nerede"
+      "where": "Nerede",
+      "resources": "Kaynaklar",
+      "shared": "Değişiklikler özgün dosyaları etkiler."
     },
     "prSidebar": {
       "loading": "Pull request yükleniyor…",
@@ -3717,6 +3719,13 @@
     },
     "projectTargets": {
       "hostsConfigured": "{{count}} ana makine yapılandırıldı"
+    },
+    "naming": {
+      "directory": "Çalışma alanı dizini",
+      "branch": "Varsayılan yeni dal",
+      "invalid": "Yol içermeyen tek bir geçerli klasör adı girin.",
+      "invalidBranch": "Geçerli bir Git dalı adı girin.",
+      "forMember": "{{name}} için yeni dal"
     }
   },
   "notifications": {

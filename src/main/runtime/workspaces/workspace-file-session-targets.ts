@@ -1,5 +1,7 @@
 import { isMobileFileCall } from '../rpc/callers/active-call'
 import { mobileTaskFileRoot } from '../files/mobile-task-file-root'
+import { isWorkspaceGitMemberId } from '#shared/workspace/workspace-git-member'
+import { resolveWorkspaceMemberGitTarget } from './source-control/workspace-member-git-target'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
 import type { ResolvedWorktree } from './catalog/runtime-worktree-path-identity'
@@ -55,7 +57,11 @@ export type RuntimeWorkspaceFileTargetsHost = {
   folderToWorktree(folder: FolderWorkspace): ResolvedWorktree
   resolveFloatingPath(): Promise<string>
   floatingToWorktree(path: string): ResolvedWorktree
-  resolveGitWorktree(selector: string, scopedReads?: ScopedWorktreeReads): Promise<ResolvedWorktree>
+  resolveGitWorktree(
+    selector: string,
+    scopedReads?: ScopedWorktreeReads,
+    requiredHostId?: ExecutionHostId
+  ): Promise<ResolvedWorktree>
   /** Matches in a fresh in-memory listing; undefined without one, never starting a Git scan. */
   peekListedWorktrees(worktreeId: string): readonly ResolvedWorktree[] | undefined
 }
@@ -72,6 +78,11 @@ export class RuntimeWorkspaceFileTargets {
     localGitOptions?: { wslDistro?: string }
   }> {
     const store = this.host.requireStore()
+    if (worktreeSelector.startsWith('id:') && isWorkspaceGitMemberId(worktreeSelector.slice(3))) {
+      return resolveWorkspaceMemberGitTarget(store, worktreeSelector.slice(3), (parentId) =>
+        this.host.resolveGitWorktree(`id:${parentId}`, undefined, LOCAL_EXECUTION_HOST_ID)
+      )
+    }
     // A folder workspace is its own folder, as its files are (a shared agent's Home is one).
     const folderScope = await this.host.resolveFolderScope(worktreeSelector)
     if (folderScope?.folderWorkspace) {
@@ -204,6 +215,10 @@ export class RuntimeWorkspaceFileTargets {
     worktree: ResolvedWorktree
     executionHostId: ExecutionHostId
   }> {
+    if (worktreeSelector.startsWith('id:') && isWorkspaceGitMemberId(worktreeSelector.slice(3))) {
+      const { worktree, executionHostId } = await this.resolveGitTarget(worktreeSelector)
+      return { worktree, executionHostId }
+    }
     // Floating workspaces have no row; resolve their authority centrally.
     if (isFloatingWorkspaceSelector(worktreeSelector)) {
       return {

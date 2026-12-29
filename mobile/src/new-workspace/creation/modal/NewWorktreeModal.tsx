@@ -28,10 +28,10 @@ import {
   getNewWorkspaceRunTarget,
   getSelectedNewWorkspaceProjectOption
 } from '../../source-selection/presentation/new-workspace-project-targets'
-import { useWorkspaceRepos } from '../forms/WorkspaceRepoPicker'
 import { NewWorktreeFormSheet } from '../forms/NewWorktreeFormSheet'
 import { NewWorktreeModalDrawers } from './NewWorktreeModalDrawers'
 import { useNewWorkspaceAgentSelection } from '../runtime/use-new-workspace-agent-selection'
+import { useWorkspacePickers } from '../runtime/use-workspace-resources'
 import { useNewWorkspaceCreateSubmit } from '../runtime/use-new-workspace-create-submit'
 import { useNewWorkspaceExecutionTarget } from '../runtime/use-new-workspace-execution-target'
 import { useNewWorkspaceRepositories } from '../runtime/use-new-workspace-repositories'
@@ -178,16 +178,18 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     selectedRepo?.id,
     retiredNamesRefreshKey
   )
-  const selection = useWorkspaceRepos(
+  const { resourcePicker, repoSelection } = useWorkspacePickers(
+    props,
     client,
-    hostId,
-    visible && !group && !selectedRepoConnectionId ? selectedRepo : null,
-    repoRuntime.taskFoldersSupported,
+    group || selectedRepoConnectionId ? null : selectedRepo,
+    repoRuntime,
     composer.createSelection,
     lockAutoSelection
   )
   const createSubmit = useNewWorkspaceCreateSubmit({
-    repoChoices: selection.params,
+    repoChoices: repoSelection.params,
+    workspacePlan: resourcePicker?.plan,
+    getResourceSupport: repoRuntime.getResourceSupport,
     client,
     hostId,
     repos: repoCatalog.allRepos,
@@ -221,18 +223,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
       onCreated(worktreeId, name, warning, repoServer)
     },
     onClose,
-    ...(folderLaunch
-      ? {
-          folderLaunch: {
-            ...folderLaunch.submit,
-            executionHostId: folderLaunch.executionHostId,
-            parent: {
-              parentWorkspace: folderLaunch.parentWorkspace,
-              parentWorkspaceOrigin: 'manual' as const
-            }
-          }
-        }
-      : {})
+    folderLaunch
   })
 
   const groupCreate = useGroupWorkspaceCreate({
@@ -314,6 +305,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
   return (
     <BottomDrawerModalHost visible={visible} onRequestClose={requestClose}>
       <NewWorktreeFormSheet
+        resourcePicker={resourcePicker}
         visible={navigation.formSheetVisible}
         interactive={navigation.formSheetInteractive}
         loading={repoCatalog.loading}
@@ -327,7 +319,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         runTarget={
           group ? groupRunTarget(group, t, hostPlatform, hostLabelById) : selectedRunTarget
         }
-        repoSelection={selection}
+        repoSelection={repoSelection}
         projectBadgeColor={selectedRepo ? getMobileWorkspaceRepoBadgeColor(selectedRepo) : null}
         selectedRepoIsGit={group ? false : selectedRepoIsGit}
         selectedRepoConnectionId={selectedRepoConnectionId}

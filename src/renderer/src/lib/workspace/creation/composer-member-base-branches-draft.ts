@@ -1,7 +1,11 @@
 import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
+import type { WorkspaceNaming, WorkspacePlan } from '#shared/workspace/workspace'
+import { editWorkspacePlan } from '#shared/workspace/naming/workspace-directory'
+
 export type MemberDraft = {
   memberBaseBranches?: Record<string, string>
+  workspacePlan?: WorkspacePlan
   selectedGitMemberIds?: string[]
 }
 
@@ -77,4 +81,17 @@ export function clearComposerFormMemberDrafts(form: MemberForm): void {
   if (drafts.delete(form)) {
     listeners.notify()
   }
+}
+
+export function setComposerWorkspacePlan(
+  form: MemberForm,
+  projectId: string,
+  resources: WorkspacePlan['resources'],
+  naming?: WorkspaceNaming
+): void {
+  const current = getComposerMemberDraft(form, projectId)
+  keepDraft(form, projectId, {
+    ...current,
+    workspacePlan: editWorkspacePlan(current.workspacePlan, projectId, resources, naming)
+  })
 }

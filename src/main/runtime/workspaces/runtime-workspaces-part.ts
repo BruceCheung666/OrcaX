@@ -1,4 +1,11 @@
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  getRepoExecutionHostId,
+  type ExecutionHostId
+} from '#shared/execution-host/execution-host'
+import type { WorkspaceMemberChange } from '#shared/workspace/workspace'
+import type { RpcCallerScope } from '../rpc/callers/rpc-caller-scope'
+import { invalidateAuthorizedRootsCacheForRepo } from '../../workspaces/authorized-roots/registered-worktree-roots-scoped-invalidation'
 import type { RuntimeClientEvent } from '#shared/remote-runtime/session-graph/runtime-client-events'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '#shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
@@ -193,6 +200,58 @@ export class RuntimeWorkspacesPart implements RuntimeWorkspaces {
     ...args: Parameters<ManagedWorktreeMetadataUpdates['update']>
   ): ReturnType<ManagedWorktreeMetadataUpdates['update']> {
     return this.metadataUpdates.update(...args)
+  }
+
+  async setWorkspaceArchived(workspaceId: string, archived: boolean, writer?: RpcCallerScope) {
+    const { withWorkspaceMutation } = await import('./task-folder/workspace-mutation')
+    return withWorkspaceMutation(workspaceId, async () => {
+      const selector = `workspace:${workspaceId}`
+      const current = await this.deps.catalog.showManagedWorktree(selector, LOCAL_EXECUTION_HOST_ID)
+      if (current.workspaceId !== workspaceId || !current.workspace) {
+        throw new Error('Workspace is not managed by this host.')
+      }
+      await this.updateManagedWorktreeMeta(selector, { isArchived: archived }, writer)
+      const { workspace } = await this.deps.catalog.showManagedWorktree(
+        selector,
+        LOCAL_EXECUTION_HOST_ID
+      )
+      if (!workspace || (workspace.status === 'archived') !== archived) {
+        throw new Error('The workspace archive state changed. Refresh and try again.')
+      }
+      return { workspace }
+    })
+  }
+
+  async changeWorkspaceMember(change: WorkspaceMemberChange) {
+    const store = this.deps.host.requireStore()
+    const row = await this.deps.catalog.showManagedWorktree(
+      `workspace:${change.workspaceId}`,
+      LOCAL_EXECUTION_HOST_ID
+    )
+    const repo = store
+      .getRepos()
+      .find(
+        (entry) =>
+          entry.id === row.repoId && getRepoExecutionHostId(entry) === LOCAL_EXECUTION_HOST_ID
+      )
+    if (!repo || row.workspaceId !== change.workspaceId) {
+      throw new Error('Workspace is not managed by this host.')
+    }
+    const { changeWorkspaceMember } = await import('./task-folder/change-workspace-member')
+    const result = await changeWorkspaceMember(store, repo, row.id, change)
+    invalidateAuthorizedRootsCacheForRepo(store, repo)
+    this.deps.catalog.invalidateResolvedWorktreeCache()
+    const affected = new Set([repo.id])
+    for (const member of [...(row.taskFolderMembers ?? []), ...result.members]) {
+      if (member.repoId) {
+        affected.add(member.repoId)
+      }
+    }
+    for (const id of affected) {
+      this.deps.catalog.invalidateWorktreeScanCacheForRepo(id)
+      this.deps.events.notifyWorktreesChanged(id)
+    }
+    return result
   }
 
   countUnreadWorkspaces(): number {

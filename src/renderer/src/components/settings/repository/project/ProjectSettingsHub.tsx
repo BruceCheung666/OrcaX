@@ -12,6 +12,7 @@ import {
 import type { Project } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
+import { worktreeSettingsMembers } from '../worktrees/worktree-settings-members'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
@@ -98,8 +99,9 @@ export function ProjectSettingsHub({
   removeSection
 }: ProjectSettingsHubProps): React.JSX.Element {
   const t = useTranslate()
-  const isFolder = isFolderRepo(repo)
-  const memberCount = project?.members && project.members.length > 0 ? project.members.length : 1
+  const memberCount = project?.isStandalone
+    ? (project.members?.length ?? 0)
+    : project?.members?.length || 1
   const envCount = Object.keys(project?.config?.envVars ?? {}).length
   const secretCount = new Set([
     ...(yamlHooks?.secrets ?? []).map((s) => s.name),
@@ -133,10 +135,17 @@ export function ProjectSettingsHub({
         <SettingsNavigationRow
           icon={<Settings2 className="size-4" />}
           title={t('settings.project.hub.general', 'General')}
-          description={t(
-            'settings.project.hub.generalDesc',
-            'Display name, icon, Jira project, and sidebar visibility'
-          )}
+          description={
+            repo.workspaceProjectId
+              ? t(
+                  'newWorkspace.naming.general',
+                  'Display name, project directory, icon, Jira project, and sidebar visibility'
+                )
+              : t(
+                  'settings.project.hub.generalDesc',
+                  'Display name, icon, Jira project, and sidebar visibility'
+                )
+          }
           onClick={() => onOpenSubpage('general')}
         />
       </SettingsGroup>
@@ -206,10 +215,14 @@ export function ProjectSettingsHub({
         <SettingsNavigationRow
           icon={<GitFork className="size-4" />}
           title={t('settings.project.hub.worktrees', 'Worktrees & files')}
-          description={t(
-            'settings.project.hub.worktreesDesc',
-            'Shared paths, sparse checkout presets, and formatter'
-          )}
+          description={
+            isFolderRepo(repo) && !worktreeSettingsMembers(repo, project).length
+              ? t('settings.repositoryFormatter.710343e374', 'Formatter command')
+              : t(
+                  'settings.project.hub.worktreesDesc',
+                  'Shared paths, sparse checkout presets, and formatter'
+                )
+          }
           onClick={() => onOpenSubpage('worktrees')}
         />
         {isLocalWindowsProject ? (
@@ -232,7 +245,7 @@ export function ProjectSettingsHub({
           )}
           onClick={() => onOpenSubpage('agents')}
         />
-        {!isFolder ? (
+        {!isFolderRepo(repo) ? (
           <SettingsNavigationRow
             icon={<GitBranch className="size-4" />}
             title={t('settings.project.hub.sourceControl', 'Source Control & GitHub')}

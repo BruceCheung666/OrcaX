@@ -1,5 +1,10 @@
-import { optionalSettingsRead } from '../../../settings/mobile-settings-read-operations'
+import {
+  optionalSettingsRead,
+  settingsRead
+} from '../../../settings/mobile-settings-read-operations'
 import { useCallback, useEffect, useState } from 'react'
+import { normalizeExecutionHostId } from '../../../../../src/shared/execution-host/execution-host'
+import { isTuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent-config'
 import type { PersistedTrustedOrcaHooks } from '../../../../../src/shared/workspace-setup/orca-yaml-hook-types'
 import type { RpcAcceptedResult } from '../../../transport/rpc/rpc-accepted-result'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
@@ -28,6 +33,25 @@ import {
 
 function readProbeMember(payload: unknown, key: string): unknown {
   return payload == null ? undefined : Object(payload)[key]
+}
+
+function readCreationSettings(payload: unknown):
+  | (NewWorktreeRuntimeSettings & {
+      visibleTaskProviders?: unknown
+    })
+  | null {
+  if (!payload || typeof payload !== 'object') {
+    return null
+  }
+  const agent = readProbeMember(payload, 'defaultTuiAgent')
+  const disabled = readProbeMember(payload, 'disabledTuiAgents')
+  const host = readProbeMember(payload, 'defaultWorktreeHostId')
+  return {
+    defaultTuiAgent: agent === 'blank' || isTuiAgent(agent) ? agent : null,
+    disabledTuiAgents: Array.isArray(disabled) ? disabled.filter(isTuiAgent) : undefined,
+    defaultWorktreeHostId: typeof host === 'string' ? normalizeExecutionHostId(host) : null,
+    visibleTaskProviders: readProbeMember(payload, 'visibleTaskProviders')
+  }
 }
 
 function settledValue(
@@ -130,12 +154,7 @@ export function useNewWorkspaceRuntimeContext(
         .request(client)
         .then((reply) => {
           const settingsResult = optionalSettingsRead.interpret(reply)
-          const value = settingsResult.accepted
-            ? // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
-              (settingsResult.value as NewWorktreeRuntimeSettings & {
-                visibleTaskProviders?: unknown
-              })
-            : null
+          const value = settingsResult.accepted ? readCreationSettings(settingsResult.value) : null
           // Refresh the per-host cache from an accepted desktop reply even if repoServer switched mid-open.
           if (!serverId && hostId && settingsResult.accepted) {
             writeCachedDefaultWorktreeHost(
@@ -213,4 +232,23 @@ export function useNewWorkspaceRuntimeContext(
     availableProviders,
     jiraConnection
   }
+}
+
+export async function refreshCreateSettings(
+  client: RpcClient,
+  args: {
+    runtimeSettings: NewWorktreeRuntimeSettings | null
+    setRuntimeSettings: (value: NewWorktreeRuntimeSettings) => void
+  }
+): Promise<NewWorktreeRuntimeSettings | null> {
+  const settings = await settingsRead
+    .request(client)
+    .then((reply) => settingsRead.interpret(reply))
+    .catch(() => null)
+  const latest = settings?.accepted ? readCreationSettings(settings.value) : null
+  if (!latest) {
+    return args.runtimeSettings
+  }
+  args.setRuntimeSettings(latest)
+  return latest
 }

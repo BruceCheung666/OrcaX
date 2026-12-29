@@ -1,3 +1,6 @@
+import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import { withWorkspaceMutation } from './workspace-mutation'
+import { runWithGitWorktreeOperationLock } from '#shared/git/worktrees/git-worktree-operation-lock'
 import { pushFoundCompanionMember } from './task-folder-member-push'
 import { collectMultiRepoWorkspaceStatus } from '../source-control/multi-repo-status-aggregator'
 import type { GitPushLease, GitPushTarget } from '../../../../shared/worktree/types'
@@ -14,8 +17,13 @@ import { readUntrackedTextPreview } from './companion-untracked-text-preview'
 import { guardWslUncPathAccess } from '../../../wsl/filesystem/wsl-unc-access-gate'
 
 const MAX_DIFF_PREVIEW_BYTES = 48_000
+const DIFF_CONFIG = ['core.quotePath=false', 'diff.mnemonicPrefix=false', 'diff.noprefix=false']
+const DIFF_FLAGS = ['--no-ext-diff', '--no-textconv', '--no-color']
+const DIFF_ARGS = [...DIFF_CONFIG.flatMap((setting) => ['-c', setting]), 'diff', ...DIFF_FLAGS]
+
 // Desktop Store or a host runtime's store: both answer host-qualified worktree metadata.
-type CompanionMetaStore = Parameters<typeof readWorktreeMetaForHost>[0]
+type CompanionMetaStore = Parameters<typeof readWorktreeMetaForHost>[0] &
+  Partial<Pick<RuntimeStore, 'getRepoForHost'>>
 
 /** A Git member checkout recorded in this host's Task Folder workspace, matched by its root path. */
 export function findCompanionGitMember(
@@ -26,8 +34,28 @@ export function findCompanionGitMember(
   const members =
     readWorktreeMetaForHost(store, worktreeId, LOCAL_EXECUTION_HOST_ID)?.taskFolderMembers ?? []
   const targetPath = path.resolve(memberRootPath)
-  return members.find(
-    (entry) => entry.kind === 'git' && path.resolve(entry.checkoutPath) === targetPath
+  const matching = members.filter(
+    (entry) =>
+      entry.kind === 'git' &&
+      entry.mode !== 'shared' &&
+      path.resolve(entry.checkoutPath) === targetPath
+  )
+  return matching.length === 1 ? matching[0] : undefined
+}
+
+export async function runCompanionMutation<T>(
+  store: CompanionMetaStore,
+  worktreeId: string,
+  memberRootPath: string,
+  run: (member: TaskFolderMemberCheckout) => Promise<T>
+): Promise<T> {
+  const meta = readWorktreeMetaForHost(store, worktreeId, LOCAL_EXECUTION_HOST_ID)
+  const member = findCompanionGitMember(store, worktreeId, memberRootPath)
+  if (!member || !meta || meta.isArchived) {
+    throw new Error('Companion repository not found in this workspace')
+  }
+  return withWorkspaceMutation(meta.workspaceId ?? worktreeId, () =>
+    runWithGitWorktreeOperationLock(member.checkoutPath, undefined, () => run(member))
   )
 }
 
@@ -48,49 +76,46 @@ export async function commitCompanionMember(args: {
   if (!trimmedMessage) {
     throw new Error('Commit message is required')
   }
-  const member = findCompanionGitMember(args.store, args.worktreeId, args.memberRootPath)
-  if (!member) {
-    throw new Error('Companion repository not found in this workspace')
-  }
-
-  return onMember(member, true, async () => {
-    const committedStagedOnly = await prepareReviewedCommit(member, args)
-    await assertMemberIdentity(member)
-    const branch = await runTaskFolderGit(member.checkoutPath, [
-      'symbolic-ref',
-      '--quiet',
-      '--short',
-      'HEAD'
-    ]).catch(() => null)
-    await runTaskFolderGit(member.checkoutPath, ['commit', '-m', trimmedMessage])
-    const hash = await runTaskFolderGit(member.checkoutPath, ['rev-parse', 'HEAD'])
-    const snapshot = await collectMultiRepoWorkspaceStatus({
-      workspaceRoot: member.checkoutPath,
-      explicitMembers: [member],
-      discoverNested: false
-    }).catch(() => null)
-    const currentHash = await runTaskFolderGit(member.checkoutPath, ['rev-parse', 'HEAD']).catch(
-      () => null
-    )
-    const currentBranch = await runTaskFolderGit(member.checkoutPath, [
-      'symbolic-ref',
-      '--quiet',
-      '--short',
-      'HEAD'
-    ]).catch(() => null)
-    return {
-      commitHash: (
-        await runTaskFolderGit(member.checkoutPath, ['rev-parse', '--short', hash.trim()])
-      ).trim(),
-      committedStagedOnly,
-      ...(branch &&
-      currentBranch === branch &&
-      snapshot?.repositories[0]?.branch === branch.trim() &&
-      currentHash === hash
-        ? { statusToken: snapshot.repositories[0].statusToken }
-        : {})
-    }
-  })
+  return runCompanionMutation(args.store, args.worktreeId, args.memberRootPath, (member) =>
+    onMember(member, true, async () => {
+      const committedStagedOnly = await prepareReviewedCommit(member, args)
+      await assertMemberIdentity(member)
+      const branch = await runTaskFolderGit(member.checkoutPath, [
+        'symbolic-ref',
+        '--quiet',
+        '--short',
+        'HEAD'
+      ]).catch(() => null)
+      await runTaskFolderGit(member.checkoutPath, ['commit', '-m', trimmedMessage])
+      const hash = await runTaskFolderGit(member.checkoutPath, ['rev-parse', 'HEAD'])
+      const snapshot = await collectMultiRepoWorkspaceStatus({
+        workspaceRoot: member.checkoutPath,
+        explicitMembers: [member],
+        discoverNested: false
+      }).catch(() => null)
+      const currentHash = await runTaskFolderGit(member.checkoutPath, ['rev-parse', 'HEAD']).catch(
+        () => null
+      )
+      const currentBranch = await runTaskFolderGit(member.checkoutPath, [
+        'symbolic-ref',
+        '--quiet',
+        '--short',
+        'HEAD'
+      ]).catch(() => null)
+      return {
+        commitHash: (
+          await runTaskFolderGit(member.checkoutPath, ['rev-parse', '--short', hash.trim()])
+        ).trim(),
+        committedStagedOnly,
+        ...(branch &&
+        currentBranch === branch &&
+        snapshot?.repositories[0]?.branch === branch.trim() &&
+        currentHash === hash
+          ? { statusToken: snapshot.repositories[0].statusToken }
+          : {})
+      }
+    })
+  )
 }
 
 export async function pushCompanionMember(args: {
@@ -102,18 +127,16 @@ export async function pushCompanionMember(args: {
   forceWithLease?: boolean | GitPushLease
   setUpstream?: boolean
 }): Promise<{ branch: string; remote: string; compareUrl: string | null }> {
-  const member = findCompanionGitMember(args.store, args.worktreeId, args.memberRootPath)
-  if (!member) {
-    throw new Error('Companion repository not found in this workspace')
-  }
-  return onMember(member, true, () =>
-    pushFoundCompanionMember(
-      member,
-      args.expectedStatus,
-      args.pushTarget,
-      args.forceWithLease,
-      args.setUpstream
-    )
+  return runCompanionMutation(args.store, args.worktreeId, args.memberRootPath, (member) =>
+    onMember(member, true, () => {
+      return pushFoundCompanionMember(
+        member,
+        args.expectedStatus,
+        args.pushTarget,
+        args.forceWithLease,
+        args.setUpstream
+      )
+    })
   )
 }
 
@@ -184,35 +207,8 @@ export async function getCompanionFileDiff(args: {
       )
     }
     const [stagedDiff, unstagedDiff] = await Promise.all([
-      runTaskFolderGit(member.checkoutPath, [
-        '-c',
-        'core.quotePath=false',
-        '-c',
-        'diff.mnemonicPrefix=false',
-        '-c',
-        'diff.noprefix=false',
-        'diff',
-        '--no-ext-diff',
-        '--no-textconv',
-        '--no-color',
-        '--cached',
-        '--',
-        ...stagedPaths
-      ]),
-      runTaskFolderGit(member.checkoutPath, [
-        '-c',
-        'core.quotePath=false',
-        '-c',
-        'diff.mnemonicPrefix=false',
-        '-c',
-        'diff.noprefix=false',
-        'diff',
-        '--no-ext-diff',
-        '--no-textconv',
-        '--no-color',
-        '--',
-        pathspec
-      ])
+      runTaskFolderGit(member.checkoutPath, [...DIFF_ARGS, '--cached', '--', ...stagedPaths]),
+      runTaskFolderGit(member.checkoutPath, [...DIFF_ARGS, '--', pathspec])
     ])
     const diff =
       stagedDiff.trim() && unstagedDiff.trim()
