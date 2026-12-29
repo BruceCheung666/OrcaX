@@ -57,6 +57,9 @@ export function applyDefaultTerminalTabs(
       pendingActivationSpawn: true,
       recordInteraction: false,
       ...(launchAgent ? { launchAgent } : {}),
+      ...(isStartupTab && startup.codexProviderId
+        ? { codexProviderId: startup.codexProviderId }
+        : {}),
       ...(opts?.activateCreatedTabs === false ? { activate: false } : {}),
       ...(pendingStartup ? { pendingStartup } : {})
     })

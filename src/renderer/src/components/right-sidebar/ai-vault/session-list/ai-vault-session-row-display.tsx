@@ -43,6 +43,7 @@ export function SessionMetadata({
 }) {
   const t = useTranslate()
   const modelLabel = detailsExpanded ? sessionModelLabel(session) : null
+  const providerName = session.codexProviderName ?? session.codexProviderId
   const origin = antigravitySessionOrigin(session.filePath)
   const agent = agentLabel(session.agent)
   const role =
@@ -83,6 +84,11 @@ export function SessionMetadata({
             <AgentIcon agent={session.agent} size={14} />
           </MetadataIcon>
           {liveState && liveState !== 'done' ? <AgentStateDot state={liveState} /> : null}
+          {providerName ? (
+            <span className="truncate" title={providerName}>
+              {providerName}
+            </span>
+          ) : null}
           {workspace ? <SessionWorkspace workspace={workspace} /> : null}
           {modelLabel ? (
             <span className="truncate" title={modelLabel}>

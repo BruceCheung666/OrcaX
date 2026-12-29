@@ -1,3 +1,5 @@
+import type { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import type { CodexProvidersSettings } from '#shared/agent-accounts/codex/codex-providers'
 import type { ApprovalCoordinator } from '../../../native-chat/agent-session-wire/observations/structured-agent-session-coordinator-approval-hold'
 import type { TargetAccount } from '../launch/structured-agent-account-route'
 import type { StructuredAgentLaunchSources } from '../launch/structured-agent-launch-composition'
@@ -46,11 +48,15 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   claimKeyId: string
   resolveWorkspacePath: (workspaceId: string) => Promise<string>
   createWorkspacePathResolver?: () => (workspaceId: string) => Promise<string | null>
-  resolveCodexCommand?: (options?: {
-    pathEnv?: string | null
-    homePath?: string
-    signal?: AbortSignal
-  }) => Promise<StructuredAgentCommand> | StructuredAgentCommand
+  codexProviderSettings?: () => CodexProvidersSettings
+  resolveCodexCommand?: (
+    options?: {
+      pathEnv?: string | null
+      homePath?: string
+      signal?: AbortSignal
+    },
+    agent?: 'codex' | typeof THIRD_PARTY_CODEX
+  ) => Promise<StructuredAgentCommand> | StructuredAgentCommand
   resolveClaudeCommand?: (options?: {
     pathEnv?: string | null
     homePath?: string

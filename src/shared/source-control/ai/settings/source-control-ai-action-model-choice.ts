@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
+import { codexTextEffortKey, codexTextModelKey } from '../generation/codex-provider-text-models'
 import { getCommitMessageAgentSpec } from '../generation/commit-message-agent-spec'
 import { isGlobalAiTextAction } from '../recipes/source-control-ai-actions'
 import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from '../generation/commit-message-host-key'
@@ -23,6 +25,8 @@ type ActionModelChoiceInput = {
   repo?: Pick<Repo, 'sourceControlAi'> | null
   actionId: AiTextOperation
   agentId: TuiAgent
+  codexProviderId?: string
+  codexProviderHostKey?: string
   change:
     | { field: 'model'; value: string | undefined }
     | { field: 'effort'; modelId: string; value: string | undefined }
@@ -39,7 +43,21 @@ function writeChoice(
 ): SourceControlAiModelChoice | undefined {
   const next = structuredClone(choice ?? {})
   const { agentId, change } = input
-  if (change.field === 'model') {
+  const provider = agentId === THIRD_PARTY_CODEX ? input.codexProviderId : undefined
+  if (agentId === THIRD_PARTY_CODEX && !provider) {
+    return choice
+  }
+  if (change.field === 'model' && provider) {
+    const host = input.codexProviderHostKey ?? LOCAL_COMMIT_MESSAGE_HOST_KEY
+    const models = { ...next.selectedModelByAgentByHost?.[host] }
+    const key = codexTextModelKey(provider)
+    if (change.value === undefined) {
+      delete models[key]
+    } else {
+      models[key] = change.value
+    }
+    next.selectedModelByAgentByHost = { ...next.selectedModelByAgentByHost, [host]: models }
+  } else if (change.field === 'model') {
     const value = change.value
     next.selectedModelByAgent = { ...next.selectedModelByAgent }
     const byHost = { ...next.selectedModelByAgentByHost }
@@ -68,10 +86,13 @@ function writeChoice(
   }
   if (change.field === 'effort') {
     next.selectedThinkingByModel = { ...next.selectedThinkingByModel }
+    const key = provider
+      ? codexTextEffortKey(provider, change.modelId, input.codexProviderHostKey)
+      : change.modelId
     if (change.value === undefined) {
-      delete next.selectedThinkingByModel[change.modelId]
+      delete next.selectedThinkingByModel[key]
     } else {
-      next.selectedThinkingByModel[change.modelId] = change.value
+      next.selectedThinkingByModel[key] = change.value
     }
   }
   if (next.selectedModelByAgent && !Object.keys(next.selectedModelByAgent).length) {

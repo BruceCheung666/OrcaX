@@ -1,3 +1,4 @@
+import { mobileHookRows } from './mobile-terminal-destination'
 import { resolvePaneAgentOwnerRecord } from '#shared/agent-status/identity/pane-agent-owner'
 import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
@@ -74,9 +75,10 @@ export function readMobileTerminalPaneEvidence(
 ): MobileTerminalPaneEvidence {
   const panePty = liveLeafPty ?? snapshotPty
   // Use one main hook lookup for both headless title ownership and status to prevent divergence.
-  const retained = host.getRetainedStatus(paneKey, panePty, tab, (key, handle) =>
-    host.getStatusRows(key, handle)
+  const candidate = host.getRetainedStatus(paneKey, panePty, tab, (key, handle) =>
+    mobileHookRows(host.getStatusRows(key, handle), tab)
   )
+  const retained = candidate?.payload.codexProviderId === tab.codexProviderId ? candidate : null
   const hookRow = selectRuntimeHookAgentRowForPane(getHookRowsForPane(paneKey))
   // Do not revive rejected persisted tab.ptyId; after restart it may name another pane and publish its title here.
   const trackerOnlyTitle = host.getTrackedTitle(liveLeafPtyId ?? snapshotPty?.ptyId ?? null)

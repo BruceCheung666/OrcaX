@@ -140,5 +140,5 @@ export function firstPaintChatTranscriptIdentity(
     sessionTabsKey(hostId, exec, worktreeId)
   )
   const active = tabs ? activeSessionTabOf(tabs) : null
-  return active ? storedTabChatTranscriptIdentity(hostId, worktreeId, active) : null
+  return active ? storedTabChatTranscriptIdentity(hostId, worktreeId, active, true, exec) : null
 }

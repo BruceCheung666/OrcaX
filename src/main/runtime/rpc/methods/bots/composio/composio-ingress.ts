@@ -35,6 +35,7 @@ export async function createComposioIngress(
     prompt:
       'Orca hands each Composio event to the automation of the bot it is for. This one only receives them; there is nothing to do.',
     agentId: bot.agent,
+    ...(bot.codexProviderId ? { codexProviderId: bot.codexProviderId } : {}),
     bot: { botId: bot.id, runsIn: 'new', resultsTo: 'none' },
     ...EVENT_ONLY_SCHEDULE,
     on: [{ id: '', source: 'webhook', event: 'call', rev: 0 }]

@@ -101,7 +101,7 @@ export function MobileAgentIcon({ agentId, size = 16 }: { agentId: string; size?
   if (agentId === 'claude' || agentId === 'claude-agent-teams') {
     return <ClaudeIcon size={size} />
   }
-  if (agentId === 'codex') {
+  if (agentId === 'codex' || agentId === 'codex-third-party') {
     return <OpenAIIcon size={size} />
   }
   if (agentId === 'pi') {

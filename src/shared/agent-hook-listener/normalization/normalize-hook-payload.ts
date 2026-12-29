@@ -67,6 +67,7 @@ export function normalizeHookPayload(
     bindingStatusByPaneKey?: ReadonlyMap<string, AgentHookEventPayload>
     /** Spool replay restates recorded evidence; it never advances turn identity. */
     isReplay?: boolean
+    bindCodex?: (event: AgentHookEventPayload) => AgentHookEventPayload | null
     admitOpenCodeTui?: (
       identity: Pick<
         AgentHookEventPayload,
@@ -169,6 +170,16 @@ export function normalizeHookPayload(
     process: agentProcess
   })
   const isSandboxed = reportedProcess !== undefined && agentProcess === undefined
+  const probe: AgentHookEventPayload = {
+    paneKey,
+    worktreeId,
+    connectionId: null,
+    providerSession: providerSession ?? undefined,
+    statusAdmissionSession,
+    agentPresence: agentProcess ? { agent: source, process: agentProcess } : undefined,
+    payload: { agentType: source, state: 'working', prompt: '' }
+  }
+  const candidate = source === 'codex' && options.bindCodex ? options.bindCodex(probe) : probe
   const claudeClear = createClaudeClearSessionContext({
     state,
     source,
@@ -181,6 +192,7 @@ export function normalizeHookPayload(
     isReplay: options.isReplay === true
   })
   if (
+    !candidate ||
     processAdmission.refused ||
     (isSandboxed &&
       isLateSandboxedHook(
@@ -189,14 +201,11 @@ export function normalizeHookPayload(
       )) ||
     isInheritedHookStatus(
       {
-        paneKey,
-        worktreeId,
-        connectionId: null,
-        providerSession: providerSession ?? undefined,
-        statusAdmissionSession,
+        ...candidate,
         ...claudeClear.markers,
-        agentPresence: reportedProcess ? { agent: source, process: reportedProcess } : undefined,
-        payload: { agentType: source, state: 'working', prompt: '' }
+        agentPresence: reportedProcess
+          ? { agent: candidate.payload.agentType ?? source, process: reportedProcess }
+          : undefined
       },
       admissionStatus,
       processAdmission.verdict

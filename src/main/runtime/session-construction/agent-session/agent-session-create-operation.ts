@@ -5,6 +5,7 @@ export type AgentSessionCreateReclaimIdentity = {
   worktreeId: string
   connectionId: string | null
   terminalHandle: string
+  codexProviderId?: string
 }
 
 export type AgentSessionCreateOperation = {

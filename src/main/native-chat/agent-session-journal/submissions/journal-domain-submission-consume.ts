@@ -1,3 +1,4 @@
+import { providerBoundPick } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { JournalReopenFloor } from '../queued-messages/queued-message-pause-marks'
 import { QUEUE_CARD_SENDER_KIND_SQL } from '../database/journal-submission-window-indexes'
 import type { SqliteRow } from '../../../sqlite/sqlite-statement'
@@ -62,6 +63,8 @@ export type JournalQueuePicks = {
   owner: string
   /** A room seat's saved agent while it differs: its cards without a pick go there. */
   saved?: string
+  codexProviderId?: string
+  boundOnly?: true
   owes?: boolean
 }
 
@@ -206,7 +209,14 @@ export function nextJournalDomainQueueCard(
       const picks = selection.picks
       const picked =
         card.targetSelection?.agent ?? (queuedForSavedAgent(card) ? picks?.saved : undefined)
-      const pick = picked !== undefined && picked !== picks?.owner ? picks : undefined
+      const pick =
+        picked !== undefined &&
+        picks &&
+        (!picks.boundOnly ||
+          (card.targetSelection && providerBoundPick(picks.owner, card.targetSelection))) &&
+        (picked !== picks.owner || card.targetSelection?.codexProviderId !== picks.codexProviderId)
+          ? picks
+          : undefined
       // A failed turn holds only its own agent's work, and a held card keeps every pick behind it.
       const pause = cardPauseDisposition(context, card, picks, pick, pastHeldCard, mail !== null)
       if (pause === 'needs-owed-work') {
@@ -220,7 +230,7 @@ export function nextJournalDomainQueueCard(
         if (pick.owes === undefined) {
           return { kind: 'needs-owed-work' }
         }
-        if (pick.owes) {
+        if (pick.owes || steer) {
           // Mail only inherits the chat's staged agent; nobody chose to put later messages behind it.
           pastWaitingPick ||= !mail
           continue

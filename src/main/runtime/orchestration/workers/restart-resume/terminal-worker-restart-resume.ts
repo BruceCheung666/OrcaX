@@ -156,14 +156,18 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
   releaseReplacedPane(
     paneKey: string,
     resumedSessionId: string | null,
-    owner?: PaneRestartOwner
+    owner?: PaneRestartOwner,
+    codexProviderId?: string
   ): void {
     for (const dispatchId of this.heldForPane(paneKey)?.ids ?? []) {
       const worker = this.held.get(dispatchId)
       if (!worker?.restart?.startPending || worker.restart.owner !== owner) {
         continue
       }
-      if (worker.claim.session.providerSession.id === resumedSessionId) {
+      if (
+        worker.claim.session.providerSession.id === resumedSessionId &&
+        worker.claim.session.codexProviderId === codexProviderId
+      ) {
         worker.restart.startPending = false
       } else {
         this.giveUp(dispatchId)
@@ -203,9 +207,11 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
     // Its pane runs its own conversation, bound or restored late: never a second copy, nor another's.
     const inPane = this.deps.paneConversation(
       authority?.paneKey ?? paneKey,
-      claim.session.providerSession.id
+      claim.session.providerSession.id,
+      claim.session.codexProviderId
     )
-    const own = inPane === 'own' || (bound && inPane === 'unknown')
+    const own =
+      inPane === 'own' || (bound && !claim.session.codexProviderId && inPane === 'unknown')
     // A repeat Resume while this one runs shares its answer.
     worker.answer =
       handle && live !== undefined && own
@@ -259,6 +265,11 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
         const inPlace = worker?.inPlace
         // Only the worker's own conversation in its own pane takes the Dispatch, not another agent there.
         if (!worker || !inPlace || worker.claim.session.providerSession.id !== sessionId) {
+          continue
+        }
+        const providerId = worker.claim.session.codexProviderId
+        const identity = this.deps.paneConversation(paneKey, sessionId, providerId)
+        if (identity === 'different-provider' || (providerId && identity !== 'own')) {
           continue
         }
         // A report can precede registration. Recheck the hook row at its current address.

@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import {
   admitLegacyAgentStatus,
   clearLegacyAgentStatuses,
@@ -188,7 +189,7 @@ export class LastStatusRestore {
           this.parts.connectionWatermarks.restore(entry.connectionId, entry.receivedAt)
         }
         // Seed child hierarchy now; provider reconciliation removes stale entries.
-        if (entry.payload.agentType === 'codex') {
+        if (isCodexAgent(entry.payload.agentType)) {
           seedCodexStateFromSnapshot(this.parts.state, resolvedPaneKey, entry.payload)
         } else if (entry.payload.agentType === 'claude') {
           seedClaudeLeadTurnFromPersistedStatus(this.parts.state, resolvedPaneKey, entry)

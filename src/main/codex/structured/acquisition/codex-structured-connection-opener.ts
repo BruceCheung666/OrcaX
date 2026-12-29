@@ -1,3 +1,6 @@
+import { CodexProviderError } from '#shared/agent-accounts/codex/codex-provider-errors'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import { thirdPartyCodexProcess } from '../launch/codex-third-party-process'
 import { openSharedCodexChat } from '../../app-server/shared-servers/codex-shared-server-key'
 import {
   codexUsesHostCredentials,
@@ -77,6 +80,7 @@ export function codexConnectionOpener(
   sessionId: string,
   launch: Pick<
     CodexStructuredLaunch,
+    | 'codexProviderId'
     | 'visuals'
     | 'linkedSkillsRoot'
     | 'codexVersion'
@@ -104,6 +108,10 @@ export function codexConnectionOpener(
           return open(...args)
         }
       : open
+  }
+  // The private environment belongs to this process alone, never a pooled or relayed server.
+  if (launch.codexProviderId !== undefined) {
+    return spawnCodexAppServerConnection
   }
   // One whose tool grants or ephemeral thread end with this app starts its own too, but first
   // reattaches the chat's kept agent, so no second one ever runs beside it.
@@ -279,6 +287,14 @@ export async function prepareCodexConnectionLaunch(
     }
     throw launchPreparationFailure(error)
   })
+  const { agent, codexProviderId, providerHandle } = acquireInput.identity
+  if (
+    (agent === THIRD_PARTY_CODEX) !== !!resolvedLaunch.codexProviderId ||
+    codexProviderId !== resolvedLaunch.codexProviderId ||
+    (providerHandle && providerHandle.codexProviderId !== resolvedLaunch.codexProviderId)
+  ) {
+    throw launchPreparationFailure(new CodexProviderError('unavailable'))
+  }
   if (
     acquireInput.accountFence &&
     !(await codexReplayAccountMatches(acquireInput.accountFence, resolvedLaunch))
@@ -307,6 +323,34 @@ export async function prepareCodexConnectionLaunch(
     await resolvedLaunch.checkNamed()
   }
   return withLaunchModel(resolvedLaunch, acquireInput.options)
+}
+
+export async function codexProcessLaunch(
+  launch: CodexStructuredLaunch,
+  deps: CodexStructuredSessionAdapterDeps
+) {
+  const { command, args, cwd, env, envToDelete, codexProviderId } = launch
+  if (!codexProviderId) {
+    return { command, args, cwd, ...(env ? { env } : {}), ...(envToDelete ? { envToDelete } : {}) }
+  }
+  const prepared = await thirdPartyCodexProcess(
+    deps.codexProviderSettings,
+    codexProviderId,
+    env ?? {},
+    cwd,
+    launch.model
+  ).catch((error: unknown) => {
+    throw launchPreparationFailure(error)
+  })
+  launch.model = prepared.model
+  launch.modelProvider = prepared.modelProvider
+  return {
+    command,
+    args: [...args.slice(0, -1), ...prepared.args, 'app-server'],
+    cwd,
+    env: prepared.env,
+    envToDelete: [...(envToDelete ?? []), ...prepared.envToDelete]
+  }
 }
 
 // Acquisition publishes ownership before thread open, so named launches need the handshake now.

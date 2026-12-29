@@ -10,6 +10,7 @@ import { runKeyedSerializedOperation } from '../../../../../../shared/concurrenc
 import { errorMessage } from '../../../../../../shared/errors/error-message'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { requireStructuredHost, runtimeBotChats } from '../../../../../bots/chats/bot-chat-session'
+import { assertBotRunDestination } from '../../../../../bots/bot-agent-destination'
 import type { BotRunFields } from '../../../../../bots/runs/bot-run-message-body'
 import { chatThatTookIt } from '../../../../../bots/runs/bot-automation-sessions'
 import { automationRunMemoryLabel } from '../../../../../bots/turns/bot-turn-source'
@@ -60,6 +61,7 @@ export type RunSendAgainDependencies = {
   host: Pick<StructuredAgentSessionHost, 'conversation'>
   /** Spends the run's one Send again in one durable write; false once it was ever spent. */
   claim: (runId: string, sessionId: string) => boolean
+  validateDestination?: (run: NotStarted['run']) => void
   send: (text: string, run: BotRunFields) => Promise<{ sessionId: string }>
 }
 
@@ -83,6 +85,7 @@ export function sendRunAgain(
     }
     // The durable claim is what makes it once, ever: the journal reads above can miss a copy that
     // moves from the queue to the transcript between them.
+    deps.validateDestination?.(found.run)
     if (!deps.claim(input.runId, input.sessionId)) {
       throw new InvalidArgumentError(RUN_ALREADY_SENT)
     }
@@ -109,9 +112,16 @@ export const BOT_RUN_SEND_AGAIN_METHOD = defineMethod({
       throw new InvalidArgumentError('bot_not_found')
     }
     const chats = runtimeBotChats(runtime)
+    const host = await requireStructuredHost(runtime)
     return sendRunAgain(
       {
-        host: await requireStructuredHost(runtime),
+        host,
+        validateDestination: ({ automation }) =>
+          assertBotRunDestination(
+            host.deps.store.requireWritableRecord(sessionId),
+            automation,
+            runtime.requireStore().getSettings()
+          ),
         claim: (id, chat) => runtime.getOrchestrationDb().botRunResends.claimBotRunResend(id, chat),
         send: async (text, run) => {
           try {

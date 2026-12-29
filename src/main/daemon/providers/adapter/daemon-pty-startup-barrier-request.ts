@@ -20,6 +20,9 @@ export function resolveDaemonPtyStartupBarrier(
   /** Resolves the Unix shell executable; the caller owns that filesystem probe. */
   resolveUnixShell: (preferredShell: string) => string
 ): DaemonPtyStartupBarrierRequest {
+  if (opts.launchAgent === 'codex-third-party') {
+    return { shellReadySupported: false, opts }
+  }
   const effectiveShellPath = !opts.command
     ? ''
     : process.platform !== 'win32'

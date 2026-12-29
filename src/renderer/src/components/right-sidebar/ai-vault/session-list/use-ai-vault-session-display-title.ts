@@ -44,7 +44,12 @@ export function useAiVaultSessionDisplayTitle(
     () =>
       owner
         ? null
-        : getSavedTerminalSessionName(session.executionHostId, session.agent, session.sessionId),
+        : getSavedTerminalSessionName(
+            session.executionHostId,
+            session.agent,
+            session.sessionId,
+            session.codexProviderId
+          ),
     () => null
   )
   const naming = useStructuredChatNaming(session.executionHostId, owner?.sessionId)

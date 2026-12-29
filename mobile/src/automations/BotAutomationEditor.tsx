@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { providerUnavailableMessage } from '../agents/mobile-codex-providers'
 // An agent's automation, edited as on the desktop: its name and prompt, the agent it runs as, When,
 // its events (changed by chatting with the agent), where it runs and where its results go.
 import { translate } from '../i18n/mobile-i18n'
@@ -5,15 +7,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import { Zap } from 'lucide-react-native'
 import type { AutomationOwnerPrecondition } from '../../../src/shared/automations/ownership/automation-owner-precondition'
-import {
-  hostAnswersThreads,
-  type AutomationEventSource
-} from '../../../src/shared/automation-event-triggers'
+import { hostAnswersThreads } from '../../../src/shared/automation-event-triggers'
 import {
   botEventsHaveThreads,
   missingBotResultsPlace
 } from '../../../src/shared/automations/bot-automation-target-edit'
-import type { BotAgent } from '../../../src/shared/bot-types'
 import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
 import { SheetHeader } from '../components/nav-bar/SheetHeader'
 import { FieldTextInput } from '../components/composer-input/FieldTextInput'
@@ -26,7 +24,7 @@ import { MobileBotAvatar } from '../bots/avatars/MobileBotAvatar'
 import { mobileBotAvatarSource } from '../bots/host-bot-row-facts'
 import type { PhoneBot } from '../bots/core/host-bots-operations'
 import { eventLabel } from '../bots/core/mobile-bot-sheet-copy'
-import { readBotAgentChoices } from '../bots/create/new-bot-host-reads'
+import { readNewBotAgentChoices, type NewBotAgentChoices } from '../bots/create/new-bot-host-reads'
 import type { MobileAutomation } from './automation-reply-schema'
 import { automationShowRead, automationUpdateWrite } from './automation-operations'
 import { automationErrorMessage } from './automation-error'
@@ -34,6 +32,7 @@ import { automationStylesSheet } from './automation-styles'
 import {
   botAutomationChanged,
   botAutomationDraft,
+  savedTriggers,
   botAutomationUpdates,
   type BotAutomationDraft
 } from './bot-automation-edit-draft'
@@ -41,23 +40,6 @@ import { BotAutomationTargetRows } from './BotAutomationTargetRows'
 import { BotAutomationWhenRows } from './BotAutomationWhenRows'
 import type { PresentAutomationSheet } from './AutomationSheets'
 import type { AutomationLeaveSlot } from './AutomationEditorNavigation'
-
-type Trigger = { id: string; source: AutomationEventSource; event?: string }
-
-function savedTriggers(automation: MobileAutomation): Trigger[] {
-  const on: unknown = automation.on
-  return Array.isArray(on)
-    ? on.filter(
-        (trigger): trigger is Trigger =>
-          typeof trigger === 'object' &&
-          trigger !== null &&
-          'source' in trigger &&
-          typeof trigger.source === 'string' &&
-          'id' in trigger &&
-          typeof trigger.id === 'string'
-      )
-    : []
-}
 
 export function BotAutomationEditor(props: {
   client: RpcClient | null
@@ -86,7 +68,9 @@ export function BotAutomationEditor(props: {
   const [draft, setDraft] = useState<BotAutomationDraft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [agents, setAgents] = useState<BotAgent[] | null>(null)
+  const [choices, setChoices] = useState<{ client: RpcClient; answer: NewBotAgentChoices } | null>(
+    null
+  )
   const [reload, setReload] = useState(0)
   // A save that lands after the editor closed must not move the page it left.
   const open = useRef(true)
@@ -97,6 +81,7 @@ export function BotAutomationEditor(props: {
     []
   )
   const { client, automationId, expectedOwner } = props
+  const answer = choices?.client === client ? choices.answer : null
 
   useEffect(() => {
     if (!client) {
@@ -120,7 +105,7 @@ export function BotAutomationEditor(props: {
           setError(automationErrorMessage(failure, translate))
         }
       })
-    void readBotAgentChoices(client).then((choices) => active && setAgents(choices))
+    void readNewBotAgentChoices(client).then((answer) => active && setChoices({ client, answer }))
     return () => {
       active = false
     }
@@ -175,6 +160,14 @@ export function BotAutomationEditor(props: {
       setError(t('automations.botTarget.promptMissing', 'Enter what it should do.'))
       return
     }
+    const setup = draft.target?.runsIn === 'new' ? (draft.target.agentSetup ?? bot) : null
+    if (
+      setup?.agent === THIRD_PARTY_CODEX &&
+      !answer?.codexProviderChoices?.providers.some((row) => row.id === setup.codexProviderId)
+    ) {
+      setError(providerUnavailableMessage())
+      return
+    }
     const missing = draft.target ? missingBotResultsPlace(draft.target) : null
     if (missing) {
       setError(
@@ -194,7 +187,10 @@ export function BotAutomationEditor(props: {
           client,
           {
             id: saved.id,
-            updates: botAutomationUpdates(saved, draft, Date.now()),
+            updates: {
+              ...botAutomationUpdates(saved, draft, Date.now()),
+              ...(setup?.codexProviderId && { codexProviderId: setup.codexProviderId })
+            },
             ...(expectedOwner ? { expectedOwner } : {})
           },
           { failWhenDisconnected: true }
@@ -394,7 +390,8 @@ export function BotAutomationEditor(props: {
             target={target}
             bot={bot}
             botRow={botRow}
-            agents={agents}
+            agents={answer?.agents ?? null}
+            providers={answer?.codexProviderChoices}
             threadReplies={props.threadReplies || hostAnswersThreads(events)}
             hasEventThread={botEventsHaveThreads(draft.eventsOnly, events)}
             present={props.present}

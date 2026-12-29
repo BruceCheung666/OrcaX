@@ -88,7 +88,7 @@ export function useAiVaultSessionLaunchActions({
 
   const copyResumeCommand = useCallback(
     async (session: AiVaultSession, worktreeId?: string | null): Promise<void> => {
-      if (session.structuredSession) {
+      if (session.structuredSession || session.agent === 'codex-third-party') {
         return
       }
       const isCurrent = beginAsyncClipboardCopy()
@@ -146,6 +146,7 @@ export function useAiVaultSessionLaunchActions({
       const key = JSON.stringify([
         session.executionHostId,
         session.agent,
+        session.codexProviderId,
         session.id,
         targetId.worktreeId
       ])
@@ -272,7 +273,7 @@ export function useAiVaultSessionLaunchActions({
       const target = { session, targetWorktreeId: targetId.worktreeId, targetWorkspacePath }
       const attempt = {}
       continuationAttempt.current = attempt
-      if (!isHostPreparedAiVaultHandoff(session)) {
+      if (session.agent !== 'codex-third-party' && !isHostPreparedAiVaultHandoff(session)) {
         setContinuation({ request: prepareAiVaultSessionContinuation(target) })
         return
       }

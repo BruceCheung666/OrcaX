@@ -13,16 +13,19 @@ const BotToolsFile = lazyZodSchema(() =>
   z.looseObject({ servers: z.array(z.record(z.string(), z.unknown())) })
 )
 
-export type BotToolsSnapshot = {
+type BotToolsFileContents = {
   text: string | null
   file: z.infer<typeof BotToolsFile>
   servers: BotToolServer[]
+}
+
+export type BotToolsSnapshot = BotToolsFileContents & {
   version: string
   /** Each credential the servers name, by id, as `version` counts it (`botToolCredentialFingerprints`). */
   credentials: ReadonlyMap<string, unknown>
 }
 
-export async function readRawBotToolsSnapshot(folder: string): Promise<BotToolsSnapshot> {
+async function readBotToolsFile(folder: string): Promise<BotToolsFileContents> {
   let text: string | null
   try {
     text = await readFile(botToolsPath(folder), 'utf8')
@@ -51,12 +54,22 @@ export async function readRawBotToolsSnapshot(folder: string): Promise<BotToolsS
     throw new Error('The bot tools file is invalid. Repair it before editing tools.')
   }
   const servers = parsed.data.servers.map((server) => BotToolServerSchema.parse(server))
+  return { text, file: parsed.data, servers }
+}
+
+/** Read only the definitions and their extra keys, without consulting the credential store. */
+export async function readBotToolEntries(folder: string): Promise<BotToolEntry[]> {
+  return botToolEntries(await readBotToolsFile(folder))
+}
+
+export async function readRawBotToolsSnapshot(folder: string): Promise<BotToolsSnapshot> {
+  const { text, file, servers } = await readBotToolsFile(folder)
   // Of the store as read now, opened only when asked: a switch or a list never needs them.
   const credentials = botToolCredentialFingerprints(folder, credentialsOf(servers))
   let version: string | undefined
   return {
     text,
-    file: parsed.data,
+    file,
     servers,
     // A header-only edit keeps the file and its credential id, so the saved values count too.
     get version() {
@@ -80,7 +93,7 @@ export const credentialsOf = (servers: readonly BotToolServer[]): Set<string> =>
   )
 
 /** Each server with its extra keys; `file.servers` and `servers` list the same entries in order. */
-export const botToolEntries = (snapshot: BotToolsSnapshot): BotToolEntry[] =>
+export const botToolEntries = (snapshot: BotToolsFileContents): BotToolEntry[] =>
   snapshot.servers.map((server, i) => ({
     server,
     extras: botToolEntryExtras(snapshot.file.servers[i])

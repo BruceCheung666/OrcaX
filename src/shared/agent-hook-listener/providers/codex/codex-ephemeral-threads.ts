@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
 import type { AgentHookEventPayload } from '../../listener-event'
 import type { HookListenerState } from '../../listener-state'
 import { readString } from '../../tool-input-preview'
@@ -73,6 +74,6 @@ export function rowHoldsOtherCodexThread(
   row: Pick<AgentHookEventPayload, 'payload' | 'providerSession'> | undefined,
   sessionId: string
 ): boolean {
-  const thread = row?.payload.agentType === 'codex' ? row.providerSession : undefined
+  const thread = row && isCodexAgent(row.payload.agentType) ? row.providerSession : undefined
   return Boolean(thread?.transcriptPath && thread.id !== sessionId)
 }

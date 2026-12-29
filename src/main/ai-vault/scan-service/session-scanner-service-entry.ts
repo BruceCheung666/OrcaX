@@ -2,7 +2,7 @@ import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault
 import { setActiveSink } from '../../observability/tracer'
 import { stripInternalCompileCacheEnv } from '../../../shared/runtime/internal-compile-cache-env'
 import { requestSessionSearchRoots } from './session-scanner-service-root-request'
-import { isAiVaultTitleAgent } from '../../../shared/ai-vault/contracts/ai-vault-session-title'
+import { aiVaultSessionTitleKey } from '../../../shared/ai-vault/contracts/ai-vault-session-title'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { runScanReportingProgress } from './session-scanner-service-partial-stream'
 import { readAiVaultFirstUserPrompt } from '../prompts/session-first-user-prompt-read'
@@ -19,13 +19,13 @@ import {
 import {
   AI_VAULT_SERVICE_PROTOCOL_VERSION,
   aiVaultServiceLane,
-  cacheServiceTitle,
   isAiVaultServiceRequest,
   type AiVaultServiceChildMessage,
   type AiVaultServiceParentMessage,
   type AiVaultServiceRequest,
   type AiVaultServiceResultValue
 } from './session-scanner-service-protocol'
+import { cacheListedSessionTitles, cacheServiceTitle } from './session-scanner-service-title-cache'
 import {
   readAiVaultSessionTitlesFromFiles,
   type CachedAiVaultSessionTitle
@@ -88,10 +88,6 @@ function send(message: AiVaultServiceChildMessage): void {
   process.send?.(message)
 }
 
-function titleKey(request: { agent: string; sessionId: string }): string {
-  return `${request.agent}\0${request.sessionId}`
-}
-
 // Pages go out inside the request, so a cancel still aborts them and invalidations wait until they finish.
 async function executeRequest(request: AiVaultServiceRequest): Promise<void> {
   const controller = new AbortController()
@@ -128,16 +124,7 @@ function cacheSessionTitles(sessions: readonly AiVaultSession[], generation: num
   if (generation !== titleIndexGeneration) {
     return
   }
-  for (const session of sessions) {
-    if (isAiVaultTitleAgent(session.agent) && session.title.trim()) {
-      cacheServiceTitle(titleIndex, {
-        agent: session.agent,
-        sessionId: session.sessionId,
-        title: session.title.trim(),
-        ...(session.titleKind ? { kind: session.titleKind } : { transcriptPath: session.filePath })
-      })
-    }
-  }
+  cacheListedSessionTitles(titleIndex, sessions)
 }
 
 async function computeRequest(
@@ -157,7 +144,7 @@ async function computeRequest(
       value: await readAiVaultSessionTitlesFromFiles(requests, {
         signal,
         cache: {
-          get: (entry) => titleIndex.get(titleKey(entry)) ?? null,
+          get: (entry) => titleIndex.get(aiVaultSessionTitleKey(entry)) ?? null,
           set: (title) => cacheServiceTitle(titleIndex, title)
         }
       })

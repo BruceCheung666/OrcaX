@@ -1,3 +1,4 @@
+import { codexProviderRecordingMatches } from '#shared/agent-launch/startup/codex-provider-destination'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import {
   getConnectionIdForWorktreeCopy,
@@ -105,22 +106,28 @@ export function launchSleepingAgentSession(
   const state = useAppStore.getState()
   const launchConfig = record.launchConfig
   const { resumeTarget, launchCwd } = getResumeLaunchContext(state, record.worktreeId)
-  const startupPlan = buildAgentResumeStartupPlan({
-    agent: record.agent,
-    providerSession: record.providerSession,
-    cmdOverrides: state.settings?.agentCmdOverrides ?? {},
-    ...resolveResumeLaunchRecipe(
-      launchConfig,
+  const startupPlan =
+    codexProviderRecordingMatches(
       record.agent,
-      record.providerSession,
-      // Why null: this client's proxy and CA paths are wrong on a paired server.
-      clientRunsWorkspace(state, record.worktreeId) ? state.settings : null
-    ),
-    platform: resumeTarget.platform,
-    agentHostPlatform: resumeTarget.agentHostPlatform,
-    shell: resumeTarget.shell,
-    launchCwd
-  })
+      record.codexProviderId,
+      launchConfig?.codexProviderId
+    ) &&
+    buildAgentResumeStartupPlan({
+      agent: record.agent,
+      providerSession: record.providerSession,
+      cmdOverrides: state.settings?.agentCmdOverrides ?? {},
+      ...resolveResumeLaunchRecipe(
+        launchConfig,
+        record.agent,
+        record.providerSession,
+        // Why null: this client's proxy and CA paths are wrong on a paired server.
+        clientRunsWorkspace(state, record.worktreeId) ? state.settings : null
+      ),
+      platform: resumeTarget.platform,
+      agentHostPlatform: resumeTarget.agentHostPlatform,
+      shell: resumeTarget.shell,
+      launchCwd
+    })
   if (!startupPlan) {
     toast.error(
       translate(
@@ -134,6 +141,7 @@ export function launchSleepingAgentSession(
   const expectedStatus = state.agentStatusByPaneKey.get(record.paneKey)
   const tab = state.createTab(record.worktreeId, undefined, undefined, {
     launchAgent: record.agent,
+    ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {}),
     pendingStartup: {
       command: startupPlan.launchCommand,
       ...(startupPlan.env ? { env: startupPlan.env } : {}),
@@ -154,6 +162,7 @@ export function launchSleepingAgentSession(
           : {})
       },
       launchAgent: record.agent,
+      ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {}),
       ...(launchConfig ? { agentArgsOverride: startupPlan.launchConfig.agentArgs } : {}),
       ...(startupPlan.startupCommandDelivery
         ? { startupCommandDelivery: startupPlan.startupCommandDelivery }
@@ -168,6 +177,7 @@ export function launchSleepingAgentSession(
     automaticResumeClaim: {
       worktreeId: record.worktreeId,
       launchAgent: record.agent,
+      ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {}),
       providerSession: record.providerSession,
       recordPaneKey: record.paneKey
     },

@@ -1,3 +1,4 @@
+import { assertMobileDestination } from '../agents/mobile-codex-providers'
 import type { AiVaultSession } from '../../../src/shared/ai-vault/contracts/ai-vault-types'
 import type { AiVaultSessionHandoffPrompts } from '../../../src/shared/ai-vault/contracts/ai-vault-session-handoff'
 import { AI_VAULT_SESSION_HANDOFF_TIMEOUT_MS } from '../../../src/shared/ai-vault/contracts/ai-vault-session-handoff'
@@ -36,13 +37,16 @@ export type MobileHistoryHandoff = {
 export async function prepareMobileHistoryHandoff(args: {
   client: RpcClient
   session: AiVaultSession
+  hostCapabilities?: readonly string[]
   worktreeId: string
 }): Promise<MobileHistoryHandoff | null> {
   const { session } = args
+  assertMobileDestination(session.agent, session.codexProviderId, args.hostCapabilities)
   const reply = await aiVaultSessionHandoffPromptRead.request(
     args.client,
     {
       agent: session.agent,
+      ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
       filePath: session.filePath,
       ...(session.sessionId ? { sessionId: session.sessionId } : {}),
       title: session.title,
@@ -75,6 +79,7 @@ export async function launchMobileHistoryHandoff(args: {
     hostCapabilities: args.hostCapabilities,
     worktreeId,
     agent: args.option.agent,
+    codexProviderId: args.option.codexProviderId,
     surface: args.option.chatOnly ? 'chat' : undefined,
     nativeChatDefault: args.option.nativeChatDefault,
     prompt: { text, delivery: 'submit' },

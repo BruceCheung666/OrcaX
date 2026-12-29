@@ -9,15 +9,19 @@ import { useAppStore } from '@/store'
 export function useConfirmBotHomeAgentSwitch(): (
   botName: string,
   agent: string,
-  modelLabel?: string
+  modelLabel?: string,
+  codexProviderId?: string,
+  previousProviderId?: string
 ) => Promise<boolean> {
   const confirm = useConfirmationDialog()
   return useCallback(
-    async (botName, agent, modelLabel) => {
+    async (botName, agent, modelLabel, codexProviderId, previousProviderId) => {
       if (useAppStore.getState().settings?.skipBotAgentSwitchConfirm) {
         return true
       }
-      const label = structuredAgentLabel(agent)
+      const label = codexProviderId
+        ? `${structuredAgentLabel(agent)} · ${codexProviderId}`
+        : structuredAgentLabel(agent)
       let dontAskAgain = false
       const confirmed = await confirm({
         title: modelLabel
@@ -30,11 +34,18 @@ export function useConfirmBotHomeAgentSwitch(): (
               name: botName,
               agent: label
             }),
-        description: translate(
-          'bots.homeAgentSwitch.body',
-          "Home Chat, new chats, and automations will use {{agent}}. Groups switch too. Other chats won't change.",
-          { agent: label }
-        ),
+        description:
+          codexProviderId || previousProviderId
+            ? translate(
+                'bots.homeAgentSwitch.providerBody',
+                'This chat and new chats will use {{agent}}. Other chats and existing automations keep their saved providers.',
+                { agent: label }
+              )
+            : translate(
+                'bots.homeAgentSwitch.body',
+                "Home Chat, new chats, and automations will use {{agent}}. Groups switch too. Other chats won't change.",
+                { agent: label }
+              ),
         confirmLabel: translate('bots.homeAgentSwitch.action', 'Switch to {{agent}}', {
           agent: label
         }),

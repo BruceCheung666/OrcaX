@@ -39,6 +39,7 @@ export function projectAgentConversationList(
         orcaSessionId: row.orcaSessionId ?? null,
         kind,
         agent: row.agentType,
+        ...(row.codexProviderId ? { codexProviderId: row.codexProviderId } : {}),
         state: row.state,
         ...(row.mainAgent ? { mainAgentState: row.mainAgent.state } : {}),
         ...(row.workingMode ? { workingMode: row.workingMode } : {}),
@@ -116,6 +117,7 @@ export async function agentConversationPlaces(
             ? (runtime.getTerminalPtyIdForHandle(status.terminalHandle) ?? undefined)
             : undefined,
           agentType: status.agentType ?? null,
+          codexProviderId: status.codexProviderId,
           providerSessionId: status.providerSession?.id
         },
         orchestration,
@@ -127,6 +129,7 @@ export async function agentConversationPlaces(
       orcaSessionId,
       kind: resolved.kind,
       agent: status.agentType ?? null,
+      ...(status.codexProviderId ? { codexProviderId: status.codexProviderId } : {}),
       state: status.state,
       ...(status.mainAgent ? { mainAgentState: status.mainAgent.state } : {}),
       ...(status.workingMode ? { workingMode: status.workingMode } : {}),

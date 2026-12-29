@@ -37,6 +37,12 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
       homepageUrl: 'https://github.com/openai/codex'
     },
     {
+      id: 'codex-third-party',
+      label: translate('agents.thirdPartyCodex', 'Third-party Codex'),
+      cmd: 'codex',
+      homepageUrl: 'https://github.com/openai/codex'
+    },
+    {
       id: 'grok',
       label: translate('auto.lib.agent.catalog.0baad2d5d2', 'Grok'),
       cmd: 'grok',

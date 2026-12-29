@@ -39,6 +39,7 @@ export async function createWorktreeWithStartupAgent(
       runtime,
       intent: {
         agent: launch.agent,
+        ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
         target: { kind: 'create-worktree', create: args },
         ...(launch.prompt ? { prompt: launch.prompt } : {}),
         ...(args.startupLaunchSource ? { launchSource: args.startupLaunchSource } : {})
@@ -90,7 +91,9 @@ async function resolveStartupAgentLaunch(
       agent: args.startupAgent,
       prompt: args.startupPrompt?.trim()
         ? { text: args.startupPrompt, delivery: 'submit' }
-        : undefined,
+        : args.startupAgent === 'codex-third-party' && args.startupDraft?.trim()
+          ? { text: args.startupDraft, delivery: 'draft' }
+          : undefined,
       connectionId
     }
   }

@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { BotLinkOpenTargetSchema } from '../../bots/links/bot-link-open-target'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -153,6 +154,7 @@ export const CreateTerminalTab = lazyZodSchema(() =>
     env: z.record(z.string(), z.string()).optional(),
     envToDelete: z.array(z.string().min(1).max(256)).max(32).optional(),
     startupCommandDelivery: z.enum(['fast', 'shell-ready']).optional(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     launchConfig: sleepingAgentLaunchConfigSchema,
     launchToken: z.string().min(1).max(128).optional(),
     // Record the resumed conversation before hook reports; drop malformed hints, never the create (#10923).
@@ -199,6 +201,7 @@ export const CreateTerminalTab = lazyZodSchema(() =>
         'envToDelete',
         'cwd',
         'launchConfig',
+        'codexProviderId',
         'launchToken',
         'resumeProviderSession',
         'launchAgent',

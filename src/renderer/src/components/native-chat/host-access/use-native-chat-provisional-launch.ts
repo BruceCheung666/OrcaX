@@ -30,6 +30,7 @@ export type StructuredAgentSessionLaunchView = {
   kind: 'new' | 'resume'
   /** Agent this launch view was created for. */
   agent?: string
+  codexProviderId?: string
   /** The encoded selection the launch seeded, shown until the host names the model. */
   seedOptions?: Readonly<Record<string, string>>
   explicitOptions?: Readonly<Record<string, string>>
@@ -41,39 +42,42 @@ export type StructuredAgentSessionLaunchView = {
   seedPending?: true
 }
 
+function createLaunchSelectionOwner(sessionId: string) {
+  type Snapshot = StructuredLaunchSelection &
+    Pick<StructuredAgentSessionLaunchView, 'publishedPick'>
+  let snapshot: Snapshot | null = getStructuredAgentSessionLaunchSelection(sessionId)
+  const read = () => {
+    const current = getStructuredAgentSessionLaunchSelection(sessionId)
+    if (current) {
+      snapshot = current
+    } else if (snapshot && !snapshot.seedPending) {
+      snapshot = {
+        ...(snapshot.agent ? { agent: snapshot.agent } : {}),
+        ...(snapshot.codexProviderId ? { codexProviderId: snapshot.codexProviderId } : {}),
+        seed: snapshot.seed,
+        ...(snapshot.explicit?.model ? { publishedPick: snapshot.explicit } : {}),
+        seedPending: true
+      }
+    }
+    return snapshot
+  }
+  return {
+    read,
+    subscribe: (notify: () => void) =>
+      subscribeStructuredAgentLaunchStatus(() => {
+        // Capture accepted picks even if retirement precedes React rendering.
+        read()
+        notify()
+      })
+  }
+}
+
 function useLaunchView(
   sessionId: string,
   worktreeId: string | null | undefined,
   launching: boolean
 ): StructuredAgentSessionLaunchView | undefined {
-  const owner = useMemo(() => {
-    type Snapshot = StructuredLaunchSelection &
-      Pick<StructuredAgentSessionLaunchView, 'publishedPick'>
-    let snapshot: Snapshot | null = getStructuredAgentSessionLaunchSelection(sessionId)
-    const read = () => {
-      const current = getStructuredAgentSessionLaunchSelection(sessionId)
-      if (current) {
-        snapshot = current
-      } else if (snapshot && !snapshot.seedPending) {
-        snapshot = {
-          ...(snapshot.agent ? { agent: snapshot.agent } : {}),
-          seed: snapshot.seed,
-          ...(snapshot.explicit?.model ? { publishedPick: snapshot.explicit } : {}),
-          seedPending: true
-        }
-      }
-      return snapshot
-    }
-    return {
-      read,
-      subscribe: (notify: () => void) =>
-        subscribeStructuredAgentLaunchStatus(() => {
-          // Capture accepted picks even if retirement precedes React rendering.
-          read()
-          notify()
-        })
-    }
-  }, [sessionId])
+  const owner = useMemo(() => createLaunchSelectionOwner(sessionId), [sessionId])
   const selection = useSyncExternalStore(owner.subscribe, owner.read, () => null)
   const [intent, setIntent] = useState<{
     sessionId: string
@@ -99,6 +103,7 @@ function useLaunchView(
         ? {
             kind: intent.kind,
             ...(selection?.agent ? { agent: selection.agent } : {}),
+            ...(selection?.codexProviderId ? { codexProviderId: selection.codexProviderId } : {}),
             ...(selection?.seed ? { seedOptions: selection.seed } : {}),
             ...(seedPending ? { seedPending: true as const } : {}),
             ...(selection?.explicit ? { explicitOptions: selection.explicit } : {}),

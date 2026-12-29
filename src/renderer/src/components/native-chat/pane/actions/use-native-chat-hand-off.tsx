@@ -39,7 +39,7 @@ export function useNativeChatHandOff({
 }: {
   pane: Pick<
     NativeChatStructuredViewProps,
-    'tabId' | 'groupId' | 'sessionId' | 'target' | 'agent' | 'isVisible'
+    'tabId' | 'groupId' | 'sessionId' | 'target' | 'agent' | 'codexProviderId' | 'isVisible'
   >
   directory: NativeChatFileLinkContext | null
   messages: readonly NativeChatMessage[]
@@ -50,6 +50,7 @@ export function useNativeChatHandOff({
     executionHostIdForStructuredTarget(pane.target),
     pane.sessionId,
     pane.agent,
+    pane.codexProviderId,
     pane.isVisible,
     epoch,
     directory
@@ -136,6 +137,7 @@ export function useNativeChatHandOff({
     const source = {
       sourceKind: 'chat' as const,
       sourceAgent: pane.agent,
+      ...(pane.codexProviderId ? { codexProviderId: pane.codexProviderId } : {}),
       sourceTitle:
         structuredChatDisplayName(
           chatTab?.customLabel,
@@ -181,6 +183,7 @@ export function useNativeChatHandOff({
     focusComposer,
     directory,
     pane.agent,
+    pane.codexProviderId,
     pane.groupId,
     pane.sessionId,
     pane.target,

@@ -1,5 +1,7 @@
-import { MAX_PANE_KEY_LEN } from '#shared/agent-hook-listener/listener-limits'
+import { trackEmptyPaneKeyHook } from './empty-pane-key-telemetry'
 import type { AgentHookAttributionDiagnostics } from '#shared/agent-hook-listener/state/agent-hook-attribution-diagnostics'
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
+import { MAX_PANE_KEY_LEN } from '#shared/agent-hook-listener/listener-limits'
 import type { AgentStatusObservationSequencer } from '#shared/agent-status/contracts/agent-status-observation'
 import { sameAgentStatusTerminalOwner } from '#shared/agent-status/identity/agent-status-terminal-owner'
 import { parseLegacyNumericPaneKey, parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
@@ -28,7 +30,6 @@ import type { TerminalEvidenceRefresh } from '../rows/terminal-evidence-refresh'
 import type { TerminalHandlePanes } from '../rows/terminal-handle-panes'
 import type { InterruptInference } from '../turns/interrupt-inference'
 import type { AgentStatusApplier } from './agent-status-applier'
-import { trackEmptyPaneKeyHook } from './empty-pane-key-telemetry'
 import type { ProgramPaneClaims } from './program-pane-claims'
 import {
   claudeChildWorkHoldsRow,
@@ -65,7 +66,7 @@ export class TerminalStatusIngest {
       programStatus: Pick<PaneProgramStatus, 'facets' | 'deferRecheck' | 'cancelRecheck'>
       interrupts: Pick<InterruptInference, 'settleClaudePromptBlocked'>
       refresh: Pick<TerminalEvidenceRefresh, 'refresh'>
-      applier: Pick<AgentStatusApplier, 'apply'>
+      applier: Pick<AgentStatusApplier, 'apply' | 'bindCodexProvider'>
       removal: Pick<StatusRowRemoval, 'drop'>
       commits: Pick<StatusRowCommits, 'commit'>
       publisher: Pick<StatusPublisher, 'publish'>
@@ -81,6 +82,9 @@ export class TerminalStatusIngest {
       return
     }
     const report = this.settleOnRow(address, event, admission.hearsProgram)
+    if (!report) {
+      return
+    }
     const { paneKey, payload, previous, mutationBefore } = report
     const now = Date.now()
     // Record ordering before removal, which also marks a program turn boundary.
@@ -203,14 +207,29 @@ export class TerminalStatusIngest {
     address: PaneAddress,
     event: TerminalStatusEvent,
     hearsProgram: boolean
-  ): TerminalReport {
+  ): TerminalReport | undefined {
     const terminalHandle = event.terminalHandle?.trim() || undefined
     const moved = terminalHandle && this.moveRowOfHandle(terminalHandle, address, event.ptyId)
     const paneKey = moved ? this.parts.aliases.resolve(address.paneKey) : address.paneKey
+    const bound = this.parts.applier.bindCodexProvider(
+      { paneKey, connectionId: address.connectionId, payload: event.payload },
+      event.origin ?? 'osc'
+    )
+    if (!bound) {
+      return undefined
+    }
+    if (bound.payload !== event.payload) {
+      event = { ...event, payload: bound.payload }
+    }
     const recorded = this.parts.rows.get(paneKey)
+    const changedProvider =
+      isCodexAgent(event.payload.agentType) &&
+      isCodexAgent(recorded?.payload.agentType) &&
+      recorded?.payload.codexProviderId !== event.payload.codexProviderId
     const replacesEndedAgent =
-      speaksForRunningProgram(event) &&
-      this.parts.programClaims.takesOverEndedRow(paneKey, hearsProgram)
+      changedProvider ||
+      (speaksForRunningProgram(event) &&
+        this.parts.programClaims.takesOverEndedRow(paneKey, hearsProgram))
     const previous = replacesEndedAgent ? undefined : recorded
     return {
       ...address,

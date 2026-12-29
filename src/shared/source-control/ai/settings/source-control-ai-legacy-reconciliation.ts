@@ -33,7 +33,10 @@ function legacyCoreChanges(
 ): LegacyCoreChanges {
   return {
     enabled: legacy.enabled !== projected.enabled,
-    agentId: legacy.agentId !== projected.agentId,
+    agentId:
+      legacy.agentId !== projected.agentId ||
+      legacy.codexProviderId !== projected.codexProviderId ||
+      legacy.codexProviderHostKey !== projected.codexProviderHostKey,
     customPrompt: legacy.customPrompt !== projected.customPrompt,
     customAgentCommand: legacy.customAgentCommand !== projected.customAgentCommand
   }
@@ -103,6 +106,8 @@ export function mergeLegacyCommitMessageAiIntoSourceControlAi(
         ...base,
         enabled: legacy.enabled,
         agentId: legacy.agentId,
+        codexProviderId: legacy.codexProviderId,
+        codexProviderHostKey: legacy.codexProviderHostKey,
         selectedModelByAgent: { ...legacy.selectedModelByAgent },
         selectedModelByAgentByHost: copyRecord(legacy.selectedModelByAgentByHost) ?? {},
         discoveredModelsByAgent: copyRecord(legacy.discoveredModelsByAgent) ?? {},
@@ -176,7 +181,13 @@ export function mergeLegacyCommitMessageAiIntoSourceControlAi(
       ...(shouldMergeCore
         ? {
             ...(changes.enabled ? { enabled: legacy.enabled } : {}),
-            ...(changes.agentId ? { agentId: legacy.agentId } : {}),
+            ...(changes.agentId
+              ? {
+                  agentId: legacy.agentId,
+                  codexProviderId: legacy.codexProviderId,
+                  codexProviderHostKey: legacy.codexProviderHostKey
+                }
+              : {}),
             ...(changes.customAgentCommand
               ? { customAgentCommand: legacy.customAgentCommand }
               : {}),
@@ -192,7 +203,11 @@ export function mergeLegacyCommitMessageAiIntoSourceControlAi(
               ...base.actions,
               commitMessage: {
                 ...(changes.agentId
-                  ? applyLegacyAgentToActionRecipe(base.actions?.commitMessage, legacy.agentId)
+                  ? applyLegacyAgentToActionRecipe(
+                      base.actions?.commitMessage,
+                      legacy.agentId,
+                      legacy
+                    )
                   : base.actions?.commitMessage),
                 ...(changes.customPrompt
                   ? { commandInputTemplate: legacyActionRecipe.commandInputTemplate }
@@ -200,7 +215,7 @@ export function mergeLegacyCommitMessageAiIntoSourceControlAi(
               },
               branchName: {
                 ...(shouldMergeBranchAgent
-                  ? applyLegacyAgentToActionRecipe(base.actions?.branchName, legacy.agentId)
+                  ? applyLegacyAgentToActionRecipe(base.actions?.branchName, legacy.agentId, legacy)
                   : base.actions?.branchName),
                 ...(shouldMergeBranchPrompt
                   ? {

@@ -8,16 +8,18 @@ import type { LaunchedAgentReadinessRuntime } from '../../../terminal/wait/launc
 import { startUnrefTimeout } from '#shared/timers/unref-timeout'
 import { paneConversation, paneLiveSessions } from './pane-runs-conversation'
 import { sendRestartContinuePrompt } from './restart-continue-prompt'
+import type { WorkerProviderRuntime } from '../launch/worker-codex-provider'
 import type { TerminalWorkerRestartResumeDeps } from './terminal-worker-restart-resume'
 
-type ReopenedWorkerRuntime = Pick<
-  OrcaRuntimeService,
-  | 'getOrchestrationDispatchAuthority'
-  | 'getTerminalPaneKey'
-  | 'getTerminalProcessIncarnation'
-  | 'getTerminalHandleForPaneKey'
-  | 'getExistingOrchestrationDb'
-> &
+type ReopenedWorkerRuntime = WorkerProviderRuntime &
+  Pick<
+    OrcaRuntimeService,
+    | 'getOrchestrationDispatchAuthority'
+    | 'getTerminalPaneKey'
+    | 'getTerminalProcessIncarnation'
+    | 'getTerminalHandleForPaneKey'
+    | 'getExistingOrchestrationDb'
+  > &
   Pick<LaunchedAgentReadinessRuntime, 'parts'> & {
     parts: {
       agents: Pick<PaneAgentsPart, 'getAgentStatusRowsForPane'>
@@ -50,7 +52,7 @@ export function reopenedWorkerTerminals(
     reopen: async (worktreeId, session, mutationId) => {
       const { reopenWorkerTerminal } =
         await import('../../../rpc/methods/orchestration/worker/follow-up/worker-follow-up-placement')
-      return reopenWorkerTerminal(mobileTerminals, worktreeId, session, mutationId)
+      return reopenWorkerTerminal(runtime, mobileTerminals, worktreeId, session, mutationId)
     },
     terminalAuthority: (handle) => {
       const authority = runtime.getOrchestrationDispatchAuthority(handle)
@@ -66,8 +68,8 @@ export function reopenedWorkerTerminals(
         : null
     },
     handleForPane: (paneKey) => runtime.getTerminalHandleForPaneKey(paneKey),
-    paneConversation: (paneKey, sessionId) =>
-      paneConversation(runtime.parts.agents, paneKey, sessionId),
+    paneConversation: (paneKey, sessionId, codexProviderId) =>
+      paneConversation(runtime.parts.agents, paneKey, sessionId, codexProviderId),
     paneSessions: (paneKey) => paneLiveSessions(runtime.parts.agents, paneKey),
     // A resumed agent is a fresh launch: its composer must be up, or it drops the prompt.
     waitForAgentReady: async (handle, agent) => {

@@ -22,6 +22,7 @@ export function buildAutomationEditDraft(automation: Automation): AutomationDraf
     name: automation.name,
     prompt: automation.prompt,
     agentId: automation.agentId,
+    ...(automation.codexProviderId ? { codexProviderId: automation.codexProviderId } : {}),
     surface: automation.launchSetup?.surface ?? automation.surface ?? 'terminal',
     extraAgentArgs: setup.extraAgentArgs ?? '',
     ...(setup.launchPreferences !== undefined

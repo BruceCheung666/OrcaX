@@ -1,3 +1,6 @@
+import { codexProviderPlanEnv } from './codex-provider-plan-env'
+import { isCodexAgent } from '../catalog/agent-destination'
+import { pinnedCodexProviderId } from './codex-provider-destination'
 import { withoutBlockedFullAccess } from '../permissions/agent-full-access-args'
 import { withFreshOmpLaunch, isFreshOmpLaunchCommand } from './omp-fresh-launch'
 import { withOmpDraftCleanup } from './omp-draft-launch'
@@ -26,6 +29,7 @@ import { appliedSessionOptionProps, buildFlagPromptStartupPlan } from './flag-pr
 
 export type AgentStartupPlan = {
   agent: TuiAgent
+  codexProviderId?: string
   launchCommand: string
   expectedProcess: string
   followupPrompt: string | null
@@ -40,6 +44,7 @@ export type AgentStartupPlan = {
 
 type AgentStartupPlanArgs = AgentLaunchOptionInputs & {
   agent: TuiAgent
+  codexProviderId?: string
   prompt: string
   cmdOverrides: Partial<Record<TuiAgent, string>>
   platform: NodeJS.Platform
@@ -57,12 +62,17 @@ type AgentStartupPlanArgs = AgentLaunchOptionInputs & {
 }
 
 export function buildAgentStartupPlan(args: AgentStartupPlanArgs): AgentStartupPlan | null {
+  const codexProviderId = pinnedCodexProviderId(args.agent, args.codexProviderId)
+  if (codexProviderId && args.agentEnv) {
+    args = { ...args, agentEnv: codexProviderPlanEnv(args.agentEnv) }
+  }
   const allowed = withoutBlockedFullAccess(args, {
     agent: args.agent,
     platform: args.platform,
     shell: resolveStartupShell(args.platform, args.shell)
   })
-  return withPlanPowerShellCallOperator(planAgentStartup(allowed), args.shell)
+  const plan = withPlanPowerShellCallOperator(planAgentStartup(allowed), args.shell)
+  return plan && codexProviderId ? { ...plan, codexProviderId } : plan
 }
 
 function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
@@ -145,7 +155,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
       followupPrompt: null,
       launchConfig,
       ...appliedSessionOptionProps(baseCommand.appliedSessionOptions),
-      ...(agent === 'codex' ? { startupCommandDelivery: 'shell-ready' as const } : {}),
+      ...(isCodexAgent(agent) ? { startupCommandDelivery: 'shell-ready' as const } : {}),
       ...(agentEnv ? { env: { ...agentEnv } } : {})
     }
   }
@@ -230,6 +240,7 @@ export function agentPromptRidesLaunchCommand(agent: TuiAgent): boolean {
 
 export type AgentDraftLaunchPlan = {
   agent: TuiAgent
+  codexProviderId?: string
   launchCommand: string
   expectedProcess: string
   launchConfig: SleepingAgentLaunchConfig
@@ -240,6 +251,7 @@ export type AgentDraftLaunchPlan = {
 
 export function buildAgentDraftLaunchPlan(requested: {
   agent: TuiAgent
+  codexProviderId?: string
   draft: string
   cmdOverrides: Partial<Record<TuiAgent, string>>
   platform: NodeJS.Platform
@@ -251,6 +263,10 @@ export function buildAgentDraftLaunchPlan(requested: {
   isRemote?: boolean
 }): AgentDraftLaunchPlan | null {
   const { agent, draft, platform } = requested
+  const codexProviderId = pinnedCodexProviderId(agent, requested.codexProviderId)
+  if (codexProviderId && requested.agentEnv) {
+    requested = { ...requested, agentEnv: codexProviderPlanEnv(requested.agentEnv) }
+  }
   const shell = resolveStartupShell(platform, requested.shell)
   const args = withoutBlockedFullAccess(requested, { agent, platform, shell })
   const { cmdOverrides } = args
@@ -292,7 +308,7 @@ export function buildAgentDraftLaunchPlan(requested: {
       launchConfig,
       ...appliedSessionOptionProps(baseCommand.appliedSessionOptions),
       // Why: native draft flags carry user text on argv and must survive rc-file startup.
-      ...(agent === 'codex' ? { startupCommandDelivery: 'shell-ready' as const } : {}),
+      ...(isCodexAgent(agent) ? { startupCommandDelivery: 'shell-ready' as const } : {}),
       ...(args.agentEnv ? { env: { ...args.agentEnv } } : {})
     }
   } else if (config.draftPromptEnvVar) {
@@ -320,5 +336,5 @@ export function buildAgentDraftLaunchPlan(requested: {
   ) {
     return null
   }
-  return launchPlan
+  return codexProviderId ? { ...launchPlan, codexProviderId } : launchPlan
 }

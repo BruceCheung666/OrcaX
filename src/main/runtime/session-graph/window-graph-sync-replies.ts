@@ -55,7 +55,12 @@ export class WindowGraphSyncReplies {
         warmBundledMobileWebBundle()
         const nativeChatLaunchDraftResolutions = this.host
           .launchDraftResolutions()
-          .map(({ tabId, text, createdAt }) => ({ tabId, text, createdAt }))
+          .map(({ tabId, text, createdAt, codexProviderId }) => ({
+            tabId,
+            text,
+            createdAt,
+            ...(codexProviderId ? { codexProviderId } : {})
+          }))
         return {
           ...this.host.getStatus(),
           ...(omitSenders ? {} : this.host.senderReply(graph.agentSenderBase)),

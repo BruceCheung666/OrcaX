@@ -1,4 +1,5 @@
 import type { TuiAgent } from '../catalog/tui-agent'
+import { isCodexAgent } from '../catalog/agent-destination'
 import { getTuiAgentDetectCommands, TUI_AGENT_CONFIG } from '../catalog/tui-agent-config'
 import { findAgentExecutableIndex, isAgentExecutableToken } from '../startup/agent-executable-args'
 import {
@@ -55,7 +56,7 @@ function fullAccessLength(
       return 1
     }
   }
-  if (agent === 'codex') {
+  if (isCodexAgent(agent)) {
     if ((token === '-c' || token === '--config') && CODEX_SANDBOX_CONFIG.test(next ?? '')) {
       return 2
     }
@@ -102,7 +103,7 @@ export function withoutFullAccessCommand(
   const words = fullAccessRanges(agent, parsed.tokens, executable + 1, executable !== -1)
   const variables = fullAccessAssignments(agent, parsed.tokens, executable)
   const allowed = cutText(command, parsed.spans, [...variables, ...words])
-  return agent === 'codex' ? withCodexResumePermission(allowed, shell) : allowed
+  return isCodexAgent(agent) ? withCodexResumePermission(allowed, shell) : allowed
 }
 
 /** Which tokens a cut removes: from the first, up to but not including the second. */

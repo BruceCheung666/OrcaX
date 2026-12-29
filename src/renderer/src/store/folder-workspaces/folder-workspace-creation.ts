@@ -1,5 +1,6 @@
-import { THREAD_HOME_REQUEST } from '../../../../shared/folder-workspaces/thread-home'
 import { translate } from '@/i18n/i18n'
+import { AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { THREAD_HOME_REQUEST } from '../../../../shared/folder-workspaces/thread-home'
 import { getRuntimeEnvironmentRegistration } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import type { AppStoreGet, AppStoreSet } from '../types'
 import type { RepoSlice } from '../repos/repo-state'
@@ -35,6 +36,16 @@ export function createFolderWorkspaceCreateAction(
       const stale = () =>
         threadHome && (profile !== get().activeOrcaProfileId || owner !== registration())
       await assertWorkspaceAttachmentWriteCapability(target, args)
+      if (target.kind === 'environment' && args.codexProviderId) {
+        await assertRuntimeEnvironmentCapability(
+          target.environmentId,
+          AGENT_LAUNCH_CODEX_PROVIDERS_CAPABILITY,
+          translate(
+            'agentPicker.codexProviderHostUpdate',
+            'Update OrcaX on the workspace host to use Third-party Codex.'
+          )
+        )
+      }
       if (
         target.kind === 'environment' &&
         (args.linkedTask?.provider === 'jira' || args.linkedTaskSourceContext?.provider === 'jira')
@@ -45,6 +56,7 @@ export function createFolderWorkspaceCreateAction(
           'Update the remote runtime to link Jira'
         )
       }
+      const waitsForStartup = args.agentLaunchMode === 'structured' || !!args.codexProviderId
       if (stale()) {
         return null
       }
@@ -56,11 +68,11 @@ export function createFolderWorkspaceCreateAction(
                 target,
                 'folderWorkspace.create',
                 args,
-                { timeoutMs: 120_000 }
+                { timeoutMs: args.codexProviderId ? 10 * 60_000 : 120_000 }
               )
             : await callRuntimeRpc(target, 'folderWorkspace.create', args, {
-                timeoutMs: args.agentLaunchMode === 'structured' ? 120_000 : 15_000,
-                ...(args.agentLaunchMode === 'structured'
+                timeoutMs: args.codexProviderId ? 10 * 60_000 : waitsForStartup ? 120_000 : 15_000,
+                ...(waitsForStartup
                   ? { signal: options.signal ?? new AbortController().signal }
                   : {})
               })

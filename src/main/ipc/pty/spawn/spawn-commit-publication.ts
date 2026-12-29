@@ -52,20 +52,25 @@ export function publishCommittedPtySpawn(input: PtySpawnCommitInput): PtySpawnOu
     reattach: result.isReattach ?? false
   })
   const settings = deps.getSettings?.()
-  recordCodexPaneAccountForSpawn({
-    ptyId: result.id,
-    isDaemonHostSpawn: state.isDaemonHostSpawn,
-    isReattach: result.isReattach === true,
-    pinnedByResume: state.codexResumeHomeSelected,
-    launchCodexHomePath: state.selectedCodexHomePath,
-    target: state.codexSelectionTarget,
-    settings
-  })
+  const providerLaunch =
+    result.launchAgent === 'codex-third-party' ||
+    (!result.isReattach && args.launchAgent === 'codex-third-party')
+  if (!providerLaunch) {
+    recordCodexPaneAccountForSpawn({
+      ptyId: result.id,
+      isDaemonHostSpawn: state.isDaemonHostSpawn,
+      isReattach: result.isReattach === true,
+      pinnedByResume: state.codexResumeHomeSelected,
+      launchCodexHomePath: state.selectedCodexHomePath,
+      target: state.codexSelectionTarget,
+      settings
+    })
+  }
   publishSpawnAccount(
     state,
     input.paneKey,
     input.resumeArgvDropped,
-    state.isDaemonHostSpawn ? peekCodexPaneAccount(result.id) : null,
+    state.isDaemonHostSpawn && !providerLaunch ? peekCodexPaneAccount(result.id) : null,
     input.registration.rendererLaunchAuthority?.launchToken ??
       result.launchNote?.launchToken ??
       input.codexLaunchEnv?.ORCA_AGENT_LAUNCH_TOKEN
@@ -142,7 +147,11 @@ export function publishCommittedPtySpawn(input: PtySpawnCommitInput): PtySpawnOu
     agentHookServer.retireSleepingPaneOnSpawn(
       rememberedPaneKey,
       providerSession && isResumableTuiAgent(args.launchAgent)
-        ? { agentType: args.launchAgent, providerSession }
+        ? {
+            agentType: args.launchAgent,
+            ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
+            providerSession
+          }
         : undefined
     )
   }
@@ -163,6 +172,7 @@ export function publishCommittedPtySpawn(input: PtySpawnCommitInput): PtySpawnOu
   seedResumeLaunchIdentityFromSpawn({
     paneKey: input.paneKey,
     launchAgent: args.launchAgent,
+    codexProviderId: args.codexProviderId,
     resumeProviderSession: args.resumeProviderSession,
     connectionId: args.connectionId,
     worktreeId: args.worktreeId,
@@ -182,23 +192,26 @@ export function publishCommittedPtySpawn(input: PtySpawnCommitInput): PtySpawnOu
   }
   // Inventory cannot infer background/reattached PTYs from mounted views.
   deps.sendPtySpawnedToRenderer(result.id)
-  deps.options?.onCodexHomePtySpawned?.({
-    id: result.id,
-    codexHomePath: state.selectedCodexHomePath,
-    startedAt: state.codexHomeLaunchStartedAt,
-    startedSequence: state.codexHomeLaunchStartedSequence,
-    ...codexReattachedHomeRouteField(
-      state.reattachedCodexHomeRoutes,
-      result.id,
-      result.isReattach === true
-    ),
-    ...(result.isReattach === true
-      ? { reattached: true }
-      : input.codexLaunchEnv
-        ? { launchEnv: input.codexLaunchEnv }
-        : {})
-  })
+  if (!providerLaunch) {
+    deps.options?.onCodexHomePtySpawned?.({
+      id: result.id,
+      codexHomePath: state.selectedCodexHomePath,
+      startedAt: state.codexHomeLaunchStartedAt,
+      startedSequence: state.codexHomeLaunchStartedSequence,
+      ...codexReattachedHomeRouteField(
+        state.reattachedCodexHomeRoutes,
+        result.id,
+        result.isReattach === true
+      ),
+      ...(result.isReattach === true
+        ? { reattached: true }
+        : input.codexLaunchEnv
+          ? { launchEnv: input.codexLaunchEnv }
+          : {})
+    })
+  }
   if (
+    !providerLaunch &&
     result.isReattach === true &&
     input.paneKey &&
     !args.connectionId &&

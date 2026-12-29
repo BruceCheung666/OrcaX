@@ -1,3 +1,8 @@
+import {
+  mobileTerminalDestination,
+  mobileHookRows,
+  appliedSessionOptionsOf
+} from './mobile-terminal-destination'
 import { readyTerminalPty } from './mobile-terminal-ready-pty'
 import { frameAgentStatus } from './frame-agent-status'
 import { normalizeCompatibleAgentTitleForOwner } from '../../../../shared/agent-status/title/agent-title-owner'
@@ -7,7 +12,6 @@ import type {
   RuntimeMobileSessionClientTab,
   RuntimeMobileSessionTerminalTab
 } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
-import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type {
   RuntimeMobileSessionTabsResult,
   RuntimeMobileSessionTabsSnapshot
@@ -97,13 +101,21 @@ function projectBrowserTab(
 }
 
 function projectTerminalTab(
-  { snapshot, host, getHookRowsForPane, surfaceTitles }: ProjectionPass,
+  { snapshot, host, getHookRowsForPane: readRows, surfaceTitles }: ProjectionPass,
   snapshotTab: RuntimeMobileSessionTerminalTab,
   process: MobileTerminalProcess
 ): RuntimeMobileSessionClientTab {
   const paneKey = mobileTerminalTabPaneKey(snapshotTab)
+  const destination = mobileTerminalDestination(
+    snapshotTab,
+    process.liveLeafPty ?? process.liveSnapshotPty
+  )
   const replicaStatus = host.getRendererStatus?.(paneKey)
-  const tab = replicaStatus ? { ...snapshotTab, agentStatus: replicaStatus.row } : snapshotTab
+  const tab =
+    replicaStatus && replicaStatus.row?.codexProviderId === destination.codexProviderId
+      ? { ...destination, agentStatus: replicaStatus.row }
+      : destination
+  const getHookRowsForPane = (key: string) => mobileHookRows(readRows(key), tab)
   const evidence = readMobileTerminalPaneEvidence(
     host,
     tab,
@@ -169,6 +181,7 @@ function projectTerminalTab(
     // Bind identity to the handle's live owner, never a stale persisted surface.
     ...(terminalPty?.incarnationId ? { incarnationId: terminalPty.incarnationId } : {}),
     ...(terminalTheme ? { terminalTheme } : {}),
+    ...(tab.codexProviderId ? { codexProviderId: tab.codexProviderId } : {}),
     ...(tab.launchAgent ? { launchAgent: tab.launchAgent } : {}),
     ...framedStatus,
     ...(Number.isFinite(turnCompletedAt) ? { turnCompletedAt } : {}),
@@ -194,12 +207,4 @@ function savedTerminalTabFields(tab: RuntimeMobileSessionTerminalTab) {
       ? { launchDraftCreatedAt: tab.launchDraftCreatedAt }
       : {})
   }
-}
-
-function appliedSessionOptionsOf(
-  pty: RuntimePtyWorktreeRecord | null,
-  host: RuntimeMobileSessionProjectionHost
-): Pick<RuntimeMobileSessionTerminalTab, 'appliedSessionOptions'> {
-  const values = pty ? host.getUntypedLaunchSessionOptions(pty) : undefined
-  return values ? { appliedSessionOptions: { ...values } } : {}
 }

@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { supportsCodexProviders, codexProviderLabel } from '../agents/mobile-codex-providers'
+import { agentLaunchPolicyRead } from '../session/agent-launch/mobile-new-tab-settings-operations'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { triggerError } from '../platform/haptics/haptics'
 import {
@@ -45,9 +48,30 @@ async function readAutomationCatalog(client: RpcClient): Promise<AutomationCatal
     automationListRead.request(client, {}).then(automationListRead.interpret),
     readHostStatusReply(client).then(hostStatusProbe.interpret)
   ])
+  const capabilities = host.accepted ? (host.value.capabilities ?? []) : []
+  const localProviderRows = rows.filter(
+    ({ automation, item }) =>
+      item.selector.kind === 'self' &&
+      automation.agentId === THIRD_PARTY_CODEX &&
+      automation.codexProviderId
+  )
+  if (localProviderRows.length && supportsCodexProviders(capabilities)) {
+    const policy = await agentLaunchPolicyRead
+      .request(client)
+      .then(agentLaunchPolicyRead.interpret)
+      .catch(() => null)
+    if (policy) {
+      for (const { automation } of localProviderRows) {
+        automation.codexProviderName = codexProviderLabel(
+          policy.settings,
+          automation.codexProviderId
+        )
+      }
+    }
+  }
   return {
     rows,
-    capabilities: host.accepted ? (host.value.capabilities ?? []) : [],
+    capabilities,
     epoch: hostConnectionEpoch(readViewBase(client))
   }
 }

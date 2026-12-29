@@ -2301,6 +2301,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'orchestration.workerCodexProviders': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerDockAcknowledge': {
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -2583,6 +2584,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none', homeTabs: 'ownWorkspace' }
   },
+  'settings.codexProviders': { phone: 'refused', teammate: 'refused' },
   'settings.get': { phone: 'paired-desktop', teammate: 'refused', viewWindow: 'own-fact' },
   'settings.getAgentLaunch': {
     phone: 'execution-host',

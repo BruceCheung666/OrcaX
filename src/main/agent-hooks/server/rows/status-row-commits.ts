@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import { clearAgentToolCallInputs } from '../../tool-events/agent-tool-input-cache'
 import type { ClaudePaneContinuations } from '../claude/claude-pane-continuations'
 import type { PaneClaudeAgentViews } from '../claude/pane-claude-agent-views'
@@ -65,7 +66,7 @@ export class StatusRowCommits {
       row.isReplay === true ||
       row.restoredUnconfirmed === true ||
       row.providerSessionOnly === true ||
-      row.payload.agentType !== 'codex' ||
+      !isCodexAgent(row.payload.agentType) ||
       row.payload.state !== 'waiting'
     ) {
       return

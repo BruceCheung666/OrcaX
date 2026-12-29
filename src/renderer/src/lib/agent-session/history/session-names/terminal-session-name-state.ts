@@ -23,6 +23,7 @@ export type DeferredObservation = {
   executionHostId: string
   sessionId: string
   agent: AiVaultAgent
+  codexProviderId?: string
   name: string
   /** Names this client's renames replaced inside the window: seeing one again is a stale echo. */
   replacedNames: readonly string[]
@@ -38,7 +39,7 @@ export const localNameWriteByTabId = new Map<
 // session, when its host resolves; never moved to another session.
 export const pendingHostRenameByTabId = new Map<
   string,
-  { sessionId: string; name: string; savedAt: number }
+  { sessionId: string; codexProviderId?: string; name: string; savedAt: number }
 >()
 // What a tab showed while its grace window held a pass back; settled when the window ends, even if
 // the tab has closed by then.
@@ -53,7 +54,10 @@ export function bindingOf(
   state: AppState,
   conversation: AgentPaneConversation<AiVaultAgent> | undefined
 ): Binding | 'host-unknown' | null {
-  if (!conversation?.providerSession.id) {
+  if (
+    !conversation?.providerSession.id ||
+    (conversation.agent === 'codex-third-party' && !conversation.codexProviderId)
+  ) {
     return null
   }
   // Why: the conversation's host falls back to local for unknown worktrees; a name saved under
@@ -66,7 +70,11 @@ export function bindingOf(
   }
   return {
     ...conversation,
-    key: terminalSessionNameKey(conversation.executionHostId, conversation.providerSession.id)
+    key: terminalSessionNameKey(
+      conversation.executionHostId,
+      conversation.providerSession.id,
+      conversation.codexProviderId
+    )
   }
 }
 
@@ -84,7 +92,11 @@ export function namesClearedBy(
 ): TerminalSessionNameForget[] {
   const names = terminalSessionNamesOwnedBy(tabId)
   if (binding) {
-    const entry = getTerminalSessionNameEntry(binding.executionHostId, binding.providerSession.id)
+    const entry = getTerminalSessionNameEntry(
+      binding.executionHostId,
+      binding.providerSession.id,
+      binding.codexProviderId
+    )
     if (
       entry &&
       entry.tabId !== tabId &&

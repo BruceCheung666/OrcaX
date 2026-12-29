@@ -1,3 +1,5 @@
+import { accountCodexProviderFields } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { agentDestinationKey } from '#shared/agent-launch/catalog/agent-destination'
 import {
   AI_VAULT_TITLE_FIT,
   aiVaultTitleFit,
@@ -27,6 +29,7 @@ export function historyRowsOfChatsNamed(query: string): AiVaultSearchNamedSessio
   // A chat without a provider transcript is indexed from its journal, under its own id.
   const rows: {
     provider: string
+    codexProviderId?: string
     sessionId: string
     conversationName?: string
     /** Offered only if its row opens this chat. */
@@ -34,6 +37,7 @@ export function historyRowsOfChatsNamed(query: string): AiVaultSearchNamedSessio
   }[] = [
     ...listStructuredProviderSessionOwnership(named).map((ownership) => ({
       provider: ownership.provider,
+      codexProviderId: ownership.codexProviderId,
       sessionId: ownership.providerSessionId,
       conversationName: ownership.conversationName
     })),
@@ -43,21 +47,32 @@ export function historyRowsOfChatsNamed(query: string): AiVaultSearchNamedSessio
       if (!past) {
         return []
       }
-      const { provider, providerSessionId } = historyConversation(past.provider, past)
-      return [{ provider, sessionId: providerSessionId, conversationName, opens }]
+      const { provider, providerSessionId, codexProviderId } = historyConversation(
+        past.provider,
+        past
+      )
+      return [{ provider, codexProviderId, sessionId: providerSessionId, conversationName, opens }]
     }),
-    ...named
+    ...named.map((chat) => ({ ...chat, ...accountCodexProviderFields(chat.accountHome) }))
   ]
   const ownerOf = historyRowOwnershipLookup()
   // A chat resumed many times repeats one provider id; each row is named once, by its closest name.
   const sessions = new Map<string, AiVaultSearchNamedSession>()
-  for (const { provider, sessionId, conversationName, opens } of rows) {
+  for (const { provider, codexProviderId, sessionId, conversationName, opens } of rows) {
     const fit = aiVaultTitleFit(conversationName ?? '', titleQuery)
     for (const agent of structuredAgentRuntimeMetadata(provider)?.sessionHistory.rowAgents ?? []) {
-      if (sessionId && (!opens || ownerOf?.({ agent, sessionId })?.sessionId === opens)) {
-        const key = `${agent}\0${sessionId}`
+      if (
+        sessionId &&
+        (!opens || ownerOf?.({ agent, sessionId, codexProviderId })?.sessionId === opens)
+      ) {
+        const key = `${agentDestinationKey(agent, codexProviderId)}\0${sessionId}`
         const known = sessions.get(key)?.fit ?? AI_VAULT_TITLE_FIT.none
-        sessions.set(key, { agent, sessionId, fit: closerAiVaultTitleFit(fit, known) })
+        sessions.set(key, {
+          agent,
+          ...(codexProviderId ? { codexProviderId } : {}),
+          sessionId,
+          fit: closerAiVaultTitleFit(fit, known)
+        })
       }
     }
   }

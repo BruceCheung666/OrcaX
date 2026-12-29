@@ -29,9 +29,15 @@ export function resumableStateFactoryFor(
       return (messages) => createQoderSessionResumeState(candidate.file, messages)
     case 'codebuddy':
       return (messages) => createCodebuddySessionResumeState(candidate.file, messages)
+    case 'codex-third-party':
     case 'codex':
       return (messages) =>
-        createSnapshottableCodexResumeState(candidate.file, candidate.codexHome, messages)
+        createSnapshottableCodexResumeState(
+          candidate.file,
+          candidate.codexHome,
+          messages,
+          candidate.codexProviderId
+        )
     case 'cursor':
       return isCursorAcpSessionStorePath(candidate.file.path)
         ? null

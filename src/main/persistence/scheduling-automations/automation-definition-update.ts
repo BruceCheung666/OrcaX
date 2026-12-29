@@ -1,3 +1,4 @@
+import { bindAutomationDestination } from '../../automations/automation-agent-destination'
 import { retainAutomationReselectionContexts } from './automation-host-reselection'
 import { getRepoSshConnectionId } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -129,7 +130,8 @@ export function mergeAutomationUpdate(
     options?.destination,
     projectionContext
   )
-  const launchSetupUpdate = applyAutomationLaunchSetupPatch(updates, current)
+  const destination = bindAutomationDestination(operations.state.settings, updates, current)
+  const launchSetupUpdate = applyAutomationLaunchSetupPatch({ ...updates, ...destination }, current)
   // Ignore undefined values preserved by structuredClone; explicit clears use null.
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: filtering removes only undefined entries from the validated patch and retains every remaining field's type.
   const definedUpdates = Object.fromEntries(
@@ -203,6 +205,9 @@ export function mergeAutomationUpdate(
         : false,
     ...updatedAutomationSchedule(current, definedUpdates, operations.storageAuthority),
     updatedAt: Date.now()
+  }
+  if (!destination.codexProviderId) {
+    delete merged.codexProviderId
   }
   if (retainContexts && !Object.hasOwn(current, 'sourceContext')) {
     delete merged.sourceContext

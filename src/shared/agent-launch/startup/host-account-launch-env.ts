@@ -24,7 +24,7 @@ export function hostAccountLaunchEnvFor(
   launchEnv: HostAccountLaunchEnv | null,
   agent: string | null | undefined
 ): Readonly<Record<string, string>> {
-  if (!launchEnv) {
+  if (!launchEnv || agent === 'codex-third-party') {
     return {}
   }
   return agent === 'claude' ? launchEnv.claude : launchEnv.terminal

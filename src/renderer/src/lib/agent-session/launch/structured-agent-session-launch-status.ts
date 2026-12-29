@@ -1,27 +1,22 @@
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { structuredLaunchesHoldingIdentity } from './structured-agent-session-launch-holders'
-import {
-  structuredLaunchIdentity,
-  type StructuredAgentLaunchStatus
-} from './structured-agent-session-launch-registry'
+import type { StructuredAgentLaunchStatus } from './structured-agent-session-launch-registry'
 import { structuredLaunchStates } from './structured-agent-session-launch-state-store'
 import { structuredAgentSessionLaunchHasRetainedInput } from './structured-agent-session-launch-input'
 
 /** Whether a chat for this pair is being created here: its own first create, or an adoption. */
 export function getStructuredAgentLaunchStatus(
   worktreeId: string,
-  agent: TuiAgent
+  agent: TuiAgent,
+  codexProviderId?: string
 ): StructuredAgentLaunchStatus {
   // Any launch holding an identity for this pair, adopted conversations included, is starting here.
   // A failed chat is not, nor an unconfirmed or retried blank one: a new launch opens its own chat.
-  const identity = structuredLaunchIdentity(worktreeId, agent)
-  const states = structuredLaunchesHoldingIdentity(
-    (candidate) =>
-      candidate === identity ||
-      candidate.startsWith(`${identity}:resume:`) ||
-      candidate.startsWith(`${identity}:fork:`)
-  ).filter(
+  const states = structuredLaunchesHoldingIdentity(() => true).filter(
     (state) =>
+      state.intent.worktreeId === worktreeId &&
+      state.intent.agent === agent &&
+      (codexProviderId === undefined || state.intent.codexProviderId === codexProviderId) &&
       !state.operationEnded &&
       !structuredAgentSessionLaunchHasRetainedInput(worktreeId, state.intent.sessionId)
   )

@@ -90,6 +90,7 @@ export type AgentSessionClaimedSpawnResult = {
 
 export type AgentLaunchPreferences = {
   model?: string
+  serviceTier?: string
   effort?: string
   mode?: string
   /** Host-only: efforts the launching host's own listing offers this model; never read from a client. */
@@ -114,6 +115,7 @@ export type RuntimeEnsureAgentSessionRequest =
       restoreSourcePaneKey?: string
       worktree: string
       agent: ResumableTuiAgent
+      codexProviderId?: string
       providerSession: AgentProviderSessionMetadata
       ompResumeFilePath?: string
       terminalKittyKeyboardProtocol?: boolean
@@ -141,6 +143,7 @@ export type RuntimeCreateAgentSessionRequest = {
   terminalKittyKeyboardProtocol?: boolean
   worktree: string
   agent: TuiAgent
+  codexProviderId?: string
   prompt?: string
   promptDelivery?: AgentPromptDelivery
   /** Explicit client override. Omission keeps launch defaults host-owned. */

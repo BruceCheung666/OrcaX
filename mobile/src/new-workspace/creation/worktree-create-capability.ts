@@ -111,6 +111,7 @@ export function useNewWorktreeRuntimeCapabilities(
   client: RpcClient | null,
   enabled: boolean
 ): {
+  codexProvidersSupported: boolean
   taskFoldersSupported: boolean | undefined
   resourcesSupported: boolean
   memberExistingBranchSupported: boolean
@@ -253,6 +254,8 @@ export function useNewWorktreeRuntimeCapabilities(
       ? capabilityState?.capabilities
       : null
   return {
+    codexProvidersSupported:
+      !!capabilities?.agentLaunch && capabilities.agentLaunch.supportsCodexProviders === true,
     taskFoldersSupported: capabilities?.taskFoldersSupported,
     resourcesSupported: capabilities?.resourcesSupported ?? false,
     memberExistingBranchSupported: capabilities?.memberExistingBranchSupported ?? false,

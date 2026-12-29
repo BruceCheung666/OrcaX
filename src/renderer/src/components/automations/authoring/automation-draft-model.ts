@@ -46,10 +46,18 @@ const DRAFT_SCHEDULE_FIELDS = ['preset', 'time', 'dayOfWeek', 'customSchedule'] 
 export function draftEdits(
   draft: AutomationDraft,
   draftAtOpen: AutomationDraft | null
-): { edited: (key: keyof AutomationDraft) => boolean; scheduleEdited: boolean } {
+): {
+  edited: (key: keyof AutomationDraft) => boolean
+  scheduleEdited: boolean
+  agentEdited: boolean
+} {
   const edited = (key: keyof AutomationDraft): boolean =>
     !draftAtOpen || draft[key] !== draftAtOpen[key]
-  return { edited, scheduleEdited: DRAFT_SCHEDULE_FIELDS.some(edited) }
+  return {
+    edited,
+    scheduleEdited: DRAFT_SCHEDULE_FIELDS.some(edited),
+    agentEdited: edited('agentId') || edited('codexProviderId') || edited('codexProviderHostKey')
+  }
 }
 
 /** The rule and grace a save sends, plus this computer's zone for a new schedule. */

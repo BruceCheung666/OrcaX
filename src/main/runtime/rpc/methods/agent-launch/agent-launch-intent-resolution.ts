@@ -1,3 +1,8 @@
+import { CodexProviderTerminalError } from '#shared/agent-launch/startup/codex-provider-terminal-errors'
+import {
+  bindAgentDestination,
+  THIRD_PARTY_CODEX
+} from '#shared/agent-launch/catalog/agent-destination'
 import { decideAgentLaunchIntentMode } from '../../../../agent-launch/agent-launch-intent-mode'
 /** Resolve selectors and validate terminal reuse without creating a surface. */
 
@@ -43,11 +48,23 @@ async function agentLaunchIntent(
   params: AgentLaunchParams,
   runtime: OrcaRuntimeService,
   /** The pane of a tab already shown for this launch; the spawn must land in it. */
-  publishedPaneKey: string | undefined
+  early: EarlyAgentLaunchTab | null
 ): Promise<ResolvedAgentLaunchIntent> {
-  const paneKey = publishedPaneKey ?? params.paneKey
+  const paneKey = early?.paneKey ?? params.paneKey
+  if (params.agent === THIRD_PARTY_CODEX && params.accountEnv) {
+    throw new CodexProviderTerminalError('invalidLaunch')
+  }
+  if (params.agent === THIRD_PARTY_CODEX && params.reuseTerminal && !params.codexProviderId) {
+    throw new CodexProviderTerminalError('missingBinding')
+  }
+  const settings =
+    params.agent === THIRD_PARTY_CODEX ? runtime.parts.host.requireStore().getSettings() : {}
   return {
-    agent: params.agent,
+    ...bindAgentDestination(
+      settings,
+      params.agent,
+      params.codexProviderId ?? early?.codexProviderId
+    ),
     target: await agentLaunchTarget(params, runtime.parts.catalog),
     ...(params.prompt ? { prompt: params.prompt } : {}),
     ...(params.sessionOptions ? { sessionOptions: params.sessionOptions } : {}),
@@ -67,10 +84,27 @@ async function agentLaunchIntent(
   }
 }
 
+export function assertTerminalDestination(
+  runtime: {
+    parts: { launches: Pick<OrcaRuntimeService['parts']['launches'], 'getTerminalLaunchResult'> }
+  },
+  ptyId: string | null | undefined,
+  codexProviderId: string | undefined
+): void {
+  const launch = ptyId ? runtime.parts.launches.getTerminalLaunchResult(ptyId) : undefined
+  if (
+    launch?.codexProviderId !== codexProviderId ||
+    (launch?.launchAgent === THIRD_PARTY_CODEX) !== (codexProviderId !== undefined)
+  ) {
+    throw new CodexProviderTerminalError('differentProvider')
+  }
+}
+
 async function validateReusedTerminal(
   intent: AgentLaunchIntent,
   runtime: Pick<OrcaRuntimeService, 'isTerminalLaunchStarting'> & {
     parts: {
+      launches: Pick<OrcaRuntimeService['parts']['launches'], 'getTerminalLaunchResult'>
       agents: Pick<PaneAgentsPart, 'isTerminalRunningAgent'>
       queries: Pick<TerminalQueriesPart, 'showTerminal'>
     }
@@ -86,6 +120,7 @@ async function validateReusedTerminal(
   if (terminal.worktreeId !== intent.target.worktree) {
     throw new Error('agent_launch_terminal_worktree_mismatch')
   }
+  assertTerminalDestination(runtime, terminal.ptyId, intent.codexProviderId)
   const { handle } = intent.reuseTerminal
   if (
     !runtime.isTerminalLaunchStarting(handle, intent.agent) &&
@@ -109,7 +144,7 @@ export async function resolveUnlaunchedIntent(
       runtime.requireStore().getSettings().disabledTuiAgents
     )
   }
-  const intent = await agentLaunchIntent(params, runtime, early?.paneKey)
+  const intent = await agentLaunchIntent(params, runtime, early)
   await validateReusedTerminal(intent, runtime)
   const preflight = decideAgentLaunchIntentMode({ intent, runtime, ...modeOptions })
   const decidedMode =
@@ -117,7 +152,7 @@ export async function resolveUnlaunchedIntent(
       ? await resolveAgentLaunchModeOnHost(
           runtime,
           preflight,
-          { worktreeId: intent.target.worktree },
+          { worktreeId: intent.target.worktree, codexProviderId: intent.codexProviderId },
           intent.agent,
           undefined,
           {

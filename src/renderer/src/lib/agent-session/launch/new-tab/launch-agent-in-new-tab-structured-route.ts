@@ -54,6 +54,7 @@ export function launchStructuredAgentFromNewTab(args: {
             route: 'terminal-tui',
             requestId: plan.requestId,
             agent: plan.agent,
+            codexProviderId: plan.codexProviderId,
             worktreeId: args.worktreeId
           }),
           activate

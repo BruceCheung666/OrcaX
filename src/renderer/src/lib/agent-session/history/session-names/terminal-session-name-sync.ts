@@ -116,6 +116,7 @@ export function agentSessionBindingsChanged(current: AppState, previous: AppStat
     (entry) => isAiVaultAgent(entry.agent) && Boolean(sessionIdOf(entry)),
     (left, right) =>
       left.agent === right.agent &&
+      left.codexProviderId === right.codexProviderId &&
       left.paneKey === right.paneKey &&
       left.tabId === right.tabId &&
       left.worktreeId === right.worktreeId &&
@@ -130,6 +131,7 @@ export function agentSessionBindingsChanged(current: AppState, previous: AppStat
     (entry) => isAiVaultAgent(entry.agent) && Boolean(sessionIdOf(entry)),
     (left, right) =>
       left.agent === right.agent &&
+      left.codexProviderId === right.codexProviderId &&
       left.paneKey === right.paneKey &&
       left.worktreeId === right.worktreeId &&
       left.executionHostId === right.executionHostId &&

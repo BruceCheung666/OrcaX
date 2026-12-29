@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import { botProviderBinding } from '../../../bots/bot-agent-destination'
+import { sameBotDestination } from '#shared/bots/settings/bot-agent-setup'
 import { isWorkerSession } from '../../../bots/chats/bot-session-instructions'
 import { botActivityForClient } from '../automation-rules-for-client'
 import { SHARE_BY_BOT, SHARE_SCOPED } from '../../../../shared/bots/sharing/bot-share-rpc-methods'
@@ -265,13 +268,20 @@ export const BOT_METHODS = [
       if (!bot) {
         throw new Error('bot_not_found')
       }
-      const onAgent = botOnAgent(bot, params.agent)
+      const { codexProviderId } = botProviderBinding(
+        (params.agent ?? bot.agent) === THIRD_PARTY_CODEX
+          ? runtime.parts.host.requireStore().getSettings()
+          : {},
+        params,
+        bot
+      )
+      const onAgent = botOnAgent(bot, params.agent, codexProviderId)
       const share = botShareScopeOf(context)
       if (share) {
         // A teammate picks from the agents the owner's + menu offers, and no other.
         if (
-          onAgent.agent !== bot.agent &&
-          !(await hostOffersNewChatAgent(runtime, onAgent.agent))
+          !sameBotDestination(onAgent, bot) &&
+          !(await hostOffersNewChatAgent(runtime, onAgent.agent, onAgent.codexProviderId))
         ) {
           throw new Error('agent_not_offered')
         }

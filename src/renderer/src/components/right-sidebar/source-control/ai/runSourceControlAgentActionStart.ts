@@ -1,3 +1,5 @@
+import { bindSourceControlLaunchRecipe } from '#shared/source-control/ai/source-control-launch-agent-selection'
+import { textGenerationCopyText } from '@/lib/text-generation/text-generation-error-copy'
 import { useAppStore } from '@/store'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -32,7 +34,17 @@ export async function runSourceControlAgentActionStart(
   args: RunSourceControlAgentActionStartArgs
 ): Promise<boolean> {
   const { actionId, placementWorkspaceId, recoveryContext, signal, worktreeId } = args
-  const recipe = structuredClone(args.recipe)
+  const recipe = bindSourceControlLaunchRecipe(
+    structuredClone(args.recipe),
+    args.selectedAgent,
+    args.agentLaunchPreferences,
+    args.launchChoice?.executionHostId ?? (args.repo && getRepoExecutionHostId(args.repo)),
+    args.launchChoice?.codexProviderId
+  )
+  if (!recipe) {
+    toast.error(textGenerationCopyText('codexProviderUnavailable'))
+    return false
+  }
   // Detection and delivery planning can outlive the state that opened the composer.
   if (signal?.aborted) {
     return false

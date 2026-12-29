@@ -44,6 +44,11 @@ export function assemblePtySpawnEnvDeletions(input: {
       ) ?? [],
       // Persistent daemons and older SSH hosts must not resurrect a parent Pi's ownership.
       PI_PROCESS_OWNER_ENV_KEYS,
+      // A shell must never inherit the bridge token or a configured provider secret.
+      [
+        'ORCAX_CODEX_PROVIDER_API_KEY',
+        ...(input.settings?.codexProviders ?? []).flatMap((p) => (p.apiKeyEnv ? [p.apiKeyEnv] : []))
+      ],
       FIGTERM_SESSION_ENV_KEYS.filter((key) => env?.[key] === undefined),
       input.agentTeamsEnvToDelete,
       // Disable legacy hooks on old hosts while preserving ORCA_REAL pointers needed by Windows shims.

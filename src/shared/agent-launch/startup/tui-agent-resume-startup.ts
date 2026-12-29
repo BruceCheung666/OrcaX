@@ -1,3 +1,6 @@
+import { codexProviderPlanEnv } from './codex-provider-plan-env'
+import { isCodexAgent } from '../catalog/agent-destination'
+import { pinnedCodexProviderId } from './codex-provider-destination'
 import {
   withoutBlockedFullAccess,
   withoutBlockedFullAccessSpawn
@@ -46,6 +49,7 @@ const OPENS_SESSION_BY_PATH: ReadonlySet<TuiAgent> = new Set(['pi', 'prime-agent
 
 export function buildAgentResumeStartupPlan(requested: {
   agent: ResumableTuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
   cmdOverrides: Partial<Record<TuiAgent, string>>
   platform: NodeJS.Platform
@@ -77,6 +81,10 @@ export function buildAgentResumeStartupPlan(requested: {
   /** The shell typing the launch line, by name (`zsh`, `fish`); unset when unknown. */
   typedLineShell?: string
 }): AgentStartupPlan | null {
+  const codexProviderId = pinnedCodexProviderId(requested.agent, requested.codexProviderId)
+  if (codexProviderId && requested.agentEnv) {
+    requested = { ...requested, agentEnv: codexProviderPlanEnv(requested.agentEnv) }
+  }
   const shell = resolveStartupShell(requested.platform, requested.shell)
   const args = withoutBlockedFullAccess(requested, {
     agent: requested.agent,
@@ -117,7 +125,7 @@ export function buildAgentResumeStartupPlan(requested: {
     overridesSession && readLaunchPermissionChoice(args.sessionOptions) === 'ask'
   // Only ungoverned resumes can defer to the thread, which may have saved full access.
   const recorded =
-    args.agent === 'codex' && (explicitlyAsks || (!args.fork && !isAgentFullAccessBlocked()))
+    isCodexAgent(args.agent) && (explicitlyAsks || (!args.fork && !isAgentFullAccessBlocked()))
       ? dropRecordedAgentPermissionArgs(args.agent, args, shell)
       : args
   const resolvedAgentCommand = recorded.agentCommand?.trim()
@@ -188,10 +196,15 @@ export function buildAgentResumeStartupPlan(requested: {
       ? (sessionArgv({ ...args.providerSession, effort: undefined }) ?? resumeArgv)
       : resumeArgv
   // Codex otherwise asks for its old folder, even if deleted (#17745). Keep before resume so argv removal preserves the folder choice.
+  const agentCwd = args.providerSession.cwd
+  const changeCwd =
+    agentCwd && args.launchCwd && !args.resumeInLaunchCwd && !isSameFolder(agentCwd, args.launchCwd)
   const argv =
-    args.agent === 'codex' && args.resumeInLaunchCwd
-      ? [effectiveResumeArgv[0], '-c', 'tui.resume_cwd=current', ...effectiveResumeArgv.slice(1)]
-      : effectiveResumeArgv
+    codexProviderId && changeCwd && agentCwd
+      ? [effectiveResumeArgv[0], '--cd', agentCwd, ...effectiveResumeArgv.slice(1)]
+      : isCodexAgent(args.agent) && args.resumeInLaunchCwd
+        ? [effectiveResumeArgv[0], '-c', 'tui.resume_cwd=current', ...effectiveResumeArgv.slice(1)]
+        : effectiveResumeArgv
   const launchConfig = buildSleepingAgentLaunchConfig({
     ...args,
     agentArgs: recorded.agentArgs,
@@ -222,9 +235,8 @@ export function buildAgentResumeStartupPlan(requested: {
   )
   const resumeCommand = `${claudeResumeFolderPrefix(args.claudeResumeFolder, shell, args.typedLineShell)}${agentLaunch}`
   const env = suppression.env ? { ...args.agentEnv, ...suppression.env } : args.agentEnv
-  const agentCwd = args.providerSession.cwd
   const launchCommand =
-    agentCwd && args.launchCwd && !args.resumeInLaunchCwd && !isSameFolder(agentCwd, args.launchCwd)
+    !codexProviderId && changeCwd && agentCwd
       ? buildAiVaultResumeShellCommand({
           resumeCommand,
           cwd: agentCwd,
@@ -235,11 +247,12 @@ export function buildAgentResumeStartupPlan(requested: {
   const applied = baseCommand.appliedSessionOptions
   return {
     agent: args.agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     launchCommand,
     expectedProcess: TUI_AGENT_CONFIG[args.agent].expectedProcess,
     followupPrompt: null,
     launchConfig,
-    ...(args.agent === 'codex' ? { startupCommandDelivery: 'shell-ready' as const } : {}),
+    ...(isCodexAgent(args.agent) ? { startupCommandDelivery: 'shell-ready' as const } : {}),
     ...(Object.keys(applied).length > 0 ? { sessionOptions: { ...applied } } : {}),
     ...(env ? { env: { ...env } } : {})
   }

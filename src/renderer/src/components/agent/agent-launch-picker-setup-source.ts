@@ -7,7 +7,12 @@ export function sameAgentPickerSetupSource(before?: AgentPickerDraft, after?: Ag
   if (before === after) {
     return true
   }
-  if (!before || !after || before.agent !== after.agent) {
+  if (
+    !before ||
+    !after ||
+    before.agent !== after.agent ||
+    before.codexProviderId !== after.codexProviderId
+  ) {
     return false
   }
   const a = before.recipeEdits?.selection
@@ -27,4 +32,20 @@ export function sameAgentPickerSetupSource(before?: AgentPickerDraft, after?: Ag
     shallow(before.choices.options, after.choices.options) &&
     shallow(before.delegated, after.delegated)
   )
+}
+
+export function agentPickerDraftSlot(
+  preset: { model: string; effort?: string } | undefined,
+  initial: AgentPickerDraft | undefined,
+  mode: 'select' | 'launch'
+): string {
+  // Original parsed preset identity is independent of edited choices and changing defaults.
+  return preset
+    ? JSON.stringify({
+        model: preset.model,
+        ...(preset.effort !== undefined ? { options: { effort: preset.effort } } : {})
+      })
+    : initial && mode === 'launch'
+      ? JSON.stringify(initial.choices)
+      : ''
 }

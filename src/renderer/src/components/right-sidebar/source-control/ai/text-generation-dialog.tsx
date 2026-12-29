@@ -1,3 +1,5 @@
+import { useSourceControlHostPreferences } from '@/lib/source-control/ai/source-control-host-preferences'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { textGenerationErrorText } from '@/lib/text-generation/text-generation-error-copy'
 import React, { useMemo } from 'react'
 import { TriangleAlert } from 'lucide-react'
@@ -17,10 +19,8 @@ import type { SourceControlRenderSettings } from '../listing/use-worktree-contex
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { SourceControlAiWriteTarget } from '../../../../../../shared/source-control/ai/settings/source-control-ai-recipe-save'
 import { sourceControlTextGenerationDefaultsMatchTarget } from './text-generation-defaults'
-import {
-  SourceControlTextGenerationDialogForm,
-  type SourceControlTextGenerationSaveTarget
-} from './text-generation-dialog-form'
+import { SourceControlTextGenerationDialogForm } from './text-generation-dialog-form'
+import type { SourceControlTextGenerationSaveTarget } from './text-generation-defaults'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -29,7 +29,7 @@ type SourceControlTextGenerationBaseDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   settings: SourceControlRenderSettings | null
-  repo?: Pick<Repo, 'id' | 'sourceControlAi'> | null
+  repo?: Pick<Repo, 'id' | 'sourceControlAi' | 'connectionId' | 'executionHostId'> | null
   discoveryHostKey: string
   /** Omitted by workspace-less callers (Settings dry-run); `null` means "linked to nothing". */
   linkedIssue?: number | null
@@ -93,7 +93,7 @@ export function SourceControlTextGenerationDialog({
   generateLabel,
   open,
   onOpenChange,
-  settings,
+  settings: desktop,
   repo,
   discoveryHostKey,
   linkedIssue,
@@ -102,6 +102,11 @@ export function SourceControlTextGenerationDialog({
 }: SourceControlTextGenerationDialogProps): React.JSX.Element {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
+  const preferences = useSourceControlHostPreferences(
+    repo ? getRepoExecutionHostId(repo) : 'local',
+    open
+  )
+  const settings = useMemo(() => desktop && { ...desktop, ...preferences }, [desktop, preferences])
   const resolved = useMemo(
     () =>
       settings
@@ -159,6 +164,8 @@ export function SourceControlTextGenerationDialog({
       params?.agentId,
       params?.commandInputTemplate?.trim(),
       params?.agentArgs?.trim() ?? '',
+      baseParams?.codexProviderId ?? '',
+      discoveryHostKey,
       params?.customAgentCommand ?? ''
     ])
   const version = open ? recipeVersion(baseParams) : 'closed'
@@ -217,6 +224,7 @@ export function SourceControlTextGenerationDialog({
           settings={settings}
           repo={repo ?? null}
           baseParams={baseParams}
+          discoveryHostKey={discoveryHostKey}
           linkedIssue={linkedIssue}
           saveTargets={saveTargets}
           onGenerate={onGenerate}

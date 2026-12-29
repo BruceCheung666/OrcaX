@@ -103,6 +103,7 @@ export class AgentResumeRecords {
             saved.connectionId !== source.connectionId ||
             !sleepingRecordsEquivalentIgnoringCaptureTime(saved, source) ||
             saved.agent !== refused.agent ||
+            saved.codexProviderId !== refused.codexProviderId ||
             !agentProviderSessionsEqual(
               refused.agent,
               saved.providerSession,
@@ -123,6 +124,7 @@ export class AgentResumeRecords {
       previous.updatedAt <= refused.expectedStatus.receivedAt &&
       previous.stateStartedAt === refused.expectedStatus.stateStartedAt &&
       previous.agentType === refused.agent &&
+      previous.codexProviderId === refused.codexProviderId &&
       agentProviderSessionsEqual(refused.agent, previous.providerSession, refused.providerSession)
     ) {
       this.previousHookStatusByPaneKey.delete(paneKey)

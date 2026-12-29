@@ -180,7 +180,9 @@ export function MobileSessionHeader({
     controller,
     routeBot?.bot ?? null,
     now,
-    controller.nativeChat.nativeChatController.nativeChatPreWorkAgent
+    controller.nativeChat.nativeChatController.nativeChatPreWorkAgent,
+    controller.nativeChat.nativeChatController.nativeChatProviderSettings,
+    controller.nativeChat.nativeChatController.nativeChatPickedTargetSelection?.codexProviderId
   )
   usePublishTabSummaries(summaries, tabs)
   const active = tabs.find((row) => row.tab.id === activeSessionTabId)

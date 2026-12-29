@@ -11,6 +11,7 @@ import type { StructuredAgentSessionRuntimeDeps } from '../../agent-session/inst
 import type { StructuredChatHost, StructuredChatHostDeps } from './structured-chat-host-contract'
 
 type AgentModelCatalogDeps = StructuredAgentModelCatalogDeps &
+  Required<Pick<StructuredAgentModelCatalogDeps, 'codexProviderSettings'>> &
   Pick<StructuredAgentSessionRuntimeDeps, 'bindClaudeRateLimits' | 'createWorkspacePathResolver'>
 
 /** How the chat host and the model catalog both start an agent: its command, arguments, account and folder. */
@@ -32,8 +33,9 @@ export function agentModelCatalogDeps(
     createWorkspacePathResolver: () => catalog.createRuntimeWorkspacePathResolver(),
     resolveClaudeCommand: (options) =>
       resolveStructuredAgentCommandAsync('claude', getSettings(), options),
-    resolveCodexCommand: (options) =>
-      resolveStructuredAgentCommandAsync('codex', getSettings(), options),
+    codexProviderSettings: getSettings,
+    resolveCodexCommand: (options, agent = 'codex') =>
+      resolveStructuredAgentCommandAsync(agent, getSettings(), options),
     resolveLaunchArgs: (agent) => structuredAgentConfiguredArgs(agent, getSettings()),
     resolveShellEnvironmentPolicy: () => nativeChatShellEnvironmentPolicy(getSettings()),
     resolveClaudeAuthPolicy: () => claudeStructuredAuthPolicyForSettings(getSettings()),

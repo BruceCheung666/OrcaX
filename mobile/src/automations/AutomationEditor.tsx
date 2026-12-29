@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../src/shared/agent-launch/catalog/agent-destination'
+import { useAutomationAgentOptions } from './use-automation-agent-options'
+import { hasMobileProvider } from '../agents/mobile-codex-providers'
 // The automation editor: one sheet like the agents' editor (Name, What should it do?, Where, When),
 // with Advanced one page down. A detail row opens it on just its own section.
 import { useEffect, useRef, useState } from 'react'
@@ -16,12 +19,10 @@ import { SettingsNote } from '../settings/settings-screen-frame'
 import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import type { MobileNewTabAgentOption } from '../session/agent-launch/mobile-new-tab-agent-options'
 import type { MobileAutomation } from './automation-reply-schema'
 import {
   automationSetupKey,
   workspaceMatchesSetup,
-  loadAutomationAgents,
   loadAutomationTargets,
   type AutomationTargets
 } from './automation-target-inventory'
@@ -87,14 +88,9 @@ export function AutomationEditor(props: {
   const pager = useOptionPager<'advanced'>()
   const initialized = useRef(false)
   const [targets, setTargets] = useState<AutomationTargets | null>(null)
-  const [agents, setAgents] = useState<MobileNewTabAgentOption[]>([])
-  const [agentsLoading, setAgentsLoading] = useState(true)
-  // The agent check's failure, kept untranslated: its line follows the language and its kind is read from it.
-  const [agentFailure, setAgentFailure] = useState<{ failure: unknown } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [inventoryLimit, setInventoryLimit] = useState(200)
   const [reload, setReload] = useState(0)
-  const [agentReload, setAgentReload] = useState(0)
   const disabled = props.busy || !props.connected || !targets
   const setup = targets?.setups.find((entry) => automationSetupKey(entry) === draft.setupId)
   const workspaces =
@@ -144,48 +140,11 @@ export function AutomationEditor(props: {
     }
   }, [props.client, props.connected, props.current, reload, inventoryLimit])
 
-  useEffect(() => {
-    if (!setup || !props.connected) {
-      setAgentsLoading(false)
-      setAgents([])
-      setAgentFailure(null)
-      return
-    }
-    let active = true
-    const generation = props.client.getGeneration?.()
-    setAgentsLoading(true)
-    setAgents([])
-    setAgentFailure(null)
-    void loadAutomationAgents(
-      props.client,
-      setup,
-      draft.workspaceMode === 'existing' ? draft.workspaceId || undefined : undefined
-    )
-      .then((options) => {
-        if (!active || generation !== props.client.getGeneration?.()) {
-          return
-        }
-        setAgents(options)
-        const agentId = options[0]?.agent ?? null
-        // The default agent is part of the untouched form, not an edit to ask about.
-        original.current.agentId ??= agentId
-        setDraft((current) => (current.agentId ? current : { ...current, agentId }))
-      })
-      .catch((failure: unknown) => {
-        if (active && generation === props.client.getGeneration?.()) {
-          setAgents([])
-          setAgentFailure({ failure })
-        }
-      })
-      .finally(() => {
-        if (active && generation === props.client.getGeneration?.()) {
-          setAgentsLoading(false)
-        }
-      })
-    return () => {
-      active = false
-    }
-  }, [props.client, props.connected, setup, draft.workspaceMode, draft.workspaceId, agentReload])
+  const { agents, agentsLoading, agentFailure, reloadAgents } = useAutomationAgentOptions(
+    props,
+    setup,
+    form
+  )
 
   useEffect(() => {
     props.onDraftChange(draft)
@@ -205,6 +164,11 @@ export function AutomationEditor(props: {
     draft.name.trim() !== '' &&
     draft.prompt.trim() !== '' &&
     draft.agentId !== null &&
+    (draft.agentId !== THIRD_PARTY_CODEX ||
+      hasMobileProvider(
+        agents.find((option) => option.agent === THIRD_PARTY_CODEX),
+        draft.codexProviderId
+      )) &&
     (draft.workspaceMode !== 'existing' || draft.workspaceId !== '') &&
     (props.current !== undefined || setup !== undefined)
   function submit() {
@@ -290,11 +254,7 @@ export function AutomationEditor(props: {
               title={t('automations.mobile.refresh', 'Refresh')}
               accent
               disabled={props.busy || !props.connected}
-              onPress={() =>
-                error && !targets
-                  ? setReload((value) => value + 1)
-                  : setAgentReload((value) => value + 1)
-              }
+              onPress={() => (error && !targets ? setReload((value) => value + 1) : reloadAgents())}
             />
           </ListGroup>
         ) : null}

@@ -1,3 +1,9 @@
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
+import { codexTextProvider } from './generation/codex-provider-text-models'
+import {
+  getRepoCommitMessageModelDiscoveryHostKey,
+  LOCAL_COMMIT_MESSAGE_HOST_KEY
+} from './generation/commit-message-host-key'
 import { isCustomAgentId } from './generation/commit-message-agent-spec'
 import { normalizeRepoSourceControlAiOverrides } from './settings/source-control-ai-repo-settings'
 import { resolveSourceControlActionRecipe } from './source-control-ai-operation-policy'
@@ -20,6 +26,33 @@ export function readSourceControlLaunchRecipeAgentId(
   return agentId && !isCustomAgentId(agentId) ? agentId : null
 }
 
+export function bindSourceControlLaunchRecipe<T extends SourceControlActionRecipe>(
+  recipe: T,
+  agent: TuiAgent,
+  settings: Parameters<typeof codexTextProvider>[0] | null | undefined,
+  executionHostId?: string | null,
+  selectedId?: string
+): T | null {
+  if (agent !== THIRD_PARTY_CODEX) {
+    return recipe.agentId === THIRD_PARTY_CODEX || selectedId !== undefined ? null : recipe
+  }
+  const pinned = recipe.agentId === THIRD_PARTY_CODEX
+  const hostKey = getRepoCommitMessageModelDiscoveryHostKey({ executionHostId })
+  if (
+    !settings ||
+    (pinned &&
+      (!recipe.codexProviderId ||
+        (selectedId !== undefined && selectedId !== recipe.codexProviderId) ||
+        (recipe.codexProviderHostKey !== undefined && recipe.codexProviderHostKey !== hostKey)))
+  ) {
+    return null
+  }
+  const provider = codexTextProvider(settings, pinned ? recipe.codexProviderId : selectedId)
+  return provider
+    ? { ...recipe, agentId: agent, codexProviderId: provider.id, codexProviderHostKey: hostKey }
+    : null
+}
+
 export function pickSourceControlLaunchAgent(args: {
   savedAgent?: TuiAgent | null
   defaultAgent: TuiAgent | 'blank' | null | undefined
@@ -35,15 +68,27 @@ export function pickSourceControlLaunchAgent(args: {
   if (args.savedAgent && usable(args.savedAgent)) {
     return args.savedAgent
   }
+  if (args.savedAgent === THIRD_PARTY_CODEX) {
+    return null
+  }
   if (args.defaultAgent && args.defaultAgent !== 'blank' && usable(args.defaultAgent)) {
     return args.defaultAgent
   }
-  return TUI_AGENT_AUTO_PICK_ORDER.find((agent) => enabledAgents.includes(agent)) ?? null
+  if (args.defaultAgent === THIRD_PARTY_CODEX) {
+    return null
+  }
+  return (
+    TUI_AGENT_AUTO_PICK_ORDER.find(
+      (agent) => agent !== THIRD_PARTY_CODEX && enabledAgents.includes(agent)
+    ) ?? null
+  )
 }
 
 export type SourceControlLaunchAgentScope = {
   /** Agent the button would launch, after applying any repo override. */
   effectiveAgentId: TuiAgent | null
+  effectiveCodexProviderId?: string
+  globalCodexProviderId?: string
   /** Agent the button would launch without a repo override (global recipe or default). */
   globalAgentId: TuiAgent | null
   /** Repo silently pins a different agent than the global launch would use; surface before launching. */
@@ -52,30 +97,42 @@ export type SourceControlLaunchAgentScope = {
 
 export function resolveSourceControlLaunchAgentScope(input: {
   settings:
-    | Partial<Pick<GlobalSettings, 'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent'>>
+    | Partial<
+        Pick<
+          GlobalSettings,
+          'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent' | 'defaultCodexProviderId'
+        >
+      >
     | null
     | undefined
   repo?: Pick<Repo, 'sourceControlAi'> | null
   actionId: SourceControlActionId
+  hostKey?: string
 }): SourceControlLaunchAgentScope {
-  const effectiveAgentId = readSourceControlLaunchRecipeAgentId(
-    resolveSourceControlActionRecipe({
-      settings: input.settings,
-      repo: input.repo,
-      actionId: input.actionId
-    })
-  )
-  const globalRecipeAgentId = readSourceControlLaunchRecipeAgentId(
-    resolveSourceControlActionRecipe({
-      settings: input.settings,
-      repo: null,
-      actionId: input.actionId
-    })
-  )
+  const effectiveRecipe = resolveSourceControlActionRecipe({
+    settings: input.settings,
+    repo: input.repo,
+    actionId: input.actionId
+  })
+  const effectiveAgentId = readSourceControlLaunchRecipeAgentId(effectiveRecipe)
+  const globalRecipe = resolveSourceControlActionRecipe({
+    settings: input.settings,
+    repo: null,
+    actionId: input.actionId
+  })
+  const globalRecipeAgentId = readSourceControlLaunchRecipeAgentId(globalRecipe)
   // Compare against the actual no-override launch, including default-agent fallback when no global recipe names one.
   const defaultTuiAgent = input.settings?.defaultTuiAgent
   const globalAgentId =
     globalRecipeAgentId ?? (defaultTuiAgent && defaultTuiAgent !== 'blank' ? defaultTuiAgent : null)
+  const globalOnHost =
+    !globalRecipe.codexProviderHostKey ||
+    globalRecipe.codexProviderHostKey === (input.hostKey ?? LOCAL_COMMIT_MESSAGE_HOST_KEY)
+  const globalProviderId = globalRecipeAgentId
+    ? globalRecipe.codexProviderId
+    : globalAgentId === THIRD_PARTY_CODEX
+      ? input.settings?.defaultCodexProviderId
+      : undefined
   const hasRepoAgentOverride =
     normalizeRepoSourceControlAiOverrides(input.repo?.sourceControlAi)?.actionOverrides?.[
       input.actionId
@@ -83,8 +140,16 @@ export function resolveSourceControlLaunchAgentScope(input: {
   return {
     effectiveAgentId,
     globalAgentId,
+    ...(effectiveRecipe.codexProviderId
+      ? { effectiveCodexProviderId: effectiveRecipe.codexProviderId }
+      : {}),
+    ...(globalOnHost && globalProviderId ? { globalCodexProviderId: globalProviderId } : {}),
     overridesGlobalAgent:
-      hasRepoAgentOverride && effectiveAgentId !== null && effectiveAgentId !== globalAgentId
+      hasRepoAgentOverride &&
+      effectiveAgentId !== null &&
+      (!globalOnHost ||
+        effectiveAgentId !== globalAgentId ||
+        effectiveRecipe.codexProviderId !== globalProviderId)
   }
 }
 

@@ -35,6 +35,7 @@ import type { TerminalScrollSettings } from '../terminal/appearance/terminal-scr
 import type { TerminalDividerSettings } from '../terminal/appearance/terminal-divider-settings'
 import type { TerminalPredictiveEchoGlobalSettings } from '../terminal/predictive-echo/settings'
 import type { WorktreeDeletionPreferences } from '../worktree/removal/worktree-deletion-preferences'
+import type { CodexProvidersSettings } from '../agent-accounts/codex/codex-providers'
 import type { AgentPermissionGlobalSettings } from '../agent-launch/permissions/tui-agent-permission-choice'
 import type { TerminalColorOverrideGlobalSettings } from '../terminal-themes/terminal-color-overrides'
 import type { BotsGlobalSettings } from '../bots-global-settings'
@@ -80,6 +81,7 @@ type DesktopWindowSettings = {
 
 /** Settings groups owned by their feature modules and composed into GlobalSettings. */
 export type GlobalSettingsBase = AntigravityChatAuthSettings &
+  CodexProvidersSettings &
   PairingInterfaceSettings &
   DefaultWorktreeHostSettings &
   UncHostGlobalSettings &

@@ -197,6 +197,9 @@ export function cachedSessionRefs(
     keys.length <= MAX_SLICED_WORKSPACES
   ) {
     const local = buildFreshSessionRefs(session, keys, refsOf)
+    if (local) {
+      consumeLatestDeltaSession(session)
+    }
     if (!local) {
       return null
     }

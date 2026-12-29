@@ -1,10 +1,10 @@
+import { parseResumeInvocations } from '../../../../ai-vault/structured-sessions/resume-invocations'
 import { selectsInList } from '../../../../bots/team-share/teammate-rules'
 import { terminalCreateFeatureRequirement } from '../../startup/agent-launch-feature-requirement'
 import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-image-viewer-env'
 import { resolveRuntimeNavigationTarget } from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import { CreateTerminalTab } from '../../../../../shared/rpc-contract/session-tabs/session-tabs-schemas-params'
-import { parseResumeInvocations } from '../../../../ai-vault/structured-sessions/resume-invocations'
 import { assertLegacyAiVaultResumeCommandAllowed } from '../../../../ai-vault/structured-sessions/structured-session-ownership'
 import { SESSION_TABS_SPLIT_GROUP_PLACEMENT_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
 import { resolveSessionTabTarget } from './session-tab-target'
@@ -30,11 +30,14 @@ export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
             undefined,
             {
               command: params.command,
+              codexProviderId: params.codexProviderId,
               shellOverride: params.shell
             }
           )
-        : assertLegacyAiVaultResumeCommandAllowed(params.command, () =>
-            runtime.ensureStructuredAgentSessionHost()
+        : assertLegacyAiVaultResumeCommandAllowed(
+            params.command,
+            () => runtime.ensureStructuredAgentSessionHost(),
+            { codexProviderId: params.codexProviderId }
           ))
     }
     return runtime.parts.mobileTerminals.createMobileSessionTerminal(params.worktree, {
@@ -55,6 +58,7 @@ export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
       ...(params.resumeProviderSession
         ? { resumeProviderSession: params.resumeProviderSession }
         : {}),
+      ...(params.codexProviderId !== undefined ? { codexProviderId: params.codexProviderId } : {}),
       ...(params.launchAgent ? { launchAgent: params.launchAgent } : {}),
       ...(params.trustWorktreeId ? { trustWorktreeId: params.trustWorktreeId } : {}),
       ...(params.viewMode ? { viewMode: params.viewMode } : {}),

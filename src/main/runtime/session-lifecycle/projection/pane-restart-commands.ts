@@ -4,6 +4,7 @@ import { recordLaunchConfigForStatus } from '#shared/agent-session/lifecycle/res
 import { localAgentHostPlatform } from '#shared/agent-launch/startup/agent-launch-runtime'
 import { physicalWorkspaceOf } from '#shared/workspace/identity/person-workspace-key'
 import type { TerminalLaunches } from '../../terminal/launch/terminal-launches-contract'
+import type { MobileTerminalCommand } from '../../terminal/launch/mobile-terminal-startup'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { WorkspaceLookups } from '../../workspaces/catalog/workspace-lookups-contract'
 import { resolveRecordedFreshAntigravityRestartCommand } from './antigravity-fresh-restart-command'
@@ -22,7 +23,7 @@ export type PaneRestartCommandsHost = {
   ): ReturnType<TerminalLaunches['resolveMobileSessionResumeCommand']>
   resolveFreshCommand(
     workspace: LaunchScope,
-    agent: PaneRestartSession['agent']
+    destination: Pick<PaneRestartSession, 'agent' | 'codexProviderId'>
   ): ReturnType<TerminalLaunches['resolveMobileSessionTerminalCommand']>
   resolveLaunchRuntime(
     workspace: LaunchScope,
@@ -38,7 +39,7 @@ export class PaneRestartCommands {
     pty: RuntimePtyWorktreeRecord,
     session: PaneRestartSession,
     exact = !!session.manualMove
-  ) {
+  ): Promise<MobileTerminalCommand | null> {
     const { providerSession } = session
     if (exact && !providerSession) {
       return null
@@ -76,7 +77,10 @@ export class PaneRestartCommands {
                 store.getSettings().disabledTuiAgents,
                 () => this.host.resolveLaunchRuntime(workspace, session.agent)
               )) ??
-              this.host.resolveFreshCommand(workspace, session.agent))
+              this.host.resolveFreshCommand(workspace, {
+                agent: session.agent,
+                codexProviderId: session.codexProviderId
+              }))
       })
       .then((resume) => {
         if (exact && resume) {

@@ -132,6 +132,8 @@ export type RuntimeStore = {
   getSettings(): Partial<Pick<GlobalSettings, 'uiLanguage'>> & {
     terminalEqualizeSplits?: boolean
     terminalEqualizeSplitsNoticePending?: boolean
+    codexProviders?: GlobalSettings['codexProviders']
+    defaultCodexProviderId?: GlobalSettings['defaultCodexProviderId']
     agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
     checkAgentCliUpdates?: boolean
     agentCliAutoUpdateDefault?: GlobalSettings['agentCliAutoUpdateDefault']

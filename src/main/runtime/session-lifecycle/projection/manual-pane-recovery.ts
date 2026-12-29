@@ -13,7 +13,7 @@ export function retainManualResume(
   capture: WorktreeSleepResumeCapture | null,
   pty: RuntimePtyWorktreeRecord,
   paneKey: string,
-  { agent, providerSession }: PaneRestartSession
+  { agent, providerSession, codexProviderId }: PaneRestartSession
 ): boolean {
   const entry = capture?.get(pty.ptyId)
   if (
@@ -32,6 +32,7 @@ export function retainManualResume(
   if (record) {
     if (
       record.agent !== agent ||
+      record.codexProviderId !== codexProviderId ||
       !agentProviderSessionsEqual(agent, providerSession, record.providerSession)
     ) {
       return false
@@ -46,6 +47,7 @@ export function retainManualResume(
     paneKey,
     worktreeId: pty.worktreeId,
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     providerSession,
     state: 'done',
     prompt: '',
@@ -99,6 +101,8 @@ export function trackSuccessor(
       !successor.agentResumeRefused &&
       !successor.agentResumeUnavailable &&
       successor.launchAgent === session.agent &&
+      (successor.codexProviderId ?? successor.launchConfig?.codexProviderId) ===
+        session.codexProviderId &&
       !!successor.incarnationId &&
       pty?.incarnationId === successor.incarnationId &&
       isLocalLivePty(pty) &&

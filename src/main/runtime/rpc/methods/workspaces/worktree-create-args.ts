@@ -122,6 +122,7 @@ export function buildManagedWorktreeCreateArgs(
     startup: params.startupCommand
       ? {
           command: params.startupCommand,
+          ...(params.codexProviderId ? { codexProviderId: params.codexProviderId } : {}),
           ...(params.startupEnv ? { env: params.startupEnv } : {}),
           ...(params.startupLaunchConfig ? { launchConfig: params.startupLaunchConfig } : {}),
           ...(params.startupCommandDelivery
@@ -129,6 +130,7 @@ export function buildManagedWorktreeCreateArgs(
             : {})
         }
       : undefined,
+    ...(params.codexProviderId ? { codexProviderId: params.codexProviderId } : {}),
     ...(params.startupAgent ? { startupAgent: params.startupAgent } : {}),
     ...(params.startupPrompt !== undefined ? { startupPrompt: params.startupPrompt } : {}),
     ...(launchSource ? { startupLaunchSource: launchSource } : {}),

@@ -1,3 +1,8 @@
+import {
+  agentDestinationKey,
+  bindAgentDestination
+} from '#shared/agent-launch/catalog/agent-destination'
+import { pinnedCodexProviderId } from '#shared/agent-launch/startup/codex-provider-destination'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
@@ -65,7 +70,8 @@ export class RuntimeAgentSessionResumption {
 
   private getExecutionNamespace(
     workspace: TerminalWorkspaceLaunchScope,
-    agent: TuiAgent
+    agent: TuiAgent,
+    codexProviderId?: string
   ): ProviderExecutionNamespace | null {
     if (workspace.connectionId) {
       // SSH target ids are not execution-namespace proof; keep legacy launches until attested routes can join claims.
@@ -81,7 +87,7 @@ export class RuntimeAgentSessionResumption {
       principal,
       container: wsl ? `wsl:${wsl.distro.toLocaleLowerCase('en-US')}` : 'native',
       // Merging account roots may conflict conservatively but cannot admit two TUIs owning one provider session.
-      providerRoot: `profile-default:${agent}`
+      providerRoot: `profile-default:${agentDestinationKey(agent, codexProviderId)}`
     }
   }
 
@@ -104,6 +110,7 @@ export class RuntimeAgentSessionResumption {
       : undefined
     return resolveSavedRestoreLaunchRecipe({
       agent: request.agent,
+      codexProviderId: request.codexProviderId,
       providerSession: request.providerSession,
       record: record && worktreeIdsEqual(record.worktreeId, worktreeId) ? record : undefined,
       liveRow: sourcePaneKey
@@ -137,7 +144,8 @@ export class RuntimeAgentSessionResumption {
     const workspace = await this.host.resolveLaunchScope(request.worktree, {
       wslUserAct: true
     })
-    const namespace = this.getExecutionNamespace(workspace, request.agent)
+    const codexProviderId = pinnedCodexProviderId(request.agent, request.codexProviderId)
+    const namespace = this.getExecutionNamespace(workspace, request.agent, codexProviderId)
     if (
       !namespace ||
       !(await executionOwnerSupportsAgentSessionOperation(
@@ -161,6 +169,7 @@ export class RuntimeAgentSessionResumption {
     if (!isTuiAgentEnabled(request.agent, settings.disabledTuiAgents)) {
       throw new Error('Selected agent is disabled. Choose an enabled agent before resuming.')
     }
+    bindAgentDestination(settings, request.agent, codexProviderId)
     const launchRuntime = this.host.resolveAgentLaunchRuntime(workspace, request.agent)
     const { platform } = launchRuntime
     const shell = agentLaunchQuotingShell(launchRuntime)
@@ -193,6 +202,7 @@ export class RuntimeAgentSessionResumption {
               : resolveTuiAgentLaunchRawArgs(request.agent, settings, undefined, shell),
           agentEnv: resolveTuiAgentLaunchEnv(request.agent, settings)
         }),
+        ...(codexProviderId ? { codexProviderId, launchCwd: workspace.path } : {}),
         ompResumeFilePath: restored?.ompResumeFilePath ?? request.ompResumeFilePath,
         keepForkArg: !restored,
         sessionOptions: toAgentSessionOptions(request.launchPreferences),
@@ -216,7 +226,10 @@ export class RuntimeAgentSessionResumption {
       // Only the agent-session RPC reaches here: the caller's own act.
       wslUserAct: true,
       command: startup.launchCommand,
-      env: withAgentSessionAccountEnv(startup.env, request.accountEnv),
+      env: codexProviderId
+        ? startup.env
+        : withAgentSessionAccountEnv(startup.env, request.accountEnv),
+      ...(codexProviderId ? { codexProviderId } : {}),
       launchConfig: startup.launchConfig,
       startupCommandDelivery: startup.startupCommandDelivery,
       launchAgent: request.agent,

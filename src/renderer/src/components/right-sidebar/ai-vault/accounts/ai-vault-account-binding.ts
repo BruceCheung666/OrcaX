@@ -6,7 +6,12 @@ import { translate } from '@/i18n/i18n'
 
 export type SessionAccountSource = Pick<
   AiVaultSession,
-  'agent' | 'executionHostId' | 'accountHome' | 'accountWslDistro'
+  | 'agent'
+  | 'codexProviderId'
+  | 'codexProviderName'
+  | 'executionHostId'
+  | 'accountHome'
+  | 'accountWslDistro'
 >
 export type NativeAccountBinding = { kind: 'claude' | 'codex'; scope: string; path: string }
 export type AccountBinding = NativeAccountBinding | { kind: 'opencode'; id: string }
@@ -19,6 +24,9 @@ export function accountRuntimeScope(runtime?: 'host' | 'wsl', distro?: string | 
 }
 
 export function sessionAccountBinding(session: SessionAccountSource): SessionAccountBinding {
+  if (session.agent === 'codex-third-party') {
+    return { value: session.codexProviderName ?? session.codexProviderId ?? null }
+  }
   if (session.executionHostId !== LOCAL_EXECUTION_HOST_ID) {
     return { value: null }
   }
@@ -32,6 +40,9 @@ export function sessionAccountBinding(session: SessionAccountSource): SessionAcc
     return { value: null }
   }
   if (!isLegacyAgentSessionAccountHome(home)) {
+    if (home.kind !== 'opencode') {
+      return { value: null }
+    }
     if (home.locator.kind === 'unmanaged') {
       return { value: defaultValue() }
     }

@@ -1,3 +1,4 @@
+import type { AgentLaunchInputViews } from '#shared/agent-launch/choices/agent-launch-choices'
 import {
   agentPickerLaunchInputs,
   agentPickerFreshLaunchInputs,
@@ -74,10 +75,11 @@ export function composerLaunchWorkspace(props: {
 export function quickWorkspacePickerInputs(
   draft: AgentPickerDraft | undefined,
   entry: AgentPickerEntry | undefined,
-  executionHostId: ExecutionHostId | undefined
-) {
+  choice: { executionHostId?: ExecutionHostId; codexProviderId?: string } | undefined
+): { launchInputs?: AgentLaunchInputViews; legacyLaunchInputs?: AgentLaunchInputViews } {
+  const { executionHostId, codexProviderId } = choice ?? {}
   if (!draft) {
-    return {}
+    return codexProviderId ? { launchInputs: { codexProviderId } } : {}
   }
   const legacyDraft =
     draft.surface === 'terminal' && draft.arguments === undefined && entry && !entry.defaultsPending

@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import type { AgentHookEventPayload } from '#shared/agent-hook-listener/listener-event'
 import type { HookListenerState } from '#shared/agent-hook-listener/listener-state'
 import { setClaudeMainAgentTurnState } from '#shared/agent-hook-listener/providers/claude/lifecycle/claude-roster-state'
@@ -20,7 +21,7 @@ export function keepCancelledTurn(
     // A refused late hook already mutated the local producer; keep its idle lease clock.
     setClaudeMainAgentTurnState(state, refused.paneKey, previous.payload.mainAgent)
   }
-  if (refused.payload.agentType === 'codex' && refused.payload.state === 'working') {
+  if (isCodexAgent(refused.payload.agentType) && refused.payload.state === 'working') {
     markCodexLeadTurnInterrupted(state, refused.paneKey)
   }
 }

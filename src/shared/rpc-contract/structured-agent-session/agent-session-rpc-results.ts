@@ -1,4 +1,7 @@
-import type { AgentSessionHistoryResult } from '../../agent-session/agent-session-wire'
+import type {
+  AgentSessionHistoryResult,
+  AgentSessionModelCatalogResult
+} from '../../agent-session/agent-session-wire'
 import type { AgentSessionWorkflowAgentTranscript } from '../../agent-session/background-tasks/agent-session-workflow-agent-transcript'
 import type { AgentSessionAutoReviewApprovalResult } from '../../agent-session/requests/approvals/agent-session-auto-review-approval'
 import type { AgentSessionItemResult } from '../../agent-session/view/agent-session-item-result'
@@ -18,6 +21,7 @@ export type AgentSessionRpcResults = {
   'agentSession.close': { ok: true }
   'agentSession.conversationOutline': AgentSessionConversationOutline
   'agentSession.history': AgentSessionHistoryResult
+  'agentSession.modelCatalog': AgentSessionModelCatalogResult
   'agentSession.item': AgentSessionItemResult
   'agentSession.readVisual': AgentSessionReadVisualResult
   'agentSession.readVisualImage': AgentSessionReadVisualImageResult

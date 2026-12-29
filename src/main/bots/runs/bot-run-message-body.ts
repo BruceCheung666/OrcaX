@@ -12,6 +12,8 @@ export type BotRunFields = {
   memorySource?: string
   triggeredBy?: AutomationTriggeredBy
   automationRun?: AutomationRunMessage
+  agentId?: string
+  codexProviderId?: string
   images?: readonly { path: string }[]
   /** Spans of the text that quote what the owner didn't write, beyond a run's event
    *  (`AgentJournalMessageItem.quoted`). */

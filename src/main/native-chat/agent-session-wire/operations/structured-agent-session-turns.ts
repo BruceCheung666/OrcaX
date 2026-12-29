@@ -1,3 +1,4 @@
+import type { StructuredAgentSessionTargetSelection } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { JournalForkInstall } from '../../agent-session-journal/forks/journal-fork-stages'
 // Admission already passed; journal before adapter effects so a crash leaves recoverable unknown work.
 // Calling the adapter first could lose a turn it accepted.
@@ -136,6 +137,7 @@ export async function performSend(
     source?: AgentSessionMessageSource
     options?: Readonly<Record<string, string>>
     selection?: Readonly<Record<string, string>>
+    targetSelection?: StructuredAgentSessionTargetSelection
   },
   userClient?: 'desktop' | 'mobile',
   telemetryOwnerKey?: string

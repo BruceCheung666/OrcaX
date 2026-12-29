@@ -5,6 +5,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 
 export type ResumedAgentSession = {
   agent: TuiAgent
+  codexProviderId?: string
   providerSession: AgentProviderSessionMetadata
 }
 
@@ -108,6 +109,7 @@ export class AgentSessionResumeClaims {
     for (const hold of this.holds.get(session.providerSession.id) ?? []) {
       if (
         hold.agent !== session.agent ||
+        hold.codexProviderId !== session.codexProviderId ||
         !agentProviderSessionsEqual(hold.agent, hold.providerSession, session.providerSession)
       ) {
         continue

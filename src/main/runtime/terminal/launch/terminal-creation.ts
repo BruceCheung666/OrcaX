@@ -1,3 +1,4 @@
+import { applyReattachedLaunchIdentity } from '../../../ipc/pty/pane/launch-authority'
 import {
   admitPairedCreateColors,
   getTerminalViewerColors
@@ -22,7 +23,11 @@ import { assertCallerConnected, terminalSpawnOptions } from './terminal-spawn-op
 import { spawnInAdmittedPane } from './runtime-pane-admission'
 import { mergeTerminalEnvDeletionKeys } from './runtime-agent-launch-resolution'
 import { awaitedAgentTabPlacement } from './awaited-agent-tab-placement'
-import { resolveTerminalLaunchResult, terminalLaunchPublicFacts } from './terminal-launch-result'
+import {
+  resolveTerminalLaunchResult,
+  terminalLaunchPublicFacts,
+  terminalRevealOptions
+} from './terminal-launch-result'
 import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { revealCreatedTerminal } from './terminal-create-reveal'
 import type { TerminalCreationHost, TerminalCreationStarts } from './terminal-creation-contract'
@@ -105,6 +110,8 @@ export class TerminalCreation {
       })
       const releaseStablePaneCreate = createIdempotentCallback(claimedStablePaneCreate)
       const launchToken = agentLaunchTokenFor(launchOpts, randomUUID)
+      const { launchAgent, codexProviderId } = launchOpts
+      const destination = { launchAgent, codexProviderId }
       const teamAllocation = terminalCreateTeamAllocation(this.starts.agentTeams)
       let effectiveLaunchConfig = launchOpts.launchConfig
       let result!: Awaited<ReturnType<NonNullable<typeof ptyController.spawn>>>
@@ -140,7 +147,7 @@ export class TerminalCreation {
         try {
           launchOpts.onPtySpawnDispatched?.({
             launchConfig: effectiveLaunchConfig,
-            launchAgent: launchOpts.launchAgent
+            ...destination
           })
           result = await spawnInAdmittedPane(this.host.getStore(), ptyController, {
             ...initialSize,
@@ -148,7 +155,7 @@ export class TerminalCreation {
             command: sequencedStartupCommand
               ? launchOpts.command
               : (agentTeamsPlan?.command ?? launchOpts.command),
-            launchAgent: launchOpts.launchAgent,
+            ...destination,
             ...(launchOpts.trustWorktreeId ? { trustWorktreeId: launchOpts.trustWorktreeId } : {}),
             launchConfig: effectiveLaunchConfig,
             ...(launchOpts.appliedSessionOptions
@@ -216,7 +223,11 @@ export class TerminalCreation {
         })
         if (adoptedBeforeLaunch) {
           result = materializedStablePaneReply(adoptedBeforeLaunch, preAllocatedHandle)
-          Object.assign(result, this.starts.launchRecords.savedResultOf(result.id))
+          applyReattachedLaunchIdentity(
+            launchOpts,
+            result,
+            this.starts.launchRecords.savedResultOf(result.id)
+          )
         } else if (!ptyController.adoptStablePane) {
           result = await spawnFresh({ mustExist: false })
           teamAllocation.acceptFresh(result)
@@ -270,12 +281,7 @@ export class TerminalCreation {
           ptyId: result.id,
           handle,
           cwd: savedStartupCwd,
-          launchOpts: {
-            ...launchOpts,
-            title: launch.effectiveTitle?.trim() || pty?.title || undefined,
-            launchAgent: pty?.launchAgent ?? undefined,
-            viewMode: launch.effectiveViewMode
-          },
+          launchOpts: terminalRevealOptions(launchOpts, launch, pty),
           effectiveLaunchConfig: pty?.launchConfig ?? undefined,
           launchToken: pty?.launchToken ?? undefined,
           adoptedStablePane: launch.adoptedStablePane,

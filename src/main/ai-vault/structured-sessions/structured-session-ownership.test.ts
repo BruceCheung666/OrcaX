@@ -1,3 +1,4 @@
+import { codexProviderHandle } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,8 +11,17 @@ import { partialRuntimeStore } from '../../runtime/construction/test-context/run
 import { createScopedWorktreeReads } from '../../runtime/workspaces/catalog/scoped-worktree-row-resolution'
 import { createStoreWorkspaceDirectoryReader } from '../../runtime/workspaces/catalog/store-workspace-directory-resolution'
 import { parseResumeInvocations } from './resume-invocations'
-import { assertLegacyAiVaultResumeCommandAllowed } from './structured-session-ownership'
-import { installOwnership, PROVIDER_SESSION } from './structured-session-ownership.test-support'
+import {
+  assertLegacyAiVaultResumeCommandAllowed,
+  projectStructuredAiVaultSessions,
+  OPENS_EVERY_STRUCTURED_CHAT
+} from './structured-session-ownership'
+import {
+  installOwnership,
+  PROVIDER_SESSION,
+  historySession,
+  listResult
+} from './structured-session-ownership.test-support'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 
 // The host is process-wide: a shared test runner must not hand this partial one to the next file.
@@ -474,4 +484,45 @@ it('preserves variant TaskFolder roots and fails closed on ambiguous multi-host 
       worktreePath: '/work/old-folder'
     })
   ).toBe('/work/old-folder')
+})
+
+it('assigns a thread and blocks a second writer only on the original Codex provider', async () => {
+  installOwnership({
+    sessionId: 'alpha-chat',
+    provider: 'codex-third-party',
+    codexProviderId: 'alpha',
+    accountHome: { kind: 'codex-third-party', codexProviderId: 'alpha' },
+    handle: codexProviderHandle(PROVIDER_SESSION, 'alpha')
+  })
+  const providerRow = (codexProviderId: string) =>
+    historySession({
+      agent: 'codex-third-party',
+      codexProviderId,
+      id: `local:codex-third-party:${codexProviderId}:${PROVIDER_SESSION}`,
+      filePath: `/managed/${codexProviderId}/sessions/rollout-${PROVIDER_SESSION}.jsonl`,
+      resumeCommand: ''
+    })
+  const rows = projectStructuredAiVaultSessions(
+    {
+      ...listResult(),
+      sessions: [historySession(), providerRow('alpha'), providerRow('beta')]
+    },
+    OPENS_EVERY_STRUCTURED_CHAT
+  )
+  expect(
+    rows.sessions.map((row) => [row.codexProviderId, row.structuredSession?.sessionId])
+  ).toEqual([
+    [undefined, undefined],
+    ['alpha', 'alpha-chat'],
+    ['beta', undefined]
+  ])
+  const resume = (id?: string) =>
+    assertLegacyAiVaultResumeCommandAllowed(
+      `codex resume ${PROVIDER_SESSION}`,
+      async () => undefined,
+      { codexProviderId: id }
+    )
+  await expect(resume()).resolves.toBeUndefined()
+  await expect(resume('alpha')).rejects.toThrow('agent_session_conflict')
+  await expect(resume('beta')).resolves.toBeUndefined()
 })

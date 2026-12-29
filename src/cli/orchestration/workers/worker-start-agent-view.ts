@@ -8,6 +8,7 @@ import {
 import { createdWorktreeField, formatLinkedItem, type WorkerStartReceipt } from './worker-output'
 
 type LaunchChoice = {
+  codexProviderId?: string
   agent?: string | null
   model?: string | null
   effort?: string | null
@@ -60,6 +61,7 @@ type WorkerStartFields = {
   runCreated?: true
   state: string
   agent?: string
+  codexProviderId?: string
   model?: string
   effort?: string
   mode?: string
@@ -95,6 +97,7 @@ export const WORKER_START_VIEW: OrchestrationAgentView<WorkerStartAgentReceipt, 
         runCreated: value.run?.created ? true : undefined,
         state: value.state,
         agent: effective?.agent ?? requested?.agent ?? undefined,
+        codexProviderId: effective?.codexProviderId ?? requested?.codexProviderId,
         // Null unless requested or chosen by a fallback.
         model: effective?.model ?? requested?.model ?? undefined,
         effort: effective?.effort ?? requested?.effort ?? undefined,

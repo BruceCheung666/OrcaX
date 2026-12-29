@@ -11,18 +11,20 @@ import { WorkerStartParams } from '../../../../../shared/rpc-contract/orchestrat
 import { isOrchestrationMutation } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { runLifecycleWriteTransaction } from '../../db/lifecycle-write-transaction-runner'
+import type { RemoteDispatchIdentity } from '../../db/remote-owned/remote-dispatch-identity'
+import { adoptRemoteAttempt } from '../../db/remote-owned/remote-placements'
+import {
+  forwardedWorkerProvider,
+  parseForwardedWorkerAnswer,
+  type RemoteSubject
+} from './remote-forwarded-dispatch'
 import {
   getRemoteDispatch,
   getRemoteOwnedQuestion,
   recordRemoteAskAnswered
 } from '../../db/remote-owned/remote-dispatch-records'
 import { isPersonCaller } from '../../../rpc/methods/orchestration/access/worker-approval-access'
-import { adoptRemoteAttempt } from '../../db/remote-owned/remote-placements'
-import {
-  getOpenRemoteRunLink,
-  getRemoteRunLink,
-  type RemoteRunLinkRow
-} from '../../db/remote-owned/remote-run-links'
+import { getOpenRemoteRunLink, getRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import { callRemoteOwnedServer } from './remote-owned-calls'
 import {
   holdsLocalMutationReceipt,
@@ -31,7 +33,6 @@ import {
   type RemoteForwardKey
 } from './remote-forward-caller'
 import {
-  answeredWorktreeId,
   inServerTerms,
   isSessionAddress,
   numberField,
@@ -100,7 +101,7 @@ export async function routeRemoteOwnedCall(
   // The forward carries the ordinary contract, so the server would run a missing receipt anew.
   refuseReplayOnly(request)
   await refuseRemoteItemMail(runtime, request, subject, values)
-  const record = subject.dispatchId ? getRemoteDispatch(db, subject.dispatchId) : undefined
+  const { record } = subject
   if (request.method === 'orchestration.workerShow' && record) {
     // A status read is this Orca's record, never a call there: instant whatever the server is doing.
     return { handled: true, result: await remoteWorkerShow(runtime, record) }
@@ -253,8 +254,6 @@ async function routeServerCall(
   return { handled: true, result: inServerTerms(answer, { server: server.name, forward }) }
 }
 
-type RemoteSubject = { link: RemoteRunLinkRow; dispatchId?: string; questionId?: string }
-
 /** The worker or question a call names, when a paired server owns it. Tasks stay in this Orca's graph. */
 function remoteSubject(
   db: OrchestrationDb,
@@ -274,7 +273,7 @@ function remoteSubject(
     const conversationId = record?.conversation_id ?? question?.conversation_id
     const link = conversationId ? getRemoteRunLink(db, conversationId) : undefined
     if (link) {
-      return { link, dispatchId: record?.dispatch_id, questionId: question?.message_id }
+      return { link, record, dispatchId: record?.dispatch_id, questionId: question?.message_id }
     }
   }
   return undefined
@@ -294,6 +293,11 @@ async function forwardToLink(
   const server = await remoteServerName(runtime, link.environment_id)
   const params = paramsForServer(access, values)
   try {
+    // The start receipt may have filled in the provider while resolving the server.
+    const expected =
+      dispatchId && (method === 'orchestration.workerRead' || method === 'orchestration.send')
+        ? await forwardedWorkerProvider(runtime, getRemoteDispatch(db, dispatchId), method)
+        : undefined
     const answer = await callRemoteOwnedServer(runtime, link, {
       method,
       params,
@@ -302,31 +306,30 @@ async function forwardToLink(
       ...(asPerson ? { asPerson: true } : {}),
       whileLink: ['open']
     })
-    seedNamedDispatches(db, subject, answer)
-    return inServerTerms(answer, { server, forward, link })
+    const { receipt, dispatch } = parseForwardedWorkerAnswer(method, expected, answer)
+    if (dispatch) {
+      seedNamedDispatch(db, subject, dispatch)
+    }
+    return inServerTerms(receipt, { server, forward, link })
   } catch (error) {
     const explained = explainRemoteServerFailure(error, { server, method, params, dispatchId })
     throw nameRefusingComputer(inServerTerms(explained, { server, forward, link }), server)
   }
 }
 
-/** A Dispatch the server's answer names (a follow-up it started for the subject) is its; record it
- *  so commands about it route there and it lists under the subject's chat. One the queue recorded
- *  first (an older server's, or a background-wait follow-up) gets what it is missing. */
-function seedNamedDispatches(db: OrchestrationDb, subject: RemoteSubject, answer: unknown): void {
-  const named: Values = answer && typeof answer === 'object' ? { ...answer } : {}
-  const dispatchId = stringField(named, 'dispatchId')
-  const taskId = stringField(named, 'taskId')
-  if (!dispatchId || !taskId) {
-    return
-  }
-  const seen = { taskId, dispatchId, worktreeId: answeredWorktreeId(answer) }
+// The queue may have recorded the follow-up first, or the link may have closed while awaiting the server.
+function seedNamedDispatch(
+  db: OrchestrationDb,
+  subject: RemoteSubject,
+  dispatch: RemoteDispatchIdentity
+): void {
   const created = runLifecycleWriteTransaction(db.db, 'seed_remote_dispatch', () => {
     const open = getOpenRemoteRunLink(db, subject.link.conversation_id)
-    const isNew = open !== undefined && !getRemoteDispatch(db, dispatchId)
-    if (open) {
-      adoptRemoteAttempt(db, open, { ...seen, earlierDispatchId: subject.dispatchId })
+    if (!open) {
+      return false
     }
+    const isNew = !getRemoteDispatch(db, dispatch.dispatchId)
+    adoptRemoteAttempt(db, open, { ...dispatch, earlierDispatchId: subject.dispatchId })
     return isNew
   })
   if (created) {

@@ -1,3 +1,6 @@
+import { assertCodexProviderReceipt } from '../../../../../src/shared/agent-launch/startup/codex-provider-destination'
+import type { MobileSessionTab } from '../../../session/tabs/mobile-session-tabs'
+import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
 import type { MobileQuickCommandLaunch } from '../../quick-commands/quick-commands'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { NewTabAgentLaunchOptions } from '../../../session/agent-launch/new-tab-agent-host-launch'
@@ -17,6 +20,7 @@ export function requestMobileSessionTerminalCreate(args: {
   afterTabId?: string
   clientMutationId: string
   agent?: MobileNewTabAgentOption['agent']
+  codexProviderId?: string
   options?: MobileQuickCommandLaunch['options']
   shell?: string
   sourceChatFork?: { sessionId: string }
@@ -43,6 +47,7 @@ export function requestMobileSessionTerminalCreate(args: {
       : {}),
     ...(options?.agentPrompt ? { agentPrompt: options.agentPrompt } : {}),
     ...(agent ? { agent } : {}),
+    ...(args.codexProviderId ? { codexProviderId: args.codexProviderId } : {}),
     ...(shell ? { shell } : {}),
     ...(sourceChatFork ? { sourceChatFork } : {}),
     ...(viewMode ? { viewMode } : {}),
@@ -53,4 +58,15 @@ export function requestMobileSessionTerminalCreate(args: {
   return sourceChatFork
     ? sessionTabCreateTerminal.request(client, params, { timeoutMs: 120_000 })
     : sessionTabCreateTerminal.request(client, params)
+}
+
+export function readCreatedMobileTerminal(response: RpcResponse, codexProviderId?: string) {
+  // A refused ordinary create throws the host's message into the existing catch.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
+  const created = sessionTabCreateTerminal.interpret(response) as Extract<
+    MobileSessionTab,
+    { type: 'terminal' }
+  >
+  assertCodexProviderReceipt(codexProviderId, created)
+  return created
 }

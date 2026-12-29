@@ -46,7 +46,7 @@ import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-settin
 import { BotNameInlineEdit } from './BotNameInlineEdit'
 import { BotPictureButton } from '../avatars/BotPictureButton'
 import { ACCOUNT_CONNECTORS, useBotConnectorState } from '../connectors/bot-connectors'
-import { botAgentLabel } from '../core/bot-presentation'
+import { botDestinationLabel } from '../core/bot-presentation'
 import {
   countValue,
   lookAroundValue,
@@ -290,7 +290,7 @@ export function BotSettingsRoot({
 }): React.JSX.Element {
   const t = useTranslate()
   const computer = useBotComputerName(bot)
-  const agent = botAgentLabel(bot.agent)
+  const agent = botDestinationLabel(bot)
   const model = bot.launch?.model && unlistedModelLabel(bot.agent, bot.launch.model)
   const permissionValue = useBotPermissionRowValue(bot, computer)
   const deleteBot = useDeleteBot(bot)

@@ -158,7 +158,8 @@ export function createDaemonPtyEnvironment(
   opts: PtySubprocessOptions,
   vsCodeGitAskpassDead = false
 ): Record<string, string> {
-  const inheritedEnv = stripInheritedBuildModeEnv(process.env)
+  // The host already resolved the complete provider environment. The daemon's can be stale.
+  const inheritedEnv = stripInheritedBuildModeEnv(opts.codexProviderProgram ? {} : process.env)
   restoreManagedDataAccountEnvironment(inheritedEnv)
   removeChromiumCrashpadPipeName(inheritedEnv)
   if (vsCodeGitAskpassDead) {

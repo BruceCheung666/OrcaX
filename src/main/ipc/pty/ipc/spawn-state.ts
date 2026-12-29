@@ -1,3 +1,4 @@
+import type { IsolatedPluginMcp } from '../../../mcp-servers/terminal/isolated-plugin-mcp'
 import type { PtySpawnSizeSeed } from '../spawn/spawn-size-seed'
 import type { TerminalMcpPaneLaunch } from '../../../mcp-servers/terminal/terminal-mcp-launch'
 import type { StartupCwdFallback } from '../../../../shared/shell/launch/startup-cwd-fallback'
@@ -102,6 +103,7 @@ export type PtyIpcSpawnState = {
   startAdmission?: PtyStartAdmission
   launchCommand: string | undefined
   /** What the host's MCP server list gave the pane, recorded at commit. */
+  pluginMcp?: IsolatedPluginMcp
   terminalMcp?: TerminalMcpPaneLaunch | null
   env: Record<string, string> | undefined
   selectedCodexHomePath: string | null

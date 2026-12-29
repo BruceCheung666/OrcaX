@@ -1,5 +1,4 @@
 import { suppressDeniedDaemonExtensions } from '../../../agent-hooks/installation/agent-hook-host-settings'
-import type { PtyCellSize } from '../../../../shared/terminal/pty/pty-cell-size'
 import { withClaudeAgentViewPlugin } from '../../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view-launch'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import {
@@ -7,7 +6,6 @@ import {
   resolveLocalWindowsAgentStartupShell
 } from '../../../../shared/shell/launch/windows-terminal-shell'
 import { resolveEffectiveWindowsTerminalShellAsync } from '../../../pty/shell-startup/git-bash'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { withCodexStartupImageCommand } from '../../../../shared/agent-launch/startup/codex-startup-image-command'
 import { prepareOpenCodePtyLaunch } from '../../../opencode/opencode-pty-launch'
@@ -15,7 +13,6 @@ import { planCodexNoDaemonLaunch } from '../../../pty/shell-startup/codex-no-dae
 import { applyAgentWorkspaceTrustToSpawn } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
 import { getWslContextFromWorktreeId } from '../../../providers/local-pty/local-pty-launch-context'
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import { getStartupTerminalIngressIntent } from '../../../pty/host-env/terminal-startup-color-query-replies'
 import { promoteAgentTeamsShimPath } from '../../../pty/host-env/path'
 import { resolveConfiguredTerminalShellArgs } from '../../../pty/host-env/configured-terminal-shell-args'
@@ -30,56 +27,10 @@ import { withClaudeForkResumeFallback } from './claude-fork-resume-fallback'
 import { withClaudeNeverPromptedFreshStart } from './claude-never-prompted-resume'
 import { withClaudeOwnFolderResume } from './claude-own-folder-resume'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
-import type { PtySpawnIpcArgs } from './spawn-types'
+import { bindCodexProviderProcess } from './codex-provider-process'
 
-type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
-
-export type PtySpawnLaunchOptionsInput = {
-  args: {
-    cols: number
-    rows: number
-    cell?: PtyCellSize
-    launchAgent?: unknown
-    command?: string
-    commandDelivery?: PtySpawnOptions['commandDelivery']
-    startupCommandDelivery?: PtySpawnOptions['startupCommandDelivery']
-    worktreeId?: string
-    trustWorktreeId?: string
-    tabId?: unknown
-    connectionId?: string | null
-    shellOverride?: string
-    telemetry?: { agent_kind?: unknown }
-    launchConfig?: PtySpawnIpcArgs['launchConfig']
-    resumeProviderSession?: PtySpawnIpcArgs['resumeProviderSession']
-    resumeOrigin?: PtySpawnIpcArgs['resumeOrigin']
-  }
-  env: Record<string, string> | undefined
-  /** Mutated: OpenCode prep may add the keys its launch must drop. */
-  envToDelete: string[]
-  launchCommand: string | undefined
-  cwd: string | undefined
-  /** Window only: the renderer validated cwd; a daemon re-validates it in its own process. */
-  prevalidatedCwd?: string
-  isDaemonHostSpawn: boolean
-  preAdoptedStablePane: boolean
-  isNewSession: boolean
-  codexRuntime: CodexAccountSelectionTarget['runtime']
-  expectedWslDistro: string | null
-  requestedAgentTeamsPath: string | undefined
-  selectedCodexHomePath: string | null
-  shellOverride: string | undefined
-  gitBashAvailable?: boolean
-  paneKey: string | null | undefined
-  sessionId: string | undefined
-  /** Each lane's own admission rule for which caller intents reach the provider. */
-  spawnIntent: PtySpawnOptions['spawnIntent']
-  /** Host history is sampled before preparation; otherwise read it after OpenCode preparation. */
-  historyIsolationEnabled?: boolean
-  headlessHost?: boolean
-  getSettings?: () => GlobalSettings | undefined
-  store: TrustInput['store']
-  claudeAuth: TrustInput['claudeAuth']
-}
+import type { PtySpawnLaunchOptionsInput } from './spawn-launch-options-input'
+export type { PtySpawnLaunchOptionsInput } from './spawn-launch-options-input'
 
 export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptionsInput): Promise<{
   spawnOptions: PtySpawnOptions
@@ -95,6 +46,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   const { args } = input
   const connectionId = args.connectionId ?? undefined
   const launchAgent = isTuiAgent(args.launchAgent) ? args.launchAgent : undefined
+  const providerLaunch = launchAgent === 'codex-third-party'
   const isLocalHostShell = !connectionId && input.codexRuntime !== 'wsl'
   const shouldResolveLocalGitBash = isLocalHostShell && input.expectedWslDistro === null
   const resolveLocalShell = (shell: string | undefined) =>
@@ -204,39 +156,47 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   if (!connectionId && !input.isDaemonHostSpawn) {
     spawnOptions.codexHomePathOverride = { value: input.selectedCodexHomePath }
   }
-  const noDaemonLaunch = planCodexNoDaemonLaunch({
-    command: launchCommand,
-    executesOnThisHost: !connectionId && input.codexRuntime !== 'wsl',
-    shellOverride: effectiveShellOverride,
-    env,
-    envToDelete: input.envToDelete,
-    cwd: input.cwd
-  })
+  const noDaemonLaunch = providerLaunch
+    ? null
+    : planCodexNoDaemonLaunch({
+        command: launchCommand,
+        executesOnThisHost: !connectionId && input.codexRuntime !== 'wsl',
+        shellOverride: effectiveShellOverride,
+        env,
+        envToDelete: input.envToDelete,
+        cwd: input.cwd
+      })
   const command = noDaemonLaunch ? await noDaemonLaunch : launchCommand
   if (command !== undefined) {
     spawnOptions.command =
-      !connectionId && inlineImagesEnabled && !input.envToDelete.includes('KITTY_WINDOW_ID')
+      !providerLaunch &&
+      !connectionId &&
+      inlineImagesEnabled &&
+      !input.envToDelete.includes('KITTY_WINDOW_ID')
         ? withCodexStartupImageCommand(command, shell)
         : command
   }
   if (args.startupCommandDelivery !== undefined) {
     spawnOptions.startupCommandDelivery = args.startupCommandDelivery
   }
-  const trustWrite = applyAgentWorkspaceTrustToSpawn({
-    launchAgent: args.launchAgent,
-    worktreeId: args.worktreeId,
-    trustWorktreeId: args.trustWorktreeId,
-    cwd: input.cwd,
-    store: input.store,
-    isFreshLaunch: !input.preAdoptedStablePane && launchCommand !== undefined,
-    settings: input.getSettings?.(),
-    env,
-    claudeAuth: input.claudeAuth,
-    wslDistro: input.expectedWslDistro,
-    connectionId: connectionId ?? null,
-    codexHome: input.selectedCodexHomePath,
-    spawnOptions
-  })
+  bindCodexProviderProcess(input, command, shell, spawnOptions)
+  const trustWrite = providerLaunch
+    ? null
+    : applyAgentWorkspaceTrustToSpawn({
+        launchAgent: args.launchAgent,
+        worktreeId: args.worktreeId,
+        trustWorktreeId: args.trustWorktreeId,
+        cwd: input.cwd,
+        store: input.store,
+        isFreshLaunch: !input.preAdoptedStablePane && launchCommand !== undefined,
+        settings: input.getSettings?.(),
+        env,
+        claudeAuth: input.claudeAuth,
+        wslDistro: input.expectedWslDistro,
+        connectionId: connectionId ?? null,
+        codexHome: input.selectedCodexHomePath,
+        spawnOptions
+      })
   if (trustWrite) {
     await trustWrite
   }

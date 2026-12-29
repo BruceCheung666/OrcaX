@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import type { CodexRemoteRosterAuthority } from '#shared/agent-hook-listener/providers/codex/codex-state'
 import { hasShedSubagentsField } from '#shared/agent-hook-listener/transport/agent-hook-shed-fields'
 import type { ParsedAgentStatusPayload } from '#shared/agent-status/contracts/agent-status-types'
@@ -66,7 +67,7 @@ export class RelaySessionGenerations {
     payload: ParsedAgentStatusPayload,
     shedFields: unknown
   ): CodexRemoteRosterAuthority | undefined {
-    if (payload.agentType !== 'codex') {
+    if (!isCodexAgent(payload.agentType)) {
       return undefined
     }
     const key = connectionId ?? ''

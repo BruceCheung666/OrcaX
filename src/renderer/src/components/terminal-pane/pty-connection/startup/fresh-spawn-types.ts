@@ -7,6 +7,7 @@ import type {
 import type { buildAgentResumeStartupPlan } from '../../../../../../shared/agent-launch/startup/tui-agent-resume-startup'
 
 export type PendingStartupCommand = {
+  codexProviderId?: string
   command: string
   resumeSource?: SavedResumeStartupSource
   isCurrent?: () => boolean

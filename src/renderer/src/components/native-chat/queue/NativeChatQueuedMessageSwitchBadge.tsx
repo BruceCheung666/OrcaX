@@ -1,3 +1,4 @@
+import { useNativeChatAgentLabel } from '../native-chat-codex-provider-names'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
@@ -12,12 +13,15 @@ import type { QueuedCommandStop } from './structured-agent-session-sending-queue
 /** "Switches to <agent>", and why a card held by background tasks has not gone yet. */
 export function QueuedMessageSwitchBadge({
   agent,
+  codexProviderId,
   waitsForBackgroundTasks
 }: {
   agent: string
+  codexProviderId?: string
   waitsForBackgroundTasks: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const agentLabel = useNativeChatAgentLabel(agent, codexProviderId)
   return (
     <p
       className={cn(
@@ -32,7 +36,7 @@ export function QueuedMessageSwitchBadge({
       ) : null}
       <span className={waitsForBackgroundTasks ? 'break-words' : 'truncate'}>
         {t('components.native-chat.queuedMessages.switchesTo', 'Switches to {{agent}}', {
-          agent: structuredAgentLabel(agent)
+          agent: agentLabel
         })}
         {waitsForBackgroundTasks
           ? ` · ${t('components.native-chat.writeNotice.backgroundTasksRunning', 'Background tasks are still running.')}`

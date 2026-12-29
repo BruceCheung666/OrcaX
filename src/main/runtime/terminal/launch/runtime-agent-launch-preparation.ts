@@ -132,6 +132,7 @@ export class RuntimeAgentLaunchPreparation {
       }
     }
     const scope = {
+      codexProviderId: launch.codexProviderId ?? requested?.codexProviderId,
       cwd: unknownStartupCwd ? null : startupCwd,
       ...(!unknownStartupCwd && !isWslUncPath(workspace.path)
         ? { missingCwdFallback: workspace.path }

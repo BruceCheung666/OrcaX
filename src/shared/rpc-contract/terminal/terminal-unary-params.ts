@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalString, requiredString } from '../rpc-param-primitives'
@@ -54,6 +55,7 @@ export const TerminalCreateParams = lazyZodSchema(() =>
     envToDelete: z.array(z.string().min(1).max(256)).max(32).optional(),
     launchConfig: z
       .object({
+        codexProviderId: z.string().refine(isCodexProviderId).optional(),
         agentCommand: z.string().optional(),
         agentArgs: z.string(),
         agentEnv: z.record(z.string(), z.string()),
@@ -71,6 +73,7 @@ export const TerminalCreateParams = lazyZodSchema(() =>
     launchToken: OptionalString,
     trustWorktreeId: z.string().min(1).max(32_768).optional(),
     launchAgent: z.string().refine(isTuiAgent).optional(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     terminalKittyKeyboardProtocol: z.boolean().optional(),
     terminalColorQueryReplies: TerminalColorQueryReplyColorsParam.optional(),
     /** The creator's palette and cursor, validated by the host; older hosts drop it. */

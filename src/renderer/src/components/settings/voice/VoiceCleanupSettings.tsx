@@ -12,7 +12,7 @@ import {
   dictationCleanupUsesCustomCommand,
   dictationCorrectionWord,
   isDictationCleanupOn,
-  resolveDictationCleanupAgent
+  resolveDictationCleanupDestination
 } from '../../../../../shared/speech/dictation/dictation-cleanup'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { useStatusAnnouncement } from '@/hooks/use-status-announcement'
@@ -40,7 +40,15 @@ type VoiceCleanupSettingsProps = {
   writeSourceControlAiSettings: (patch: SourceControlAiSettingsPatch) => Promise<void>
 }
 
-function agentDisplayName(agentId: string, customLabel: string): string {
+type CleanupDestination = NonNullable<ReturnType<typeof resolveDictationCleanupDestination>>
+
+function agentDisplayName(
+  { agentId, providerName, origin }: CleanupDestination,
+  customLabel: string
+): string {
+  if (providerName && isTuiAgent(agentId)) {
+    return [getAgentLabel(agentId), providerName, origin].join(' · ')
+  }
   return agentId === CUSTOM_AGENT_ID || !isTuiAgent(agentId) ? customLabel : getAgentLabel(agentId)
 }
 
@@ -61,8 +69,9 @@ export function VoiceCleanupSettings({
   )
   // Turning cleanup on, or picking an agent text hasn't gone to yet, waits for the user's OK.
   const [pending, setPending] = useState<{
-    agentId: string
+    destination: CleanupDestination
     selection: string | null
+    codexProviderId?: string
   } | null>(null)
   const [correctionDraft, setCorrectionDraft] = useState<string | null>(null)
   const customLabel = t(
@@ -70,10 +79,11 @@ export function VoiceCleanupSettings({
     'Custom command'
   )
   const on = isDictationCleanupOn(settings)
-  const agentId = resolveDictationCleanupAgent(settings)
+  const destination = resolveDictationCleanupDestination(settings)
+  const agentId = destination?.agentId ?? null
   const [attemptedEnable, setAttemptedEnable] = useState(false)
   const selectionStatus = useStatusAnnouncement(4000, 'block text-xs text-destructive')
-  const agentLabel = agentId ? agentDisplayName(agentId, customLabel) : ''
+  const agentLabel = destination ? agentDisplayName(destination, customLabel) : ''
   const recipe = config.actions?.dictationCleanup
   const selectedAgent = recipe?.agentId ?? null
   const [editingCustomCommand, setEditingCustomCommand] = useState(false)
@@ -85,16 +95,22 @@ export function VoiceCleanupSettings({
     toast.error(t('components.settings.voice.cleanup.saveFailed', 'Could not save AI cleanup.'))
   }
 
-  const writeAgent = (selection: string | null): Promise<void> =>
+  const writeAgent = (selection: string | null, codexProviderId?: string): Promise<void> =>
     writeSourceControlAiSettings((current) => ({
       actions: setSourceControlActionDefault(current.actions, 'dictationCleanup', {
+        ...(codexProviderId ? { codexProviderId } : {}),
         agentId: dictationCleanupActionAgentId(selection)
       })
     }))
 
-  const pickAgent = (value: string): void => {
+  const pickAgent = (value: string, codexProviderId?: string): void => {
     const selection = value === DEFAULT_AGENT_VALUE ? null : value
-    const plan = planVoiceCleanupAgentChange({ settings, voiceSettings, selection })
+    const plan = planVoiceCleanupAgentChange({
+      settings,
+      voiceSettings,
+      selection,
+      codexProviderId
+    })
     if (plan.kind === 'unavailable') {
       selectionStatus.announce(
         t(
@@ -107,10 +123,10 @@ export function VoiceCleanupSettings({
     selectionStatus.clear()
     setAttemptedEnable(false)
     if (plan.kind === 'confirm') {
-      setPending({ agentId: plan.agentId, selection })
+      setPending({ destination: plan.destination, selection, codexProviderId })
       return
     }
-    void writeAgent(selection).catch(saveFailed)
+    void writeAgent(selection, codexProviderId).catch(saveFailed)
   }
 
   const toggle = (): void => {
@@ -118,10 +134,14 @@ export function VoiceCleanupSettings({
     setAttemptedEnable(!agentId)
     if (on) {
       onUpdateVoiceSettings({ aiCleanup: false })
-    } else if (agentId && voiceSettings.aiCleanupConsentAgent === agentId) {
+    } else if (destination && voiceSettings.aiCleanupConsentAgent === destination.consentKey) {
       onUpdateVoiceSettings({ aiCleanup: true })
-    } else if (agentId) {
-      setPending({ agentId, selection: selectedAgent })
+    } else if (destination) {
+      setPending({
+        destination,
+        selection: selectedAgent,
+        codexProviderId: recipe?.codexProviderId
+      })
     }
   }
 
@@ -130,10 +150,16 @@ export function VoiceCleanupSettings({
       return
     }
     setPending(null)
-    if (pending.selection !== selectedAgent) {
-      await writeAgent(pending.selection)
+    if (
+      pending.selection !== selectedAgent ||
+      recipe?.codexProviderId !== pending.codexProviderId
+    ) {
+      await writeAgent(pending.selection, pending.codexProviderId)
     }
-    onUpdateVoiceSettings({ aiCleanup: true, aiCleanupConsentAgent: pending.agentId })
+    onUpdateVoiceSettings({
+      aiCleanup: true,
+      aiCleanupConsentAgent: pending.destination.consentKey
+    })
   }
 
   const saveCorrectionWord = async (): Promise<void> => {
@@ -277,10 +303,10 @@ export function VoiceCleanupSettings({
         request={
           pending
             ? {
-                agentId: pending.agentId,
-                agentLabel: agentDisplayName(pending.agentId, customLabel),
+                agentId: pending.destination.agentId,
+                agentLabel: agentDisplayName(pending.destination, customLabel),
                 commandOverridden: Object.entries(settings.agentCmdOverrides ?? {}).some(
-                  ([id, command]) => id === pending.agentId && Boolean(command?.trim())
+                  ([id, command]) => id === pending.destination.agentId && Boolean(command?.trim())
                 )
               }
             : null

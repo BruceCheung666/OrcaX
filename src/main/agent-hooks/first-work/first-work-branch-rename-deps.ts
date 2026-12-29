@@ -14,7 +14,7 @@ export type FirstWorkTaskFolder = {
 }
 
 export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps &
-  GenerationTargetDeps & {
+  Omit<GenerationTargetDeps, 'getSettings'> & {
     getSettings: () => Parameters<typeof resolveTextGenerationParams>[0] &
       Parameters<typeof getConfiguredBranchPrefix>[0] &
       Partial<Pick<GlobalSettings, 'autoRenameBranchFromWork'>>

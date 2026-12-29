@@ -144,6 +144,12 @@ export function bindSharedRuntimeAgentHooks(
 ): () => void {
   agentHookServer.setCliWriterExecutionMatcher(observedPaneIdentities, runtime)
   agentHookServer.setClaudePermissionHolds(runtime.parts.workers.terminalWorkerApprovals)
+  agentHookServer.setCodexProviderLookup((paneKey) => {
+    const pty = runtime.parts.records.getPtyRecordForPaneKey(paneKey)
+    return pty?.connected && pty.launchAgent === 'codex-third-party'
+      ? pty.codexProviderId
+      : undefined
+  })
   // Both desktop main and headless orcad record live resume state for their own panes so crashes preserve agent resume.
   const recordResume = (enriched: Parameters<typeof toAgentStatusIpcPayload>[0]): void =>
     runtime.parts.resume.recordHookStatusResume(toAgentStatusIpcPayload(enriched))
@@ -164,6 +170,7 @@ export function bindSharedRuntimeAgentHooks(
     announce: (repoId) => runtime.parts.events.workspaceChanges.notifyWorktreesChanged(repoId)
   })
   return () => {
+    agentHookServer.setCodexProviderLookup(undefined)
     stopAgentTurnActivity()
     stopWorktreeChangeCheck()
     unsubscribeEnriched()

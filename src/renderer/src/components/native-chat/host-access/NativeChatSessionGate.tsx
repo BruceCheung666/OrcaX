@@ -26,6 +26,7 @@ export function NativeChatSessionGate({
     }
     if (
       previousResolution?.agent === currentResolution.agent &&
+      previousResolution.codexProviderId === currentResolution.codexProviderId &&
       previousResolution.sessionId &&
       !currentResolution.sessionId
     ) {

@@ -1,3 +1,5 @@
+import { queueDestinationCursor } from './structured-agent-session-queued-targets'
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
 // Derive hold labels on the client; the wire carries queue state, not presentation wording.
 
 import { acpSteerCommandText } from '../requests/acp-command-text'
@@ -78,6 +80,7 @@ export type QueuedMessageCard = Pick<
   typist?: PersonTypist
   /** The agent this card will run on, when it differs from the one running before it. */
   switchesTo?: string
+  switchesToCodexProviderId?: string
   waitsForBackgroundTasks?: true
   /** Targets another agent than the chat currently runs; it never steers into a running turn. */
   targetsOtherAgent?: true
@@ -98,7 +101,7 @@ export function queuedMessageCardContent(
 }
 
 /** Agents whose adapter can end just the running turn (`interruptTurn`). */
-const TURN_INTERRUPT_AGENTS: ReadonlySet<string> = new Set(['claude', 'codex'])
+const TURN_INTERRUPT_AGENTS: ReadonlySet<string> = new Set(['claude', 'codex', THIRD_PARTY_CODEX])
 
 type QueuedMessageCardSession = {
   queuePaused?: boolean
@@ -107,6 +110,7 @@ type QueuedMessageCardSession = {
   nextWhileMonitoring?: string | null
   /** The chat's current agent, used to tag cards that will switch to another agent. */
   chatAgent?: string
+  chatCodexProviderId?: string
   /** Draw a steer on its way into the running turn as the person's message, not as a card. */
   steersInTranscript?: true
 }
@@ -154,19 +158,10 @@ export function projectQueuedMessageCards(
     // Orca's own sends and automation runs are not the person's, so they wait unseen; one on hold needs the person, so it shows.
     .filter((message) => queuedMessageShowsAsCard(message, session.queuePaused === true))
   // Establish semantic membership before handoff filtering, including during catch-up.
-  let agent = session.chatAgent
+  const destination = queueDestinationCursor(session)
   const cards = ordered.map((message) => {
     const resumeEligible = message.state === 'waiting' && !message.paused
-    const target = message.targetAgent
-    const switching =
-      target !== undefined && session.chatAgent !== undefined && target !== session.chatAgent
-    // Returned and paused cards do not advance the queue's agent.
-    const priorAgent = resumeEligible ? agent : session.chatAgent
-    const switchesTo =
-      target && priorAgent !== undefined && target !== priorAgent ? target : undefined
-    if (target && resumeEligible) {
-      agent = target
-    }
+    const { targetsOtherAgent: switching, switchesTo } = destination(message, resumeEligible)
     const hold: QueuedMessageCardHold =
       message.state === 'returned'
         ? 'returned'
@@ -207,6 +202,9 @@ export function projectQueuedMessageCards(
         ? { waitsForAgent: true as const }
         : {}),
       ...(switchesTo !== undefined ? { switchesTo } : {}),
+      ...(switchesTo && message.codexProviderId
+        ? { switchesToCodexProviderId: message.codexProviderId }
+        : {}),
       ...(taskWait ? { waitsForBackgroundTasks: true as const } : {}),
       ...(switching ? { targetsOtherAgent: true as const } : {}),
       ...(message.pausedReason !== undefined ? { pausedReason: message.pausedReason } : {}),
@@ -292,13 +290,7 @@ export const queuedMessageCardSteers = (
   card: Pick<QueuedMessageCard, 'hold' | 'command' | 'targetsOtherAgent' | 'interruptsTurn'>
 ): boolean => canSendQueuedHead(card) && !card.interruptsTurn
 
-/** The first eligible waiting card that will move the chat to another agent, or null. */
-export function queuedAgentSwitch(
-  cards: readonly QueuedMessageCard[]
-): { agent: string; messageId: string } | null {
-  const match = cards.find((card) => card.resumeEligible && card.switchesTo !== undefined)
-  return match?.switchesTo ? { agent: match.switchesTo, messageId: match.messageId } : null
-}
+export { queuedAgentSwitch } from './structured-agent-session-queued-targets'
 
 /** The shortcut sends only the head. A live non-interrupting steer requires a steerable head; idle or interrupting sends do not. */
 export function headSendableQueuedMessageCard(

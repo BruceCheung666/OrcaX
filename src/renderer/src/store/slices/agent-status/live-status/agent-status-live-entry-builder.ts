@@ -155,6 +155,7 @@ export function buildAgentStatusLiveEntry(
     ...(payload.personSentAt !== undefined ? { personSentAt: payload.personSentAt } : {}),
     ...turnEnd,
     agentType: identity.agentType,
+    ...(payload.codexProviderId ? { codexProviderId: payload.codexProviderId } : {}),
     ...resolveLiveEntryModel(existing, identity.agentType, payload),
     paneKey,
     terminalHandle: statusTerminalHandle,

@@ -7,7 +7,12 @@ const EMPTY_ENTRIES: readonly RecordEntry[] = []
 
 function providerSessionKey(record: SleepingAgentSessionRecord): string | null {
   return record.providerSession
-    ? JSON.stringify([record.agent, record.providerSession.key, record.providerSession.id])
+    ? JSON.stringify([
+        record.agent,
+        record.codexProviderId,
+        record.providerSession.key,
+        record.providerSession.id
+      ])
     : null
 }
 

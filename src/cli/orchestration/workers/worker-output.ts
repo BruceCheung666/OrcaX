@@ -1,3 +1,5 @@
+import { isCodexProviderId } from '#shared/agent-accounts/codex/codex-providers'
+import { workerSelection } from '#shared/orchestration/workers/worker-settings'
 import type { OrchestrationWorkerReadResult } from '../../../shared/orchestration/workers/orchestration-worker-output'
 import type {
   LegacyWorkerReadResult,
@@ -8,6 +10,8 @@ import { stripAnsiEscapeSequences } from '../../../shared/terminal/protocol/esca
 import { toSafeDisplayLine } from '../../../shared/text/display-text-safety'
 
 export type WorkerStartReceipt = {
+  codexProviderId?: string
+  launch?: { requested?: unknown; effective?: unknown }
   mode?: { detail: string }
   run?: { id: string; objective: string; created: boolean }
   taskId: string
@@ -33,6 +37,10 @@ export function formatLinkedItem(item: LinkedItem): string {
 
 export function formatWorkerStart(value: WorkerStartReceipt): string {
   const lines = [`Worker ${value.dispatchId} [${value.state}] for ${value.taskId}`]
+  const destination = workerSelection(value.launch?.effective ?? value.launch?.requested)
+  if (destination?.codexProviderId) {
+    lines.push(`agent=${destination.agent} codexProviderId=${destination.codexProviderId}`)
+  }
   if (value.linkedItem) {
     lines.push(formatLinkedItem(value.linkedItem))
   }
@@ -120,6 +128,9 @@ function formatWorkerReadDetails(value: OrchestrationWorkerReadResult): string {
       ? `Source: transcript (provider=${value.provider})`
       : 'Source: terminal'
   const lines = [source]
+  if (isCodexProviderId(value.codexProviderId)) {
+    lines.push(`codexProviderId=${value.codexProviderId}`)
+  }
   if (value.status?.worker) {
     lines.push(`Worker: ${value.status.worker}`)
   }

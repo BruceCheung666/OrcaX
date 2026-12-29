@@ -1,28 +1,33 @@
 // A bot automation's agent: the bot's, or its own agent and model for runs in a new conversation.
 import { BotAgentLaunchPicker } from '@/components/bots/chats/BotAgentLaunchPicker'
-import { botAgentLabel } from '@/components/bots/core/bot-presentation'
+import { botDestinationLabel } from '@/components/bots/core/bot-presentation'
 import { useBotAgentMenu } from '@/components/bots/settings-view/use-bot-agent-choices'
 import { launchModelLabel } from '@/components/agent/agent-launch-model-label'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AutomationBotTarget } from '../../../../../shared/automations/automation-definition'
 import type { Bot } from '../../../../../shared/bot-types'
-import { botAutomationSetup } from '../../../../../shared/bots/settings/bot-agent-setup'
+import {
+  botAgentSetup,
+  botAutomationSetup
+} from '../../../../../shared/bots/settings/bot-agent-setup'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { AUTOMATION_EDITOR_SECTION_LABEL_CLASS, Field } from '../automation-page-parts'
 
 /** "Claude Code · Opus 5.5": what the bot's own setup runs. */
-function botSetupDetail(bot: Pick<Bot, 'agent' | 'launch'>): string {
+function botSetupDetail(bot: Pick<Bot, 'agent' | 'codexProviderId' | 'launch'>): string {
   const model = launchModelLabel(bot.agent, bot.launch?.model)
-  return [botAgentLabel(bot.agent), model].filter(Boolean).join(' · ')
+  return [botDestinationLabel(bot), model].filter(Boolean).join(' · ')
 }
 
 export function AutomationBotAgentField({
   target,
   bot,
+  chatProviderId,
   onChange
 }: {
   target: AutomationBotTarget
-  bot: Pick<Bot, 'name' | 'agent' | 'launch' | 'hostId' | 'folderWorkspaceId'>
+  bot: Pick<Bot, 'name' | 'agent' | 'codexProviderId' | 'launch' | 'hostId' | 'folderWorkspaceId'>
+  chatProviderId?: string
   onChange: (target: AutomationBotTarget) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -38,7 +43,7 @@ export function AutomationBotAgentField({
       <BotAgentLaunchPicker
         model={menu.model}
         choices={menu.choices}
-        value={{ agent: setup.agent, ...(setup.launch ? { launch: setup.launch } : {}) }}
+        value={botAgentSetup(setup)}
         worktreeId={folderWorkspaceKey(bot.folderWorkspaceId)}
         withPermission={false}
         disabled={inChat}
@@ -46,6 +51,7 @@ export function AutomationBotAgentField({
           inChat
             ? {
                 label: t('automations.botTarget.agentInChat', "This chat's agent"),
+                detail: chatProviderId,
                 chosen: true,
                 onChoose: () => {}
               }
@@ -62,9 +68,7 @@ export function AutomationBotAgentField({
                 }
               }
         }
-        onChange={({ agent, launch }) =>
-          onChange({ ...target, agentSetup: { agent, ...(launch ? { launch } : {}) } })
-        }
+        onChange={(selection) => onChange({ ...target, agentSetup: botAgentSetup(selection) })}
       />
       {inChat ? (
         <p className="text-xs text-muted-foreground">

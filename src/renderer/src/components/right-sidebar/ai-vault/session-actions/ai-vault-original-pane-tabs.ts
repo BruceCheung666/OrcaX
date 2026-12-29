@@ -12,11 +12,16 @@ import {
 } from './ai-vault-original-pane'
 
 function matchesHistoryAgent(
-  session: Pick<AiVaultSession, 'agent'>,
-  paneAgent: string | undefined
+  session: Pick<AiVaultSession, 'agent' | 'codexProviderId'>,
+  paneAgent: string | undefined,
+  codexProviderId?: string
 ): boolean {
   // OSC 7501 reports OpenCode 2 panes as `opencode` while Session History labels them `opencode2`.
-  return paneAgent !== undefined && aiVaultHistoryAgents(session.agent).some((a) => a === paneAgent)
+  return (
+    session.codexProviderId === codexProviderId &&
+    paneAgent !== undefined &&
+    aiVaultHistoryAgents(session.agent).some((a) => a === paneAgent)
+  )
 }
 
 /** Every terminal pane that exactly owns this provider session, across all its tabs. */
@@ -37,7 +42,7 @@ export function findAllOriginalAiVaultSessionPanes(
 
   for (const entry of Array.from(state.agentStatusByPaneKey.values())) {
     if (
-      matchesHistoryAgent(session, entry.agentType) &&
+      matchesHistoryAgent(session, entry.agentType, entry.codexProviderId) &&
       entry.providerSession?.id === session.sessionId
     ) {
       add(
@@ -54,7 +59,7 @@ export function findAllOriginalAiVaultSessionPanes(
   for (const conversation of Object.values(state.agentConversationsByPaneKey)) {
     if (
       state.agentStatusByPaneKey.get(conversation.paneKey) ||
-      !matchesHistoryAgent(session, conversation.agent) ||
+      !matchesHistoryAgent(session, conversation.agent, conversation.codexProviderId) ||
       !agentPaneConversationForEntry(state, { ...conversation, agentType: conversation.agent }) ||
       conversation.providerSession?.id !== session.sessionId
     ) {
@@ -71,7 +76,7 @@ export function findAllOriginalAiVaultSessionPanes(
 
   for (const record of Object.values(state.sleepingAgentSessionsByPaneKey)) {
     if (
-      matchesHistoryAgent(session, record.agent) &&
+      matchesHistoryAgent(session, record.agent, record.codexProviderId) &&
       record.providerSession?.id === session.sessionId
     ) {
       add(

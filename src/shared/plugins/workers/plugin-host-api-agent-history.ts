@@ -3,6 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { pluginAgentSessionIdSchema } from './plugin-host-api-panel-methods'
 import {
   PLUGIN_HOST_ID_MAX_LENGTH,
+  pluginCodexProviderIdSchema,
   pluginWorkspaceIdSchema
 } from './plugin-host-api-workspace-methods'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
@@ -30,6 +31,8 @@ const agentListSessionsResult = lazyZodSchema(() =>
         z.object({
           /** What `agent.resume` takes. */
           sessionId: pluginAgentSessionIdSchema,
+          /** Pass this ID with sessionId when resuming third-party Codex. */
+          codexProviderId: pluginCodexProviderIdSchema.optional(),
           /** Which agent ran it (`claude`, `codex`, ...). */
           agent: z.string().max(128),
           /** The session's name, or a stand-in such as the start of its first message. */
@@ -62,7 +65,7 @@ const agentListSessionsResult = lazyZodSchema(() =>
 export const PLUGIN_AGENT_HISTORY_API = {
   'agent.listSessions': spec({
     summary:
-      "Past agent sessions in Orca's Agent Session History on this computer (WSL distributions included on Windows), newest first: title, agent, workspace, branch, times, message and token counts, and whether an Orca terminal here runs it. Leaves out Antigravity IDE conversations and subagent transcripts, and never gives the conversation or file paths, though a title can be the start of its first message. `agent.resume` resumes one by its `sessionId`, for agents that resume by id.",
+      "Past agent sessions in Orca's Agent Session History on this computer (WSL distributions included on Windows), newest first: title, agent, workspace, branch, times, message and token counts, and whether an Orca terminal here runs it. Leaves out Antigravity IDE conversations and subagent transcripts, and never gives the conversation or file paths, though a title can be the start of its first message. `agent.resume` resumes one by its `sessionId`, for agents that resume by id. For `codex-third-party`, also pass the original `codexProviderId`.",
     since: 9,
     scope: 'any-workspace',
     capability: 'history:read',

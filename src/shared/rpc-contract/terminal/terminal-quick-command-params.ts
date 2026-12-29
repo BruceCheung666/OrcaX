@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
@@ -5,6 +6,7 @@ import {
   MAX_QUICK_COMMAND_LABEL_LENGTH,
   MAX_QUICK_COMMAND_REPO_ID_LENGTH,
   MAX_QUICK_COMMAND_TERMINAL_TEXT_LENGTH,
+  isQuickCommandExecutionHostId,
   normalizeTerminalQuickCommands,
   supportsTerminalAgentQuickCommand
 } from '../../terminal/quick-commands/terminal-quick-commands'
@@ -39,6 +41,8 @@ export const TerminalQuickCommandUpdateItem = lazyZodSchema(() =>
         id: z.string().max(MAX_QUICK_COMMAND_ID_LENGTH),
         label: z.string().max(MAX_QUICK_COMMAND_LABEL_LENGTH),
         action: z.literal('agent-prompt'),
+        codexProviderId: z.string().refine(isCodexProviderId).optional(),
+        executionHostId: z.custom(isQuickCommandExecutionHostId).optional(),
         agent: z.custom(supportsTerminalAgentQuickCommand, {
           message: 'Agent does not support prompt commands'
         }),
@@ -47,6 +51,15 @@ export const TerminalQuickCommandUpdateItem = lazyZodSchema(() =>
         scope: TerminalQuickCommandScopeUpdate.optional()
       })
       .strict()
+      .refine(
+        (value) =>
+          value.agent === 'codex-third-party'
+            ? value.codexProviderId !== undefined && value.executionHostId !== undefined
+            : value.codexProviderId === undefined && value.executionHostId === undefined,
+        {
+          message: 'Choose a Codex provider only for Third-party Codex.'
+        }
+      )
   ])
 )
 

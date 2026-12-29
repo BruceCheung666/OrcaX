@@ -300,6 +300,7 @@ async function readLocalWorkerOutput(
   const output = await readExactWorkerOutput({
     runtime,
     terminalHandle: liveHandle,
+    startOptions: worker?.start_options,
     terminalStatus:
       observation.status === 'exited'
         ? 'exited'

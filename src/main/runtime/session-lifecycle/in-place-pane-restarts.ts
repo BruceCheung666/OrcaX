@@ -10,6 +10,7 @@ import type { PaneRestartsDeps } from './pane-restarts-contract'
 import { TERMINAL_LIMIT_FOLLOWUP_TIMEOUT_MS } from './projection/automatic-pane-move'
 import { paneStartRejected, retainManualResume } from './projection/manual-pane-recovery'
 import type { PaneRestartAdmission } from './projection/pane-restart-admission'
+import { resolvePaneRestartDestination } from './projection/restart-agent-pane-session'
 import type {
   AgentPaneRestartResult,
   PaneRestartSession
@@ -49,6 +50,11 @@ export class InPlacePaneRestarts {
     const manual = session.manualMove
     const { pty, paneRef } = inspected
     const { ptyId } = pty
+    const destination = resolvePaneRestartDestination(pty, session)
+    if (!destination) {
+      return { ok: false, reason: 'no_resume_command' }
+    }
+    session = { ...session, ...destination }
     const attempt = new PaneRestartAttempt(
       this.deps,
       this.admission,

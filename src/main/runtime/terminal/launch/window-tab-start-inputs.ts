@@ -1,3 +1,7 @@
+import {
+  assertPaneLaunchDestination,
+  paneLaunchRequestWithProvider
+} from '../../../ipc/pty/pane/launch-authority'
 // A window tab's agent launch and startup draft, run by main as its pane would.
 import {
   beginPaneAgentLaunch,
@@ -98,6 +102,7 @@ type StartInputParams = {
   command?: string
   launchSessionOptions?: unknown
   startupAgent?: TuiAgent
+  codexProviderId?: string
   agentArgs?: string | null
   launchPreferences?: TerminalCreateOptions['launchPreferences']
   startupPrompt?: string
@@ -125,6 +130,7 @@ export function windowTabStartOptions(
   TerminalCreateOptions,
   | 'telemetry'
   | 'startupAgent'
+  | 'codexProviderId'
   | 'agentArgs'
   | 'launchPreferences'
   | 'startupPrompt'
@@ -137,6 +143,7 @@ export function windowTabStartOptions(
     ...(params.telemetry ? { telemetry: params.telemetry } : {}),
     ...(params.agentLaunch !== undefined ? { agentLaunch: params.agentLaunch } : {}),
     ...windowCommandSessionOptions(params),
+    ...(params.codexProviderId !== undefined ? { codexProviderId: params.codexProviderId } : {}),
     ...(params.startupAgent ? { startupAgent: params.startupAgent } : {}),
     ...(params.agentArgs !== undefined ? { agentArgs: params.agentArgs } : {}),
     ...(params.launchPreferences ? { launchPreferences: params.launchPreferences } : {}),
@@ -216,6 +223,7 @@ async function startPaneAgentLaunch(
     command: _command,
     launchConfig: _config,
     launchAgent: _agent,
+    codexProviderId: _provider,
     appliedSessionOptions: _applied,
     startupCommandDelivery: _delivery,
     telemetry: _telemetry,
@@ -234,7 +242,7 @@ async function startPaneAgentLaunch(
       store: host.store ?? undefined,
       worktreeId: pane.worktreeId,
       paneKey: makePaneKey(pane.tabId, pane.leafId),
-      request: launchRequest,
+      request: paneLaunchRequestWithProvider(launchRequest, opts),
       onTracked: (tracked) => {
         launch = tracked
       }
@@ -248,6 +256,7 @@ async function startPaneAgentLaunch(
       { ...paneOpts, ...began.options, cwd: began.options.cwd ?? paneOpts.cwd },
       began.sessionOptions
     )
+    assertPaneLaunchDestination({ ...opts, agentLaunch: launchRequest }, plan)
     began.launch.launchRuntime = plan.launchRuntime
     const { startupAgent: _startupAgent, ...planOpts } = plan
     // The pane's env stays under the plan's, as in its own spawn.

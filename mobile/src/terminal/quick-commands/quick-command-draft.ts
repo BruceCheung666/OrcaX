@@ -1,12 +1,16 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../../src/shared/agent-accounts/codex/codex-providers'
 import type {
   TerminalQuickCommand,
   TerminalQuickCommandAction,
   TerminalQuickCommandScope
 } from '../../../../src/shared/terminal/quick-commands/terminal-quick-command-types'
+import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import { getTerminalQuickCommandBodySize } from '../../../../src/shared/terminal/quick-commands/terminal-quick-command-prompt-limit'
 import {
   isTerminalAgentQuickCommand as isAgentQuickCommand,
+  isQuickCommandExecutionHostId,
   MAX_QUICK_COMMAND_LABEL_LENGTH,
   MAX_QUICK_COMMAND_TERMINAL_TEXT_LENGTH,
   supportsTerminalAgentQuickCommand
@@ -20,6 +24,8 @@ export type QuickCommandDraft = {
   command: string
   appendEnter: boolean
   agent: TuiAgent | null
+  codexProviderId?: string
+  executionHostId?: ExecutionHostId
   prompt: string
   scope: TerminalQuickCommandScope
 }
@@ -50,6 +56,9 @@ export function quickCommandToDraft(command: TerminalQuickCommand): QuickCommand
       command: '',
       appendEnter: true,
       agent: command.agent,
+      ...(command.agent === THIRD_PARTY_CODEX
+        ? { codexProviderId: command.codexProviderId, executionHostId: command.executionHostId }
+        : {}),
       prompt: command.prompt,
       scope
     }
@@ -89,6 +98,9 @@ export function isQuickCommandDraftValid(
     return Boolean(
       draft.agent &&
       supportsTerminalAgentQuickCommand(draft.agent) &&
+      (draft.agent !== THIRD_PARTY_CODEX ||
+        (isCodexProviderId(draft.codexProviderId) &&
+          isQuickCommandExecutionHostId(draft.executionHostId))) &&
       draft.prompt.trim().length > 0 &&
       !isQuickCommandDraftPromptTooLong(draft, agentPromptMaxLength)
     )
@@ -115,6 +127,9 @@ export function draftToQuickCommand(
       label,
       action: 'agent-prompt',
       agent: draft.agent,
+      ...(draft.agent === THIRD_PARTY_CODEX
+        ? { codexProviderId: draft.codexProviderId, executionHostId: draft.executionHostId }
+        : {}),
       prompt: draft.prompt.trimEnd(),
       scope: draft.scope
     }

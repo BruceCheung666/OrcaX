@@ -1,4 +1,7 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { createClaudeCatalogOptions } from '../../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-claude-codex'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import { discoveredModel } from '#shared/agent-session/options/model-catalog/structured-agent-session-discovered-model'
 import { catalogModelsFromModelDiscovery } from '../../../../../../../shared/native-chat/input/session-options/native-chat-discovered-catalog-models'
 import {
   getCommitMessageModelDiscoveryHostKeyForLocalRuntime,
@@ -47,21 +50,31 @@ export function resolveNativeChatModelDiscoveryHostKey(
 }
 
 export function resolveNativeChatModelDiscoveryContext(
-  terminalTabId: string
+  terminalTabId: string,
+  codexProviderId?: string
 ): NativeChatModelDiscoveryContext | null {
   const state = useAppStore.getState()
   const worktreeId =
     Object.entries(state.tabsByWorktree ?? {}).find(([, tabs]) =>
       tabs.some((tab) => tab.id === terminalTabId)
     )?.[0] ?? null
+  if (codexProviderId && !worktreeId) {
+    return null
+  }
   const runtime = resolveWorktreeModelDiscoveryRuntime(state, worktreeId)
   if (!runtime) {
     return null
   }
   // The context omits a null connection id; the host key still needs it to mean "this machine".
   const scope = getRuntimeGitScope(runtime.target, getConnectionIdFromState(state, worktreeId))
+  const hostKey = resolveNativeChatModelDiscoveryHostKey(
+    state,
+    worktreeId,
+    runtime.worktreePath,
+    scope
+  )
   return {
-    hostKey: resolveNativeChatModelDiscoveryHostKey(state, worktreeId, runtime.worktreePath, scope),
+    hostKey: codexProviderId ? JSON.stringify([hostKey, codexProviderId]) : hostKey,
     runtime
   }
 }
@@ -159,7 +172,8 @@ export function startNativeChatCatalogModelDiscovery(
   agent: AgentType,
   context: RuntimeGitContext,
   hostKey: string | undefined,
-  callbacks: NativeChatModelDiscoveryCallbacks
+  callbacks: NativeChatModelDiscoveryCallbacks,
+  codexProviderId?: string
 ): CancelNativeChatModelDiscovery {
   let cancelled = false
   let cliFallbackRunning = false
@@ -185,6 +199,30 @@ export function startNativeChatCatalogModelDiscovery(
       .catch(() => {
         settle()
       })
+  }
+  if (agent === THIRD_PARTY_CODEX) {
+    if (!codexProviderId || context.connectionId) {
+      settle()
+      return () => true
+    }
+    void callStructuredAgentSession<RpcResultByMethod['agentSession.modelCatalog']>(
+      context.target,
+      'agentSession.modelCatalog',
+      {
+        agent,
+        codexProviderId
+      }
+    )
+      .then((result) => {
+        if (result.origin !== 'unknown') {
+          publish(result.models.map((model) => discoveredModel(model, true, agent)))
+        }
+      })
+      .then(settle, settle)
+    return () => {
+      cancelled = true
+      return true
+    }
   }
   const finalizeHostResult = (
     hostAgent: LocalHostCatalogAgent,

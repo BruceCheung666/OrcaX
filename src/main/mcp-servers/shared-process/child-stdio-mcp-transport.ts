@@ -96,7 +96,13 @@ export class ChildStdioMcpTransport implements Transport {
 const STDERR_LOG_BUDGET_BYTES = 4 * 1024
 
 /** The first few KiB of what the child writes to stderr, as warnings under its name. */
-export function logChildStderr(name: string, child: ChildProcessWithoutNullStreams): void {
+export function logChildStderr(name: string | null, child: ChildProcessWithoutNullStreams): void {
+  if (name === null) {
+    // Private launches can echo a credential in a diagnostic. Drain without logging.
+    child.stderr.on('error', ignoreStreamError)
+    child.stderr.resume()
+    return
+  }
   let budget = STDERR_LOG_BUDGET_BYTES
   child.stderr.on('data', (chunk: Buffer) => {
     if (budget <= 0) {

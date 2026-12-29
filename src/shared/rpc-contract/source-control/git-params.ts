@@ -1,3 +1,5 @@
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
 import { normalizeSourceControlAiActionDefaults } from '../../source-control/ai/recipes/source-control-ai-actions'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -21,6 +23,8 @@ export const CommitMessageAiSettings = lazyZodSchema(() =>
   z.object({
     enabled: z.boolean(),
     agentId: z.string().nullable(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
+    codexProviderHostKey: z.string().optional(),
     selectedModelByAgent: z.record(z.string(), z.string()),
     selectedModelByAgentByHost: z.record(z.string(), z.record(z.string(), z.string())).optional(),
     discoveredModelsByAgent: z.record(z.string(), z.array(CommitMessageModelCapability)).optional(),
@@ -63,17 +67,25 @@ export const SourceControlAiSettings = lazyZodSchema(() =>
 )
 
 export const ResolvedSourceControlAiGenerationParams = lazyZodSchema(() =>
-  z.object({
-    agentId: z.string(),
-    model: z.string(),
-    usesOrcaDefaultModel: z.boolean().optional(),
-    thinkingLevel: z.string().optional(),
-    customPrompt: z.string().optional(),
-    commandInputTemplate: z.string().optional(),
-    agentArgs: z.string().optional(),
-    customAgentCommand: z.string().optional(),
-    agentCommandOverride: z.string().optional()
-  })
+  z
+    .object({
+      agentId: z.string(),
+      codexProviderId: z.string().refine(isCodexProviderId).optional(),
+      codexProviderHostKey: z.string().optional(),
+      model: z.string(),
+      usesOrcaDefaultModel: z.boolean().optional(),
+      thinkingLevel: z.string().optional(),
+      customPrompt: z.string().optional(),
+      commandInputTemplate: z.string().optional(),
+      agentArgs: z.string().optional(),
+      customAgentCommand: z.string().optional(),
+      agentCommandOverride: z.string().optional()
+    })
+    .refine((params) =>
+      params.agentId === THIRD_PARTY_CODEX
+        ? params.codexProviderId !== undefined
+        : params.codexProviderId === undefined && params.codexProviderHostKey === undefined
+    )
 )
 
 export const GitGenerateCommitMessage = lazyZodSchema(() =>
@@ -95,6 +107,7 @@ export const GitGenerateCommitMessage = lazyZodSchema(() =>
 export const GitDiscoverCommitMessageModels = lazyZodSchema(() =>
   WorktreeSelector.extend({
     agentId: z.string().min(1, 'Missing agent id'),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     agentCmdOverrides: z.record(z.string(), z.string()).optional()
   })
 )

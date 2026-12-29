@@ -1,10 +1,17 @@
 import type { z } from 'zod'
+import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 import {
   PLUGIN_HOOK_DENIED_CODE,
   type PluginHookName
 } from '../../../shared/plugins/contributions/plugin-hook-contribution'
 import type { PluginHookChainOutcome } from '../../../shared/plugins/workers/plugin-hook-chain'
 import { toWireWorkspaces } from '../../bots/team-share/teammate-wire-workspace-values'
+
+export type IsolatePluginHookChange = (
+  plugin: ValidDiscoveredPlugin,
+  payload: unknown,
+  isCurrent: () => boolean
+) => void
 
 /**
  * Where Orca's own code meets plugin hooks. Hooks run in the plugin workers of the Orca process
@@ -15,7 +22,11 @@ import { toWireWorkspaces } from '../../bots/team-share/teammate-wire-workspace-
 export type PluginHookRunner = {
   /** Synchronous so the common case (no plugin lists the hook) adds no await. */
   wants(event: PluginHookName): boolean
-  run(event: PluginHookName, payload: unknown): Promise<PluginHookChainOutcome>
+  run(
+    event: PluginHookName,
+    payload: unknown,
+    isolateChange?: IsolatePluginHookChange
+  ): Promise<PluginHookChainOutcome>
 }
 
 let runner: PluginHookRunner | null = null
@@ -49,12 +60,13 @@ export class PluginHookDeniedError extends Error {
 export async function runPluginHook<S extends z.ZodType>(
   event: PluginHookName,
   schema: S,
-  payload: z.output<S>
+  payload: z.output<S>,
+  isolateChange?: IsolatePluginHookChange
 ): Promise<z.output<S>> {
   if (!runner?.wants(event)) {
     return payload
   }
-  const outcome = await runner.run(event, toWireWorkspaces(payload))
+  const outcome = await runner.run(event, toWireWorkspaces(payload), isolateChange)
   if (outcome.kind === 'deny') {
     throw new PluginHookDeniedError(event, outcome.pluginKey, outcome.reason)
   }

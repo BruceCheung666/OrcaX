@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 import * as codexLaunch from '../../../codex-accounts/runtime-home/routing/named-codex-launch-home'
 import type { TargetAccount } from '../../agent-session/launch/structured-agent-account-route'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
@@ -48,6 +49,7 @@ export class StructuredAgentAccountHomes {
     worktree: string,
     purpose: 'launch' | 'read' | 'identity' | 'catalog',
     hostLaunchDirectory?: string,
+    codexProviderId?: string,
     accountFence?: AgentSessionAccountHome,
     named?: codexLaunch.NamedPreparation
   ) {
@@ -68,6 +70,7 @@ export class StructuredAgentAccountHomes {
           launchEnv,
           location: location ?? null,
           purpose,
+          ...(codexProviderId !== undefined ? { codexProviderId } : {}),
           ...(accountFence ? { accountFence } : {}),
           ...(permissionMode ? { permissionMode } : {}),
           workspacePath:
@@ -120,7 +123,13 @@ export class StructuredAgentAccountHomes {
     if (!beforeFirstTurn && !(await metadata.launchFollowsSelection?.(launchEnv))) {
       return null
     }
-    const read = this.resolverFor(provider, '', beforeFirstTurn ? 'catalog' : purpose)
+    const read = this.resolverFor(
+      provider,
+      '',
+      beforeFirstTurn ? 'catalog' : purpose,
+      undefined,
+      record.codexProviderId
+    )
     return (await read?.({ launchEnv, location })) ?? null
   }
 
@@ -162,7 +171,15 @@ export class StructuredAgentAccountHomes {
       return null
     }
     const named = codexLaunch.namedPreparation(record, targetAccount)
-    const prepare = this.resolverFor(provider, '', 'launch', directory, fence, named)
+    const prepare = this.resolverFor(
+      provider,
+      '',
+      'launch',
+      directory,
+      record.codexProviderId,
+      fence,
+      named
+    )
     if (!fence && !named) {
       await this.host.getAccounts().prepareHostAgentLaunch(provider)
     }
@@ -188,6 +205,7 @@ export class StructuredAgentAccountHomes {
     purpose: 'read' | 'catalog' | 'launch' = 'read',
     scope?: {
       worktree?: string
+      codexProviderId?: string
       location?: AgentSessionRecord['location'] | null
       launchDirectory?: string
       /** ACP agents pick their backend by it, as chat creation does. */
@@ -198,7 +216,8 @@ export class StructuredAgentAccountHomes {
       agent,
       scope?.worktree ?? '',
       purpose,
-      scope?.launchDirectory
+      scope?.launchDirectory,
+      scope?.codexProviderId
     )
     if (!resolveAccountHome) {
       throw agentSessionRefusalError('structured_agent_session_unsupported', {
@@ -206,7 +225,9 @@ export class StructuredAgentAccountHomes {
       })
     }
     // Read and catalog lookups still await the initial host account push (null = no agent prep).
-    await this.host.getAccounts().prepareHostAgentLaunch(purpose === 'launch' ? agent : null)
+    if (agent !== THIRD_PARTY_CODEX) {
+      await this.host.getAccounts().prepareHostAgentLaunch(purpose === 'launch' ? agent : null)
+    }
     const launchEnv = this.host.launchEnv(agent, this.host.requireStore().getSettings())
     return resolveAccountHome(
       { launchEnv, location: scope?.location ?? null },

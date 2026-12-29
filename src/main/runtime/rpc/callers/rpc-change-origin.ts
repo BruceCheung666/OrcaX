@@ -68,6 +68,7 @@ export const botUpdateChangeOriginOf = (
 
 export const stripTargetMeta = (t: TargetSel): TargetSel => ({
   agent: t.agent,
+  ...(t.codexProviderId && { codexProviderId: t.codexProviderId }),
   ...(t.options && { options: t.options }),
   ...(t.permissionMode && { permissionMode: t.permissionMode })
 })

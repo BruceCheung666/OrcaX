@@ -22,6 +22,8 @@ export type AiVaultScanOptions = {
   qoderProjectsDir?: string
   codexSessionsDir?: string
   additionalCodexSessionsDirs?: readonly string[]
+  /** Host-validated, independent managed homes. Never part of official account discovery. */
+  codexProviderSessionsDirs?: readonly string[]
   // Override the default Codex home to test unprefixed resume commands without reading user data.
   defaultCodexHomeDir?: string
   wslHomeDirs?: readonly string[]
@@ -127,6 +129,7 @@ export function fileVersionStamp(
 }
 
 export type SessionFileCandidate = {
+  codexProviderId?: string
   agent: AiVaultAgent
   file: FileWithMtime
   codexHome: string | null
@@ -150,6 +153,7 @@ export function physicalSessionCandidates(
 
 export type SessionFileDiscovery = {
   agent: AiVaultAgent
+  codexProviderId?: string
   rootDir: string
   /** Synthetic candidates read from Orca's own chat journal database. */
   orcaJournal?: boolean
@@ -200,6 +204,7 @@ export type ResumableSessionParseState = {
 }
 
 export type SessionAccumulator = {
+  codexProviderId?: string
   agent: AiVaultAgent
   // Clones share the sink so one transcript read produces one message stream.
   messages: TranscriptMessageSink

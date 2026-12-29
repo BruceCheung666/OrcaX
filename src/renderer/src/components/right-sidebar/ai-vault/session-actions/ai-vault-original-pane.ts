@@ -1,4 +1,5 @@
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
+import { agentMatches } from './ai-vault-original-pane-identity'
 import type { AppState } from '@/store/types'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { agentPaneConversationForEntry } from '@/store/slices/agent-status/conversation/agent-pane-conversation'
@@ -42,10 +43,6 @@ export type OriginalPaneState = Pick<
   Omit<WorktreeRuntimeOwnerState, 'runtimeEnvironments'> & {
     runtimeEnvironments?: readonly ManagedOrcadEnvironmentSummary[]
   }
-
-function agentMatches(session: AiVaultSession, agent: string | undefined): boolean {
-  return agent === session.agent
-}
 
 function providerSessionMatches(session: AiVaultSession, providerSessionId: string | undefined) {
   return providerSessionId === session.sessionId
@@ -249,7 +246,7 @@ export function findOriginalAiVaultSessionPane(
 
   for (const entry of Array.from(state.agentStatusByPaneKey.values())) {
     if (
-      agentMatches(session, entry.agentType) &&
+      agentMatches(state, session, entry.agentType, entry) &&
       providerSessionMatches(session, entry.providerSession?.id)
     ) {
       const target = resolveSessionPaneTarget(session, {
@@ -263,7 +260,7 @@ export function findOriginalAiVaultSessionPane(
       }
     }
     if (
-      agentMatches(session, entry.agentType) &&
+      agentMatches(state, session, entry.agentType, entry) &&
       entry.providerSession === undefined &&
       promptsMatchSession(session, entry)
     ) {
@@ -282,7 +279,7 @@ export function findOriginalAiVaultSessionPane(
   for (const conversation of Object.values(state.agentConversationsByPaneKey)) {
     if (
       state.agentStatusByPaneKey.get(conversation.paneKey) ||
-      !agentMatches(session, conversation.agent) ||
+      !agentMatches(state, session, conversation.agent, conversation) ||
       !agentPaneConversationForEntry(state, { ...conversation, agentType: conversation.agent })
     ) {
       continue
@@ -305,7 +302,7 @@ export function findOriginalAiVaultSessionPane(
 
   for (const record of Object.values(state.sleepingAgentSessionsByPaneKey)) {
     if (
-      agentMatches(session, record.agent) &&
+      agentMatches(state, session, record.agent, record) &&
       providerSessionMatches(session, record.providerSession?.id)
     ) {
       const target = resolveSessionPaneTarget(session, {

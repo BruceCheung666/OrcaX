@@ -1,3 +1,8 @@
+import {
+  CODEX_SETUP_FAILED,
+  needsCodexSetup,
+  runCodexWorkspaceSetup
+} from '../startup/codex-workspace-setup'
 import { blockedWslGitForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import type {
   FolderWorkspaceCreateInput,
@@ -110,7 +115,19 @@ export async function prepareGroupFolderCreation(args: {
     }
   }
   if (input.rendererOwnsSetup && input.agentLaunchMode !== 'structured') {
-    result.setup = prepared?.setup
+    if (prepared?.setup && needsCodexSetup(input.createdWithAgent, prepared.setup)) {
+      const setup = await runCodexWorkspaceSetup(
+        folderWorkspaceToWorktree(workspace),
+        prepared.setup,
+        args.ports
+      )
+      if (!setup.succeeded) {
+        result.startupTerminal = { spawned: false }
+        result.warning = [result.warning, CODEX_SETUP_FAILED].filter(Boolean).join(' ')
+      }
+    } else {
+      result.setup = prepared?.setup
+    }
     return result
   }
   const request = {
@@ -119,6 +136,7 @@ export async function prepareGroupFolderCreation(args: {
       ? {
           startup: {
             command: input.startupCommand,
+            ...(input.codexProviderId ? { codexProviderId: input.codexProviderId } : {}),
             env: input.startupEnv,
             launchConfig: input.startupLaunchConfig,
             startupCommandDelivery: input.startupCommandDelivery
@@ -159,7 +177,12 @@ export async function prepareGroupFolderCreation(args: {
       started.setupTerminalHandle
     )
   }
-  if (started.didSpawnStartup) {
+  if (
+    started.setupBlocked ||
+    (input.codexProviderId && built.effectiveStartup && !started.didSpawnStartup)
+  ) {
+    result.startupTerminal = { spawned: false }
+  } else if (started.didSpawnStartup) {
     result.startupTerminal = {
       spawned: true,
       handle: started.startupTerminalHandle ?? undefined,
@@ -170,7 +193,20 @@ export async function prepareGroupFolderCreation(args: {
     }
   }
   if (input.agentLaunchMode === 'structured') {
-    await waitForStructuredSetup({ waitForSetupTerminalCompletion: args.wait }, result.setupReceipt)
+    const requireSuccess = input.createdWithAgent === 'codex-third-party'
+    try {
+      await waitForStructuredSetup(
+        { waitForSetupTerminalCompletion: args.wait },
+        result.setupReceipt,
+        requireSuccess
+      )
+    } catch (error) {
+      if (!requireSuccess) {
+        throw error
+      }
+      result.startupTerminal = { spawned: false }
+      result.warning = [result.warning, CODEX_SETUP_FAILED].filter(Boolean).join(' ')
+    }
   }
   return result
 }

@@ -27,7 +27,8 @@ export async function keepSessionPicksOnBot(
     return false
   }
   // A conversation in the bot's home on another agent still is not the owner's chat to remember.
-  if (bot.agent !== mutation.agent) {
+  const providerId = host?.deps?.store.getConversation(mutation.sessionId)?.codexProviderId
+  if (bot.agent !== mutation.agent || bot.codexProviderId !== providerId) {
     return true
   }
   if (!host || botHomeOfSession(bot, mutation.sessionId, botHomeRootOf(host)) !== 'owner') {
@@ -38,7 +39,7 @@ export async function keepSessionPicksOnBot(
   }
   await bots
     .update(bot.id, (current) =>
-      current.agent === mutation.agent
+      current.agent === mutation.agent && current.codexProviderId === providerId
         ? { launch: botLaunchWithPicks(current.agent, current.launch, mutation.picks) ?? null }
         : {}
     )

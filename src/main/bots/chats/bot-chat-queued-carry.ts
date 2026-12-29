@@ -1,3 +1,5 @@
+import { resolveCodexProvider } from '#shared/agent-accounts/codex/codex-providers'
+import { codexProviderRecordingMatches } from '#shared/agent-launch/startup/codex-provider-destination'
 // A replaced Chat's unsent queued messages move to the new Chat, in order, so they run there next.
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import {
@@ -29,7 +31,7 @@ async function carryRun(
 }
 
 export type QueuedCarryHost = Pick<StructuredAgentSessionHost, 'conversation' | 'serialize'> & {
-  deps: Pick<StructuredAgentSessionHost['deps'], 'agents'> & {
+  deps: Pick<StructuredAgentSessionHost['deps'], 'agents' | 'codexProviderSettings'> & {
     store: Pick<
       StructuredAgentSessionHost['deps']['store'],
       'getConversation' | 'requireWritableRecord'
@@ -78,7 +80,21 @@ export async function carryQueuedMessages(
   to: string,
   moveRunChat: MoveRunChat
 ): Promise<void> {
-  if (!from || !host.deps.store.getConversation(from)) {
+  if (!from) {
+    return
+  }
+  const savedId = host.deps.store.getConversation(from)?.codexProviderId
+  const matches = (id: string): boolean => {
+    const record = host.deps.store.getConversation(id)
+    return (
+      !!record && codexProviderRecordingMatches(record.provider, record.codexProviderId, savedId)
+    )
+  }
+  const mayCarry = (): boolean =>
+    matches(from) &&
+    matches(to) &&
+    (!savedId || !!resolveCodexProvider(host.deps.codexProviderSettings?.() ?? {}, savedId))
+  if (!mayCarry()) {
     return
   }
   try {
@@ -88,6 +104,17 @@ export async function carryQueuedMessages(
       await host.serialize(from, async () => {
         const card = await source.get(messageId)
         if (!carried(card) || (await source.editHeld(messageId))) {
+          return
+        }
+        // A queued switch or saved run may point elsewhere even when both chats match.
+        const selection = card.targetSelection
+        const run = card.body.automationRun?.automation
+        if (
+          !mayCarry() ||
+          (selection &&
+            !codexProviderRecordingMatches(selection.agent, selection.codexProviderId, savedId)) ||
+          (run && !codexProviderRecordingMatches(run.agentId, run.codexProviderId, savedId))
+        ) {
           return
         }
         if (card.body.connectorDelivery) {
@@ -102,6 +129,7 @@ export async function carryQueuedMessages(
         await target.insert({
           messageId,
           body: card.body,
+          ...(savedId && selection ? { targetSelection: selection } : {}),
           ...(options ? { options } : {}),
           ...(hold ? { holdReason: hold } : {}),
           ...(card.followsChatModel ? { followsChatModel: true } : {}),

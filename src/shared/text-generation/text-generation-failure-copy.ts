@@ -72,6 +72,16 @@ export const TEXT_GENERATION_FAILURE_COPY = {
   planModelUnavailable: 'Model "{{model}}" is not available for {{label}}.',
   planModelWithoutThinking: 'Model "{{model}}" does not support a thinking effort level.',
   planThinkingLevelInvalid: 'Thinking level "{{level}}" is not valid for {{model}}.',
+  codexProviderUnavailable: 'Choose an enabled Third-party Codex provider on the execution host.',
+  codexProviderWrongHost:
+    'This Codex provider belongs to another host. Choose a provider for this repository.',
+  codexProviderArguments:
+    'For Third-party Codex, use only the model, reasoning effort and service tier options.',
+  codexProviderDirectLaunch:
+    'Third-party Codex requires a direct launch on a host with provider support.',
+  codexProviderLaunchFailed:
+    'Third-party Codex could not start. Check the provider and its API key on the execution host.',
+  codexProviderOptions: 'The selected model or options are unavailable for this Codex provider.',
   ...AGENT_OUTPUT_FAILURE_COPY
 } as const
 

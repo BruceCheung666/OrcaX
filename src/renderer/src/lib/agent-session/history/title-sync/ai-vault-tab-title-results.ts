@@ -3,7 +3,7 @@ import { isKnownHarnessInjectedUserTurnText } from '../../../../../../shared/age
 import type { AiVaultTitleRequest } from './ai-vault-tab-title-requests'
 
 export function requestIdentity(request: AiVaultTitleRequest): string {
-  return `${request.executionHostId}\0${request.agent}\0${request.providerSession.id}`
+  return `${request.executionHostId}\0${request.agent}\0${request.codexProviderId ?? ''}\0${request.providerSession.id}`
 }
 
 export function isClaudeHarnessTitle(title: Pick<AiVaultSessionTitle, 'agent' | 'title'>): boolean {
@@ -18,10 +18,13 @@ export function usableTitlesByIdentity(
   for (const title of titles) {
     // Older hosts still name Claude sessions with harness markup such as /clear's command caveat.
     if (title.title.trim() && !isClaudeHarnessTitle(title)) {
-      titleByIdentity.set(`${executionHostId}\0${title.agent}\0${title.sessionId}`, {
-        title: title.title.trim(),
-        kind: title.kind
-      })
+      titleByIdentity.set(
+        `${executionHostId}\0${title.agent}\0${title.codexProviderId ?? ''}\0${title.sessionId}`,
+        {
+          title: title.title.trim(),
+          kind: title.kind
+        }
+      )
     }
   }
   return titleByIdentity

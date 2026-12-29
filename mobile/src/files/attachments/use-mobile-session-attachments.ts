@@ -195,7 +195,8 @@ export function useMobileSessionAttachments(
     hostId,
     hostCapabilities,
     worktreeId,
-    open: showCreateTabDrawer || pendingDiffNotesDelivery !== null,
+    open:
+      showCreateTabDrawer || scope.sheets.showQuickCommands || pendingDiffNotesDelivery !== null,
     // After the session's own first reads, so the list is ready by the first "+" tap.
     prefetch: terminalsLoaded
   })

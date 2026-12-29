@@ -11,18 +11,40 @@ import {
   resolveWorkerLineage
 } from '../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
+import { recordedWorkerProviderMatches } from '../../../../orchestration/workers/launch/recorded-worker-launch'
 
 /** The log of the conversation the worker's terminal last reported, when it ran on this computer. */
-export function readWorkerTranscript(
+export async function readWorkerTranscript(
   db: OrchestrationDb | null,
   dispatchId: string
-): OrchestrationWorkerTranscript | null {
+): Promise<OrchestrationWorkerTranscript | null> {
   const resource = db ? resolveWorkerLineage(db, dispatchId)?.resource : undefined
   const session = readWorkerResumeSession(resource)
   const path = session?.providerSession.transcriptPath
   // An SSH-captured path names a file on that host, which this one cannot read.
-  return session && path && session.captureHostId === LOCAL_EXECUTION_HOST_ID
-    ? { agent: session.agent, path }
+  if (
+    !session ||
+    !path ||
+    session.captureHostId !== LOCAL_EXECUTION_HOST_ID ||
+    !recordedWorkerProviderMatches(
+      db?.workerDispatches.getWorkerDispatch(dispatchId)?.start_options,
+      session
+    )
+  ) {
+    return null
+  }
+  if (!session.codexProviderId) {
+    return { agent: session.agent, path }
+  }
+  const { resolveSessionFilePath } =
+    await import('../../../../../native-chat/session-file-resolver')
+  const verified = await resolveSessionFilePath(session.agent, session.providerSession.id, {
+    codexProviderId: session.codexProviderId,
+    transcriptPath: path,
+    includeCompressedCodex: true
+  })
+  return verified
+    ? { agent: session.agent, codexProviderId: session.codexProviderId, path: verified }
     : null
 }
 
@@ -36,8 +58,8 @@ export const ORCHESTRATION_WORKER_TRANSCRIPT_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: WorkerTranscriptParams,
     // Read only: opening a worker whose terminal is gone shows what it did, never restarts it.
-    handler: (params, { runtime }): OrchestrationWorkerTranscriptResult => ({
-      transcript: readWorkerTranscript(runtime.getOrchestrationDb(), params.dispatch)
+    handler: async (params, { runtime }): Promise<OrchestrationWorkerTranscriptResult> => ({
+      transcript: await readWorkerTranscript(runtime.getOrchestrationDb(), params.dispatch)
     })
   })
 ]

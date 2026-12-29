@@ -118,7 +118,8 @@ export function getAgentRowConversationName(
   generatedTitlesEnabled: boolean,
   // Tab live title names the focused pane; split callers supply their own title/null. Undefined retains single-pane behavior; tab-owned names still apply.
   paneLiveTitle?: string | null,
-  providerSessionId?: string
+  providerSessionId?: string,
+  codexProviderId?: string
 ): string | null {
   const liveTitle =
     paneLiveTitle === undefined ? (tab.title?.trim() ?? '') : (paneLiveTitle?.trim() ?? '')
@@ -127,7 +128,12 @@ export function getAgentRowConversationName(
       customTitle: tab.customTitle,
       quickCommandLabel: tab.quickCommandLabel,
       liveTitle,
-      sessionTitle: aiVaultTitleOfSession(tab.aiVaultTitle, agentType, providerSessionId),
+      sessionTitle: aiVaultTitleOfSession(
+        tab.aiVaultTitle,
+        agentType,
+        providerSessionId,
+        codexProviderId
+      ),
       generatedTitle: tab.generatedTitle
     },
     generatedTitlesEnabled

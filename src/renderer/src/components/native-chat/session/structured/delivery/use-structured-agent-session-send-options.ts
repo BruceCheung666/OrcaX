@@ -17,12 +17,13 @@ export function useStructuredAgentSessionSendOptions(
   args: {
     sessionId: string
     agent: string
+    codexProviderId?: string
     target: RuntimeClientTarget
     launch?: StructuredAgentSessionLaunchView
   },
   source: ReturnType<typeof useStructuredAgentSessionOptions>['sendSource']
 ): () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'> {
-  const { sessionId, agent, target, launch } = args
+  const { sessionId, agent, codexProviderId, target, launch } = args
   const { optionStateRef, optionView, takesSendOptions, takesSelection, publishedPick } = source
   const remoteSwitchSupported =
     useStructuredAgentSessionHostCapabilityState(
@@ -38,10 +39,16 @@ export function useStructuredAgentSessionSendOptions(
     // Read held picks directly because launch acceptance can precede this render’s props.
     const rawSelection = getStructuredAgentSessionLaunchSelection(sessionId)
     const selection =
-      rawSelection && (!rawSelection.agent || rawSelection.agent === agent)
+      rawSelection &&
+      (!rawSelection.agent ||
+        (rawSelection.agent === agent && rawSelection.codexProviderId === codexProviderId))
         ? rawSelection
         : undefined
-    const matchingLaunch = launch && (!launch.agent || launch.agent === agent) ? launch : undefined
+    const matchingLaunch =
+      launch &&
+      (!launch.agent || (launch.agent === agent && launch.codexProviderId === codexProviderId))
+        ? launch
+        : undefined
     const seed = selection?.seed ?? matchingLaunch?.seedOptions
     const explicit =
       selection?.explicit ??
@@ -67,6 +74,7 @@ export function useStructuredAgentSessionSendOptions(
         }
   }, [
     agent,
+    codexProviderId,
     launch,
     optionStateRef,
     optionView,

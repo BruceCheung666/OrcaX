@@ -4,6 +4,7 @@ import { useNewChatOptionSnapshot } from '@/components/native-chat/session/optio
 import { encodeStructuredAgentSessionOptionValue } from '../../../../shared/agent-session/options/selection/structured-agent-session-option-codec'
 import {
   pendingCreationChatAgent,
+  pendingCreationCodexProviderId,
   pendingCreationChatOptions,
   type PendingWorktreeCreation
 } from '@/lib/workspace/creation/pending-worktree-creation'
@@ -17,10 +18,12 @@ export function usePendingNativeChatOptions(
   worktreeId: string | undefined
 ) {
   const agent = pendingCreationChatAgent(entry)
+  const codexProviderId = pendingCreationCodexProviderId(entry)
   const creationId = entry?.creationId
   const creating = entry?.status === 'creating'
   const { target, snapshot, demandModelCatalog, chosenModel } = useNewChatOptionSnapshot({
     scope: creationId,
+    codexProviderId,
     agent,
     picks: pendingCreationChatOptions(entry),
     executionHostId,
@@ -41,13 +44,14 @@ export function usePendingNativeChatOptions(
           current.status === 'creating' &&
           !current.chatInputHandedOff &&
           pendingCreationChatAgent(current) === agent &&
+          pendingCreationCodexProviderId(current) === codexProviderId &&
           encoded !== null &&
           snapshot.some((option) => option.id === id && option.settable)
         ) {
           if (current.chatLaunchPick) {
             store.updatePendingWorktreeCreation(current.creationId, {
               chatLaunchPick: {
-                agent: current.chatLaunchPick.agent,
+                ...current.chatLaunchPick,
                 options: { ...current.chatLaunchPick.options, [id]: encoded }
               }
             })
@@ -70,7 +74,16 @@ export function usePendingNativeChatOptions(
       invokeAction: async () => ({ snapshot }),
       subscribe: () => () => {}
     }),
-    [agent, chosenModel, creating, creationId, demandModelCatalog, snapshot, target]
+    [
+      agent,
+      codexProviderId,
+      chosenModel,
+      creating,
+      creationId,
+      demandModelCatalog,
+      snapshot,
+      target
+    ]
   )
   const harnessSwitch = usePendingNativeChatHarnessSwitch(entry, target, worktreeId)
   return { surface, snapshot, harnessSwitch }

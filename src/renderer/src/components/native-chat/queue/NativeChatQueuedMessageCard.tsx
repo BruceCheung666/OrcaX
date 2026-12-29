@@ -194,6 +194,7 @@ export function NativeChatQueuedMessageCard({
     !caption && card.switchesTo && !hideSwitchBadge ? (
       <QueuedMessageSwitchBadge
         agent={card.switchesTo}
+        codexProviderId={card.switchesToCodexProviderId}
         waitsForBackgroundTasks={card.waitsForBackgroundTasks === true}
       />
     ) : null

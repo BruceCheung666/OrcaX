@@ -128,6 +128,11 @@ export function useAutomationDraftEffects({
     setupDecisionTouchedRef
   ])
 
+  const resolution =
+    editingAutomationId === null
+      ? destination.createDestination.control.resolution
+      : destinationForm.editHostResolution
+  const templateHost = resolution.status === 'ready' ? resolution.entry.stableKey : undefined
   const applyTemplateToDraft = useCallback(
     (template: AutomationTemplate): void => {
       setDraft((current) => ({
@@ -140,8 +145,19 @@ export function useAutomationDraftEffects({
         customSchedule: '',
         // A bot runs with its own agent.
         agentId: current.bot ? current.agentId : (template.agentId ?? current.agentId),
-        ...(!current.bot && template.agentId && template.agentId !== current.agentId
+        ...(!current.bot &&
+        template.agentId &&
+        (template.agentId !== current.agentId ||
+          (template.codexProviderId &&
+            (template.codexProviderId !== current.codexProviderId ||
+              templateHost !== current.codexProviderHostKey)))
           ? {
+              codexProviderId:
+                template.agentId === 'codex-third-party' ? template.codexProviderId : undefined,
+              codexProviderHostKey:
+                template.agentId === 'codex-third-party' && template.codexProviderId
+                  ? templateHost
+                  : undefined,
               launchPreferences: undefined,
               agentArgs: undefined,
               launchSetupPatch:
@@ -156,7 +172,7 @@ export function useAutomationDraftEffects({
         scheduleWarning: null
       }))
     },
-    [setDraft]
+    [setDraft, templateHost]
   )
   return { applyTemplateToDraft }
 }

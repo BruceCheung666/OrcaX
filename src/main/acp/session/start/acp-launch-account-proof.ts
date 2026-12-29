@@ -16,7 +16,7 @@ export function acpLaunchAccountProof(
         kind: 'kept',
         ...(launch.spec.launchAccount && keptAccountKey !== undefined ? { keptAccountKey } : {})
       }
-    : launchHome && !isLegacyAgentSessionAccountHome(launchHome)
+    : launchHome && !isLegacyAgentSessionAccountHome(launchHome) && launchHome.kind === 'opencode'
       ? {
           kind: 'fresh',
           route: launchHome.locator.kind === 'managed' ? 'managed' : 'system',

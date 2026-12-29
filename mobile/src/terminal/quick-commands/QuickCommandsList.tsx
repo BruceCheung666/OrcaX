@@ -1,3 +1,5 @@
+import type { CodexProvidersSettings } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
 import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native'
 import { Check, Plus, Search } from 'lucide-react-native'
 import { radii, spacing } from '../../theme/mobile-theme'
@@ -28,6 +30,7 @@ type ListProps = {
   disabled: boolean
   error: string | null
   onQueryChange: (value: string) => void
+  providerSettings?: CodexProvidersSettings
   onLaunch: (command: TerminalQuickCommand) => void
   onEdit: (command: TerminalQuickCommand) => void
   onDelete: (command: TerminalQuickCommand) => void
@@ -43,6 +46,7 @@ export function QuickCommandsList({
   disabled,
   error,
   onQueryChange,
+  providerSettings,
   onLaunch,
   onEdit,
   onDelete,
@@ -95,6 +99,7 @@ export function QuickCommandsList({
         <QuickCommandGroup
           label={t('session.quickCommandsList.projectGroup', 'This project')}
           commands={repoCommands}
+          providerSettings={providerSettings}
           onLaunch={onLaunch}
           onEdit={onEdit}
           onDelete={onDelete}
@@ -106,6 +111,7 @@ export function QuickCommandsList({
         <QuickCommandGroup
           label={t('session.quickCommandsList.globalGroup', 'Global')}
           commands={globalCommands}
+          providerSettings={providerSettings}
           onLaunch={onLaunch}
           onEdit={onEdit}
           onDelete={onDelete}
@@ -135,6 +141,7 @@ export function QuickCommandsList({
 function QuickCommandGroup({
   label,
   commands,
+  providerSettings,
   onLaunch,
   onEdit,
   onDelete,
@@ -142,6 +149,7 @@ function QuickCommandGroup({
 }: {
   label: string
   commands: TerminalQuickCommand[]
+  providerSettings?: CodexProvidersSettings
   onLaunch: (command: TerminalQuickCommand) => void
   onEdit: (command: TerminalQuickCommand) => void
   onDelete: (command: TerminalQuickCommand) => void
@@ -157,6 +165,7 @@ function QuickCommandGroup({
             key={command.id}
             command={command}
             first={index === 0}
+            providerSettings={providerSettings}
             onLaunch={onLaunch}
             onEdit={onEdit}
             onDelete={onDelete}
@@ -169,9 +178,11 @@ function QuickCommandGroup({
 }
 
 export function QuickCommandAgentPicker({
+  supportsProviders,
   selected,
   onSelect
 }: {
+  supportsProviders: boolean
   selected: TuiAgent | null
   onSelect: (agent: TuiAgent) => void
 }) {
@@ -179,7 +190,9 @@ export function QuickCommandAgentPicker({
   const styles = useThemedStyles(stylesSheet)
   return (
     <View style={styles.group}>
-      {QUICK_COMMAND_SUPPORTED_AGENTS.map((agent, index) => (
+      {QUICK_COMMAND_SUPPORTED_AGENTS.filter(
+        (agent) => agent.id !== THIRD_PARTY_CODEX || supportsProviders
+      ).map((agent, index) => (
         <Pressable
           key={agent.id}
           style={({ pressed }) => [

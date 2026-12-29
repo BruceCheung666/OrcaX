@@ -40,6 +40,7 @@ export function useNativeChatPendingDelivery(args: {
   paneKey: string
   terminalTabId: string
   agent: AgentType
+  codexProviderId?: string
   composerRef?: { current: NativeChatComposerHandle | null }
   workingEpoch?: number | null
   turnEpoch: number | null
@@ -53,14 +54,18 @@ export function useNativeChatPendingDelivery(args: {
 }) {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
-  const { paneKey, terminalTabId, agent, composerRef, workingEpoch, turnEpoch } = args
+  const { paneKey, terminalTabId, agent, codexProviderId, composerRef, workingEpoch, turnEpoch } =
+    args
   const { messages, hasMore, readPhase } = args.session
   const sessionId = args.session.sessionId ?? null
   // Without a sessionId, ready is an unread placeholder.
   const readEmptySessionId = readPhase === 'ready' && messages.length === 0 ? sessionId : null
   const historyUnread =
     messages.length === 0 && readPhase !== undefined && isNativeChatTranscriptUnsettled(readPhase)
-  const scope = useMemo(() => ({ paneKey, agent }), [paneKey, agent])
+  const scope = useMemo(
+    () => ({ paneKey, agent, codexProviderId }),
+    [paneKey, agent, codexProviderId]
+  )
   const cachedPending = useSyncExternalStore(subscribePendingSendCache, () =>
     readPendingSendCache(scope)
   )

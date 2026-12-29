@@ -12,7 +12,8 @@ import {
   settleStructuredAgentSessionBuiltinCatalog,
   type StructuredAgentSessionOptionState
 } from '#shared/agent-session/options/structured-agent-session-options'
-import { structuredLaunchSeedOptions } from '#shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import { localStructuredLaunchSeed } from '@/lib/agent-session/launch/structured-agent-session-local-seed'
+import { validSessionDestination } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { joinHostModelListingWait } from '#shared/agent-session/options/model-catalog/host-model-listing-waits'
 import { recordHostModelCatalogSnapshot } from '@/runtime/native-chat/model-catalogs/host-model-catalog-snapshots'
 import {
@@ -28,14 +29,14 @@ import {
 } from '#shared/agent-session/options/view/structured-agent-session-option-view'
 import type { AgentSessionModelCatalogResult } from '#shared/agent-session/agent-session-wire'
 
-type LaunchSeedSettings = Parameters<typeof structuredLaunchSeedOptions>[0]
+type LaunchSeedSettings = Parameters<typeof localStructuredLaunchSeed>[0]
 
-function createLaunchSeedSelector(agent: TuiAgent | null) {
+function createLaunchSeedSelector(agent: TuiAgent | null, codexProviderId?: string) {
   let previous: LaunchSeedSettings
-  let seed: ReturnType<typeof structuredLaunchSeedOptions>
+  let seed: ReturnType<typeof localStructuredLaunchSeed>
   return (settings: LaunchSeedSettings) => {
     if (settings !== previous) {
-      seed = agent ? structuredLaunchSeedOptions(settings, agent, 'chat') : undefined
+      seed = agent ? localStructuredLaunchSeed(settings, agent, codexProviderId) : undefined
       previous = settings
     }
     return seed
@@ -46,6 +47,7 @@ function createLaunchSeedSelector(agent: TuiAgent | null) {
 export function useNewChatOptionSnapshot({
   scope,
   agent,
+  codexProviderId,
   picks,
   executionHostId,
   worktreeId,
@@ -55,6 +57,7 @@ export function useNewChatOptionSnapshot({
   /** Names the chat to be, so another one starts its own read. */
   scope: string | undefined
   agent: TuiAgent | null
+  codexProviderId?: string
   /** What the user chose over the saved defaults. */
   picks: Readonly<Record<string, string>> | undefined
   executionHostId: string | undefined
@@ -69,14 +72,17 @@ export function useNewChatOptionSnapshot({
   )
   // A view the user left stops waiting for the host, and asks again once it is back.
   const shown = useAppStateViewActive()
-  const key = JSON.stringify([scope, executionHostId, agent, worktreeId])
+  const key = JSON.stringify([scope, executionHostId, agent, codexProviderId, worktreeId])
   const [catalog, setCatalog] = useState<{
     key: string
     state: StructuredAgentSessionOptionState
   } | null>(null)
   const [demand, setDemand] = useState(0)
   // A local chat seeds the saved selection and permission default, as its launch will; a paired host names its own.
-  const selectSeed = useMemo(() => createLaunchSeedSelector(agent), [agent])
+  const selectSeed = useMemo(
+    () => createLaunchSeedSelector(agent, codexProviderId),
+    [agent, codexProviderId]
+  )
   const localSeed = useAppStoreKeyWhen(
     target?.kind === 'local' && agent !== null,
     'settings',
@@ -87,14 +93,15 @@ export function useNewChatOptionSnapshot({
   const seedsModel = launchSeed?.model !== undefined
   const seed = useMemo(
     () =>
-      agent && target
+      agent && target && validSessionDestination(agent, codexProviderId)
         ? firstFrameOptionState(agent, target, {
             newLaunch: true,
+            codexProviderId,
             ...(worktreeId ? { worktree: toRuntimeWorktreeSelector(worktreeId) } : {}),
             seedsModel
           })
         : null,
-    [agent, seedsModel, target, worktreeId]
+    [agent, codexProviderId, seedsModel, target, worktreeId]
   )
   const canDiscoverEfforts =
     useStructuredAgentSessionHostCapabilityState(
@@ -128,6 +135,7 @@ export function useNewChatOptionSnapshot({
           'agentSession.modelCatalog',
           {
             agent,
+            ...(codexProviderId ? { codexProviderId } : {}),
             ...(initialModel ? { selectedModel: initialModel } : {}),
             ...(worktreeId ? { worktree: worktreeId } : {}),
             waitForListing: true
@@ -147,7 +155,8 @@ export function useNewChatOptionSnapshot({
             target,
             agent,
             toRuntimeWorktreeSelector(worktreeId),
-            answer
+            answer,
+            codexProviderId
           )
         }
         setCatalog((previous) => ({
@@ -167,7 +176,7 @@ export function useNewChatOptionSnapshot({
         }))
       }
     )
-  }, [agent, demand, key, seed, shown, target, worktreeId])
+  }, [agent, codexProviderId, demand, key, seed, shown, target, worktreeId])
   const currentCatalog = catalog?.key === key ? catalog.state : null
   const demandedModel =
     canDiscoverEfforts &&
@@ -196,6 +205,7 @@ export function useNewChatOptionSnapshot({
           'agentSession.modelCatalog',
           {
             agent,
+            ...(codexProviderId ? { codexProviderId } : {}),
             selectedModel: demandedModel,
             ...(worktreeId ? { worktree: worktreeId } : {}),
             waitForListing: true
@@ -218,7 +228,8 @@ export function useNewChatOptionSnapshot({
             target,
             agent,
             toRuntimeWorktreeSelector(worktreeId),
-            answer
+            answer,
+            codexProviderId
           )
         }
         setCatalog({
@@ -232,7 +243,18 @@ export function useNewChatOptionSnapshot({
         })
       }
     )
-  }, [agent, currentCatalog, demand, demandedModel, key, seed, shown, target, worktreeId])
+  }, [
+    agent,
+    codexProviderId,
+    currentCatalog,
+    demand,
+    demandedModel,
+    key,
+    seed,
+    shown,
+    target,
+    worktreeId
+  ])
   const state = currentCatalog ?? seed
   const snapshot = useMemo(
     () =>

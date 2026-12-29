@@ -1,3 +1,4 @@
+import type { ExecutionHostId } from '../../../../../src/shared/execution-host/execution-host'
 import type { SourceControlLaunchActionId } from '../../../../../src/shared/source-control/ai/recipes/source-control-ai-actions'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import {
@@ -26,6 +27,7 @@ import type { LaunchedAgentOpens } from '../../../session/agent-launch/launched-
 // Have the host launch and deliver AI prompts; mobile must never type them into a shell.
 
 export async function launchAgentWithPrompt(args: {
+  executionHostId?: ExecutionHostId
   client: RpcClient
   hostCapabilities: readonly string[] | null | undefined
   worktreeId: string
@@ -42,6 +44,7 @@ export async function launchAgentWithPrompt(args: {
     const contextRequest = loadMobileAgentLaunchContext({
       client: args.client,
       worktreeId: args.worktreeId,
+      executionHostId: args.executionHostId,
       hostRefusesOtherRuntime: hostRefusesOtherRuntimeWorkspace(args.hostCapabilities)
     })
     // Only a chat host can open an agent without a CLI; read alongside detection.
@@ -51,6 +54,7 @@ export async function launchAgentWithPrompt(args: {
     const context = await contextRequest
     resolved = resolveMobileSourceControlLaunchAgent(context, args.actionId, translate, {
       hostCapabilities,
+      executionHostId: args.executionHostId,
       registeredAgents: await registeredAgents
     })
   } catch (error) {
@@ -84,6 +88,7 @@ export async function launchAgentWithPrompt(args: {
     hostCapabilities: args.hostCapabilities,
     worktreeId: args.worktreeId,
     agent: resolved.agent,
+    ...(resolved.codexProviderId ? { codexProviderId: resolved.codexProviderId } : {}),
     ...(projection.sessionOptions ? { chatOptions: projection.sessionOptions } : {}),
     agentArgs: projection.agentArgs,
     // Without a CLI only a chat can run, so ask for one: the host refuses it rather than start a terminal.

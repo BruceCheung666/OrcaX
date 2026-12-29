@@ -1,6 +1,7 @@
 import type { PtyCellSize } from '../../../shared/terminal/pty/pty-cell-size'
 import type { PtyCreationDisposition } from '../../../shared/terminal/pty/lifecycle/pty-creation-disposition'
 import type { StartupCommandDelivery } from '../../../shared/agent-launch/startup/codex-startup-delivery'
+import type { CodexProviderPtyProgram } from '../../providers/pty/provider-contract'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import type { SubprocessHandle } from '../sessions/session-subprocess-handle'
 import type { TakePendingOutputResult } from '../protocol/daemon-rpc-contract'
@@ -17,8 +18,10 @@ export type TerminalHostOptions = {
     env?: Record<string, string>
     envToDelete?: string[]
     command?: string
+    codexProviderProgram?: CodexProviderPtyProgram
     startupCommandDelivery?: StartupCommandDelivery
     launchAgent?: TuiAgent
+    codexProviderId?: string
     shellOverride?: string
     terminalShellArgs?: string[]
     terminalWindowsWslDistro?: string | null

@@ -9,6 +9,7 @@ export async function resolveStructuredAgentSessionForkIntent(input: {
   host: StructuredAgentSessionHost | null
   forkFrom: { sessionId: string; throughItemId: string }
   agent: StructuredAgentId
+  codexProviderId?: string
   location: AgentSessionExecutionLocation
   envelope: { sessionId: string; clientOperationId: string }
   callerKey?: string

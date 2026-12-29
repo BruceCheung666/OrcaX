@@ -51,6 +51,7 @@ export async function launchNewTabAgentThroughHost(args: {
   hostCapabilities: readonly string[] | null | undefined
   worktreeId: string
   agent: TuiAgent
+  codexProviderId?: string
   options: NewTabAgentLaunchOptions | undefined
   /** Chat or CLI from the New Tab sheet; a chat that can't open here starts the CLI. */
   nativeChatDefault?: boolean
@@ -79,6 +80,7 @@ export async function launchNewTabAgentThroughHost(args: {
     hostCapabilities: args.hostCapabilities,
     worktreeId: args.worktreeId,
     agent: args.agent,
+    codexProviderId: args.codexProviderId,
     surface: options?.chatOnly ? 'chat' : undefined,
     nativeChatDefault: args.nativeChatDefault,
     reservation,
@@ -92,7 +94,7 @@ export async function launchNewTabAgentThroughHost(args: {
   })
   if (launched.kind === 'unsupported') {
     pendingSelectionRef.current = withoutUnansweredLaunch(pendingSelectionRef.current, args.lock)
-    if (options?.chatOnly) {
+    if (options?.chatOnly || args.codexProviderId) {
       args.reportCreateFailure(AGENT_LAUNCH_UPDATE_REQUIRED_MESSAGE)
       return true
     }

@@ -155,7 +155,8 @@ function DescriptionField({
   const generateLabel = again
     ? t('bots.avatar.generate.tryAgain', 'Try again')
     : t('bots.avatar.generate.button', 'Generate')
-  const allSignedOut = face.agents.length > 0 && face.agent === null
+  const allSignedOut =
+    face.agents.length > 0 && face.agents.every((entry) => entry.status === 'signed-out')
   const status = face.agents.find((entry) => entry.agent === face.agent)?.status
   const ready = face.description.trim().length > 0 && status === 'ready' && !running
   const onlySignedOutAgent = allSignedOut && face.agents.length === 1 ? face.agents[0].agent : null
@@ -169,11 +170,12 @@ function DescriptionField({
   const agentMenu = (
     <AvatarGenerateAgentMenu
       agent={face.agent}
+      codexProviderId={face.codexProviderId}
       agents={face.agents}
       checking={status === 'checking'}
       disabled={running}
-      onSelectAgent={(next) => {
-        face.selectAgent(next)
+      onSelectAgent={(next, id) => {
+        face.selectAgent(next, id)
         face.focusField()
       }}
       onSignIn={onSignIn}

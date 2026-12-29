@@ -1,3 +1,4 @@
+import { assertAutomationProvider } from '../automation-agent-destination'
 import { automationCanonicalLaunchSetup } from '../../../shared/automations/launch/automation-canonical-launch-setup'
 import {
   automationArgumentChoices,
@@ -54,6 +55,7 @@ export async function launchAutomationChatAgent(
   runtime: OrcaRuntimeService,
   request: AutomationChatLaunchRequest
 ): Promise<AutomationChatAgentLaunch> {
+  assertAutomationProvider(runtime, request.automation)
   try {
     const accepted = await launchChat(runtime, request)
     // Display lookups after this never fail a run whose prompt the agent took.
@@ -123,6 +125,7 @@ async function launchChat(
     const result = await launchAgentOnHost(
       {
         agent: automation.agentId,
+        ...(automation.codexProviderId ? { codexProviderId: automation.codexProviderId } : {}),
         operationId,
         surface: 'chat',
         ...(views.chatSessionOptions !== undefined

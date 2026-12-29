@@ -99,6 +99,7 @@ export async function exportSessionHandoverRecord(
     readonly incarnationId: string
     readonly terminalHandle: string | null
     readonly launchAgent: TuiAgent | null
+    readonly codexProviderId?: string
     readonly launchNote: { forHandover: DaemonLaunchNote | null }
     readonly wslDistro: string | null
     readonly ownerBackend?: PtyOwnerBackend
@@ -124,6 +125,7 @@ export async function exportSessionHandoverRecord(
         incarnationId: session.incarnationId,
         terminalHandle: session.terminalHandle,
         launchAgent: session.launchAgent,
+        codexProviderId: session.codexProviderId,
         launchNote: session.launchNote.forHandover,
         wslDistro: session.wslDistro,
         ownerBackend: session.ownerBackend,

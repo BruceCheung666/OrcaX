@@ -1,5 +1,11 @@
 import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
-import { createBot, openBotHomeTab, readHostBots, refreshBotHost } from '@/lib/bot-catalog'
+import {
+  assertBotProviderSupported,
+  createBot,
+  openBotHomeTab,
+  readHostBots,
+  refreshBotHost
+} from '@/lib/bot-catalog'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { useAppStore } from '@/store'
 import {
@@ -12,6 +18,7 @@ import {
   BOTS_REMOTE_OFFER_ACCEPT_RUNTIME_CAPABILITY
 } from '../../../../../shared/bot-runtime-capabilities'
 import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import { BotOfferProviders } from '#shared/bots/bot-offer-providers'
 import type { Bot } from '../../../../../shared/bot-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -133,6 +140,10 @@ export async function acceptBotOffer(
   offer: BotOfferKey,
   params: BotCreateParams
 ): Promise<BotOfferSourceState | Bot | null> {
+  assertBotProviderSupported(destination.hostId, params)
+  if (params.agent === 'codex-third-party' && !params.codexProviderId) {
+    throw botOfferHostError(destination.label)
+  }
   if (source.hostId === destination.hostId) {
     requireOfferRoute(source)
     return createBot(source.hostId, { ...params, fromOffer: offer }, routeOptions(source))
@@ -143,12 +154,20 @@ export async function acceptBotOffer(
   }
   const create = BotRemoteOfferCreateParams.parse(params)
   const choices = await offerRpc<{
+    codexProviderChoices?: unknown
     agents: string[]
     unavailable?: Record<string, string>
     offer?: { botsEnabled: boolean; nameTaken: boolean; accountReady: boolean }
   }>(destination, 'bots.agentChoices', { proposedName: create.name })
   const { offer: ready, agents, unavailable } = choices
-  const agentReady = create.agent && agents.includes(create.agent) && !unavailable?.[create.agent]
+  const agentReady =
+    create.agent &&
+    agents.includes(create.agent) &&
+    !unavailable?.[create.agent] &&
+    (create.agent !== 'codex-third-party' ||
+      BotOfferProviders.safeParse(choices.codexProviderChoices).data?.providers.some(
+        ({ id }) => id === create.codexProviderId
+      ))
   if (!ready?.botsEnabled || !ready.accountReady || ready.nameTaken || !agentReady) {
     throw botOfferHostError(destination.label)
   }

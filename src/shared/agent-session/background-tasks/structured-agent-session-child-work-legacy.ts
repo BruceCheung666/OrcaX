@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../agent-launch/catalog/agent-destination'
 // Derive legacy tasks/settledTasks/subagents from host views so old/new readers agree while retaining each lane’s original IDs.
 // Remove the wire bridge only when MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION exceeds protocol 3, when
 // agent-session.background-task-child-views.v1 first shipped: remove structuredChildWorkLegacyTasks, codexAgentBackgroundTaskId,
@@ -24,7 +25,7 @@ function withLegacyIds(
   provider: StructuredAgentId
 ): AgentChildWorkView[] {
   return views.map((view) =>
-    provider === 'codex' && view.kind === 'agent' && view.providerId !== undefined
+    isCodexAgent(provider) && view.kind === 'agent' && view.providerId !== undefined
       ? // A Stop names the row's id, which no host record carries: these rows offer none.
         { ...view, providerId: codexAgentBackgroundTaskId(view.providerId), stoppable: false }
       : view
@@ -54,7 +55,7 @@ export function structuredChildWorkLegacyTasks(
   provider: StructuredAgentId
 ): AgentChildWorkLegacyBackgroundProjection {
   return projectAgentChildWorkLegacyBackgroundTasks(
-    withLegacyIds(provider === 'codex' ? withCodexChildCommands(views) : views, provider)
+    withLegacyIds(isCodexAgent(provider) ? withCodexChildCommands(views) : views, provider)
   )
 }
 

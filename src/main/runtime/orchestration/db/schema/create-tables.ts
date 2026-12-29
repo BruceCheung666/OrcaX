@@ -67,6 +67,8 @@ export function createTables(db: Database.Database): void {
     ['remote_dispatches', 'worktree_id'],
     ['remote_dispatches', 'dispatched_at'],
     ['remote_dispatches', 'completed_at'],
+    ['remote_dispatches', 'codex_provider_id'],
+    ['remote_dispatch_attachments', 'codex_provider_id'],
     ['remote_dispatches', 'progress_note'],
     ['remote_dispatches', 'progress_updated_at']
   ] as const) {

@@ -22,9 +22,11 @@ export type PtyRegistrationBinding = {
   }
   /** The agent a fresh spawn's launch command starts, whose submits wait for its composer. */
   launchedAgent?: TuiAgent
+  codexProviderId?: string
   providerReattachLaunchIdentity?: {
     incarnationId: PtyIncarnationId
     launchAgent: TuiAgent
+    codexProviderId?: string
   }
   /** A newly started process, which runs no launch but an admitted one. */
   freshSpawn?: true
@@ -65,12 +67,17 @@ export class RegisteredLaunches {
       const { launchToken, launchAgent, launchConfig } = agentLaunchAuthority
       this.identity.setPtyLaunchIdentity(pty, launchToken, binding.incarnationId)
       pty.launchAgent = launchAgent
+      pty.codexProviderId = launchConfig?.codexProviderId ?? binding.codexProviderId
+      if (pty.codexProviderId && launchConfig) {
+        pty.launchConfig = launchConfig
+      }
       pty.foregroundAgent = null
       recordFreshLaunch(pty, { agent: launchAgent, token: launchToken, config: launchConfig })
       this.daemonNotes.arm(pty)
     } else if (binding?.freshSpawn && pty.incarnationId === (binding.incarnationId ?? null)) {
       retireLaunch(pty)
-      pty.launchAgent = null
+      pty.launchAgent = binding.codexProviderId ? 'codex-third-party' : null
+      pty.codexProviderId = binding.codexProviderId
       pty.launchCommandAgent = binding.launchedAgent ?? null
       pty.foregroundAgent = null
     }
@@ -89,6 +96,7 @@ export class RegisteredLaunches {
     ) {
       // Why: daemon metadata owns the surviving process; its incarnation fence restores identity without minting renderer launch authority.
       pty.launchAgent = reattachedAgent = providerReattachLaunchIdentity.launchAgent
+      pty.codexProviderId = providerReattachLaunchIdentity.codexProviderId
     }
     // An older relay reports no incarnation; that still can't prove the launch gone.
     if (binding?.reattach && (pty.incarnationId ?? undefined) === binding.incarnationId) {

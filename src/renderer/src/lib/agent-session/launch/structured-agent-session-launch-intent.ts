@@ -1,3 +1,4 @@
+import { pinnedCodexProviderId } from '#shared/agent-launch/startup/codex-provider-destination'
 import { structuredAgentSessionCreateParams } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type {
@@ -7,7 +8,7 @@ import type {
   StructuredAgentSessionResumeSource
 } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { createStructuredAgentSessionOperationId } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
-import { structuredLaunchSeedOptions } from '../../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import { localStructuredLaunchSeed } from './structured-agent-session-local-seed'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import { useAppStore } from '@/store/index'
 import {
@@ -34,6 +35,7 @@ export type StructuredAgentSessionLaunchIntent = {
   executionHostId: ExecutionHostId
   target: RuntimeClientTarget
   agent: TuiAgent
+  codexProviderId?: string
   params: StructuredAgentSessionCreateParams
   sendSelectionSupport?: boolean
   /** Client-only admission requirement; reacquired from the child after reload. */
@@ -58,15 +60,12 @@ function launchSeedOptions(
   owner: Pick<StructuredAgentSessionLaunchIntent, 'target'>,
   agent: TuiAgent,
   hostSeedOptions: LaunchSeed,
-  resumeFrom?: StructuredAgentSessionResumeSource
+  resumeFrom?: StructuredAgentSessionResumeSource,
+  codexProviderId?: string
 ): { seedOptions?: Readonly<Record<string, string>> } {
   const seedOptions =
     owner.target.kind === 'local'
-      ? structuredLaunchSeedOptions(
-          resumeFrom ? { ...state.settings, agentLaunchChoices: undefined } : state.settings,
-          agent,
-          resumeFrom ? 'configured' : 'chat'
-        )
+      ? localStructuredLaunchSeed(state.settings, agent, codexProviderId, Boolean(resumeFrom))
       : resumeFrom
         ? undefined
         : hostSeedOptions
@@ -92,8 +91,10 @@ export function createStructuredAgentSessionLaunchIntent(
   resumeFrom?: StructuredAgentSessionResumeSource,
   hostSeedOptions?: LaunchSeed,
   activate = true,
-  forkFrom?: StructuredAgentSessionForkSource
+  forkFrom?: StructuredAgentSessionForkSource,
+  codexProviderId?: string
 ): StructuredAgentSessionLaunchIntent {
+  pinnedCodexProviderId(agent, codexProviderId)
   const owner = structuredAgentSessionOwnerTarget(
     worktreeId,
     executionHostId ?? resolveStructuredAgentSessionOwner(useAppStore.getState(), worktreeId)
@@ -117,7 +118,8 @@ export function createStructuredAgentSessionLaunchIntent(
     hostSeedOptions,
     forkFrom,
     // New chats keep the legacy id until pane keys address the tab by its own id.
-    undefined
+    undefined,
+    codexProviderId
   )
 }
 
@@ -129,7 +131,8 @@ function buildStructuredAgentSessionLaunchIntent(
   resumeFrom: StructuredAgentSessionResumeSource | undefined,
   hostSeedOptions: LaunchSeed,
   forkFrom: StructuredAgentSessionForkSource | undefined,
-  tabId: string | undefined
+  tabId: string | undefined,
+  codexProviderId: string | undefined
 ): StructuredAgentSessionLaunchIntent {
   const state = useAppStore.getState()
   return {
@@ -138,16 +141,20 @@ function buildStructuredAgentSessionLaunchIntent(
     executionHostId: owner.executionHostId,
     target: owner.target,
     agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     params: structuredAgentSessionCreateParams({
       sessionId,
       worktree: toRuntimeWorktreeSelector(worktreeId),
       agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       ...(resumeFrom ? { resumeFrom } : {}),
       ...(forkFrom ? { forkFrom } : {}),
       ...(tabId ? { tabId } : {}),
       randomUuid: createNonSecureContextUuid
     }),
-    ...(forkFrom ? {} : launchSeedOptions(state, owner, agent, hostSeedOptions, resumeFrom))
+    ...(forkFrom
+      ? {}
+      : launchSeedOptions(state, owner, agent, hostSeedOptions, resumeFrom, codexProviderId))
   }
 }
 
@@ -180,7 +187,8 @@ export function retryStructuredAgentSessionLaunchIntent(
       fresh ? undefined : intent.params.resumeFrom,
       intent.seedOptions,
       intent.params.forkFrom,
-      intent.params.tabId
+      intent.params.tabId,
+      intent.codexProviderId
     ),
     forkRequiresInheritedOriginal: intent.forkRequiresInheritedOriginal,
     explicitLaunchOptions: intent.explicitLaunchOptions
@@ -192,6 +200,7 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
   executionHostId: ExecutionHostId
   sessionId: string
   agent: TuiAgent
+  codexProviderId?: string
   clientOperationId: string
   payloadFingerprint: string
   expectedRuntimeFence: number | null
@@ -210,12 +219,14 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
 }): StructuredAgentSessionLaunchIntent {
   const state = useAppStore.getState()
   const { target } = structuredAgentSessionOwnerTarget(args.worktreeId, args.executionHostId)
+  const codexProviderId = pinnedCodexProviderId(args.agent, args.codexProviderId)
   return {
     sessionId: args.sessionId,
     worktreeId: args.worktreeId,
     executionHostId: args.executionHostId,
     target,
     agent: args.agent,
+    ...(codexProviderId ? { codexProviderId } : {}),
     params: {
       envelope: {
         sessionId: args.sessionId,
@@ -225,6 +236,7 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
       },
       worktree: toRuntimeWorktreeSelector(args.worktreeId),
       agent: args.agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
       ...(args.forkFrom ? { forkFrom: args.forkFrom } : {}),
       ...(args.tabId ? { tabId: args.tabId } : {}),
@@ -243,6 +255,13 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
         ? args.seedOptions
           ? { seedOptions: args.seedOptions }
           : {}
-        : launchSeedOptions(state, { target }, args.agent, args.seedOptions, args.resumeFrom))
+        : launchSeedOptions(
+            state,
+            { target },
+            args.agent,
+            args.seedOptions,
+            args.resumeFrom,
+            codexProviderId
+          ))
   }
 }

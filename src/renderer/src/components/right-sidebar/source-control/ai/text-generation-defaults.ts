@@ -2,6 +2,7 @@ import { normalizeRepoSourceControlAiOverrides } from '../../../../../../shared/
 import type { ResolvedSourceControlAiGenerationParams } from '../../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import {
   DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES,
+  sourceControlCodexBinding,
   type SourceControlActionRecipe,
   type SourceControlTextActionId
 } from '../../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
@@ -9,6 +10,26 @@ import type { SourceControlAiWriteTarget } from '../../../../../../shared/source
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { sourceControlActionRecipeMatchesTarget } from './source-control-action-recipe-match'
+
+export type SourceControlTextGenerationSaveTarget = {
+  target: SourceControlAiWriteTarget
+  label: string
+  successMessage: string
+}
+
+export function sourceControlTextGenerationSaveTargetKey(
+  target: SourceControlAiWriteTarget
+): string {
+  return target.type === 'repo' ? `repo:${target.repoId}` : 'global'
+}
+
+export function getDefaultSourceControlTextGenerationSaveTargetKey(
+  saveTargets: SourceControlTextGenerationSaveTarget[]
+): string {
+  const defaultTarget =
+    saveTargets.find((saveTarget) => saveTarget.target.type === 'global') ?? saveTargets[0]
+  return defaultTarget ? sourceControlTextGenerationSaveTargetKey(defaultTarget.target) : 'global'
+}
 
 type TextGenerationRecipeConfiguration = {
   agentId?: SourceControlActionRecipe['agentId']
@@ -37,6 +58,7 @@ export function generationParamsToActionRecipe(
 ): SourceControlActionRecipe {
   return {
     agentId: params.agentId,
+    ...sourceControlCodexBinding(params),
     commandInputTemplate: params.commandInputTemplate ?? '{basePrompt}',
     ...(params.agentArgs !== undefined ? { agentArgs: params.agentArgs } : {})
   }

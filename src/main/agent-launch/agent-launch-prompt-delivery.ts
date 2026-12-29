@@ -100,6 +100,7 @@ export async function deliverTerminalLaunchPrompt(
   const delivered = await surfaces.deliverTerminalPrompt?.({
     handle,
     agent: intent.agent,
+    ...(intent.codexProviderId ? { codexProviderId: intent.codexProviderId } : {}),
     freshLaunch,
     terminalCreation,
     prompt: intent.prompt,

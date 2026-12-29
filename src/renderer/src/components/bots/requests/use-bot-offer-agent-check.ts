@@ -8,6 +8,7 @@ import { parseExecutionHostId } from '../../../../../shared/execution-host/execu
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { isBotAgent, type BotAgent } from '../../../../../shared/bot-types'
+import { BotOfferProviders } from '#shared/bots/bot-offer-providers'
 import type { ChatUnavailableReason } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import {
   forgetSettledBotOfferRead,
@@ -22,6 +23,7 @@ export type BotOfferAgentAvailability =
 
 type HostAnswer = {
   agents: BotAgent[]
+  providers: string[]
   unavailable: Partial<Record<string, string>>
 } | null
 
@@ -41,6 +43,10 @@ function readHostAnswer(hostId: ExecutionHostId, key: string, ready: boolean): P
         'bots.agentChoices'
       ).then(
         (result) => ({
+          providers:
+            BotOfferProviders.safeParse(result.codexProviderChoices).data?.providers.map(
+              ({ id }) => id
+            ) ?? [],
           agents: Array.isArray(result.agents) ? result.agents.filter(isBotAgent) : [],
           unavailable:
             typeof result.unavailable === 'object' && result.unavailable !== null
@@ -101,7 +107,8 @@ const REASONS: readonly (ChatUnavailableReason | 'off')[] = [
  *  counting for its minute; a failed one is asked again at once, by a ready card after its minute. */
 export function useBotOfferAgentCheck(
   hostId: ExecutionHostId,
-  agent: BotAgent | null
+  agent: BotAgent | null,
+  codexProviderId?: string
 ): { check: BotOfferAgentAvailability; recheck: () => void } {
   const key = useAppStoreKey('runtimeEnvironments', (runtimeEnvironments) =>
     agent ? readKey(runtimeEnvironments, hostId) : ''
@@ -122,7 +129,7 @@ export function useBotOfferAgentCheck(
       live = false
     }
   }, [agent, hostId, key, asked])
-  const check = availability(agent, key, answer)
+  const check = availability(agent, key, answer, codexProviderId)
   const recheck = (): void => {
     if (!agent) {
       return
@@ -154,7 +161,8 @@ function nextAnswer(
 function availability(
   agent: BotAgent | null,
   key: string,
-  answer: KeyedAnswer | null
+  answer: KeyedAnswer | null,
+  codexProviderId?: string
 ): BotOfferAgentAvailability {
   if (!agent) {
     return { kind: 'ready' }
@@ -164,6 +172,12 @@ function availability(
   }
   if (!answer.value) {
     return { kind: 'unavailable', reason: 'check-failed' }
+  }
+  if (
+    agent === 'codex-third-party' &&
+    (!codexProviderId || !answer.value.providers.includes(codexProviderId))
+  ) {
+    return { kind: 'unavailable', reason: 'not-on-host' }
   }
   const said = answer.value.unavailable[agent]
   if (answer.value.agents.includes(agent) && said === undefined) {

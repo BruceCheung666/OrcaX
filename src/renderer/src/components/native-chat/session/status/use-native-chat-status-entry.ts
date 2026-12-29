@@ -1,6 +1,6 @@
 import { useShallow } from '@/store/shallow'
 import { useAgentStatusSelector } from '@/runtime/agent-status/use-agent-status'
-import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
+import { useAppStoreEntry, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
 import { findTabAgentEntry } from './native-chat-tab-agent-entry'
 
@@ -9,6 +9,8 @@ function chatIdentity(entry: AgentStatusEntry | undefined) {
     return undefined
   }
   return {
+    launchAttested: entry.launchAttested,
+    codexProviderId: entry.codexProviderId,
     paneKey: entry.paneKey,
     agentType: entry.agentType,
     sessionId: entry.providerSession?.id ?? null,
@@ -28,8 +30,8 @@ export function useNativeChatStatusEntry(
     undefined
   )
   const entry = preferredPaneKey ? pane : fallback
-  return {
-    entry,
-    paneKey: preferredPaneKey ?? entry?.paneKey ?? `${terminalTabId}:`
-  }
+  const paneKey = preferredPaneKey ?? entry?.paneKey ?? `${terminalTabId}:`
+  const launch = useAppStoreEntry('agentLaunchConfigByPaneKey', paneKey)
+  const boundCodex = entry?.launchAttested !== false && !!launch?.launchConfig.codexProviderId
+  return { entry, paneKey, boundCodex }
 }

@@ -1,4 +1,8 @@
 import {
+  agentDestinationKey,
+  THIRD_PARTY_CODEX
+} from '#shared/agent-launch/catalog/agent-destination'
+import {
   isAgentSessionPastConversation,
   type AgentSessionPastConversation
 } from '#shared/agent-session/lifecycle/records/agent-session-record-stored-form'
@@ -65,8 +69,13 @@ export function readAgentSessionPastConversations(
   } catch {
     damaged.add(db)
   }
+  // Encode the destination in the existing provider key so legacy rows need no migration.
+  const prefix = agentDestinationKey(THIRD_PARTY_CODEX)
   for (const { sessionId, provider, nativeId } of rows) {
-    const pair = { provider, nativeId }
+    const pair =
+      typeof provider === 'string' && provider.startsWith(prefix)
+        ? { provider: THIRD_PARTY_CODEX, codexProviderId: provider.slice(prefix.length), nativeId }
+        : { provider, nativeId }
     if (!isAgentSessionPastConversation(pair)) {
       continue
     }
@@ -93,7 +102,9 @@ export function writeAgentSessionPastConversations(
     const insert = db.prepare(
       'INSERT OR IGNORE INTO agent_session_past_conversations (session_id, provider, native_id) VALUES (?,?,?)'
     )
-    pairs.forEach(({ provider, nativeId }) => insert.run(sessionId, provider, nativeId))
+    pairs.forEach(({ provider, codexProviderId, nativeId }) =>
+      insert.run(sessionId, agentDestinationKey(provider, codexProviderId), nativeId)
+    )
   }
   for (const sessionId of removed) {
     db.prepare('DELETE FROM agent_session_past_conversations WHERE session_id=?').run(sessionId)

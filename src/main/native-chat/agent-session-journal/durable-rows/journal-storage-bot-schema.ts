@@ -91,6 +91,7 @@ export const storedBotCreateOffer = lazyZodSchema(() =>
       mascot: text,
       worktrees: z.array(z.object({ id: z.string(), name: z.string() })).optional(),
       agent: text,
+      codexProviderId: text,
       launch: BotLaunchSchema.optional()
     }),
     offeredAt: z.number()
@@ -134,6 +135,8 @@ export const storedAutomationSaved = {
       dtstart: z.number(),
       rrule: z.string(),
       workspaceId: z.string().nullable(),
+      agentId: text,
+      codexProviderId: text,
       on: z
         .array(
           z.object({
@@ -163,6 +166,7 @@ export const storedAutomationSaved = {
     z
       .object({
         agent: z.string(),
+        codexProviderId: text,
         launch: z
           .object({
             model: z.string().optional(),

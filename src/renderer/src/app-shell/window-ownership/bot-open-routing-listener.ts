@@ -187,7 +187,7 @@ export async function applyBotOpenRequest(
       runFromOwnerRouting(() =>
         startAndOpenBotChat(
           bot,
-          () => startBotSession(bot, { agent: bot.agent }),
+          () => startBotSession(bot, { agent: bot.agent, codexProviderId: bot.codexProviderId }),
           (error) => toast.error(botErrorMessage(error))
         )
       )

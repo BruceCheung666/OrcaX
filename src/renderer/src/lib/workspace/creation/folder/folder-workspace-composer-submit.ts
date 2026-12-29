@@ -48,7 +48,7 @@ export async function submitFolderWorkspaceCreate(
   const launch = await planFolderWorkspaceLaunch(
     params.noteIsPrompt ? { ...params, linkedWorkItem: null } : params
   )
-  const { agentArgs, sessionOptions } = launch
+  const { agentArgs, sessionOptions, codexProviderId } = launch
   // Show pending rename only when the submitted prompt can produce a naming message.
   const pendingFirstAgentMessageRename =
     params.autoRenameBranchFromWork === true &&
@@ -63,6 +63,7 @@ export async function submitFolderWorkspaceCreate(
     ...(launch.hostStartsTerminal
       ? buildFolderWorkspaceHostStartupPayload({
           quickAgent,
+          codexProviderId,
           note,
           launchDraftPrompt: launch.draftPrompt,
           agentArgs,
@@ -76,7 +77,7 @@ export async function submitFolderWorkspaceCreate(
     connectionId: projectGroup.connectionId ?? null,
     linkedTask: toFolderWorkspaceLinkedTask(linkedWorkItem),
     ...(linkedTaskSourceContext ? { linkedTaskSourceContext } : {}),
-    ...(quickAgent ? { createdWithAgent: quickAgent } : {}),
+    ...(quickAgent ? { createdWithAgent: quickAgent, codexProviderId } : {}),
     ...(pendingFirstAgentMessageRename ? { pendingFirstAgentMessageRename: true } : {})
   })
   if (!result) {
@@ -141,7 +142,8 @@ export async function submitFolderWorkspaceCreate(
   if (onSending) {
     onSending()
   } else {
-    params.onOpenChange(false)
+    const launchFailed = cancelled || result.startupTerminal?.spawned === false
+    params.onOpenChange(false, { preserveDraft: Boolean(codexProviderId && launchFailed) })
   }
   let arrived = false
   try {

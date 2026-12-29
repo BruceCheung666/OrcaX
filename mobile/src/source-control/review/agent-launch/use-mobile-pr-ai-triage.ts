@@ -1,3 +1,4 @@
+import { useWorkspaceExecutionHost } from '../../../navigation/workspace-execution-host'
 import { useCallback, useRef, useState } from 'react'
 import type { ConnectionState } from '../../../transport/connection/connection-state'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
@@ -52,6 +53,7 @@ type Input = {
 }
 
 export function useMobilePrAiTriage(input: Input) {
+  const executionHostId = useWorkspaceExecutionHost()
   const t = useMobileTranslation()
   const {
     client,
@@ -94,6 +96,7 @@ export function useMobilePrAiTriage(input: Input) {
       try {
         const prompt = await buildPrompt()
         const result = await launchAgentWithPrompt({
+          executionHostId,
           client,
           hostCapabilities,
           worktreeId,
@@ -127,7 +130,16 @@ export function useMobilePrAiTriage(input: Input) {
         setBusyKey(null)
       }
     },
-    [busyKey, client, connState, hostCapabilities, setNotice, workspaceLabel, worktreeId]
+    [
+      busyKey,
+      client,
+      connState,
+      hostCapabilities,
+      executionHostId,
+      setNotice,
+      workspaceLabel,
+      worktreeId
+    ]
   )
 
   return {

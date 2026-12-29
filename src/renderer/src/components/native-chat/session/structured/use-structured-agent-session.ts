@@ -6,11 +6,8 @@ import { useQueuedMessageIds } from '../../queue/use-structured-agent-session-qu
 import { useStructuredAgentSessionSendOptions } from './delivery/use-structured-agent-session-send-options'
 import { useStructuredAgentSessionSends } from './delivery/use-structured-agent-session-sends'
 import { useStructuredAgentSessionCommandWrite } from './writes/use-structured-agent-session-command-write'
-import { structuredAgentSessionSendQueues } from '../../queue/structured-agent-session-queue-request'
-import {
-  nativeChatQueueFollowUps,
-  nativeChatSendFollowUp
-} from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+import { structuredQueueSendBehavior } from '../../queue/structured-agent-session-queue-request'
+import { nativeChatQueueFollowUps } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useStructuredLegacyLaunchStop } from '@/lib/agent-session/launch/structured-agent-session-legacy-launch-stop'
 import {
@@ -46,6 +43,7 @@ import { useStructuredAgentSessionTranscript } from './use-structured-agent-sess
 
 export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) {
   const {
+    codexProviderId,
     agent,
     hostStopping = false,
     launch,
@@ -56,6 +54,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     transportEnabled = true
   } = args
   const held = useSharedBotHeldMessages(target, sessionId)
+  const agentName = structuredAgentLabel(agent, codexProviderId)
   const {
     state,
     stateRef,
@@ -79,7 +78,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     isVisible: args.isVisible,
     enabled: transportEnabled,
     readable: held.readable,
-    agentName: structuredAgentLabel(agent)
+    agentName
   })
   const commandMenu = useStructuredAgentSessionCommandMenu(target, sessionId, readVisible, agent)
   // Kept with the tab: a command still in flight from a released view refuses a second one here.
@@ -90,6 +89,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
   const readOptions = args.readComposerOptions !== false
   const options = useStructuredAgentSessionOptions({
     agent,
+    codexProviderId,
     sessionId,
     target,
     transportEnabled,
@@ -132,6 +132,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     sessionId,
     target,
     activeAgent: agent,
+    activeCodexProviderId: codexProviderId,
     // Never held for an in-doubt rewind: the host recovers it on the next send.
     fence: transportState.fence,
     cursor: state.cursor,
@@ -218,6 +219,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     hasPendingPrompt: prompts.length > 0,
     isWorking,
     chatAgent: agent,
+    chatCodexProviderId: codexProviderId,
     steerInterrupts: options.sessionSupport.steerInterrupts,
     stopping: stopControl.stopping,
     transcriptShown: messages.length > 0,
@@ -312,10 +314,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     stopPressed: stopControl.pressed,
     queuedMessages: queuedController,
     capturePresentation,
-    /** A plain send would queue: the host takes it, the setting or a waiting command asks, and no unanswerable prompt blocks it. */
-    sendsQueue: structuredAgentSessionSendQueues(queue),
-    /** What a plain send does now, and whether its alternate would send any differently. */
-    sendFollowUp: nativeChatSendFollowUp((alt) => structuredAgentSessionSendQueues(queue, alt)),
+    ...structuredQueueSendBehavior(queue),
     cancel: (turnId: string | undefined, prompt?: { itemId: string; expectedRevision: number }) =>
       cancelStructuredAgentSessionPrompt(admit(), turnId, prompt),
     stopBackgroundTask: (taskId?: string) =>

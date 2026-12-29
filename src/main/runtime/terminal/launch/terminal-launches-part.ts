@@ -64,8 +64,8 @@ export class TerminalLaunchesPart implements TerminalLaunches {
       getSavedRecord: (pty) => this.savedRecordOf(records.paneOfPty(pty).paneKey),
       resolveLaunchScope: (...scope) => catalog.resolveTerminalWorkspaceLaunchScope(...scope),
       resolveResumeCommand: (...resume) => this.resolveMobileSessionResumeCommand(...resume),
-      resolveFreshCommand: (workspace, agent) =>
-        this.resolveMobileSessionTerminalCommand(workspace, { agent }),
+      resolveFreshCommand: (workspace, destination) =>
+        this.resolveMobileSessionTerminalCommand(workspace, destination),
       resolveLaunchRuntime: (workspace, agent) => this.resolveAgentLaunchRuntime(workspace, agent)
     })
     this.registeredLaunches = new RegisteredLaunches(

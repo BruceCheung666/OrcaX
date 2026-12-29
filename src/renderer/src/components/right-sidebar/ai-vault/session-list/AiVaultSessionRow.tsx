@@ -150,6 +150,7 @@ export function VaultSessionRow({
       const providerTitle = session.title.trim()
       writeAiVaultSessionDragData(event.dataTransfer, {
         agent: session.agent,
+        ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
         sessionId: session.sessionId,
         // Keep the provider title separate from `title`, which can reflect a manual tab rename.
         ...(providerTitle

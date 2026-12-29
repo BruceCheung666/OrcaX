@@ -123,7 +123,8 @@ export function withRepoAiActionMode(
   base: RepoSourceControlAiOverrides,
   settings: Pick<GlobalSettings, 'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent'> | null,
   actionId: SourceControlActionId,
-  mode: 'inherit' | 'override'
+  mode: 'inherit' | 'override',
+  hostKey?: string
 ): RepoSourceControlAiOverrides {
   const nextActionOverrides = { ...base.actionOverrides }
   const modelOverridesByOperation = { ...base.modelOverridesByOperation }
@@ -146,7 +147,7 @@ export function withRepoAiActionMode(
     )
   }
   if (!hasOwnActionOverride(nextActionOverrides, actionId)) {
-    nextActionOverrides[actionId] = readCompleteRecipeForDraft(base, settings, actionId)
+    nextActionOverrides[actionId] = readCompleteRecipeForDraft(base, settings, actionId, hostKey)
   }
   return normalizeRepoAiDraft(
     dropRepoLegacyInstructionForAction({ ...base, actionOverrides: nextActionOverrides }, actionId)
@@ -158,7 +159,8 @@ export function withRepoAiActionRecipeText(
   _settings: Pick<GlobalSettings, 'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent'> | null,
   actionId: SourceControlActionId,
   text: ActionRecipeTextDraft,
-  repoId = ''
+  repoId = '',
+  hostKey?: string
 ): RepoSourceControlAiOverrides {
   const preferencesEdited = !sameDraftLaunchPreferences(
     text,
@@ -166,7 +168,7 @@ export function withRepoAiActionRecipeText(
   )
   const own = base.actionOverrides?.[actionId]
   const currentRecipe = own ?? {}
-  const next = withRepoTextModelEdits(base, repoId, actionId, text.modelEdits)
+  const next = withRepoTextModelEdits(base, repoId, actionId, text.modelEdits, hostKey)
   return normalizeRepoAiDraft(
     setActionOverride(next, actionId, {
       ...currentRecipe,

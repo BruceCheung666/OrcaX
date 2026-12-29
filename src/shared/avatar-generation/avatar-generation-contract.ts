@@ -1,8 +1,13 @@
+import { THIRD_PARTY_CODEX } from '../agent-launch/catalog/agent-destination'
 // Generating an avatar with an image-capable agent the user already has installed and signed in.
 
 /** Agents whose CLI can save a generated image without a prompt, in preference order. */
-export const AVATAR_IMAGE_AGENTS = ['codex', 'grok', 'antigravity'] as const
+export const AVATAR_IMAGE_AGENTS = ['codex', THIRD_PARTY_CODEX, 'grok', 'antigravity'] as const
 export type AvatarImageAgent = (typeof AVATAR_IMAGE_AGENTS)[number]
+
+export type AvatarAgentChoice =
+  | AvatarImageAgent
+  | { agent: typeof THIRD_PARTY_CODEX; codexProviderId: string }
 
 /** `checking`: installed, with its sign-in not known yet, so it can't be started. */
 export type AvatarImageAgentStatus = {
@@ -42,6 +47,7 @@ export type AvatarGenerationApi = {
     requestId: string
     description: string
     agent: AvatarImageAgent
+    codexProviderId?: string
   }) => Promise<AvatarGenerationResult>
   cancel: (args: { requestId: string }) => Promise<void>
 }

@@ -1,4 +1,8 @@
-import { useState, type ReactElement } from 'react'
+import {
+  selectedCodexProviderEntry,
+  agentPickerDraftMatches
+} from '#shared/agent-launch/picker/agent-launch-picker-codex-provider'
+import { useMemo, useState, type ReactElement } from 'react'
 import { AgentLaunchSetupSubmenu } from './AgentLaunchSetupSubmenu'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentLaunchCard, preloadAgentLaunchPrompt } from './AgentLaunchCard'
@@ -14,7 +18,7 @@ export { retireAgentPickerDrafts, useAgentPickerDraftScope } from './agent-launc
 export type { AgentPickerSetupIdentity } from './agent-launch-picker-drafts'
 
 export function AgentLaunchSetupButton({
-  entry,
+  entry: source,
   draftScope,
   draftId = 'agent',
   preset,
@@ -40,15 +44,21 @@ export function AgentLaunchSetupButton({
   open?: boolean
   onOpenChange?: (open: boolean) => void
   returnFocus?: () => void
-  onUse: (draft: AgentPickerDraft) => boolean | void | Promise<boolean>
+  onUse: (draft: AgentPickerDraft, entry: AgentPickerEntry) => boolean | void | Promise<boolean>
 }) {
   const t = useTranslate()
   const [localOpen, setOpen] = useState(false)
   const open = controlledOpen ?? localOpen
+  const [provider, setProvider] = useState<{ owner?: string; id: string }>()
+  const host = source.draftTarget?.key ?? source.rows[0]?.executionHostId
+  const entry = useMemo(
+    () => selectedCodexProviderEntry(source, provider?.owner === host ? provider?.id : undefined),
+    [source, provider, host]
+  )
   const setup = useAgentPickerSetup({
     entry,
-    initial,
-    seed,
+    initial: agentPickerDraftMatches(entry, initial) ? initial : undefined,
+    seed: agentPickerDraftMatches(entry, seed) ? seed : undefined,
     draftScope,
     draftId,
     preset,
@@ -68,9 +78,11 @@ export function AgentLaunchSetupButton({
       {setup.ready ? (
         <AgentLaunchCard
           autoFocus={autoFocus}
+          key={JSON.stringify([host, entry.agent, entry.codexProviderId])}
           entry={entry}
           draft={setup.draft}
           getDraft={setup.getDraft}
+          onProviderChange={(id) => setProvider({ owner: host, id })}
           disabled={disabled}
           terminalBlocked={terminalBlocked}
           onDraftChange={setup.change}
@@ -83,7 +95,7 @@ export function AgentLaunchSetupButton({
             if (!setup.accept(options)) {
               return false
             }
-            const accepted = onUse(draft)
+            const accepted = onUse(draft, entry)
             if (accepted !== false) {
               changeOpen(false)
             }

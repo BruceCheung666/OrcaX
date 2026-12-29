@@ -1,10 +1,13 @@
+import type {
+  ColdRestoreAgentResumeStartup,
+  PendingStartupCommand
+} from '../startup/fresh-spawn-types'
 import { useAppStore } from '@/store/index'
 import { warnTerminalLifecycleAnomaly } from '@/lib/terminal/layout/terminal-lifecycle-diagnostics'
 import { requestTerminalPaneRecovery } from '../../render-health/recovery/terminal-pane-recovery'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import type { PaneSessionBase } from '../pane-session-field-groups'
 import { wslDistroStoppedHoldStore } from '../../session-restore/wsl-distro/wsl-distro-stopped-hold-state'
-import type { ColdRestoreAgentResumeStartup } from '../startup/fresh-spawn-types'
 import type { PtyPaneStartup } from '../startup/pty-pane-startup'
 import { findColdRestoreResumeSource } from '../startup/cold-restore-resume-startup'
 import { isWslLoginCheckTimeout } from '../../errors/terminal-error-display'
@@ -40,6 +43,8 @@ export function isStartRetryable(
 type UnboundPaneSpawnRecoverySession = PaneSessionBase &
   Pick<
     ConnectPanePtySession,
+    | 'paneStartup'
+    | 'keepUnrunResumeHandle'
     | 'deferredSpawn'
     | 'transportStreamGeneration'
     | 'settlePaneAttachAttempt'
@@ -50,7 +55,12 @@ type UnboundPaneSpawnRecoverySession = PaneSessionBase &
 /** Owner refusals retry and closed-pane refusals wait for main's frame; recover other unbound successful connects by remount: no handler or visibility reconcile can rebind them while main ACKs buffered bytes. Respect transport-owned retries so recovery cannot race them. */
 export function settleSpawnThatLeftPaneUnbound(
   session: UnboundPaneSpawnRecoverySession,
-  refusal: { ownerRefused: boolean; paneClosed: boolean; retryable: boolean },
+  refusal: {
+    ownerRefused: boolean
+    paneClosed: boolean
+    retryable: boolean
+    startupOverride?: PendingStartupCommand | null
+  },
   armOwnerRetry: () => void
 ): void {
   const outcome = unboundSpawnOutcome({
@@ -65,6 +75,11 @@ export function settleSpawnThatLeftPaneUnbound(
     armOwnerRetry()
     session.settlePaneAttachAttempt('failed')
     return
+  }
+  const startup =
+    refusal.startupOverride === undefined ? session.paneStartup : refusal.startupOverride
+  if (startup?.codexProviderId && !startup.resumeSource?.cancelled) {
+    session.keepUnrunResumeHandle(refusal.startupOverride)
   }
   session.settlePaneAttachAttempt('failed')
   if (session.transport.ownsRecovery?.() === true) {

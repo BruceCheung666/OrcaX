@@ -18,10 +18,10 @@ import { discoverClaudeModelsFromHostCatalog } from './runtime-git-claude-host-c
 import {
   cancelGenerateCommitMessageLocal,
   cancelGeneratePullRequestFieldsLocal,
+  discoverCodexProviderTextModels,
   discoverCommitMessageModelsLocal,
   generateCommitMessageFromContext,
-  generatePullRequestFieldsFromContext,
-  resolveCommitMessageSettings
+  generatePullRequestFieldsFromContext
 } from '../../../text-generation/commit-message-text-generation'
 import type {
   DiscoverCommitMessageModelsResult,
@@ -39,7 +39,7 @@ import {
   type RuntimeGitCommandHost
 } from './runtime-git-command-target'
 import {
-  getRuntimeGitGenerationSettings,
+  resolveRuntimeTextSettings,
   linkedIssueForTarget,
   linkedIssueMetaForTarget,
   localAgentRuntimeTargetForTarget,
@@ -61,21 +61,13 @@ export class RuntimeGitGenerationCommands {
     const discoveryHostKey =
       settingsOverride?.commitMessageDiscoveryHostKey ??
       getCommitMessageModelDiscoveryHostKey(route.kind === 'ssh' ? route.connectionId : null)
-    const resolvedSettings = settingsOverride?.sourceControlAiResolvedParams
-      ? {
-          ok: true as const,
-          params: settingsOverride.sourceControlAiResolvedParams
-        }
-      : resolveCommitMessageSettings(
-          getRuntimeGitGenerationSettings(
-            this.host.getRuntimeSettings(),
-            settingsOverride,
-            'commitMessage'
-          ),
-          discoveryHostKey,
-          'commitMessage',
-          target.repo ?? null
-        )
+    const resolvedSettings = resolveRuntimeTextSettings(
+      this.host,
+      target,
+      settingsOverride,
+      discoveryHostKey,
+      'commitMessage'
+    )
     if (!resolvedSettings.ok) {
       return {
         success: false,
@@ -124,11 +116,11 @@ export class RuntimeGitGenerationCommands {
         if (isCanceled()) {
           return CANCELED_GENERATION_RESULT
         }
-        return generateCommitMessageFromContext(
-          context,
-          resolvedSettings.params,
-          localTextGenerationTargetForTarget(target, localEnv.env)
-        )
+        return generateCommitMessageFromContext(context, resolvedSettings.params, {
+          ...localTextGenerationTargetForTarget(target, localEnv.env),
+          getProviderSettings: () => this.host.getRuntimeSettings(),
+          discoveryHostKey
+        })
       }
     )
   }
@@ -161,21 +153,13 @@ export class RuntimeGitGenerationCommands {
     const discoveryHostKey =
       settingsOverride?.commitMessageDiscoveryHostKey ??
       getCommitMessageModelDiscoveryHostKey(route.kind === 'ssh' ? route.connectionId : null)
-    const resolvedSettings = settingsOverride?.sourceControlAiResolvedParams
-      ? {
-          ok: true as const,
-          params: settingsOverride.sourceControlAiResolvedParams
-        }
-      : resolveCommitMessageSettings(
-          getRuntimeGitGenerationSettings(
-            this.host.getRuntimeSettings(),
-            settingsOverride,
-            'pullRequest'
-          ),
-          discoveryHostKey,
-          'pullRequest',
-          target.repo ?? null
-        )
+    const resolvedSettings = resolveRuntimeTextSettings(
+      this.host,
+      target,
+      settingsOverride,
+      discoveryHostKey,
+      'pullRequest'
+    )
     if (!resolvedSettings.ok) {
       return {
         success: false,
@@ -236,11 +220,11 @@ export class RuntimeGitGenerationCommands {
     if (!localEnv.ok) {
       return { success: false, error: localEnv.error, ...textGenerationFailureCodeFields(localEnv) }
     }
-    return generatePullRequestFieldsFromContext(
-      context,
-      resolvedSettings.params,
-      localTextGenerationTargetForTarget(target, localEnv.env)
-    )
+    return generatePullRequestFieldsFromContext(context, resolvedSettings.params, {
+      ...localTextGenerationTargetForTarget(target, localEnv.env),
+      getProviderSettings: () => this.host.getRuntimeSettings(),
+      discoveryHostKey
+    })
   }
 
   async cancelRuntimeGeneratePullRequestFields(worktreeSelector: string): Promise<{ ok: true }> {
@@ -256,7 +240,9 @@ export class RuntimeGitGenerationCommands {
   async discoverRuntimeCommitMessageModels(
     worktreeSelector: string,
     agentId: string,
-    settingsOverride?: Pick<RuntimeCommitMessageSettingsOverride, 'agentCmdOverrides'>
+    settingsOverride?: Pick<RuntimeCommitMessageSettingsOverride, 'agentCmdOverrides'> & {
+      codexProviderId?: string
+    }
   ): Promise<DiscoverCommitMessageModelsResult> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
     const typedAgentId = agentId as TuiAgent
@@ -270,6 +256,14 @@ export class RuntimeGitGenerationCommands {
         success: false,
         error: `No git provider for connection "${route.connectionId}"`
       }
+    }
+    const catalog = discoverCodexProviderTextModels(
+      runtimeSettings,
+      agentId,
+      settingsOverride?.codexProviderId
+    )
+    if (catalog) {
+      return catalog
     }
     const wslDistro = localWslDistroForModelDiscovery(target)
     if (typedAgentId === 'claude' && !wslDistro && !agentCommandOverride?.trim()) {

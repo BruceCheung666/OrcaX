@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { PLUGIN_COMMAND_ALIAS_ACTION_IDS } from '../contributions/plugin-command-actions'
@@ -209,18 +210,34 @@ export const pluginAgentSchema = lazyZodSchema(() =>
   z.string().min(1).max(64).refine(isTuiAgent, 'unknown agent')
 )
 
+export const pluginCodexProviderIdSchema = lazyZodSchema(() =>
+  z.string().max(64).refine(isCodexProviderId)
+)
+
+export function validPluginAgentDestination(params: {
+  agent?: string
+  codexProviderId?: string
+}): boolean {
+  return params.codexProviderId === undefined || params.agent === 'codex-third-party'
+}
+
 const agentLaunchParams = lazyZodSchema(() =>
-  z.strictObject({
-    workspaceId,
-    agent: pluginAgentSchema,
-    /** Sent to the agent as its first message. */
-    prompt: z.string().min(1).max(TEXT_MAX).optional()
-  })
+  z
+    .strictObject({
+      workspaceId,
+      agent: pluginAgentSchema,
+      /** Third-party Codex provider on the workspace host. Omit to use the host default. */
+      codexProviderId: pluginCodexProviderIdSchema.optional(),
+      /** Sent to the agent as its first message. */
+      prompt: z.string().min(1).max(TEXT_MAX).optional()
+    })
+    .refine(validPluginAgentDestination, 'Only codex-third-party accepts codexProviderId')
 )
 const agentLaunchResult = lazyZodSchema(() =>
   z.object({
     /** The agent's terminal, as `terminal.read` and `terminal.sendText` take it. */
-    terminalId
+    terminalId,
+    codexProviderId: pluginCodexProviderIdSchema.optional()
   })
 )
 
@@ -323,7 +340,7 @@ export const PLUGIN_WORKSPACE_ACTIONS_API = {
   }),
   'agent.launch': spec({
     summary:
-      "Starts an agent's CLI in a new terminal of a workspace, in the background, and returns as soon as it starts; a `prompt` is sent once the agent is ready.",
+      "Starts an agent's CLI in a new background terminal and returns as soon as it starts. A `prompt` is sent once the agent is ready. For `codex-third-party`, pass `codexProviderId` or use the execution host's default. The result includes the chosen ID.",
     since: 3,
     scope: 'any-workspace',
     capability: 'agent:launch',

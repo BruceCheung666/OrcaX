@@ -35,6 +35,7 @@ export function launchNewTabPromptThroughHost(
     worktreeId: args.worktreeId,
     tabId,
     agent: args.agent,
+    codexProviderId: args.codexProviderId,
     content: pasteContent,
     submit,
     prompt: args.prompt,

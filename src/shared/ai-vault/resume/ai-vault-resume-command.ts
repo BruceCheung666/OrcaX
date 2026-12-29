@@ -22,6 +22,7 @@ import type { AiVaultAgent, AiVaultSession } from '../contracts/ai-vault-types'
 
 export function buildAiVaultResumeCommand(args: {
   agent: AiVaultAgent
+  codexProviderId?: string
   sessionId: string
   cwd: string | null
   platform: NodeJS.Platform
@@ -33,6 +34,10 @@ export function buildAiVaultResumeCommand(args: {
 }): string {
   const { agent, sessionId, cwd, platform, commandOverride, codexHome, resumeFilePath, shell } =
     args
+  // A provider resume requires host admission and a private environment. No standalone shell line can carry it.
+  if (agent === 'codex-third-party' || args.codexProviderId !== undefined) {
+    return ''
+  }
   const baseCommand = withPowerShellCallOperator(
     commandOverride?.trim() || defaultAiVaultResumeCommandBase(agent),
     shell
@@ -214,7 +219,7 @@ function defaultAiVaultResumeCommandBase(agent: AiVaultAgent): string {
 }
 
 function buildAgentResumeInvocation(
-  agent: AiVaultAgent,
+  agent: Exclude<AiVaultAgent, 'codex-third-party'>,
   baseCommand: string,
   sessionArg: string
 ): string {

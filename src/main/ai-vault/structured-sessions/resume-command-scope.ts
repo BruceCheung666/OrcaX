@@ -21,6 +21,7 @@ import { readResumeInvocations } from './resume-invocations'
 import { launcherChangesCwd } from './resume-launcher-cwd'
 
 export type ResumeCommandScope = {
+  codexProviderId?: string
   /** Working directory where the command starts on the local host. Absent/null fails closed. */
   cwd?: string | null
   /** Spawn-time fallback directory if `cwd` does not exist on disk (`null` = unknown fallback, fail closed). */
@@ -70,6 +71,12 @@ export async function assertLegacyAiVaultResumeCommandAllowed(
   }
   const checks: OwnershipScopeCheck[] = []
   collectChecks: for (const ownership of blocked) {
+    if (
+      (ownership.codexProviderId !== undefined || ownership.provider === 'codex') &&
+      ownership.codexProviderId !== resolvedScope?.codexProviderId
+    ) {
+      continue
+    }
     if (ownershipOutsideResumeHost(ownership, resolvedScope?.wslDistro)) {
       continue
     }

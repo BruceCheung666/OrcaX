@@ -12,6 +12,7 @@ export class RemoteAttachmentStore extends OrchestrationStore {
     /** Absent from a v1.4.198 coordinator; replaced by a per-attachment stub Run. */
     runId?: string
     taskId: string
+    codexProviderId?: string
     homePeerFingerprint: string
     protocolVersion: number
     runtimeEpoch: string
@@ -75,6 +76,7 @@ export class RemoteAttachmentStore extends OrchestrationStore {
           dispatchId: params.dispatchId,
           runId,
           taskId: params.taskId,
+          codexProviderId: params.codexProviderId,
           homePeerFingerprint: params.homePeerFingerprint,
           protocolVersion: params.protocolVersion,
           runtimeEpoch: params.runtimeEpoch,
@@ -115,6 +117,7 @@ export class RemoteAttachmentStore extends OrchestrationStore {
     state?: WorkerDispatchState
     worktreeId?: string
     terminalHandle?: string
+    codexProviderId?: string
     setupState?: string
     effects?: unknown[]
     residualResources?: unknown[]
@@ -132,6 +135,7 @@ export class RemoteAttachmentStore extends OrchestrationStore {
         .prepare(
           `UPDATE remote_dispatch_attachments
        SET stage = ?, state = ?, worktree_id = ?, terminal_handle = ?, setup_state = ?,
+           codex_provider_id = COALESCE(codex_provider_id, ?),
            effects = ?, residual_resources = ?, last_error = ?, updated_at = datetime('now')
        WHERE dispatch_id = ?`
         )
@@ -141,6 +145,7 @@ export class RemoteAttachmentStore extends OrchestrationStore {
           params.worktreeId ?? current.worktree_id,
           params.terminalHandle ?? current.terminal_handle,
           params.setupState ?? current.setup_state,
+          params.codexProviderId ?? null,
           params.effects ? JSON.stringify(params.effects) : current.effects,
           params.residualResources
             ? JSON.stringify(params.residualResources)

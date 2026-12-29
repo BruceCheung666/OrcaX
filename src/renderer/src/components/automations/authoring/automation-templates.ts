@@ -14,6 +14,7 @@ export type AutomationTemplate = {
   time?: string
   dayOfWeek?: string
   agentId?: TuiAgent
+  codexProviderId?: string
   missedRunGraceMinutes?: string
 }
 

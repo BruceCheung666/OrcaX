@@ -1,3 +1,4 @@
+import { botAutomationUpdateDestination } from './runtime-automation-bot-destination'
 // The bot part of an update to a bot's automation: its agent and folder follow the bot, and its
 // rules, places and chosen chat are looked up as on create.
 import type {
@@ -97,7 +98,10 @@ export async function patchBotAutomationUpdate(
   )
   if (bot) {
     assertBotHearsEventTriggers(lookups.webhooks.hearing(bot), updates.on)
-    patch.agentId = agent
+    Object.assign(
+      patch,
+      botAutomationUpdateDestination(current, patch.bot, bot, updates.codexProviderId)
+    )
     patch.workspaceId = botAutomationTarget(bot).workspaceId
     if (patch.on) {
       assertCloudTakesTriggers(lookups.cloudTriggers(), patch.on, current.on)

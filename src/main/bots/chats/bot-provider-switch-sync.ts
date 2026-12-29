@@ -79,7 +79,7 @@ export function createBotProviderSwitchSync(
       bot.id,
       'owner',
       { sessionId: record.sessionId, agent: record.provider },
-      { agent: record.provider, launch }
+      { agent: record.provider, codexProviderId: record.codexProviderId, launch }
     )
     await linkBotOwnSkills(botHomeFolder(updated), {
       agent: record.provider,
@@ -119,7 +119,13 @@ export function createBotDefaultTargetResolver(
 ) {
   return (record: AgentSessionRecord): StructuredAgentSessionTargetSelection | undefined => {
     const bot = deps.botOfRecord(record)
-    if (!bot || bot.agent === record.provider || record.defaultSwitchDismissedAt !== undefined) {
+    if (
+      !bot ||
+      bot.agent === 'codex-third-party' ||
+      record.provider === 'codex-third-party' ||
+      bot.agent === record.provider ||
+      record.defaultSwitchDismissedAt !== undefined
+    ) {
       return undefined
     }
     const { sessionId } = record

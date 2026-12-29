@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../agent-launch/catalog/agent-destination'
 import { parseAgentJournalItemKey } from './agent-session-journal-item-key'
 import type { AgentJournalRenderItem } from './agent-session-journal-types'
 
@@ -22,7 +23,7 @@ export function codexBrowserCompletionTitle({
   }
   const identity = parseAgentJournalItemKey(itemId)
   return identity?.provider === 'codex' ||
-    (identity?.provider === 'legacy' && identity.agent === 'codex')
+    (identity?.provider === 'legacy' && isCodexAgent(identity.agent))
     ? title
     : null
 }

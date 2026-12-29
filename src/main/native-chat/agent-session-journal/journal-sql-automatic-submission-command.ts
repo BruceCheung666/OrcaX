@@ -1,3 +1,4 @@
+import { providerBoundPick } from '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { checkpointJournalRequestEvents } from './request-failures/journal-writer-request-events'
 import type Database from '../../sqlite/sync-database'
 import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../shared/agent-session/requests/agent-session-queued-message-wire'
@@ -130,7 +131,11 @@ export function applyJournalSqlAutomaticSubmissionCommand(
           body: card.body,
           payloadFingerprint: card.fingerprint,
           ...(submissionOptions !== undefined ? { options: submissionOptions } : {}),
-          ...(selection.cardPicksApply && targetSelection ? { targetSelection } : {})
+          ...(targetSelection &&
+          (selection.cardPicksApply ||
+            providerBoundPick(selected.chat?.provider ?? selection.picks?.owner, targetSelection))
+            ? { targetSelection }
+            : {})
         }
       },
       facts,

@@ -5,6 +5,7 @@ import {
   AI_ACTION_IDS,
   SOURCE_CONTROL_TEXT_ACTION_IDS,
   normalizeSourceControlAiActionDefaults,
+  sourceControlCodexBinding,
   readSourceControlActionDefault
 } from '../recipes/source-control-ai-actions'
 import {
@@ -78,6 +79,7 @@ export function sourceControlAiSettingsFromLegacy(
     ...defaults,
     enabled: legacy.enabled,
     agentId: legacy.agentId,
+    ...sourceControlCodexBinding(legacy),
     selectedModelByAgent: { ...legacy.selectedModelByAgent },
     selectedModelByAgentByHost: copyRecord(legacy.selectedModelByAgentByHost) ?? {},
     discoveredModelsByAgent: copyRecord(legacy.discoveredModelsByAgent) ?? {},
@@ -116,7 +118,7 @@ export function normalizeSourceControlAiSettings(
     ...normalizedLaunchActionDefaults,
     ...normalizeSourceControlAiActionDefaults(base.actions)
   }
-  const migratedTextActions = Object.fromEntries(
+  const migratedTextActions: SourceControlAiSettings['actions'] = Object.fromEntries(
     SOURCE_CONTROL_TEXT_ACTION_IDS.map((actionId) => {
       const existing = readSourceControlActionDefault(normalizedActions, actionId)
       const instruction = base.instructionsByOperation?.[actionId]
@@ -140,13 +142,15 @@ export function normalizeSourceControlAiSettings(
         actionId,
         {
           ...defaults.actions?.[actionId],
-          ...(base.agentId && !isCustomAgentId(base.agentId) ? { agentId: base.agentId } : {}),
+          ...(existing.agentId === undefined && base.agentId && !isCustomAgentId(base.agentId)
+            ? { agentId: base.agentId, ...sourceControlCodexBinding(base) }
+            : {}),
           ...existing,
           ...(shouldApplyInstructionTemplate ? { commandInputTemplate: instructionTemplate } : {})
         }
       ]
     })
-  ) as SourceControlAiSettings['actions']
+  )
   return {
     ...defaults,
     ...base,

@@ -1,3 +1,4 @@
+import { tabStartupProvider } from './terminal-startup-queues'
 import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 import { resolveTerminalCreatedShell } from './terminal-created-shell'
 import {
@@ -95,6 +96,7 @@ export function buildTerminalTabDraft(
     ...(startupCwd && startupCwd.length > 0 ? { startupCwd } : {}),
     ...(options?.forceHostRuntime ? { forceHostRuntime: true } : {}),
     ...(options?.launchAgent ? { launchAgent: options.launchAgent } : {}),
+    ...tabStartupProvider(options?.pendingStartup, options),
     ...(options?.agentLaunchPane ? { agentLaunchPane: options.agentLaunchPane } : {}),
     // Tag click-driven spawn so bind cannot reorder Recent/Smart via activity/sortEpoch.
     ...(options?.pendingActivationSpawn ? { pendingActivationSpawn: true } : {})

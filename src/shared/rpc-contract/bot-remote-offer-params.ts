@@ -16,7 +16,12 @@ export const BotRemoteOfferCreateParams = lazyZodSchema(() =>
     handOff: true,
     takingOver: true,
     importFrom: true
-  }).strict()
+  })
+    .strict()
+    .refine(
+      ({ agent, codexProviderId }) =>
+        (agent === 'codex-third-party') === (codexProviderId !== undefined)
+    )
 )
 export type BotRemoteOfferCreateParams = z.infer<typeof BotRemoteOfferCreateParams>
 

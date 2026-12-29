@@ -21,6 +21,7 @@ export type CreatedWorktreeTerminalsHost = {
   getNotifier(): RuntimeNotifier | null
   getGraphStatus(): RuntimeGraphStatus
   hasAuthoritativeWindow(): boolean
+  waitForSetup(handle: string, signal?: AbortSignal): Promise<{ exitCode: number | null }>
   createTerminal(
     selector: string | undefined,
     options: TerminalCreateOptions,
@@ -66,6 +67,8 @@ export class CreatedWorktreeTerminals {
         : {})
     }
     return {
+      waitForSetup: (handle, timeout) =>
+        this.host.waitForSetup(handle, signal ? AbortSignal.any([signal, timeout]) : timeout),
       canSpawn: Boolean(this.host.getPtyController()?.spawn),
       provisionInBackground: () => this.provisionsInBackground(args.navigation),
       createTerminal: (selector, options) =>

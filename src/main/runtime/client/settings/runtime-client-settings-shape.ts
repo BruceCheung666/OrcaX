@@ -45,6 +45,8 @@ export type RuntimeClientSettings = Pick<
   GlobalSettings,
   | 'botsEnabled'
   | 'defaultTuiAgent'
+  | 'codexProviders'
+  | 'defaultCodexProviderId'
   | 'defaultWorktreeHostId'
   | 'newWorkspaceSetupOnly'
   | 'disabledTuiAgents'

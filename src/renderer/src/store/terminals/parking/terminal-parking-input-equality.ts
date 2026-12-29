@@ -15,6 +15,7 @@ export function sameTerminalParkingTab(
     previous.pendingActivationSpawn === next.pendingActivationSpawn &&
     previous.generation === next.generation &&
     previous.startupCwd === next.startupCwd &&
+    previous.codexProviderId === next.codexProviderId &&
     previous.launchAgent === next.launchAgent
   )
 }

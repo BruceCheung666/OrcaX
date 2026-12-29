@@ -10,12 +10,12 @@ import { readHostModelCatalogSnapshot } from '@/runtime/native-chat/model-catalo
 export function firstFrameOptionState(
   agent: AgentType,
   target: RuntimeClientTarget,
-  launch: { newLaunch: boolean; worktree?: string; seedsModel: boolean }
+  launch: { newLaunch: boolean; worktree?: string; seedsModel: boolean; codexProviderId?: string }
 ): StructuredAgentSessionOptionState {
   const state = structuredAgentSessionFirstFrameOptionState(
     agent,
     structuredAgentSessionSeedCatalog(agent),
-    readHostModelCatalogSnapshot(target, agent, launch),
+    readHostModelCatalogSnapshot(target, agent, launch, launch.codexProviderId),
     launch
   )
   // A paired host may predate Plan mode, so its own options answer decides.

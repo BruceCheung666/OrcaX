@@ -60,6 +60,15 @@ export type PtyHistorySeed = {
   rows: number
 }
 
+export type CodexProviderPtyProgram = {
+  program: string
+  args: string[]
+}
+
+export type CodexProviderPtyProcess = CodexProviderPtyProgram & {
+  env: Record<string, string>
+}
+
 export type PtySpawnOptions = {
   cols: number
   rows: number
@@ -80,6 +89,9 @@ export type PtySpawnOptions = {
   startupCommandDelivery?: StartupCommandDelivery
   /** Minimal allowlisted launch ownership preserved by daemon reattach. */
   launchAgent?: TuiAgent
+  codexProviderId?: string
+  /** Host only. Called at the native spawn boundary, never serialized in a pane or forwarded to SSH. */
+  prepareCodexProcess?: (env: NodeJS.ProcessEnv, cwd: string) => Promise<CodexProviderPtyProcess>
   /** Workspace identity also scopes local shell history. */
   worktreeId?: string
   /** Stable pane metadata for remote routing even when it cannot be exported into the shell env. */

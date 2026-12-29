@@ -44,6 +44,7 @@ export function resolveResumeLaunchRecipe(
     }
   }
   return {
+    ...(launchConfig.codexProviderId ? { codexProviderId: launchConfig.codexProviderId } : {}),
     agentArgs: launchConfig.agentArgs,
     agentEnv: launchConfig.agentEnv,
     ...(launchConfig.agentCommand ? { agentCommand: launchConfig.agentCommand } : {}),

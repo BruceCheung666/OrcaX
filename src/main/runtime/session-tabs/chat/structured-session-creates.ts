@@ -1,3 +1,10 @@
+import {
+  THIRD_PARTY_CODEX,
+  bindAgentDestination,
+  isCodexAgent
+} from '#shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '#shared/agent-accounts/codex/codex-providers'
+import { accountCodexProviderFields } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { assertWslBridgePathOnline } from '../../../wsl/host-lifecycle/wsl-bridge-offline'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import { agentSessionRefusalError } from '#shared/agent-session/failures/agent-session-wire-refusals'
@@ -69,7 +76,15 @@ export class StructuredSessionCreates {
     agent: StructuredAgentId,
     options?: StructuredAgentCreateSupportOptions
   ): ReturnType<typeof structuredAgentCreateSupportAt> {
-    const accountHome = () => this.host.accounts.homes.resolve(agent, 'read')
+    const codexProviderId = options?.codexProviderId
+    if (
+      agent === THIRD_PARTY_CODEX &&
+      ((!codexProviderId && options?.resumesConversation) ||
+        !resolveCodexProvider(this.host.workspaces.requireStore().getSettings(), codexProviderId))
+    ) {
+      return { supported: false, reason: 'agent' }
+    }
+    const accountHome = () => this.host.accounts.homes.resolve(agent, 'read', { codexProviderId })
     const at = { ...options, agent, runtime: this.host.workspaces, accountHome }
     if (typeof place === 'string') {
       const target = () => this.host.workspaces.resolveFileTarget(place)
@@ -88,30 +103,74 @@ export class StructuredSessionCreates {
   /** Share new-chat selection between create and createSupport so client pickers show what create will run. */
   launchSeedOptions(
     agent: StructuredAgentId,
-    source: 'chat' | 'configured' = 'configured'
+    source: 'chat' | 'configured' = 'configured',
+    codexProviderId?: string
   ): Record<string, string> | undefined {
-    return structuredLaunchSeedOptions(
-      this.host.workspaces.requireStore().getSettings(),
-      agent,
-      source
-    )
+    const settings = this.host.workspaces.requireStore().getSettings()
+    if (agent === THIRD_PARTY_CODEX) {
+      const provider = resolveCodexProvider(settings, codexProviderId)
+      if (!provider) {
+        return undefined
+      }
+      return {
+        ...structuredLaunchSeedOptions(
+          { ...settings, agentLaunchChoices: undefined },
+          agent,
+          source
+        ),
+        model: provider.model
+      }
+    }
+    return structuredLaunchSeedOptions(settings, agent, source)
+  }
+
+  private bindStructuredSessionDestination(
+    input: StructuredAgentSessionCreateIntentInput
+  ): StructuredAgentSessionCreateIntentInput {
+    if (input.agent === THIRD_PARTY_CODEX) {
+      const store = getStructuredAgentSessionHost()?.deps.store
+      const prior = store?.getRecord(input.envelope.sessionId)
+      const source = prior ?? (input.forkFrom ? store?.getRecord(input.forkFrom.sessionId) : null)
+      const id = input.codexProviderId ?? source?.codexProviderId
+      if (
+        (!id && (prior || input.forkFrom || input.resumeFrom)) ||
+        (source && (source.provider !== input.agent || source.codexProviderId !== id))
+      ) {
+        throw agentSessionRefusalError('agent_session_conflict', { reason: 'identityMismatch' })
+      }
+      return {
+        ...input,
+        ...bindAgentDestination(this.host.workspaces.requireStore().getSettings(), input.agent, id)
+      }
+    } else if (input.codexProviderId !== undefined) {
+      throw agentSessionRefusalError('agent_session_operation_invalid', {
+        reason: 'requestMalformed'
+      })
+    }
+    return input
   }
 
   async resolveIntent(
     input: StructuredAgentSessionCreateIntentInput
   ): Promise<AgentSessionAttachParams & { hostLaunchDirectory?: string }> {
+    input = this.bindStructuredSessionDestination(input)
     if (input.resumeFrom) {
       const { providerSessionId } = input.resumeFrom
       try {
         requireUnownedStructuredAgentSessionAdoption({
           host: getStructuredAgentSessionHost(),
           agent: input.agent,
+          codexProviderId: input.codexProviderId,
           providerSessionId,
           selfSessionId: input.envelope.sessionId
         })
       } catch (ownerConflict) {
         // Refuse transfer from a live terminal or the chat's first send starts a second writer.
-        await this.host.cliWriterGuard.assertResumeWritersExited(input.agent, input.resumeFrom)
+        await this.host.cliWriterGuard.assertResumeWritersExited(
+          input.agent,
+          input.resumeFrom,
+          input.codexProviderId
+        )
         throw ownerConflict
       }
     }
@@ -148,7 +207,8 @@ export class StructuredSessionCreates {
             input.agent,
             input.worktree,
             'launch',
-            hostLaunchDirectory
+            hostLaunchDirectory,
+            input.codexProviderId
           )
         )
     return !resolved.hostLaunchDirectory && hostLaunchDirectory
@@ -161,6 +221,7 @@ export class StructuredSessionCreates {
     resolveAccountHome: ReturnType<StructuredAgentAccountHomes['resolverFor']>
   ): Promise<AgentSessionAttachParams & { hostLaunchDirectory?: string }> {
     const support = await this.support(input.worktree, input.agent, {
+      codexProviderId: input.codexProviderId,
       resumesConversation: input.resumeFrom !== undefined
     })
     // Adopting a conversation reads the agent's own transcript, so only an agent registered with an
@@ -178,14 +239,18 @@ export class StructuredSessionCreates {
         ...(support.installation ? { agentInstallation: support.installation } : {})
       })
     }
-    await this.host.accounts.prepareLaunch(input.agent)
+    if (input.agent !== THIRD_PARTY_CODEX) {
+      await this.host.accounts.prepareLaunch(input.agent)
+    }
     const settings = this.host.workspaces.requireStore().getSettings()
     const launchEnv = this.host.accounts.launchEnv(input.agent, settings)
-    const options = structuredLaunchSeedOptions(
-      input.resumeFrom ? { ...settings, agentLaunchChoices: undefined } : settings,
-      input.agent,
-      input.seedSource ?? 'configured'
-    )
+    const options = input.codexProviderId
+      ? this.launchSeedOptions(input.agent, input.seedSource, input.codexProviderId)
+      : structuredLaunchSeedOptions(
+          input.resumeFrom ? { ...settings, agentLaunchChoices: undefined } : settings,
+          input.agent,
+          input.seedSource ?? 'configured'
+        )
     const location = await this.host.workspaces.locations.resolve(input.worktree)
     const definition = requireRegisteredStructuredAgent(input.agent)
     const host = getStructuredAgentSessionHost()
@@ -200,7 +265,11 @@ export class StructuredSessionCreates {
     }
     const resumeFrom = input.resumeFrom
     if (resumeFrom) {
-      await this.host.cliWriterGuard.assertResumeWritersExited(input.agent, resumeFrom)
+      await this.host.cliWriterGuard.assertResumeWritersExited(
+        input.agent,
+        resumeFrom,
+        input.codexProviderId
+      )
     }
     const workspaceCwd = resumeFrom
       ? (await this.host.workspaces.resolveFileTarget(input.worktree)).worktree.path
@@ -218,6 +287,7 @@ export class StructuredSessionCreates {
             resolveTranscriptSource: () =>
               structuredAgentCliSourceFromEvidence({
                 agent: input.agent,
+                codexProviderId: input.codexProviderId,
                 resumeFrom,
                 workspaceId: location.workspaceId,
                 evidence: input.structuredAgentCliSourceEvidence
@@ -228,6 +298,8 @@ export class StructuredSessionCreates {
             workspaceCwd
           })
         : null
+    const accountHome = adoption?.accountHome ?? selectedAccountHome
+    const binding = accountCodexProviderFields(accountHome)
     return {
       envelope: {
         sessionId: input.envelope.sessionId,
@@ -237,19 +309,21 @@ export class StructuredSessionCreates {
       },
       location,
       provider: input.agent,
+      ...binding,
       agent: input.agent,
-      accountHome: adoption ? adoption.accountHome : selectedAccountHome,
+      accountHome,
       ...(options ? { options } : {}),
       ...(input.resumeFrom && adoption
         ? {
             adopt: structuredAgentSessionAdoptAttach({
               definition,
+              ...binding,
               handleNamesTranscript: transcriptImport!.handleNamesTranscript,
-              ...(input.agent === 'codex'
+              ...(isCodexAgent(input.agent)
                 ? {
                     conversationStore:
                       transcriptImport!.conversationStore({
-                        accountHome: adoption.accountHome,
+                        accountHome,
                         launchEnv
                       }) ?? undefined
                   }

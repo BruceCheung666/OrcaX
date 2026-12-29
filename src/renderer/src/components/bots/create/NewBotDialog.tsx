@@ -113,7 +113,12 @@ export function NewBotDialogBody({
     agentAskedBy || (offerAcceptance && initialSetup)
       ? botAgentChoices(menu.model, undefined, true)
       : undefined
-  const agentSetup = useBotAgentSetup(menu, hostId, initialSetup, fromShare && 'ask', runnable)
+  const initialHost = offerAcceptance?.initial.hostId ?? offerHostId
+  const requested =
+    initialSetup?.agent === 'codex-third-party' && initialHost && initialHost !== hostId
+      ? { agent: initialSetup.agent }
+      : initialSetup
+  const agentSetup = useBotAgentSetup(menu, hostId, requested, fromShare && 'ask', runnable)
   const [creating, setCreating] = useState(false)
   const createInFlight = useRef(false)
   const [submitted, setSubmitted] = useState(false)
@@ -197,7 +202,14 @@ export function NewBotDialogBody({
     if (createInFlight.current || hostChoice.busy) {
       return
     }
-    if (!trimmedName || purposeTooLong || blocked || !menu.choices.length || intake.reading) {
+    if (
+      !trimmedName ||
+      purposeTooLong ||
+      blocked ||
+      !menu.choices.length ||
+      !agentSetup.providerReady ||
+      intake.reading
+    ) {
       flushSync(() => setSubmitted(true))
       formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       return

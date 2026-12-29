@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import type { AgentHookEventPayload } from '#shared/agent-hook-listener/listener-event'
 import { agentProviderSessionsEqual } from '#shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import type { AgentStatusObservationOrigin } from '#shared/agent-status/contracts/agent-status-observation'
@@ -14,7 +15,7 @@ export function resumedAcceptedTurn(
   const continuesTurn =
     (incoming.payload.agentType === 'claude' ||
       // A live Codex or Antigravity resume restates its session the same way.
-      incoming.payload.agentType === 'codex' ||
+      isCodexAgent(incoming.payload.agentType) ||
       incoming.payload.agentType === 'antigravity' ||
       previous.observation?.origin === 'launch' ||
       // Replayed starts (local spool or remote envelope) must not replace a saved completion.
@@ -30,6 +31,7 @@ export function resumedAcceptedTurn(
     previous.providerSessionOnly !== true &&
     previousSession !== undefined &&
     previous.payload.agentType === incoming.payload.agentType &&
+    previous.payload.codexProviderId === incoming.payload.codexProviderId &&
     sameAgentStatusTerminalOwner(previous, incoming) &&
     agentProviderSessionsEqual(
       incoming.payload.agentType,

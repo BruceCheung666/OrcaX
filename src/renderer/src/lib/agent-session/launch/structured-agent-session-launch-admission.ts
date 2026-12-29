@@ -96,6 +96,7 @@ export async function openDeclinedStructuredLaunchTerminal(args: {
       // A terminal opened behind the visible chat leaves its refusal to that chat's notice.
       ...(args.terminal?.activate === false ? { presentsRefusal: true as const } : {}),
       agent: args.plan.agent,
+      codexProviderId: args.plan.codexProviderId,
       worktreeId: args.worktreeId,
       // The saved choice the chat would have seeded applies to its terminal as flags.
       ...(args.plan.launchOptions ? { sessionOptions: args.plan.launchOptions } : {}),
@@ -110,6 +111,7 @@ export async function openDeclinedStructuredLaunchTerminal(args: {
         route: 'terminal-tui',
         requestId: args.plan.requestId,
         agent: args.plan.agent,
+        codexProviderId: args.plan.codexProviderId,
         worktreeId: args.worktreeId
       })
     })
@@ -194,7 +196,8 @@ export function beginHostAdmittedStructuredLaunch(args: {
         plan.agent,
         plan.resumeFrom && !args.resumeWritersChecked
           ? { providerSessionId: plan.resumeFrom.providerSessionId }
-          : undefined
+          : undefined,
+        plan.codexProviderId
       )
       if (isCancelled()) {
         resolveDelivery(NOT_DELIVERED)

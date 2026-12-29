@@ -19,20 +19,33 @@ export type SourceControlAiModelEdit =
 /** What a card's Model and Effort menus changed, in edit order, kept in memory until Save. */
 export type SourceControlAiModelEdits = readonly ({
   agentId: TuiAgent
+  codexProviderId?: string
+  codexProviderHostKey?: string
 } & SourceControlAiModelEdit)[]
 
 // The saved field an edit writes: a model per agent, an effort per model id shared by every agent.
 function savedFieldKey(edit: SourceControlAiModelEdits[number]): string {
-  return edit.field === 'model' ? `model ${edit.agentId}` : `effort ${edit.modelId}`
+  return JSON.stringify([
+    edit.codexProviderHostKey,
+    edit.codexProviderId,
+    edit.field,
+    edit.field === 'model' ? edit.agentId : edit.modelId
+  ])
 }
 
 /** A later edit to the same saved field replaces the earlier one; the rest keep their order. */
 export function addSourceControlAiModelEdit(
   edits: SourceControlAiModelEdits | undefined,
   agentId: TuiAgent,
-  edit: SourceControlAiModelEdit
+  edit: SourceControlAiModelEdit,
+  codexProviderId?: string,
+  codexProviderHostKey?: string
 ): SourceControlAiModelEdits {
-  const next = { agentId, ...edit }
+  const next = {
+    agentId,
+    ...edit,
+    ...(codexProviderId ? { codexProviderId, codexProviderHostKey } : {})
+  }
   const key = savedFieldKey(next)
   return [...(edits ?? []).filter((entry) => savedFieldKey(entry) !== key), next]
 }
@@ -57,6 +70,8 @@ export function replaySourceControlAiModelEdits(input: {
       repo,
       actionId: input.actionId,
       agentId: edit.agentId,
+      codexProviderId: edit.codexProviderId,
+      codexProviderHostKey: edit.codexProviderHostKey,
       hostKeys,
       change: edit
     })

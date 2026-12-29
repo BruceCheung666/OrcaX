@@ -42,6 +42,7 @@ import {
   chatAsksNoApprovals,
   savedChatPermissionMode
 } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
+import { sameBotDestination } from '#shared/bots/settings/bot-agent-setup'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
@@ -58,17 +59,19 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
   const confirmAgentSwitch = useConfirmBotHomeAgentSwitch()
   // The permission has its own subpage; the picker sets the agent and what it runs on.
   const setAgentSetup = async (
-    { agent, launch }: BotAgentSetup,
+    { agent, codexProviderId, launch }: BotAgentSetup,
     modelLabel?: string
   ): Promise<void> => {
-    if (agent === bot.agent) {
+    if (sameBotDestination({ agent, codexProviderId }, bot)) {
       if (JSON.stringify(launch) !== JSON.stringify(bot.launch)) {
         await update({ launch: launch ?? null })
       }
       return
     }
-    if (await confirmAgentSwitch(bot.name, agent, modelLabel)) {
-      await update({ agent, launch: launch ?? null })
+    if (
+      await confirmAgentSwitch(bot.name, agent, codexProviderId, bot.codexProviderId, modelLabel)
+    ) {
+      await update({ agent, codexProviderId, launch: launch ?? null })
     }
   }
   return (
@@ -77,16 +80,26 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
         <div className="min-w-0 text-[13px]">
           <div className="font-medium leading-[18px]">{t('settings.bots.agent', 'Agent')}</div>
           <p className="text-xs leading-4 text-muted-foreground">
-            {t(
-              'settings.bots.agentModelDescription',
-              'Applies to bot chats and automations. Existing Home Chats and groups update on the next message.'
-            )}
+            {bot.agent === 'codex-third-party'
+              ? t(
+                  'settings.bots.providerModelDescription',
+                  'New chats use this provider. Existing chats and automations keep their saved providers.'
+                )
+              : t(
+                  'settings.bots.agentModelDescription',
+                  'Applies to bot chats and automations. Existing Home Chats and groups update on the next message.'
+                )}
           </p>
         </div>
         <BotAgentLaunchPicker
           model={menu.model}
           choices={menu.choices}
-          value={{ agent: bot.agent, launch: bot.launch, permissionMode: bot.permissionMode }}
+          value={{
+            agent: bot.agent,
+            codexProviderId: bot.codexProviderId,
+            launch: bot.launch,
+            permissionMode: bot.permissionMode
+          }}
           worktreeId={worktreeId}
           defaultModelHint={defaultModelHint}
           withPermission={false}

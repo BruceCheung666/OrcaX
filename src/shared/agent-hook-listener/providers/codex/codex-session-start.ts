@@ -1,3 +1,4 @@
+import { isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
 import {
   normalizeAgentStatusPayload,
   type ParsedAgentStatusPayload
@@ -27,11 +28,14 @@ export function previousCodexTurnContext<T extends AgentHookEventPayload>(
   previous: T | undefined,
   event: AgentHookEventPayload
 ): T | undefined {
-  return event.payload.agentType === 'codex' &&
+  return isCodexAgent(event.payload.agentType) &&
     event.hookEventName === 'SessionStart' &&
     event.toolAgentId === undefined &&
     event.providerSessionOnly !== true &&
-    (previous?.payload.agentType !== 'codex' || !sameAgentStatusSessionOwner(previous, event))
+    (!previous ||
+      !isCodexAgent(previous.payload.agentType) ||
+      previous.payload.codexProviderId !== event.payload.codexProviderId ||
+      !sameAgentStatusSessionOwner(previous, event))
     ? undefined
     : previous
 }
@@ -124,7 +128,10 @@ function isChildOfPreviousRoot(
   previous: PreviousCodexEvent | undefined
 ): boolean {
   const start = { sessionId: event.providerSession?.id, agentId: event.toolAgentId }
-  return previous?.payload.agentType === 'codex' && sameAgentStatusTerminalOwner(previous, event)
+  return previous &&
+    isCodexAgent(previous.payload.agentType) &&
+    previous.payload.codexProviderId === event.payload.codexProviderId &&
+    sameAgentStatusTerminalOwner(previous, event)
     ? isCodexChildSessionStart(
         start,
         state.codexSubagentRosterByPaneKey.get(event.paneKey),
@@ -150,7 +157,7 @@ function reconcileSessionOnlyStart(
   remoteRosterAuthority: CodexRemoteRosterAuthority | undefined
 ): AgentHookEventPayload | null {
   const { paneKey, payload } = event
-  if (context?.payload.agentType !== 'codex') {
+  if (!context || !isCodexAgent(context.payload.agentType)) {
     clearCodexSessionState(state, paneKey)
   } else {
     seedCodexStateFromSnapshot(state, paneKey, context.payload)
@@ -203,7 +210,8 @@ function reconcileSessionOnlyStart(
       ...(start.updateLead ? {} : context?.payload),
       state: start.stateName,
       workingMode: start.workingMode,
-      agentType: 'codex',
+      agentType: event.payload.agentType,
+      codexProviderId: event.payload.codexProviderId,
       prompt: start.updateLead ? '' : (context?.payload.prompt ?? ''),
       model: lead?.model,
       sessionBoundary: start.sessionBoundary,
@@ -220,7 +228,10 @@ export function reconcileCodexStatusEvent(
   previous: PreviousCodexEvent | undefined,
   remoteRosterAuthority?: CodexRemoteRosterAuthority
 ): AgentHookEventPayload | null {
-  if (event.payload.agentType !== 'codex' || (!event.hookEventName && !event.payload.mainAgent)) {
+  if (
+    !isCodexAgent(event.payload.agentType) ||
+    (!event.hookEventName && !event.payload.mainAgent)
+  ) {
     return event
   }
   const sessionStart = event.hookEventName === 'SessionStart'
@@ -235,7 +246,9 @@ export function reconcileCodexStatusEvent(
   const savedSessionId = previous?.providerSession?.id
   const continuesPrevious =
     (sessionStart || localIdleBoundary) &&
-    previous?.payload.agentType === 'codex' &&
+    previous &&
+    isCodexAgent(previous.payload.agentType) &&
+    previous.payload.codexProviderId === event.payload.codexProviderId &&
     savedSessionId !== undefined &&
     savedSessionId === event.providerSession?.id &&
     sameAgentStatusTerminalOwner(previous, event)
@@ -268,7 +281,9 @@ export function reconcileCodexStatusEvent(
     }
     if (
       replayedStart ||
-      previous?.payload.agentType !== 'codex' ||
+      !previous ||
+      !isCodexAgent(previous.payload.agentType) ||
+      previous.payload.codexProviderId !== event.payload.codexProviderId ||
       !sameAgentStatusSessionOwner(previous, event)
     ) {
       clearCodexSessionState(state, event.paneKey)

@@ -70,6 +70,9 @@ export function buildMobileTerminalChatFork(args: {
     ...(startup.cwd ? { cwd: startup.cwd } : {}),
     ...(startup.env ? { env: startup.env } : {}),
     ...(startup.envToDelete ? { envToDelete: startup.envToDelete } : {}),
+    ...(startup.launchConfig?.codexProviderId
+      ? { codexProviderId: startup.launchConfig.codexProviderId }
+      : {}),
     ...(startup.launchConfig ? { launchConfig: startup.launchConfig } : {}),
     ...(prepared.forkedSession && startup.providerSession
       ? { resumeProviderSession: startup.providerSession }

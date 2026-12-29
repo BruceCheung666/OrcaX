@@ -112,11 +112,15 @@ export class SessionSearchFileRecords {
 
   createSessionRow(candidate: SessionFileCandidate): number {
     this.createSessionRowStmt ??= this.db.prepare(
-      `INSERT INTO sessions(agent,session_id,file_path,title,resume_command)
-      VALUES (?,'',?,'','')`
+      `INSERT INTO sessions(agent,session_id,file_path,title,resume_command,codex_provider_id)
+      VALUES (?,'',?,'','',?)`
     )
     return Number(
-      this.createSessionRowStmt.run(candidate.agent, candidate.file.path).lastInsertRowid
+      this.createSessionRowStmt.run(
+        candidate.agent,
+        candidate.file.path,
+        candidate.codexProviderId ?? null
+      ).lastInsertRowid
     )
   }
 
@@ -165,7 +169,7 @@ export class SessionSearchFileRecords {
 
   updateSession(session: AiVaultSession, rowId: number, contentHash: SessionContentHash): void {
     this.updateSessionStmt ??= this.db.prepare(
-      `UPDATE sessions SET agent = ?, session_id = ?, file_path = ?, codex_home = ?, title = ?,
+      `UPDATE sessions SET agent = ?, session_id = ?, file_path = ?, codex_home = ?, codex_provider_id = ?, title = ?,
         cwd = ?, cwd_key = ?, branch = ?, created_at = ?, updated_at = ?, message_count = ?, subagent_source = ?, resume_command = ?,
         content_hash = ?, content_hash_count = ? WHERE id = ?`
     )
@@ -174,6 +178,7 @@ export class SessionSearchFileRecords {
       session.sessionId,
       session.filePath,
       session.codexHome,
+      session.codexProviderId ?? null,
       session.title,
       session.cwd,
       cwdKey(session.cwd),

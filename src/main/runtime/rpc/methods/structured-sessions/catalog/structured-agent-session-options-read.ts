@@ -1,4 +1,5 @@
 import { runAsWslMovedChat } from '../../../../../wsl/host-lifecycle/wsl-moved-chat-scope'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 import {
   AGENT_SESSION_COHERENT_MODEL_CATALOG_CAPABILITY,
   AGENT_SESSION_MODEL_CATALOG_PROGRESS_CAPABILITY
@@ -179,7 +180,7 @@ export const STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS = [
         // Only a floating folder touches the filesystem here, and a read that doesn't wait never
         // waits on it; its demand waits at most AGENT_MODEL_CATALOG_INPUT_CHECK_WAIT_MS on inputs.
         const resolving =
-          launchDirectory || worktree === undefined
+          params.agent === THIRD_PARTY_CODEX || launchDirectory || worktree === undefined
             ? undefined
             : ctx.runtime.parts.chats.modelCatalogWorkspaceFolder.resolve(worktree)
         // Showing models must not boot a stopped distro; null reads as uninspectable.
@@ -187,10 +188,12 @@ export const STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS = [
           folder && (await blockedWslDistroForPath(folder)) ? null : folder
         const inTime = (folder: Promise<string | null>): Promise<string | null> =>
           withTimeout(folder.then(readable), Math.max(0, deadline - Date.now()), null)
-        const later = !waits && isFloatingWorkspaceSelector(worktree)
+        const later =
+          params.agent !== THIRD_PARTY_CODEX && !waits && isFloatingWorkspaceSelector(worktree)
         const request = {
           ...params,
-          agent: optionCatalogAgent(params.agent),
+          agent:
+            params.agent === THIRD_PARTY_CODEX ? params.agent : optionCatalogAgent(params.agent),
           ...scope,
           progress:
             ctx.clientKind === undefined ||

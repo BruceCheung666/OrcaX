@@ -26,6 +26,7 @@ export type PtyPaneStartup = {
   resumeSource?: SavedResumeStartupSource
   launchToken?: string
   launchAgent?: TuiAgent
+  codexProviderId?: string
   trustWorktreeId?: string
   /** The agent launch the pane's own spawn starts, instead of `command`. */
   agentLaunch?: AgentPaneLaunchRequest

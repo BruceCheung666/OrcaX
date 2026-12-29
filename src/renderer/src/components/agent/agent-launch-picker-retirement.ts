@@ -13,11 +13,12 @@ export function retireAgentPickerSetups(
 ) {
   const entryKey = (entry: AgentPickerEntry) =>
     mode === 'select'
-      ? JSON.stringify([entry.draftTarget?.key, entry.agent])
+      ? JSON.stringify([entry.draftTarget?.key, entry.agent, entry.codexProviderId])
       : JSON.stringify([
           entry.worktreeId ?? '',
           entry.rows[0]?.executionHostId ?? 'local',
-          entry.agent
+          entry.agent,
+          entry.codexProviderId
         ])
   const byKey = new Map(entries.map((entry) => [entryKey(entry), entry]))
   const indexed = new Map<string, Map<string, Set<string> | undefined> | undefined>()
@@ -62,7 +63,14 @@ export function retireAgentPickerSetups(
       }
       const models =
         retained.preset && !retained.active
-          ? membership(currentKey ?? JSON.stringify([retained.target?.key, retained.agent]))
+          ? membership(
+              currentKey ??
+                JSON.stringify([
+                  retained.target?.key,
+                  retained.agent,
+                  retained.draft.codexProviderId
+                ])
+            )
           : undefined
       if (models && retained.preset) {
         const { model, effort } = retained.preset
@@ -84,7 +92,12 @@ export function retireAgentPickerSetups(
       if (source.options) {
         retire(
           source.options,
-          JSON.stringify([source.workspaceId, source.executionHostId, source.agent]),
+          JSON.stringify([
+            source.workspaceId,
+            source.executionHostId,
+            source.agent,
+            source.codexProviderId
+          ]),
           source
         )
       }

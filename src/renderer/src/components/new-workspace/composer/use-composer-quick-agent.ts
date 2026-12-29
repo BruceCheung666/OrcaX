@@ -126,13 +126,22 @@ export function useComposerQuickAgent(
   const pickerDraft =
     quickAgentPick.agent === quickAgent && pickIsForTarget ? quickAgentPick.draft : undefined
   const quickAgentSurface = quickAgentPick.agent === quickAgent ? quickAgentPick.surface : undefined
-  const launchSelection = observation.selectionFor(quickAgent, quickAgentSurface)
+  const launchSelection = observation.selectionFor(
+    quickAgent,
+    quickAgentSurface,
+    undefined,
+    pickerDraft?.codexProviderId
+  )
   const executionHostId = launchSelection.choice?.executionHostId
+  const codexProviderId = launchSelection.choice?.codexProviderId
   const readPickerInputs = useCallback(
     () =>
       (pickerDraft && saved?.launch) ??
-      quickWorkspacePickerInputs(pickerDraft, quickAgentPick.entry, executionHostId),
-    [pickerDraft, saved, quickAgentPick.entry, executionHostId]
+      quickWorkspacePickerInputs(pickerDraft, quickAgentPick.entry, {
+        executionHostId,
+        codexProviderId
+      }),
+    [pickerDraft, saved, quickAgentPick.entry, executionHostId, codexProviderId]
   )
 
   const handleQuickAgentChange = useCallback(

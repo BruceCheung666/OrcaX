@@ -276,7 +276,6 @@
 1 src/renderer/src/components/settings/repository/hooks/use-supported-group-hook-settings.ts:wildcard
 2 src/renderer/src/components/settings/repository/mcp/use-repo-mcp-configs.ts:wildcard
 1 src/renderer/src/components/settings/repository/project/ProjectSettingsOverviewPane.tsx:wildcard
-1 src/renderer/src/components/settings/repository/source-control/use-repository-action-picker-inputs.ts:wildcard
 1 src/renderer/src/components/settings/section-layout/SearchableSetting.tsx:wildcard
 1 src/renderer/src/components/settings/shortcuts/ShortcutsPane.tsx:wildcard
 1 src/renderer/src/components/settings/shortcuts/use-keybinding-action-editor.ts:wildcard

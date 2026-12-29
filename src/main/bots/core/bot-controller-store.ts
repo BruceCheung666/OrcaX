@@ -1,7 +1,8 @@
 import type { StorePartsPick } from '../../persistence/loading-store/store-parts'
+import { botProviderBinding } from '../bot-agent-destination'
 import type { Bot, BotAgent } from '../../../shared/bot-types'
 import { isBotGroupMemberSession } from '../../../shared/bots/groups/bot-group'
-import { botOnSetup } from '../../../shared/bots/settings/bot-agent-setup'
+import { botOnSetup, sameBotDestination } from '../../../shared/bots/settings/bot-agent-setup'
 import type { BotLaunch } from '../../../shared/bots/chats/bot-launch'
 import {
   botHome,
@@ -20,19 +21,20 @@ import { type BotHomeFilesystem, botHomeFolder, writeBotHome } from '../workspac
 export type BotEdit = BotHostUpdates | ((bot: Bot) => BotHostUpdates | null)
 export type BotAllocationCheckpoint = (draft: Bot) => Promise<void>
 
-export type BotStore = Pick<
-  RuntimeStore,
-  | 'getBots'
-  | 'getBotsIncludingPending'
-  | 'saveBot'
-  | 'removeBot'
-  | 'saveBotOfferDraft'
-  | 'flushPendingOrThrowAsync'
-  | 'getProjectGroups'
-  | 'createProjectGroup'
-  | 'getFolderWorkspaces'
-  | 'updateFolderWorkspace'
-> &
+export type BotStore = Partial<Pick<RuntimeStore, 'getSettings'>> &
+  Pick<
+    RuntimeStore,
+    | 'getBots'
+    | 'getBotsIncludingPending'
+    | 'saveBot'
+    | 'removeBot'
+    | 'saveBotOfferDraft'
+    | 'flushPendingOrThrowAsync'
+    | 'getProjectGroups'
+    | 'createProjectGroup'
+    | 'getFolderWorkspaces'
+    | 'updateFolderWorkspace'
+  > &
   StorePartsPick<{ bots: 'getBotOfferRow' | 'saveBotOfferRow' }>
 
 // Its home folder is already made or gone on disk, so the record must not wait out the save debounce: a
@@ -48,7 +50,9 @@ export function requireBotStore(store: RuntimeStore | null): BotStore {
   return store
 }
 
-export type BotHomeAgentUpdate = BotAgent | { agent: BotAgent; launch?: BotLaunch | null }
+export type BotHomeAgentUpdate =
+  | BotAgent
+  | { agent: BotAgent; codexProviderId?: string; launch?: BotLaunch | null }
 
 export async function saveBotHomeChange(
   deps: { filesystem: BotHomeFilesystem; botsRoot: () => string },
@@ -70,13 +74,19 @@ export async function saveBotHomeChange(
   ) {
     return { previous: bot, next: bot }
   }
-  const agentChanged = of === 'owner' && agent !== undefined && agent !== bot.agent
+  const codexProviderId = typeof agentUpdate === 'object' ? agentUpdate.codexProviderId : undefined
+  const agentChanged =
+    of === 'owner' && agent !== undefined && !sameBotDestination(bot, { agent, codexProviderId })
   const launchChanged = of === 'owner' && launch !== undefined
+  if (agentChanged && agent === 'codex-third-party') {
+    botProviderBinding(store.getSettings?.() ?? {}, {}, { agent, codexProviderId })
+  }
   const home = agentChanged || launchChanged ? await readBotHomePicture(deps, bot) : null
   const base = home ? home.bot : bot
   let updatedBot = agentChanged
     ? botOnSetup(withUnrecordedBotHomeAgents(base, base.agent), {
         agent,
+        codexProviderId,
         ...(launch ? { launch } : {})
       })
     : base

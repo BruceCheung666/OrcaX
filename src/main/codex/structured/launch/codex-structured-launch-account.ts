@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import { codexProviderHome } from '../../../codex-provider-access/codex-provider-paths'
 import type { StructuredAgentLaunchBasis } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type { NamedPreparation } from '../../../codex-accounts/runtime-home/routing/named-codex-launch-home'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
@@ -8,6 +10,7 @@ import { constants } from 'node:fs'
 import type { RuntimeConstructionDependencies } from '../../../runtime/construction/runtime-construction-dependencies'
 import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import {
+  accountCodexProviderId,
   agentSessionAccountHome,
   agentSessionAccountHomesEqual,
   requireLegacyAgentSessionAccountHome,
@@ -30,6 +33,11 @@ import {
   replayAccountIdentityCurrent
 } from '../../../native-chat/agent-session-wire/startup/structured-agent-session-replay-identity'
 import { CODEX_STRUCTURED_AGENT } from './codex-structured-agent-definition'
+
+export function structuredCodexHome(home: AgentSessionAccountHome): string {
+  const id = accountCodexProviderId(home)
+  return id !== undefined ? codexProviderHome(id) : requireLegacyAgentSessionAccountHome(home).path
+}
 
 export type NamedCheck = Pick<CodexPreparedLaunchAccount, 'checkNamed'>
 export type CodexPreparedLaunchAccount = {
@@ -96,12 +104,20 @@ export function verifyCodexLaunchAccountBinding(
 
 export function codexRunAccount(
   launch: {
+    codexProviderId?: string
+    checkNamed?: CodexPreparedLaunchAccount['checkNamed']
     codexHome: string | null
     launchAccount?: CodexLaunchAccountBinding
-    checkNamed?: () => Promise<void>
   },
   connection?: Pick<CodexAppServerConnection, 'relay' | 'launchAccount'>
 ): AgentSessionLaunchAccountProof {
+  if (launch.codexProviderId !== undefined) {
+    return {
+      kind: 'fresh',
+      route: 'unknown',
+      accountHome: { kind: THIRD_PARTY_CODEX, codexProviderId: launch.codexProviderId }
+    }
+  }
   if (connection?.relay?.reattached === true || connection?.relay?.rebuilt === true) {
     return { kind: 'kept' }
   }

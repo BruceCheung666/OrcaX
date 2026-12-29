@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS remote_dispatch_attachments (
   home_run_id             TEXT NOT NULL DEFAULT '',
   dispatch_id             TEXT PRIMARY KEY,
   task_id                 TEXT NOT NULL,
+  codex_provider_id       TEXT,
   home_peer_fingerprint   TEXT NOT NULL,
   protocol_version        INTEGER NOT NULL DEFAULT 1,
   runtime_epoch           TEXT NOT NULL,

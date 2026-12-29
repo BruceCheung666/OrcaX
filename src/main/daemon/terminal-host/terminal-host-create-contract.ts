@@ -1,6 +1,7 @@
 import type { PtyCellSize } from '../../../shared/terminal/pty/pty-cell-size'
 import type { DaemonLaunchNote } from '../protocol/daemon-launch-note-protocol'
 import type { StartupCommandDelivery } from '../../../shared/agent-launch/startup/codex-startup-delivery'
+import type { CodexProviderPtyProgram } from '../../providers/pty/provider-contract'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import type { ShellReadyState } from '../protocol/daemon-rpc-contract'
 import type { TerminalSnapshot } from '../protocol/terminal-snapshot'
@@ -22,9 +23,11 @@ export type CreateOrAttachOptions = {
   env?: Record<string, string>
   envToDelete?: string[]
   command?: string
+  codexProviderProgram?: CodexProviderPtyProgram
   startupNotice?: string
   startupCommandDelivery?: StartupCommandDelivery
   launchAgent?: TuiAgent
+  codexProviderId?: string
   /** Missing ownership is not permission to create during stable-pane adoption. */
   attachOnly?: boolean
   shellOverride?: string
@@ -59,6 +62,7 @@ export type CreateOrAttachResult = {
   historySeeded?: boolean
   historySeedShellPosition?: string
   launchAgent?: TuiAgent
+  codexProviderId?: string
   launchNote?: DaemonLaunchNote | null
   wslDistro: string | null
   attachToken: symbol

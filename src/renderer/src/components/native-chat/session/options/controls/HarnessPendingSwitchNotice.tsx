@@ -1,25 +1,8 @@
 import { Button } from '@/components/ui/button'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
+import { useTranslate } from '@/i18n/use-translate'
+import { harnessSwitchHint } from './native-chat-harness-switcher-options'
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
-
-/** "Switches to GPT-6.3 Astra for your next message", naming the command line when the stage came from it. */
-export function pendingSwitchWords(
-  t: Translate,
-  harnessSwitch: Pick<NativeChatHarnessSwitchControl, 'targetModelLabel'> & {
-    pendingSwitch: NonNullable<NativeChatHarnessSwitchControl['pendingSwitch']>
-  }
-): string {
-  const { pendingSwitch, targetModelLabel } = harnessSwitch
-  const words = t(
-    'components.native-chat.harnessSwitch.pendingNextTurn',
-    'Switches to {{agent}} for your next message',
-    { agent: targetModelLabel ?? structuredAgentLabel(pendingSwitch.agent) }
-  )
-  return pendingSwitch.changedVia === 'cli'
-    ? `${words} · ${t('components.native-chat.harnessSwitch.viaCli', 'via CLI')}`
-    : words
-}
+import { useNativeChatCodexProviderNames } from '../../../native-chat-codex-provider-names'
 
 /** The switcher's footer while another agent is picked for the next message, with its Cancel. */
 export function HarnessPendingSwitchNotice({
@@ -30,6 +13,7 @@ export function HarnessPendingSwitchNotice({
   onNotePick: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const providerNames = useNativeChatCodexProviderNames()
   const { pendingSwitch } = harnessSwitch
   if (!pendingSwitch || harnessSwitch.hidePendingSwitchNotice) {
     return null
@@ -39,7 +23,7 @@ export function HarnessPendingSwitchNotice({
       role="status"
       className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-2.5 py-1.5 text-xs text-muted-foreground"
     >
-      <span>{pendingSwitchWords(t, { ...harnessSwitch, pendingSwitch })}</span>
+      <span>{harnessSwitchHint(harnessSwitch, providerNames, t)}</span>
       <Button
         type="button"
         variant="ghost"
@@ -47,7 +31,16 @@ export function HarnessPendingSwitchNotice({
         disabled={harnessSwitch.switching}
         onClick={() => {
           onNotePick()
-          void harnessSwitch.switchTo(harnessSwitch.activeAgent)
+          if (harnessSwitch.activeCodexProviderId) {
+            void harnessSwitch.switchTo(
+              harnessSwitch.activeAgent,
+              undefined,
+              undefined,
+              harnessSwitch.activeCodexProviderId
+            )
+          } else {
+            void harnessSwitch.switchTo(harnessSwitch.activeAgent)
+          }
         }}
       >
         {t('common.cancel', 'Cancel')}

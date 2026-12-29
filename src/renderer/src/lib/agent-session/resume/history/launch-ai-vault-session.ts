@@ -1,3 +1,4 @@
+import { pinnedCodexProviderId } from '#shared/agent-launch/startup/codex-provider-destination'
 import { useAppStore } from '@/store/index'
 import { persistAgentLaunchTabOrder } from '@/lib/agent-session/launch/pane/launch-agent-tab-order'
 import { tuiAgentToAgentKind } from '../../../../../../shared/agent-status/identity/agent-kind'
@@ -30,6 +31,7 @@ export type LaunchAiVaultSessionInNewTabResult =
 type ResumeArgs = {
   deferWorkspaceSelection?: boolean
   agent: AiVaultAgent
+  codexProviderId?: string
   worktreeId: string
   command: string
   cwd?: string
@@ -63,6 +65,11 @@ function initialAiVaultTitleForResume(args: ResumeArgs): AiVaultSessionTitle | n
 }
 
 export function launchAiVaultSessionInNewTab(args: ResumeArgs): LaunchAiVaultSessionInNewTabResult {
+  const codexProviderId = pinnedCodexProviderId(
+    args.agent,
+    args.codexProviderId,
+    args.launchConfig?.codexProviderId
+  )
   const store = useAppStore.getState()
   const savedName = savedNameForResume(store, args)
   // Why both paths split: the runtime path used to return first and drop the split (#22791).
@@ -84,6 +91,7 @@ export function launchAiVaultSessionInNewTab(args: ResumeArgs): LaunchAiVaultSes
         ...(targetGroupId ? { targetGroupId } : {}),
         agentSessionKind: 'resume',
         launchAgent: args.agent,
+        ...(codexProviderId ? { codexProviderId } : {}),
         command: args.command,
         ...(args.cwd ? { cwd: args.cwd } : {}),
         ...(args.env ? { env: args.env } : {}),
@@ -122,6 +130,7 @@ export function launchAiVaultSessionInNewTab(args: ResumeArgs): LaunchAiVaultSes
     ...(split ? { split } : {}),
     ...(args.cwd ? { startupCwd: args.cwd } : {}),
     pendingStartup: {
+      ...(codexProviderId ? { codexProviderId, launchAgent: args.agent } : {}),
       command: args.command,
       ...(args.env ? { env: args.env } : {}),
       ...(args.envToDelete ? { envToDelete: args.envToDelete } : {}),
@@ -154,6 +163,7 @@ function savedNameForResume(
   state: ReturnType<typeof useAppStore.getState>,
   args: {
     agent: AiVaultAgent
+    codexProviderId?: string
     worktreeId: string
     providerSession?: AgentProviderSessionMetadata
   }
@@ -161,6 +171,6 @@ function savedNameForResume(
   const sessionId = args.providerSession?.id
   const executionHostId = getKnownExecutionHostIdForWorktree(state, args.worktreeId)
   return sessionId && executionHostId
-    ? getSavedTerminalSessionName(executionHostId, args.agent, sessionId)
+    ? getSavedTerminalSessionName(executionHostId, args.agent, sessionId, args.codexProviderId)
     : null
 }

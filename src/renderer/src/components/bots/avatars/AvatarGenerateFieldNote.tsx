@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 // The Generate description field's agent switcher and error note, with Sign in shortcuts.
 import React from 'react'
 import { ChevronDown, CircleAlert } from 'lucide-react'
@@ -6,6 +8,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
@@ -23,6 +28,9 @@ import type {
 } from '../../../../../shared/avatar-generation/avatar-generation-contract'
 
 export function openAvatarAgentSignInSettings(agent: AvatarImageAgent): void {
+  if (agent === THIRD_PARTY_CODEX) {
+    return
+  }
   const host = ownBotHost().target
   if (agent === 'antigravity') {
     openAntigravitySignInSettings(host)
@@ -135,6 +143,7 @@ export function AvatarGenerateAgentMenu({
   agent,
   agents,
   checking,
+  codexProviderId,
   disabled,
   onSelectAgent,
   onSignIn
@@ -144,15 +153,24 @@ export function AvatarGenerateAgentMenu({
   /** `agent`'s sign-in isn't known yet. */
   checking: boolean
   disabled: boolean
-  onSelectAgent: (agent: AvatarImageAgent) => void
+  codexProviderId?: string
+  onSelectAgent: (agent: AvatarImageAgent, codexProviderId?: string) => void
   onSignIn: (agent: AvatarImageAgent) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const providers =
+    useAppStoreKey('settings', (settings) => settings?.codexProviders)?.filter(
+      (row) => row.enabled
+    ) ?? []
   if (agents.length === 0) {
     return <span />
   }
-  // One agent needs no choice; one signed-out agent gets a direct regular Sign in button.
-  if (agents.length < 2) {
+  // One ready agent needs no choice; one signed-out agent gets a direct regular Sign in button.
+  if (
+    agents.length < 2 &&
+    agents[0].agent !== THIRD_PARTY_CODEX &&
+    (agent || agents[0].status === 'signed-out')
+  ) {
     if (agent) {
       return (
         <span className="inline-flex min-w-0 items-center gap-1.5 px-1.5 text-xs text-muted-foreground">
@@ -179,7 +197,7 @@ export function AvatarGenerateAgentMenu({
       </Button>
     )
   }
-  if (!agent) {
+  if (!agent && agents.every((row) => row.status === 'signed-out')) {
     return (
       <div className="flex flex-wrap justify-center gap-1.5">
         {agents.map(({ agent: target }) => {
@@ -204,7 +222,11 @@ export function AvatarGenerateAgentMenu({
       </div>
     )
   }
-  const label = getAgentLabel(agent)
+  const label = agent
+    ? [getAgentLabel(agent), providers.find((row) => row.id === codexProviderId)?.name]
+        .filter(Boolean)
+        .join(' · ')
+    : t('bots.avatar.generate.chooseAgent', 'Choose agent')
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -222,7 +244,7 @@ export function AvatarGenerateAgentMenu({
             aria-hidden
             className="inline-flex size-3.5 shrink-0 items-center justify-center [&_img]:size-3.5 [&_svg]:size-3.5!"
           >
-            <AgentIcon agent={agent} size={14} />
+            {agent ? <AgentIcon agent={agent} size={14} /> : null}
           </span>
           <span className="truncate">{label}</span>
           {checking ? <CheckingLabel /> : null}
@@ -232,6 +254,30 @@ export function AvatarGenerateAgentMenu({
       <DropdownMenuContent align="start" className="min-w-48">
         {agents.map((entry) => {
           const entryLabel = getAgentLabel(entry.agent)
+          if (entry.agent === THIRD_PARTY_CODEX) {
+            return (
+              <DropdownMenuSub key={entry.agent}>
+                <DropdownMenuSubTrigger>
+                  <AgentIconLabel
+                    icon={<AgentIcon agent={entry.agent} size={14} />}
+                    label={entryLabel}
+                  />
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {providers.map((row) => (
+                    <DropdownMenuItem
+                      key={row.id}
+                      data-current={row.id === codexProviderId ? 'true' : undefined}
+                      aria-current={row.id === codexProviderId ? 'true' : undefined}
+                      onSelect={() => onSelectAgent(THIRD_PARTY_CODEX, row.id)}
+                    >
+                      {row.name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )
+          }
           if (entry.status !== 'ready') {
             return (
               <BlockedAgentRow

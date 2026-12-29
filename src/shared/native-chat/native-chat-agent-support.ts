@@ -14,6 +14,7 @@ export const NATIVE_CHAT_SUPPORTED_AGENT_LIST: readonly TuiAgent[] = [
   'claude',
   'openclaude',
   'codex',
+  'codex-third-party',
   'grok',
   'muse',
   'omp',
@@ -73,6 +74,9 @@ export function resolveNativeChatTranscriptAgent(
   }
   if (agent === 'opencode' || agent === 'opencode2' || agent === 'zcode') {
     return 'opencode'
+  }
+  if (agent === 'codex-third-party') {
+    return 'codex'
   }
   if (
     agent === 'codex' ||

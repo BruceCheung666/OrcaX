@@ -1,3 +1,6 @@
+import { THIRD_PARTY_CODEX } from '../../../../shared/agent-launch/catalog/agent-destination'
+import type { AgentSessionTurnContext } from './structured-agent-session-turns'
+import { codexProviderChoiceRefusal } from '../options/structured-agent-session-option-intent'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
@@ -44,7 +47,10 @@ export function resolveAdmittedTargetSelection(
     usageLimitContinuationOfTurnItemId?: string
     failedTurnContinuationOfTurnItemId?: string
   },
-  record: { provider?: string; stagedTargetSelection?: StagedTarget } | null | undefined,
+  record:
+    | { provider?: string; codexProviderId?: string; stagedTargetSelection?: StagedTarget }
+    | null
+    | undefined,
   openTaskCanNeedMessage?: () => boolean
 ): { targetSelection: StagedTarget | undefined; inheritedFromStaged: boolean } {
   const incoming = params.targetSelection
@@ -62,7 +68,10 @@ export function resolveAdmittedTargetSelection(
     params.body?.connectorClaim === undefined &&
     staged !== undefined &&
     // Waiting for the open task to end before switching would keep its own message from it.
-    !(staged.agent !== record?.provider && openTaskCanNeedMessage?.())
+    !(
+      (staged.agent !== record?.provider || staged.codexProviderId !== record?.codexProviderId) &&
+      openTaskCanNeedMessage?.()
+    )
   const base =
     incoming ?? (inheritedFromStaged && staged ? origin.stripTargetMeta(staged) : undefined)
   const targetSelection = base ? (extStaged ? { ...extStaged } : base) : undefined
@@ -70,11 +79,15 @@ export function resolveAdmittedTargetSelection(
 }
 
 export function refuseUnsupportedTargetPick(
-  deps: Pick<StructuredAgentSessionMutationContext['deps'], 'agents' | 'adapter'>,
+  deps: Pick<
+    StructuredAgentSessionMutationContext['deps'],
+    'agents' | 'adapter' | 'codexProviderSettings'
+  >,
   record: NonNullable<
     ReturnType<StructuredAgentSessionMutationContext['deps']['store']['getRecord']>
   >,
-  targetAgentId: StructuredAgentSessionTargetSelection['agent']
+  targetAgentId: StructuredAgentSessionTargetSelection['agent'],
+  codexProviderId?: string
 ) {
   const approvalRefusal = queuedPickApprovalRefusal(targetAgentId, record)
   if (approvalRefusal) {
@@ -84,7 +97,7 @@ export function refuseUnsupportedTargetPick(
       approvalRefusal
     )
   }
-  if (!hostSupportsTargetAgent(deps, record, targetAgentId)) {
+  if (!hostSupportsTargetAgent(deps, record, targetAgentId, codexProviderId)) {
     const agent = isTuiAgent(record.provider) ? record.provider : undefined
     const targetAgent = isTuiAgent(targetAgentId) ? targetAgentId : undefined
     const agentName = tuiAgentDisplayName(record.provider) ?? providerDisplayName(record.provider)
@@ -111,15 +124,20 @@ export async function clearMatchingStagedTargetOnSwitchFailure(
   ctx: Pick<StructuredAgentSessionMutationContext, 'deps' | 'publishWorkChanged' | 'now'>,
   sessionId: string,
   record: { stagedTargetSelection?: StructuredAgentSessionTargetSelection },
-  toAgent: string
+  toAgent: string,
+  codexProviderId?: string
 ): Promise<void> {
-  if (record.stagedTargetSelection?.agent !== toAgent) {
+  if (
+    record.stagedTargetSelection?.agent !== toAgent ||
+    record.stagedTargetSelection.codexProviderId !== codexProviderId
+  ) {
     return
   }
   await ctx.deps.store.updateRecord(sessionId, {
     kind: 'staged-target-selection',
     targetSelection: null,
     onlyIfAgent: toAgent,
+    onlyIfCodexProviderId: codexProviderId,
     now: ctx.now()
   })
   ctx.publishWorkChanged(sessionId)
@@ -169,12 +187,19 @@ export async function stageTargetOnRecord(
   if (opts?.botSync && ex && !ps.isExternalStagedTarget(ex)) {
     return clearDim ? commit(ex, null) : ok(ex)
   }
-  if (target === null || target.agent === rec.provider) {
+  if (target === null || ps.sessionMatchesTarget(rec, target)) {
     const botDim = clearDim ? null : undefined
     const dim = opts?.botSync ? botDim : ps.isExternalStagedTarget(ex) ? now : undefined
     return !ex && dim === undefined ? ok(null) : commit(null, dim)
   }
-  const refusal = refuseUnsupportedTargetPick(deps, rec, target.agent)
+  const refusal =
+    refuseUnsupportedTargetPick(deps, rec, target.agent, target.codexProviderId) ??
+    codexProviderChoiceRefusal(
+      deps.codexProviderSettings,
+      target.agent,
+      target.codexProviderId,
+      target.options?.model
+    )
   if (refusal) {
     if (opts?.botSync && (ex || clearDim)) {
       await commit(null, null)
@@ -191,6 +216,7 @@ export async function stageTargetOnRecord(
   )
   const staged: ps.StructuredAgentSessionStagedTargetSelection = {
     agent: target.agent,
+    ...(target.codexProviderId && { codexProviderId: target.codexProviderId }),
     ...(options && { options }),
     ...(target.permissionMode && { permissionMode: target.permissionMode }),
     ...(modelLabel && { modelLabel }),
@@ -308,4 +334,48 @@ export async function setStructuredAgentSessionTargetSelection(
     },
     openForWrite(context, params.envelope)
   )
+}
+
+export function resolveSendDestination(
+  params: Parameters<typeof resolveAdmittedTargetSelection>[0],
+  record:
+    | ReturnType<StructuredAgentSessionMutationContext['deps']['store']['getRecord']>
+    | undefined,
+  deps: Pick<StructuredAgentSessionMutationContext['deps'], 'isProviderSwitchReleased'>,
+  ctx: Pick<AgentSessionTurnContext, 'logger' | 'sessionId'>,
+  openTaskCanNeedMessage?: () => boolean
+) {
+  let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(
+    params,
+    record,
+    openTaskCanNeedMessage
+  )
+  if (
+    targetSelection &&
+    !(deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased())
+  ) {
+    if (ps.providerBoundPick(record?.provider, targetSelection)) {
+      if (record && ps.sessionMatchesTarget(record, targetSelection)) {
+        return { targetSelection, inheritedFromStaged }
+      }
+      return {
+        refusal: refuse(
+          'structured_agent_session_unsupported',
+          { reason: 'hostDisabled' },
+          'In-chat agent switching is not enabled.'
+        )
+      }
+    }
+    ctx.logger.warn('dropping send target selection while provider switching is disabled', {
+      scope: 'send-target-selection',
+      sessionId: ctx.sessionId,
+      agent: targetSelection.agent
+    })
+    targetSelection = undefined
+  }
+  // Keep a provider-bound draft on its original destination through later switches and retries.
+  if (!targetSelection && record?.provider === THIRD_PARTY_CODEX) {
+    targetSelection = { agent: record.provider, codexProviderId: record.codexProviderId }
+  }
+  return { targetSelection, inheritedFromStaged }
 }

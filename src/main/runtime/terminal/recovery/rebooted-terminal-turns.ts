@@ -91,6 +91,7 @@ async function recoverTurn(
       !saved.origin ||
       saved.restoreOnTabOpenOnly ||
       saved.agent !== agent ||
+      saved.codexProviderId !== payload.codexProviderId ||
       !agentProviderSessionsEqual(agent, saved.providerSession, providerSession))
   ) {
     return
@@ -115,6 +116,7 @@ async function recoverTurn(
     automatic: true,
     reboot: {
       agent,
+      codexProviderId: payload.codexProviderId,
       providerSession,
       onResume: (terminal) => {
         created = terminal
@@ -127,6 +129,8 @@ async function recoverTurn(
     !started ||
     created.ptyId !== started.id ||
     created.agentResumeUnavailable ||
+    (created.codexProviderId ?? created.launchConfig?.codexProviderId) !==
+      payload.codexProviderId ||
     !agentProviderSessionsEqual(agent, created.resumeProviderSession, providerSession)
   ) {
     return
@@ -159,6 +163,7 @@ async function recoverTurn(
           !now.providerSessionOnly &&
           (now.paneSleep ||
             now.agentType !== agent ||
+            now.codexProviderId !== payload.codexProviderId ||
             !now.sessionBoundary ||
             !agentProviderSessionsEqual(agent, now.providerSession, providerSession))
       )

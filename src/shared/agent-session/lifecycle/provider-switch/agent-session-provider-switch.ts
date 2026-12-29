@@ -1,6 +1,13 @@
+import {
+  THIRD_PARTY_CODEX,
+  validSessionDestination
+} from '../../../agent-launch/catalog/agent-destination'
 import type { AgentSessionAccountHome } from '../accounts/agent-session-account-home'
 import { isAgentSessionProviderSwitchReleased } from './agent-session-provider-switch-release'
-import { isAgentSessionAccountHome } from '../accounts/agent-session-account-home'
+import {
+  accountCodexProviderId,
+  isAgentSessionAccountHome
+} from '../accounts/agent-session-account-home'
 import {
   decodePersistedAgentSessionProviderHandleChain,
   type PersistedAgentSessionProviderHandleLink,
@@ -53,7 +60,9 @@ export type StructuredAgentSessionStagedTargetSelection = StructuredAgentSession
  *  budgeted conversation context into the new harness until accepted. */
 export type AgentSessionProviderHandoff = {
   fromProvider: StructuredAgentId
+  fromCodexProviderId?: string
   toProvider: StructuredAgentId
+  toCodexProviderId?: string
   switchedAt: number
   /** Deterministic clientMessageId of the inline divider written for this switch, reused if the
    *  user switches again before sending so no duplicate dividers pile up. */
@@ -71,7 +80,9 @@ export type AgentSessionProviderHandoff = {
 
 export type AgentSessionHarnessSwitchRow = SwitchModels & {
   fromAgent: StructuredAgentId
+  fromCodexProviderId?: string
   toAgent: StructuredAgentId
+  toCodexProviderId?: string
   changedBy?: AgentSessionChangeOrigin
 }
 
@@ -104,6 +115,23 @@ export function harnessSwitchModelLabel(agent: string, modelId?: string, label?:
     label ||
     (!modelId ? formatAgentTypeLabel(agent, agent) : found || unlistedModelLabel(agent, modelId))
   )
+}
+
+export { validSessionDestination }
+
+export function sessionMatchesTarget(
+  session: { provider: string; codexProviderId?: string },
+  target: { agent: string; codexProviderId?: string }
+): boolean {
+  return session.provider === target.agent && session.codexProviderId === target.codexProviderId
+}
+
+/** A disabled switch feature must still respect a queued message's provider binding. */
+export function providerBoundPick(
+  owner: string | undefined,
+  target: { agent: string } | undefined
+): boolean {
+  return owner === THIRD_PARTY_CODEX || target?.agent === THIRD_PARTY_CODEX
 }
 
 export const isCrossProviderHarnessSwitchStatus = (b: {
@@ -148,26 +176,38 @@ export function queuedCardTurnOptions<T extends Readonly<Record<string, string>>
     readonly options?: T | null
     readonly optionsAgent?: string
     readonly followsChatModel?: true
-    readonly targetSelection?: { readonly agent: string; readonly options?: T }
+    readonly targetSelection?: {
+      readonly agent: string
+      readonly codexProviderId?: string
+      readonly options?: T
+    }
   },
   picksApply: boolean | undefined = isAgentSessionProviderSwitchReleased(),
   chat?: {
     readonly provider?: string
+    readonly codexProviderId?: string
     readonly providerSwitchedAtFence?: number
     readonly options?: Readonly<Record<string, string>>
   }
 ): T | Record<string, string> | undefined {
   const pick = card.targetSelection
-  const switches = picksApply && pick && chat?.provider && pick.agent !== chat.provider
+  const switches =
+    picksApply &&
+    pick &&
+    chat?.provider &&
+    (pick.agent !== chat.provider || pick.codexProviderId !== chat.codexProviderId)
   if (card.body?.origin === 'connector' && !switches) {
     // Unpicked Fast is off for Claude, as a message sent now would say.
     return { ...(chat?.provider === 'claude' ? { fastMode: 'false' } : {}), ...chat?.options }
   }
-  if (picksApply && pick) {
+  if (pick && (picksApply || providerBoundPick(chat?.provider, pick))) {
     if (pick.options) {
       return Object.keys(pick.options).length > 0 ? pick.options : undefined
     }
-    if (chat?.provider && pick.agent !== chat.provider) {
+    if (
+      chat?.provider &&
+      (pick.agent !== chat.provider || pick.codexProviderId !== chat.codexProviderId)
+    ) {
       return undefined
     }
   }
@@ -190,21 +230,34 @@ export function isAgentSessionProviderHandoff(
   if (!isRecord(handoff)) {
     return false
   }
+  if (handoff.previousHandleChain !== undefined) {
+    const chain = decodePersistedAgentSessionProviderHandleChain(handoff.previousHandleChain)
+    if (
+      !chain?.every(
+        ({ handle }) =>
+          handle.agent === handoff.fromProvider &&
+          handle.codexProviderId === handoff.fromCodexProviderId
+      )
+    ) {
+      return false
+    }
+  }
   return (
     isStructuredAgentId(handoff.fromProvider) &&
     isStructuredAgentId(handoff.toProvider) &&
+    validSessionDestination(handoff.fromProvider, handoff.fromCodexProviderId) &&
+    validSessionDestination(handoff.toProvider, handoff.toCodexProviderId) &&
     Number.isSafeInteger(handoff.switchedAt) &&
     handoff.contextRequired === true &&
     (handoff.dividerItemId === undefined ||
       (typeof handoff.dividerItemId === 'string' &&
         handoff.dividerItemId.length > 0 &&
         handoff.dividerItemId.length <= MAX_DIVIDER_ID_LENGTH)) &&
-    (handoff.previousHandleChain === undefined ||
-      decodePersistedAgentSessionProviderHandleChain(handoff.previousHandleChain) !== null) &&
     (handoff.previousContextBoundary === undefined ||
       isAgentSessionProviderContextBoundary(handoff.previousContextBoundary)) &&
     (handoff.previousAccountHome === undefined ||
-      isAgentSessionAccountHome(handoff.previousAccountHome)) &&
+      (isAgentSessionAccountHome(handoff.previousAccountHome) &&
+        accountCodexProviderId(handoff.previousAccountHome) === handoff.fromCodexProviderId)) &&
     (handoff.switchBoundaryOperationId === undefined ||
       (typeof handoff.switchBoundaryOperationId === 'string' &&
         handoff.switchBoundaryOperationId.length > 0 &&
@@ -264,6 +317,7 @@ export function isStructuredAgentSessionTargetSelection(
   }
   return (
     isStructuredAgentId(value.agent) &&
+    validSessionDestination(value.agent, value.codexProviderId) &&
     (value.options === undefined || isAgentSessionOptions(value.options)) &&
     (value.permissionMode === undefined ||
       (typeof value.permissionMode === 'string' &&
@@ -281,7 +335,13 @@ export function structuredTargetSelectionsEqual(
   if (a === b) {
     return true
   }
-  if (!a || !b || a.agent !== b.agent || a.permissionMode !== b.permissionMode) {
+  if (
+    !a ||
+    !b ||
+    a.agent !== b.agent ||
+    a.codexProviderId !== b.codexProviderId ||
+    a.permissionMode !== b.permissionMode
+  ) {
     return false
   }
   const aEntries = a.options ? Object.entries(a.options) : []
@@ -301,6 +361,8 @@ export const stagedTargetSelectionsEqual = (
   agentSessionChangeOriginsEqual(a?.changedBy, b?.changedBy)
 
 export function hasValidOptionalProviderSwitchFields(record: {
+  provider?: unknown
+  codexProviderId?: unknown
   providerHandoff?: unknown
   providerSwitchedAtFence?: unknown
   providerSwitchDivider?: unknown
@@ -310,9 +372,13 @@ export function hasValidOptionalProviderSwitchFields(record: {
 }): boolean {
   return (
     (record.providerSwitchDivider === undefined ||
-      isAgentSessionHarnessSwitchRow(record.providerSwitchDivider)) &&
+      (isAgentSessionHarnessSwitchRow(record.providerSwitchDivider) &&
+        record.providerSwitchDivider.toAgent === record.provider &&
+        record.providerSwitchDivider.toCodexProviderId === record.codexProviderId)) &&
     (record.providerHandoff === undefined ||
-      isAgentSessionProviderHandoff(record.providerHandoff)) &&
+      (isAgentSessionProviderHandoff(record.providerHandoff) &&
+        record.providerHandoff.toProvider === record.provider &&
+        record.providerHandoff.toCodexProviderId === record.codexProviderId)) &&
     (record.providerSwitchedAtFence === undefined ||
       (typeof record.providerSwitchedAtFence === 'number' &&
         Number.isSafeInteger(record.providerSwitchedAtFence) &&
@@ -333,6 +399,8 @@ export function isAgentSessionHarnessSwitchRow(row: unknown): row is AgentSessio
   return (
     isStructuredAgentId(row.fromAgent) &&
     isStructuredAgentId(row.toAgent) &&
+    validSessionDestination(row.fromAgent, row.fromCodexProviderId) &&
+    validSessionDestination(row.toAgent, row.toCodexProviderId) &&
     [row.fromModel, row.toModel, row.fromModelLabel, row.toModelLabel].every(isOptModel) &&
     (row.changedBy === undefined || isAgentSessionChangeOrigin(row.changedBy))
   )

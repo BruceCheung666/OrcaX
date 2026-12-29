@@ -64,11 +64,19 @@ export class GroupFolderCreation {
       settings: store.getSettings(),
       trust: this.host.readSetupTrust(),
       ports: this.terminals.portsFor(
-        { ...activation, terminalImageViewerSupported: input.terminalImageViewerSupported },
+        {
+          ...activation,
+          terminalImageViewerSupported: input.terminalImageViewerSupported,
+          signal: input.signal
+        },
         () => {},
         worktree
       ),
-      wait: (handle, signal) => this.host.waitForSetup(handle, signal),
+      wait: (handle, signal) =>
+        this.host.waitForSetup(
+          handle,
+          input.signal ? AbortSignal.any([input.signal, signal]) : signal
+        ),
       startupBuilders: {
         agent: (agent, prompt, launchPreferences, inputs) =>
           buildWorktreeStartupForAgent({
@@ -96,6 +104,7 @@ export class GroupFolderCreation {
             draft,
             requestedAgent,
             originalAgent: inputs?.createdWithAgent ?? requestedAgent,
+            codexProviderId: inputs?.codexProviderId,
             agentArgs: inputs?.startupAgentArgs,
             sessionOptions:
               inputs?.startupSessionOptions ??

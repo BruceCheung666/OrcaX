@@ -103,6 +103,7 @@ export class DaemonPtySessionInventory {
                 : {}),
               ...(worktreeId ? { worktreeId } : {}),
               ...(session.terminalHandle ? { terminalHandle: session.terminalHandle } : {}),
+              ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
               ...(session.paneKey ? { paneKey: session.paneKey } : {}),
               ...(session.wslDistro !== undefined ? { wslDistro: session.wslDistro } : {}),
               ...(session.wslGuestRoot ? { wslGuestRoot: session.wslGuestRoot } : {}),

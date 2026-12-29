@@ -34,6 +34,7 @@ export function runLocalSourceControlPlan(
   input: LocalSourceControlPlanInput
 ): LocalProcessExecution<InternalTextGenerationResult> {
   let { plan } = input
+  const privateRun = plan.codexProviderId !== undefined
   const { cwd, operation, laneId } = input
   const distro =
     plan.promptFile || plan.taskFiles?.length ? wslDistroForCommand(cwd, input.wslDistro) : null
@@ -48,7 +49,9 @@ export function runLocalSourceControlPlan(
         const directory = promptDirectory
         promptDirectory = undefined
         void removeTree(directory).catch((error: unknown) => {
-          console.error('[commit-message] Failed to remove generation prompt:', error)
+          if (!privateRun) {
+            console.error('[commit-message] Failed to remove generation prompt:', error)
+          }
         })
       }
       resolve()
@@ -99,7 +102,7 @@ export function runLocalSourceControlPlan(
         resolve({ success: false, ...userFacingUnsafeWindowsBatchArgs(plan.label) })
         return
       }
-      if (errnoCodeOrUnknown(error) === 'ENOENT') {
+      if (!privateRun && errnoCodeOrUnknown(error) === 'ENOENT') {
         resolve({
           success: false,
           ...textGenerationFailure('agentBinaryNotFound', {
@@ -109,7 +112,9 @@ export function runLocalSourceControlPlan(
         })
         return
       }
-      console.error('[commit-message] Failed to spawn local generator:', error)
+      if (!privateRun) {
+        console.error('[commit-message] Failed to spawn local generator:', error)
+      }
       resolve({ success: false, ...couldNotStart })
       return
     }
@@ -135,7 +140,9 @@ export function runLocalSourceControlPlan(
     const startTermination = (): void => {
       stop.abort()
       terminationComplete ??= killSourceControlAgentProcess(child).catch((error: unknown) => {
-        console.error('[commit-message] Local generator termination failed:', error)
+        if (!privateRun) {
+          console.error('[commit-message] Local generator termination failed:', error)
+        }
       })
     }
     const markClosedAfterTermination = (): void => {
@@ -204,7 +211,7 @@ export function runLocalSourceControlPlan(
       } else if (!terminal && child.exitCode == null && child.signalCode == null) {
         startTermination()
       }
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      if (!privateRun && (error as NodeJS.ErrnoException).code === 'ENOENT') {
         finalize({
           success: false,
           ...textGenerationFailure('agentBinaryNotFound', {
@@ -214,7 +221,9 @@ export function runLocalSourceControlPlan(
         })
         return
       }
-      console.error('[commit-message] Local generator failed after spawn:', error)
+      if (!privateRun) {
+        console.error('[commit-message] Local generator failed after spawn:', error)
+      }
       finalize({ success: false, ...textGenerationFailure('agentFailedToStart', labelValue) })
     }
     const onClose = (code: number | null): void => {
@@ -233,23 +242,30 @@ export function runLocalSourceControlPlan(
         finalize({ success: false, ...agentHostFailure(plan.label) })
         return
       }
-      let outputResult: InternalTextGenerationResult
+      const failed = {
+        success: false as const,
+        ...textGenerationFailure('agentReportedError', labelValue)
+      }
+      let outputResult: InternalTextGenerationResult = failed
       try {
         stdout += stdoutDecoder.end()
         stderr += stderrDecoder.end()
-        outputResult = finalizeFromAgentOutput({
-          code,
-          stdout,
-          stderr,
-          label: plan.label,
-          outputFormat: plan.outputFormat,
-          operation
-        })
-      } catch (error) {
-        console.error('[commit-message] Failed to parse local generator output:', error)
-        outputResult = {
-          success: false,
-          ...textGenerationFailure('agentReportedError', labelValue)
+        if (!privateRun || (code === 0 && input.isProviderOutputSafe?.(stdout))) {
+          const output = finalizeFromAgentOutput({
+            code,
+            stdout,
+            stderr: privateRun ? '' : stderr,
+            label: plan.label,
+            outputFormat: plan.outputFormat,
+            operation
+          })
+          if (!privateRun || output.success) {
+            outputResult = output
+          }
+        }
+      } catch {
+        if (!privateRun) {
+          console.error('[commit-message] Failed to parse local generator output')
         }
       }
       finalize(outputResult)

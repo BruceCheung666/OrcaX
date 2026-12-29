@@ -1,3 +1,9 @@
+import { isCodexAgent, THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
+import {
+  prepareAvatarImageLaunch,
+  PROMPT_FILE,
+  type AvatarAgentInput
+} from './avatar-image-agent-launch'
 // One short, separate agent run that makes a single avatar image, outside the user's chats.
 import { mkdtemp, realpath, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
@@ -12,11 +18,7 @@ import {
   resolveGrokSessionsDir
 } from '../../shared/agent-hook-listener/providers/grok/grok-session-paths'
 import { removeTree } from '../../shared/file-write/windows-transient-lock-removal'
-import { CODEX_DISABLE_PLUGINS_ARGS } from '../codex-cli/codex-read-only-app-server-args'
-import {
-  findSourceControlAgentBinary,
-  spawnSourceControlAgent
-} from '../text-generation/execution/source-control-agent-launch'
+import { spawnSourceControlAgent } from '../text-generation/execution/source-control-agent-launch'
 import { mayStartLastingProcess } from '../text-generation/execution/lasting-agent-process'
 import { killSourceControlAgentProcess } from '../text-generation/execution/source-control-agent-termination'
 import {
@@ -40,8 +42,6 @@ import {
   grokImagePaths
 } from './avatar-image-agent-output'
 
-const PROMPT_FILE = 'prompt.txt'
-
 // Image tools take 30 to 60 s; a stuck run is stopped well before the user gives up on it.
 const AVATAR_RUN_TIMEOUT_MS = 4 * 60_000
 const MAX_OUTPUT_CHARS = 2 * 1024 * 1024
@@ -54,68 +54,6 @@ type AgentExit =
 export type AvatarRunOutcome =
   | { ok: true; image: GeneratedAvatarImage }
   | { ok: false; error: AvatarGenerationFailure }
-
-const AGENT_BINARIES: Record<AvatarImageAgent, string> = {
-  codex: 'codex',
-  grok: 'grok',
-  antigravity: 'agy'
-}
-
-// agy makes images only through its built-in image-generator subagent, which saves under its own home.
-const ANTIGRAVITY_IMAGE_STEER =
-  'Use the image-generator subagent for this and wait for it to finish. Do not copy, move or save the image yourself.'
-
-function agentArgs(agent: AvatarImageAgent, cwd: string, prompt: string): string[] {
-  if (agent === 'codex') {
-    // Read-only: the image tool saves under CODEX_HOME by itself; the run needs no shell or writes.
-    // Low effort makes the same picture about a fifth faster than a high default.
-    return [
-      'exec',
-      '--json',
-      '--skip-git-repo-check',
-      '--ephemeral',
-      '-s',
-      'read-only',
-      ...CODEX_DISABLE_PLUGINS_ARGS,
-      '-c',
-      'model_reasoning_effort="low"',
-      '-C',
-      cwd,
-      '-'
-    ]
-  }
-  if (agent === 'antigravity') {
-    // Headless agy denies every tool that would ask for approval, so it can't run commands or write files.
-    return [
-      '-p',
-      `${ANTIGRAVITY_IMAGE_STEER} ${prompt}`,
-      '--output-format',
-      'stream-json',
-      '--print-timeout',
-      '230s'
-    ]
-  }
-  // The image tool is the only tool and the only one allowed; dontAsk refuses anything else,
-  // and with Grok's default config it refuses the image tool too unless allowed by name.
-  return [
-    '--prompt-file',
-    join(cwd, PROMPT_FILE),
-    '--permission-mode',
-    'dontAsk',
-    '--tools',
-    'image_gen',
-    '--allow',
-    'image_gen',
-    '--disable-web-search',
-    // Low effort makes the same picture about a fifth faster.
-    '--reasoning-effort',
-    'low',
-    '--output-format',
-    'streaming-json',
-    '--cwd',
-    cwd
-  ]
-}
 
 function codexImagesDir(stdout: string, env: NodeJS.ProcessEnv | undefined): string | null {
   const threadId = codexThreadId(stdout)
@@ -180,13 +118,8 @@ async function readGeneratedImage(
 }
 
 /** Runs the agent once in an empty temp folder; `signal` stops it and its process tree. */
-export async function runAvatarImageAgent(input: {
-  agent: AvatarImageAgent
-  prompt: string
-  env: NodeJS.ProcessEnv | undefined
-  signal: AbortSignal
-}): Promise<AvatarRunOutcome> {
-  const { agent, prompt, env, signal } = input
+export async function runAvatarImageAgent(input: AvatarAgentInput): Promise<AvatarRunOutcome> {
+  const { agent, prompt, signal } = input
   if (signal.aborted) {
     return { ok: false, error: 'canceled' }
   }
@@ -195,6 +128,11 @@ export async function runAvatarImageAgent(input: {
   let antigravitySnapshot: AntigravityPreRunSnapshot | null = null
   let antigravityOwnedIds: string[] = []
   try {
+    const prepared = await prepareAvatarImageLaunch(input, cwd)
+    if (!prepared) {
+      return { ok: false, error: signal.aborted ? 'canceled' : 'failed' }
+    }
+    const { binary, env, args } = prepared
     if (agent === 'grok') {
       // A file keeps the prompt out of argv: no Windows shim quoting, nothing in `ps`.
       await writeFile(join(cwd, PROMPT_FILE), prompt, 'utf-8')
@@ -207,16 +145,11 @@ export async function runAvatarImageAgent(input: {
       }
     }
     const launch = { cwd, env, useCwdForNative: true }
-    const binary = await findSourceControlAgentBinary({
-      ...launch,
-      binary: AGENT_BINARIES[agent],
-      signal
-    }).catch((error: unknown) => (signal.aborted ? null : Promise.reject(error)))
     // An abort before the spawn has no listener to hear it.
     if (signal.aborted) {
       return { ok: false, error: 'canceled' }
     }
-    if (!binary) {
+    if (!prepared.current()) {
       return { ok: false, error: 'failed' }
     }
     const exit = await new Promise<AgentExit>((resolve) => {
@@ -225,12 +158,14 @@ export async function runAvatarImageAgent(input: {
         child = spawnSourceControlAgent({
           ...launch,
           binary,
-          args: agentArgs(agent, cwd, prompt),
-          stdinMode: agent === 'codex' ? 'pipe' : 'ignore',
+          args,
+          stdinMode: isCodexAgent(agent) ? 'pipe' : 'ignore',
           mayStartLastingProcess: mayStartLastingProcess(agent, 'prompt')
         })
       } catch (error) {
-        console.error('[avatar-generation] Failed to start the image agent:', error)
+        if (agent !== THIRD_PARTY_CODEX) {
+          console.error('[avatar-generation] Failed to start the image agent:', error)
+        }
         resolve({ kind: 'error', stdout: '' })
         return
       }
@@ -239,7 +174,9 @@ export async function runAvatarImageAgent(input: {
       let done = false
       const stop = (): Promise<void> =>
         killSourceControlAgentProcess(child).catch((error: unknown) => {
-          console.error('[avatar-generation] Failed to stop the image agent:', error)
+          if (agent !== THIRD_PARTY_CODEX) {
+            console.error('[avatar-generation] Failed to stop the image agent:', error)
+          }
         })
       // Cleanup follows the stop, so a dying agent can't write into a folder being removed.
       const timer = setTimeout(() => {
@@ -273,21 +210,24 @@ export async function runAvatarImageAgent(input: {
         }
       })
       child.on('error', (error: Error) => {
-        if (!('code' in error) || error.code !== 'ENOENT') {
+        if (agent !== THIRD_PARTY_CODEX && (!('code' in error) || error.code !== 'ENOENT')) {
           console.error('[avatar-generation] Image agent failed:', error)
         }
         finish({ kind: 'error', stdout })
       })
       child.on('close', (code: number | null) => finish({ kind: 'exit', code, stdout, stderr }))
-      if (agent === 'codex') {
+      if (isCodexAgent(agent)) {
         child.stdin?.on?.('error', () => {})
         child.stdin?.end(prompt)
       }
     })
+    if (prepared.isProviderOutputSafe && !prepared.isProviderOutputSafe(exit.stdout)) {
+      return { ok: false, error: 'failed' }
+    }
     // The run is one-off, even when canceled or timed out: its images and Grok session
     // must not pile up or show in session history.
     const grokSessionDirs = agent === 'grok' ? await grokRunSessionDirs(cwd, env) : []
-    const codexDir = agent === 'codex' ? codexImagesDir(exit.stdout, env) : null
+    const codexDir = isCodexAgent(agent) ? codexImagesDir(exit.stdout, env) : null
     if (agent === 'antigravity' && antigravitySnapshot) {
       antigravityOwnedIds = ownedAntigravityConversationIds(exit.stdout, antigravitySnapshot)
     }
@@ -310,6 +250,12 @@ export async function runAvatarImageAgent(input: {
       antigravityOwnedIds
     ).catch(() => null)
     if (image) {
+      if (
+        prepared.isProviderOutputSafe &&
+        !prepared.isProviderOutputSafe(Buffer.from(image.base64, 'base64'))
+      ) {
+        return { ok: false, error: 'failed' }
+      }
       return { ok: true, image }
     }
     const failure = avatarRunFailure(agent, exit)

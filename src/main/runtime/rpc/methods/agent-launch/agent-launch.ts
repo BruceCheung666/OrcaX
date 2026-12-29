@@ -264,7 +264,7 @@ export const AGENT_LAUNCH_METHODS = [
     },
     params: AgentLaunchReplay,
     handler: async (params, context): Promise<AgentLaunchResult> => {
-      if (!supportsAgentLaunch(context)) {
+      if (!supportsAgentLaunch(context, params.agent)) {
         throw new Error('agent_launch_replay_unsupported')
       }
       assertAgentLaunchTargetAuthorized(params.target, context)
@@ -297,7 +297,7 @@ export async function launchAgentOnHost(
   policy?: HostLaunchContext['agentLaunchPolicy']
 ): Promise<AgentLaunchResult> {
   const host = { ...context, agentLaunchPolicy: policy }
-  if (!supportsAgentLaunch(host)) {
+  if (!supportsAgentLaunch(host, params.agent)) {
     throw new Error('agent_launch_unsupported')
   }
   assertAgentLaunchTargetAuthorized(params.target, host)

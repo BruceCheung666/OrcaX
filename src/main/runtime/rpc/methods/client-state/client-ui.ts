@@ -36,8 +36,8 @@ import { UiMutateOrcaHookTrust } from '../../../../../shared/rpc-contract/client
 import { UiSetWorkspaceNotificationMuted } from '../../../../../shared/rpc-contract/client-ui/client-ui-notification-mute-params'
 // Keep schema/PersistedUIState parity assertions in the typecheck graph so drift fails before reaching paired clients.
 
-import { TerminalQuickCommandsUpdate } from '../../../../../shared/rpc-contract/terminal/terminal-quick-command-params'
-import { AgentLaunchSettingsMutation } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-settings-params'
+import { AGENT_LAUNCH_SETTINGS_METHODS } from './agent-launch-settings'
+import { TerminalQuickCommandsUpdate } from '#shared/rpc-contract/terminal/terminal-quick-command-params'
 import {
   assertTerminalQuickCommandMutationReadableForClient,
   projectTerminalQuickCommandsForClient
@@ -115,26 +115,7 @@ export const CLIENT_UI_METHODS = [
       return state
     }
   }),
-  defineMethod({
-    name: 'settings.getAgentLaunch',
-    permission: 'workspace',
-    share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: 'refused', viewWindow: 'own-fact' },
-    params: null,
-    handler: (_params, { runtime }) => ({
-      settings: runtime.parts.commands.clientSettings.getAgentLaunch()
-    })
-  }),
-  defineMethod({
-    name: 'settings.mutateAgentLaunch',
-    permission: 'settings-write',
-    share: 'not-shared',
-    callers: { phone: 'refused', teammate: 'refused' },
-    params: AgentLaunchSettingsMutation,
-    handler: async (params, { runtime }) => ({
-      settings: await runtime.parts.commands.clientSettings.mutateAgentLaunch(params)
-    })
-  }),
+  ...AGENT_LAUNCH_SETTINGS_METHODS,
   defineMethod({
     name: 'settings.get',
     permission: 'workspace',

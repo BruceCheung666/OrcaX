@@ -34,6 +34,7 @@ export type BotRosterEntry = {
   id: string
   name: string
   agent: BotAgent
+  codexProviderId?: string
   paused: boolean
   /** SOUL.md's first paragraph, cut to about 120 characters; null until the bot is set up. */
   specialty: string | null
@@ -121,6 +122,7 @@ export function botRosterFields(
     | 'id'
     | 'name'
     | 'agent'
+    | 'codexProviderId'
     | 'paused'
     | 'slack'
     | 'slackApps'
@@ -137,6 +139,7 @@ export function botRosterFields(
     id: bot.id,
     name: bot.name,
     agent: bot.agent,
+    ...(bot.codexProviderId ? { codexProviderId: bot.codexProviderId } : {}),
     paused: bot.paused,
     linked: botLinkedPlaces(bot)
   }
@@ -202,7 +205,12 @@ function safeRosterDisplayLine(value: string): string {
 }
 
 export function formatBotRosterEntry(entry: BotRosterEntry): string {
-  const state = [entry.agent, ...(entry.paused ? ['paused'] : []), ...(entry.self ? ['you'] : [])]
+  const state = [
+    entry.agent,
+    ...(entry.codexProviderId ? [entry.codexProviderId] : []),
+    ...(entry.paused ? ['paused'] : []),
+    ...(entry.self ? ['you'] : [])
+  ]
   const address = entry.server ? pairedBotAddressArgument(entry) : botAddressArgument(entry.name)
   const byId = entry.server !== undefined && address === `${BOT_ADDRESS_PREFIX}${entry.id}`
   const other = byId

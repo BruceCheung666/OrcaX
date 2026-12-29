@@ -1,3 +1,4 @@
+import type { CodexProvidersSettings } from '../../../../../../src/shared/agent-accounts/codex/codex-providers'
 import { Copy } from 'lucide-react-native'
 import { Alert } from 'react-native'
 import { useClipboardWriter } from '../../../../platform/clipboard/clipboard'
@@ -17,10 +18,14 @@ const PAUSED = { reason: 'failed' } as const
 export function MobileNativeChatOfflineQueue({
   queue,
   agent,
+  codexProviderId,
+  providerSettings,
   sessionId
 }: {
   queue: Queue
   agent?: string | null
+  codexProviderId?: string
+  providerSettings?: CodexProvidersSettings
   sessionId: string | null
 }): React.JSX.Element | null {
   const t = useMobileTranslation()
@@ -31,14 +36,20 @@ export function MobileNativeChatOfflineQueue({
   const { offline } = queue.composerLock
   const cards = useMemo(() => {
     let prior = agent ?? undefined
+    let priorProvider = codexProviderId
     let pausedAhead = false
     const built: MobileQueuedMessageCard[] = []
     for (const send of queue.sends) {
       const switchesTo =
-        send.targetSelection?.agent && send.targetSelection.agent !== prior
+        send.targetSelection?.agent &&
+        (send.targetSelection.agent !== prior ||
+          send.targetSelection.codexProviderId !== priorProvider)
           ? send.targetSelection.agent
           : undefined
       prior = send.targetSelection?.agent ?? prior
+      if (send.targetSelection) {
+        priorProvider = send.targetSelection.codexProviderId
+      }
       // A message on its way leaves the box; it comes back paused only if it didn't go.
       if (send.sending) {
         continue
@@ -63,7 +74,11 @@ export function MobileNativeChatOfflineQueue({
                 ? t('chat.offlineQueue.behind', 'Waiting — a message ahead needs attention')
                 : switchesTo
                   ? t('session.queuedMessageCardRow.switchesTo', 'Switches to {{agent}}', {
-                      agent: mobileTuiAgentLabel(switchesTo)
+                      agent: mobileTuiAgentLabel(
+                        switchesTo,
+                        send.targetSelection?.codexProviderId,
+                        providerSettings
+                      )
                     })
                   : offline
                     ? hostName
@@ -77,7 +92,9 @@ export function MobileNativeChatOfflineQueue({
         position: built.length,
         text: send.text,
         ...(images.length > 0 ? { images } : {}),
-        ...(!member && switchesTo ? { switchesTo } : {}),
+        ...(!member && switchesTo
+          ? { switchesTo, switchesToCodexProviderId: send.targetSelection?.codexProviderId }
+          : {}),
         state: 'waiting',
         hold: send.paused ? 'paused' : 'turn',
         // Its own Send can't reach the desktop yet.
@@ -92,7 +109,7 @@ export function MobileNativeChatOfflineQueue({
       })
     }
     return built
-  }, [agent, hostName, member, offline, queue.sends, ready, t])
+  }, [agent, codexProviderId, providerSettings, hostName, member, offline, queue.sends, ready, t])
   if (cards.length === 0) {
     return null
   }

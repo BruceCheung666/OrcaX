@@ -1,3 +1,4 @@
+import { codexProviderRecordingMatches } from '#shared/agent-launch/startup/codex-provider-destination'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { mailWakeLaunchToken } from '@/lib/agent-session/resume/sleeping-agent-wake-requests'
 import {
@@ -93,8 +94,10 @@ export function bindBuildColdRestoreAgentResumeStartup(
     ) {
       return null
     }
+    const codexProviderId = entry ? entry.codexProviderId : sleepingRecord?.codexProviderId
     const matchingSleepingRecord =
       sleepingRecord?.agent === agent &&
+      sleepingRecord.codexProviderId === codexProviderId &&
       agentProviderSessionsEqual(agent, sleepingRecord.providerSession, providerSession)
         ? sleepingRecord
         : undefined
@@ -102,6 +105,9 @@ export function bindBuildColdRestoreAgentResumeStartup(
     const launchConfig = entry
       ? state.getAgentLaunchConfigForStatusEntry(entry)
       : matchingSleepingRecord?.launchConfig
+    if (!codexProviderRecordingMatches(agent, codexProviderId, launchConfig?.codexProviderId)) {
+      return null
+    }
     // Quote resume for the live pane’s effective Windows shell rather than the platform’s PowerShell default.
     // Why: a nested-SSH pane on a server runs on its SSH target; the pane's host names a worktree
     // copy, while a folder's own record carries its connection.
@@ -155,6 +161,7 @@ export function bindBuildColdRestoreAgentResumeStartup(
     const coldRestoreLaunchToken = mailWakeLaunchToken(sleepingRecord) ?? createBrowserUuid()
     return {
       agent,
+      ...(codexProviderId ? { codexProviderId } : {}),
       command: startupPlan.launchCommand,
       env: {
         ...startupPlan.env,
@@ -182,8 +189,8 @@ export function bindBuildColdRestoreAgentResumeStartup(
       },
       launchToken: coldRestoreLaunchToken,
       useLiveEntry: Boolean(useLiveEntry),
-      hasSleepingRecord: Boolean(sleepingRecord),
-      sleepingRecordEntry
+      hasSleepingRecord: Boolean(matchingSleepingRecord),
+      sleepingRecordEntry: matchingSleepingRecord ? sleepingRecordEntry : null
     }
   }
 }

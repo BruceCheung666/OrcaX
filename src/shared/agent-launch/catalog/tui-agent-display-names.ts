@@ -7,6 +7,7 @@ export const TUI_AGENT_DISPLAY_NAMES: Record<TuiAgent, string> = {
   codebuddy: 'CodeBuddy',
   openclaude: 'OpenClaude',
   codex: 'Codex',
+  'codex-third-party': 'Third-party Codex',
   devin: 'Devin',
   ante: 'Ante',
   trae: 'Trae',

@@ -1,3 +1,4 @@
+import { validSessionDestination } from '../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { MobileSessionItemPresentation } from '../../mobile-session-item-target'
 import {
   useCallback,
@@ -167,15 +168,31 @@ export function useMobileNativeChatSession(args: {
   connected?: boolean
   /** Stable host/workspace source; unlike `client`, it survives manual reconnect. */
   sourceIdentity: string
+  codexProviderId?: string
   agent: string | null
   sessionId: string | null
   transcriptPath: string | null
 }): MobileNativeChatSession {
-  const { client, connected = true, sourceIdentity, agent, sessionId, transcriptPath } = args
+  const {
+    client,
+    connected = true,
+    sourceIdentity,
+    agent,
+    sessionId,
+    transcriptPath,
+    codexProviderId
+  } = args
+  const hasDestination = !!agent && validSessionDestination(agent, codexProviderId)
   const [messages, setMessages] = useState<NativeChatMessage[]>([])
-  const identity = terminalChatTranscriptIdentity(sourceIdentity, agent, sessionId, transcriptPath)
+  const identity = terminalChatTranscriptIdentity(
+    sourceIdentity,
+    agent,
+    sessionId,
+    transcriptPath,
+    codexProviderId
+  )
   const initialStatus: MobileNativeChatStatus =
-    !client || !agent ? 'idle' : !sessionId ? 'waiting-session' : 'loading'
+    !client || !hasDestination ? 'idle' : !sessionId ? 'waiting-session' : 'loading'
   // Tag settled outcomes by identity so a switched tab cannot inherit the previous transcript’s verdict.
   const [read, setRead] = useState<{
     client: RpcClient
@@ -224,7 +241,7 @@ export function useMobileNativeChatSession(args: {
   }, [client, identity, messages, hasMore, settledReady])
   const readingStore = useStoredChatTranscript({
     // A tab that names no session (or a structured one) has no copy of its own.
-    identity: agent && sessionId ? identity : null,
+    identity: hasDestination && sessionId ? identity : null,
     read: !cache.mobileNativeChatTranscriptCache.has(identity),
     turnSettled:
       settledReady && (lifecycle?.identity !== identity || lifecycle.lifecycle?.state !== 'working')
@@ -257,12 +274,14 @@ export function useMobileNativeChatSession(args: {
     setList(cached?.messages ?? EMPTY_NATIVE_CHAT_TRANSCRIPT)
     // A short list can request a page during layout. Arm it after this window's reset.
     setRead(
-      client && agent && sessionId && !readingStore ? { client, identity, status: 'loading' } : null
+      client && hasDestination && sessionId && !readingStore
+        ? { client, identity, status: 'loading' }
+        : null
     )
     setError(undefined)
     setHasMore(cached?.hasMore ?? false)
     beforeOffsetRef.current = cached?.beforeOffset ?? null
-    if (!client || !connected || !agent || !sessionId || readingStore) {
+    if (!client || !connected || !hasDestination || !sessionId || readingStore) {
       return
     }
 
@@ -287,6 +306,7 @@ export function useMobileNativeChatSession(args: {
       agent,
       sessionId,
       transcriptPath,
+      ...(codexProviderId ? { codexProviderId } : {}),
       limit: INITIAL_LIMIT,
       heldRows: () => mergerRef.current.list,
       onFrame: (raw, resuming) => {
@@ -376,6 +396,8 @@ export function useMobileNativeChatSession(args: {
   }, [
     client,
     connected,
+    hasDestination,
+    codexProviderId,
     agent,
     sessionId,
     transcriptPath,
@@ -393,7 +415,14 @@ export function useMobileNativeChatSession(args: {
     visibleMessages.length < MAX_MESSAGES &&
     (settledReady ? hasMore : settled !== null && held?.hasMore === true)
   const loadEarlier = useCallback(() => {
-    if (!client || !agent || !sessionId || !canPage || identityRef.current !== identity) {
+    if (
+      !client ||
+      !connected ||
+      !hasDestination ||
+      !sessionId ||
+      !canPage ||
+      identityRef.current !== identity
+    ) {
       return
     }
     loadOlderPages(async ({ timeoutMs, isCurrent }) => {
@@ -417,6 +446,7 @@ export function useMobileNativeChatSession(args: {
       const response = await nativeChatSessionPageRead.request(
         client,
         {
+          ...(codexProviderId ? { codexProviderId } : {}),
           agent,
           sessionId,
           limit: beforeOffset === null ? nextLimit : pageLimit,
@@ -454,7 +484,20 @@ export function useMobileNativeChatSession(args: {
       setHasMore(next.hasMore)
       return next.hasMore ? 'drew' : 'end'
     })
-  }, [client, agent, sessionId, transcriptPath, identity, held, canPage, setList, loadOlderPages])
+  }, [
+    client,
+    connected,
+    hasDestination,
+    agent,
+    codexProviderId,
+    sessionId,
+    transcriptPath,
+    identity,
+    held,
+    canPage,
+    setList,
+    loadOlderPages
+  ])
 
   return {
     // Withhold rows until they belong to this identity; passive reset otherwise exposes previous-tab history for one commit.

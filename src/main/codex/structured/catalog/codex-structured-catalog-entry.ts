@@ -24,13 +24,17 @@ export function codexAcquireCatalogListing(
   catalogAccess: CodexSessionCatalogAccess | undefined,
   verifiedOnly = false
 ): CodexModelCatalogListing | null {
-  const entry = catalogAccess?.read
-    ? catalogAccess.read(verifiedOnly)
-    : catalogAccess?.store.get(catalogAccess.fingerprint)
-  if (verifiedOnly && entry && !catalogAccess?.read && !catalogAccess?.store.verified(entry)) {
+  if (!catalogAccess) {
     return null
   }
-  return entry ? listingFromEntry(entry) : null
+  if (!('store' in catalogAccess) || catalogAccess.read) {
+    const entry = catalogAccess.read?.(verifiedOnly)
+    return entry ? listingFromEntry(entry) : null
+  }
+  const entry = catalogAccess.store.get(catalogAccess.fingerprint)
+  return entry && (!verifiedOnly || catalogAccess.store.verified(entry))
+    ? listingFromEntry(entry)
+    : null
 }
 
 export function codexSessionCapabilities(

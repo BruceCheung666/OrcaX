@@ -37,6 +37,8 @@ export type BotItemAnswer = MayLack<BotItem, 'wait'>
 type BotAgentChoicesAnswer = {
   agents?: unknown
   newChatAgents?: unknown
+  providerInstallationId?: string
+  codexProviderChoices?: unknown
   unavailable?: unknown
 }
 

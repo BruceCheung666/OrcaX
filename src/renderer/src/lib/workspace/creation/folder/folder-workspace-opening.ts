@@ -151,6 +151,7 @@ function deliverTerminalPrompt(
     seedNativeChatLaunchDraftForAgentTab({
       tabId: draftTabId,
       agent: quickAgent,
+      codexProviderId: launch.codexProviderId,
       text: draftPrompt
     })
   }

@@ -1,3 +1,10 @@
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import { resolveCodexProvider } from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import { hasMobileProvider, providerUnavailableMessage } from '../../agents/mobile-codex-providers'
+import {
+  readTaskServerPolicy,
+  taskProviderHostKey
+} from './use-mobile-tasks-workspace-agent-policy'
 import { translate } from '../../i18n/mobile-i18n'
 import { triggerError, triggerSuccess } from '../../platform/haptics/haptics'
 import {
@@ -76,6 +83,8 @@ export function useMobileTasksWorkspaceCreateActions(
         repoIdOverride,
         setupOverride,
         agentOverride,
+        codexProviderId: pickedProviderId,
+        providerHostKey,
         workspaceNameOverride,
         noteOverride,
         baseBranchOverride,
@@ -102,24 +111,35 @@ export function useMobileTasksWorkspaceCreateActions(
         // A setup question can outlive the repo list, so its answer goes to the repo it named or nowhere.
         const request = { ...asked, repoIdOverride: targetRepo.id }
         await ensureWorkspaceSshReady(targetRepo)
+        const targetClient = taskRepoClient(client, targetRepo)
+        const targetServer = taskRepoServer(targetRepo)
         const readSetup = () => resolveCreateSetupDecision(targetRepo, setupOverride)
         const setupRead = readSetup()
         // A disabled agent throws before this is awaited.
         void setupRead.catch(() => {})
         let latestRuntimeTaskSettings = runtimeTaskSettings
         let settingsFailed = false
-        try {
-          const settingsReply = await settingsRead.request(client)
-          const settingsResult = settingsRead.interpret(settingsReply)
-          if (settingsResult.accepted) {
-            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
-            latestRuntimeTaskSettings = (settingsResult.value ?? {}) as RuntimeTaskSettings
-            setRuntimeTaskSettings(latestRuntimeTaskSettings)
+        if (targetServer) {
+          // An explicit ordinary agent is validated by the server even on hosts without the policy read.
+          latestRuntimeTaskSettings =
+            agentOverride && agentOverride !== THIRD_PARTY_CODEX
+              ? {}
+              : await readTaskServerPolicy(targetClient)
+        } else {
+          try {
+            const settingsReply = await settingsRead.request(client)
+            const settingsResult = settingsRead.interpret(settingsReply)
+            if (settingsResult.accepted) {
+              // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Preserve the established response shape at this boundary.
+              latestRuntimeTaskSettings = (settingsResult.value ?? {}) as RuntimeTaskSettings
+              setRuntimeTaskSettings(latestRuntimeTaskSettings)
+            }
+          } catch {
+            settingsFailed = true
+            // Detection refresh is best-effort; the runtime validates again before spawning.
           }
-        } catch {
-          settingsFailed = true
-          // Detection refresh is best-effort; the runtime validates again before spawning.
         }
+        const targetHostKey = taskProviderHostKey(hostId, targetRepo)
         const selectedAgent =
           agentOverride &&
           (agentOverride === 'blank' ||
@@ -131,15 +151,35 @@ export function useMobileTasksWorkspaceCreateActions(
           agentOverride !== 'blank' &&
           !isWorkspaceAgentEnabled(agentOverride, latestRuntimeTaskSettings.disabledTuiAgents)
         ) {
-          updateForm({ agent: selectedAgent, agentOverridden: false })
+          if (agentOverride !== THIRD_PARTY_CODEX) {
+            updateForm({ agent: selectedAgent, agentOverridden: false })
+          }
           throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+        }
+        const codexProviderId =
+          selectedAgent === THIRD_PARTY_CODEX
+            ? agentOverride
+              ? pickedProviderId
+              : resolveCodexProvider(latestRuntimeTaskSettings)?.id
+            : undefined
+        if (
+          selectedAgent === THIRD_PARTY_CODEX &&
+          ((agentOverride && providerHostKey !== targetHostKey) ||
+            !hasMobileProvider(latestRuntimeTaskSettings, codexProviderId) ||
+            !isWorkspaceAgentEnabled(selectedAgent, latestRuntimeTaskSettings.disabledTuiAgents))
+        ) {
+          throw new Error(providerUnavailableMessage())
+        }
+        const destination = {
+          agentOverride: selectedAgent,
+          ...(codexProviderId ? { codexProviderId, providerHostKey: targetHostKey } : {})
         }
         // A dropped connection fails both reads; the retry waits for the reconnect.
         const setupResolution = await (settingsFailed ? setupRead.catch(readSetup) : setupRead)
         if (setupResolution.kind === 'prompt') {
           // Honor per-workspace setup policy by asking before create, matching desktop.
           setSetupPrompt({
-            request,
+            request: { ...request, ...destination },
             repoName: targetRepo.displayName,
             command: setupResolution.command,
             source: setupResolution.source
@@ -174,6 +214,7 @@ export function useMobileTasksWorkspaceCreateActions(
           targetRepo,
           setupDecision,
           agent: selectedAgent,
+          codexProviderId,
           workspaceName: workspaceNameOverride,
           note: noteOverride,
           baseBranch: baseBranchOverride || hostedStartPoint?.baseBranch,
@@ -201,7 +242,7 @@ export function useMobileTasksWorkspaceCreateActions(
           if ('ask' in resolved) {
             setSetupPrompt(null)
             setOrcaYamlTrustPrompt({
-              request,
+              request: { ...request, ...destination },
               ...(hostedStartPoint ? { hostedStartPoint } : {}),
               ...resolved.ask
             })
@@ -209,8 +250,6 @@ export function useMobileTasksWorkspaceCreateActions(
           }
           approvedSetup = resolved.approved
         }
-        const targetClient = taskRepoClient(client, targetRepo)
-        const targetServer = taskRepoServer(targetRepo)
         const serverCapabilities = targetServer
           ? readNewWorktreeRuntimeCapabilities(targetClient)
           : null
@@ -231,6 +270,7 @@ export function useMobileTasksWorkspaceCreateActions(
           selectedAgent !== 'blank'
             ? {
                 agent: selectedAgent,
+                codexProviderId,
                 supported: agentLaunchSupported,
                 ...(draftUrl ? { prompt: { text: draftUrl, delivery: 'draft' as const } } : {})
               }
@@ -255,7 +295,8 @@ export function useMobileTasksWorkspaceCreateActions(
             hostId,
             created.worktreeId,
             created.structuredTabId,
-            draftUrl
+            draftUrl,
+            targetServer
           )
         }
         triggerSuccess()

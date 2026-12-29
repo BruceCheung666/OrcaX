@@ -76,6 +76,8 @@ export class RuntimeClientSettingsController {
           : []),
         ...(this.sharingServices?.skills() === false ? (['agentSkillSharingEnabled'] as const) : [])
       ]),
+      codexProviders: settings.codexProviders ?? [],
+      defaultCodexProviderId: settings.defaultCodexProviderId ?? null,
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,

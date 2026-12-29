@@ -1,3 +1,4 @@
+import { isCodexAgent, THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import { isAbsolute, posix, win32 } from 'node:path'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
@@ -142,7 +143,13 @@ function finalizeOverride(
 ): StructuredAgentCommand {
   const configured = settings.agentCmdOverrides?.[agent]?.trim() ?? ''
   const platform = options.platform ?? process.platform
-  if (!invocation || !isSpawnableCommand(platform, invocation.command)) {
+  if (
+    !invocation ||
+    !isSpawnableCommand(platform, invocation.command) ||
+    (agent === THIRD_PARTY_CODEX &&
+      (invocation.prefixArgs.length !== 0 ||
+        !/(?:^|[/\\])codex(?:\.(?:cmd|exe|bat))?$/i.test(invocation.program)))
+  ) {
     const refusal = new AgentSessionPreSpawnError(
       `the ${agent} Command setting is not a runnable program`,
       { reason: 'agentCommandNotRunnable' }
@@ -173,8 +180,8 @@ function finalizeStockCommand(
   const managed =
     resolved === null ||
     !isAbsolute(resolved) ||
-    (agent === 'codex' && isCodexAppFallback(resolved, options.pathEnv, options.platform))
-      ? managedAgentCommandFor(agent)
+    (isCodexAgent(agent) && isCodexAppFallback(resolved, options.pathEnv, options.platform))
+      ? managedAgentCommandFor(agent === THIRD_PARTY_CODEX ? 'codex' : agent)
       : null
   if (managed) {
     return { command: managed, prefixArgs: [] }
@@ -197,7 +204,7 @@ export function resolveStructuredAgentCommand(
 ): StructuredAgentCommand {
   if (!hasExplicitTuiLaunchCommand(settings, agent)) {
     // WSL PATH may contain drive-mounted Windows shims after native entries.
-    const command = stock.command ?? agent
+    const command = stock.command ?? (agent === THIRD_PARTY_CODEX ? 'codex' : agent)
     const resolved = resolveGuestNativeProgram(command, options, stock.resolve)
     return finalizeStockCommand(agent, command, resolved, options)
   }
@@ -212,7 +219,7 @@ export async function resolveStructuredAgentCommandAsync(
   stock: { command?: string; resolve?: typeof resolveCliCommandAsync } = {}
 ): Promise<StructuredAgentCommand> {
   if (!hasExplicitTuiLaunchCommand(settings, agent)) {
-    const command = stock.command ?? agent
+    const command = stock.command ?? (agent === THIRD_PARTY_CODEX ? 'codex' : agent)
     const resolved = await resolveGuestNativeProgramAsync(
       command,
       options,

@@ -20,6 +20,7 @@ import { AutomationLaunchWithdrawnError } from '../../automations/launch/automat
 import { isHostShuttingDown } from '../../host/host-shutdown-state'
 import { requireStructuredHost } from '../chats/bot-chat-session'
 import { structuredAgentSessionCompactBody } from '../../native-chat/agent-session-wire/operations/structured-agent-session-command-turn'
+import { assertBotRunDestination, botRunDestination } from '../bot-agent-destination'
 import { botRunAdmission, type BotRunFields } from '../runs/bot-run-message-body'
 import { requireGroupBots } from './bot-group-membership'
 import type { BotGroupRuntime } from './bot-group-runtime'
@@ -166,6 +167,16 @@ export async function deliverTurn(
         if (saved?.status !== 'dispatching' && saved?.status !== 'dispatched') {
           throw new AutomationLaunchWithdrawnError()
         }
+      }
+      const savedDestination = botRunDestination(run) ?? message.automationRun?.automation
+      if (savedDestination) {
+        assertBotRunDestination(
+          host.deps.store.requireWritableRecord(turn.sessionId),
+          savedDestination,
+          savedDestination.codexProviderId
+            ? groups.runtime.parts.host.requireStore().getSettings()
+            : undefined
+        )
       }
       assertTurnActive(groups, message, turn, run)
     }

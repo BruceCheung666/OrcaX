@@ -29,7 +29,10 @@ export function botOrcaCliCommand(
   place: BotSessionPlace | undefined
 ): string {
   const local = place?.executionHostId === LOCAL_EXECUTION_HOST_ID && !place.wslDistro
-  return (agent === 'codex' && local && plainLauncherPath()) || BOT_ORCA_CLI
+  return (
+    ((agent === 'codex' || agent === 'codex-third-party') && local && plainLauncherPath()) ||
+    BOT_ORCA_CLI
+  )
 }
 
 /** `command` with either name a bot is given for this app's CLI read as `orca`. Any other path,

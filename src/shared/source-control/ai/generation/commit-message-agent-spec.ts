@@ -1,3 +1,4 @@
+import { THIRD_PARTY_CODEX, isCodexAgent } from '../../../agent-launch/catalog/agent-destination'
 import type { GenerationArgument } from './generation-argument'
 import {
   OMP_MODEL_LIST_ARGS,
@@ -211,7 +212,16 @@ export function resolveCommitMessageAgentChoice(
   disabledTuiAgents?: Iterable<unknown> | null
 ): CommitMessageAgentChoice | null {
   if (configuredAgentId) {
-    return configuredAgentId
+    return isCodexAgent(configuredAgentId) &&
+      !isTuiAgentEnabled(configuredAgentId, disabledTuiAgents)
+      ? null
+      : configuredAgentId
+  }
+  if (
+    defaultTuiAgent === THIRD_PARTY_CODEX &&
+    !isTuiAgentEnabled(defaultTuiAgent, disabledTuiAgents)
+  ) {
+    return null
   }
   if (
     defaultTuiAgent &&
@@ -233,6 +243,9 @@ export function getCommitMessageModel(
   const model = spec?.models.find((m) => m.id === modelId)
   if (model || !spec || spec.modelSource !== 'dynamic' || modelId.trim().length === 0) {
     return model
+  }
+  if (agentId === THIRD_PARTY_CODEX) {
+    return { id: modelId, label: modelId }
   }
   return {
     id: modelId,

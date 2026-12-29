@@ -74,12 +74,13 @@ function terminalSignature(payload: unknown): TerminalSignature {
 }
 
 export class CodexTurnFailures {
-  private readonly usageLimits: CodexUsageLimits
+  private readonly usageLimits?: CodexUsageLimits
   private readonly evidence = new Map<string, FailureEvidence>()
 
   constructor(
     private readonly deps: {
       account?: () => AgentSessionAccountKind | undefined
+      thirdParty?: boolean
       model?: (threadId: string) => string | undefined
       compactionFailed?: (threadId: string) => boolean
       localClock?: boolean
@@ -94,7 +95,9 @@ export class CodexTurnFailures {
       onAuthFailure?: () => void
     }
   ) {
-    this.usageLimits = new CodexUsageLimits(Date.now, deps.localClock === true)
+    if (!deps.thirdParty) {
+      this.usageLimits = new CodexUsageLimits(Date.now, deps.localClock === true)
+    }
   }
 
   appendTerminal(
@@ -167,7 +170,7 @@ export class CodexTurnFailures {
   }
 
   observe(kind: string, payload: unknown): boolean {
-    return this.usageLimits.observe(kind, payload)
+    return this.usageLimits?.observe(kind, payload) ?? kind.startsWith('notification:account/')
   }
 
   observeRetry(payload: unknown, threadId: string): void {
@@ -207,9 +210,21 @@ export class CodexTurnFailures {
         codexErrorInfo: info ? { [info.error]: { httpStatusCode: info.status } } : undefined
       }
     }
+    // Third-party credentials and quotas are independent of the official account pool.
+    if (
+      this.deps.thirdParty &&
+      (info?.status === 401 ||
+        info?.status === 403 ||
+        info?.status === 429 ||
+        info?.error === 'unauthorized' ||
+        info?.error === 'usageLimitExceeded')
+    ) {
+      return agentSessionFailureFact('providerUnavailable')
+    }
     const existing =
-      this.usageLimits.failure(effective, failureAt) ??
-      codexAuthenticationFailure(effective, this.deps.account?.())
+      this.usageLimits &&
+      (this.usageLimits.failure(effective, failureAt) ??
+        codexAuthenticationFailure(effective, this.deps.account?.()))
     if (existing) {
       // Sign-in advice must not quote provider text; the bounded frame retains diagnostics.
       return existing.kind === 'notSignedIn' ? { ...existing, detail: undefined } : existing

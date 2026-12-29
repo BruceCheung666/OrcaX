@@ -5,7 +5,7 @@ import {
   type AiVaultTitleFit
 } from '../../../shared/ai-vault/search/ai-vault-search-title-match'
 import { isCollapsibleContentHash } from '../storage/session-search-content-hash'
-import type { SessionSearchSort } from './session-search-engine-types'
+import type { SessionSearchHit, SessionSearchSort } from './session-search-engine-types'
 
 const LENGTH_PRIOR = 0.02
 
@@ -15,6 +15,7 @@ export type SessionRow = {
   session_id: string
   file_path: string
   codex_home: string | null
+  codex_provider_id?: string | null
   title: string
   cwd: string | null
   branch: string | null
@@ -99,7 +100,7 @@ function collapseDuplicates(scored: Candidate[]): Candidate[] {
   for (const entry of scored) {
     const { content_hash: hash, content_hash_count: count, id } = entry.session
     const key = isCollapsibleContentHash(hash, count)
-      ? `hash:${entry.session.subagent_source ?? 'main'}:${hash}`
+      ? `hash:${entry.session.codex_provider_id ?? ''}:${entry.session.subagent_source ?? 'main'}:${hash}`
       : `session:${id}`
     const group = groups.get(key)
     if (group) {
@@ -131,4 +132,23 @@ function isNewer(entry: RankedSession, best: RankedSession): boolean {
   }
   const order = (entry.session.updated_at ?? '').localeCompare(best.session.updated_at ?? '')
   return order === 0 ? entry.score > best.score : order > 0
+}
+
+export function sessionFields(
+  session: SessionRow
+): Omit<SessionSearchHit, 'score' | 'evidence' | 'source' | 'duplicateCount'> {
+  return {
+    agent: session.agent,
+    sessionId: session.session_id,
+    filePath: session.file_path,
+    codexHome: session.codex_home,
+    ...(session.codex_provider_id ? { codexProviderId: session.codex_provider_id } : {}),
+    ...(session.subagent_source ? { subagentSource: session.subagent_source } : {}),
+    title: session.title,
+    cwd: session.cwd,
+    branch: session.branch,
+    updatedAt: session.updated_at,
+    messageCount: session.message_count,
+    resumeCommand: session.resume_command
+  }
 }

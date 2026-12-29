@@ -1,3 +1,5 @@
+import type { QuickSubmitOptions } from './quick-creation-request'
+import { bindAgentDestination } from '#shared/agent-launch/catalog/agent-destination'
 import { planLaunchAgentStartupPrompt } from '@/lib/agent-session/launch/prompt/launch-agent-startup-prompt-plan'
 import { TUI_AGENT_CONFIG } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -63,6 +65,7 @@ export function buildQuickComposerStartup(input: QuickComposerStartupInput): Qui
       ? null
       : resolveAgentStartupPlanInputs({
           agent,
+          codexProviderId: input.launchInputs?.codexProviderId,
           settings: settings ?? {},
           agentArgs: input.launchInputs?.agentArgs,
           sessionOptions: input.launchInputs?.sessionOptions,
@@ -109,6 +112,7 @@ export function buildQuickComposerStartup(input: QuickComposerStartupInput): Qui
     startupPlan && !startupPlan.draftPrompt && !startupPlan.followupPrompt
       ? {
           command: startupPlan.launchCommand,
+          ...(startupPlan.codexProviderId ? { codexProviderId: startupPlan.codexProviderId } : {}),
           ...(startupPlan.env ? { env: startupPlan.env } : {}),
           launchConfig: startupPlan.launchConfig,
           ...(startupPlan.sessionOptions ? { sessionOptions: startupPlan.sessionOptions } : {}),
@@ -132,13 +136,19 @@ export async function prepareQuickComposerStartup(
     legacyLaunchInputs?: WorktreeCreationRequest['legacyLaunchInputs']
     ephemeralVm?: boolean
   }
-): Promise<QuickComposerStartup & { prompt: string; draftPrompt: string | null }> {
+): Promise<
+  QuickComposerStartup & { prompt: string; draftPrompt: string | null; codexProviderId?: string }
+> {
   const preferences = input.agent
     ? await ensureAgentLaunchPreferences(useAppStore.getState(), {
         kind: 'git-worktree',
         repoId: input.repoId,
         executionHostId: input.executionHostId ?? undefined
       })
+    : undefined
+  const codexProviderId = input.agent
+    ? bindAgentDestination(preferences ?? {}, input.agent, input.launchInputs?.codexProviderId)
+        .codexProviderId
     : undefined
   const { prompt, draftPrompt } = resolveQuickCreateLinkedWorkItemPrompt(
     input.agent ? input.linkedWorkItem : null,
@@ -148,6 +158,8 @@ export async function prepareQuickComposerStartup(
   const settings = input.settings
     ? {
         ...input.settings,
+        codexProviders: preferences?.codexProviders,
+        defaultCodexProviderId: preferences?.defaultCodexProviderId,
         agentLaunchChoices: preferences?.agentLaunchChoices ?? input.settings.agentLaunchChoices
       }
     : input.settings
@@ -168,7 +180,9 @@ export async function prepareQuickComposerStartup(
       launchInputs:
         overrides && 'launchInputs' in overrides
           ? overrides.launchInputs
-          : (input.legacyLaunchInputs ?? input.launchInputs)
+          : codexProviderId
+            ? { ...(input.legacyLaunchInputs ?? input.launchInputs), codexProviderId }
+            : (input.legacyLaunchInputs ?? input.launchInputs)
     })
   const host = parseExecutionHostId(input.executionHostId)
   const hostComposes =
@@ -197,6 +211,7 @@ export async function prepareQuickComposerStartup(
   return {
     prompt,
     draftPrompt,
+    ...(codexProviderId ? { codexProviderId } : {}),
     ...(eager ?? {
       startupPlan: null,
       backendStartup: undefined,
@@ -213,4 +228,11 @@ export async function prepareQuickComposerStartup(
     }),
     creationStartup: { legacy, ...(seed ? { sessionOptions: seed } : {}) }
   }
+}
+
+export function quickLaunchInputs(
+  options?: QuickSubmitOptions,
+  codexProviderId = options?.launchChoice?.codexProviderId
+) {
+  return codexProviderId ? { ...options?.launchInputs, codexProviderId } : options?.launchInputs
 }

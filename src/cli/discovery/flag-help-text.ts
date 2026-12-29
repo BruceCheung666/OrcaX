@@ -116,6 +116,8 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   'workspace-status':
     '--workspace-status <id> Board status id (defaults: todo, in-progress, in-review, completed)',
   staged: '--staged               Open staged source-control changes',
+  'codex-provider':
+    '--codex-provider <id-or-name>  Select a third-party Codex provider by ID or unique name',
   provider: '--provider <agent>     Agent id such as codex, claude, or antigravity',
   'source-context':
     '--source-context <json|null> Explicit TaskSourceContext for automation task/provider data',

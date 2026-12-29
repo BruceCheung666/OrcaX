@@ -1,3 +1,4 @@
+import { isCodexAgent } from '#shared/agent-launch/catalog/agent-destination'
 import { parseAgentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { JournalSqlScope } from '../chat-reads/journal-sql-scope'
 import {
@@ -57,7 +58,9 @@ export function planJournalDomainRewindCut(scope: JournalSqlScope, target: Journ
   if (
     !target.portable &&
     !messageAnchored &&
-    (key?.provider !== 'codex' || target.provider !== 'codex' || key.threadId !== target.nativeId)
+    (key?.provider !== 'codex' ||
+      !isCodexAgent(target.provider) ||
+      key.threadId !== target.nativeId)
   ) {
     return null
   }

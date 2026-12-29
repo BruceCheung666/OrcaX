@@ -56,6 +56,7 @@ export type NativeChatDeliveryNotice =
       sending: true
       /** Cross-agent send target while the session's current agent has not switched yet. */
       targetAgent?: AgentType
+      codexProviderId?: string
       text?: never
       onDismiss?: never
       onEdit?: never
@@ -70,6 +71,7 @@ export type NativeChatDeliveryNotice =
   | {
       sending?: true
       targetAgent?: AgentType
+      codexProviderId?: string
       text: string
       content?: React.ReactNode
       detail?: string

@@ -24,6 +24,7 @@ export type AskedLaunch = Pick<
   | 'resumeOrigin'
   | 'launchToken'
   | 'launchAgent'
+  | 'codexProviderId'
 >
 
 /** What the host said it accepts, asked before the create. */
@@ -72,6 +73,7 @@ export function terminalCreateRequest({
       : {}),
     ...answers.originOptions,
     ...(asked.launchToken !== undefined ? { launchToken: asked.launchToken } : {}),
+    ...(asked.codexProviderId ? { codexProviderId: asked.codexProviderId } : {}),
     ...(asked.launchAgent !== undefined ? { launchAgent: asked.launchAgent } : {}),
     ...(REMOTE_RUNTIME_PTY_HONOURS_TAB_SHELL_OVERRIDE && live.shellOverride
       ? { shell: live.shellOverride }
@@ -104,6 +106,7 @@ export function ensureAgentSessionRequest(
     ...sourcePaneOptions,
     worktree: toRuntimeTerminalWorktreeSelector(worktreeId),
     agent,
+    ...(asked.codexProviderId ? { codexProviderId: asked.codexProviderId } : {}),
     providerSession,
     ...(asked.launchConfig?.ompResumeFilePath
       ? { ompResumeFilePath: asked.launchConfig.ompResumeFilePath }
@@ -119,7 +122,7 @@ export function ensureAgentSessionRequest(
 }
 
 export function createAgentSessionRequest(
-  { answers, worktreeId, mounted, live, agentOperationId }: LaunchInputs,
+  { answers, worktreeId, mounted, live, agentOperationId, asked }: LaunchInputs,
   agent: TuiAgent,
   /** Null: the host is too old to take these, and gets the pane's own arguments. */
   composed: Exclude<
@@ -136,8 +139,15 @@ export function createAgentSessionRequest(
       ...(live.trustWorktreeId && live.cwd ? { startupCwd: live.cwd } : {}),
       worktree: toRuntimeTerminalWorktreeSelector(worktreeId),
       agent,
+      ...(asked.codexProviderId ? { codexProviderId: asked.codexProviderId } : {}),
       ...(composed
-        ? agentSessionCreateRequest({ worktreeId, agent, ...composed, ...promptRequest })
+        ? agentSessionCreateRequest({
+            worktreeId,
+            agent,
+            codexProviderId: asked.codexProviderId,
+            ...composed,
+            ...promptRequest
+          })
         : promptRequest),
       ...(!composed && mounted.agentArgsOverride !== undefined
         ? { agentArgs: mounted.agentArgsOverride }

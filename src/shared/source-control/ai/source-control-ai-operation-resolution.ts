@@ -1,3 +1,12 @@
+import {
+  COMMAND_TEMPLATE_EMPTY,
+  AGENT_CANNOT_GENERATE,
+  AGENT_UNSUPPORTED,
+  CUSTOM_COMMAND_EMPTY,
+  supportedAgentLabels
+} from './source-control-ai-operation-errors'
+import { THIRD_PARTY_CODEX } from '../../agent-launch/catalog/agent-destination'
+import { resolveCodexTextSelection } from './generation/codex-provider-text-models'
 import { isGlobalAiTextAction } from './recipes/source-control-ai-actions'
 import {
   CUSTOM_AGENT_ID,
@@ -5,13 +14,11 @@ import {
   getCommitMessageModel,
   isCustomAgentId,
   isNamingOnlyTextAgent,
-  listCommitMessageAgentCapabilities,
   resolveCommitMessageAgentChoice
 } from './generation/commit-message-agent-spec'
 import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from './generation/commit-message-host-key'
 import {
   textGenerationFailure,
-  type TextGenerationFailureCode,
   type TextGenerationFailureFields
 } from '../../text-generation/text-generation-failure-copy'
 import type { GlobalSettings } from '../../settings/global-settings-types'
@@ -44,6 +51,8 @@ import type {
 
 export type ResolvedSourceControlAiGenerationParams = {
   agentId: TuiAgent | 'custom'
+  codexProviderId?: string
+  codexProviderHostKey?: string
   model: string
   /** Orca passed its own default (spec.defaultModelId) because no available model was picked. */
   usesOrcaDefaultModel?: boolean
@@ -73,6 +82,8 @@ export type SourceControlAiSettingsInput = Partial<
     | 'commitMessageAi'
     | 'sourceControlAi'
     | 'disabledTuiAgents'
+    | 'codexProviders'
+    | 'defaultCodexProviderId'
   >
 >
 
@@ -84,46 +95,6 @@ type ResolveSourceControlAiInput = {
   workspaceAgent?: string
   discoveryHostKey?: string
   prCreationProductDefaults?: SourceControlAiPrCreationDefaults
-}
-
-const COMMAND_TEMPLATE_EMPTY = {
-  commitMessage: 'commandTemplateEmptyCommitMessage',
-  pullRequest: 'commandTemplateEmptyPullRequest',
-  branchName: 'commandTemplateEmptyBranchName',
-  conversationName: 'commandTemplateEmptyChatName',
-  dictationCleanup: 'commandTemplateEmptyDictationCleanup'
-} as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
-
-const AGENT_CANNOT_GENERATE = {
-  commitMessage: 'agentCannotGenerateCommitMessage',
-  pullRequest: 'agentCannotGeneratePullRequest',
-  branchName: 'agentCannotGenerateBranchName',
-  conversationName: 'agentCannotGenerateChatName',
-  dictationCleanup: 'agentCannotGenerateDictationCleanup'
-} as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
-
-// Each failure names the settings page where the action's agent is chosen.
-const AGENT_UNSUPPORTED = {
-  commitMessage: 'sourceControlAgentUnsupported',
-  pullRequest: 'sourceControlAgentUnsupported',
-  branchName: 'sourceControlAgentUnsupported',
-  conversationName: 'chatNameAgentUnsupported',
-  dictationCleanup: 'dictationCleanupAgentUnsupported'
-} as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
-
-const CUSTOM_COMMAND_EMPTY = {
-  commitMessage: 'sourceControlCustomCommandEmpty',
-  pullRequest: 'sourceControlCustomCommandEmpty',
-  branchName: 'sourceControlCustomCommandEmpty',
-  conversationName: 'chatNameCustomCommandEmpty',
-  // The custom command is set under Source Control AI for every action that isn't a chat name.
-  dictationCleanup: 'sourceControlCustomCommandEmpty'
-} as const satisfies Record<AiTextOperation, TextGenerationFailureCode>
-
-function supportedAgentLabels(operation: AiTextOperation): string {
-  return listCommitMessageAgentCapabilities(operation)
-    .map((capability) => capability.label)
-    .join(', ')
 }
 
 function resolveFailure(
@@ -151,7 +122,12 @@ export function resolveSourceControlAiForOperation(
     repoOverrides,
     input.prCreationProductDefaults
   )
-  const actionRecipe = resolveActionRecipeForTextOperation(source, repoOverrides, input.operation)
+  const actionRecipe = resolveActionRecipeForTextOperation(
+    source,
+    repoOverrides,
+    input.operation,
+    input.discoveryHostKey
+  )
   if (!actionRecipe.commandInputTemplate.trim()) {
     return resolveFailure(textGenerationFailure(COMMAND_TEMPLATE_EMPTY[input.operation]))
   }
@@ -226,6 +202,29 @@ export function resolveSourceControlAiForOperation(
         agents: supportedAgentLabels(input.operation)
       })
     )
+  }
+  if (resolvedAgent === THIRD_PARTY_CODEX) {
+    const recipe = hasActionAgentRecipe(actionRecipe) ? actionRecipe : source
+    const selection = resolveCodexTextSelection({
+      settings: input.settings,
+      source,
+      repoOverrides,
+      legacy,
+      operation: input.operation,
+      hostKey,
+      recipe
+    })
+    if (!selection.ok) {
+      return resolveFailure(textGenerationFailure(selection.reason))
+    }
+    return {
+      ok: true,
+      value: {
+        enabled: true,
+        params: { agentId: THIRD_PARTY_CODEX, ...commonParams, ...selection.params },
+        prCreationDefaults
+      }
+    }
   }
   const listing = getFreshAccountModelListing(source, legacy, hostKey, resolvedAgent)
   const models =

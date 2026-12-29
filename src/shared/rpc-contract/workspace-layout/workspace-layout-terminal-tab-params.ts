@@ -1,3 +1,4 @@
+import { isCodexProviderId } from '../../agent-accounts/codex/codex-providers'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTerminalLeafId } from '../../workspace-layout/stable-pane-id'
@@ -24,6 +25,7 @@ const TerminalCreation = lazyZodSchema(() =>
     shellOverride: z.string().min(1).optional(),
     startupCwd: z.string().min(1).optional(),
     forceHostRuntime: z.literal(true).optional(),
+    codexProviderId: z.string().refine(isCodexProviderId).optional(),
     launchAgent: z
       .custom<TuiAgent>((value) => typeof value === 'string' && isTuiAgent(value))
       .optional()

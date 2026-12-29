@@ -7,6 +7,7 @@ import type { CommitMessageAiSettings } from '../generation/commit-message-ai-ty
 import {
   DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES,
   readSourceControlActionDefault,
+  sourceControlCodexBinding,
   type SourceControlActionRecipe
 } from './source-control-ai-actions'
 import type {
@@ -47,9 +48,12 @@ export function isLegacyBranchInstructionTemplate(
 
 export function actionRecipeFromLegacyCommitMessageAi(legacy: CommitMessageAiSettings): {
   agentId?: TuiAgent | CustomAgentId | null
+  codexProviderId?: string
+  codexProviderHostKey?: string
   commandInputTemplate: string
 } {
   return {
+    ...sourceControlCodexBinding(legacy),
     ...(legacy.agentId === null
       ? { agentId: null }
       : isCustomAgentId(legacy.agentId)
@@ -72,17 +76,19 @@ export function legacyPromptFromCommandTemplate(
   return trimmed.startsWith('{basePrompt}') ? trimmed.slice('{basePrompt}'.length).trim() : trimmed
 }
 
-export function hasActionAgentRecipe(recipe: {
-  agentId?: TuiAgent | CustomAgentId | null
-}): recipe is { agentId: TuiAgent | CustomAgentId | null } {
+export function hasActionAgentRecipe<T extends Pick<SourceControlActionRecipe, 'agentId'>>(
+  recipe: T
+): recipe is T & { agentId: TuiAgent | CustomAgentId | null } {
   return Object.hasOwn(recipe, 'agentId')
 }
 
 export function applyLegacyAgentToActionRecipe(
   recipe: SourceControlActionRecipe | undefined,
-  agentId: CommitMessageAiSettings['agentId']
+  agentId: CommitMessageAiSettings['agentId'],
+  binding?: Pick<CommitMessageAiSettings, 'agentId' | 'codexProviderId' | 'codexProviderHostKey'>
 ): SourceControlActionRecipe {
-  const next = { ...recipe }
+  const { codexProviderId: _provider, codexProviderHostKey: _host, ...rest } = recipe ?? {}
+  const next = { ...rest, ...sourceControlCodexBinding(binding) }
   if (agentId === null) {
     next.agentId = null
   } else if (isCustomAgentId(agentId)) {
@@ -117,5 +123,10 @@ export function shouldImportLegacyBranchAgent(
   projectedLegacy: CommitMessageAiSettings
 ): boolean {
   const branchRecipe = readSourceControlActionDefault(base.actions, 'branchName')
-  return !hasActionAgentRecipe(branchRecipe) || branchRecipe.agentId === projectedLegacy.agentId
+  return (
+    !hasActionAgentRecipe(branchRecipe) ||
+    (branchRecipe.agentId === projectedLegacy.agentId &&
+      branchRecipe.codexProviderId === projectedLegacy.codexProviderId &&
+      branchRecipe.codexProviderHostKey === projectedLegacy.codexProviderHostKey)
+  )
 }

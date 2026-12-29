@@ -173,6 +173,7 @@ const COMMANDS_BY_AGENT: Partial<Record<AgentType, readonly SlashCommandSuggesti
   ],
   openclaude: OPENCLAUDE_COMMANDS,
   codex: CODEX_COMMANDS,
+  'codex-third-party': CODEX_COMMANDS,
   omp: OMP_COMMANDS,
   opencode: OPENCODE_COMMANDS,
   opencode2: OPENCODE_COMMANDS

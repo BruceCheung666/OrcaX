@@ -1,3 +1,5 @@
+import { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
+import { isCodexProviderId } from '../../../agent-accounts/codex/codex-providers'
 import {
   normalizeActionArgumentDocument,
   trimActionArgumentDocument,
@@ -54,6 +56,9 @@ export type SourceControlActionSurface = 'chat' | 'terminal'
 
 export type SourceControlActionRecipe = {
   agentId?: TuiAgent | CustomAgentId | null
+  codexProviderId?: string
+  /** Only global recipes can be saved from a different execution host. */
+  codexProviderHostKey?: string
   commandInputTemplate?: string
   agentArgs?: string
   argumentChoices?: ActionArgumentChoices
@@ -148,6 +153,12 @@ export function normalizeSourceControlActionRecipe(
     (typeof agentId === 'string' && isCustomAgentId(agentId))
   ) {
     normalized.agentId = agentId
+    if (agentId === THIRD_PARTY_CODEX && isCodexProviderId(value.codexProviderId)) {
+      normalized.codexProviderId = value.codexProviderId
+      if (typeof value.codexProviderHostKey === 'string') {
+        normalized.codexProviderHostKey = value.codexProviderHostKey
+      }
+    }
   }
   if (typeof value.commandInputTemplate === 'string') {
     normalized.commandInputTemplate = value.commandInputTemplate
@@ -219,6 +230,7 @@ export function readSourceControlActionDefault(
   const value = defaults?.[actionId]
   return trimActionArgumentDocument({
     ...(value?.agentId !== undefined ? { agentId: value.agentId } : {}),
+    ...sourceControlCodexBinding(value),
     ...(typeof value?.commandInputTemplate === 'string'
       ? { commandInputTemplate: value.commandInputTemplate.trim() }
       : {}),
@@ -239,15 +251,35 @@ export function resolveSourceControlActionCommandTemplate(
     : DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES[actionId]
 }
 
+export function sourceControlCodexBinding(
+  recipe:
+    | Pick<SourceControlActionRecipe, 'agentId' | 'codexProviderId' | 'codexProviderHostKey'>
+    | undefined
+): Pick<SourceControlActionRecipe, 'codexProviderId' | 'codexProviderHostKey'> {
+  return recipe?.agentId === THIRD_PARTY_CODEX && recipe.codexProviderId
+    ? {
+        codexProviderId: recipe.codexProviderId,
+        ...(recipe.codexProviderHostKey !== undefined
+          ? { codexProviderHostKey: recipe.codexProviderHostKey }
+          : {})
+      }
+    : {}
+}
+
 export function setSourceControlActionDefault(
   defaults: SourceControlAiActionDefaults | null | undefined,
   actionId: AiActionId,
   value: SourceControlActionRecipe
 ): SourceControlAiActionDefaults {
+  const current = { ...defaults?.[actionId] }
+  if (value.agentId !== undefined) {
+    delete current.codexProviderId
+    delete current.codexProviderHostKey
+  }
   return {
     ...defaults,
     [actionId]: {
-      ...defaults?.[actionId],
+      ...current,
       ...value,
       ...(SOURCE_CONTROL_LAUNCH_ACTION_IDS.some((id) => id === actionId) &&
       'launchPreferences' in value
@@ -260,23 +292,29 @@ export function setSourceControlActionDefault(
 export function setSourceControlActionAgentDefault(
   defaults: SourceControlAiActionDefaults | null | undefined,
   actionId: AiActionId,
-  agentId: TuiAgent | CustomAgentId | null
+  agentId: TuiAgent | CustomAgentId | null,
+  codexProviderId?: string
 ): SourceControlAiActionDefaults {
   const current = defaults?.[actionId]
+  const destination = { agentId, ...sourceControlCodexBinding({ agentId, codexProviderId }) }
   if (
     !current ||
-    current.agentId === agentId ||
+    (current.agentId === agentId &&
+      current.codexProviderId === codexProviderId &&
+      (current.codexProviderHostKey ?? 'local') === 'local') ||
     (!current.launchPreferences && !current.surface && !current.argumentChoices)
   ) {
-    return setSourceControlActionDefault(defaults, actionId, { agentId })
+    return setSourceControlActionDefault(defaults, actionId, destination)
   }
   // A model, permission mode and chat-or-CLI pick name one agent's choices; none survives a change.
   const {
     launchPreferences: _previousAgentModel,
     surface: _previousSurface,
+    codexProviderId: _previousProvider,
+    codexProviderHostKey: _previousHost,
     ...rest
   } = demoteActionArgumentChoices(current)
-  return { ...defaults, [actionId]: { ...rest, agentId } }
+  return { ...defaults, [actionId]: { ...rest, ...destination } }
 }
 
 export function renderSourceControlActionCommandTemplate(

@@ -20,6 +20,7 @@ import {
 
 export type CoordinatorChatPermission = {
   agent: string
+  codexProviderId?: string
   mode: AgentChatPermissionChoice
 }
 
@@ -44,22 +45,27 @@ export function snapshotCoordinatorChatPermission(
   const { adapter } = host.deps
   const launch = host.reads.childLaunchPermissionMode(sessionId)
   const requiresAcquisition = adapter.permissionModeRequiresAcquisition?.(sessionId, saved)
+  const destination = {
+    agent: record.provider,
+    ...(record.codexProviderId ? { codexProviderId: record.codexProviderId } : {})
+  }
   if (saved === 'own') {
     const pending = requiresAcquisition ?? (launch !== undefined && launch !== 'own')
-    return { agent: record.provider, mode: pending ? 'ask' : saved }
+    return { ...destination, mode: pending ? 'ask' : saved }
   }
   const running = adapter.runningPermissionMode?.(sessionId) ?? launch
   const pending = requiresAcquisition === true || (running !== undefined && running !== saved)
-  return { agent: record.provider, mode: pending ? 'ask' : saved }
+  return { ...destination, mode: pending ? 'ask' : saved }
 }
 
 /** The mode a new worker chat starts in, or undefined to start it like a new chat. */
 export function workerChatPermissionMode(
   parent: CoordinatorChatPermission | undefined,
   agent: TuiAgent,
-  settings: AgentPermissionSettings
+  settings: AgentPermissionSettings,
+  codexProviderId?: string
 ): AgentChatPermissionChoice | undefined {
-  if (!parent || parent.agent === agent) {
+  if (!parent || (parent.agent === agent && parent.codexProviderId === codexProviderId)) {
     return parent?.mode
   }
   // Another agent's own settings say nothing about this one's: it takes the new-chat default.

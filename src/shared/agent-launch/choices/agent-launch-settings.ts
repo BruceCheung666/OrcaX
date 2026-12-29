@@ -6,6 +6,7 @@ import { agentLaunchChoiceUpdates } from './agent-launch-choice-updates'
 import { projectAgentLaunchProfile } from './agent-launch-profile'
 import type { AgentLaunchChoices, AgentChoicePatch } from './agent-launch-choices'
 import { agentEnvironmentMutationUpdates, choiceUpdate } from './agent-launch-environment-updates'
+import type { CodexProvidersSettings } from '../../agent-accounts/codex/codex-providers'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { buildDefaultAgentSettingsUpdate } from './default-agent-settings'
@@ -41,24 +42,25 @@ import {
   type AgentPermissionMode
 } from '../permissions/tui-agent-permissions'
 
-export type AgentLaunchSettingsSource = Partial<
-  Pick<
-    GlobalSettings,
-    | 'defaultTuiAgent'
-    | 'newWorkspaceSetupOnly'
-    | 'disabledTuiAgents'
-    | 'agentCmdOverrides'
-    | 'agentLaunchChoices'
-    | 'agentDefaultArgs'
-    | 'agentDefaultEnv'
-    | 'agentPermissionDefault'
-    | 'agentPermissionOverrides'
-    | 'nativeChatPermissionMode'
-    | 'terminalWindowsShell'
+export type AgentLaunchSettingsSource = CodexProvidersSettings &
+  Partial<
+    Pick<
+      GlobalSettings,
+      | 'defaultTuiAgent'
+      | 'newWorkspaceSetupOnly'
+      | 'disabledTuiAgents'
+      | 'agentCmdOverrides'
+      | 'agentLaunchChoices'
+      | 'agentDefaultArgs'
+      | 'agentDefaultEnv'
+      | 'agentPermissionDefault'
+      | 'agentPermissionOverrides'
+      | 'nativeChatPermissionMode'
+      | 'terminalWindowsShell'
+    >
   >
->
 
-export type AgentLaunchSettings = {
+export type AgentLaunchSettings = CodexProvidersSettings & {
   defaultTuiAgent: GlobalSettings['defaultTuiAgent']
   newWorkspaceSetupOnly?: boolean
   disabledTuiAgents: TuiAgent[]
@@ -124,6 +126,12 @@ export function projectAgentLaunchSettings(
   const composed = composeAgentLaunchProfile(settings, hostPlatform)
   const permissionMode = resolveAgentPermissionModeSummary(composed)
   return {
+    ...(settings.codexProviders
+      ? {
+          codexProviders: settings.codexProviders,
+          defaultCodexProviderId: settings.defaultCodexProviderId ?? null
+        }
+      : {}),
     defaultTuiAgent: settings.defaultTuiAgent ?? null,
     newWorkspaceSetupOnly: false,
     disabledTuiAgents: normalizeDisabledTuiAgents(settings.disabledTuiAgents),

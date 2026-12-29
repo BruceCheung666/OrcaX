@@ -13,7 +13,14 @@ export function sessionTabIdOf(entry: Pick<AgentStatusEntry, 'paneKey' | 'tabId'
 
 function sessionFact(entry: AgentStatusEntry | undefined) {
   return entry?.providerSession?.id
-    ? [entry.agentType, entry.paneKey, entry.tabId, entry.worktreeId, entry.providerSession]
+    ? [
+        entry.agentType,
+        entry.codexProviderId,
+        entry.paneKey,
+        entry.tabId,
+        entry.worktreeId,
+        entry.providerSession
+      ]
     : undefined
 }
 

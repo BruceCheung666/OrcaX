@@ -18,6 +18,7 @@ import { getManagedOrcadSshTargetId } from '../../shared/execution-host/managed-
 import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 import { RuntimeClient } from '../runtime/client'
 import { fetchSshTargetSummaries } from '../hosts/host-selector-alternatives'
+import { projectAgentSelection } from './automation-agent-selection'
 import { callerChat } from './automation-caller-chat'
 import {
   assertAutomationFieldsSupported,
@@ -148,7 +149,8 @@ async function routeAutomationCreate(
 export async function createRepoAutomation(
   client: RuntimeClient,
   target: AutomationDestinationTarget,
-  create: AutomationCreateParams
+  create: AutomationCreateParams,
+  flags: Map<string, string | boolean>
 ) {
   const clientCapabilities = await assertAutomationFieldsSupported(client, create)
   const { writer, params } = await routeAutomationCreate(client, target, create)
@@ -160,10 +162,15 @@ export async function createRepoAutomation(
     (writerCapabilities ?? (await readAutomationHostCapabilities(writer))).includes(
       AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY
     )
+  const selection = await projectAgentSelection(writer, flags, create.agentId)
   const { extraAgentArgs: _blank, ...rest } = params
   // The caller's chat lives on this client's host, so only a local write names it.
   return writer.call<{ automation: Automation }>('automation.create', {
-    ...(useTerminalPatch ? { ...rest, launchSetupPatch: { surface: 'terminal' } } : params),
+    ...(useTerminalPatch ? rest : params),
+    ...selection,
+    ...(useTerminalPatch
+      ? { launchSetupPatch: { ...selection.launchSetupPatch, surface: 'terminal' } }
+      : {}),
     ...(writer === client ? callerChat() : {})
   })
 }

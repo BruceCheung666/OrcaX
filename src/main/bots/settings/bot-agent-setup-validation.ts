@@ -1,6 +1,9 @@
+import { botProviderBinding } from '../bot-agent-destination'
 import { BOT_AGENTS, type Bot, type BotAgent } from '../../../shared/bot-types'
 import * as bo from '../../telemetry/bot-outcomes'
 import {
+  botAgentSetup as setupOf,
+  sameBotDestination,
   mergeBotAgentSetup,
   sameBotAgentSetup,
   type BotAgentSetup
@@ -39,9 +42,6 @@ import {
 function invalid(message: string): never {
   throw new InvalidArgumentError(message)
 }
-
-const setupOf = ({ agent, launch }: Pick<Bot, 'agent' | 'launch'>): BotAgentSetup =>
-  launch ? { agent, launch } : { agent }
 
 function isModelDiscoveryUnavailable(agent: string): boolean {
   const spec = acpLaunchSpecFor(agent)
@@ -113,6 +113,7 @@ async function loadCatalogContext(
   agent: BotAgent,
   workspacePath: string,
   opts: {
+    codexProviderId?: string
     cliHints: boolean
     selectedModel?: string
     preservedModel?: string
@@ -124,6 +125,7 @@ async function loadCatalogContext(
   const raw: AgentSessionModelCatalogResult = service
     ? await service.read({
         agent: catalogAgent,
+        ...(opts.codexProviderId ? { codexProviderId: opts.codexProviderId } : {}),
         waitForListing: true,
         workspacePath,
         progress: false,
@@ -179,13 +181,18 @@ function finalizeSetup(agent: BotAgent, launch: BotLaunch | undefined, validateL
 }
 
 function computeNextSetup(
-  current: Pick<Bot, 'agent' | 'launch'>,
-  updates: Pick<BotUpdateParams['updates'], 'setupEdit' | 'agent' | 'launch'>,
+  current: BotAgentSetup,
+  updates: Pick<BotUpdateParams['updates'], 'setupEdit' | 'agent' | 'launch' | 'codexProviderId'>,
   ctx: CatalogContext | null
 ) {
+  const next = {
+    agent: updates.setupEdit?.agent ?? updates.agent ?? current.agent,
+    codexProviderId: updates.codexProviderId
+  }
+  const same = sameBotDestination(current, next)
   if (updates.setupEdit) {
     const edit = updates.setupEdit
-    const merged = mergeBotAgentSetup(setupOf(current), edit, {
+    const merged = mergeBotAgentSetup(same ? setupOf(current) : next, edit, {
       reconcileModelOptions: ctx ? (a, m, c) => reconcileCarriedOptions(a, m, c, ctx) : undefined
     })
     if (!merged.ok) {
@@ -194,12 +201,12 @@ function computeNextSetup(
     const { agent = current.agent, launch } = merged.setup
     const check =
       launch !== undefined && (typeof edit.model === 'string' || typeof edit.effort === 'string')
-    return finalizeSetup(agent, launch, check)
+    return { ...finalizeSetup(agent, launch, check), codexProviderId: next.codexProviderId }
   }
   const agent = updates.agent ?? current.agent
   if (updates.launch === null || updates.launch === undefined) {
-    const keep = updates.launch === undefined && agent === current.agent
-    return { agent, launch: keep ? current.launch : undefined, validateLaunch: false }
+    const keep = updates.launch === undefined && same
+    return { ...next, launch: keep ? current.launch : undefined, validateLaunch: false }
   }
   if (updates.launch.options && 'model' in updates.launch.options) {
     invalid('Launch options cannot contain nested "model"; set model at the top level.')
@@ -214,7 +221,7 @@ function computeNextSetup(
   const prev = current.launch?.options
   if (
     ctx &&
-    agent === current.agent &&
+    same &&
     launch?.model &&
     launch.model !== current.launch?.model &&
     launch.options &&
@@ -230,14 +237,17 @@ function computeNextSetup(
       })
     }
   }
-  return finalizeSetup(agent, launch, launch !== undefined)
+  return {
+    ...finalizeSetup(agent, launch, launch !== undefined),
+    codexProviderId: next.codexProviderId
+  }
 }
 
 /** Runs host-side eligibility/catalog checks outside BotController's lock, then resolves inside the lock. */
 export async function prepareBotAgentSetupUpdate(
   runtime: OrcaRuntimeService,
   botId: string,
-  updates: Pick<BotUpdateParams['updates'], 'setupEdit' | 'agent' | 'launch'>,
+  updates: Pick<BotUpdateParams['updates'], 'setupEdit' | 'agent' | 'launch' | 'codexProviderId'>,
   caller?: RpcCallerIdentity,
   onStage?: (stage: bo.BotAgentSwitchStageEvent) => void
 ) {
@@ -249,14 +259,20 @@ export async function prepareBotAgentSetupUpdate(
     fail(reqAgent !== undefined, 'bot_not_found')
     throw new Error('bot_not_found')
   }
+  const { codexProviderId } = botProviderBinding(
+    runtime.parts.host.requireStore().getSettings(),
+    { agent: reqAgent, codexProviderId: updates.codexProviderId },
+    snapshot
+  )
+  updates = { ...updates, codexProviderId }
   const isCli = updates.setupEdit !== undefined || isAgentRpcCaller(caller)
   const boundHome = botHomeFolder(snapshot)
   const boundSetup = setupOf(snapshot)
-  if (reqAgent !== undefined && reqAgent !== snapshot.agent) {
+  const tentative = computeNextSetup(snapshot, updates, null)
+  const agentSwitch = !sameBotDestination(tentative, snapshot)
+  if (agentSwitch) {
     onStage?.({ kind: 'requested' })
   }
-  const tentative = computeNextSetup(snapshot, updates, null)
-  const agentSwitch = tentative.agent !== snapshot.agent
   if (agentSwitch) {
     try {
       assertAgentRunnable(tentative.agent, await hostBotAgentChoices(runtime), !isCli)
@@ -276,6 +292,7 @@ export async function prepareBotAgentSetupUpdate(
       runtime.requireStore().getSettings().agentLaunchChoices?.[tentative.agent]?.model?.trim() ||
       undefined
     ctx = await loadCatalogContext(runtime, tentative.agent, boundHome, {
+      codexProviderId,
       cliHints: isCli,
       selectedModel: tentative.launch?.model ?? defaultModel,
       preservedModel: !agentSwitch ? snapshot.launch?.model : undefined,
@@ -288,8 +305,10 @@ export async function prepareBotAgentSetupUpdate(
   }
   const failConc = (m: string): never => (fail(agentSwitch, 'concurrent_edit'), invalid(m))
   return {
-    resolve: (current: Bot): { agent?: BotAgent; launch?: BotLaunch | null } | null => {
-      if (current.agent !== snapshot.agent || botHomeFolder(current) !== boundHome) {
+    resolve: (
+      current: Bot
+    ): { agent?: BotAgent; codexProviderId?: string; launch?: BotLaunch | null } | null => {
+      if (!sameBotDestination(current, snapshot) || botHomeFolder(current) !== boundHome) {
         failConc('Bot agent or home folder changed concurrently; retry your update.')
       }
       const currentSetup = setupOf(current)
@@ -304,6 +323,7 @@ export async function prepareBotAgentSetupUpdate(
         ? null
         : {
             ...(resolved.agent !== current.agent ? { agent: resolved.agent } : {}),
+            ...(resolved.codexProviderId ? { codexProviderId: resolved.codexProviderId } : {}),
             launch: resolved.launch ?? null
           }
     }

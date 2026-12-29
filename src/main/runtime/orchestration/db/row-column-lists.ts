@@ -154,6 +154,7 @@ export const REMOTE_DISPATCH_ATTACHMENT_COLUMNS = [
   'home_run_id',
   'dispatch_id',
   'task_id',
+  'codex_provider_id',
   'home_peer_fingerprint',
   'protocol_version',
   'runtime_epoch',

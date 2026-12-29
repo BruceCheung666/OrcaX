@@ -1,3 +1,15 @@
+import {
+  INTERACTIVE_PICK_AGENTS,
+  remembersInteractiveChatPicks
+} from '#shared/native-chat/input/native-chat-session-options'
+import {
+  interactiveChatPicks,
+  selectedClaudeAccount
+} from '#shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import { useMemo } from 'react'
+import { useTranslate } from '@/i18n/use-translate'
+import type { AgentPickerDefaultSettings } from '#shared/agent-launch/picker/agent-launch-picker-defaults'
+import { THIRD_PARTY_CODEX } from '#shared/agent-launch/catalog/agent-destination'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { useAppViewExternalStore } from '@/store/retained-views/app-state-view'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
@@ -43,7 +55,16 @@ export function createAgentPickerInventorySource(
 export function useAgentPickerInventoryEntries(
   source: AgentPickerInventorySource
 ): AgentPickerEntry[] {
-  return useAppViewExternalStore(source.subscribe, source.getSnapshot, source.getSnapshot)
+  const entries = useAppViewExternalStore(source.subscribe, source.getSnapshot, source.getSnapshot)
+  const t = useTranslate()
+  const label = t('agents.thirdPartyCodex', 'Third-party Codex')
+  return useMemo(
+    () =>
+      entries.map((entry) =>
+        entry.agent === THIRD_PARTY_CODEX && entry.label !== label ? { ...entry, label } : entry
+      ),
+    [entries, label]
+  )
 }
 
 export type AgentPickerAcquisitionObserver = {
@@ -65,4 +86,55 @@ export type AgentPickerAcquisitionReads = {
   subscribeInvalidation?: (listener: () => void) => () => void
   canDiscoverEfforts?: boolean
   support: (entry: AgentPickerEntry) => Promise<AgentPickerEntry['structured'] | undefined>
+}
+
+// Remote createSupport returns the interactive chat seed, even in a settings picker.
+export function needsChatSupport(
+  entry: AgentPickerEntry,
+  seedSource: 'chat' | 'configured'
+): boolean {
+  return (
+    entry.agent !== THIRD_PARTY_CODEX &&
+    entry.surfaces.includes('chat') &&
+    (!remembersInteractiveChatPicks(entry.agent) || seedSource === 'chat')
+  )
+}
+
+export function pendingPickerEntry(
+  entry: AgentPickerEntry,
+  remote: boolean,
+  seedSource: 'chat' | 'configured'
+): AgentPickerEntry {
+  if (!remote || entry.agent === THIRD_PARTY_CODEX) {
+    return entry
+  }
+  return {
+    ...entry,
+    terminal: {},
+    structured: {},
+    arguments: undefined,
+    defaultsPending: true,
+    structuredDefaultsPending: needsChatSupport(entry, seedSource)
+  }
+}
+
+export function pickerInventorySettings(
+  settings: AgentPickerDefaultSettings | null | undefined,
+  seedSource: 'configured' | 'chat'
+) {
+  return (
+    settings && {
+      codexProviders: settings.codexProviders,
+      defaultCodexProviderId: settings.defaultCodexProviderId,
+      agentDefaultArgs: settings.agentDefaultArgs,
+      agentLaunchChoices: settings.agentLaunchChoices,
+      agentPermissionDefault: settings.agentPermissionDefault,
+      agentPermissionOverrides: settings.agentPermissionOverrides,
+      claudeAccount: selectedClaudeAccount(settings),
+      chat:
+        seedSource === 'chat' &&
+        INTERACTIVE_PICK_AGENTS.map((agent) => interactiveChatPicks(settings, agent)),
+      nativeChatPermissionMode: settings.nativeChatPermissionMode
+    }
+  )
 }

@@ -38,19 +38,27 @@ export class StructuredSessionCliWriterGuard {
         agents.includes(record.provider)
       )
     ) {
-      await this.assertAdoptionWritersExited(record.provider, key.id)
+      await this.assertAdoptionWritersExited(
+        record.provider,
+        key.id,
+        undefined,
+        undefined,
+        record.codexProviderId
+      )
     }
   }
 
   assertResumeWritersExited(
     agent: StructuredAgentId,
-    resumeFrom: { providerSessionId: string; cliSource?: { paneKey: string } }
+    resumeFrom: { providerSessionId: string; cliSource?: { paneKey: string } },
+    codexProviderId?: string
   ): Promise<void> {
     return this.assertAdoptionWritersExited(
       agent,
       resumeFrom.providerSessionId,
       undefined,
-      resumeFrom.cliSource?.paneKey
+      resumeFrom.cliSource?.paneKey,
+      codexProviderId
     )
   }
 
@@ -58,7 +66,8 @@ export class StructuredSessionCliWriterGuard {
     agent: StructuredAgentId,
     providerSessionId: string,
     closingPaneKeys?: readonly string[],
-    sourcePaneKey?: string
+    sourcePaneKey?: string,
+    codexProviderId?: string
   ): Promise<void> {
     let readContext: TerminalIdentityReadContext | undefined
     const terminalIdentityContext = () =>
@@ -90,7 +99,8 @@ export class StructuredSessionCliWriterGuard {
       agent,
       providerSessionId,
       closingPaneKeys,
-      sourcePaneKey
+      sourcePaneKey,
+      codexProviderId
     )
   }
 

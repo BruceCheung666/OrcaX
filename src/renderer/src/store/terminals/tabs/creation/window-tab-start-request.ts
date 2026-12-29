@@ -96,6 +96,7 @@ export function windowTabStartupParams(startup: TabStartup | undefined): Record<
       ? { resumeProviderSession: startup.resumeProviderSession }
       : {}),
     ...(startup.launchToken ? { launchToken: startup.launchToken } : {}),
+    ...(startup.codexProviderId !== undefined ? { codexProviderId: startup.codexProviderId } : {}),
     ...(startup.launchAgent ? { launchAgent: startup.launchAgent } : {}),
     ...(startup.trustWorktreeId ? { trustWorktreeId: startup.trustWorktreeId } : {}),
     ...(startup.agentLaunch ? { agentLaunch: startup.agentLaunch } : {}),

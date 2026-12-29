@@ -84,15 +84,14 @@ export const GIT_COMMIT_MESSAGE_GENERATION_METHODS = [
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GitDiscoverCommitMessageModels,
     handler: async (params, { runtime }) =>
-      runtime.discoverRuntimeCommitMessageModels(
-        params.worktree,
-        params.agentId,
-        params.agentCmdOverrides !== undefined
-          ? {
-              agentCmdOverrides: params.agentCmdOverrides as GlobalSettings['agentCmdOverrides']
-            }
-          : {}
-      )
+      runtime.discoverRuntimeCommitMessageModels(params.worktree, params.agentId, {
+        ...(params.codexProviderId !== undefined
+          ? { codexProviderId: params.codexProviderId }
+          : {}),
+        ...(params.agentCmdOverrides !== undefined
+          ? { agentCmdOverrides: params.agentCmdOverrides as GlobalSettings['agentCmdOverrides'] }
+          : {})
+      })
   }),
   defineMethod({
     name: 'git.cancelGenerateCommitMessage',

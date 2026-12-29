@@ -1,3 +1,4 @@
+import type { THIRD_PARTY_CODEX } from '../../../agent-launch/catalog/agent-destination'
 /** The identity an agent must match when starting a stored session. */
 
 import type { AgentSessionProviderTransport } from '../provider-handles/agent-session-provider-handle'
@@ -17,7 +18,7 @@ export type AgentSessionStoredAgent = {
   | {
       /** The agent's account is more than one directory: its records pin a tagged locator of this
        *  kind instead (`AgentSessionAccountHome`). */
-      accountLocatorKind: 'opencode'
+      accountLocatorKind: 'opencode' | typeof THIRD_PARTY_CODEX
       accountHomeVariable?: never
     }
 )

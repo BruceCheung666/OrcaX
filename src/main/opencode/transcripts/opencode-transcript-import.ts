@@ -15,7 +15,7 @@ function accountDatabase(
   accountHome: Parameters<StructuredAgentTranscriptImport['conversationStore']>[0]['accountHome'],
   launchEnv: NodeJS.ProcessEnv
 ) {
-  if (isLegacyAgentSessionAccountHome(accountHome)) {
+  if (isLegacyAgentSessionAccountHome(accountHome) || accountHome.kind !== 'opencode') {
     return null
   }
   const env = environmentForStructuredOpenCodeAccountHome(accountHome, {

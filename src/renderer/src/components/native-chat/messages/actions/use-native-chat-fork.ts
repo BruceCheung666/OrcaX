@@ -74,6 +74,7 @@ export function useNativeChatFork(input: {
   sessionId: string
   tabId: string
   agent: AgentType
+  codexProviderId?: string
   target: RuntimeClientTarget
   worktreeId: string | null
   items: readonly AgentJournalRenderItem[]
@@ -126,6 +127,9 @@ export function useNativeChatFork(input: {
       let outcome: NativeChatForkOutcome = {}
       return launchNativeChatFork({
         agent,
+        ...(latest.current.codexProviderId
+          ? { codexProviderId: latest.current.codexProviderId }
+          : {}),
         worktreeId,
         target,
         forkFrom: { sessionId, throughItemId },
@@ -241,7 +245,10 @@ export type NativeChatPaneForks = {
 
 /** A structured pane's fork, shared by its response rows, `/fork` and `/btw`. */
 export function useNativeChatPaneFork(
-  pane: Pick<NativeChatStructuredViewProps, 'sessionId' | 'tabId' | 'agent' | 'target'>,
+  pane: Pick<
+    NativeChatStructuredViewProps,
+    'sessionId' | 'tabId' | 'agent' | 'codexProviderId' | 'target'
+  >,
   chat: {
     journalItems: readonly AgentJournalRenderItem[]
     submissions?: readonly AgentJournalSubmission[]
@@ -256,6 +263,7 @@ export function useNativeChatPaneFork(
     sessionId: pane.sessionId,
     tabId: pane.tabId,
     agent: pane.agent,
+    codexProviderId: pane.codexProviderId,
     target: pane.target,
     worktreeId,
     items: chat.journalItems,

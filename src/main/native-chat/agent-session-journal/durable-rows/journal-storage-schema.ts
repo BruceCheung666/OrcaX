@@ -1,3 +1,4 @@
+import { storedTargetSelection } from './journal-storage-destination-schema'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import {
@@ -18,10 +19,7 @@ import {
   storedMessageSource
 } from './journal-storage-message-source'
 import type { StorageDeclaresAll, UndeclaredStorageKeys } from './journal-storage-strict'
-import {
-  AgentJournalHarnessSwitchSchema,
-  AgentSessionChangeOriginSchema
-} from '../../../../shared/agent-session/journal/agent-session-status-row-schemas'
+import { AgentJournalHarnessSwitchSchema } from '../../../../shared/agent-session/journal/agent-session-status-row-schemas'
 import { storedRefusalReference } from './journal-storage-refusal-schema'
 import * as botSchema from './journal-storage-bot-schema'
 
@@ -213,13 +211,7 @@ export const storedItemBody = lazyZodSchema(() =>
   ])
 )
 
-export const storedProviderHandle = lazyZodSchema(() =>
-  z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('codex'), threadId: z.string() }),
-    z.object({ kind: z.literal('claude'), sessionId: z.string(), leafUuid: z.string().nullable() }),
-    z.object({ kind: z.literal('opaque'), agent: z.string(), value: z.string() })
-  ])
-)
+export { storedProviderHandle } from './journal-storage-destination-schema'
 
 export const storedItem = lazyZodSchema(() =>
   AgentJournalRenderItemSchema.extend({ body: storedItemBody })
@@ -230,15 +222,7 @@ export const storedSubmission = lazyZodSchema(() =>
     rejection: storedFailureFact.optional(),
     acceptedSequence: count,
     origin: z.enum(['client', 'host']).optional(),
-    targetSelection: z
-      .object({
-        agent: z.string(),
-        options: z.record(z.string(), z.string()).optional(),
-        permissionMode: z.string().optional(),
-        modelLabel: z.string().optional(),
-        changedBy: AgentSessionChangeOriginSchema.optional()
-      })
-      .optional()
+    targetSelection: storedTargetSelection.optional()
   })
 )
 

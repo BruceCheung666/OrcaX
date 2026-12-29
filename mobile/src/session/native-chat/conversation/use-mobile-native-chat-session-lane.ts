@@ -1,3 +1,6 @@
+import type { CodexProvidersSettings } from '../../../../../src/shared/agent-accounts/codex/codex-providers'
+import { THIRD_PARTY_CODEX } from '../../../../../src/shared/agent-launch/catalog/agent-destination'
+import { validSessionDestination } from '../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import { useCallback, useMemo } from 'react'
 import type { MobileSessionItemLink } from '../../mobile-session-item-target'
 import { useMobileNativeChatDraftInputs } from '../composer/drafts/mobile-native-chat-draft-inputs'
@@ -28,6 +31,8 @@ export function useMobileNativeChatSessionLane({
   resolution,
   sourceIdentity,
   hostSupport,
+  providerSettings,
+  providerSupport,
   hostAppVersion,
   clientAppVersion,
   appendComposerTextRef,
@@ -48,6 +53,8 @@ export function useMobileNativeChatSessionLane({
   resolution: MobileNativeChatResolution | null
   sourceIdentity: Parameters<typeof useMobileNativeChatSession>[0]['sourceIdentity']
   hostSupport: StructuredAgentSessionHostSupport | null
+  providerSupport?: boolean
+  providerSettings?: CodexProvidersSettings
   hostAppVersion?: string | null
   clientAppVersion?: string | null
   // Defer Edit through the composer ref because drafts mount after this lane.
@@ -78,6 +85,9 @@ export function useMobileNativeChatSessionLane({
   )
   const agent = resolution?.agent ?? null
   const sessionId = resolution?.sessionId ?? null
+  const codexProviderId = resolution?.codexProviderId
+  const supported =
+    agent !== THIRD_PARTY_CODEX || (providerSupport ?? hostSupport?.codexProviders === true)
   const statusStagedTarget = useMobileStructuredSessionStagedTargetSelection({
     client,
     sessionId: structured ? sessionId : null,
@@ -87,15 +97,33 @@ export function useMobileNativeChatSessionLane({
   const staged =
     statusStagedTarget !== undefined
       ? statusStagedTarget
-      : draftTarget?.pickedFromAgent === agent
+      : draftTarget?.pickedFromAgent === agent &&
+          draftTarget?.pickedFromCodexProviderId === codexProviderId
         ? draftTarget
         : null
   const pickedAgent = useMemo(
     () =>
-      structured && hostSupport?.pickedAgentCommands && staged && agent && staged.agent !== agent
-        ? { agent: staged.agent, permissionMode: staged.permissionMode }
+      structured &&
+      hostSupport?.pickedAgentCommands &&
+      staged &&
+      agent &&
+      validSessionDestination(staged.agent, staged.codexProviderId) &&
+      (staged.agent !== THIRD_PARTY_CODEX || hostSupport.codexProviders) &&
+      (staged.agent !== agent || staged.codexProviderId !== codexProviderId)
+        ? {
+            agent: staged.agent,
+            codexProviderId: staged.codexProviderId,
+            permissionMode: staged.permissionMode
+          }
         : undefined,
-    [agent, hostSupport?.pickedAgentCommands, staged, structured]
+    [
+      agent,
+      codexProviderId,
+      hostSupport?.codexProviders,
+      hostSupport?.pickedAgentCommands,
+      staged,
+      structured
+    ]
   )
   // One read serves both send-side ownership and the composer's `/` menu.
   const sessionCommands = useMobileStructuredSessionCommands({
@@ -103,12 +131,14 @@ export function useMobileNativeChatSessionLane({
     hostId,
     sessionId: structured ? sessionId : null,
     commandsOnRequest: hostSupport?.commandsOnRequest === true,
-    enabled: enabled && connState === 'connected',
+    codexProviderId: structured ? codexProviderId : undefined,
+    enabled: enabled && supported && connState === 'connected',
     pickedAgent
   })
   const bridgeSession = useMobileNativeChatSession({
     client,
-    connected: connState === 'connected',
+    connected: supported && connState === 'connected',
+    codexProviderId: structured ? undefined : codexProviderId,
     sourceIdentity,
     agent: structured ? null : agent,
     sessionId: structured ? null : sessionId,
@@ -125,6 +155,7 @@ export function useMobileNativeChatSessionLane({
     sessionId: structured ? sessionId : null,
     sourceIdentity,
     hostSupport,
+    providerSettings,
     hostAppVersion: resolvedHostAppVersion,
     clientAppVersion: clientAppVersion ?? null,
     appendComposerText,
@@ -132,8 +163,9 @@ export function useMobileNativeChatSessionLane({
     enabled,
     // Holds are connection-scoped; dropping this on transport loss lets the hook
     // reacquire the provider without clearing the cached transcript.
-    connected: connState === 'connected',
+    connected: supported && connState === 'connected',
     agent: structured ? agent : null,
+    codexProviderId: structured ? codexProviderId : undefined,
     sessionCommands: sessionCommands.commands,
     onCommandsChanged: sessionCommands.invalidate,
     onSendError,

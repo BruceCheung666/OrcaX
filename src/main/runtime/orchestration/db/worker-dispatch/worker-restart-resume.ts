@@ -9,6 +9,7 @@ import {
 import { readWorkerPresence, type WorkerPresence } from '../worker-presence/worker-presence-store'
 import type { OrchestrationDb } from '../orchestration-db'
 import { noteQuestionEdge } from '../messages/question-edges'
+import { recordedWorkerProviderMatches } from '../../workers/launch/recorded-worker-launch'
 import { workerTerminalProcessBootId } from '../../terminal-authority/release/worker-terminal-boot-exit-proof'
 
 /** Marks a Dispatch whose worker was resumed after a restart; a second loss is not resumed again. */
@@ -115,6 +116,7 @@ function readClaimable(
     (resource.release_state !== 'not_requested' && resource.release_state !== 'retained') ||
     !session ||
     !isResumableTuiAgent(session.agent) ||
+    !recordedWorkerProviderMatches(worker.start_options, session) ||
     // A transcript is readable only on the host that recorded it.
     session.captureHostId !== LOCAL_EXECUTION_HOST_ID ||
     presence === 'gone'
@@ -152,6 +154,7 @@ export function listWorkerRestartOffers(db: OrchestrationDb): WorkerRestartOffer
       `SELECT w.dispatch_id AS dispatch_id, w.updated_at AS updated_at,
               COALESCE(NULLIF(t.display_name, ''), NULLIF(t.task_title, ''), t.spec) AS name,
               r.worktree_id AS worktree_id, r.resume_session AS resume_session,
+              w.start_options AS start_options,
               p.presence AS presence
          FROM worker_dispatches w
          CROSS JOIN dispatch_contexts c ON c.id = w.dispatch_id
@@ -170,6 +173,15 @@ export function listWorkerRestartOffers(db: OrchestrationDb): WorkerRestartOffer
       const session = readWorkerResumeSession({
         resume_session: typeof row.resume_session === 'string' ? row.resume_session : null
       })
+      if (
+        session &&
+        !recordedWorkerProviderMatches(
+          typeof row.start_options === 'string' ? row.start_options : undefined,
+          session
+        )
+      ) {
+        return []
+      }
       const presence =
         row.presence === 'working' || row.presence === 'resting' || row.presence === 'prompt'
           ? row.presence

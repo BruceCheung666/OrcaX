@@ -94,6 +94,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
     paneKey: status.paneKey,
     stateHistory: [],
     ...(status.agentType ? { agentType: status.agentType } : {}),
+    ...(status.codexProviderId ? { codexProviderId: status.codexProviderId } : {}),
     // The model outlives the turn, not the agent: a shell title means it quit (#26191).
     ...(terminalTitleBlocksExplicitAgentStatus(pty.lastOscTitle)
       ? {}
@@ -169,6 +170,7 @@ export type RuntimeHookAgentRowLookup = {
   /** The host's Orca id for that provider session's conversation (see `AgentStatusEntry`). */
   orcaSessionId: string | null | undefined
   providerSessionAgentType: string | null
+  providerSessionCodexProviderId?: string
   providerSessionReceivedAt: number | null
   agentType: string | null
   agentIsLive: boolean
@@ -241,6 +243,9 @@ export function selectRuntimeHookAgentRowForPane(
     executionHost: session?.executionHost,
     orcaSessionId: session?.orcaSessionId,
     providerSessionAgentType: session?.agentType ?? null,
+    ...(session?.codexProviderId
+      ? { providerSessionCodexProviderId: session.codexProviderId }
+      : {}),
     providerSessionReceivedAt: session?.receivedAt ?? null,
     agentType: agent?.agentType ?? null,
     agentIsLive: agent != null && agent.state !== 'done',

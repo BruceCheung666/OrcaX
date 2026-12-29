@@ -18,6 +18,7 @@ export async function loadHostPreparedAiVaultContinuation(
   const saved = await withTimeout(
     window.api.aiVault.prepareSessionHandoff({
       agent: session.agent,
+      ...(session.codexProviderId ? { codexProviderId: session.codexProviderId } : {}),
       filePath: session.filePath,
       sessionId: session.sessionId,
       executionHostId: session.executionHostId

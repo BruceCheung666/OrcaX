@@ -1,3 +1,10 @@
+import { Alert } from 'react-native'
+import { THIRD_PARTY_CODEX } from '../../../../src/shared/agent-launch/catalog/agent-destination'
+import {
+  resolveCodexProvider,
+  type CodexProvidersSettings
+} from '../../../../src/shared/agent-accounts/codex/codex-providers'
+import { hasMobileProvider, providerUnavailableMessage } from '../../agents/mobile-codex-providers'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
@@ -23,6 +30,7 @@ import {
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 
 type Props = {
+  providerSettings?: CodexProvidersSettings
   visible: boolean
   onClose: () => void
   client: RpcClient | null
@@ -36,6 +44,7 @@ type Props = {
 type SheetView = 'list' | 'editor' | 'agent' | 'delete'
 
 export function QuickCommandsSheet({
+  providerSettings,
   visible,
   onClose,
   client,
@@ -62,14 +71,16 @@ export function QuickCommandsSheet({
   const editorGenerationRef = useRef(0)
   const sentCommandIdRef = useRef<string | null>(null)
 
-  const previousSurface = useRef({ visible, client, repoId })
+  const previousSurface = useRef({ visible, client, repoId, targetHostId })
   useLayoutEffect(() => {
     const contextChanged =
-      previousSurface.current.client !== client || previousSurface.current.repoId !== repoId
+      previousSurface.current.client !== client ||
+      previousSurface.current.repoId !== repoId ||
+      previousSurface.current.targetHostId !== targetHostId
     if (visible !== previousSurface.current.visible || contextChanged) {
       draftRevisionRef.current += 1
       editorGenerationRef.current += 1
-      previousSurface.current = { visible, client, repoId }
+      previousSurface.current = { visible, client, repoId, targetHostId }
       if (contextChanged) {
         saveOwnerRef.current = null
         setSaving(false)
@@ -80,7 +91,7 @@ export function QuickCommandsSheet({
         setDraft(null)
       }
     }
-  }, [visible, client, repoId])
+  }, [visible, client, repoId, targetHostId])
 
   const scoped = useMemo(() => {
     const matching = commands.filter((command) =>
@@ -120,6 +131,16 @@ export function QuickCommandsSheet({
   }
 
   const handleLaunch = (command: TerminalQuickCommand) => {
+    if (
+      command.action === 'agent-prompt' &&
+      command.agent === THIRD_PARTY_CODEX &&
+      (command.executionHostId !== targetHostId ||
+        !hasMobileProvider(providerSettings, command.codexProviderId))
+    ) {
+      Alert.alert(providerUnavailableMessage())
+      openEditor(command)
+      return
+    }
     if (onLaunch(command)) {
       onClose()
     }
@@ -132,8 +153,13 @@ export function QuickCommandsSheet({
     setView('delete')
   }
 
+  const missingProvider =
+    draft?.action === 'agent-prompt' &&
+    draft.agent === THIRD_PARTY_CODEX &&
+    (draft.executionHostId !== targetHostId ||
+      !hasMobileProvider(providerSettings, draft.codexProviderId))
   const handleSave = async () => {
-    if (!draft || saveOwnerRef.current !== null) {
+    if (!draft || missingProvider || saveOwnerRef.current !== null) {
       return
     }
     const built = draftToQuickCommand(
@@ -192,7 +218,8 @@ export function QuickCommandsSheet({
           trailing={{
             label: draft.id ? t('common.save', 'Save') : t('session.quickCommandsSheet.add', 'Add'),
             onPress: () => void handleSave(),
-            disabled: !isQuickCommandDraftValid(draft, agentPromptMaxLength) || !ready,
+            disabled:
+              missingProvider || !isQuickCommandDraftValid(draft, agentPromptMaxLength) || !ready,
             busy: saving
           }}
         />
@@ -213,6 +240,7 @@ export function QuickCommandsSheet({
 
       {view === 'list' ? (
         <QuickCommandsList
+          providerSettings={providerSettings}
           repoCommands={repoCommands}
           globalCommands={globalCommands}
           totalCount={scoped.count}
@@ -247,6 +275,7 @@ export function QuickCommandsSheet({
 
       {view === 'editor' && draft ? (
         <QuickCommandEditorForm
+          providerSettings={providerSettings}
           draft={draft}
           error={error}
           repoId={repoId}
@@ -265,10 +294,25 @@ export function QuickCommandsSheet({
 
       {view === 'agent' && draft ? (
         <QuickCommandAgentPicker
+          supportsProviders={Boolean(providerSettings)}
           selected={draft.agent}
           onSelect={(agent) => {
             draftRevisionRef.current += 1
-            setDraft((current) => (current ? { ...current, agent } : current))
+            setDraft((current) =>
+              current
+                ? {
+                    ...current,
+                    agent,
+                    executionHostId: agent === THIRD_PARTY_CODEX ? targetHostId : undefined,
+                    codexProviderId:
+                      agent !== THIRD_PARTY_CODEX
+                        ? undefined
+                        : current.agent === agent
+                          ? current.codexProviderId
+                          : resolveCodexProvider(providerSettings ?? {})?.id
+                  }
+                : current
+            )
             setView('editor')
           }}
         />

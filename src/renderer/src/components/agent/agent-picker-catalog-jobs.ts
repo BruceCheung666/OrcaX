@@ -105,7 +105,11 @@ export function advanceAgentPickerJobModel(
 }
 export function agentPickerCatalogJobs(entries: AgentPickerEntry[]): AgentPickerCatalogJob[] {
   return entries.flatMap((entry, index) =>
-    entry.surfaces.length && entry.catalogRead !== 'unsupported' ? [{ index }] : []
+    entry.agent !== 'codex-third-party' &&
+    entry.surfaces.length &&
+    entry.catalogRead !== 'unsupported'
+      ? [{ index }]
+      : []
   )
 }
 // Only contact lost or being re-established retries; a timeout or a busy client fails fast.
@@ -153,6 +157,9 @@ export function projectAgentPickerEntries(
   reopen: boolean
 ): AgentPickerEntry[] {
   return defaults.map((entry, i) => {
+    if (entry.agent === 'codex-third-party') {
+      return entry
+    }
     const read = supports.get(i)
     const next = {
       ...entry,
